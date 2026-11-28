@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>document.documentElement.classList.add('js')</script>
-<script src="assets/i18n.js?v=2026112301"></script>
+<script src="assets/i18n.js?v=2026112801"></script>
 <title data-i18n="sus.meta.titulo">Suscripción · Lingua's Academy</title>
 <meta name="description" content="Con la suscripción de Lingua's Academy abres los tableros de clase completos, con sala en vivo para tu estudiante y material propio." data-i18n-content="sus.meta.desc">
 <meta name="theme-color" content="#FFFFFF">
@@ -122,9 +122,9 @@
       <aside class="plan" aria-labelledby="h-plan" data-plan>
         <p class="plan__et" id="h-plan" data-i18n="sus.plan">Tu plan</p>
         <p class="plan__precio" data-precio hidden></p>
-        <p class="plan__sin" data-sin-precio><a href="entrar.html" data-contacto data-i18n="sus.sinPrecioLink">Escríbenos</a> <span data-i18n="sus.sinPrecioResto">para conocer los planes.</span></p>
-        <a class="btn btn--primary" href="entrar.html" data-boton-sus><span data-i18n="sus.solicitar">Solicitar suscripción</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <p class="plan__nota" data-nota data-i18n="sus.nota">Creas tu cuenta con Google o con tu correo y entras directo al catálogo.</p>
+        <p class="plan__sin" data-sin-precio hidden><a href="" data-contacto data-i18n="sus.sinPrecioLink">Escríbenos</a> <span data-i18n="sus.sinPrecioResto">para conocer los planes.</span></p>
+        <a class="btn btn--primary" href="entrar.html#crear" data-boton-sus><span data-i18n="sus.solicitar">Crear mi cuenta</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <p class="plan__nota" data-nota data-i18n="sus.nota">Creas tu cuenta con Google y entras directo al catálogo.</p>
         <a class="link plan__otro" href="./#muestras" data-i18n="sus.muestra">Ver una clase de muestra</a>
       </aside>
 
@@ -160,7 +160,7 @@
   </div>
 </footer>
 
-<script src="assets/site.js?v=2026111802"></script>
+<script src="assets/site.js?v=2026112801"></script>
 <script src="assets/fb.js?v=2026111802"></script>
 <script src="assets/auth.js?v=2026112203"></script>
 <script>
@@ -178,9 +178,9 @@
     const p = cfg.precio || {};
     const precio = String((typeof p === 'string' ? p : (p[lang] || p.es)) || '').trim();
     const elP = document.querySelector('[data-precio]'), elSin = document.querySelector('[data-sin-precio]');
-    elP.textContent = precio; elP.hidden = !precio; elSin.hidden = !!precio;
-    const contacto = document.querySelector('[data-contacto]');
-    contacto.href = segura(cfg.contacto) || en('entrar.html');
+    const contacto = document.querySelector('[data-contacto]'), escribir = segura(cfg.contacto);
+    elP.textContent = precio; elP.hidden = !precio; elSin.hidden = !!precio || !escribir;
+    if (escribir) contacto.href = escribir;
     const b = document.querySelector('[data-boton-sus]'), sp = b.querySelector('span');
     if (pago) {
       b.href = pago; b.rel = 'noopener';
@@ -188,7 +188,7 @@
       const n = document.querySelector('[data-nota]');
       n.setAttribute('data-i18n', 'sus.notaPago'); n.textContent = I ? I.t('sus.notaPago') : n.textContent;
     } else {
-      b.href = en('entrar.html');
+      b.href = en('entrar.html#crear');
     }
   }
   pintar();
