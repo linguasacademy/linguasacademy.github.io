@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "a1-donde-esta-coco",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "QNNbiCFbdisoLCKuAX0oTuIzScD4/m86pcpd67j4cp3jbm2OHyKRmhBBgbPBLdZupcWJP76QZh0CiSdOygh7KYpQ4dMsATwY1nYXhMq5BCK83i9Yth0LygoqnbbjrpT7HCA0+6MjU0syuEpXED3k8m9rvqCDUsMJ/W/f4tM97wY9ZI9dLL+vEKvy3/xuOLHGc2/QFt1oZ4jmuS4GWQazMM4vblJkWF0HJ/3vERuQtm4u0PafmxRkzbhAAnaw2PtfAdnKKjl+r79gX8bThZTvBKrbGMEPbxFJK4tbMTgk3Wu+P96uyOPUcJSHWmanQVUOSsJALqNP2iQa8Rsz/1kD0aJnW5HPnq/ISkZ0JWXlZ2YHwzD+yGAbdsYRYf2uIviWUDg9sSkKSZi6cFroqhHTOmtI3H9S/cOmw56TuY9ReOCfdYnVkyUgJHxVtugfvr3ovq/LpFE4ckl6yNHcSPpN5vS8C/bfASiX9QFqEN0buaocmatTKrhPdRKBORyNYJa3CeUQfHKQTmPtPNCkFYqCbbyK/BEpYZ6qOImQK9qRI8+ao2aCxDoFFa881hO/tI2eXIuFI8pC8gdx+IMzeuZCtV9348Qn9Q9FmrRWBvhzR/dvvioUOgtH+zdJ8y1mkoB4UBGBvf5s3FYcfMvD1Mta39UxeEj8M3pLqBQPTDTfvgA=",
+ "bin_sha256": "3960fcfabd019da7a3d7f714f57c1ce0e94f23ebc674433a081f1ac761d8722f"
+}
