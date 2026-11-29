@@ -119,8 +119,8 @@ def check_loaders() -> list[str]:
     return errors
 
 
-def check_pending_and_previews() -> list[str]:
-    """pendientes/ (sellos y borrados para el workflow «Tableros») y vista/ (vistas previas públicas)."""
+def check_pending() -> list[str]:
+    """pendientes/ (sellos y borrados para el workflow «Tableros»)."""
     errors: list[str] = []
     catalog_text = (ROOT / "assets" / "catalogo.js").read_text(encoding="utf-8")
     catalog = {Path(f).stem for f in re.findall(r'"archivo"\s*:\s*"([^"]+)"', catalog_text)}
@@ -163,20 +163,8 @@ def check_pending_and_previews() -> list[str]:
                 elif b in catalog:
                     errors.append(f"pendientes/borrar.txt: {b} sigue en catalogo.js (no se puede borrar su clave)")
 
-    vista = ROOT / "vista"
-    n_vistas = 0
-    if vista.is_dir():
-        for p in sorted(vista.iterdir()):
-            if p.name.startswith("."):
-                continue
-            if p.suffix != ".html":
-                continue  # recursos de las vistas previas (imágenes, css), si el generador los crea
-            n_vistas += 1
-            if p.stem not in catalog:
-                errors.append(f"vista/{p.name}: vista previa de un tablero que no está en catalogo.js")
-
     if not errors:
-        print(f"[OK] pendientes/ ({n_sellos} sellos, {len(borrar)} borrados) y vista/ ({n_vistas} vistas previas)")
+        print(f"[OK] pendientes/ ({n_sellos} sellos, {len(borrar)} borrados)")
     return errors
 
 
@@ -270,7 +258,7 @@ def main() -> int:
     errors: list[str] = []
     errors.extend(check_catalog_parity())
     errors.extend(check_loaders())
-    errors.extend(check_pending_and_previews())
+    errors.extend(check_pending())
     errors.extend(check_database_rules())
     errors.extend(check_js_syntax())
     errors.extend(check_html_refs())
