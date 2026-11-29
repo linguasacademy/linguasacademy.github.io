@@ -463,6 +463,7 @@
     return vistaTemas(nivel);
   }
   function repintar() {
+    if (W.LA_PERFIL && W.LA_PERFIL.activo()) return W.LA_PERFIL.repintar();
     if (P) return pintarFase();
     pintar(VISTA ? VISTA.p : params());
   }
@@ -1445,11 +1446,15 @@
       if (a && (a.tagName === 'BUTTON' || a.tagName === 'A' || a.tagName === 'TEXTAREA' || a.tagName === 'INPUT')) return;
       ev.preventDefault(); siguiente();
     });
+    /* perfil del estudiante (assets/perfil.js): con ?invita= o con sesión de estudiante, la página es suya */
+    if (W.LA_PERFIL && W.LA_PERFIL.toma(main)) return;
     pintar(params());
   }
 
   /* para las pruebas */
-  W.LinguasPractica = { normalizar: normalizar, sinTildes: sinTildes, comparar: comparar, contar: contar, txt: txt };
+  W.LinguasPractica = { normalizar: normalizar, sinTildes: sinTildes, comparar: comparar, contar: contar, txt: txt,
+    /* perfil.js devuelve la página a la práctica, y lee la lengua de apoyo elegida */
+    pintar: function () { pintar(params()); }, apoyo: function () { return AP; } };
 
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', arrancar);
   else arrancar();

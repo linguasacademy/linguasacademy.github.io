@@ -29,6 +29,16 @@
       avisarAuth();
       return Promise.resolve({ user: objUsuario() });
     },
+    /* «Entrar con Google»: la cuenta la pone la prueba en sessionStorage «__fb_google»; sin ella, se cerró la ventana */
+    signInWithPopup: function () {
+      var g = leerJSON(sessionStorage, '__fb_google');
+      if (!g) { var e = new Error('popup'); e.code = 'auth/popup-closed-by-user'; return Promise.reject(e); }
+      usuario = Object.assign({ provider: 'google.com', isAnonymous: false }, g);
+      sessionStorage.setItem('__fb_usuario', JSON.stringify(usuario));
+      localStorage.removeItem('__fb_anon');
+      avisarAuth();
+      return Promise.resolve({ user: objUsuario() });
+    },
     signOut: function () { usuario = null; sessionStorage.removeItem('__fb_usuario'); localStorage.removeItem('__fb_anon'); avisarAuth(); return Promise.resolve(); },
     setPersistence: function () { return Promise.resolve(); }
   };

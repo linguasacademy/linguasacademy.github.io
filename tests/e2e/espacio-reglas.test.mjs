@@ -88,12 +88,13 @@ test('Invitación · el profe aprobado crea la suya y la apunta en invitacionDe;
   assert.equal(ok(rules.canWrite('invitacionDe/profe1', 'CORTO', PROFE, db)), false, 'invitacionDe con código válido');
 });
 
-test('Invitación · cualquiera con sesión lee invitaciones/<codigo>; nadie lista invitaciones/', () => {
+test('Invitación · cualquiera con el código lee invitaciones/<codigo> (también sin sesión); nadie lista invitaciones/', () => {
   const db = base();
   for (const u of [EST, ANON, OTRO_PROFE]) {
     assert.equal(ok(rules.canRead(`invitaciones/${COD}`, u, db)), true, u.uid);
   }
-  assert.equal(ok(rules.canRead(`invitaciones/${COD}`, null, db)), false, 'sin sesión');
+  assert.equal(ok(rules.canRead(`invitaciones/${COD}`, null, db)), true, 'sin sesión: la página de la invitación muestra el nombre del profe');
+  assert.equal(ok(rules.canRead('invitaciones', null, db)), false, 'sin sesión no lista');
   assert.equal(ok(rules.canRead('invitaciones', PROFE, db)), false, 'nadie lista');
   assert.equal(ok(rules.canRead('invitacionDe/profe1', PROFE, db)), true, 'el profe lee su invitacionDe');
   assert.equal(ok(rules.canRead('invitacionDe/profe1', EST, db)), false, 'el estudiante no');
@@ -107,6 +108,9 @@ test('Unirse · EST escribe estudiantes/EST y alumnos/PROFE/EST con un código v
   assert.equal(ok(rules.canWrite('alumnos/profe1/est1', alumno(), EST, db)), true, 'segunda: en la lista del profe');
   const db2 = base({ estudiantes: { est1: est() }, alumnos: { profe1: { est1: alumno() } } });
   assert.equal(ok(rules.canWrite('estudiantes/est1/profes/profe1', true, EST, db2)), true, 'marca al profe en su ficha');
+  assert.equal(ok(rules.canWrite('estudiantes/est1/profes/profe1', 'Ana', EST, db2)), true, 'o con su nombre, para mostrarlo en el perfil');
+  assert.equal(ok(rules.canWrite('estudiantes/est1/profes/profe1', 'x'.repeat(81), EST, db2)), false, 'nombre ≤ 80');
+  assert.equal(ok(rules.canWrite('estudiantes/est1/profes/profe1', 7, EST, db2)), false, 'ni números');
 });
 
 test('Unirse · falla con código viejo, con código de otro profe, siendo anónimo, o escribiendo idioma/nivel', () => {

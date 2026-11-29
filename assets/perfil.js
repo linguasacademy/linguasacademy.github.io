@@ -1,0 +1,197 @@
+/* =====================================================================
+   perfil.js · Lingua's Academy
+   Perfil del estudiante en estudiantes.html. Toma la página (en lugar
+   de la práctica) cuando:
+     ?invita=<código>  invitación de un profe: entrar con Google y unirse
+     sin parámetros, si este navegador ya tiene un estudiante («la-estudiante»)
+   Si al final no hay estudiante, devuelve la página a la práctica.
+   Datos con window.LA_ESPACIO (assets/espacio.js). Iconos: Lucide (ISC).
+   ===================================================================== */
+(() => {
+  'use strict';
+
+  const W = window, D = document;
+  const q = new URLSearchParams(location.search);
+  const INVITA = q.has('invita') ? (q.get('invita') || '') : null;
+  const LIBRE = ['t', 'tema', 'nivel', 'repaso', 'tarea'].some(k => q.get(k));
+  const PISTA = 'la-estudiante';
+  const pista = () => { try { return localStorage.getItem(PISTA); } catch (e) { return null; } };
+  const ponerPista = v => { try { v ? localStorage.setItem(PISTA, v) : localStorage.removeItem(PISTA); } catch (e) {} };
+
+  /* ---------- textos (lengua de apoyo de la práctica) ---------- */
+  const TX = {
+    es: {
+      cargando: 'Cargando tu perfil…',
+      inv_kicker: 'tu clase',
+      inv_titulo: '{profe} te invita a su clase',
+      inv_texto: 'Entra con Google para ver tus clases y tus tareas en un solo lugar.',
+      inv_google: 'Entrar con Google para unirte a la clase de {profe}',
+      inv_unirme: 'Unirme a la clase de {profe}',
+      inv_vencida: 'Este enlace ya no sirve',
+      inv_vencida_texto: 'Pídele a tu profe su enlace nuevo.',
+      hola: 'Hola, {nombre}',
+      tu_profe: 'Tu profe: {nombre}',
+      practicar: 'Practicar por tu cuenta',
+      salir: 'Salir',
+      error: 'No se pudo cargar. Revisa tu conexión e inténtalo otra vez.',
+      reintentar: 'Volver a intentarlo'
+    },
+    en: {
+      cargando: 'Loading your profile…',
+      inv_kicker: 'your class',
+      inv_titulo: '{profe} invites you to their class',
+      inv_texto: 'Sign in with Google to see your lessons and your homework in one place.',
+      inv_google: 'Sign in with Google to join {profe}’s class',
+      inv_unirme: 'Join {profe}’s class',
+      inv_vencida: 'This link no longer works',
+      inv_vencida_texto: 'Ask your teacher for their new link.',
+      hola: 'Hi, {nombre}',
+      tu_profe: 'Your teacher: {nombre}',
+      practicar: 'Practice on your own',
+      salir: 'Sign out',
+      error: 'Couldn’t load. Check your connection and try again.',
+      reintentar: 'Try again'
+    },
+    pt: {
+      cargando: 'Carregando seu perfil…',
+      inv_kicker: 'sua aula',
+      inv_titulo: '{profe} convida você para a aula',
+      inv_texto: 'Entre com o Google para ver suas aulas e suas tarefas em um só lugar.',
+      inv_google: 'Entrar com o Google para participar da aula de {profe}',
+      inv_unirme: 'Participar da aula de {profe}',
+      inv_vencida: 'Este link não funciona mais',
+      inv_vencida_texto: 'Peça ao seu professor o link novo.',
+      hola: 'Olá, {nombre}',
+      tu_profe: 'Seu professor: {nombre}',
+      practicar: 'Praticar por conta própria',
+      salir: 'Sair',
+      error: 'Não foi possível carregar. Confira sua conexão e tente de novo.',
+      reintentar: 'Tentar de novo'
+    }
+  };
+  const lengua = () => { const l = W.LinguasPractica && W.LinguasPractica.apoyo(); return TX[l] ? l : 'es'; };
+  const t = (k, v) => String(TX[lengua()][k] != null ? TX[lengua()][k] : TX.es[k]).replace(/\{(\w+)\}/g, (m, p) => (v && p in v ? v[p] : m));
+
+  /* h('div.clase', {attr}, ...hijos): el texto siempre como textContent */
+  function h(tag, attrs, ...hijos) {
+    const [nombre, ...clases] = tag.split('.');
+    const e = D.createElement(nombre);
+    if (clases.length) e.className = clases.join(' ');
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === 'text') e.textContent = v;
+      else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : String(v));
+    }
+    for (const c of hijos.flat()) if (c != null && c !== false) e.append(typeof c === 'string' ? c : c);
+    return e;
+  }
+  const GOOGLE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.4c-.5 2.8-2.1 5.2-4.5 6.8l7.3 5.7c4.3-4 6.9-9.9 6.9-16.5z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+
+  /* ---------- estado ---------- */
+  let main = null, activo = false, pintarVista = null;
+  function poner(fn) {
+    pintarVista = fn;
+    main.textContent = '';
+    fn();
+    const t1 = main.querySelector('h1');
+    if (t1) { t1.tabIndex = -1; t1.focus({ preventScroll: true }); }
+  }
+  function soltar() {
+    activo = false; pintarVista = null; ponerPista(null);
+    main.textContent = '';
+    if (W.LinguasPractica) W.LinguasPractica.pintar();
+  }
+  function cargando() {
+    pintarVista = () => main.append(h('div.pr-wrap.pr-col.pr-cargando', { 'aria-busy': 'true' }, h('p.pr-muted', { text: t('cargando') })));
+    main.textContent = ''; pintarVista();
+  }
+  function vistaError(reintento) {
+    poner(() => main.append(h('section.pr-wrap.pr-col.perfil', null,
+      h('h1.pr-h1', { text: t('error') }),
+      h('p', null, h('button.pb.pb--pri', { type: 'button', text: t('reintentar'), onclick: reintento })))));
+  }
+  const sinInvita = () => { try { history.replaceState(null, '', location.pathname); } catch (e) {} };
+
+  /* ---------- invitación ---------- */
+  async function invitacion() {
+    const F = await W.LA.app();
+    const inv = /^[0-9a-z]{12}$/.test(INVITA) ? await F.db.ref('invitaciones/' + INVITA).once('value').then(s => s.val()).catch(() => null) : null;
+    if (!inv || !inv.profe) return vencida();
+    const u = F.auth.currentUser;
+    const conCuenta = !!u && !u.isAnonymous;
+    if (conCuenta && await F.db.ref('alumnos/' + inv.profe + '/' + u.uid).once('value').then(s => s.exists()).catch(() => false)) {
+      await W.LA_ESPACIO.unirse(INVITA);
+      sinInvita();
+      return perfil();
+    }
+    const profe = inv.nombreProfe || '';
+    let estado = null, btn = null;
+    const unirme = async () => {
+      btn.disabled = true; estado.textContent = '';
+      try {
+        await W.LA_ESPACIO.unirse(INVITA);
+        sinInvita();
+        await perfil();
+      } catch (e) {
+        btn.disabled = false;
+        if (e && e.message === 'invitacion-vencida') return vencida();
+        console.warn(e);
+        estado.textContent = W.LA && W.LA.motivo ? W.LA.motivo(e) : t('error');
+      }
+    };
+    poner(() => {
+      btn = h('button.pb.pb--pri.perfil__google', { type: 'button', onclick: unirme });
+      if (!conCuenta) btn.insertAdjacentHTML('afterbegin', GOOGLE);
+      btn.append(h('span', { text: t(conCuenta ? 'inv_unirme' : 'inv_google', { profe }) }));
+      estado = h('p.perfil__estado', { role: 'status' });
+      main.append(h('section.pr-wrap.pr-col.perfil.perfil--inv', null,
+        h('p.pr-kicker', { text: t('inv_kicker') }),
+        h('h1.pr-h1', { text: t('inv_titulo', { profe }) }),
+        h('p.pr-lead', { text: t('inv_texto') }),
+        h('div.perfil__acc', null, btn),
+        estado));
+    });
+  }
+  function vencida() {
+    poner(() => main.append(h('section.pr-wrap.pr-col.perfil', null,
+      h('h1.pr-h1', { text: t('inv_vencida') }),
+      h('p.pr-lead', { text: t('inv_vencida_texto') }))));
+  }
+
+  /* ---------- perfil ---------- */
+  async function perfil() {
+    const F = await W.LA.app();
+    const u = F.auth.currentUser;
+    if (!u || u.isAnonymous) return soltar();
+    const p = await W.LA_ESPACIO.miPerfil();
+    if (!p) return soltar();
+    ponerPista(u.uid);
+    poner(() => vistaPerfil(p));
+  }
+  function vistaPerfil(p) {
+    const pila = (p.nombre || '').split(' ')[0];
+    main.append(h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '' },
+      h('h1.pr-h1', { text: t('hola', { nombre: pila }) }),
+      h('ul.perfil__profes', null, p.profes.map(x => h('li', { text: t('tu_profe', { nombre: x.nombre || '—' }) }))),
+      h('div.perfil__acc', null,
+        h('a.pb.pb--sec', { href: 'estudiantes.html?repaso=1', text: t('practicar') }),
+        h('button.pb.pb--ghost', { type: 'button', text: t('salir'), onclick: async () => { ponerPista(null); await W.LA.salir().catch(() => {}); location.replace('estudiantes.html'); } }))));
+  }
+
+  function arrancar() {
+    cargando();
+    (INVITA != null ? invitacion() : perfil()).catch(e => { console.warn(e); vistaError(arrancar); });
+  }
+
+  W.LA_PERFIL = {
+    toma(m) {
+      if (INVITA == null && (LIBRE || !pista())) return false;
+      main = m; activo = true;
+      arrancar();
+      return true;
+    },
+    activo: () => activo,
+    repintar() { if (pintarVista) { main.textContent = ''; pintarVista(); } }
+  };
+})();

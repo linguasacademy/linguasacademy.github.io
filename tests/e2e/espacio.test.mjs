@@ -83,3 +83,66 @@ test('id10() cumple /^[0-9a-z]{10}$/ y no se repite', () => {
   for (let i = 0; i < 200; i++) { const x = E.id10(); assert.match(x, /^[0-9a-z]{10}$/); vistos.add(x); }
   assert.equal(vistos.size, 200);
 });
+
+/* ------------------------------------------------------------ Tarea 4 */
+
+async function conInvitacion() {
+  const fb = crearFalso(base());
+  const P = cargarEspacio(fb, PROFE);
+  const inv = await P.invitacion();
+  return { fb, P, inv };
+}
+
+test('unirse con código vigente une al estudiante y guarda su nombre de Google', async () => {
+  const { fb, inv } = await conInvitacion();
+  const S = cargarEspacio(fb, null, { google: EST });   // sin sesión: entra con Google al unirse
+  const r = await S.unirse(inv.codigo);
+  assert.deepEqual(plano(r), { profe: 'profe1', nombreProfe: 'Ana Gómez' });
+  assert.equal(fb.conGoogle, 1, 'pidió entrar con Google');
+  assert.equal(fb.leer('alumnos/profe1/est1/nombre'), 'Valentina Ríos');
+  assert.equal(fb.leer('estudiantes/est1/nombre'), 'Valentina Ríos');
+  assert.equal(fb.leer('estudiantes/est1/invitacion'), inv.codigo);
+  assert.equal(fb.leer('estudiantes/est1/profes/profe1'), 'Ana Gómez');
+  const perfil = plano(await S.miPerfil());
+  assert.deepEqual(perfil, { nombre: 'Valentina Ríos', profes: [{ uid: 'profe1', nombre: 'Ana Gómez' }] });
+});
+
+test('unirse con código viejo lanza invitacion-vencida', async () => {
+  const { fb, P, inv } = await conInvitacion();
+  await P.nuevaInvitacion();
+  const S = cargarEspacio(fb, EST);
+  await assert.rejects(S.unirse(inv.codigo), e => e.message === 'invitacion-vencida');
+  await assert.rejects(S.unirse('noexiste1234'), e => e.message === 'invitacion-vencida');
+  await assert.rejects(S.unirse('MAL'), e => e.message === 'invitacion-vencida');
+  assert.equal(fb.leer('alumnos/profe1/est1'), null);
+});
+
+test('unirse dos veces no duplica ni cambia la fecha', async () => {
+  const { fb, inv } = await conInvitacion();
+  const S = cargarEspacio(fb, EST);
+  await S.unirse(inv.codigo);
+  const antes = fb.leer('alumnos/profe1/est1');
+  await S.unirse(inv.codigo);
+  assert.deepEqual(fb.leer('alumnos/profe1'), { est1: antes });
+});
+
+test('un estudiante con dos profes; dejar a uno no lo quita del otro; si un profe lo quita, ya no aparece', async () => {
+  const fb = crearFalso(base());
+  const inv1 = await cargarEspacio(fb, PROFE).invitacion();
+  const inv2 = await cargarEspacio(fb, OTRO_PROFE).invitacion();
+  const S = cargarEspacio(fb, EST);
+  await S.unirse(inv1.codigo);
+  await S.unirse(inv2.codigo);
+  assert.deepEqual(plano(await S.miPerfil()).profes.map(p => p.nombre), ['Ana Gómez', 'Bea']);
+  await S.dejarProfe('profe2');
+  assert.equal(fb.leer('alumnos/profe2/est1'), null);
+  assert.equal(fb.leer('estudiantes/est1/profes/profe2'), null);
+  assert.deepEqual(plano(await S.miPerfil()).profes.map(p => p.uid), ['profe1']);
+  await cargarEspacio(fb, PROFE).quitarAlumno('est1');
+  assert.deepEqual(plano(await S.miPerfil()).profes, [], 'el profe lo quitó');
+});
+
+test('miPerfil() de quien no es estudiante devuelve null', async () => {
+  const S = cargarEspacio(crearFalso(base()), EST2);
+  assert.equal(await S.miPerfil(), null);
+});
