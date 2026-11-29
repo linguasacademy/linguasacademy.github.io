@@ -9,7 +9,7 @@ un estudiante anónimo hace la práctica y entrega; el panel la recibe en vivo, 
 vuelve a entregar (sobrescribe); un segundo estudiante entrega desde el teléfono; borrar
 una entrega, archivar y borrar la tarea con la confirmación propia; entregar a una tarea
 borrada (respaldo: copiar el resumen); catálogo sin sesión (enlace sin &tarea); profe
-pendiente → entrar.html?volver=panel.html. Capturas a 1366 y 390.
+rechazado → entrar.html?volver=panel.html. Capturas a 1366 y 390.
 Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
 """
 from __future__ import annotations
@@ -134,7 +134,7 @@ def main():
     api(base, "semilla", {"arbol": {
         "admins": {},
         "profes": {"profe1": {"nombre": "Ana Profe", "correo": "ana@ejemplo.co", "estado": "aprobado"},
-                   "profe3": {"nombre": "Ceci", "correo": "ceci@ejemplo.co", "estado": "pendiente"}}}})
+                   "profe3": {"nombre": "Ceci", "correo": "ceci@ejemplo.co", "estado": "rechazado"}}}})
     try:
         with sync_playwright() as p:
             try:
@@ -342,7 +342,7 @@ def main():
             expect(limpio.locator(".pr-practica[data-fase='inicio']")).to_be_visible()
             assert limpio.locator("a[href*='panel.html']").count() == 0
 
-            # ---------- 14. Profe pendiente o sin sesión → entrar ----------
+            # ---------- 14. Profe rechazado o sin sesión (las cuentas «pendiente» se activan solas desde la fase 4) → entrar ----------
             pend = contexto(browser, base, PENDIENTE).new_page()
             pend.goto(base + "/panel.html")
             pend.wait_for_url(re.compile(r"/entrar\.html\?volver=panel\.html"))

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Vista previa · Lingua's Academy</title>
+<title>Prueba gratis · Lingua's Academy</title>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="canonical" href="https://linguasacademy.github.io/#muestras">
-<!-- Las muestras sueltas se retiraron: ahora cada tablero tiene una vista previa real (vista/<nombre>.html).
+<!-- Las muestras sueltas se retiraron: ahora cualquiera puede probar un tablero completo, gratis.
      Esta página solo redirige los enlaces viejos (muestra.html?t=<nombre>&lang=…):
-     a la vista previa del tablero si ya existe; si no, a la sección «Mira una clase por dentro» de la portada. -->
+     a la prueba del tablero si está en el catálogo; si no, a la sección de muestras de la portada. -->
 <noscript><meta http-equiv="refresh" content="0; url=./#muestras"></noscript>
-<script src="vista/vistas.js?v=2026112201"></script>
+<script src="assets/catalogo.js?v=2026112801"></script>
 <script>
 (function () {
   'use strict';
@@ -19,8 +19,8 @@
   var t = (q.get('t') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
   var lang = (q.get('lang') || '').toLowerCase();
   var sufijo = /^(es|en|pt)$/.test(lang) ? '?lang=' + lang : '';
-  var vistas = Array.isArray(window.VISTAS) ? window.VISTAS : [];
-  var destino = t && vistas.indexOf(t) !== -1 ? 'vista/' + t + '.html' + sufijo : './' + sufijo + '#muestras';
+  var hay = (window.CATALOGO || []).some(function (x) { return x.archivo === t + '.html'; });
+  var destino = t && hay ? t + '.html?probar=1' : './' + sufijo + '#muestras';
   location.replace(destino);
 })();
 </script>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>document.documentElement.classList.add('js')</script>
-<script src="assets/i18n.js?v=2026112801"></script>
+<script src="assets/i18n.js?v=2026112901"></script>
 <meta name="robots" content="noindex">
 <title data-i18n="entrar.meta.titulo">Entrar · Lingua's Academy</title>
 <meta name="description" content="Entrada al catálogo de tableros de Lingua's Academy." data-i18n-content="entrar.meta.descripcion">
@@ -225,6 +225,12 @@
   const revisa = n => n === 1 ? T('entrar.msg.revisa_uno', 'Revisa el campo marcado.') : T('entrar.msg.revisa_varios', 'Revisa los {n} campos marcados.').replace('{n}', n);
   const q = new URLSearchParams(location.search);
   const volver = /^[a-z0-9-]+\.html(\?[a-z0-9=&-]*)?$/i.test(q.get('volver') || '') ? q.get('volver') : 'tableros.html';
+  /* el visitante ya usó su tablero de prueba (abrir.js): el subtítulo lo explica */
+  if (q.get('motivo') === 'prueba') {
+    const lead = document.querySelector('[data-modo="entrar"] .lead');
+    lead.setAttribute('data-i18n', 'entrar.prueba');
+    lead.textContent = T('entrar.prueba', 'Ya usaste tu tablero de prueba. Entra con Google para abrir todos, gratis.');
+  }
 
   const modos = [...document.querySelectorAll('[data-modo]')];
   const ir = (m, foco = true) => {

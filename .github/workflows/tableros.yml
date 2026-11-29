@@ -13,11 +13,6 @@ on:
     paths:
       - 'pendientes/**'
   workflow_dispatch:
-    inputs:
-      regenerar:
-        description: 'Regenerar todas las vistas previas (vista/) con las claves de Firebase'
-        type: boolean
-        default: false
 
 permissions:
   contents: write
@@ -40,14 +35,9 @@ jobs:
         with:
           python-version: '3.12'
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
       - name: Instalar dependencias
         run: |
           python3 -m pip install --quiet cryptography
-          if [ -f herramientas/package.json ]; then npm ci --prefix herramientas --no-audit --no-fund; fi
 
       - name: Abrir sellos y actualizar Firebase
         id: procesar
@@ -56,25 +46,18 @@ jobs:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
         run: python3 herramientas/tablero.py procesar
 
-      - name: Regenerar todas las vistas previas
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.regenerar }}
-        env:
-          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
-        run: python3 herramientas/tablero.py regenerar
-
       - name: Comprobar que no queda ningún original en claro
         if: ${{ !cancelled() }}
         run: python3 herramientas/verificar.py
 
-      - name: Guardar cambios (pendientes/ y vista/)
+      - name: Guardar cambios (pendientes/)
         if: ${{ !cancelled() }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add -A -- pendientes
-          if [ -d vista ]; then git add -A -- vista; fi
           if git diff --cached --quiet; then echo "No hay cambios que guardar."; exit 0; fi
-          git commit -m "Tableros: claves publicadas en Firebase y vistas previas actualizadas"
+          git commit -m "Tableros: claves publicadas en Firebase"
           for intento in 1 2 3; do
             if git pull --rebase origin main && git push origin HEAD:main; then exit 0; fi
             git rebase --abort 2>/dev/null || true
