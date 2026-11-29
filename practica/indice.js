@@ -1,5 +1,6 @@
 /* Generado por herramientas/indice_practica.py a partir de practica/datos/*.js. No lo edites a mano. */
 window.PRACTICA_INDICE = [
+  "a1-donde-esta-coco",
   "a1-el-menu-de-chispa",
   "a1-en-la-mesa-con-la-familia",
   "a1-esta-es-mi-familia",
@@ -28,6 +29,7 @@ window.PRACTICA_INDICE = [
   "a2-la-maleta-perdida",
   "a2-lo-mas-loco-que-he-hecho",
   "a2-me-lo-llevo",
+  "a2-me-puede-ayudar",
   "a2-mesa-para-dos",
   "a2-para-ir-a",
   "a2-que-esta-pasando-aqui",
@@ -59,6 +61,7 @@ window.PRACTICA_INDICE = [
   "b2-si-pero-no"
 ];
 window.PRACTICA_META = {
+  "a1-donde-esta-coco": {"tematica": "casa", "nivel": "A1", "items": 35},
   "a1-el-menu-de-chispa": {"tematica": "comida", "nivel": "A1", "items": 28},
   "a1-en-la-mesa-con-la-familia": {"tematica": "familia", "nivel": "A1", "items": 36},
   "a1-esta-es-mi-familia": {"tematica": "familia", "nivel": "A1", "items": 34},
@@ -87,6 +90,7 @@ window.PRACTICA_META = {
   "a2-la-maleta-perdida": {"tematica": "viajes", "nivel": "A2", "items": 44},
   "a2-lo-mas-loco-que-he-hecho": {"tematica": "experiencias", "nivel": "A2", "items": 36},
   "a2-me-lo-llevo": {"tematica": "compras", "nivel": "A2", "items": 34},
+  "a2-me-puede-ayudar": {"tematica": "viajes", "nivel": "A2", "items": 40},
   "a2-mesa-para-dos": {"tematica": "comida", "nivel": "A2", "items": 35},
   "a2-para-ir-a": {"tematica": "ciudad", "nivel": "A2", "items": 41},
   "a2-que-esta-pasando-aqui": {"tematica": "ciudad", "nivel": "A2", "items": 36},
