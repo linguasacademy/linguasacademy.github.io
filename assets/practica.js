@@ -109,6 +109,7 @@
       'ent.fallo': 'No se pudo entregar. Revisa tu conexión e inténtalo otra vez, o copia el resumen y envíaselo a tu profe.',
       'ent.cerrada': 'Esta tarea ya no recibe entregas. Copia el resumen y envíaselo a tu profe.',
       'ent.copiar': 'Copiar el resumen',
+      'fin.sin_codigo': 'Este enlace no tiene código de entrega: copia el resumen y pégalo en el chat con tu profe. Para entregarla en línea, ábrela desde el enlace de la tarea en el tablero de tu clase.',
       'mas.otra': 'Siguiente práctica'
     },
     en: {
@@ -172,6 +173,7 @@
       'ent.fallo': "Couldn't hand it in. Check your connection and try again, or copy the summary and send it to your teacher.",
       'ent.cerrada': 'This homework no longer takes submissions. Copy the summary and send it to your teacher.',
       'ent.copiar': 'Copy the summary',
+      'fin.sin_codigo': 'This link has no hand-in code: copy the summary and paste it in your chat with your teacher. To hand it in online, open it from the homework link in your class board.',
       'mas.otra': 'Next practice'
     },
     pt: {
@@ -235,6 +237,7 @@
       'ent.fallo': 'Não foi possível entregar. Confira sua conexão e tente de novo, ou copie o resumo e envie ao seu professor.',
       'ent.cerrada': 'Esta tarefa não recebe mais entregas. Copie o resumo e envie ao seu professor.',
       'ent.copiar': 'Copiar o resumo',
+      'fin.sin_codigo': 'Este link não tem código de entrega: copie o resumo e cole no chat com seu professor. Para entregar on-line, abra pelo link da tarefa no quadro da sua aula.',
       'mas.otra': 'Próxima prática'
     }
   };
@@ -1423,7 +1426,7 @@
         h('p', { class: 'pr-muted', text: t('reto.u.' + unidad, { n: n }) + (n < (+r.min || 0) ? ' · ' + t('fin.reto.corto', { a: n, min: r.min }) : '') })) : null,
       enTarea ? bloqueEntrega(estado, caja, copiarBtn) : null,
       enTarea ? estado : null,
-      acciones, enTarea ? null : estado, caja));
+      acciones, enTarea ? null : h('p', { class: 'pr-muted pr-sin-codigo', text: t('fin.sin_codigo') }), enTarea ? null : estado, caja));
   }
 
   /* ---------------- arranque ---------------- */

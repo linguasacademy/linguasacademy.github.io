@@ -84,6 +84,11 @@
     sc.src = 'assets/sin-creditos.js?v=2';
     document.head.appendChild(sc);
 
+    /* Tablero centrado y enlace de la tarea con código de entrega (28 nov. 2026) */
+    const aj = document.createElement('script');
+    aj.src = 'assets/tablero-ajustes.js?v=1';
+    document.head.appendChild(aj);
+
     if (esProfe) {
       const st = document.createElement('style');
       st.id = 'vivoStyle';
