@@ -486,6 +486,15 @@ p.lead{margin:0 0 14px;max-width:62ch}
   .cel{min-height:88px;font-size:13.5px}
 }
 
+/* Consignas con paso a paso (29 nov. 2026) */
+.instr--pasos{align-items:flex-start}
+.instr--pasos>svg{margin-top:3px}
+.instr__txt{display:grid;gap:6px;min-width:0}
+.instr__para{margin:0;font-style:normal;font-weight:600}
+.pasos{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;counter-reset:paso;font-style:normal}
+.pasos li{counter-increment:paso;display:inline-flex;align-items:baseline;gap:7px}
+.pasos li::before{content:counter(paso);flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--mcol);color:#fff;font:700 13px/1 var(--texto);transform:translateY(-1px)}
+
 /* ===== Estilo de la web de Lingua's Academy (assets/tokens.css · site.css) ===== */
 :root{
   --papel:#F3F0E7; --hoja:#FFFFFF; --tinta:#1E3F2F; --tinta2:#2C4A3B; --ayuda:#4A6558; --linea:#D3D9D0;
@@ -629,6 +638,11 @@ const semilla=s=>{azar=mulberry(hash(s))};
 /* sello de pasaporte: pieza de progreso */
 const sello=(c='#2E8A4E',s=24,lleno=true)=>`<span style="color:${lleno?c:'#ffffff66'};display:inline-flex">${ic(lleno?'circle-check':'circle',s)}</span>`;
 const MANO=ic('info',22);
+/* consigna: una línea (instr) o, mejor, el paso a paso (pasos) con su para qué (para). Ver LEEME, «Consignas humanas». */
+const consigna=(t,s)=>{const p=t.pasos||s.pasos;
+  if(!p||!p.length)return `<div class="instr">${MANO}<span>${t.instr||s.instr||''}</span></div>`;
+  const para=t.para||s.para;
+  return `<div class="instr instr--pasos">${MANO}<div class="instr__txt">${para?`<p class="instr__para">${para}</p>`:''}<ol class="pasos">${p.map(x=>`<li>${x}</li>`).join('')}</ol></div></div>`};
 const IC={intro:ic('message-circle',26),obj:ic('target',26),cont:ic('book-open',26),res:ic('list-checks',26),tarea:ic('clipboard-check',26)};
 const MOM={intro:{n:'INTRODUCCIÓN',c:'var(--terra)'},obj:{n:'OBJETIVOS',c:'var(--mostaza)'},cont:{n:'ACTIVIDAD',c:'var(--mar)'},res:{n:'RESUMEN',c:'var(--ciruela)'},tarea:{n:'TAREA',c:'var(--verde)'}};
 const TITULO='¿Y qué te dijo?';
@@ -785,7 +799,7 @@ function pintar(){
   lam.innerHTML=`<header class="cab"><div class="icono">${IC[s.m]}</div><h1>${TITULO}</h1><span class="sello-cab">Entre amigos · Colombia</span></header>
    <div class="tagrow"><div class="tag">${m.n}${s.n?`<i>${s.n}</i>`:''}</div><div class="sub">${s.t}</div><div class="min">${s.min} MIN</div>
      <div class="tabs" role="tablist">${tabs.length>1?tabs.map((x,i)=>`<button role="tab" class="${x.extra?'extra':''}" aria-selected="${i===estado.tab}" data-t="${i}">${x.lab||i+1}</button>`).join(''):''}</div></div>
-   <div class="instr">${MANO}<span>${t.instr||s.instr||''}</span></div>
+   ${consigna(t,s)}
    <div class="panel" id="panel"></div>
    <div class="pie"><div class="editbar"><b>Añadir aquí</b>
        <button class="chipadd" data-add="video">${ic('play',16)} Video de YouTube</button><button class="chipadd" data-add="imagen">${ic('image',16)} Imagen para describir</button>
@@ -972,7 +986,7 @@ const BUSCA=[
 function rBusca(root){
   let orden=barajar(BUSCA.map((_,k)=>k)),i=0,hallados=new Set(),fallos=0;
   root.innerHTML=`<div class="busca"><div class="puntos">${foto('cafe',1280,'',false)}${BUSCA.map((p,k)=>`<button class="pto" data-k="${k}" style="left:${p.x}%;top:${p.y}%" aria-label="Punto ${k+1}">${k+1}</button>`).join('')}</div>${credito('cafe')}
-   <div class="busca-lado"><p class="en" style="margin:0">Tu profe lee en voz alta. Tú buscas y tocas el círculo.</p><div class="pedido"></div><div class="fb"></div><ul class="hallados"></ul>
+   <div class="busca-lado"><div class="pedido"></div><div class="fb"></div><ul class="hallados"></ul>
    <div class="fila"><span class="hueco"></span><button class="mini re">${ic('rotate-ccw',16)} Empezar de nuevo</button></div></div></div>`;
   const pinta=()=>{
     $('.pedido',root).innerHTML=i<orden.length?`<span class="cuenta">${i+1} / ${BUSCA.length}</span><p class="q">Toca: <b>${BUSCA[orden[i]].w}</b></p><p class="en" style="margin:0">${BUSCA[orden[i]].en}</p>`
@@ -1019,7 +1033,7 @@ function rCena(root){
   const lado=$('.cena-lado',root);
   const pinta=()=>{
     $$('.pto',root).forEach(b=>{const k=+b.dataset.k;b.classList.toggle('visto',vistos.has(k));b.classList.toggle('sel',k===sel)});
-    if(sel<0){lado.innerHTML=`<h2 class="t">La cena del viernes</h2><p class="lead">Camila no fue a la cena y te pregunta: <span class="es">«¿Y qué te dijeron?»</span></p><p class="en">Toca a cada persona: lee lo que dijo y cuéntaselo a Camila.</p><p class="cuenta">${vistos.size} / ${PERSONAS.length}</p>`;return}
+    if(sel<0){lado.innerHTML=`<h2 class="t">La cena del viernes</h2><p class="lead">Camila no fue a la cena y te pregunta: <span class="es">«¿Y qué te dijeron?»</span></p><p class="cuenta">${vistos.size} / ${PERSONAS.length}</p>`;return}
     const p=PERSONAS[sel];
     lado.innerHTML=`<p class="paso-j">${sel+1} · ${p.n} dijo:</p><div class="bocadillo">${p.dice}</div>${p.gl?`<p class="en" style="margin:4px 0 0">${p.gl}</p>`:''}
      <p class="en">Primero dilo tú: <span class="es">${p.n} dijo que…</span></p>
@@ -1044,8 +1058,7 @@ function rGramatica(root){
       <p>Cambian también las personas: <span class="es">mi → su · me gusta → le gustaba</span></p>
       <p>Y las palabras de tiempo: <span class="es">mañana → al día siguiente · el mes pasado → el mes anterior</span></p>
       <p class="en" style="margin-top:6px">English can drop «that». Spanish never drops <span class="es">que</span>: <span class="es">Me dijo <b>que</b> estaba cansada.</span></p></div></div>
-    <div><div class="interr lugares" role="group" aria-label="Tipo de frase">${CAMBIOS.map(c=>`<button data-m="${c.k}" aria-pressed="false">${ic(c.ic,18)} ${c.n}</button>`).join('')}</div><p class="regla-mini"></p><div class="pares"></div>
-     <p class="en">Lee la frase de la cena. Dila contada. Después toca para comprobar.</p></div></div>`;
+    <div><div class="interr lugares" role="group" aria-label="Tipo de frase">${CAMBIOS.map(c=>`<button data-m="${c.k}" aria-pressed="false">${ic(c.ic,18)} ${c.n}</button>`).join('')}</div><p class="regla-mini"></p><div class="pares"></div></div></div>`;
   const pinta=()=>{const c=CAMBIOS.find(x=>x.k===modo);$$('.lugares button',root).forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===modo));
     $('.regla-mini',root).innerHTML=c.regla;
     $('.pares',root).innerHTML=c.f.map((p,k)=>{const id=modo+k;return `<button class="par giro ${abiertos.has(id)?'abierto':''}" data-id="${id}"><span class="es">${p[0]}</span>${abiertos.has(id)?`<span class="contado-l">${ic('message-circle',16)} ${p[1]}</span>`:`<span class="en">Toca para ver cómo se cuenta</span>`}</button>`}).join('');
@@ -1073,11 +1086,11 @@ function rGramatica(root){
 
 SECS.push(
  {id:'intro',m:'intro',t:'¿Quién te cuenta las noticias?',min:4,tabs:[
-   {k:'busca',instr:'Busca y toca en la foto lo que te dice tu profe.',r:rBusca},
-   {k:'charla',instr:'Abre las palabras clave. Después abre una pregunta y responde.',r:rCharla}]},
+   {k:'busca',instr:'Busca y toca en la foto lo que te dice tu profe.',para:'Antes de empezar, mira bien la foto.',pasos:['Tu profe nombra algo','Búscalo y tócalo','Dilo con tus palabras'],r:rBusca},
+   {k:'charla',instr:'Abre las palabras clave. Después abre una pregunta y responde.',para:'¿Quién te cuenta a ti las noticias de la familia o del trabajo?',pasos:['Abre las palabras clave','Elige una pregunta','Respóndele a tu profe como en una charla'],r:rCharla}]},
  {id:'a1',m:'cont',n:'1',t:'La cena del viernes',min:8,tabs:[
-   {k:'cena',instr:'Toca a cada persona de la foto. Lee lo que dijo y cuéntaselo a Camila.',r:rCena},
-   {k:'gram',instr:'Lee la regla. Toca un tipo de frase, dila contada y comprueba.',r:rGramatica}]}
+   {k:'cena',instr:'Toca a cada persona de la foto. Lee lo que dijo y cuéntaselo a Camila.',para:'Camila no pudo ir a la cena del viernes y quiere saberlo todo.',pasos:['Toca a una persona','Lee lo que dijo','Cuéntaselo a Camila: «Me dijo que…»'],r:rCena},
+   {k:'gram',instr:'Lee la regla. Toca un tipo de frase, dila contada y comprueba.',para:'Cuando cuentas lo que alguien dijo, el verbo da un paso atrás.',pasos:['Mira cómo cambia el verbo','Toca un tipo de frase','Dila contada y comprueba'],r:rGramatica}]}
 );
 
 reiniciaCrono();pintar();conectar();
