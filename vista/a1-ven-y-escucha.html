@@ -950,7 +950,6 @@ function editarBloque(s,b,nuevo,alGuardar){
 const U=(id,w=1280)=>`https://images.unsplash.com/${id}?auto=format&w=${w}&q=70`;
 const FOTOS={
 sala:{id:'photo-1666585958641-4f70887372a1',alt:'Una sala con un sofá gris, una mesa redonda, una planta y una lámpara',a:'S.Group Official',p:'https://images.unsplash.com/photo-1666585958641-4f70887372a1'},
-cocina:{id:'photo-1779078652919-8d2942dfbe48',alt:'Una cocina con una nevera grande, una mesa redonda y sillas blancas',a:'Franco Debartolo',p:'https://images.unsplash.com/photo-1779078652919-8d2942dfbe48'},
 biblia:{id:'photo-1600019246742-3b66977db044',alt:'Unas manos sostienen una Biblia negra',a:'Priscilla Du Preez',p:'https://unsplash.com/photos/hands-holding-black-holy-bible-A5ORfo8CM1E'},
 grupo:{id:'photo-1573878587306-c6723c815090',alt:'Cuatro personas sentadas en sillas cerca de una ventana, conversando',a:'AllGo',p:'https://unsplash.com/photos/four-persons-sitting-on-chairs-near-window-during-daytime-1GEsAeUv5dU'},
 lectura:{id:'photo-1604882737206-8a000c03d8fe',alt:'Una persona lee un libro abierto en una mesa de madera, con una taza de café',a:'Priscilla Du Preez',p:'https://unsplash.com/photos/person-reading-book-on-wooden-table-4Gi3H-4evlk'},
@@ -970,13 +969,16 @@ const PALCLAVE=[
  {k:'mensaje',es:'el mensaje',en:'the message, the talk (at church)',img:'iglesia',e:[['Me gustaría entender <mark>el mensaje</mark>.','I would like to understand the message.'],['<mark>El mensaje</mark> del domingo fue muy bonito.','Sunday’s message was very nice.']]}];
 function ventanaPalabra(p){abrir(`${foto(p.img,800,'class="pop-foto"',false)}<p class="glosa-big">${p.es}</p><p class="glosa-en">${p.en}</p><div class="ejs">${p.e.map(x=>ej(x[0],x[1])).join('')}</div>`)}
 function rIntro(root){
-  root.innerHTML=`<div class="puntos foto-pts">${foto('sala',1280,'',false)}${SALA.map((s,k)=>`<button class="pto tapa" data-k="${k}" style="left:${s.x}%;top:${s.y}%" aria-label="Circle ${k+1}">${k+1}</button>`).join('')}</div>${credito('sala')}
-   <div class="fila" style="margin-top:8px"><p class="lead preg-intro" style="margin:0;flex:1;min-width:240px">The Spanish group meets in this room. Say the number first, then tap the circle: do you know the word?</p><button class="mini re" aria-label="Start again">${ic('rotate-ccw',16)}</button></div>
+  let n=0;const T=18;
+  const txt0='Tap the tiles. Who are these people? What are they doing?';
+  root.innerHTML=`<div class="foto">${foto('grupo',1280,'',false)}<div class="baldosas">${Array.from({length:T},(_,k)=>`<button class="bald" aria-label="Tile ${k+1}"></button>`).join('')}</div></div>${credito('grupo')}
+   <div class="fila" style="margin-top:8px"><p class="lead preg-intro" style="margin:0;flex:1;min-width:240px">${txt0}</p><button class="mini todo">${ic('eye',16)} Show the whole photo</button><button class="mini re" aria-label="Start again">${ic('rotate-ccw',16)}</button></div>
    <div class="chips"><span class="en">Key words for today — tap to open:</span>${PALCLAVE.map(p=>`<button class="chip" data-k="${p.k}">${p.es}</button>`).join('')}</div>`;
   const msg=$('.preg-intro',root);
-  const ver=()=>{const n=$$('.pto.visto',root).length;if(n>=SALA.length)msg.innerHTML='<b>La sala de la reunión.</b> <span class="es">¿Qué hay en tu sala? ¿Dónde lees?</span> <span class="en">Answer in Spanish: En mi sala hay…</span>'};
-  $$('.pto',root).forEach(b=>b.onclick=()=>{const s=SALA[+b.dataset.k];if(b.classList.contains('visto'))return;b.classList.add('visto');b.innerHTML=`<span class="et">${s.es}</span>`;b.title=s.en;ver()});
-  $('.re',root).onclick=()=>{$$('.pto',root).forEach((b,k)=>{b.classList.remove('visto');b.textContent=k+1});msg.innerHTML='The Spanish group meets in this room. Say the number first, then tap the circle: do you know the word?'};
+  const ver=()=>{msg.innerHTML=n>=9?'<b>Un grupo de español.</b> <span class="es">¿Qué hacen? ¿Hablan, leen, escuchan?</span> <span class="en">Answer in Spanish: Hablan… Escuchan…</span>':txt0};
+  $$('.bald',root).forEach(b=>b.onclick=()=>{if(b.classList.contains('fuera'))return;b.classList.add('fuera');n++;ver()});
+  $('.todo',root).onclick=()=>{$$('.bald',root).forEach(b=>b.classList.add('fuera'));n=T;ver()};
+  $('.re',root).onclick=()=>{$$('.bald',root).forEach(b=>b.classList.remove('fuera'));n=0;ver()};
   $$('.chip',root).forEach(b=>b.onclick=()=>{b.classList.add('visto');ventanaPalabra(PALCLAVE.find(p=>p.k===b.dataset.k))})}
 
 const ESTO=[
@@ -1056,6 +1058,14 @@ function rGramatica(root){
 /* --- motor de series (un ítem a la vez) --- */
 
 /* --- Actividad 2 · RECONOCE (oído): el profe da la orden, tú tocas el círculo --- */
+const ORDENES=[
+ {r:0,es:'Siéntate en el sofá.',en:'Sit down on the sofa.'},
+ {r:1,es:'Pon la Biblia en la mesa.',en:'Put the Bible on the table.'},
+ {r:3,es:'Prende la lámpara, por favor.',en:'Turn on the lamp, please.'},
+ {r:1,es:'Pon las tazas de café en la mesa.',en:'Put the coffee cups on the table.'},
+ {r:2,es:'Mira la planta. ¡Qué bonita!',en:'Look at the plant. How pretty!'},
+ {r:0,es:'Ven, siéntate aquí, en el sofá.',en:'Come, sit here, on the sofa.'},
+ {r:3,es:'Lee cerca de la lámpara.',en:'Read near the lamp.'}].map(o=>Object.assign({img:'sala',pts:SALA},o));
 
 /* --- Actividad 2 · MANIPULA: escribe la orden --- */
 
@@ -1077,7 +1087,7 @@ function rGramatica(root){
 
 SECS.push(
  {id:'intro',m:'intro',t:'La sala del grupo',min:5,tabs:[
-   {k:'foto',instr:'Say the number, then tap the circle to see the word. Then open the key words.',r:rIntro},
+   {k:'foto',instr:'Tap the tiles to see the photo. Then open the key words.',r:rIntro},
    {k:'esto',instr:'Open a question, tap your answer and say the whole sentence.',r:rEsto}]},
  {id:'a1',m:'cont',n:'1',t:'El chat del grupo',min:10,tabs:[
    {k:'chat',instr:'Read message by message with your teacher. You are «Tú».',r:rDialogo},
