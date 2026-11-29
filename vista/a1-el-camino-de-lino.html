@@ -585,68 +585,91 @@ button.par.abierto{background:var(--mostazaf);border-color:var(--tinta)}
 .ayuda{margin-top:8px}
 @media (max-width:760px){.gram,.busca,.cena,.dos-r{grid-template-columns:minmax(0,1fr)}.pto{width:34px;height:34px;font-size:15px}}
 @media (prefers-reduced-motion:reduce){.rueda.gira{animation:none}}
-/* ===== El camino de Lino (juego de plataformas por retos) ===== */
-.cl{display:grid;gap:10px;max-width:860px;margin:0 auto}
-.cl-hud{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 14px;border:2.5px solid var(--tinta);border-radius:14px;background:var(--hoja)}
-.cl-tit{font:600 19px var(--display);letter-spacing:-.01em}
-.cl-hud-d{font:600 14px var(--mono);color:var(--ayuda);display:inline-flex;align-items:center;gap:6px}
-.cl-st{display:inline-flex;gap:2px;margin-left:auto;color:var(--mostaza)}
-.cl-st i{display:inline-flex;color:#B9C2BB}.cl-st i.on{color:var(--naranja)}.cl-st i.on svg{fill:currentColor}
-.cl-pant{border:2.5px solid var(--tinta);border-radius:14px;overflow:hidden;background:#E3F1FB;width:min(100%,76vh);margin:0 auto;box-shadow:var(--sombra)}
-.cl-pant canvas{display:block;width:100%;height:auto;aspect-ratio:2/1;image-rendering:pixelated;image-rendering:crisp-edges;margin:0 auto}
-.cl-carta{min-height:120px}
-.cl-reglas{display:grid;gap:4px;padding:12px 16px;border-radius:14px;background:var(--marf);border:2px solid var(--mar)}
+/* ===== El camino de Lino v2 (aventura de exploración) ===== */
+.cl{display:grid;gap:12px;max-width:900px;margin:0 auto}
+.cl-esc{position:relative;border-radius:22px;overflow:hidden;background:#BFE1F6;box-shadow:0 1px 0 rgba(30,63,47,.08),0 14px 34px -14px rgba(30,63,47,.45);outline:1px solid rgba(30,63,47,.12)}
+.cl-esc canvas{display:block;width:100%;touch-action:manipulation}
+.cl-hud{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+.cl-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:600 14px var(--texto);color:var(--tinta);box-shadow:0 2px 10px -4px rgba(30,63,47,.35)}
+.cl-pill b{font:600 16px var(--display);letter-spacing:-.01em}
+.cl-pill svg{color:var(--naranja)}
+.cl-st{display:inline-flex;gap:1px}.cl-st i{display:inline-flex;color:#B9C2BB}.cl-st i.on{color:var(--naranja)}.cl-st i.on svg{fill:currentColor}
+.cl-nota{position:absolute;left:50%;bottom:14px;transform:translate(-50%,10px);opacity:0;transition:opacity .25s,transform .25s cubic-bezier(.23,1,.32,1);pointer-events:none;max-width:calc(100% - 24px)}
+.cl-nota.on{opacity:1;transform:translate(-50%,0)}
+.cl-nota span{display:block;padding:9px 16px;border-radius:14px;background:var(--tinta);color:#fff;font:500 16px var(--texto);box-shadow:0 8px 20px -8px rgba(0,0,0,.5);text-align:center}
+.cl-nota .es{color:var(--lima)}.cl-nota small{opacity:.75}
+.cl[data-vista="mapa"] .cl-ctr,.cl[data-vista="meta"] .cl-ctr,.cl[data-vista="faro"] .cl-ctr{display:none}
+.cl-ctr{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.cl-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:58px;height:54px;padding:0 14px;border-radius:16px;border:0;background:var(--hoja);color:var(--tinta);font:600 15px var(--texto);box-shadow:0 1px 0 rgba(30,63,47,.1),0 6px 14px -8px rgba(30,63,47,.6),inset 0 0 0 1.5px rgba(30,63,47,.14);cursor:pointer;transition:transform .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.cl-b:active{transform:translateY(2px) scale(.97);box-shadow:inset 0 0 0 1.5px rgba(30,63,47,.2)}
+.cl-b:disabled{opacity:.4;cursor:default}
+.cl-b[data-a="U"]{background:var(--naranja);color:#fff;min-width:110px}
+.cl[data-modo="bosque"] .cl-b[data-a="D"]{display:none}
+.cl[data-modo="rio"] .cl-b[data-a="L"]{display:none}
+.cl-teclas{flex-basis:100%;text-align:center;font:500 13px var(--mono);color:var(--ayuda)}
+@media (hover:none){.cl-teclas{display:none}.cl-b{height:62px;min-width:66px}.cl-b[data-a="U"]{min-width:96px}}
+.cl-carta{min-height:60px}
+.cl-tip{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;padding:12px 16px;border-radius:16px;background:var(--marf);font-size:17px}
+.cl-tip svg{flex:none;margin-top:2px;color:var(--mar)}
+.cl-album{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--hoja);box-shadow:inset 0 0 0 1.5px var(--linea)}
+.cl-album>b{display:inline-flex;gap:6px;align-items:center;font:600 13px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--ayuda);margin-right:4px}
+.cl-ch{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:var(--mostazaf);font-size:16px;animation:cl-in .35s cubic-bezier(.23,1,.32,1)}
+.cl-ch img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+.cl-ch:not(:has(img)){padding-left:10px}
+.cl-ch small{color:var(--ayuda);font-size:13px}
+.cl-vacio{color:var(--ayuda);font-size:15px}
+@keyframes cl-in{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+.cl-reglas{display:grid;gap:4px;padding:14px 18px;border-radius:18px;background:var(--marf)}
 .cl-reglas p{margin:0;font-size:17px}
-.cl-mapa{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px}
-.cl-nv{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border:2.5px solid var(--tinta);border-radius:14px;background:var(--hoja);box-shadow:3px 3px 0 var(--tinta);font:500 16px var(--texto);color:var(--tinta);cursor:pointer}
-.cl-nv:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--tinta)}
-.cl-nv:disabled{opacity:.55;box-shadow:none;cursor:not-allowed;background:var(--papel)}
-.cl-nv.hecho{background:var(--mostazaf)}
-.cl-nv-n{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--lima);border:2px solid var(--tinta);font:700 18px var(--mono)}
-.cl-nv-t{display:grid;flex:1;min-width:0}.cl-nv-t small{color:var(--ayuda);font-size:14px}
-.cl-nv-e{display:inline-flex;margin-top:4px;color:var(--ayuda)}.cl-nv-e .cl-st{margin:0}
-.cl-final,.cl-cierre{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:12px 16px;border-radius:14px;background:var(--mostazaf);border:2px solid var(--mostaza)}
+.cl-mapa{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}
+.cl-nv{position:relative;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;text-align:left;padding:14px;border:0;border-radius:18px;background:var(--hoja);color:var(--tinta);font:500 16px var(--texto);cursor:pointer;box-shadow:0 1px 0 rgba(30,63,47,.08),0 10px 24px -14px rgba(30,63,47,.55),inset 0 0 0 1.5px rgba(30,63,47,.1);transition:transform .15s}
+.cl-nv:hover:not(:disabled){transform:translateY(-2px)}
+.cl-nv:disabled{opacity:.55;cursor:not-allowed;box-shadow:inset 0 0 0 1.5px var(--linea);background:var(--papel)}
+.cl-nv-ic{grid-row:span 2;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--lima);color:var(--tinta)}
+.cl-nv.m-rio .cl-nv-ic{background:#CFE7F7;color:var(--mar)}.cl-nv.m-cueva .cl-nv-ic{background:#2C3D33;color:var(--cielo)}.cl-nv.m-cielo .cl-nv-ic{background:#F8E5DA;color:var(--naranja)}
+.cl-nv-t{display:grid;min-width:0}.cl-nv-t small{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ayuda)}
+.cl-nv-t b{font:600 18px/1.2 var(--display)}.cl-nv-t span{font-size:14px;color:var(--ayuda)}
+.cl-nv-e{grid-column:2;display:inline-flex;align-items:center;gap:4px;color:var(--ayuda)}
+.cl-nv.hecho{box-shadow:inset 0 0 0 2px var(--mostaza),0 10px 24px -14px rgba(30,63,47,.55)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cl-final,.cl-cierre{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:14px 18px;border-radius:18px;background:var(--mostazaf)}
 .cl-final p{margin:4px 0 0}
-.cl-letrero{padding:14px 16px;border:2.5px solid var(--tinta);border-radius:14px;background:var(--hoja)}
-.cl-antes{margin:0 0 8px;font:600 15px var(--mono);color:var(--ayuda);text-transform:uppercase;letter-spacing:.04em}
-.cl-mu{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
-.cl-mu li{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:12px;background:var(--papel)}
-.cl-mu img{width:64px;height:48px;object-fit:contain;border-radius:8px;background:var(--hoja);flex:none}
-.cl-mu .es{font-size:19px;display:block}.cl-mu small{color:var(--ayuda);font-size:14px}
-.cl-nota{margin:10px 0 0;font-size:17px}
-.cl-fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
-.cl-fbw{margin-bottom:8px}
-.cl-fb{display:flex;gap:8px;align-items:flex-start;padding:8px 12px;border-radius:12px;font-size:17px;border:2px solid}
-.cl-fb.ok{background:var(--okf);border-color:var(--ok)}.cl-fb.ok svg{color:var(--ok);flex:none;margin-top:2px}
-.cl-fb.mal{background:var(--malf);border-color:var(--mal)}.cl-fb.mal svg{color:var(--mal);flex:none;margin-top:2px}
-.cl-reto{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border:2.5px solid var(--tinta);border-radius:14px;background:var(--hoja)}
-.cl-reto:has(.cl-guia){flex-wrap:wrap}
-.cl-guia{flex-basis:100%;margin:0;display:flex;gap:8px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:var(--marf);font-size:16px}
+.cl-fbw{margin-bottom:10px}
+.cl-fb{display:flex;gap:8px;align-items:flex-start;padding:10px 14px;border-radius:14px;font-size:17px;animation:cl-in .3s cubic-bezier(.23,1,.32,1)}
+.cl-fb.ok{background:var(--okf);color:var(--tinta)}.cl-fb.ok svg{color:var(--ok);flex:none;margin-top:2px}
+.cl-fb.mal{background:var(--malf);color:var(--tinta)}.cl-fb.mal svg{color:var(--mal);flex:none;margin-top:2px}
+.cl-reto{position:relative;padding:16px 18px;border-radius:20px;background:var(--hoja);box-shadow:0 12px 28px -16px rgba(30,63,47,.55),inset 0 0 0 1.5px rgba(30,63,47,.1);animation:cl-in .3s cubic-bezier(.23,1,.32,1)}
+.cl-etq{display:inline-block;margin-bottom:8px;padding:3px 10px;border-radius:999px;background:var(--marf);color:var(--mar);font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.cl-rf{display:flex;gap:16px;align-items:flex-start}
+.cl-guia{margin:0 0 10px;display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--marf);font-size:16px}
 .cl-guia svg{flex:none;margin-top:2px;color:var(--mar)}
-.cl-img{margin:0;flex:0 0 min(38%,240px);display:grid;gap:2px}
-.cl-img img{width:100%;max-height:26vh;object-fit:contain;border-radius:12px;background:var(--papel)}
+.cl-img{margin:0;flex:0 0 min(36%,220px);display:grid;gap:2px}
+.cl-img img{width:100%;max-height:24vh;object-fit:contain;border-radius:14px;background:var(--papel)}
 .cl-img figcaption{font-size:11px;color:var(--ayuda)}
 .cl-cuerpo{flex:1;min-width:0}
-.cl-preg{margin:0 0 10px;font:500 21px/1.3 var(--display)}
+.cl-preg{margin:0 0 12px;font:500 22px/1.3 var(--display)}
 .cl-ops{display:flex;flex-wrap:wrap;gap:8px}
-.cl-op,.cl-pz{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
-.cl-op kbd,.cl-pz kbd{font:600 12px var(--mono);border:1.5px solid var(--linea);border-radius:6px;padding:0 5px;color:var(--ayuda);background:var(--papel)}
-.cl-pz:disabled{opacity:.35;cursor:default}
-.cl-frase{min-height:34px;margin:0 0 10px;font:600 22px var(--texto);display:flex;flex-wrap:wrap;gap:6px}
-.cl-frase span{padding:2px 8px;border-radius:8px;background:#F8E5DA;border-bottom:3px solid var(--naranja)}
-.cl-frase .cl-hueco{background:none;border-bottom:3px dashed var(--linea);color:var(--linea)}
-.cl-esc{display:flex;flex-wrap:wrap;gap:8px}
-.cl-in{flex:1 1 200px;min-height:48px;padding:0 14px;font:500 19px var(--texto);border:2.5px solid var(--tinta);border-radius:12px;background:var(--papel);color:var(--tinta)}
+.cl-op,.cl-pz{display:inline-flex;align-items:center;gap:8px;cursor:pointer;border-radius:14px;border:0;box-shadow:inset 0 0 0 2px var(--tinta)}
+.cl-op kbd,.cl-pz kbd{font:600 12px var(--mono);border-radius:6px;padding:1px 6px;color:var(--ayuda);background:var(--papel)}
+.cl-pz:disabled{opacity:.3;cursor:default}
+.cl-frase{min-height:40px;margin:0 0 10px;font:600 22px var(--texto);display:flex;flex-wrap:wrap;gap:6px}
+.cl-frase span{padding:3px 10px;border-radius:10px;background:#F8E5DA}
+.cl-frase .cl-hueco{background:none;box-shadow:inset 0 -3px 0 var(--linea);min-width:60px}
+.cl-ayuda{margin:0;color:var(--ayuda);font-size:15px}
+.cl-escr{display:flex;flex-wrap:wrap;gap:8px}
+.cl-in{flex:1 1 200px;min-height:50px;padding:0 16px;font:500 19px var(--texto);border:0;border-radius:14px;background:var(--papel);color:var(--tinta);box-shadow:inset 0 0 0 2px var(--tinta)}
 .cl-rutas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .cl-profe{margin:6px 0 0;display:flex;gap:6px;align-items:center;color:var(--ayuda);font-size:15px}
-.cl-metaw{padding:14px 16px;border:2.5px solid var(--tinta);border-radius:14px;background:var(--hoja)}
+.cl-fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.cl-metaw{padding:16px 18px;border-radius:20px;background:var(--hoja);box-shadow:0 12px 28px -16px rgba(30,63,47,.55),inset 0 0 0 1.5px rgba(30,63,47,.1)}
 .cl-metaw p{margin:6px 0}
-.cl-metat{font:600 22px var(--display)!important;display:flex;gap:8px;align-items:center;color:var(--tinta)}
+.cl-metat{font:600 24px var(--display)!important;display:flex;gap:8px;align-items:center}
 .cl-metat svg{color:var(--naranja)}
-.cl-rep{margin-top:8px;padding:10px 14px;border-radius:12px;background:var(--papel)}
+.cl-rep{margin-top:10px;padding:12px 16px;border-radius:14px;background:var(--papel)}
 .cl-rep ul{margin:6px 0 0;padding-left:20px}.cl-rep li{margin:3px 0}
-@media (max-width:620px){.cl-reto{flex-direction:column}.cl-img{flex-basis:auto;width:100%}.cl-st{margin-left:0}}
-@media (prefers-reduced-motion:reduce){.cl-nv:active{transform:none}}
+@media (max-width:620px){.cl-rf{flex-direction:column}.cl-img{flex-basis:auto;width:100%}.cl-hud{top:8px;left:8px;right:8px}.cl-pill{padding:4px 10px;font-size:13px}.cl-pill b{font-size:14px}}
+@media (hover:none){.cl-op kbd,.cl-pz kbd{display:none}}
+@media (prefers-reduced-motion:reduce){.cl-nv,.cl-b,.cl-nota{transition:none}.cl-ch,.cl-fb,.cl-reto{animation:none}}
 /* demo: tarjetas que se destapan */
 .mira{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .mira-c{display:grid;gap:6px;padding:8px;border:2.5px solid var(--tinta);border-radius:14px;background:var(--hoja);box-shadow:3px 3px 0 var(--tinta);cursor:pointer;text-align:center;font:500 16px var(--texto);color:var(--tinta)}
@@ -682,7 +705,7 @@ button.par.abierto{background:var(--mostazaf);border-color:var(--tinta)}
   <aside id="lado" aria-label="Mapa de la clase">
     <div class="ficha">
       <b>El camino de Lino</b>
-      <span>Español · A1 · niños · 15 min</span>
+      <span>Español · A1 · niños · 20 min</span>
       <span>Consignas en español · Demo del juego de plataformas</span>
     </div>
         <div class="indice" id="indice"></div>
@@ -694,7 +717,7 @@ button.par.abierto{background:var(--mostazaf);border-color:var(--tinta)}
 
 <script>
 (()=>{'use strict';
-const ICO={"arrow-right": "<path d=\"M5 12h14\" /> <path d=\"m12 5 7 7-7 7\" />", "book-open": "<path d=\"M12 5v16\" /> <path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "circle": "<circle cx=\"12\" cy=\"12\" r=\"10\" />", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m16 9-5.5 5.5L8 12\" />", "circle-help": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5\" /> <path d=\"M12 17h.01\" />", "clipboard-check": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" /> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /> <path d=\"m9 14 2 2 4-4\" />", "dices": "<rect width=\"12\" height=\"12\" x=\"2\" y=\"10\" rx=\"2\" ry=\"2\" /> <path d=\"m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6\" /> <path d=\"M6 18h.01\" /> <path d=\"M10 14h.01\" /> <path d=\"M15 6h.01\" /> <path d=\"M18 9h.01\" />", "external-link": "<path d=\"M15 3h6v6\" /> <path d=\"M10 14 21 3\" /> <path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\" />", "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />", "info": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />", "lightbulb": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /> <path d=\"M9 18h6\" /> <path d=\"M10 22h4\" />", "list-checks": "<path d=\"M13 5h8\" /> <path d=\"M13 12h8\" /> <path d=\"M13 19h8\" /> <path d=\"m3 17 2 2 4-4\" /> <path d=\"m3 7 2 2 4-4\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "map": "<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\" /> <path d=\"M15 5.764v15\" /> <path d=\"M9 3.236v15\" />", "message-circle": "<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\" />", "play": "<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" />", "star": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\" />", "target": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <circle cx=\"12\" cy=\"12\" r=\"6\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" />", "trophy": "<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\" /> <path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\" /> <path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\" /> <path d=\"M4 22h16\" /> <path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\" /> <path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />"};
+const ICO={"arrow-right": "<path d=\"M5 12h14\" /> <path d=\"m12 5 7 7-7 7\" />", "book-open": "<path d=\"M12 5v16\" /> <path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "chevron-down": "<path d=\"m6 9 6 6 6-6\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "chevron-up": "<path d=\"m18 15-6-6-6 6\" />", "circle": "<circle cx=\"12\" cy=\"12\" r=\"10\" />", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m16 9-5.5 5.5L8 12\" />", "circle-help": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5\" /> <path d=\"M12 17h.01\" />", "clipboard-check": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" /> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /> <path d=\"m9 14 2 2 4-4\" />", "cloud": "<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\" />", "compass": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\" />", "dices": "<rect width=\"12\" height=\"12\" x=\"2\" y=\"10\" rx=\"2\" ry=\"2\" /> <path d=\"m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6\" /> <path d=\"M6 18h.01\" /> <path d=\"M10 14h.01\" /> <path d=\"M15 6h.01\" /> <path d=\"M18 9h.01\" />", "external-link": "<path d=\"M15 3h6v6\" /> <path d=\"M10 14 21 3\" /> <path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\" />", "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "gamepad-2": "<line x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\" /> <line x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\" /> <line x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\" /> <line x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\" /> <path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z\" />", "gem": "<path d=\"M10.5 3 8 9l4 13 4-13-2.5-6\" /> <path d=\"M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z\" /> <path d=\"M2 9h20\" />", "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />", "info": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />", "lightbulb": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /> <path d=\"M9 18h6\" /> <path d=\"M10 22h4\" />", "list-checks": "<path d=\"M13 5h8\" /> <path d=\"M13 12h8\" /> <path d=\"M13 19h8\" /> <path d=\"m3 17 2 2 4-4\" /> <path d=\"m3 7 2 2 4-4\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "map": "<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\" /> <path d=\"M15 5.764v15\" /> <path d=\"M9 3.236v15\" />", "message-circle": "<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\" />", "play": "<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" />", "star": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\" />", "target": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <circle cx=\"12\" cy=\"12\" r=\"6\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" />", "trees": "<path d=\"M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z\" /> <path d=\"M7 16v6\" /> <path d=\"M13 19v3\" /> <path d=\"M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5\" />", "trophy": "<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\" /> <path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\" /> <path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\" /> <path d=\"M4 22h16\" /> <path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\" /> <path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\" />", "waves": "<path d=\"M2 12q2.5 2 5 0t5 0 5 0 5 0\" /> <path d=\"M2 19q2.5 2 5 0t5 0 5 0 5 0\" /> <path d=\"M2 5q2.5 2 5 0t5 0 5 0 5 0\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />"};
 const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${s>=32?1.75:2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICO[n]||''}</svg>`;
 /* ================= utilidades ================= */
 const $=(s,r=document)=>r.querySelector(s);
@@ -1038,20 +1061,30 @@ function editarBloque(s,b,nuevo,alGuardar){
     cerrar();pintar();guardarContenido()}}
 
 /* ==========================================================================
-   El camino de Lino · juego de plataformas por retos (módulo reutilizable)
-   Lino es el pájaro del logo de Lingua's Academy, en pixel art original.
-   Cada obstáculo se abre respondiendo un reto del tema del día:
-     hueco  ← elige   (reconocer)      · Lino salta
-     puente ← ordena  (manipular)      · cada palabra bien puesta es una tabla
-     reja   ← escribe (producir)       · la reja baja
-     arco   ← di      (hablar, juzga el profe) · la puerta se abre
-   Estrella = reto bien a la primera. Lo que falla vuelve como repaso antes del faro.
-   Funciona en la sala en vivo: todo son botones y campos dentro del panel,
-   y lo que se ve en el lienzo se deriva del estado (las dos pantallas igual).
+   El camino de Lino v2 · aventura de exploración por niveles (módulo reutilizable)
+   Lino es el pájaro del logo de Lingua's Academy, dibujado con los trazos del logo.
+   El estudiante lo mueve (flechas / WASD / botones) y descubre el camino.
+   Cada nivel es una aventura distinta:
+     bosque · de lado, con gravedad: camina, salta, abre cofres (palabras) y puertas (retos)
+     rio    · de lado: cruza saltando sobre piedras con palabras que arman la frase
+     cueva  · desde arriba, a oscuras con linterna: busca cristales (palabras), escribe para abrir rejas
+     cielo  · vuela hacia arriba, hasta la luz del faro: nubes con retos para hablar
+   Estrella = reto bien a la primera. Lo que falla vuelve como repaso en el faro.
+   Sala en vivo: todo son botones y campos del panel; el lienzo se dibuja desde el estado.
    Uso: {k:'juego',para:'…',pasos:[…],r:el=>rCamino(el,CAMINO)}. Ver LEEME.md.
    ========================================================================== */
 
-/* Lino en 16×16. K contorno · G cuerpo · g sombra · W cara · Y cresta · y cresta oscura · O pico/patas · o pico oscuro · E ojo · w brillo */
+/* Lino: trazos del logo (logo.svg, viewBox 516 236 1184 1184) */
+const LINO_P=(()=>{try{return{
+ cabeza:new Path2D('M1000 690C1050 590 1130 540 1215 540c90 0 160 60 175 150v170H1000z'),
+ cresta:new Path2D('M712 985C672 880 672 700 760 580 850 455 980 405 1110 405c170 0 290 95 315 235l-50 50c-20-90-85-145-165-145-90 0-160 55-210 145l-60 110-80 30z'),
+ cresta2:new Path2D('M768 945C738 850 738 705 805 610c65-90 150-135 250-145-95 45-160 130-162 235v90l-40 40z'),
+ pluma:new Path2D('M905 830C925 760 960 690 1010 620 1070 545 1140 517 1215 517c90 0 160 45 190 135'),
+ cuerpo:new Path2D('M1405 690V860C1405 1100 1200 1272 990 1272C900 1272 820 1247 745 1197L895 997 1130 880C1255 905 1360 820 1375 690Z'),
+ pico:new Path2D('M1425 640c75 10 130 60 135 125-50-15-100-5-125 75z'),
+ pico2:new Path2D('M1432 742c50-8 95 0 128 23-50-15-100-5-125 75z'),
+ pecho:new Path2D('M1405 670v190c0 240-205 412-415 412-90 0-170-25-245-75'),
+ ala:new Path2D('M655 1100 885 845c55-60 200-70 260 15 55 80 45 190-30 260-110 105-300 120-460-20z')}}catch(e){return null}})();
 
 
 /* ============ Demo · El camino de Lino (A1 · niños · ¿Qué hace el animal?) ============ */
@@ -1072,59 +1105,55 @@ function rMira(root){
    <div class="mira-g"><b>Así se dice:</b> el perro corr<mark>e</mark> · el pez nad<mark>a</mark> · el gato d<mark>ue</mark>rme · el pájaro v<mark>ue</mark>la</div>`;
   $$('.mira-c',root).forEach(b=>b.onclick=()=>{$('.mira-t',b).hidden=false;$('.mira-q',b).hidden=true;b.classList.add('vista')})}
 
+const P=k=>({es:FOTOS[k].es,gl:FOTOS[k].gl,img:U(FOTOS[k].id,160)});
 const CAMINO={
  titulo:'El camino de Lino',ui:'es',
- hacer:'Responde cada reto y Lino pasa el hueco, el río o la puerta.',
- gana:'Llega al faro de cada nivel. Bien a la primera = una estrella; lo que falles vuelve como repaso.',
+ hacer:'Mueve a Lino con las flechas o los botones, descubre el camino y responde los retos que encuentres.',
+ gana:'Llega al faro de cada aventura. Cada reto bien a la primera = una estrella; lo que falles vuelve como repaso.',
  final:'Ahora juega con tu profe: tu profe piensa en un animal y tú adivinas con «¿Vuela? ¿Nada?».',
  niveles:[
-  {nombre:'Turno de prueba',habilidad:'Así se juega',prueba:true,retos:[
-    {tipo:'elige',guia:'Toca la respuesta (o pulsa 1, 2). Si aciertas, Lino salta el hueco.',preg:'Lino es un…',opciones:[
-      {t:'pájaro',ok:true,fb:'Sí: Lino es un pájaro, como el logo.'},
-      {t:'pez',fb:'El pez vive en el agua. Mira a Lino: tiene alas.'}]},
-    {tipo:'escribe',guia:'Escribe y toca Comprobar (o Enter). Si olvidas la tilde, te avisamos.',preg:'¿Lino vuela? Escribe <b>sí</b>.',resp:['sí'],fb:'Lino vuela. ¡La reja baja!',pista:'Escribe la palabra sí.'}]},
-  {nombre:'Nivel 1 · El prado',habilidad:'Reconoce qué hace',
-   muestra:{items:Object.keys(FOTOS).map(k=>({es:FOTOS[k].es,gl:FOTOS[k].gl,img:U(FOTOS[k].id,160),alt:FOTOS[k].alt}))},
-   cierre:'Dile a tu profe: «Mi animal favorito es el…».',
+  {nombre:'Turno de prueba',habilidad:'Aprende a jugar',prueba:true,modo:'bosque',palabras:[P('perro')],
+   fin:'Ya sabes moverte, abrir cofres y abrir puertas. ¡A la primera aventura!',
+   retos:[{tipo:'elige',guia:'Toca la respuesta (o pulsa 1 o 2). Si aciertas, la puerta se abre.',preg:'¿Qué hace el perro?',opciones:[
+      {t:'corre',ok:true,fb:'Sí: el perro corre. ¡La puerta se abre!'},{t:'nada',fb:'Nada el pez, en el agua. Mira el cofre: el perro corre.'}]}]},
+  {nombre:'El bosque de los cofres',habilidad:'Descubre y reconoce',modo:'bosque',
+   aventura:'Explora el bosque: cada cofre guarda lo que hace un animal. Hay cofres escondidos arriba.',
+   palabras:[P('perro'),P('pez'),P('gato'),P('caballo'),P('pajaro')],cierre:'Dile a tu profe: «Mi animal favorito es el…».',
    retos:[
     {tipo:'elige',...F('perro'),preg:'¿Qué hace el perro?',opciones:[
-      {t:'corre',ok:true,fb:'Sí: el perro corre en la playa.'},
-      {t:'nada',fb:'Nada el pez, en el agua. Este perro está en la arena.'},
-      {t:'duerme',fb:'Duerme es con los ojos cerrados. Este perro va rápido.'}]},
+      {t:'corre',ok:true,fb:'Sí: el perro corre en la playa.'},{t:'nada',fb:'Nada el pez, en el agua. Este perro está en la arena.'},{t:'duerme',fb:'Duerme es con los ojos cerrados. Este perro va rápido.'}]},
     {tipo:'elige',...F('pez'),preg:'¿Qué hace el pez?',opciones:[
-      {t:'nada',ok:true,fb:'Sí: el pez nada en el agua.'},
-      {t:'vuela',fb:'Vuela el pájaro, en el aire. El pez está en el agua.'},
-      {t:'come',fb:'Mira bien: el pez se mueve en el agua.'}]},
+      {t:'nada',ok:true,fb:'Sí: el pez nada en el agua.'},{t:'vuela',fb:'Vuela el pájaro, en el aire. El pez está en el agua.'},{t:'come',fb:'Mira bien: el pez se mueve en el agua.'}]},
     {tipo:'elige',...F('gato'),preg:'¿Qué hace el gato?',opciones:[
-      {t:'duerme',ok:true,fb:'Sí: ojos cerrados, el gato duerme.'},
-      {t:'corre',fb:'Corre es ir rápido. Este gato no se mueve.'},
-      {t:'salta',fb:'Salta es ir arriba. El gato está en el piso.'}]},
-    {tipo:'elige',...F('caballo'),preg:'¿Qué hace el caballo?',opciones:[
-      {t:'come',ok:true,fb:'Sí: el caballo come pasto.'},
-      {t:'vuela',fb:'El caballo no vuela: no tiene alas.'},
-      {t:'nada',fb:'No hay agua: el caballo está en el pasto.'}]}]},
-  {nombre:'Nivel 2 · El río',habilidad:'Ordena y escribe',
-   muestra:{titulo:'Así cambia el verbo',items:[
-     {es:'nadar → el pez <mark>nada</mark>',gl:'-ar → -a'},{es:'correr → el perro <mark>corre</mark>',gl:'-er → -e'},
-     {es:'dormir → el gato <mark>duerme</mark>',gl:'o → ue'},{es:'volar → el pájaro <mark>vuela</mark>',gl:'o → ue'}],
-     nota:'Para decir que no: el pez <b>no</b> vuela.'},
+      {t:'duerme',ok:true,fb:'Sí: ojos cerrados, el gato duerme.'},{t:'corre',fb:'Corre es ir rápido. Este gato no se mueve.'},{t:'salta',fb:'Salta es ir arriba. El gato está en el piso.'}]}]},
+  {nombre:'El río de las frases',habilidad:'Arma frases',modo:'rio',
+   aventura:'Cruza el río: cada piedra tiene una palabra. Salta solo a la que sigue en la frase.',
+   palabras:[{es:'El pez <mark>no</mark> vuela.',gl:'no va antes del verbo'},{es:'el caballo com<mark>e</mark>',gl:'comer: come'}],
    cierre:'Di a tu profe una cosa que hace tu animal favorito y una que no hace.',
    retos:[
-    {tipo:'ordena',preg:'Arma la frase y Lino cruza el río.',piezas:['El','pájaro','vuela'],fb:'Sí: primero quién, después qué hace.',pista:'Empieza con El: primero va quién.'},
-    {tipo:'ordena',preg:'Arma la frase con no.',piezas:['El','pez','no','vuela'],fb:'Bien: no va antes del verbo.',pista:'No va justo antes de vuela.'},
-    {tipo:'escribe',preg:'El perro ___ en el parque. <small>(correr)</small>',resp:['corre'],completa:'El perro corre en el parque.',fb:'Correr → corre.',pista:'Correr termina en -e: corr…'},
-    {tipo:'escribe',preg:'El gato ___ en la cama. <small>(dormir)</small>',resp:['duerme'],completa:'El gato duerme en la cama.',fb:'Dormir → duerme: la o cambia a ue.',pista:'Dormir cambia: o → ue. Empieza con du…'},
-    {tipo:'escribe',preg:'El pájaro ___ muy alto. <small>(volar)</small>',resp:['vuela'],completa:'El pájaro vuela muy alto.',fb:'Volar → vuela.',pista:'Volar cambia como dormir: o → ue, y termina en -a.'}]},
-  {nombre:'Nivel 3 · El faro',habilidad:'Habla',
-   muestra:{titulo:'Así hablas de un animal',items:[{es:'Mi animal favorito es el perro.'},{es:'Corre y salta.'},{es:'No vuela.'}]},
+    {tipo:'frase',...F('pajaro'),preg:'Cuenta qué hace el pájaro.',piezas:['El','pájaro','vuela'],fb:'El pájaro vuela.',
+     trampas:[[{t:'La',fb:'Pájaro va con el: el pájaro.'}],[{t:'pez',fb:'Mira la foto: es un pájaro.'}],[{t:'vuelas',fb:'Vuelas es para tú. Para el pájaro: vuela.'},{t:'volar',fb:'Volar es el nombre del verbo. Para el pájaro: vuela.'}]]},
+    {tipo:'frase',...F('pez'),preg:'Di que el pez no vuela.',piezas:['El','pez','no','vuela'],fb:'El pez no vuela.',
+     trampas:[[{t:'Los',fb:'Es un pez, uno solo: el pez.'}],[{t:'gato',fb:'Mira la foto: es un pez.'}],[{t:'vuela',fb:'Antes del verbo va no: el pez no…'}],[{t:'nada',fb:'El pez sí nada. Aquí decimos lo que no hace: no vuela.'}]]},
+    {tipo:'frase',...F('caballo'),preg:'Cuenta qué hace el caballo.',piezas:['El','caballo','come'],fb:'El caballo come.',
+     trampas:[[{t:'La',fb:'Caballo va con el: el caballo.'}],[{t:'perro',fb:'Mira la foto: es un caballo.'}],[{t:'comes',fb:'Comes es para tú. Para el caballo: come.'},{t:'vuela',fb:'El caballo no vuela: no tiene alas.'}]]}]},
+  {nombre:'La cueva de los cristales',habilidad:'Escribe el verbo',modo:'cueva',
+   aventura:'La cueva está oscura: tu linterna ilumina poco. Busca los cristales y escribe para abrir las rejas.',
+   palabras:[{es:'correr: corr<mark>e</mark>',gl:'-er cambia a -e'},{es:'dormir: d<mark>ue</mark>rme',gl:'la o cambia a ue'},{es:'volar: v<mark>ue</mark>la',gl:'la o cambia a ue'},{es:'saltar: salt<mark>a</mark>',gl:'-ar cambia a -a'},{es:'nadar: nad<mark>a</mark>',gl:'-ar cambia a -a'},{es:'comer: com<mark>e</mark>',gl:'-er cambia a -e'}],
    cierre:'Cuéntale a tu profe qué hace un animal de tu casa o de tu barrio.',
    retos:[
+    {tipo:'escribe',preg:'El perro ___ en el parque. <small>(correr)</small>',resp:['corre'],completa:'El perro corre en el parque.',fb:'Correr: corre.',pista:'Correr termina en -e: corr…'},
+    {tipo:'escribe',preg:'El gato ___ en la cama. <small>(dormir)</small>',resp:['duerme'],completa:'El gato duerme en la cama.',fb:'Dormir: duerme: la o cambia a ue.',pista:'Dormir cambia: o cambia a ue. Empieza con du…'},
+    {tipo:'escribe',preg:'El pájaro ___ muy alto. <small>(volar)</small>',resp:['vuela'],completa:'El pájaro vuela muy alto.',fb:'Volar: vuela.',pista:'Volar cambia como dormir: o cambia a ue, y termina en -a.'}]},
+  {nombre:'El cielo del faro',habilidad:'Habla',modo:'cielo',
+   aventura:'Vuela hacia arriba hasta la luz del faro. Cada nube con pregunta se abre hablando.',
+   palabras:[{es:'Mi animal favorito es el perro.'},{es:'Corre y salta.'},{es:'No vuela.'},{es:'¿Y el tuyo?'}],
+   cierre:'¡Lo lograste! Cuéntale a tu profe cuál fue tu aventura favorita y por qué.',
+   retos:[
     {tipo:'elige',preg:'¿Cuál está bien?',opciones:[
-      {t:'El perro corre.',ok:true,fb:'Sí: para el perro, corre.'},
-      {t:'El perro corres.',fb:'Corres es para tú (tú corres). Para el perro: corre.'},
-      {t:'El perro correr.',fb:'Correr es el nombre del verbo. Di: el perro corre.'}]},
-    {tipo:'di',preg:'Di qué hace el pájaro y qué no hace.',rutas:['El pájaro vuela.','El pájaro no nada.'],fb:'¡La puerta se abre!'},
-    {tipo:'di',preg:'Habla de tu animal favorito: qué es, qué hace y qué no hace.',rutas:['Mi animal favorito es…','Corre / nada / vuela…','No…'],fb:'¡Muy bien! La última puerta se abre.'}]}
+      {t:'El perro corre.',ok:true,fb:'Sí: para el perro, corre.'},{t:'El perro corres.',fb:'Corres es para tú (tú corres). Para el perro: corre.'},{t:'El perro correr.',fb:'Correr es el nombre del verbo. Di: el perro corre.'}]},
+    {tipo:'di',preg:'Di qué hace el pájaro y qué no hace.',rutas:['El pájaro vuela.','El pájaro no nada.'],fb:'¡La nube se abre!'},
+    {tipo:'di',preg:'Habla de tu animal favorito: qué es, qué hace y qué no hace.',rutas:['Mi animal favorito es…','Corre / nada / vuela…','No…'],fb:'¡Muy bien! El camino al faro está libre.'}]}
  ]};
 
 SECS.push(
@@ -1195,7 +1224,7 @@ body.vp-con-cinta{padding-bottom:96px}
     </div>
   </div>
 </dialog>
-<script id="vp-datos" type="application/json">{"bloqueadas":[{"m":"cont","t":"El camino de Lino","min":11}],"suscripcion":"../suscripcion.html","inicio":"../","nombre":"a1-el-camino-de-lino"}</script>
+<script id="vp-datos" type="application/json">{"bloqueadas":[{"m":"cont","t":"El camino de Lino","min":16}],"suscripcion":"../suscripcion.html","inicio":"../","nombre":"a1-el-camino-de-lino"}</script>
 <script>
 /* Vista previa · Lingua's Academy. Iconos: Lucide, ISC */
 (function(){
