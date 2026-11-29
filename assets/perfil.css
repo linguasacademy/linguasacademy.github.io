@@ -1,0 +1,15 @@
+/* =====================================================================
+   perfil.css · Lingua's Academy
+   Perfil del estudiante e invitación (estudiantes.html, assets/perfil.js).
+   Usa los tokens de site.css y las piezas de practica.css.
+   ===================================================================== */
+.perfil { display: grid; gap: 20px; padding-top: 8px; padding-bottom: 48px; }
+.perfil .pr-h1 { overflow-wrap: anywhere; }
+.perfil__acc { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.perfil__google svg { width: 20px; height: 20px; flex: none; background: #fff; border-radius: 50%; padding: 2px; box-sizing: content-box; }
+.perfil__estado { color: var(--error); font-size: 15.5px; }
+.perfil__estado:empty { display: none; }
+.perfil__profes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.perfil__profes li { padding: 8px 14px; border-radius: 999px; background: var(--paper-2); font-weight: 500; overflow-wrap: anywhere; }
+/* botones con nombres largos: pasan a dos líneas en el teléfono */
+.perfil .pb { white-space: normal; line-height: 1.25; padding-top: 10px; padding-bottom: 10px; text-align: left; max-width: 100%; }

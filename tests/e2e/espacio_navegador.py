@@ -5,6 +5,7 @@ Uso: python3 tests/e2e/espacio_navegador.py [--capturas /tmp/espacio-capturas]
 Levanta helpers/rtdb-servidor.mjs (emula Realtime Database con database.rules.json) y sustituye el
 SDK de Firebase por helpers/firebase-falso.js. Crece con cada tarea del plan:
   estudiantes()  invitación, lista vacía, idioma y nivel, quitar con confirmación (Tarea 3)
+  unirse()       el estudiante abre la invitación, entra con Google y ve a su profe (Tarea 4)
 Sin desborde a 390 y 1366. Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
 """
 from __future__ import annotations
@@ -23,6 +24,8 @@ except Exception:  # pragma: no cover
     sys.exit(77)
 
 PROFE = {"uid": "profe1", "isAnonymous": False, "provider": "google.com", "email": "ana@ejemplo.co", "displayName": "Ana Gómez"}
+EST = {"uid": "est1", "isAnonymous": False, "provider": "google.com", "email": "vale@ejemplo.co", "displayName": "Valentina Ríos"}
+COD, VIEJO = "abc123def456", "old000old000"
 LARGO = "Maximiliano Alejandro de la Santísima Trinidad Fernández-Villavicencio Ortega"[:80]
 CAPTURAS: Path | None = None
 
@@ -30,6 +33,12 @@ CAPTURAS: Path | None = None
 def foto(page, nombre):
     if CAPTURAS:
         page.screenshot(path=str(CAPTURAS / f"{nombre}.png"), full_page=True)
+
+
+def sin_desborde(page, donde):
+    """Como tn.sin_desborde, pero contra el ancho pedido: en el teléfono emulado la ventana se ensancha con el contenido."""
+    ancho = page.evaluate("document.documentElement.scrollWidth") - page.viewport_size["width"]
+    assert ancho <= 1, f"{donde}: desborde horizontal de {ancho}px"
 
 
 def semilla(base, **extra):
@@ -76,7 +85,7 @@ def estudiantes(browser, base):
     page.get_by_role("button", name="Copiar enlace").click()
     expect(page.locator("[data-aviso]")).to_contain_text("Enlace copiado")
     assert page.evaluate("navigator.clipboard.readText()") == base + "/estudiantes.html?invita=" + codigo
-    tn.sin_desborde(page, "estudiantes vacío 1366")
+    sin_desborde(page, "estudiantes vacío 1366")
     foto(page, "estudiantes-vacio-1366")
 
     # enlace nuevo: pide confirmación y el viejo deja de servir
@@ -105,7 +114,7 @@ def estudiantes(browser, base):
     esperar(page, base, "alumnos/profe1/est1/nivel", "B1")
     val.get_by_label("Idioma").select_option("pt")
     esperar(page, base, "alumnos/profe1/est1/idioma", "pt")
-    tn.sin_desborde(page, "estudiantes con nombre largo 1366")
+    sin_desborde(page, "estudiantes con nombre largo 1366")
     foto(page, "estudiantes-1366")
 
     # quitar: cancelar no cambia nada; confirmar lo saca
@@ -131,9 +140,61 @@ def estudiantes(browser, base):
     page = ctx.new_page()
     page.goto(base + "/panel.html")
     expect(page.locator("[data-alumno]")).to_have_count(1)
-    tn.sin_desborde(page, "estudiantes 390")
+    sin_desborde(page, "estudiantes 390")
     tn.sin_emojis(page, "estudiantes 390")
     foto(page, "estudiantes-390")
+    ctx.close()
+
+
+def con_google(ctx, cuenta):
+    """La próxima «Entrar con Google» de este contexto entra con `cuenta` (firebase-falso.js)."""
+    import json
+    ctx.add_init_script("sessionStorage.setItem('__fb_google', " + json.dumps(json.dumps(cuenta)) + ")")
+
+
+def unirse(browser, base):
+    """Tarea 4 · unirse con la invitación y perfil base."""
+    semilla(base, invitaciones={COD: {"profe": "profe1", "nombreProfe": "Ana Gómez", "creada": 1764000000000}},
+            invitacionDe={"profe1": COD})
+    ctx = tn.contexto(browser, base, ancho=390, alto=844, movil=True)
+    con_google(ctx, EST)
+    page = ctx.new_page()
+    page.goto(base + "/estudiantes.html?invita=" + COD)
+    boton = page.get_by_role("button", name="Entrar con Google para unirte a la clase de Ana Gómez")
+    expect(boton).to_be_visible()
+    sin_desborde(page, "invitación 390")
+    foto(page, "invitacion-390")
+    boton.click()
+    expect(page.locator("[data-perfil]")).to_contain_text("Tu profe: Ana Gómez")
+    expect(page.locator("h1")).to_contain_text("Valentina")
+    assert arbol(base, "alumnos/profe1/est1/nombre") == "Valentina Ríos"
+    assert "invita=" not in page.url, page.url
+    sin_desborde(page, "perfil 390")
+    foto(page, "perfil-base-390")
+    # al volver sin parámetros, el perfil
+    page.goto(base + "/estudiantes.html")
+    expect(page.locator("[data-perfil]")).to_contain_text("Tu profe: Ana Gómez")
+    # la práctica sigue a mano
+    page.goto(base + "/estudiantes.html?t=a1-esta-es-mi-familia")
+    expect(page.locator(".pr-practica[data-fase='inicio']")).to_be_visible()
+    ctx.close()
+
+    # código viejo: un mensaje claro y nada más
+    ctx = tn.contexto(browser, base)
+    con_google(ctx, EST)
+    page = ctx.new_page()
+    page.goto(base + "/estudiantes.html?invita=" + VIEJO)
+    expect(page.locator("h1")).to_contain_text("Este enlace ya no sirve")
+    assert page.get_by_role("button", name=re.compile("Google")).count() == 0
+    sin_desborde(page, "invitación vencida 1366")
+    ctx.close()
+
+    # sin invitación y sin sesión: la página de repaso de siempre
+    ctx = tn.contexto(browser, base)
+    page = ctx.new_page()
+    page.goto(base + "/estudiantes.html")
+    expect(page.locator("#pr-app h1")).to_be_visible()
+    assert page.locator("[data-perfil]").count() == 0
     ctx.close()
 
 
@@ -149,6 +210,7 @@ def main():
             except Exception as e:  # pragma: no cover
                 print("SKIP: no se pudo abrir Chrome:", e); sys.exit(77)
             estudiantes(browser, base)
+            unirse(browser, base)
             browser.close()
         print("OK · espacio del profe y perfil del estudiante")
     finally:

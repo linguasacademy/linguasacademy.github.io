@@ -68,5 +68,53 @@
     await f.db.ref('clasesDe/' + uidEst + '/' + uid).remove().catch(() => {});
   }
 
-  window.LA_ESPACIO = { id10, invitacion, nuevaInvitacion, alumnos, actualizarAlumno, quitarAlumno };
+  /* ---------- estudiante ---------- */
+  const COD12 = /^[0-9a-z]{12}$/;
+  const vencida = () => new Error('invitacion-vencida');
+  const denegado = e => /permission/i.test((e && (e.code || e.message)) || '');
+
+  /* Une al estudiante con el profe de la invitación. Pide entrar con Google si no hay sesión.
+     Orden (lo exigen las reglas): su ficha con el código, la lista del profe, el profe en su ficha. */
+  async function unirse(codigo) {
+    if (!COD12.test(codigo || '')) throw vencida();
+    let f = await F(), u = f.auth.currentUser;
+    if (!u || u.isAnonymous) {
+      await window.LA.conGoogle();
+      f = await F(); u = f.auth.currentUser;
+      if (!u || u.isAnonymous) throw new Error('sin-sesion');
+    }
+    const inv = await leer(f, 'invitaciones/' + codigo);
+    if (!inv || !inv.profe) throw vencida();
+    const profe = inv.profe, nombreProfe = String(inv.nombreProfe || '').slice(0, 80);
+    const r = { profe, nombreProfe };
+    const marcar = () => f.db.ref('estudiantes/' + u.uid + '/profes/' + profe).set(nombreProfe || true);
+    if (await leer(f, 'alumnos/' + profe + '/' + u.uid)) { await marcar(); return r; }
+    const nombre = String(u.displayName || (u.email || '').split('@')[0] || '').trim().slice(0, 80) || '—';
+    if (await leer(f, 'estudiantes/' + u.uid)) await f.db.ref('estudiantes/' + u.uid + '/invitacion').set(codigo);
+    else await f.db.ref('estudiantes/' + u.uid).set({ nombre, creado: f.TS, invitacion: codigo });
+    try { await f.db.ref('alumnos/' + profe + '/' + u.uid).set({ nombre, unido: f.TS }); }
+    catch (e) { if (denegado(e)) throw vencida(); throw e; }
+    await marcar();
+    return r;
+  }
+
+  /* Sus profes: solo los que lo siguen teniendo en su lista */
+  async function misProfes(f, uid, est) {
+    const l = await Promise.all(Object.entries((est && est.profes) || {}).map(async ([p, v]) =>
+      (await leer(f, 'alumnos/' + p + '/' + uid).catch(() => null)) ? { uid: p, nombre: typeof v === 'string' ? v : '' } : null));
+    return ordenar(l.filter(Boolean), 'nombre');
+  }
+  async function miPerfil() {
+    const { f, uid } = await yo();
+    const est = await leer(f, 'estudiantes/' + uid).catch(() => null);
+    if (!est) return null;
+    return { nombre: est.nombre || '', profes: await misProfes(f, uid, est) };
+  }
+  async function dejarProfe(uidProfe) {
+    const { f, uid } = await yo();
+    await f.db.ref('alumnos/' + uidProfe + '/' + uid).remove();
+    await f.db.ref('estudiantes/' + uid + '/profes/' + uidProfe).remove();
+  }
+
+  window.LA_ESPACIO = { id10, invitacion, nuevaInvitacion, alumnos, actualizarAlumno, quitarAlumno, unirse, miPerfil, dejarProfe };
 })();

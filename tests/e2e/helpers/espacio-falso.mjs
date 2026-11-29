@@ -78,13 +78,16 @@ export function crearFalso(inicial = {}) {
   return fb;
 }
 
-/* Carga assets/espacio.js en un contexto aislado; LA.app() devuelve el Firebase falso con la sesión de `usuario`. */
+/* Carga assets/espacio.js en un contexto aislado; LA.app() devuelve el Firebase falso con la sesión de `usuario`
+   (null = sin sesión). */
 export function cargarEspacio(fb, usuario, extra = {}) {
   const codigo = fs.readFileSync(path.join(RAIZ, 'assets/espacio.js'), 'utf8');
   const window = {};
+  /* extra.google: la cuenta con la que «entra con Google» quien no tenía sesión (o era anónimo) */
+  let actual = usuario;
   const LA = {
-    app: async () => { fb.usuario = usuario; return fb.F; },
-    conGoogle: async () => { fb.usuario = usuario; return null; },
+    app: async () => { fb.usuario = actual; return fb.F; },
+    conGoogle: async () => { fb.conGoogle = (fb.conGoogle || 0) + 1; actual = extra.google || usuario; fb.usuario = actual; return null; },
     ...extra.LA
   };
   window.LA = LA;
