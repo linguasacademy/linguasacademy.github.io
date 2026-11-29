@@ -174,3 +174,12 @@
   .est-cuerpo { grid-template-columns: minmax(0, 1fr); padding: 16px; }
   .td__cab .mini--est { width: 64px; height: 64px; font-size: 30px; }
 }
+/* mis estudiantes: alta */
+.est-alta { display: grid; gap: 8px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); }
+.est-alta__l { font-weight: 600; }
+.est-alta__fila { display: flex; gap: 8px; }
+.est-alta__in { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--paper); font: 400 17px/1.2 var(--f-text); color: var(--ink); }
+.est-alta__in:focus-visible { outline: 3px solid var(--en); outline-offset: 1px; }
+.est-sin { color: #8A4B12; }
+.est-acc__t { flex: 1 1 260px; color: var(--ink-2); font-size: 15px; }
+.est-alta, .est-alta__fila { min-width: 0; } .est-alta__in { width: 100%; } .est-alta__fila .btn { flex: none; }
