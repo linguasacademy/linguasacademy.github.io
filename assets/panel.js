@@ -376,6 +376,9 @@
   }
 
   /* ---------- acceso ---------- */
+  /* utilidades y acceso compartidos con assets/panel-espacio.js (pestañas Estudiantes y Agenda) */
+  let listo; const LISTO = new Promise(ok => { listo = ok; });
+  window.LA_PANEL = { T, h, icono, ICO, boton, avisar, copiar, confirmar, fecha, miniatura, enlace, CAT, listo: LISTO };
   document.querySelectorAll('[data-salir]').forEach(b => b.addEventListener('click', async () => { await LA.salir().catch(() => {}); location.replace('./'); }));
   async function iniciar() {
     let r;
@@ -387,6 +390,7 @@
     document.querySelectorAll('[data-solo-admin]').forEach(el => { el.hidden = !r.perfil.admin; });
     try { F = await LA.app(); } catch (e) { console.warn(e); ponerEstado(T('panel.errorCarga')); return; }
     uid = r.usuario.uid;
+    listo(r);
     ponerEstado(T('panel.cargando'));
     escucharIndice();
   }
