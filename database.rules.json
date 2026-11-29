@@ -162,10 +162,13 @@
         },
         "entregas": {
           "$u": {
-            ".write": "auth != null && ((newData.exists() && auth.uid === $u && root.child('tareas').child($c).child('dueno').exists()) || (!newData.exists() && root.child('tareas').child($c).child('dueno').val() === auth.uid))",
-            ".validate": "newData.hasChildren(['nombre', 'fecha', 'puntaje', 'lengua'])",
+            ".write": "auth != null && ((newData.exists() && auth.uid === $u && root.child('tareas').child($c).child('dueno').exists() && root.child('estudiantesPorProfe').child(root.child('tareas').child($c).child('dueno').val()).child(newData.child('clave').val()).exists()) || (!newData.exists() && root.child('tareas').child($c).child('dueno').val() === auth.uid))",
+            ".validate": "newData.hasChildren(['nombre', 'clave', 'fecha', 'puntaje', 'lengua'])",
             "nombre": {
               ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+            },
+            "clave": {
+              ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9-]{1,60}$/)"
             },
             "fecha": {
               ".validate": "newData.val() === now"
@@ -238,6 +241,24 @@
         ".write": "auth != null && auth.uid === $uid && auth.provider !== 'anonymous'",
         "$c": {
           ".validate": "newData.val() === true && $c.matches(/^[0-9a-z]{10}$/)"
+        }
+      }
+    },
+    "estudiantesPorProfe": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && auth.provider !== 'anonymous' && (root.child('profes').child(auth.uid).child('estado').val() === 'aprobado' || root.child('admins').child(auth.uid).val() === true)",
+        "$k": {
+          ".validate": "$k.matches(/^[a-z0-9-]{1,60}$/) && newData.hasChildren(['nombre', 'creado'])",
+          "nombre": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+          },
+          "creado": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     }
