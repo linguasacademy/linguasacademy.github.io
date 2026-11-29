@@ -1,0 +1,64 @@
+/* =====================================================================
+   espacio.css · Lingua's Academy
+   Espacio del profe (panel.html): pestañas, invitación, estudiantes,
+   agenda y ficha. Usa los tokens de site.css y las piezas de tareas.css.
+   ===================================================================== */
+
+/* ---------- pestañas ---------- */
+.pest { display: flex; gap: 4px; margin: -12px 0 28px; border-bottom: 1.5px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.pest::-webkit-scrollbar { display: none; }
+.pest__tab {
+  position: relative; flex: none; min-height: 44px; padding: 0 16px; border: 0; background: none; cursor: pointer;
+  font: 500 16px/1 var(--f-text); color: var(--muted); -webkit-tap-highlight-color: transparent;
+  transition: color var(--dur-ui) var(--ease-out);
+}
+.pest__tab::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1.5px; height: 3px; border-radius: 3px 3px 0 0; background: transparent; }
+.pest__tab[aria-selected="true"] { color: var(--ink); }
+.pest__tab[aria-selected="true"]::after { background: var(--action); }
+.pest__tab:focus-visible { outline: 3px solid var(--en); outline-offset: -3px; border-radius: var(--r-sm); }
+@media (hover: hover) and (pointer: fine) { .pest__tab:hover { color: var(--ink); } }
+
+.esp { display: grid; gap: 28px; }
+.esp[hidden] { display: none; }
+.esp__cuerpo { display: grid; gap: 32px; }
+.esp__cuerpo[hidden] { display: none; }
+.esp__h { font: 400 clamp(24px, .6vw + 20px, 30px)/1.15 var(--f-display); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.esp__lead { color: var(--ink-2); max-width: 60ch; }
+
+/* ---------- invitación ---------- */
+.inv {
+  display: grid; gap: 16px; justify-items: start; padding: 24px; max-width: 760px;
+  background: var(--paper-2); border-radius: var(--r-lg);
+}
+.inv__txt { display: grid; gap: 6px; }
+.inv__fila { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; width: 100%; }
+.inv__url {
+  flex: 1 1 260px; min-width: 0; padding: 10px 14px; border: 1.5px solid var(--line-2); border-radius: var(--r-md); background: var(--card);
+  font: 500 14px/1.4 var(--f-mono); color: var(--ink); overflow-wrap: anywhere;
+}
+.inv__nuevo { margin-left: -10px; }
+
+/* ---------- lista de estudiantes ---------- */
+.al-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.al { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 1000px; }
+.al__fila {
+  display: grid; grid-template-columns: minmax(0, 1fr) 160px 150px auto; align-items: end; gap: 12px 16px;
+  padding: 14px 16px; background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r-md);
+}
+.al__quien { display: grid; gap: 3px; min-width: 0; align-self: center; }
+.al__nombre { font-weight: 600; overflow-wrap: anywhere; }
+.al__meta { font-size: 14px; color: var(--muted); }
+.al__campo { gap: 4px; }
+.al__campo label { font-size: 13px; color: var(--muted); }
+.al__campo select { min-height: 40px; padding-top: 6px; padding-bottom: 6px; font-size: 15px; }
+.al__quitar { align-self: center; }
+.al__vacio { max-width: 760px; }
+@media (max-width: 719px) {
+  .al__fila { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .al__quien { grid-column: 1 / -1; }
+  .al__quitar { grid-column: 1 / -1; justify-self: start; margin-left: -10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pest__tab { transition: none; }
+}

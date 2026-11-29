@@ -178,7 +178,7 @@ def main():
 
             # ---------- 2. El panel la muestra, sin entregas ----------
             panel = cp.new_page()
-            panel.goto(base + "/panel.html")
+            panel.goto(base + "/panel.html#tareas")
             fila = panel.locator(f".tl__btn[data-cod='{cod}']")
             expect(fila).to_be_visible()
             expect(fila.locator(".cuenta")).to_have_text("0")
@@ -260,7 +260,7 @@ def main():
 
             # ---------- 7. Panel en el teléfono ----------
             pm = contexto(browser, base, PROFE, ancho=390, alto=844, movil=True).new_page()
-            pm.goto(base + "/panel.html")
+            pm.goto(base + "/panel.html#tareas")
             expect(pm.locator(f".tl__btn[data-cod='{cod}']")).to_be_visible()
             expect(pm.locator(".td__t")).to_be_hidden()
             sin_desborde(pm, "panel móvil lista")
@@ -305,7 +305,7 @@ def main():
 
             # ---------- 10. Cambiar el idioma del panel ----------
             panel.locator(".idioma-sel button[data-poner-idioma='en']").first.click()
-            expect(panel.locator("h1")).to_have_text("What your students handed in")
+            expect(panel.locator("#p-tareas h2").first).to_have_text("What your students handed in")
             expect(panel.locator(".td__enlace .btn--secondary")).to_contain_text("Copy link")
             panel.locator(".idioma-sel button[data-poner-idioma='pt']").first.click()
             expect(panel.locator(".td__enlace .btn--secondary")).to_contain_text("Copiar link")
@@ -315,7 +315,7 @@ def main():
             panel.locator(".td__acc .btn--peligro-t").click()
             expect(conf.locator("#dlg-confirmar-d")).to_contain_text("(1)")
             conf.locator("[data-si]").click()
-            expect(panel.locator(".pv")).to_be_visible()
+            expect(panel.locator("#p-tareas .pv")).to_be_visible()
             arbol = api(base, "arbol")
             assert cod not in (arbol.get("tareas") or {}) and cod not in ((arbol.get("tareasPorProfe") or {}).get("profe1") or {}), arbol
             foto(panel, "1366-8-panel-vacio")
