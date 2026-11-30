@@ -66,6 +66,8 @@ Es una **prueba** para saber si el espacio atrae profes. Si funciona, después v
 - También hay clases en grupo, además de las individuales.
 - Sin suscripción por ahora.
 - Enfoque 1 (base actual).
+- (29 nov 2026) Se queda la **lista por invitación**: cada estudiante tiene su cuenta y su historial lo sigue siempre. La lista de nombres que llegó a main (`estudiantesPorProfe`) se retira, y la vista «Avance de cada estudiante» de main pasa a la ficha de cada estudiante.
+- (29 nov 2026) La ficha de cada estudiante lleva su **gráfico de avance**, con un estilo moderno: puntaje en el tiempo (% de aciertos de cada tarea, por fecha), temas vistos por nivel (tableros vistos y los que le faltan, para no repetir) y lo que más le cuesta (barras por tipo de ejercicio).
 
 ## Decisiones de Claude (Arley puede corregirlas)
 

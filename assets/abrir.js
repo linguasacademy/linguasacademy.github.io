@@ -15,6 +15,7 @@
   const q = new URLSearchParams(location.search);
   const SALA = (q.get('sala') || '').replace(/[^a-z0-9]/gi, '').slice(0, 24);
   const COMO_ALUMNO = q.get('como') === 'estudiante';
+  const PROBAR = q.get('probar') === '1';
 
   const caja = document.getElementById('caja');
   const decir = (html) => { caja.innerHTML = '<img src="logo.svg" alt=""><p>' + html + '</p>'; };
@@ -136,6 +137,26 @@
     })();
   }
 
+  /* Prueba gratis: un visitante sin cuenta abre UN tablero completo (prueba/<uid> en Firebase).
+     Con ?probar=1 (desde el catálogo o la portada) la primera vez se apunta este tablero.
+     Devuelve la clave, 'otro' si su prueba fue otro tablero, o null si no hay prueba. */
+  async function probar(auth, db, u) {
+    if (!u) {
+      if (!PROBAR) return null;
+      u = (await auth.signInAnonymously()).user;
+    }
+    const ref = db.ref('prueba/' + u.uid);
+    let suya = await leer2(ref).catch(() => null);
+    if (!suya && PROBAR) {
+      try { await ref.set(NOMBRE); suya = NOMBRE; } catch (e) { if (!denegado(e)) throw e; }
+    }
+    if (!suya) return null;
+    try { localStorage.setItem('la-prueba', suya); } catch (e) {}
+    if (suya !== NOMBRE) return 'otro';
+    try { return await leer2(db.ref('claves/' + NOMBRE)); }
+    catch (e) { if (!denegado(e)) throw e; return null; }
+  }
+
   async function principal() {
     await carga(SDK + 'firebase-app-compat.js');
     await Promise.all([carga(SDK + 'firebase-auth-compat.js'), carga(SDK + 'firebase-database-compat.js')]);
@@ -171,6 +192,12 @@
         decir(bi('Esta sala no existe o ya cerró. Pídele a tu profe un enlace nuevo.', 'noexiste'));
         return;
       }
+    }
+    /* 3 · prueba gratis (visitante sin cuenta, sin enlace de sala) */
+    if (!clave && !SALA && !COMO_ALUMNO && (!u || u.isAnonymous)) {
+      const r = await probar(auth, db, u);
+      if (r === 'otro') { location.replace('entrar.html?volver=' + encodeURIComponent(NOMBRE + '.html') + '&motivo=prueba'); return; }
+      clave = r;
     }
     if (!clave) {
       if (u && !u.isAnonymous) {

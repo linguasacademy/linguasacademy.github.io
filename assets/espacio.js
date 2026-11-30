@@ -1,0 +1,318 @@
+/* =====================================================================
+   espacio.js · Lingua's Academy
+   Datos del espacio del profe (panel.html) y del perfil del estudiante
+   (estudiantes.html): window.LA_ESPACIO. Usa LA.app() de auth.js.
+
+   Rutas (reglas en database.rules.json):
+     invitaciones/<codigo>        { profe, nombreProfe, creada }
+     invitacionDe/<uidProfe>      <codigo> vigente
+     estudiantes/<uidEst>         { nombre, creado, invitacion, profes: { <uidProfe>: true } }
+     alumnos/<uidProfe>/<uidEst>  { nombre, unido, idioma?, nivel? }
+     grupos/<uidProfe>/<id>       { nombre, estudiantes: { <uidEst>: true } }
+     clases/<uidProfe>/<id>       { inicio, zona, tablero, estudiantes, grupo?, sala?, hecha?, nota? }
+     clasesDe/<uidEst>/<uidProfe>/<id>  true
+     notas/<uidProfe>/<uidEst>    texto privado del profe
+   ===================================================================== */
+(() => {
+  'use strict';
+
+  const ABC = '0123456789abcdefghijklmnopqrstuvwxyz';
+  function azar(n) {
+    const b = new Uint8Array(n);
+    crypto.getRandomValues(b);
+    return Array.from(b, x => ABC[x % 36]).join('');
+  }
+  const id10 = () => azar(10);
+
+  async function F() { return window.LA.app(); }
+  /* La sesión guardada: al cargar la página, currentUser vale null hasta que Firebase la restaura */
+  const sesion = f => f.auth.currentUser ? Promise.resolve(f.auth.currentUser) : new Promise(ok => {
+    let fin = null, ya = false;
+    fin = f.auth.onAuthStateChanged(u => { if (ya) return; ya = true; if (fin) fin(); ok(u); });
+    if (ya && fin) fin();
+  });
+  async function yo() { const f = await F(); const u = await sesion(f); if (!u) throw new Error('sin-sesion'); return { f, uid: u.uid, u }; }
+  const leer = async (f, ruta) => (await f.db.ref(ruta).once('value')).val();
+  const ordenar = (l, campo) => l.sort((a, b) => String(a[campo] || '').localeCompare(String(b[campo] || ''), 'es', { sensitivity: 'base' }));
+  const enlaceInvitacion = codigo => new URL('estudiantes.html?invita=' + codigo, location.href).href;
+
+  /* ---------- invitación (profe) ---------- */
+  async function nuevaInvitacion() {
+    const { f, uid, u } = await yo();
+    const vieja = await leer(f, 'invitacionDe/' + uid);
+    const ficha = await leer(f, 'profes/' + uid + '/nombre').catch(() => null);
+    const nombreProfe = String(ficha || u.displayName || 'Profe').trim().slice(0, 80) || 'Profe';
+    const codigo = azar(12);
+    await f.db.ref('invitaciones/' + codigo).set({ profe: uid, nombreProfe, creada: f.TS });
+    await f.db.ref('invitacionDe/' + uid).set(codigo);
+    if (vieja && vieja !== codigo) await f.db.ref('invitaciones/' + vieja).remove().catch(() => {});
+    return { codigo, enlace: enlaceInvitacion(codigo) };
+  }
+  async function invitacion() {
+    const { f, uid } = await yo();
+    const codigo = await leer(f, 'invitacionDe/' + uid);
+    if (codigo && await leer(f, 'invitaciones/' + codigo)) return { codigo, enlace: enlaceInvitacion(codigo) };
+    return nuevaInvitacion();
+  }
+
+  /* ---------- estudiantes del profe ---------- */
+  async function alumnos() {
+    const { f, uid } = await yo();
+    const v = await leer(f, 'alumnos/' + uid) || {};
+    return ordenar(Object.entries(v).map(([k, a]) => Object.assign({ uid: k }, a)), 'nombre');
+  }
+  async function actualizarAlumno(uidEst, cambios) {
+    const { f, uid } = await yo();
+    const o = {};
+    for (const k of ['idioma', 'nivel']) if (k in (cambios || {})) o[k] = cambios[k] || null;
+    await f.db.ref('alumnos/' + uid + '/' + uidEst).update(o);
+  }
+  /* El estudiante deja la lista, los grupos y las clases de este profe; lo de otros profes sigue */
+  async function quitarAlumno(uidEst) {
+    const { f, uid } = await yo();
+    await f.db.ref('alumnos/' + uid + '/' + uidEst).remove();
+    await f.db.ref('clasesDe/' + uidEst + '/' + uid).remove().catch(() => {});
+    const gs = await leer(f, 'grupos/' + uid).catch(() => null) || {};
+    for (const [g, v] of Object.entries(gs)) if (v.estudiantes && v.estudiantes[uidEst]) await f.db.ref('grupos/' + uid + '/' + g + '/estudiantes/' + uidEst).remove();
+    /* sale de las clases que aún no se dan (las hechas quedan en su historial); una clase sin nadie se borra */
+    const cs = await leer(f, 'clases/' + uid).catch(() => null) || {};
+    for (const [id, c] of Object.entries(cs)) {
+      if (c.hecha || !(c.estudiantes && c.estudiantes[uidEst])) continue;
+      const ruta = 'clases/' + uid + '/' + id;
+      if (Object.keys(c.estudiantes).length > 1) await f.db.ref(ruta + '/estudiantes/' + uidEst).remove();
+      else { await f.db.ref(ruta).remove(); await f.db.ref('notasClase/' + uid + '/' + id).remove().catch(() => {}); }
+    }
+  }
+
+  /* ---------- grupos (profe) ---------- */
+  const lista = o => Object.keys(o || {});
+  const mapa = l => Object.fromEntries((l || []).map(x => [x, true]));
+  async function grupos() {
+    const { f, uid } = await yo();
+    const v = await leer(f, 'grupos/' + uid) || {};
+    return ordenar(Object.entries(v).map(([id, g]) => ({ id, nombre: g.nombre || '', estudiantes: lista(g.estudiantes) })), 'nombre');
+  }
+  async function guardarGrupo(id, { nombre, estudiantes }) {
+    const { f, uid } = await yo();
+    id = id || id10();
+    const g = { nombre: String(nombre || '').trim().slice(0, 60) };
+    if ((estudiantes || []).length) g.estudiantes = mapa(estudiantes);
+    await f.db.ref('grupos/' + uid + '/' + id).set(g);
+    return id;
+  }
+  async function borrarGrupo(id) { const { f, uid } = await yo(); await f.db.ref('grupos/' + uid + '/' + id).remove(); }
+
+  /* ---------- agenda (profe) ---------- */
+  const deClase = (id, c) => Object.assign({}, c, { id, estudiantes: lista(c.estudiantes) });
+  async function clases(op) {
+    const { f, uid } = await yo();
+    const desde = (op && op.desde) || 0;
+    const [v, notas] = await Promise.all([leer(f, 'clases/' + uid), leer(f, 'notasClase/' + uid).catch(() => null)]);
+    return Object.entries(v || {}).map(([id, c]) => Object.assign(deClase(id, c), notas && notas[id] ? { nota: notas[id] } : {}))
+      .filter(c => (c.inicio || 0) >= desde).sort((a, b) => a.inicio - b.inicio);
+  }
+  /* Una clase de grupo guarda la lista de ese momento; también escribe clasesDe/<est>/<profe>/<id>
+     para cada estudiante y borra los que salieron. Al editar se conservan sala, hecha y nota. */
+  async function guardarClase(id, { inicio, zona, tablero, estudiantes, grupo }) {
+    const { f, uid } = await yo();
+    const antes = id ? await leer(f, 'clases/' + uid + '/' + id) : null;
+    id = id || id10();
+    let quienes = estudiantes;
+    if (grupo && !(quienes || []).length) quienes = lista(await leer(f, 'grupos/' + uid + '/' + grupo + '/estudiantes'));
+    if (!(quienes || []).length) throw new Error('sin-estudiantes');
+    const c = { inicio: +inicio, zona: String(zona || '').slice(0, 60) || 'UTC', tablero: String(tablero || '').slice(0, 80), estudiantes: mapa(quienes) };
+    if (grupo) c.grupo = grupo;
+    for (const k of ['sala', 'hecha']) if (antes && antes[k] != null) c[k] = antes[k];
+    await f.db.ref('clases/' + uid + '/' + id).set(c);
+    const salieron = lista(antes && antes.estudiantes).filter(e => !quienes.includes(e));
+    for (const e of quienes) await f.db.ref('clasesDe/' + e + '/' + uid + '/' + id).set(true);
+    for (const e of salieron) await f.db.ref('clasesDe/' + e + '/' + uid + '/' + id).remove().catch(() => {});
+    return id;
+  }
+  async function borrarClase(id) {
+    const { f, uid } = await yo();
+    const c = await leer(f, 'clases/' + uid + '/' + id);
+    for (const e of lista(c && c.estudiantes)) await f.db.ref('clasesDe/' + e + '/' + uid + '/' + id).remove().catch(() => {});
+    await f.db.ref('clases/' + uid + '/' + id).remove();
+    await f.db.ref('notasClase/' + uid + '/' + id).remove().catch(() => {});
+  }
+  async function marcarHecha(id, nota) {
+    const { f, uid } = await yo();
+    /* la nota va aparte (notasClase): la clase la leen los asistentes, la nota solo el profe */
+    await f.db.ref('clases/' + uid + '/' + id + '/hecha').set(true);
+    const n = String(nota || '').trim().slice(0, 600);
+    const ref = f.db.ref('notasClase/' + uid + '/' + id);
+    await (n ? ref.set(n) : ref.remove());
+  }
+  /* Abre la sala en vivo del tablero (como «Abrir sala en vivo» de vivo.js) y la guarda en la clase:
+     así quienes asisten ven «Entrar a la clase». Si la sala de la clase sigue abierta, la reutiliza. */
+  async function abrirClase(id) {
+    const { f, uid } = await yo();
+    const c = await leer(f, 'clases/' + uid + '/' + id);
+    if (!c) throw new Error('sin-clase');
+    const url = s => new URL(c.tablero + '.html?sala=' + s, location.href).href;
+    if (c.sala && await leer(f, 'salas/' + c.sala + '/cerrada').catch(() => true) !== true) return url(c.sala);
+    const sala = id10();
+    await f.db.ref('salas/' + sala + '/dueno').set(uid);
+    const clave = await leer(f, 'claves/' + c.tablero).catch(() => null);
+    if (clave) await f.db.ref('salas/' + sala + '/clave').set(clave);
+    await f.db.ref('clases/' + uid + '/' + id + '/sala').set(sala);
+    return url(sala);
+  }
+  /* Fecha y hora de una clase en la zona de quien mira (vista: solo para las pruebas) */
+  function fechaLocal(inicio, zona, vista) {
+    const lang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'es';
+    const o = { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
+    if (vista) o.timeZone = vista;
+    try { return new Intl.DateTimeFormat(lang, o).format(new Date(inicio)); } catch (e) { return new Date(inicio).toISOString().slice(0, 16).replace('T', ' '); }
+  }
+
+  /* ---------- ficha y notas (profe) ---------- */
+  /* Próximas y hechas de sus clases con este profe, y sus entregas (por su cuenta) en las tareas del profe */
+  /* Entregas del estudiante (por su cuenta) en las tareas de este profe, con sus ejercicios */
+  async function entregasDe(f, uid, uidEst) {
+    const indice = await leer(f, 'tareasPorProfe/' + uid).catch(() => null);
+    const tareas = await Promise.all(Object.keys(indice || {}).map(c => leer(f, 'tareas/' + c).then(t => [c, t]).catch(() => [c, null])));
+    return tareas.filter(([, t]) => t && t.entregas && t.entregas[uidEst]).map(([c, t]) => {
+      const e = t.entregas[uidEst], p = e.puntaje || {};
+      return { tarea: c, tablero: t.tablero, fecha: e.fecha || 0, aciertos: +p.aciertos || 0, total: +p.total || 0,
+        ejercicios: Object.values(e.ejercicios || {}) };
+    });
+  }
+  async function ficha(uidEst) {
+    const { f, uid } = await yo();
+    const [alumno, todas, ents] = await Promise.all([leer(f, 'alumnos/' + uid + '/' + uidEst), clases(), entregasDe(f, uid, uidEst)]);
+    const suyas = todas.filter(c => c.estudiantes.includes(uidEst));
+    return {
+      alumno: Object.assign({ uid: uidEst }, alumno || {}),
+      proximas: suyas.filter(c => !c.hecha),
+      hechas: suyas.filter(c => c.hecha).reverse(),
+      entregas: ents.map(({ ejercicios, ...e }) => e).sort((a, b) => b.fecha - a.fecha)
+    };
+  }
+  /* Avance para los gráficos de la ficha: puntaje en el tiempo, tableros vistos y los que faltan por nivel
+     (en el idioma de lo que más ha visto) y aciertos por tipo de ejercicio, lo que más cuesta primero */
+  async function avance(uidEst) {
+    const { f, uid } = await yo();
+    const [todas, ents] = await Promise.all([clases(), entregasDe(f, uid, uidEst)]);
+    const serie = ents.filter(e => e.total > 0).sort((a, b) => a.fecha - b.fecha)
+      .map(e => ({ fecha: e.fecha, pct: Math.round(100 * e.aciertos / e.total), tablero: e.tablero }));
+    const tipos = {};
+    ents.forEach(e => e.ejercicios.forEach(x => {
+      const k = String(x.tipo || 'otro'), t = tipos[k] || (tipos[k] = { tipo: k, a: 0, b: 0 });
+      t.a += +x.aciertos || 0; t.b += +x.total || 0;
+    }));
+    const porTipo = Object.values(tipos).filter(t => t.b > 0)
+      .sort((x, y) => x.a / x.b - y.a / y.b || x.tipo.localeCompare(y.tipo));
+    const cat = {};
+    (window.CATALOGO || []).forEach(c => { cat[String(c.archivo || '').replace(/\.html$/, '')] = c; });
+    const vistos = [];
+    todas.filter(c => c.hecha && c.estudiantes.includes(uidEst)).map(c => c.tablero).concat(ents.map(e => e.tablero))
+      .forEach(n => { if (cat[n] && !vistos.includes(n)) vistos.push(n); });
+    const cuenta = {};
+    vistos.forEach(n => { cuenta[cat[n].idioma] = (cuenta[cat[n].idioma] || 0) + 1; });
+    const idioma = Object.keys(cuenta).sort((x, y) => cuenta[y] - cuenta[x])[0];
+    const porNivel = {};
+    vistos.filter(n => cat[n].idioma === idioma).sort().forEach(n => {
+      const nv = cat[n].nivel;
+      if (!porNivel[nv]) porNivel[nv] = { vistos: [], faltan: [] };
+      porNivel[nv].vistos.push(n);
+    });
+    Object.keys(porNivel).forEach(nv => {
+      porNivel[nv].faltan = Object.keys(cat).filter(n => cat[n].idioma === idioma && cat[n].nivel === nv && !vistos.includes(n)).sort();
+    });
+    const orden = Object.fromEntries(Object.keys(porNivel).sort().map(k => [k, porNivel[k]]));
+    return { serie, porNivel: orden, porTipo };
+  }
+  async function nota(uidEst) {
+    const { f, uid } = await yo();
+    return (await leer(f, 'notas/' + uid + '/' + uidEst)) || '';
+  }
+  async function guardarNota(uidEst, texto) {
+    const { f, uid } = await yo();
+    const v = String(texto || '');
+    const ref = f.db.ref('notas/' + uid + '/' + uidEst);
+    await (v.trim() ? ref.set(v) : ref.remove());
+  }
+
+  /* ---------- estudiante ---------- */
+  const COD12 = /^[0-9a-z]{12}$/;
+  const vencida = () => new Error('invitacion-vencida');
+  const denegado = e => /permission/i.test((e && (e.code || e.message)) || '');
+
+  /* Une al estudiante con el profe de la invitación. Pide entrar con Google si no hay sesión.
+     Orden (lo exigen las reglas): su ficha con el código, la lista del profe, el profe en su ficha. */
+  async function unirse(codigo) {
+    if (!COD12.test(codigo || '')) throw vencida();
+    let f = await F(), u = await sesion(f);
+    if (!u || u.isAnonymous) {
+      await window.LA.conGoogle();
+      f = await F(); u = f.auth.currentUser;
+      if (!u || u.isAnonymous) throw new Error('sin-sesion');
+    }
+    const inv = await leer(f, 'invitaciones/' + codigo);
+    if (!inv || !inv.profe) throw vencida();
+    const profe = inv.profe, nombreProfe = String(inv.nombreProfe || '').slice(0, 80);
+    const r = { profe, nombreProfe };
+    const marcar = () => f.db.ref('estudiantes/' + u.uid + '/profes/' + profe).set(nombreProfe || true);
+    if (await leer(f, 'alumnos/' + profe + '/' + u.uid)) { await marcar(); return r; }
+    const nombre = String(u.displayName || (u.email || '').split('@')[0] || '').trim().slice(0, 80) || '—';
+    if (await leer(f, 'estudiantes/' + u.uid)) await f.db.ref('estudiantes/' + u.uid + '/invitacion').set(codigo);
+    else await f.db.ref('estudiantes/' + u.uid).set({ nombre, creado: f.TS, invitacion: codigo });
+    try { await f.db.ref('alumnos/' + profe + '/' + u.uid).set({ nombre, unido: f.TS }); }
+    catch (e) { if (denegado(e)) throw vencida(); throw e; }
+    await marcar();
+    return r;
+  }
+
+  /* Sus profes: solo los que lo siguen teniendo en su lista */
+  async function misProfes(f, uid, est) {
+    const l = await Promise.all(Object.entries((est && est.profes) || {}).map(async ([p, v]) =>
+      (await leer(f, 'alumnos/' + p + '/' + uid).catch(() => null)) ? { uid: p, nombre: typeof v === 'string' ? v : '' } : null));
+    return ordenar(l.filter(Boolean), 'nombre');
+  }
+  async function miPerfil() {
+    const { f, uid } = await yo();
+    const est = await leer(f, 'estudiantes/' + uid).catch(() => null);
+    if (!est) return null;
+    return { nombre: est.nombre || '', profes: await misProfes(f, uid, est) };
+  }
+  /* Sus clases con los profes que lo siguen teniendo, ordenadas por inicio */
+  async function miAgenda() {
+    const { f, uid } = await yo();
+    const [est, indice] = await Promise.all([leer(f, 'estudiantes/' + uid).catch(() => null), leer(f, 'clasesDe/' + uid).catch(() => null)]);
+    const profes = await misProfes(f, uid, est);
+    const l = [];
+    await Promise.all(profes.map(p => Promise.all(Object.keys((indice || {})[p.uid] || {}).map(async id => {
+      const c = await leer(f, 'clases/' + p.uid + '/' + id).catch(() => null);
+      if (c) l.push(Object.assign(deClase(id, c), { profe: p.uid, nombreProfe: p.nombre }));
+    }))));
+    return l.sort((a, b) => a.inicio - b.inicio);
+  }
+  /* Tareas que sus profes le dejaron a él (tareasDe/<uid>): pendientes y entregadas, las más nuevas primero */
+  async function misTareas() {
+    const { f, uid } = await yo();
+    const [est, indice] = await Promise.all([leer(f, 'estudiantes/' + uid).catch(() => null), leer(f, 'tareasDe/' + uid).catch(() => null)]);
+    const nombres = Object.fromEntries((await misProfes(f, uid, est)).map(p => [p.uid, p.nombre]));
+    const l = await Promise.all(Object.keys(indice || {}).map(async c => {
+      const t = await leer(f, 'tareas/' + c).catch(() => null);
+      if (!t || t.archivada || !(t.dueno in nombres)) return null;
+      const e = t.entregas && t.entregas[uid];
+      const r = { profe: t.dueno, nombreProfe: nombres[t.dueno], tarea: c, tablero: t.tablero, creada: t.creada || 0, entregada: !!e };
+      if (e) { r.aciertos = +(e.puntaje || {}).aciertos || 0; r.total = +(e.puntaje || {}).total || 0; }
+      return r;
+    }));
+    return l.filter(Boolean).sort((a, b) => b.creada - a.creada);
+  }
+  async function dejarProfe(uidProfe) {
+    const { f, uid } = await yo();
+    await f.db.ref('alumnos/' + uidProfe + '/' + uid).remove();
+    await f.db.ref('estudiantes/' + uid + '/profes/' + uidProfe).remove();
+    await f.db.ref('clasesDe/' + uid + '/' + uidProfe).remove().catch(() => {});
+  }
+
+  window.LA_ESPACIO = { id10, invitacion, nuevaInvitacion, alumnos, actualizarAlumno, quitarAlumno,
+    grupos, guardarGrupo, borrarGrupo, clases, guardarClase, borrarClase, marcarHecha, abrirClase, fechaLocal,
+    ficha, avance, nota, guardarNota,
+    unirse, miPerfil, dejarProfe, miAgenda, misTareas };
+})();

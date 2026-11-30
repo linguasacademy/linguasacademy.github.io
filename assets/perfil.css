@@ -1,0 +1,52 @@
+/* =====================================================================
+   perfil.css · Lingua's Academy
+   Perfil del estudiante e invitación (estudiantes.html, assets/perfil.js).
+   Usa los tokens de site.css y las piezas de practica.css.
+   ===================================================================== */
+.perfil { display: grid; gap: 20px; padding-top: 8px; padding-bottom: 48px; }
+.perfil .pr-h1 { overflow-wrap: anywhere; }
+.perfil__acc { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.perfil__google svg { width: 20px; height: 20px; flex: none; background: #fff; border-radius: 50%; padding: 2px; box-sizing: content-box; }
+.perfil__estado { color: var(--error); font-size: 15.5px; }
+.perfil__estado:empty { display: none; }
+.perfil__profes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.perfil__profes li { padding: 8px 14px; border-radius: 999px; background: var(--paper-2); font-weight: 500; overflow-wrap: anywhere; }
+/* botones con nombres largos: pasan a dos líneas en el teléfono */
+.perfil .pb { white-space: normal; line-height: 1.25; padding-top: 10px; padding-bottom: 10px; text-align: left; max-width: 100%; }
+/* perfil completo */
+.pf__sec { display: grid; gap: 12px; }
+.pf__h { font: 400 clamp(22px, .6vw + 18px, 28px)/1.15 var(--f-display); }
+.pf__sub { font: 600 15px/1.3 var(--f-text); color: var(--muted); margin-top: 4px; }
+.pf__proxima {
+  display: grid; gap: 4px; justify-items: start; padding: 20px; border-radius: var(--r-lg);
+  background: var(--paper-2);
+}
+.pf__proxima .pf__tablero { font: 400 clamp(24px, 1vw + 18px, 32px)/1.15 var(--f-display); }
+.pf__entrar { margin-top: 10px; }
+.pf__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pf__clase, .pf__tarea {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 16px;
+  padding: 12px 14px; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--card);
+}
+.pf__clase > :not(.pf__entrar), .pf__tarea > :not(.pf__hacer):not(.pf__hecha) { grid-column: 1; }
+.pf__clase .pf__entrar, .pf__tarea .pf__hacer, .pf__tarea .pf__hecha { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
+.pf__cuando { font: 500 14px/1.3 var(--f-mono); color: var(--muted); }
+.pf__tablero { font-weight: 600; overflow-wrap: anywhere; }
+.pf__con { color: var(--ink-2); font-size: 15px; overflow-wrap: anywhere; }
+.pf__hecha { font: 500 14px/1.3 var(--f-mono); color: var(--ok); }
+.pf__vistos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pf__vistos a, .pf__vistos span { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border-radius: 999px; background: var(--paper-2); color: var(--ink); font-weight: 500; text-decoration: none; overflow-wrap: anywhere; }
+.pf__vistos a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
+.pf__vistos a:focus-visible { outline: 3px solid var(--en); outline-offset: 2px; }
+.pf__profes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pf__profe { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 6px 10px 14px; border: 1.5px solid var(--line); border-radius: var(--r-md); }
+.pf__profe > span { font-weight: 600; overflow-wrap: anywhere; }
+.pf__dejar { flex: 1 1 100%; display: grid; gap: 10px; }
+.pf__dejar p { color: var(--ink-2); }
+@media (max-width: 539px) {
+  .pf__clase, .pf__tarea { grid-template-columns: minmax(0, 1fr); }
+  .pf__clase .pf__entrar, .pf__tarea .pf__hacer, .pf__tarea .pf__hecha { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 8px; }
+}
+.perfil__aviso { padding: 10px 14px; border-radius: var(--r-md); background: var(--en-soft); color: var(--ink); font-size: 15.5px; }
+.pr-nav__perfil { font-weight: 500; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); min-height: 44px; display: inline-flex; align-items: center; padding: 0 6px; }
+.pr-nav__perfil:focus-visible { outline: 3px solid var(--en); outline-offset: 2px; border-radius: 6px; }
