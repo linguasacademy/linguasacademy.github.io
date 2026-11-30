@@ -63,7 +63,8 @@ test('alumnos() ordena por nombre con acentos (Ángela antes que Bruno)', async 
 test('actualizarAlumno() cambia idioma y nivel; quitarAlumno() lo saca de la lista y de su índice de clases', async () => {
   const fb = crearFalso(base({
     alumnos: { profe1: { est1: { nombre: 'Valentina', unido: 1 } } },
-    clasesDe: { est1: { profe1: { c000000001: true }, profe2: { c000000002: true } } }
+    clasesDe: { est1: { profe1: { c000000001: true }, profe2: { c000000002: true } } },
+    grupos: { profe1: { g000000001: { nombre: 'Martes', estudiantes: { est1: true, est9: true } } } }
   }));
   const E = cargarEspacio(fb, PROFE);
   await E.actualizarAlumno('est1', { idioma: 'pt', nivel: 'A2' });
@@ -75,6 +76,7 @@ test('actualizarAlumno() cambia idioma y nivel; quitarAlumno() lo saca de la lis
   assert.equal(fb.leer('alumnos/profe1/est1'), null);
   assert.equal(fb.leer('clasesDe/est1/profe1'), null, 'deja de ver las clases de este profe');
   assert.deepEqual(fb.leer('clasesDe/est1/profe2'), { c000000002: true }, 'las del otro profe siguen');
+  assert.deepEqual(fb.leer('grupos/profe1/g000000001/estudiantes'), { est9: true }, 'sale de sus grupos');
 });
 
 test('id10() cumple /^[0-9a-z]{10}$/ y no se repite', () => {
@@ -145,4 +147,89 @@ test('un estudiante con dos profes; dejar a uno no lo quita del otro; si un prof
 test('miPerfil() de quien no es estudiante devuelve null', async () => {
   const S = cargarEspacio(crearFalso(base()), EST2);
   assert.equal(await S.miPerfil(), null);
+});
+
+/* ------------------------------------------------------------ Tarea 5 */
+
+const CLAVE = 'k'.repeat(44);
+const conAlumnos = () => crearFalso(base({
+  claves: { 'a1-mucho-gusto': CLAVE },
+  alumnos: { profe1: { est1: { nombre: 'Valentina', unido: 1 }, est2: { nombre: 'Bruno', unido: 2 }, est3: { nombre: 'Ángela', unido: 3 } } }
+}));
+const INICIO = Date.UTC(2026, 10, 24, 23, 0);
+const clase = (extra = {}) => ({ inicio: INICIO, zona: 'America/Bogota', tablero: 'a1-mucho-gusto', ...extra });
+
+test('grupos: guardar, listar por nombre y borrar', async () => {
+  const fb = conAlumnos();
+  const E = cargarEspacio(fb, PROFE);
+  const g1 = await E.guardarGrupo(null, { nombre: 'Martes B1', estudiantes: ['est1', 'est2'] });
+  assert.match(g1, /^[0-9a-z]{10}$/);
+  await E.guardarGrupo(null, { nombre: 'Adultos A1', estudiantes: [] });
+  assert.deepEqual(plano(await E.grupos()).map(g => g.nombre), ['Adultos A1', 'Martes B1']);
+  assert.deepEqual(plano((await E.grupos())[1].estudiantes).sort(), ['est1', 'est2']);
+  await E.guardarGrupo(g1, { nombre: 'Martes B1', estudiantes: ['est3'] });
+  assert.deepEqual(fb.leer('grupos/profe1/' + g1 + '/estudiantes'), { est3: true });
+  await E.borrarGrupo(g1);
+  assert.equal(fb.leer('grupos/profe1/' + g1), null);
+});
+
+test('guardarClase de grupo copia sus estudiantes en ese momento', async () => {
+  const fb = conAlumnos();
+  const E = cargarEspacio(fb, PROFE);
+  const g = await E.guardarGrupo(null, { nombre: 'Martes', estudiantes: ['est1', 'est2'] });
+  const id = await E.guardarClase(null, clase({ grupo: g }));
+  assert.deepEqual(fb.leer('clases/profe1/' + id + '/estudiantes'), { est1: true, est2: true });
+  assert.equal(fb.leer('clases/profe1/' + id + '/grupo'), g);
+  await E.guardarGrupo(g, { nombre: 'Martes', estudiantes: ['est3'] });
+  assert.deepEqual(fb.leer('clases/profe1/' + id + '/estudiantes'), { est1: true, est2: true }, 'cambiar el grupo después no cambia la clase');
+});
+
+test('guardarClase escribe y limpia clasesDe', async () => {
+  const fb = conAlumnos();
+  const E = cargarEspacio(fb, PROFE);
+  const id = await E.guardarClase(null, clase({ estudiantes: ['est1', 'est2'] }));
+  assert.equal(fb.leer(`clasesDe/est1/profe1/${id}`), true);
+  assert.equal(fb.leer(`clasesDe/est2/profe1/${id}`), true);
+  await E.marcarHecha(id, 'Bien con los saludos.');
+  await E.guardarClase(id, clase({ estudiantes: ['est2', 'est3'], inicio: INICIO + 3600000 }));
+  assert.equal(fb.leer(`clasesDe/est1/profe1/${id}`), null, 'el que salió ya no la ve');
+  assert.equal(fb.leer(`clasesDe/est3/profe1/${id}`), true);
+  const c = fb.leer('clases/profe1/' + id);
+  assert.equal(c.inicio, INICIO + 3600000);
+  assert.equal(c.hecha, true, 'editar no borra lo que ya tenía');
+  assert.equal(c.nota, 'Bien con los saludos.');
+  await E.borrarClase(id);
+  assert.equal(fb.leer('clases/profe1/' + id), null);
+  assert.equal(fb.leer('clasesDe/est2'), null);
+  assert.equal(fb.leer('clasesDe/est3'), null);
+});
+
+test('clases() ordena por inicio y filtra con desde', async () => {
+  const fb = conAlumnos();
+  const E = cargarEspacio(fb, PROFE);
+  const b = await E.guardarClase(null, clase({ estudiantes: ['est1'], inicio: INICIO + 2 * 86400000 }));
+  const a = await E.guardarClase(null, clase({ estudiantes: ['est2'], inicio: INICIO }));
+  const l = plano(await E.clases());
+  assert.deepEqual(l.map(c => c.id), [a, b]);
+  assert.deepEqual(l[0].estudiantes, ['est2']);
+  assert.deepEqual(plano(await E.clases({ desde: INICIO + 1 })).map(c => c.id), [b]);
+});
+
+test('abrirClase abre la sala del tablero y la guarda en la clase', async () => {
+  const fb = conAlumnos();
+  const E = cargarEspacio(fb, PROFE);
+  const id = await E.guardarClase(null, clase({ estudiantes: ['est1'] }));
+  const url = await E.abrirClase(id);
+  const sala = fb.leer('clases/profe1/' + id + '/sala');
+  assert.match(sala, /^[0-9a-z]{10}$/);
+  assert.equal(url, 'https://linguasacademy.github.io/a1-mucho-gusto.html?sala=' + sala);
+  assert.equal(fb.leer('salas/' + sala + '/dueno'), 'profe1');
+  assert.equal(fb.leer('salas/' + sala + '/clave'), CLAVE);
+  assert.equal(await E.abrirClase(id), url, 'la misma sala si sigue abierta');
+});
+
+test('fechaLocal muestra la hora de quien mira: 18:00 en Bogotá son 20:00 en São Paulo', () => {
+  const E = cargarEspacio(crearFalso(), PROFE);
+  assert.match(E.fechaLocal(INICIO, 'America/Bogota', 'America/Sao_Paulo'), /20:00/);
+  assert.match(E.fechaLocal(INICIO, 'America/Sao_Paulo', 'America/Bogota'), /18:00/);
 });

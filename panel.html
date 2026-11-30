@@ -56,12 +56,17 @@
     </div>
     <div class="pest" role="tablist" aria-label="Secciones de tu espacio" data-i18n-aria="esp.pestanas_aria" data-pestanas>
       <button class="pest__tab" type="button" role="tab" id="tab-estudiantes" aria-controls="p-estudiantes" aria-selected="true" data-tab="estudiantes" data-i18n="esp.tab.estudiantes">Estudiantes</button>
+      <button class="pest__tab" type="button" role="tab" id="tab-agenda" aria-controls="p-agenda" aria-selected="false" tabindex="-1" data-tab="agenda" data-i18n="esp.tab.agenda">Agenda</button>
       <button class="pest__tab" type="button" role="tab" id="tab-tareas" aria-controls="p-tareas" aria-selected="false" tabindex="-1" data-tab="tareas" data-i18n="esp.tab.tareas">Tareas</button>
     </div>
 
     <section class="esp" id="p-estudiantes" role="tabpanel" aria-labelledby="tab-estudiantes" data-panel="estudiantes">
       <p class="panel__estado" role="status" data-esp-estado data-i18n="cat.comprobando">Comprobando tu acceso…</p>
       <div class="esp__cuerpo" data-esp-estudiantes hidden></div>
+    </section>
+
+    <section class="esp" id="p-agenda" role="tabpanel" aria-labelledby="tab-agenda" data-panel="agenda" hidden>
+      <div class="esp__cuerpo" data-esp-agenda></div>
     </section>
 
     <section class="esp" id="p-tareas" role="tabpanel" aria-labelledby="tab-tareas" data-panel="tareas" hidden>
