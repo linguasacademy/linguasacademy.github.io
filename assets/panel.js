@@ -182,7 +182,9 @@
   async function borrarTarea(t) {
     const n = Object.keys(t.entregas || {}).length;
     if (!await confirmar(T('panel.borrar.titulo'), T('panel.borrar.texto', { n }), T('panel.borrar.si'))) return;
-    F.db.ref().update({ ['tareas/' + t.cod]: null, ['tareasPorProfe/' + uid + '/' + t.cod]: null }).then(() => {
+    /* una tarea dirigida sale también del perfil del estudiante (primero: las reglas piden que la tarea exista) */
+    const quitar = t.para ? { ['tareasDe/' + t.para + '/' + t.cod]: null } : {};
+    F.db.ref().update(Object.assign(quitar, { ['tareas/' + t.cod]: null, ['tareasPorProfe/' + uid + '/' + t.cod]: null })).then(() => {
       if (sel === t.cod) { sel = null; quitarHash(); }
       avisar(T('panel.borrada'), true);
       pedirPintar(() => { const p = document.querySelector('.tl__btn'); (p || $('h1')).focus({ preventScroll: true }); });

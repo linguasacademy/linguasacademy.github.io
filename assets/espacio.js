@@ -25,7 +25,13 @@
   const id10 = () => azar(10);
 
   async function F() { return window.LA.app(); }
-  async function yo() { const f = await F(); const u = f.auth.currentUser; if (!u) throw new Error('sin-sesion'); return { f, uid: u.uid, u }; }
+  /* La sesión guardada: al cargar la página, currentUser vale null hasta que Firebase la restaura */
+  const sesion = f => f.auth.currentUser ? Promise.resolve(f.auth.currentUser) : new Promise(ok => {
+    let fin = null, ya = false;
+    fin = f.auth.onAuthStateChanged(u => { if (ya) return; ya = true; if (fin) fin(); ok(u); });
+    if (ya && fin) fin();
+  });
+  async function yo() { const f = await F(); const u = await sesion(f); if (!u) throw new Error('sin-sesion'); return { f, uid: u.uid, u }; }
   const leer = async (f, ruta) => (await f.db.ref(ruta).once('value')).val();
   const ordenar = (l, campo) => l.sort((a, b) => String(a[campo] || '').localeCompare(String(b[campo] || ''), 'es', { sensitivity: 'base' }));
   const enlaceInvitacion = codigo => new URL('estudiantes.html?invita=' + codigo, location.href).href;
@@ -68,6 +74,14 @@
     await f.db.ref('clasesDe/' + uidEst + '/' + uid).remove().catch(() => {});
     const gs = await leer(f, 'grupos/' + uid).catch(() => null) || {};
     for (const [g, v] of Object.entries(gs)) if (v.estudiantes && v.estudiantes[uidEst]) await f.db.ref('grupos/' + uid + '/' + g + '/estudiantes/' + uidEst).remove();
+    /* sale de las clases que aún no se dan (las hechas quedan en su historial); una clase sin nadie se borra */
+    const cs = await leer(f, 'clases/' + uid).catch(() => null) || {};
+    for (const [id, c] of Object.entries(cs)) {
+      if (c.hecha || !(c.estudiantes && c.estudiantes[uidEst])) continue;
+      const ruta = 'clases/' + uid + '/' + id;
+      if (Object.keys(c.estudiantes).length > 1) await f.db.ref(ruta + '/estudiantes/' + uidEst).remove();
+      else { await f.db.ref(ruta).remove(); await f.db.ref('notasClase/' + uid + '/' + id).remove().catch(() => {}); }
+    }
   }
 
   /* ---------- grupos (profe) ---------- */
@@ -93,8 +107,9 @@
   async function clases(op) {
     const { f, uid } = await yo();
     const desde = (op && op.desde) || 0;
-    const v = await leer(f, 'clases/' + uid) || {};
-    return Object.entries(v).map(([id, c]) => deClase(id, c)).filter(c => (c.inicio || 0) >= desde).sort((a, b) => a.inicio - b.inicio);
+    const [v, notas] = await Promise.all([leer(f, 'clases/' + uid), leer(f, 'notasClase/' + uid).catch(() => null)]);
+    return Object.entries(v || {}).map(([id, c]) => Object.assign(deClase(id, c), notas && notas[id] ? { nota: notas[id] } : {}))
+      .filter(c => (c.inicio || 0) >= desde).sort((a, b) => a.inicio - b.inicio);
   }
   /* Una clase de grupo guarda la lista de ese momento; también escribe clasesDe/<est>/<profe>/<id>
      para cada estudiante y borra los que salieron. Al editar se conservan sala, hecha y nota. */
@@ -107,7 +122,7 @@
     if (!(quienes || []).length) throw new Error('sin-estudiantes');
     const c = { inicio: +inicio, zona: String(zona || '').slice(0, 60) || 'UTC', tablero: String(tablero || '').slice(0, 80), estudiantes: mapa(quienes) };
     if (grupo) c.grupo = grupo;
-    for (const k of ['sala', 'hecha', 'nota']) if (antes && antes[k] != null) c[k] = antes[k];
+    for (const k of ['sala', 'hecha']) if (antes && antes[k] != null) c[k] = antes[k];
     await f.db.ref('clases/' + uid + '/' + id).set(c);
     const salieron = lista(antes && antes.estudiantes).filter(e => !quienes.includes(e));
     for (const e of quienes) await f.db.ref('clasesDe/' + e + '/' + uid + '/' + id).set(true);
@@ -119,12 +134,15 @@
     const c = await leer(f, 'clases/' + uid + '/' + id);
     for (const e of lista(c && c.estudiantes)) await f.db.ref('clasesDe/' + e + '/' + uid + '/' + id).remove().catch(() => {});
     await f.db.ref('clases/' + uid + '/' + id).remove();
+    await f.db.ref('notasClase/' + uid + '/' + id).remove().catch(() => {});
   }
   async function marcarHecha(id, nota) {
     const { f, uid } = await yo();
-    const o = { hecha: true };
-    o.nota = String(nota || '').trim().slice(0, 600) || null;
-    await f.db.ref('clases/' + uid + '/' + id).update(o);
+    /* la nota va aparte (notasClase): la clase la leen los asistentes, la nota solo el profe */
+    await f.db.ref('clases/' + uid + '/' + id + '/hecha').set(true);
+    const n = String(nota || '').trim().slice(0, 600);
+    const ref = f.db.ref('notasClase/' + uid + '/' + id);
+    await (n ? ref.set(n) : ref.remove());
   }
   /* Abre la sala en vivo del tablero (como «Abrir sala en vivo» de vivo.js) y la guarda en la clase:
      así quienes asisten ven «Entrar a la clase». Si la sala de la clase sigue abierta, la reutiliza. */
@@ -226,7 +244,7 @@
      Orden (lo exigen las reglas): su ficha con el código, la lista del profe, el profe en su ficha. */
   async function unirse(codigo) {
     if (!COD12.test(codigo || '')) throw vencida();
-    let f = await F(), u = f.auth.currentUser;
+    let f = await F(), u = await sesion(f);
     if (!u || u.isAnonymous) {
       await window.LA.conGoogle();
       f = await F(); u = f.auth.currentUser;
@@ -278,7 +296,7 @@
     const nombres = Object.fromEntries((await misProfes(f, uid, est)).map(p => [p.uid, p.nombre]));
     const l = await Promise.all(Object.keys(indice || {}).map(async c => {
       const t = await leer(f, 'tareas/' + c).catch(() => null);
-      if (!t || !(t.dueno in nombres)) return null;
+      if (!t || t.archivada || !(t.dueno in nombres)) return null;
       const e = t.entregas && t.entregas[uid];
       const r = { profe: t.dueno, nombreProfe: nombres[t.dueno], tarea: c, tablero: t.tablero, creada: t.creada || 0, entregada: !!e };
       if (e) { r.aciertos = +(e.puntaje || {}).aciertos || 0; r.total = +(e.puntaje || {}).total || 0; }
@@ -290,6 +308,7 @@
     const { f, uid } = await yo();
     await f.db.ref('alumnos/' + uidProfe + '/' + uid).remove();
     await f.db.ref('estudiantes/' + uid + '/profes/' + uidProfe).remove();
+    await f.db.ref('clasesDe/' + uid + '/' + uidProfe).remove().catch(() => {});
   }
 
   window.LA_ESPACIO = { id10, invitacion, nuevaInvitacion, alumnos, actualizarAlumno, quitarAlumno,

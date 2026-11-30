@@ -72,7 +72,10 @@ export function crearFalso(inicial = {}) {
       update: o => escribir(Object.keys(o).map(k => ({ ruta: partes(ruta + '/' + k).join('/'), val: o[k] })))
     };
   }
-  const auth = { get currentUser() { return fb.usuario ? { ...fb.usuario } : null; } };
+  const auth = {
+    get currentUser() { return fb.usuario ? { ...fb.usuario } : null; },
+    onAuthStateChanged(f) { const u = fb.usuario ? { ...fb.usuario } : null; Promise.resolve().then(() => f(u)); return () => {}; }
+  };
   fb.F = { auth, db: { ref }, TS };
   fb.leer = r => leerEn(fb.arbol, partes(r));
   return fb;
