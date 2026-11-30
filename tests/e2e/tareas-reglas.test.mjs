@@ -33,12 +33,15 @@ const base = (extra = {}) => ({
     profe2: { nombre: 'Bea', correo: 'b@x.co', estado: 'aprobado' },
     profe3: { nombre: 'Ceci', correo: 'c@x.co', estado: 'pendiente' }
   },
+  /* lista del profe (29 nov. 2026): solo entregan los nombres que el profe agregó */
+  estudiantesPorProfe: { profe1: { valentina: { nombre: 'Valentina', creado: 1 } } },
   ...extra
 });
 const tarea = (extra = {}) => ({ dueno: 'profe1', tablero: 'a1-esta-es-mi-familia', creada: AHORA - 5000, ...extra });
 const conTarea = (t = tarea()) => base({ tareas: { [COD]: t }, tareasPorProfe: { profe1: { [COD]: true } } });
 const entrega = (extra = {}) => ({
   nombre: 'Valentina',
+  clave: 'valentina',
   fecha: AHORA,
   puntaje: { aciertos: 30, total: 36 },
   ejercicios: { 0: { tipo: 'elige', aciertos: 7, total: 8 }, 1: { tipo: 'completa', aciertos: 6, total: 7 } },

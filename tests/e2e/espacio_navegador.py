@@ -7,6 +7,7 @@ SDK de Firebase por helpers/firebase-falso.js. Crece con cada tarea del plan:
   estudiantes()  invitación, lista vacía, idioma y nivel, quitar con confirmación (Tarea 3)
   unirse()       el estudiante abre la invitación, entra con Google y ve a su profe (Tarea 4)
   agenda()       grupos; clase individual, de dos y de grupo; orden; abrir; marcar como hecha (Tarea 5)
+  ficha()        próximas, hechas, entregas con puntaje, nota privada que sigue al recargar, tarea dirigida (Tarea 6)
 Sin desborde a 390 y 1366. Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
 """
 from __future__ import annotations
@@ -285,6 +286,56 @@ def agenda(browser, base):
     ctx.close()
 
 
+def ficha(browser, base):
+    """Tarea 6 · ficha del estudiante y notas privadas."""
+    semilla(base, alumnos={"profe1": {"est1": dict(ALUMNOS["est1"], nivel="A2"), "est2": ALUMNOS["est2"]}},
+            clases={"profe1": {
+                "c000000001": {"inicio": 1764000000000, "zona": "America/Bogota", "tablero": "a1-mucho-gusto", "estudiantes": {"est1": True}, "hecha": True, "nota": "Bien"},
+                "c000000002": {"inicio": 1796000000000, "zona": "America/Bogota", "tablero": "a2-me-lo-llevo", "estudiantes": {"est1": True}}}},
+            tareasPorProfe={"profe1": {"t000000001": True}},
+            tareas={"t000000001": {"dueno": "profe1", "tablero": "a1-mucho-gusto", "creada": 1764000000000,
+                                   "entregas": {"est1": {"nombre": "Vale", "clave": "vale", "fecha": 1764100000000, "puntaje": {"aciertos": 7, "total": 8}, "lengua": "es"}}}})
+    ctx = tn.contexto(browser, base, PROFE)
+    page = ctx.new_page()
+    page.goto(base + "/panel.html")
+    page.get_by_role("button", name="Ver la ficha de Valentina Ríos").click()
+    f = page.locator("[data-ficha]")
+    expect(f.locator("h2").first).to_have_text("Valentina Ríos")
+    expect(f.locator("[data-fi-proximas]")).to_contain_text("Me lo llevo")
+    expect(f.locator("[data-fi-hechas]")).to_contain_text("Mucho gusto")
+    expect(f.locator("[data-fi-entregas]")).to_contain_text("7/8")
+    nota = f.get_by_label(re.compile("Notas privadas"))
+    nota.fill("Le cuesta el pretérito.")
+    f.get_by_role("button", name="Guardar nota").click()
+    esperar(page, base, "notas/profe1/est1", "Le cuesta el pretérito.")
+    sin_desborde(page, "ficha 1366")
+    foto(page, "ficha-1366")
+
+    # «Dejar tarea» desde la ficha: la tarea va dirigida a este estudiante
+    f.get_by_label("Tablero de la tarea").select_option(index=1)
+    f.get_by_role("button", name="Crear tarea").click()
+    expect(page.locator("[data-aviso]")).to_contain_text("Tarea creada")
+    nuevas = [c for c, t in (arbol(base, "tareas") or {}).items() if t.get("para") == "est1"]
+    assert len(nuevas) == 1, arbol(base, "tareas")
+    assert arbol(base, "tareasPorProfe/profe1/" + nuevas[0]) is True
+    assert page.evaluate("navigator.clipboard.readText()").endswith("&tarea=" + nuevas[0])
+
+    # la nota sigue al recargar; volver a la lista
+    page.goto(base + "/panel.html#e=est1")
+    expect(page.locator("[data-ficha]").get_by_label(re.compile("Notas privadas"))).to_have_value("Le cuesta el pretérito.")
+    page.locator("[data-fi-volver]").click()
+    expect(page.locator("[data-alumno]")).to_have_count(2)
+    ctx.close()
+
+    ctx = tn.contexto(browser, base, PROFE, ancho=390, alto=844, movil=True)
+    page = ctx.new_page()
+    page.goto(base + "/panel.html#e=est1")
+    expect(page.locator("[data-ficha]")).to_be_visible()
+    sin_desborde(page, "ficha 390")
+    foto(page, "ficha-390")
+    ctx.close()
+
+
 def main():
     global CAPTURAS
     if "--capturas" in sys.argv:
@@ -299,6 +350,7 @@ def main():
             estudiantes(browser, base)
             unirse(browser, base)
             agenda(browser, base)
+            ficha(browser, base)
             browser.close()
         print("OK · espacio del profe y perfil del estudiante")
     finally:

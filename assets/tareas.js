@@ -42,7 +42,8 @@
   });
 
   /* ---------- profe: crear una tarea ---------- */
-  async function crear(tablero, etiqueta) {
+  /* para (opcional): uid del estudiante al que va dirigida (ficha del espacio del profe) */
+  async function crear(tablero, etiqueta, para) {
     if (!window.LA || !TABLERO_RE.test(tablero || '')) throw new Error('tablero');
     const { conTiempo, denegado } = window.LA_FB;
     const F = await window.LA.app();
@@ -53,6 +54,7 @@
       const cod = codigo();
       const t = { dueno: u.uid, tablero, creada: F.TS };
       if (et) t.etiqueta = et;
+      if (para) t.para = String(para).slice(0, 128);
       try {
         await conTiempo(F.db.ref().update({ ['tareas/' + cod]: t, ['tareasPorProfe/' + u.uid + '/' + cod]: true }), 12000);
         return { codigo: cod, url: url(tablero, cod) };
