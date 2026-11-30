@@ -1,0 +1,32 @@
+name: Reglas
+
+# Publica database.rules.json en Firebase cuando cambia (cuenta de servicio FIREBASE_SA).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'database.rules.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reglas
+  cancel-in-progress: false
+
+jobs:
+  reglas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install --quiet cryptography
+      - name: Publicar reglas
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+        run: python3 herramientas/reglas.py
