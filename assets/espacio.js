@@ -149,6 +149,36 @@
     try { return new Intl.DateTimeFormat(lang, o).format(new Date(inicio)); } catch (e) { return new Date(inicio).toISOString().slice(0, 16).replace('T', ' '); }
   }
 
+  /* ---------- ficha y notas (profe) ---------- */
+  /* Próximas y hechas de sus clases con este profe, y sus entregas (por su cuenta) en las tareas del profe */
+  async function ficha(uidEst) {
+    const { f, uid } = await yo();
+    const [alumno, todas, indice] = await Promise.all([
+      leer(f, 'alumnos/' + uid + '/' + uidEst), clases(), leer(f, 'tareasPorProfe/' + uid).catch(() => null)]);
+    const suyas = todas.filter(c => c.estudiantes.includes(uidEst));
+    const tareas = await Promise.all(Object.keys(indice || {}).map(c => leer(f, 'tareas/' + c).then(t => [c, t]).catch(() => [c, null])));
+    const entregas = tareas.filter(([, t]) => t && t.entregas && t.entregas[uidEst]).map(([c, t]) => {
+      const e = t.entregas[uidEst], p = e.puntaje || {};
+      return { tarea: c, tablero: t.tablero, fecha: e.fecha || 0, aciertos: +p.aciertos || 0, total: +p.total || 0 };
+    }).sort((a, b) => b.fecha - a.fecha);
+    return {
+      alumno: Object.assign({ uid: uidEst }, alumno || {}),
+      proximas: suyas.filter(c => !c.hecha),
+      hechas: suyas.filter(c => c.hecha).reverse(),
+      entregas
+    };
+  }
+  async function nota(uidEst) {
+    const { f, uid } = await yo();
+    return (await leer(f, 'notas/' + uid + '/' + uidEst)) || '';
+  }
+  async function guardarNota(uidEst, texto) {
+    const { f, uid } = await yo();
+    const v = String(texto || '');
+    const ref = f.db.ref('notas/' + uid + '/' + uidEst);
+    await (v.trim() ? ref.set(v) : ref.remove());
+  }
+
   /* ---------- estudiante ---------- */
   const COD12 = /^[0-9a-z]{12}$/;
   const vencida = () => new Error('invitacion-vencida');
@@ -199,5 +229,6 @@
 
   window.LA_ESPACIO = { id10, invitacion, nuevaInvitacion, alumnos, actualizarAlumno, quitarAlumno,
     grupos, guardarGrupo, borrarGrupo, clases, guardarClase, borrarClase, marcarHecha, abrirClase, fechaLocal,
+    ficha, nota, guardarNota,
     unirse, miPerfil, dejarProfe };
 })();

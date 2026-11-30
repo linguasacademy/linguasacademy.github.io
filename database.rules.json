@@ -162,7 +162,7 @@
         },
         "entregas": {
           "$u": {
-            ".write": "auth != null && ((newData.exists() && auth.uid === $u && root.child('tareas').child($c).child('dueno').exists() && root.child('estudiantesPorProfe').child(root.child('tareas').child($c).child('dueno').val()).child(newData.child('clave').val()).exists()) || (!newData.exists() && root.child('tareas').child($c).child('dueno').val() === auth.uid))",
+            ".write": "auth != null && ((newData.exists() && auth.uid === $u && root.child('tareas').child($c).child('dueno').exists() && (root.child('estudiantesPorProfe').child(root.child('tareas').child($c).child('dueno').val()).child(newData.child('clave').val()).exists() || root.child('alumnos').child(root.child('tareas').child($c).child('dueno').val()).child(auth.uid).exists())) || (!newData.exists() && root.child('tareas').child($c).child('dueno').val() === auth.uid))",
             ".validate": "newData.hasChildren(['nombre', 'clave', 'fecha', 'puntaje', 'lengua'])",
             "nombre": {
               ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"

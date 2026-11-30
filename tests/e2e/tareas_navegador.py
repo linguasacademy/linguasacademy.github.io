@@ -134,7 +134,9 @@ def main():
     api(base, "semilla", {"arbol": {
         "admins": {},
         "profes": {"profe1": {"nombre": "Ana Profe", "correo": "ana@ejemplo.co", "estado": "aprobado"},
-                   "profe3": {"nombre": "Ceci", "correo": "ceci@ejemplo.co", "estado": "rechazado"}}}})
+                   "profe3": {"nombre": "Ceci", "correo": "ceci@ejemplo.co", "estado": "rechazado"}},
+        # lista del profe (29 nov. 2026): solo entregan los nombres que agregó
+        "estudiantesPorProfe": {"profe1": {"valentina": {"nombre": "Valentina", "creado": 1}, "tomas": {"nombre": "Tomás", "creado": 2}}}}})
     try:
         with sync_playwright() as p:
             try:

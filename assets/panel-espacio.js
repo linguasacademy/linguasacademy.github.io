@@ -24,6 +24,7 @@
   const deHash = () => {
     const x = location.hash || '';
     if (/^#(t=|tareas$)/.test(x)) return 'tareas';
+    if (/^#e=/.test(x)) return 'estudiantes';
     const m = /^#([a-z]+)/.exec(x);
     return m && tabs.some(t => t.dataset.tab === m[1]) ? m[1] : null;
   };
@@ -49,13 +50,15 @@
       d.click(); d.focus();
     });
   });
-  addEventListener('hashchange', () => { const n = deHash(); if (n) mostrar(n); });
+  addEventListener('hashchange', () => { const n = deHash(); if (n) mostrar(n); verFicha(fichaDeHash(), false); });
   mostrar(deHash() || 'estudiantes');
 
   /* ---------- Estudiantes ---------- */
   const caja = $('[data-esp-estudiantes]');
   const estado = $('[data-esp-estado]');
   let inv = null, lista = [];
+  const fichaDeHash = () => { const m = /^#e=([A-Za-z0-9_-]{1,128})$/.exec(location.hash || ''); return m ? m[1] : null; };
+  let fichaDe = fichaDeHash();   /* uid del estudiante cuya ficha está abierta (#e=<uid>) */
 
   async function cargar() {
     [inv, lista] = await Promise.all([E.invitacion(), E.alumnos()]);
@@ -83,12 +86,15 @@
         a.unido ? h('span.al__meta', { text: T('esp.al.unido', { fecha: fecha(a.unido) }) }) : null),
       selector(a, 'idioma', IDIOMAS.map(l => [l, may(T('cat.idioma.' + l))]), T('esp.al.idioma')),
       selector(a, 'nivel', NIVELES.map(n => [n, n]), T('esp.al.nivel')),
+      boton('btn--secondary btn--sm al__ficha', null, T('esp.fi.ver'),
+        { 'aria-label': T('esp.fi.ver_aria', { nombre: a.nombre || '' }), 'data-foco': 'ficha-' + a.uid, onclick: () => verFicha(a.uid, true) }),
       boton('btn--ghost btn--sm btn--peligro-t al__quitar', 'user-minus', T('esp.al.quitar'),
         { 'aria-label': T('esp.al.quitar_aria', { nombre: a.nombre || '' }), 'data-foco': 'quitar-' + a.uid, onclick: () => quitar(a) }));
   }
 
   function pintar() {
     if (!inv) return;
+    if (fichaDe && lista.some(a => a.uid === fichaDe)) return pintarFicha();
     caja.textContent = '';
     const url = inv.enlace;
     caja.append(
@@ -105,6 +111,79 @@
       lista.length
         ? h('ul.al', { 'aria-label': T('esp.tab.estudiantes') }, lista.map(fila))
         : h('div.pv.al__vacio', { 'data-al-vacio': '' }, h('p', { text: T('esp.al.vacio') })));
+  }
+
+  /* ---------- ficha del estudiante ---------- */
+  let datosFicha = null, notaFicha = '';
+  function verFicha(uid, empujar) {
+    if (uid === fichaDe) return;
+    fichaDe = uid; datosFicha = null;
+    if (empujar) { try { history.pushState(history.state, '', location.pathname + location.search + (uid ? '#e=' + uid : '#estudiantes')); } catch (e) {} }
+    pintar();
+    if (!uid) focoEn('[data-foco="ficha-' + CSS.escape(volviendoDe || '') + '"]');
+  }
+  let volviendoDe = null;
+  async function pintarFicha() {
+    const uid = fichaDe;
+    const a = lista.find(x => x.uid === uid);
+    if (!datosFicha || datosFicha.alumno.uid !== uid) {
+      caja.textContent = '';
+      caja.append(h('p.panel__estado', { role: 'status', text: T('panel.cargando') }));
+      try { [datosFicha, notaFicha] = await Promise.all([E.ficha(uid), E.nota(uid)]); } catch (e) { return fallo(e); }
+      if (fichaDe !== uid) return;
+    }
+    const d = datosFicha;
+    const item = (c, conNota) => h('li.fi__item', null,
+      h('span.fi__cuando', { text: E.fechaLocal(c.inicio, c.zona) }),
+      h('span.fi__tablero', { lang: lenguaDe(c.tablero), text: tituloDe(c.tablero) }),
+      conNota && c.nota ? h('span.fi__nota', { text: c.nota }) : null);
+    const bloque = (titulo, attr, items, vacio) => h('section.fi__bloque', { [attr]: '' },
+      h('h3.fi__h', { text: titulo }),
+      items.length ? h('ul.fi__lista', null, items) : h('p.fi__vacio', { text: vacio }));
+    const area = h('textarea', { id: 'fi-nota', maxlength: 4000, rows: 5, 'aria-describedby': 'fi-nota-ayuda' });
+    area.value = notaFicha;
+    const conPractica = new Set(Array.isArray(window.PRACTICA_INDICE) ? window.PRACTICA_INDICE : []);
+    const opciones = Object.entries(P.CAT).filter(([n]) => conPractica.has(n));
+    const selT = h('select', { id: 'fi-tablero' }, h('option', { value: '', text: '—' }),
+      opciones.map(([n, c]) => h('option', { value: n, text: c.nivel + ' · ' + c.titulo })));
+    caja.textContent = '';
+    caja.append(h('div.fi', { 'data-ficha': uid },
+      h('button.td__volver.fi__volver', { type: 'button', 'data-fi-volver': '', onclick: () => { volviendoDe = uid; verFicha(null, true); } },
+        P.icono('arrow-left'), h('span', { text: T('esp.fi.volver') })),
+      h('div.fi__cab', null,
+        h('h2.esp__h', { tabindex: '-1', text: a.nombre || '—' }),
+        h('p.al__meta', null, [a.idioma ? may(T('cat.idioma.' + a.idioma)) : null, a.nivel || null, a.unido ? T('esp.al.unido', { fecha: fecha(a.unido) }) : null].filter(Boolean).join(' · '))),
+      h('div.fi__cols', null,
+        bloque(T('esp.fi.proximas'), 'data-fi-proximas', d.proximas.map(c => item(c, false)), T('esp.fi.sinProximas')),
+        bloque(T('esp.fi.hechas'), 'data-fi-hechas', d.hechas.map(c => item(c, true)), T('esp.fi.sinHechas')),
+        bloque(T('esp.fi.entregas'), 'data-fi-entregas', d.entregas.map(e => h('li.fi__item', null,
+          h('span.fi__cuando', { text: fecha(e.fecha) }),
+          h('span.fi__tablero', { lang: lenguaDe(e.tablero), text: tituloDe(e.tablero) }),
+          h('span.fi__pt', { 'aria-label': T('esp.fi.puntaje', { a: e.aciertos, b: e.total }) }, h('span', { 'aria-hidden': 'true', text: e.aciertos + '/' + e.total })))), T('esp.fi.sinEntregas'))),
+      h('form.fi__nota', { onsubmit: ev => { ev.preventDefault(); guardarNotaFicha(uid, area.value); } },
+        h('div.field', null,
+          h('label', { for: 'fi-nota', text: T('esp.fi.nota') }),
+          h('p.hint', { id: 'fi-nota-ayuda', text: T('esp.fi.notaAyuda') }),
+          area),
+        boton('btn--secondary btn--sm', null, T('esp.fi.guardarNota'), { type: 'submit' })),
+      opciones.length ? h('form.fi__tarea', { onsubmit: ev => { ev.preventDefault(); dejarTarea(a, selT.value); } },
+        h('h3.fi__h', { text: T('esp.fi.tarea') }),
+        h('div.fi__tarea-fila', null,
+          h('div.field', null, h('label', { for: 'fi-tablero', text: T('esp.fi.tareaTablero') }), selT),
+          boton('btn--primary btn--sm', null, T('esp.fi.tareaCrear'), { type: 'submit' }))) : null));
+    const t2 = caja.querySelector('.fi__cab h2');
+    if (document.activeElement === document.body || !caja.contains(document.activeElement)) t2.focus({ preventScroll: true });
+  }
+  async function guardarNotaFicha(uid, texto) {
+    try { await E.guardarNota(uid, texto); notaFicha = texto; avisar(T('esp.guardado'), true); } catch (e) { fallo(e); }
+  }
+  async function dejarTarea(a, tablero) {
+    if (!tablero) return;
+    try {
+      const r = await window.LA_TAREAS.crear(tablero, '', a.uid);
+      copiar(r.url).then(() => avisar(T('esp.fi.tareaHecha', { nombre: a.nombre || '' }), true),
+        () => avisar(T('esp.fi.tareaNoCopia', { url: r.url }), false));
+    } catch (e) { fallo(e); }
   }
 
   function copiarInv() {

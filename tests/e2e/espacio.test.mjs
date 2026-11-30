@@ -233,3 +233,45 @@ test('fechaLocal muestra la hora de quien mira: 18:00 en Bogotá son 20:00 en S�
   assert.match(E.fechaLocal(INICIO, 'America/Bogota', 'America/Sao_Paulo'), /20:00/);
   assert.match(E.fechaLocal(INICIO, 'America/Sao_Paulo', 'America/Bogota'), /18:00/);
 });
+
+/* ------------------------------------------------------------ Tarea 6 */
+
+const entrega = (aciertos, total, fecha) => ({ nombre: 'x', clave: 'x', fecha, puntaje: { aciertos, total }, lengua: 'es' });
+const conFicha = () => crearFalso(base({
+  alumnos: { profe1: { est1: { nombre: 'Valentina', unido: 1, nivel: 'A2' }, est2: { nombre: 'Bruno', unido: 2 } } },
+  clases: { profe1: {
+    c000000001: { inicio: INICIO, zona: 'America/Bogota', tablero: 'a1-mucho-gusto', estudiantes: { est1: true }, hecha: true, nota: 'Bien' },
+    c000000002: { inicio: INICIO + 86400000, zona: 'America/Bogota', tablero: 'a2-me-lo-llevo', estudiantes: { est1: true, est2: true } },
+    c000000003: { inicio: INICIO, zona: 'America/Bogota', tablero: 'b1-yo-que-tu', estudiantes: { est2: true }, hecha: true }
+  } },
+  tareasPorProfe: { profe1: { t000000001: true, t000000002: true } },
+  tareas: {
+    t000000001: { dueno: 'profe1', tablero: 'a1-mucho-gusto', creada: 5, entregas: { est1: entrega(7, 8, 100), est2: entrega(3, 8, 101) } },
+    t000000002: { dueno: 'profe1', tablero: 'a2-me-lo-llevo', creada: 6, para: 'est1' },
+    t000000009: { dueno: 'profe2', tablero: 'a2-me-lo-llevo', creada: 6, entregas: { est1: entrega(1, 1, 102) } }
+  }
+}));
+
+test('ficha junta clases hechas y entregas del estudiante y no las de otro', async () => {
+  const fb = conFicha();
+  const f = plano(await cargarEspacio(fb, PROFE).ficha('est1'));
+  assert.equal(f.alumno.nombre, 'Valentina');
+  assert.equal(f.alumno.nivel, 'A2');
+  assert.deepEqual(f.proximas.map(c => c.id), ['c000000002']);
+  assert.deepEqual(f.hechas.map(c => c.id), ['c000000001']);
+  assert.deepEqual(f.entregas, [{ tarea: 't000000001', tablero: 'a1-mucho-gusto', fecha: 100, aciertos: 7, total: 8 }]);
+  const g = plano(await cargarEspacio(fb, PROFE).ficha('est2'));
+  assert.deepEqual(g.hechas.map(c => c.id), ['c000000003']);
+  assert.deepEqual(g.entregas.map(e => e.aciertos), [3]);
+});
+
+test('guardarNota de 4000 caracteres pasa y 4001 no; nota() la lee', async () => {
+  const fb = conFicha();
+  const E = cargarEspacio(fb, PROFE);
+  assert.equal(await E.nota('est1'), '');
+  await E.guardarNota('est1', 'x'.repeat(4000));
+  assert.equal((await E.nota('est1')).length, 4000);
+  await assert.rejects(E.guardarNota('est1', 'x'.repeat(4001)));
+  await E.guardarNota('est1', '');
+  assert.equal(fb.leer('notas/profe1/est1'), null, 'vacía se borra');
+});
