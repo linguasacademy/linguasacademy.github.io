@@ -141,3 +141,36 @@ form.fi__nota .field { width: 100%; }
 .fi__tarea { display: grid; gap: 10px; padding: 18px; background: var(--paper-2); border-radius: var(--r-md); }
 .fi__tarea-fila { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
 .fi__tarea-fila .field { flex: 1 1 260px; }
+
+/* ---------- gráficos de avance (ficha) ---------- */
+.fi__avance { display: grid; gap: 12px; }
+.fi__graficos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.fi__graficos > [data-graf="niveles"] { grid-column: 1 / -1; }
+@media (max-width: 899px) { .fi__graficos { grid-template-columns: minmax(0, 1fr); } }
+.gf { margin: 0; display: grid; gap: 12px; align-content: start; padding: 18px; background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r-md); min-width: 0; }
+.gf__cab { display: grid; gap: 2px; }
+.gf__t { font-weight: 600; }
+.gf__d { color: var(--muted); font-size: 14px; }
+.gf__svg { width: 100%; height: auto; display: block; overflow: visible; }
+.gf__rejilla { stroke: var(--line); stroke-width: 1; }
+.gf__eje { fill: var(--muted); font: 500 14px var(--f-mono); }
+.gf__linea { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.gf__punto { fill: var(--ink); stroke: var(--card); stroke-width: 2; }
+.gf__pista { display: block; height: 8px; border-radius: 4px; background: var(--paper-2); overflow: hidden; }
+.gf__pista i { display: block; height: 100%; border-radius: 4px; background: var(--ink); }
+.gf__barras { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.gf__barra { display: grid; grid-template-columns: minmax(80px, 120px) minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.gf__barra-t { font-size: 15px; overflow-wrap: anywhere; }
+.gf__barra-v { font: 500 13px/1 var(--f-mono); color: var(--ink-2); white-space: nowrap; }
+.gf__niveles { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.gf__nivel { display: grid; gap: 8px; }
+.gf__nivel-cab { display: flex; gap: 10px; align-items: baseline; }
+.gf__nivel-cab span { color: var(--muted); font-size: 14px; }
+.gf__chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.gf__chips li { padding: 4px 10px; border-radius: 999px; background: var(--paper-2); font-size: 14px; overflow-wrap: anywhere; }
+.gf__chips--faltan li { background: none; border: 1.5px dashed var(--line-2); color: var(--ink-2); }
+.gf__faltan summary, .gf__datos summary { cursor: pointer; font-size: 14px; color: var(--ink-2); min-height: 32px; display: flex; align-items: center; }
+.gf__faltan[open] summary { margin-bottom: 6px; }
+.gf__datos table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 6px; }
+.gf__datos th, .gf__datos td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.gf__datos th { font-weight: 600; color: var(--muted); }

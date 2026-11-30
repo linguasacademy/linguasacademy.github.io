@@ -114,7 +114,7 @@
   }
 
   /* ---------- ficha del estudiante ---------- */
-  let datosFicha = null, notaFicha = '';
+  let datosFicha = null, notaFicha = '', avanceFicha = null;
   function verFicha(uid, empujar) {
     if (uid === fichaDe) return;
     fichaDe = uid; datosFicha = null;
@@ -129,7 +129,7 @@
     if (!datosFicha || datosFicha.alumno.uid !== uid) {
       caja.textContent = '';
       caja.append(h('p.panel__estado', { role: 'status', text: T('panel.cargando') }));
-      try { [datosFicha, notaFicha] = await Promise.all([E.ficha(uid), E.nota(uid)]); } catch (e) { return fallo(e); }
+      try { [datosFicha, notaFicha, avanceFicha] = await Promise.all([E.ficha(uid), E.nota(uid), E.avance(uid)]); } catch (e) { return fallo(e); }
       if (fichaDe !== uid) return;
     }
     const d = datosFicha;
@@ -160,6 +160,7 @@
           h('span.fi__cuando', { text: fecha(e.fecha) }),
           h('span.fi__tablero', { lang: lenguaDe(e.tablero), text: tituloDe(e.tablero) }),
           h('span.fi__pt', { 'aria-label': T('esp.fi.puntaje', { a: e.aciertos, b: e.total }) }, h('span', { 'aria-hidden': 'true', text: e.aciertos + '/' + e.total })))), T('esp.fi.sinEntregas'))),
+      graficos(avanceFicha),
       h('form.fi__nota', { onsubmit: ev => { ev.preventDefault(); guardarNotaFicha(uid, area.value); } },
         h('div.field', null,
           h('label', { for: 'fi-nota', text: T('esp.fi.nota') }),
@@ -174,6 +175,84 @@
     const t2 = caja.querySelector('.fi__cab h2');
     if (document.activeElement === document.body || !caja.contains(document.activeElement)) t2.focus({ preventScroll: true });
   }
+  /* ---------- gráficos de avance (SVG; un solo tono, sin animación) ---------- */
+  const SVG = 'http://www.w3.org/2000/svg';
+  function s(tag, attrs, ...hijos) {
+    const e = document.createElementNS(SVG, tag);
+    for (const [k, v] of Object.entries(attrs || {})) if (v != null) e.setAttribute(k, String(v));
+    hijos.flat(Infinity).forEach(c => c != null && e.append(typeof c === 'string' ? document.createTextNode(c) : c));
+    return e;
+  }
+  let nGraf = 0;
+  const tipoNombre = x => { const k = 'panel.tipo.' + x; const v = T(k); return v === k || v === 'undefined' ? T('panel.tipo.otro') : v; };
+  function tabla(cols, filas) {
+    return h('details.gf__datos', { 'data-graf-tabla': '' },
+      h('summary', { text: T('esp.av.datos') }),
+      h('table', null,
+        h('thead', null, h('tr', null, cols.map(c => h('th', { scope: 'col', text: c })))),
+        h('tbody', null, filas.map(f => h('tr', null, f.map(c => h('td', { text: String(c) })))))));
+  }
+  function figura(clave, titulo, desc, ...cuerpo) {
+    const id = 'gf-' + (++nGraf);
+    return h('figure.gf', { 'data-graf': clave, 'aria-labelledby': id + '-t' },
+      h('figcaption.gf__cab', null, h('span.gf__t', { id: id + '-t', text: titulo }), desc ? h('span.gf__d', { id: id + '-d', text: desc }) : null),
+      ...cuerpo.map(c => typeof c === 'function' ? c(id) : c));
+  }
+  function graficoSerie(serie) {
+    const W = 420, H = 170, L = 46, R = 14, A = 12, B = 30;
+    const n = serie.length, x0 = serie[0].fecha, x1 = serie[n - 1].fecha;
+    const X = f => n === 1 || x1 === x0 ? (L + W - R) / 2 : L + (W - L - R) * (f - x0) / (x1 - x0);
+    const Y = p => A + (H - A - B) * (1 - p / 100);
+    const desc = n === 1 ? T('esp.av.serieUna', { a: serie[0].pct }) : T('esp.av.serieDesc', { a: serie[0].pct, b: serie[n - 1].pct, n });
+    return figura('serie', T('esp.av.serie'), desc, id => {
+      const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'gf__svg', role: 'img', 'aria-labelledby': id + '-t ' + id + '-d' },
+        [0, 50, 100].map(p => [s('line', { x1: L, x2: W - R, y1: Y(p), y2: Y(p), class: 'gf__rejilla' }),
+          s('text', { x: L - 8, y: Y(p) + 4, 'text-anchor': 'end', class: 'gf__eje' }, p + ' %')]),
+        n > 1 ? s('polyline', { points: serie.map(d => X(d.fecha) + ',' + Y(d.pct)).join(' '), class: 'gf__linea' }) : null,
+        serie.map(d => s('circle', { cx: X(d.fecha), cy: Y(d.pct), r: 5, class: 'gf__punto', tabindex: '-1' },
+          s('title', null, fecha(d.fecha) + ' · ' + tituloDe(d.tablero) + ': ' + d.pct + ' %'))),
+        s('text', { x: X(x0), y: H - 8, 'text-anchor': n === 1 ? 'middle' : 'start', class: 'gf__eje' }, fecha(x0)),
+        n > 1 ? s('text', { x: X(x1), y: H - 8, 'text-anchor': 'end', class: 'gf__eje' }, fecha(x1)) : null);
+      return svg;
+    }, tabla([T('esp.av.col.fecha'), T('esp.av.col.tablero'), T('esp.av.col.puntaje')], serie.map(d => [fecha(d.fecha), tituloDe(d.tablero), d.pct + ' %'])));
+  }
+  function graficoNiveles(porNivel) {
+    return figura('niveles', T('esp.av.niveles'), null,
+      h('ul.gf__niveles', null, Object.entries(porNivel).map(([nv, v]) => {
+        const t = v.vistos.length + v.faltan.length, pct = t ? Math.round(100 * v.vistos.length / t) : 0;
+        const barra = h('span.gf__pista', { 'aria-hidden': 'true' }, h('i', { style: 'width:' + pct + '%' }));
+        return h('li.gf__nivel', null,
+          h('div.gf__nivel-cab', null, h('b', { text: nv }), h('span', { text: T('esp.av.nivelN', { v: v.vistos.length, t }) })),
+          barra,
+          h('ul.gf__chips', null, v.vistos.map(n => h('li', { lang: lenguaDe(n), text: tituloDe(n) }))),
+          v.faltan.length ? h('details.gf__faltan', null, h('summary', { text: T('esp.av.faltan', { n: v.faltan.length }) }),
+            h('ul.gf__chips.gf__chips--faltan', null, v.faltan.map(n => h('li', { lang: lenguaDe(n), text: tituloDe(n) })))) : null);
+      })));
+  }
+  function graficoTipos(porTipo) {
+    return figura('tipos', T('esp.av.tipos'), T('esp.av.tiposDesc'),
+      h('ul.gf__barras', null, porTipo.map(x => {
+        const pct = Math.round(100 * x.a / x.b);
+        return h('li.gf__barra', { 'data-tipo': x.tipo },
+          h('span.gf__barra-t', { text: tipoNombre(x.tipo) }),
+          h('span.gf__pista', { 'aria-hidden': 'true' }, h('i', { style: 'width:' + Math.max(pct, 1) + '%' })),
+          h('span.gf__barra-v', { text: x.a + '/' + x.b + ' · ' + pct + ' %' }));
+      })),
+      tabla([T('esp.av.col.tipo'), T('esp.av.col.aciertos'), '%'], porTipo.map(x => [tipoNombre(x.tipo), x.a + '/' + x.b, Math.round(100 * x.a / x.b) + ' %'])));
+  }
+  function graficos(av) {
+    const caja = h('section.fi__avance', { 'data-fi-avance': '', 'aria-labelledby': 'fi-av-t' }, h('h3.fi__h', { id: 'fi-av-t', text: T('esp.av.titulo') }));
+    if (!av) return caja;
+    const hayNiveles = Object.keys(av.porNivel).length > 0;
+    if (!av.serie.length) caja.append(h('p.fi__vacio', { text: T('esp.av.vacio') }));
+    const fila = h('div.fi__graficos');
+    if (av.serie.length) fila.append(graficoSerie(av.serie));
+    if (av.porTipo.length) fila.append(graficoTipos(av.porTipo));
+    if (hayNiveles) fila.append(graficoNiveles(av.porNivel));
+    if (fila.children.length) caja.append(fila);
+    return caja;
+  }
+
   async function guardarNotaFicha(uid, texto) {
     try { await E.guardarNota(uid, texto); notaFicha = texto; avisar(T('esp.guardado'), true); } catch (e) { fallo(e); }
   }

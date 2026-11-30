@@ -319,3 +319,47 @@ test('misTareas lista las tareas dirigidas, pendientes y hechas, con su profe', 
     { profe: 'profe1', nombreProfe: 'Ana Gómez', tarea: 't000000001', tablero: 'a1-mucho-gusto', creada: 5, entregada: false }
   ]);
 });
+
+/* ------------------------------------------------------------ Tarea 6b */
+
+const CATALOGO = [
+  { archivo: 'a1-mucho-gusto.html', idioma: 'es', nivel: 'A1', titulo: 'Mucho gusto' },
+  { archivo: 'a1-un-cafe-por-favor.html', idioma: 'es', nivel: 'A1', titulo: 'Un café' },
+  { archivo: 'a2-me-lo-llevo.html', idioma: 'es', nivel: 'A2', titulo: 'Me lo llevo' },
+  { archivo: 'a2-mesa-para-dos.html', idioma: 'es', nivel: 'A2', titulo: 'Mesa para dos' },
+  { archivo: 'b1-yo-que-tu.html', idioma: 'es', nivel: 'B1', titulo: 'Yo que tú' },
+  { archivo: 'en-a1-hello.html', idioma: 'en', nivel: 'A1', titulo: 'Hello' }
+];
+const ej = (tipo, aciertos, total) => ({ tipo, aciertos, total });
+const conAvance = () => crearFalso(base({
+  alumnos: { profe1: { est1: { nombre: 'Valentina', unido: 1 }, est2: { nombre: 'Bruno', unido: 2 } } },
+  clases: { profe1: { c000000001: { inicio: INICIO, zona: 'America/Bogota', tablero: 'a1-mucho-gusto', estudiantes: { est1: true }, hecha: true } } },
+  tareasPorProfe: { profe1: { t000000001: true, t000000002: true } },
+  tareas: {
+    t000000001: { dueno: 'profe1', tablero: 'a2-me-lo-llevo', creada: 5, entregas: {
+      est1: Object.assign(entrega(6, 8, 300), { ejercicios: { 0: ej('elige', 4, 4), 1: ej('completa', 2, 4) } }),
+      est2: Object.assign(entrega(1, 8, 250), { ejercicios: { 0: ej('elige', 0, 4) } }) } },
+    t000000002: { dueno: 'profe1', tablero: 'a1-mucho-gusto', creada: 6, entregas: {
+      est1: Object.assign(entrega(3, 4, 100), { ejercicios: { 0: ej('completa', 1, 2), 1: ej('ordena', 2, 2) } }) } }
+  }
+}));
+
+test('avance ordena la serie por fecha y no mezcla a otro estudiante', async () => {
+  const E = cargarEspacio(conAvance(), PROFE, { window: { CATALOGO } });
+  const a = plano(await E.avance('est1'));
+  assert.deepEqual(a.serie, [{ fecha: 100, pct: 75, tablero: 'a1-mucho-gusto' }, { fecha: 300, pct: 75, tablero: 'a2-me-lo-llevo' }]);
+  assert.deepEqual(a.porTipo, [{ tipo: 'completa', a: 3, b: 6 }, { tipo: 'elige', a: 4, b: 4 }, { tipo: 'ordena', a: 2, b: 2 }], 'lo que más le cuesta, primero');
+  assert.deepEqual(plano(await E.avance('est2')).serie.map(x => x.pct), [13]);
+});
+
+test('porNivel separa vistos y faltan según el catálogo (en el idioma de lo que ve)', async () => {
+  const E = cargarEspacio(conAvance(), PROFE, { window: { CATALOGO } });
+  const { porNivel } = plano(await E.avance('est1'));
+  assert.deepEqual(porNivel, {
+    A1: { vistos: ['a1-mucho-gusto'], faltan: ['a1-un-cafe-por-favor'] },
+    A2: { vistos: ['a2-me-lo-llevo'], faltan: ['a2-mesa-para-dos'] }
+  });
+  const { porNivel: vacio, serie } = plano(await E.avance('est2'));
+  assert.deepEqual(Object.keys(vacio), ['A2']);
+  assert.equal(serie.length, 1);
+});
