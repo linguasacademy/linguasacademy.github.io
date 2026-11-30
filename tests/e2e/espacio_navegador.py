@@ -6,6 +6,7 @@ Levanta helpers/rtdb-servidor.mjs (emula Realtime Database con database.rules.js
 SDK de Firebase por helpers/firebase-falso.js. Crece con cada tarea del plan:
   estudiantes()  invitación, lista vacía, idioma y nivel, quitar con confirmación (Tarea 3)
   unirse()       el estudiante abre la invitación, entra con Google y ve a su profe (Tarea 4)
+  agenda()       grupos; clase individual, de dos y de grupo; orden; abrir; marcar como hecha (Tarea 5)
 Sin desborde a 390 y 1366. Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
 """
 from __future__ import annotations
@@ -198,6 +199,92 @@ def unirse(browser, base):
     ctx.close()
 
 
+ALUMNOS = {"est1": {"nombre": "Valentina Ríos", "unido": 1764000000000},
+           "est2": {"nombre": "Bruno", "unido": 1764000000001},
+           "est3": {"nombre": "Ángela", "unido": 1764000000002}}
+CLAVE = "k" * 44
+
+
+def nueva_clase(page, fecha, hora, estudiantes=(), grupo=None):
+    page.get_by_role("button", name="Nueva clase").click()
+    f = page.locator("[data-ag-form]")
+    expect(f).to_be_visible()
+    f.get_by_label("Fecha").fill(fecha)
+    f.get_by_label("Hora").fill(hora)
+    f.get_by_label("Tablero").select_option("a1-mucho-gusto")
+    if grupo:
+        f.get_by_label("Un grupo").check()
+        f.get_by_label("Grupo", exact=True).select_option(label=grupo)
+    for n in estudiantes:
+        f.get_by_label(n, exact=True).check()
+    f.get_by_role("button", name="Guardar clase").click()
+    expect(f).to_be_hidden()
+
+
+def agenda(browser, base):
+    """Tarea 5 · grupos y agenda de clases."""
+    semilla(base, alumnos={"profe1": ALUMNOS}, claves={"a1-mucho-gusto": CLAVE})
+    ctx = tn.contexto(browser, base, PROFE)
+    page = ctx.new_page()
+    page.goto(base + "/panel.html#agenda")
+    expect(page.get_by_role("tab", name="Agenda")).to_have_attribute("aria-selected", "true")
+    expect(page.locator("[data-ag-vacio]")).to_be_visible()
+
+    # un grupo
+    page.get_by_role("button", name="Nuevo grupo").click()
+    g = page.locator("[data-gr-form]")
+    g.get_by_label("Nombre del grupo").fill("Martes B1")
+    g.get_by_label("Valentina Ríos", exact=True).check()
+    g.get_by_label("Bruno", exact=True).check()
+    g.get_by_role("button", name="Guardar grupo").click()
+    expect(page.locator("[data-grupo]")).to_contain_text("Martes B1")
+    expect(page.locator("[data-grupo]")).to_contain_text("2")
+
+    # individual, de dos y de grupo; la agenda las ordena por fecha
+    nueva_clase(page, "2026-12-10", "18:00", ["Ángela"])
+    nueva_clase(page, "2026-12-08", "09:30", ["Valentina Ríos", "Bruno"])
+    nueva_clase(page, "2026-12-09", "18:00", grupo="Martes B1")
+    clases = page.locator("[data-clase]")
+    expect(clases).to_have_count(3)
+    expect(clases.nth(0)).to_contain_text("Bruno")
+    expect(clases.nth(1)).to_contain_text("Martes B1")
+    expect(clases.nth(2)).to_contain_text("Ángela")
+    expect(clases.nth(0)).to_contain_text("Mucho gusto")
+    expect(clases.nth(0)).to_contain_text("09:30")
+    cs = arbol(base, "clases/profe1")
+    grupo = [c for c in cs.values() if c.get("grupo")][0]
+    assert set(grupo["estudiantes"]) == {"est1", "est2"}, grupo
+    assert all(c["zona"] for c in cs.values())
+    assert set(arbol(base, "clasesDe") or {}) == {"est1", "est2", "est3"}
+    sin_desborde(page, "agenda 1366")
+    foto(page, "agenda-1366")
+
+    # marcar como hecha con nota
+    clases.nth(2).get_by_role("button", name=re.compile("Marcar como hecha")).click()
+    clases.nth(2).get_by_label(re.compile("Nota")).fill("Repasar los saludos formales.")
+    clases.nth(2).get_by_role("button", name="Guardar").click()
+    expect(page.locator("[data-clase-hecha]")).to_have_count(1)
+    expect(page.locator("[data-clase-hecha]")).to_contain_text("Repasar los saludos formales.")
+    hecha = [c for c in arbol(base, "clases/profe1").values() if c.get("hecha")]
+    assert len(hecha) == 1 and hecha[0]["nota"] == "Repasar los saludos formales.", hecha
+
+    # abrir clase: la sala del tablero, guardada en la clase
+    page.locator("[data-clase]").nth(0).get_by_role("button", name=re.compile("Abrir clase")).click()
+    page.wait_for_url(re.compile(r"/a1-mucho-gusto\.html\?sala=[0-9a-z]{10}$"))
+    sala = page.url.rsplit("=", 1)[1]
+    assert any(c.get("sala") == sala for c in arbol(base, "clases/profe1").values())
+    assert arbol(base, "salas/" + sala + "/dueno") == "profe1"
+    ctx.close()
+
+    ctx = tn.contexto(browser, base, PROFE, ancho=390, alto=844, movil=True)
+    page = ctx.new_page()
+    page.goto(base + "/panel.html#agenda")
+    expect(page.locator("[data-clase]")).to_have_count(2)
+    sin_desborde(page, "agenda 390")
+    foto(page, "agenda-390")
+    ctx.close()
+
+
 def main():
     global CAPTURAS
     if "--capturas" in sys.argv:
@@ -211,6 +298,7 @@ def main():
                 print("SKIP: no se pudo abrir Chrome:", e); sys.exit(77)
             estudiantes(browser, base)
             unirse(browser, base)
+            agenda(browser, base)
             browser.close()
         print("OK · espacio del profe y perfil del estudiante")
     finally:

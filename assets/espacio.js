@@ -61,11 +61,92 @@
     for (const k of ['idioma', 'nivel']) if (k in (cambios || {})) o[k] = cambios[k] || null;
     await f.db.ref('alumnos/' + uid + '/' + uidEst).update(o);
   }
-  /* El estudiante deja de estar en la lista y de ver las clases de este profe; las de otros profes siguen */
+  /* El estudiante deja la lista, los grupos y las clases de este profe; lo de otros profes sigue */
   async function quitarAlumno(uidEst) {
     const { f, uid } = await yo();
     await f.db.ref('alumnos/' + uid + '/' + uidEst).remove();
     await f.db.ref('clasesDe/' + uidEst + '/' + uid).remove().catch(() => {});
+    const gs = await leer(f, 'grupos/' + uid).catch(() => null) || {};
+    for (const [g, v] of Object.entries(gs)) if (v.estudiantes && v.estudiantes[uidEst]) await f.db.ref('grupos/' + uid + '/' + g + '/estudiantes/' + uidEst).remove();
+  }
+
+  /* ---------- grupos (profe) ---------- */
+  const lista = o => Object.keys(o || {});
+  const mapa = l => Object.fromEntries((l || []).map(x => [x, true]));
+  async function grupos() {
+    const { f, uid } = await yo();
+    const v = await leer(f, 'grupos/' + uid) || {};
+    return ordenar(Object.entries(v).map(([id, g]) => ({ id, nombre: g.nombre || '', estudiantes: lista(g.estudiantes) })), 'nombre');
+  }
+  async function guardarGrupo(id, { nombre, estudiantes }) {
+    const { f, uid } = await yo();
+    id = id || id10();
+    const g = { nombre: String(nombre || '').trim().slice(0, 60) };
+    if ((estudiantes || []).length) g.estudiantes = mapa(estudiantes);
+    await f.db.ref('grupos/' + uid + '/' + id).set(g);
+    return id;
+  }
+  async function borrarGrupo(id) { const { f, uid } = await yo(); await f.db.ref('grupos/' + uid + '/' + id).remove(); }
+
+  /* ---------- agenda (profe) ---------- */
+  const deClase = (id, c) => Object.assign({}, c, { id, estudiantes: lista(c.estudiantes) });
+  async function clases(op) {
+    const { f, uid } = await yo();
+    const desde = (op && op.desde) || 0;
+    const v = await leer(f, 'clases/' + uid) || {};
+    return Object.entries(v).map(([id, c]) => deClase(id, c)).filter(c => (c.inicio || 0) >= desde).sort((a, b) => a.inicio - b.inicio);
+  }
+  /* Una clase de grupo guarda la lista de ese momento; también escribe clasesDe/<est>/<profe>/<id>
+     para cada estudiante y borra los que salieron. Al editar se conservan sala, hecha y nota. */
+  async function guardarClase(id, { inicio, zona, tablero, estudiantes, grupo }) {
+    const { f, uid } = await yo();
+    const antes = id ? await leer(f, 'clases/' + uid + '/' + id) : null;
+    id = id || id10();
+    let quienes = estudiantes;
+    if (grupo && !(quienes || []).length) quienes = lista(await leer(f, 'grupos/' + uid + '/' + grupo + '/estudiantes'));
+    if (!(quienes || []).length) throw new Error('sin-estudiantes');
+    const c = { inicio: +inicio, zona: String(zona || '').slice(0, 60) || 'UTC', tablero: String(tablero || '').slice(0, 80), estudiantes: mapa(quienes) };
+    if (grupo) c.grupo = grupo;
+    for (const k of ['sala', 'hecha', 'nota']) if (antes && antes[k] != null) c[k] = antes[k];
+    await f.db.ref('clases/' + uid + '/' + id).set(c);
+    const salieron = lista(antes && antes.estudiantes).filter(e => !quienes.includes(e));
+    for (const e of quienes) await f.db.ref('clasesDe/' + e + '/' + uid + '/' + id).set(true);
+    for (const e of salieron) await f.db.ref('clasesDe/' + e + '/' + uid + '/' + id).remove().catch(() => {});
+    return id;
+  }
+  async function borrarClase(id) {
+    const { f, uid } = await yo();
+    const c = await leer(f, 'clases/' + uid + '/' + id);
+    for (const e of lista(c && c.estudiantes)) await f.db.ref('clasesDe/' + e + '/' + uid + '/' + id).remove().catch(() => {});
+    await f.db.ref('clases/' + uid + '/' + id).remove();
+  }
+  async function marcarHecha(id, nota) {
+    const { f, uid } = await yo();
+    const o = { hecha: true };
+    o.nota = String(nota || '').trim().slice(0, 600) || null;
+    await f.db.ref('clases/' + uid + '/' + id).update(o);
+  }
+  /* Abre la sala en vivo del tablero (como «Abrir sala en vivo» de vivo.js) y la guarda en la clase:
+     así quienes asisten ven «Entrar a la clase». Si la sala de la clase sigue abierta, la reutiliza. */
+  async function abrirClase(id) {
+    const { f, uid } = await yo();
+    const c = await leer(f, 'clases/' + uid + '/' + id);
+    if (!c) throw new Error('sin-clase');
+    const url = s => new URL(c.tablero + '.html?sala=' + s, location.href).href;
+    if (c.sala && await leer(f, 'salas/' + c.sala + '/cerrada').catch(() => true) !== true) return url(c.sala);
+    const sala = id10();
+    await f.db.ref('salas/' + sala + '/dueno').set(uid);
+    const clave = await leer(f, 'claves/' + c.tablero).catch(() => null);
+    if (clave) await f.db.ref('salas/' + sala + '/clave').set(clave);
+    await f.db.ref('clases/' + uid + '/' + id + '/sala').set(sala);
+    return url(sala);
+  }
+  /* Fecha y hora de una clase en la zona de quien mira (vista: solo para las pruebas) */
+  function fechaLocal(inicio, zona, vista) {
+    const lang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'es';
+    const o = { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
+    if (vista) o.timeZone = vista;
+    try { return new Intl.DateTimeFormat(lang, o).format(new Date(inicio)); } catch (e) { return new Date(inicio).toISOString().slice(0, 16).replace('T', ' '); }
   }
 
   /* ---------- estudiante ---------- */
@@ -116,5 +197,7 @@
     await f.db.ref('estudiantes/' + uid + '/profes/' + uidProfe).remove();
   }
 
-  window.LA_ESPACIO = { id10, invitacion, nuevaInvitacion, alumnos, actualizarAlumno, quitarAlumno, unirse, miPerfil, dejarProfe };
+  window.LA_ESPACIO = { id10, invitacion, nuevaInvitacion, alumnos, actualizarAlumno, quitarAlumno,
+    grupos, guardarGrupo, borrarGrupo, clases, guardarClase, borrarClase, marcarHecha, abrirClase, fechaLocal,
+    unirse, miPerfil, dejarProfe };
 })();
