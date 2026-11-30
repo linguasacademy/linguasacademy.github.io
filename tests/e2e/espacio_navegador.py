@@ -294,9 +294,13 @@ def ficha(browser, base):
             clases={"profe1": {
                 "c000000001": {"inicio": 1764000000000, "zona": "America/Bogota", "tablero": "a1-mucho-gusto", "estudiantes": {"est1": True}, "hecha": True, "nota": "Bien"},
                 "c000000002": {"inicio": 1796000000000, "zona": "America/Bogota", "tablero": "a2-me-lo-llevo", "estudiantes": {"est1": True}}}},
-            tareasPorProfe={"profe1": {"t000000001": True}},
+            tareasPorProfe={"profe1": {"t000000001": True, "t000000002": True}},
             tareas={"t000000001": {"dueno": "profe1", "tablero": "a1-mucho-gusto", "creada": 1764000000000,
-                                   "entregas": {"est1": {"nombre": "Vale", "clave": "vale", "fecha": 1764100000000, "puntaje": {"aciertos": 7, "total": 8}, "lengua": "es"}}}})
+                                   "entregas": {"est1": {"nombre": "Vale", "clave": "vale", "fecha": 1764100000000, "puntaje": {"aciertos": 7, "total": 8}, "lengua": "es",
+                                                         "ejercicios": {"0": {"tipo": "elige", "aciertos": 4, "total": 4}, "1": {"tipo": "completa", "aciertos": 3, "total": 4}}}}},
+                    "t000000002": {"dueno": "profe1", "tablero": "a2-me-lo-llevo", "creada": 1764200000000,
+                                   "entregas": {"est1": {"nombre": "Vale", "clave": "vale", "fecha": 1764300000000, "puntaje": {"aciertos": 5, "total": 8}, "lengua": "es",
+                                                         "ejercicios": {"0": {"tipo": "completa", "aciertos": 1, "total": 4}}}}}})
     ctx = tn.contexto(browser, base, PROFE)
     page = ctx.new_page()
     page.goto(base + "/panel.html")
@@ -306,6 +310,17 @@ def ficha(browser, base):
     expect(f.locator("[data-fi-proximas]")).to_contain_text("Me lo llevo")
     expect(f.locator("[data-fi-hechas]")).to_contain_text("Mucho gusto")
     expect(f.locator("[data-fi-entregas]")).to_contain_text("7/8")
+    # Tarea 6b · gráficos de avance: puntaje en el tiempo, temas por nivel y lo que más le cuesta
+    av = f.locator("[data-fi-avance]")
+    serie = av.locator("figure[data-graf='serie']")
+    expect(serie.locator("svg circle")).to_have_count(2)
+    expect(serie.locator("svg")).to_have_attribute("aria-labelledby", re.compile(r"\S"))
+    expect(av.locator("figure[data-graf='niveles']")).to_contain_text("A1")
+    expect(av.locator("figure[data-graf='niveles']")).to_contain_text("Mucho gusto")
+    tipos = av.locator("figure[data-graf='tipos'] [data-tipo]")
+    expect(tipos).to_have_count(2)
+    expect(tipos.first).to_have_attribute("data-tipo", "completa")   # lo que más le cuesta, primero
+    expect(av.locator("[data-graf-tabla]")).to_have_count(2)        # cada gráfico con sus datos en tabla
     nota = f.get_by_label(re.compile("Notas privadas"))
     nota.fill("Le cuesta el pretérito.")
     f.get_by_role("button", name="Guardar nota").click()
@@ -328,6 +343,11 @@ def ficha(browser, base):
     expect(page.locator("[data-ficha]").get_by_label(re.compile("Notas privadas"))).to_have_value("Le cuesta el pretérito.")
     page.locator("[data-fi-volver]").click()
     expect(page.locator("[data-alumno]")).to_have_count(2)
+    # sin entregas: un mensaje claro en vez de gráficos vacíos
+    page.get_by_role("button", name="Ver la ficha de Bruno").click()
+    expect(page.locator("[data-fi-avance]")).to_contain_text("Cuando entregue tareas")
+    assert page.locator("[data-fi-avance] svg").count() == 0
+    page.locator("[data-fi-volver]").click()
     ctx.close()
 
     ctx = tn.contexto(browser, base, PROFE, ancho=390, alto=844, movil=True)

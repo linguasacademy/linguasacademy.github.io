@@ -82,7 +82,7 @@ export function crearFalso(inicial = {}) {
    (null = sin sesión). */
 export function cargarEspacio(fb, usuario, extra = {}) {
   const codigo = fs.readFileSync(path.join(RAIZ, 'assets/espacio.js'), 'utf8');
-  const window = {};
+  const window = Object.assign({}, extra.window);
   /* extra.google: la cuenta con la que «entra con Google» quien no tenía sesión (o era anónimo) */
   let actual = usuario;
   const LA = {

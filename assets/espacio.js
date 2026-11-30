@@ -151,22 +151,60 @@
 
   /* ---------- ficha y notas (profe) ---------- */
   /* Próximas y hechas de sus clases con este profe, y sus entregas (por su cuenta) en las tareas del profe */
+  /* Entregas del estudiante (por su cuenta) en las tareas de este profe, con sus ejercicios */
+  async function entregasDe(f, uid, uidEst) {
+    const indice = await leer(f, 'tareasPorProfe/' + uid).catch(() => null);
+    const tareas = await Promise.all(Object.keys(indice || {}).map(c => leer(f, 'tareas/' + c).then(t => [c, t]).catch(() => [c, null])));
+    return tareas.filter(([, t]) => t && t.entregas && t.entregas[uidEst]).map(([c, t]) => {
+      const e = t.entregas[uidEst], p = e.puntaje || {};
+      return { tarea: c, tablero: t.tablero, fecha: e.fecha || 0, aciertos: +p.aciertos || 0, total: +p.total || 0,
+        ejercicios: Object.values(e.ejercicios || {}) };
+    });
+  }
   async function ficha(uidEst) {
     const { f, uid } = await yo();
-    const [alumno, todas, indice] = await Promise.all([
-      leer(f, 'alumnos/' + uid + '/' + uidEst), clases(), leer(f, 'tareasPorProfe/' + uid).catch(() => null)]);
+    const [alumno, todas, ents] = await Promise.all([leer(f, 'alumnos/' + uid + '/' + uidEst), clases(), entregasDe(f, uid, uidEst)]);
     const suyas = todas.filter(c => c.estudiantes.includes(uidEst));
-    const tareas = await Promise.all(Object.keys(indice || {}).map(c => leer(f, 'tareas/' + c).then(t => [c, t]).catch(() => [c, null])));
-    const entregas = tareas.filter(([, t]) => t && t.entregas && t.entregas[uidEst]).map(([c, t]) => {
-      const e = t.entregas[uidEst], p = e.puntaje || {};
-      return { tarea: c, tablero: t.tablero, fecha: e.fecha || 0, aciertos: +p.aciertos || 0, total: +p.total || 0 };
-    }).sort((a, b) => b.fecha - a.fecha);
     return {
       alumno: Object.assign({ uid: uidEst }, alumno || {}),
       proximas: suyas.filter(c => !c.hecha),
       hechas: suyas.filter(c => c.hecha).reverse(),
-      entregas
+      entregas: ents.map(({ ejercicios, ...e }) => e).sort((a, b) => b.fecha - a.fecha)
     };
+  }
+  /* Avance para los gráficos de la ficha: puntaje en el tiempo, tableros vistos y los que faltan por nivel
+     (en el idioma de lo que más ha visto) y aciertos por tipo de ejercicio, lo que más cuesta primero */
+  async function avance(uidEst) {
+    const { f, uid } = await yo();
+    const [todas, ents] = await Promise.all([clases(), entregasDe(f, uid, uidEst)]);
+    const serie = ents.filter(e => e.total > 0).sort((a, b) => a.fecha - b.fecha)
+      .map(e => ({ fecha: e.fecha, pct: Math.round(100 * e.aciertos / e.total), tablero: e.tablero }));
+    const tipos = {};
+    ents.forEach(e => e.ejercicios.forEach(x => {
+      const k = String(x.tipo || 'otro'), t = tipos[k] || (tipos[k] = { tipo: k, a: 0, b: 0 });
+      t.a += +x.aciertos || 0; t.b += +x.total || 0;
+    }));
+    const porTipo = Object.values(tipos).filter(t => t.b > 0)
+      .sort((x, y) => x.a / x.b - y.a / y.b || x.tipo.localeCompare(y.tipo));
+    const cat = {};
+    (window.CATALOGO || []).forEach(c => { cat[String(c.archivo || '').replace(/\.html$/, '')] = c; });
+    const vistos = [];
+    todas.filter(c => c.hecha && c.estudiantes.includes(uidEst)).map(c => c.tablero).concat(ents.map(e => e.tablero))
+      .forEach(n => { if (cat[n] && !vistos.includes(n)) vistos.push(n); });
+    const cuenta = {};
+    vistos.forEach(n => { cuenta[cat[n].idioma] = (cuenta[cat[n].idioma] || 0) + 1; });
+    const idioma = Object.keys(cuenta).sort((x, y) => cuenta[y] - cuenta[x])[0];
+    const porNivel = {};
+    vistos.filter(n => cat[n].idioma === idioma).sort().forEach(n => {
+      const nv = cat[n].nivel;
+      if (!porNivel[nv]) porNivel[nv] = { vistos: [], faltan: [] };
+      porNivel[nv].vistos.push(n);
+    });
+    Object.keys(porNivel).forEach(nv => {
+      porNivel[nv].faltan = Object.keys(cat).filter(n => cat[n].idioma === idioma && cat[n].nivel === nv && !vistos.includes(n)).sort();
+    });
+    const orden = Object.fromEntries(Object.keys(porNivel).sort().map(k => [k, porNivel[k]]));
+    return { serie, porNivel: orden, porTipo };
   }
   async function nota(uidEst) {
     const { f, uid } = await yo();
@@ -256,6 +294,6 @@
 
   window.LA_ESPACIO = { id10, invitacion, nuevaInvitacion, alumnos, actualizarAlumno, quitarAlumno,
     grupos, guardarGrupo, borrarGrupo, clases, guardarClase, borrarClase, marcarHecha, abrirClase, fechaLocal,
-    ficha, nota, guardarNota,
+    ficha, avance, nota, guardarNota,
     unirse, miPerfil, dejarProfe, miAgenda, misTareas };
 })();
