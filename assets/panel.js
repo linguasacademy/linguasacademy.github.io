@@ -133,14 +133,6 @@
   const escritorio = matchMedia('(min-width: 1024px)');
   const selDeHash = () => { const m = /^#t=([0-9a-z]{10})$/.exec(location.hash || ''); return m ? m[1] : null; };
   let sel = selDeHash();
-  /* vista: 'tareas' (lo de siempre) o 'estudiantes' (avances de cada estudiante en todas sus tareas) */
-  let modo = 'tareas', selEst = null;
-  document.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => {
-    if (modo === b.dataset.modo) return;
-    modo = b.dataset.modo; selEst = null;
-    if (modo === 'estudiantes') { sel = null; quitarHash(); }
-    pedirPintar();
-  }));
 
   function ponerEstado(texto) {
     const e = $('[data-estado]');
@@ -253,19 +245,12 @@
     if (!todas.length && faltan) { ponerEstado(T('panel.cargando')); grid.hidden = true; return; }
     ponerEstado('');
     grid.hidden = false;
-    document.querySelectorAll('[data-modo]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modo === modo)));
-    const m = $('[data-modos]'); if (m) m.hidden = false;
     /* el foco vuelve al mismo control después de repintar */
     const foco = document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-foco]');
     const claveFoco = foco ? foco.getAttribute('data-foco') : null;
 
     const L = $('[data-lista]'), D = $('[data-detalle]');
     L.textContent = ''; D.textContent = '';
-    if (modo === 'estudiantes') {
-      pintarEstudiantes(todas, L, D, grid);
-      if (claveFoco) { const f = document.querySelector('[data-foco="' + CSS.escape(claveFoco) + '"]'); if (f) f.focus({ preventScroll: true }); }
-      return;
-    }
     if (!todas.length) {
       grid.dataset.vista = 'vacio';
       L.append(h('div.pv', null,
@@ -390,171 +375,6 @@
     return li;
   }
 
-  /* ---------- avances por estudiante (29 nov. 2026) ----------
-     Agrupa las entregas de todas las tareas por el nombre que escribe el
-     estudiante al entregar (sin tildes ni mayúsculas). */
-  const claveNombre = x => window.LA_TAREAS.claveNombre(x);
-  /* mis estudiantes: estudiantesPorProfe/<uid>/<clave> = {nombre, creado}. Solo ellos pueden entregar. */
-  const roster = new Map();
-  function escucharRoster() {
-    F.db.ref('estudiantesPorProfe/' + uid).on('value', s => {
-      roster.clear();
-      Object.entries(s.val() || {}).forEach(([k, v]) => roster.set(k, v || {}));
-      pedirPintar();
-    }, err => { console.warn(err); pedirPintar(); });
-  }
-  function agregarEstudiante(nombre) {
-    nombre = String(nombre || '').replace(/\s+/g, ' ').trim().slice(0, 60);
-    const k = claveNombre(nombre);
-    if (!k) { avisar(T('panel.est.nombreInvalido'), false); return Promise.resolve(false); }
-    if (roster.has(k)) { avisar(T('panel.est.yaEsta', { nombre: roster.get(k).nombre || nombre }), false); return Promise.resolve(false); }
-    return F.db.ref('estudiantesPorProfe/' + uid + '/' + k).set({ nombre, creado: Date.now() })
-      .then(() => { avisar(T('panel.est.agregado', { nombre }), true); selEst = k; return true; }, e => { fallo(e); return false; });
-  }
-  async function quitarEstudiante(k, nombre) {
-    if (!await confirmar(T('panel.est.quitar.titulo', { nombre }), T('panel.est.quitar.texto'), T('panel.est.quitar.si'))) return;
-    F.db.ref('estudiantesPorProfe/' + uid + '/' + k).remove().then(() => { avisar(T('panel.est.quitado'), true); selEst = null; pedirPintar(); }, fallo);
-  }
-  let formEst = null;
-  function formularioEstudiante() {
-    if (formEst) return formEst;
-    const campo = h('input.est-alta__in', { type: 'text', id: 'est-nuevo', maxlength: 60, autocomplete: 'off', spellcheck: 'false',
-      placeholder: T('panel.est.placeholder'), 'data-foco': 'est-nuevo' });
-    formEst = h('form.est-alta', { onsubmit: ev => {
-      ev.preventDefault();
-      agregarEstudiante(campo.value).then(ok => { if (ok) { campo.value = ''; pedirPintar(); } });
-    } },
-    h('label.est-alta__l', { for: 'est-nuevo', text: T('panel.est.agregar_l') }),
-    h('div.est-alta__fila', null, campo, boton('btn--primary btn--sm', null, T('panel.est.agregar'), { type: 'submit' })),
-    h('p.est-nota', { text: T('panel.est.nota') }));
-    return formEst;
-  }
-  const pct = e => { const p = e.puntaje || {}, b = +p.total || 0; return b ? Math.round(100 * Math.min(+p.aciertos || 0, b) / b) : null; };
-  const media = l => l.length ? Math.round(l.reduce((a, b) => a + b, 0) / l.length) : null;
-  const lista_ = v => Array.isArray(v) ? v : Object.values(v || {});
-  function agruparEstudiantes(todas) {
-    const m = new Map();
-    for (const t of todas) for (const [u, e] of Object.entries(t.entregas || {})) {
-      const k = claveNombre(e.nombre) || '—';
-      if (!m.has(k)) m.set(k, { k, nombre: e.nombre || '—', ents: [] });
-      m.get(k).ents.push(Object.assign({}, e, { u, t }));
-    }
-    for (const s of m.values()) {
-      s.ents.sort((a, b) => (b.fecha || 0) - (a.fecha || 0));
-      /* el nombre que más usa (si empatan, el más reciente) */
-      const veces = new Map(); s.ents.forEach(e => { const n = String(e.nombre || '').trim(); if (n) veces.set(n, (veces.get(n) || 0) + 1); });
-      s.nombre = [...veces].sort((x, y) => y[1] - x[1])[0]?.[0] || s.nombre;
-      s.ultima = s.ents[0].fecha || 0;
-      s.prom = media(s.ents.map(pct).filter(x => x != null));
-      const crono = s.ents.slice().reverse().map(pct).filter(x => x != null);
-      if (crono.length < 2) s.tend = null;
-      else {
-        const ult = crono[crono.length - 1], antes = media(crono.slice(-4, -1));
-        s.tend = { a: antes, b: ult, d: ult - antes };
-      }
-    }
-    for (const [k, v] of roster) if (!m.has(k)) m.set(k, { k, nombre: v.nombre || k, ents: [], ultima: 0, prom: null, tend: null });
-    for (const s of m.values()) { s.agregado = roster.has(s.k); if (s.agregado && roster.get(s.k).nombre) s.nombre = roster.get(s.k).nombre; }
-    return [...m.values()].sort((a, b) => (b.agregado - a.agregado) || (b.ultima - a.ultima) || a.nombre.localeCompare(b.nombre));
-  }
-  const nTareasEst = n => n === 1 ? T('panel.est.unaTarea') : T('panel.est.nTareas', { n });
-  function textoTend(s) {
-    if (!s.tend) return T('panel.est.unaSola');
-    const { a, b, d } = s.tend;
-    return d >= 5 ? T('panel.est.sube', { a, b }) : d <= -5 ? T('panel.est.baja', { a, b }) : T('panel.est.igual', { b });
-  }
-  const inicial = n => (String(n || '').trim()[0] || '·').toUpperCase();
-
-  function pintarEstudiantes(todas, L, D, grid) {
-    const ests = agruparEstudiantes(todas);
-    L.append(formularioEstudiante());
-    if (!ests.length) {
-      grid.dataset.vista = 'vacio';
-      L.append(h('div.pv', null, h('h2', { text: T('panel.est.vacio.titulo') }), h('p', { text: T('panel.est.vacio') })));
-      return;
-    }
-    if (selEst && !ests.some(s => s.k === selEst)) selEst = null;
-    if (!selEst && escritorio.matches) selEst = ests[0].k;
-    const actual = selEst ? ests.find(s => s.k === selEst) : null;
-    grid.dataset.vista = actual ? 'detalle' : 'lista';
-    L.append(h('ul.tl', { 'aria-label': T('panel.est.lista_aria') }, ests.map(s => h('li', null,
-      h('button.tl__btn', { type: 'button', 'data-foco': 'est-' + s.k, 'aria-current': s.k === selEst ? 'true' : null,
-        onclick: () => { selEst = s.k; pedirPintar(() => { if (!escritorio.matches) window.scrollTo(0, 0); const t = document.querySelector('.td__t'); if (t) t.focus({ preventScroll: escritorio.matches }); }); } },
-      h('span.mini.mini--est', { 'aria-hidden': 'true' }, inicial(s.nombre)),
-      h('span.tl__txt', null,
-        h('span.tl__t', { text: s.nombre }),
-        h('span.tl__meta', null,
-          s.agregado ? null : h('span.tl__etq.est-sin', { text: T('panel.est.sinAgregar') }),
-          h('span', { text: s.ents.length ? nTareasEst(s.ents.length) : T('panel.est.ceroTareas') }), s.ultima ? h('span', { text: fecha(s.ultima) }) : null)),
-      h('span.cuenta' + (s.prom != null ? '.cuenta--hay' : ''), { title: T('panel.est.promedio') }, s.prom != null ? s.prom + ' %' : '—'))))));
-    if (actual) D.append(...detalleEst(actual));
-  }
-
-  function detalleEst(s) {
-    /* qué le cuesta más: ejercicios sumados por tipo, del más difícil al más fácil */
-    const tipos = new Map();
-    s.ents.forEach(e => lista_(e.ejercicios).forEach(x => {
-      const k = x.tipo || 'otro', v = tipos.get(k) || { a: 0, b: 0 };
-      v.a += +x.aciertos || 0; v.b += +x.total || 0; tipos.set(k, v);
-    }));
-    const porTipo = [...tipos].filter(([, v]) => v.b).sort((x, y) => x[1].a / x[1].b - y[1].a / y[1].b);
-    const tipo = x => { const k = 'panel.tipo.' + x; const v = T(k); return v === k || v === 'undefined' ? T('panel.tipo.otro') : v; };
-    const errs = [];
-    s.ents.forEach(e => lista_(e.errores).forEach(x => errs.push({ x, e })));
-    const recientes = errs.slice(0, 8);
-    const pal = s.ents.reduce((n, e) => n + palabras(e.reto), 0);
-
-    const dato = (et, val, extra) => h('div.est-dato', null, h('span.est-dato__et', { text: et }), h('b.est-dato__v', { text: val }), extra ? h('span.est-dato__x', { text: extra }) : null);
-    const caja = h('section.td.est', { 'aria-labelledby': 'td-t' },
-      h('div.td__cab', null,
-        h('span.mini.mini--est', { 'aria-hidden': 'true' }, inicial(s.nombre)),
-        h('div.td__txt', null,
-          h('h2.td__t', { id: 'td-t', tabindex: '-1', text: s.nombre }),
-          h('p.td__meta', null, h('span', { text: s.ents.length ? nTareasEst(s.ents.length) : T('panel.est.ceroTareas') }), s.ultima ? h('span', { text: '· ' + T('panel.est.ultima', { fecha: fecha(s.ultima) }) }) : null))),
-      h('div.td__enlace.est-acc', null,
-        s.agregado
-          ? h('span.est-acc__t', null, T('panel.est.paraEntregar') + ' ', h('b', { text: s.nombre }))
-          : h('span.est-acc__t', { text: T('panel.est.noAgregado') }),
-        h('div.td__acc', null, s.agregado
-          ? boton('btn--ghost btn--sm btn--peligro-t', 'trash-2', T('panel.est.quitar'), { 'data-foco': 'quitar-' + s.k, onclick: () => quitarEstudiante(s.k, s.nombre) })
-          : boton('btn--primary btn--sm', null, T('panel.est.agregarEste'), { 'data-foco': 'agregar-' + s.k, onclick: () => agregarEstudiante(s.nombre).then(() => pedirPintar()) }))),
-      s.ents.length ? null : h('p.td__vacio', { text: T('panel.est.sinEntregas') }),
-      !s.ents.length ? null : h('div.est-datos', null,
-        dato(T('panel.est.promedio'), s.prom != null ? s.prom + ' %' : '—'),
-        dato(T('panel.est.tendencia'), s.tend ? (s.tend.d >= 5 ? T('panel.est.tend.sube') : s.tend.d <= -5 ? T('panel.est.tend.baja') : T('panel.est.tend.igual')) : '—', textoTend(s)),
-        dato(T('panel.est.escritura'), String(pal), T('panel.est.escrituraX'))),
-      !s.ents.length ? null : h('div.est-cuerpo', null,
-        h('div', null,
-          h('h3', { text: T('panel.est.porTipo') }),
-          porTipo.length ? h('ol.ejs', null, porTipo.map(([k, v]) => h('li', null, h('span', { text: tipo(k) }), barra(v.a, v.b), h('b', { text: Math.round(100 * v.a / v.b) + ' %' }))))
-            : h('p', { class: 'muted', text: '—' })),
-        h('div', null,
-          h('h3', { text: T('panel.est.errores') }),
-          recientes.length ? h('ul.errs', null, recientes.map(({ x, e }) => {
-            const c = CAT[e.t.tablero], lengua = c ? c.idioma : 'es';
-            return h('li', null,
-              x.p ? h('p.errs__p', { text: x.p }) : null,
-              h('p.errs__fila', null,
-                h('span.errs__mal', null, icono('x'), h('span.visually-hidden', { text: T('panel.escribio') + ': ' }), h('span', { lang: lengua, text: x.escrito || '—' })),
-                h('span.errs__bien', null, icono('check'), h('span.visually-hidden', { text: T('panel.correcto') + ': ' }), h('span', { lang: lengua, text: x.correcto || '' }))),
-              h('p.est-de', { text: c ? c.titulo : e.t.tablero }));
-          })) : h('p', { class: 'muted', text: T('panel.sinErrores') }))),
-      !s.ents.length ? null : h('div.est-hist', null,
-        h('h3', { text: T('panel.est.historial') }),
-        h('ul.en', null, s.ents.map(e => {
-          const c = CAT[e.t.tablero], p = e.puntaje || {}, a = +p.aciertos || 0, b = +p.total || 0;
-          return h('li', null, h('button.en__fila', { type: 'button', 'data-foco': 'hist-' + e.t.cod + e.u, title: T('panel.est.verTarea'),
-            onclick: () => { modo = 'tareas'; abiertas.add(e.t.cod + '/' + e.u); elegir(e.t.cod); } },
-          h('span.en__nombre', { text: (c ? c.nivel + ' · ' + c.titulo : e.t.tablero) }),
-          h('span.en__fecha', { text: fecha(e.fecha, true) }),
-          h('span.en__pt', { 'aria-label': T('panel.puntaje', { a, b }) }, h('span', { 'aria-hidden': 'true', text: a + '/' + b }), barra(a, b)),
-          h('span.en__chev', { 'aria-hidden': 'true' }, icono('chevron-right'))));
-        }))));
-    const vol = h('button.td__volver', { type: 'button', onclick: () => { selEst = null; pedirPintar(() => { const b = document.querySelector('.tl__btn'); if (b) b.focus(); }); } },
-      icono('arrow-left'), h('span', { text: T('panel.est.volver') }));
-    return [vol, caja];
-  }
-
   /* ---------- acceso ---------- */
   /* utilidades y acceso compartidos con assets/panel-espacio.js (pestañas Estudiantes y Agenda) */
   let listo; const LISTO = new Promise(ok => { listo = ok; });
@@ -573,7 +393,6 @@
     listo(r);
     ponerEstado(T('panel.cargando'));
     escucharIndice();
-    escucharRoster();
   }
   iniciar();
 })();

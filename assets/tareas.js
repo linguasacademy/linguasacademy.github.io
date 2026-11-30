@@ -68,11 +68,6 @@
   }
 
   /* ---------- estudiante: entregar ---------- */
-  /* clave de un nombre (29 nov. 2026): sin tildes ni mayúsculas; «Ana María» y «ana maria» son la misma.
-     El profe agrega a sus estudiantes en panel.html (estudiantesPorProfe/<uid>/<clave>) y las reglas
-     solo aceptan la entrega si la clave del nombre está en esa lista. */
-  const claveNombre = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
   const corta = (v, n) => String(v == null ? '' : v).slice(0, n);
   const entero = v => Math.max(0, Math.min(LIM.n, Math.round(+v) || 0));
   function limpiar(d) {
@@ -105,8 +100,6 @@
     if (!COD_RE.test(cod || '')) throw new Error('codigo');
     const v = limpiar(datos || {});
     if (!v.nombre) throw new Error('nombre');
-    v.clave = claveNombre(v.nombre);
-    if (!v.clave) throw new Error('nombre');
     const { CFG, SDK, carga, conTiempo } = window.LA_FB;
     await conTiempo((async () => {
       await carga(SDK + 'firebase-app-compat.js');
@@ -121,5 +114,5 @@
     return u.uid;
   }
 
-  window.LA_TAREAS = { COD_RE, LIM, codigo, url, crear, limpiar, entregar, claveNombre };
+  window.LA_TAREAS = { COD_RE, LIM, codigo, url, crear, limpiar, entregar };
 })();

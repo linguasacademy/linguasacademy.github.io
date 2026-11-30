@@ -281,16 +281,17 @@ test('Rechazado · un profe rechazado no puede ponerse aprobado', () => {
   assert.equal(ok(rules.canWrite('invitaciones/new111new111', inv({ profe: 'profe4', nombreProfe: 'Rita' }), RECHAZADO, db)), false, 'ni invita');
 });
 
-/* --------------------------------------------- entregas de estudiantes unidos */
+/* --------------------------------------------- entregas: por la cuenta (decisión de Arley, 29 nov.) */
 
-test('Entregas · un estudiante unido con la invitación entrega aunque su nombre no esté en la lista escrita del profe', () => {
+test('Entregas · se reconocen por la cuenta: cada uno entrega en su propia ruta, sin lista de nombres', () => {
   const C = 'k3x9a0b7zq';
   const db = unido({ tareas: { [C]: { dueno: 'profe1', tablero: 'a1-mucho-gusto', creada: AHORA - 5, para: 'est1' } } });
-  const e = { nombre: 'Vale', clave: 'vale', fecha: AHORA, puntaje: { aciertos: 3, total: 4 }, lengua: 'es' };
-  assert.equal(ok(rules.canWrite(`tareas/${C}/entregas/est1`, e, EST, db)), true, 'unido a PROFE');
-  assert.equal(ok(rules.canWrite(`tareas/${C}/entregas/est2`, e, EST2, db)), false, 'ni unido ni en la lista');
-  const conLista = unido({ tareas: db.tareas, estudiantesPorProfe: { profe1: { vale: { nombre: 'Vale', creado: 1 } } } });
-  assert.equal(ok(rules.canWrite(`tareas/${C}/entregas/est2`, e, EST2, conLista)), true, 'en la lista escrita, como antes');
+  const e = { nombre: 'Vale', fecha: AHORA, puntaje: { aciertos: 3, total: 4 }, lengua: 'es' };
+  assert.equal(ok(rules.canWrite(`tareas/${C}/entregas/est1`, e, EST, db)), true, 'estudiante unido');
+  assert.equal(ok(rules.canWrite(`tareas/${C}/entregas/anon1`, e, ANON, db)), true, 'también sin cuenta (anónimo), como antes de main');
+  assert.equal(ok(rules.canWrite(`tareas/${C}/entregas/est1`, e, EST2, db)), false, 'nunca en la ruta de otro');
+  assert.equal(ok(rules.canWrite(`tareas/${C}/entregas/est1`, { ...e, clave: 'vale' }, EST, db)), false, 'la clave de nombre de main ya no existe');
+  assert.equal(ok(rules.canWrite('estudiantesPorProfe/profe1/vale', { nombre: 'Vale', creado: 1 }, PROFE, db)), false, 'ni la lista de nombres');
 });
 
 /* --------------------------------------------- tareas dirigidas (perfil del estudiante) */

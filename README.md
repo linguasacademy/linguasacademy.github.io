@@ -8,20 +8,40 @@ Tableros de clase para profesores de idiomas, organizados por idioma y nivel (A1
 |---|---|---|
 | `index.html` | Portada pública | Cualquiera |
 | `entrar.html` | Entrar con Google o con correo, cambiar la contraseña, completar la solicitud y ver su estado | Cualquiera |
-| `tableros.html` | Catálogo por idioma (español, inglés, portugués), nivel y filtros | Profesores aprobados |
+| `tableros.html` | Catálogo por idioma (español, inglés, portugués), nivel y filtros; sin sesión, «Probar este tablero» (un tablero gratis) | Cualquiera; completo para profesores |
+| `panel.html` | Espacio del profe: Estudiantes (enlace de invitación, lista, ficha con avance y notas privadas), Agenda (clases y grupos) y Tareas | Profesores |
+| `estudiantes.html` | Práctica de cada tablero; con `?invita=<código>` o con sesión de estudiante, su perfil (clases, tareas, tableros vistos, sus profes) | Cualquiera |
 | `admin.html` | Aprobar o rechazar solicitudes de acceso | Administración |
 | `404.html` | Página de error 404 en español con enlaces al inicio y al catálogo | Cualquiera |
-| `<nivel>-<tema>.html` | Cargador de cada tablero; el tablero va cifrado en `t/<nivel>-<tema>.bin` | Profesores aprobados y estudiantes con enlace de sala |
+| `<nivel>-<tema>.html` | Cargador de cada tablero; el tablero va cifrado en `t/<nivel>-<tema>.bin` | Profesores, estudiantes con enlace de sala y visitantes con su tablero de prueba |
 
 - Cada tablero es un solo `.html`, sin nombres de estudiantes, reutilizable por cualquier profesor.
 - `vivo.js` conecta los tableros en vivo a una sala de Firebase. Solo un profesor aprobado puede abrir una sala; el estudiante entra con el enlace, sin cuenta.
 - `assets/auth.js` maneja el acceso de profesores con el mismo proyecto de Firebase.
+- `assets/espacio.js` (`window.LA_ESPACIO`) guarda los datos del espacio del profe y del perfil del estudiante; lo usan `assets/panel-espacio.js` y `assets/perfil.js`.
+
+## Datos del espacio del profe (Realtime Database)
+
+| Ruta | Qué guarda | Quién la lee / escribe |
+|---|---|---|
+| `invitaciones/<código>` | `{ profe, nombreProfe, creada }` | la lee quien tiene el código; la crea y la borra su profe |
+| `invitacionDe/<profe>` | el código vigente (uno nuevo deja el viejo sin servir) | el profe |
+| `estudiantes/<uid>` | `{ nombre, creado, invitacion, profes }` | el estudiante |
+| `alumnos/<profe>/<uid>` | `{ nombre, unido, idioma?, nivel? }` | el profe y ese estudiante; idioma y nivel, solo el profe |
+| `grupos/<profe>/<id>` | `{ nombre, estudiantes }` | el profe |
+| `clases/<profe>/<id>` | `{ inicio (ms UTC), zona, tablero, estudiantes, grupo?, sala?, hecha?, nota? }` | la escribe el profe; la leen él y quienes asisten |
+| `clasesDe/<uid>/<profe>/<id>` | índice de clases del estudiante | lo escribe el profe; lo lee el estudiante |
+| `notas/<profe>/<uid>` | notas privadas | solo el profe |
+| `tareasDe/<uid>/<código>` | tareas dirigidas (`tareas/<código>/para`) | la escribe el dueño de la tarea; la lee el estudiante |
+| `prueba/<uid>` | el único tablero de prueba de un visitante sin cuenta | el visitante, una sola vez |
+
+Las entregas de tareas se reconocen por la cuenta: `tareas/<código>/entregas/<uid>`.
 
 ## Tableros protegidos
 
 Cada tablero va cifrado (AES-256-GCM, una clave por tablero) en `t/<nombre>.bin`. El `<nombre>.html` de la raíz es solo un cargador (`assets/abrir.js`) que pide la clave a Firebase:
 
-- `claves/<nombre>`: la leen solo los profesores aprobados y la administración.
+- `claves/<nombre>`: la leen los profesores aprobados, la administración y el visitante cuyo `prueba/<uid>` es ese tablero.
 - `salas/<sala>/clave`: la escribe el profe al abrir la sala; la lee quien entra con el enlace de esa sala.
 
 Sin sesión, el cargador lleva a `entrar.html`. **Nunca subas el `.html` original de un tablero al repositorio.**
@@ -47,10 +67,9 @@ python3 herramientas/tablero.py listar
 Después: `git add -A`, `git commit` y `git push` a `main`.
 
 - **`agregar`** cifra el tablero con una clave nueva y escribe `t/<nombre>.bin`, el cargador `<nombre>.html`, la clave sellada `pendientes/<nombre>.sello` y su línea en `assets/catalogo.js` (dentro de su nivel; si ya existe, la actualiza). Si no das `--foto`, toma la primera foto de Unsplash del tablero. Otras opciones: `--nombre`, `--desc`, `--publico ninos`, `--prueba sí`, `--vivo no`, `--foto-autor`, `--foto-pagina`, `--foto-alt`. `python3 herramientas/tablero.py agregar -h` las muestra todas.
-- **`quitar`** borra `t/<nombre>.bin`, `<nombre>.html`, la línea del catálogo y `vista/<nombre>.html`, y apunta el nombre en `pendientes/borrar.txt`.
-- Al hacer push, el workflow **Tableros** (`.github/workflows/tableros.yml`) abre los sellos, guarda cada clave en `claves/<nombre>`, borra las claves de `borrar.txt`, genera la vista previa pública en `vista/<nombre>.html` (con `herramientas/vista_previa.mjs`) y hace un commit que vacía `pendientes/`. Tarda uno o dos minutos; hasta entonces el tablero nuevo no abre.
+- **`quitar`** borra `t/<nombre>.bin`, `<nombre>.html` y la línea del catálogo, y apunta el nombre en `pendientes/borrar.txt`.
+- Al hacer push, el workflow **Tableros** (`.github/workflows/tableros.yml`) abre los sellos, guarda cada clave en `claves/<nombre>`, borra las claves de `borrar.txt` y hace un commit que vacía `pendientes/`. Tarda uno o dos minutos; hasta entonces el tablero nuevo no abre.
 - Si actualizas un tablero que ya existía, cambia de clave: durante esos minutos no abre, y las salas que estaban abiertas con la versión anterior dejan de abrirlo.
-- En GitHub, **Actions → Tableros → Run workflow** lo lanza a mano. Marca «Regenerar todas las vistas previas» para rehacer `vista/` de todos los tableros (por ejemplo, cuando cambie `vista_previa.mjs`).
 - **Nunca** pongas un original en el repositorio. Si quieres tenerlo a mano dentro de la copia local, usa la carpeta `originales/`, que git ignora. `verificar.py` falla si encuentra un tablero en claro.
 
 ### Lo que el dueño hace una sola vez
@@ -97,7 +116,7 @@ Proyecto `linguas-tableros`:
 
 1. **Authentication → Sign-in method:** activa **Correo electrónico/contraseña** y **Google** (en Google, elige tu correo como correo de asistencia y guarda). Deja activado **Anónimo** (lo usan los estudiantes en las salas).
 2. **Authentication → Settings → Authorized domains:** comprueba que `linguasacademy.github.io` está en la lista. Sin esto, «Entrar con Google» no funciona.
-3. **Realtime Database → Reglas:** pega el contenido de `database.rules.json` y publica.
+3. **Realtime Database → Reglas:** se publican solas desde `database.rules.json` al subir a `main` (workflow **Reglas**, con el secreto `FIREBASE_SA`). Si el workflow falla, pégalas a mano aquí.
 4. **Date permisos de administración:** crea tu cuenta en Authentication → Users (Agregar usuario). Luego, en **Realtime Database → Datos**:
    - crea `admins/<tu uid>` con el valor `true` (el uid está en Authentication → Users);
    - crea `profes/<tu uid>` con `nombre`, `correo`, `idioma` (`es`) y `estado` (`aprobado`).
@@ -105,7 +124,7 @@ Proyecto `linguas-tableros`:
 
 ## Verificación
 
-Antes de subir cambios puedes comprobar la paridad 1:1 entre `assets/catalogo.js`, los `<nombre>.html` de la raíz y `t/*.bin`, que ningún tablero esté en claro, que `pendientes/` y `vista/` estén en orden, la validez de `database.rules.json`, la sintaxis de los archivos `.js` y las referencias locales de los HTML principales ejecutando:
+Antes de subir cambios puedes comprobar la paridad 1:1 entre `assets/catalogo.js`, los `<nombre>.html` de la raíz y `t/*.bin`, que ningún tablero esté en claro, que `pendientes/` esté en orden, la validez de `database.rules.json`, la sintaxis de los archivos `.js` y las referencias locales de los HTML principales ejecutando:
 
 ```sh
 python3 herramientas/verificar.py
