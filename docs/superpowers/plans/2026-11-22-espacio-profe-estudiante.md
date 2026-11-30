@@ -175,6 +175,19 @@
 - [ ] **Step 1: Pruebas que fallan:** `ficha junta clases hechas y entregas del estudiante y no las de otro`, `guardarNota de 4000 caracteres pasa y 4001 no`. Navegador: abrir ficha desde la lista; ver próximas, hechas (tablero vistos) y entregas con puntaje; escribir nota y que siga al recargar; «Dejar tarea» desde la ficha crea la tarea con `para`.
 - [ ] **Step 2–4:** correr (falla), implementar, correr todo + `verificar.py`. Commit.
 
+### Task 6b: Gráfico de avance en la ficha (decisión de Arley, 29 nov 2026)
+
+**Files:**
+- Modify: `assets/espacio.js`, `assets/panel-espacio.js`, `assets/espacio.css`, `assets/i18n.js`
+- Test: `tests/e2e/espacio.test.mjs`, `tests/e2e/espacio_navegador.py`
+
+**Interfaces:**
+- Produces: `avance(uidEst): Promise<{ serie: Array<{ fecha, pct, tablero }>, porNivel: { [nivel]: { vistos: string[], faltan: string[] } }, porTipo: Array<{ tipo, a, b }> }>`, a partir de las entregas y las clases hechas del estudiante (como `ficha`).
+- La ficha lo muestra con tres gráficos en SVG de estilo moderno: línea de puntaje en el tiempo, temas vistos por nivel (vistos y los que faltan, para no repetir) y barras de lo que más le cuesta. Con los componentes de `componentes.css`, texto alternativo y sin animación si se pide «reducir movimiento». Reutiliza el cálculo por tipo de la vista «Avance» de main (`assets/panel.js`).
+
+- [ ] **Step 1: Pruebas que fallan:** `avance ordena la serie por fecha y no mezcla a otro estudiante`, `porNivel separa vistos y faltan según el catálogo`. Navegador: la ficha muestra los tres gráficos a 390 y 1366; sin entregas → mensaje claro en vez de gráficos vacíos.
+- [ ] **Step 2–4:** correr (falla), implementar, correr todo + `verificar.py`. Commit.
+
 ### Task 7: Perfil completo del estudiante
 
 **Files:**
@@ -193,6 +206,7 @@
 - Modify: `index.html`, `suscripcion.html` (sin enlaces que lleguen), `tableros.html` (texto del modo público sin suscripción), pie de las páginas, `assets/i18n.js` (quitar claves `sus.*` que ya nadie use), `README.md` (páginas, rutas nuevas de la base, prueba gratis, sin `vista/`)
 - Test: todas
 
+- [ ] **Step 0:** retirar la lista de nombres de main (`estudiantesPorProfe` en reglas y `panel.js`, el modo «Avance» del panel que ya vive en la ficha y el aviso de nombre en `practica.js`); la entrega vuelve a reconocerse por la cuenta. Actualizar `tests/e2e/tareas-reglas.test.mjs` y `tareas_navegador.py`.
 - [ ] **Step 1:** `grep -rn "suscripcion.html" --include=*.html .` solo devuelve `suscripcion.html` mismo.
 - [ ] **Step 2:** correr `node --test tests/e2e/*.test.mjs`, `python3 tests/e2e/tareas_navegador.py`, `python3 tests/e2e/prueba_navegador.py`, `python3 tests/e2e/espacio_navegador.py`, `python3 herramientas/verificar.py` → todo pasa. Revisión de accesibilidad (axe) de `panel.html` y `estudiantes.html` a 390 y 1366: sin violaciones.
 - [ ] **Step 3:** revisión independiente de toda la rama (superpowers:requesting-code-review) antes de pedirle a Arley que publique.
