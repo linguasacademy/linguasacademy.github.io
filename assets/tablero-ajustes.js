@@ -33,6 +33,44 @@
     '#escena>#lamina{width:100%;max-width:min(1040px,100%)!important;margin-left:auto!important;margin-right:auto!important}';
   D.head.appendChild(st);
 
+  /* ---------- 1b · barra de menú sin parpadeo (29 nov. 2026) ----------
+     Antes la barra se mostraba solo con :hover en CSS y, en el borde,
+     subía y bajaba muy rápido. Ahora la controla este script: aparece al
+     acercar el ratón al borde superior, se queda mientras el ratón está
+     sobre ella (con un margen) y se oculta con retardo. En pantallas
+     táctiles no cambia nada: la barra queda fija. */
+  (function barra() {
+    var top = D.getElementById('top');
+    if (!top || !W.matchMedia || !W.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+    var css = D.createElement('style');
+    css.id = 'laBarra';
+    css.textContent =
+      '@media (hover:hover) and (pointer:fine){' +
+      'body.laTop #zonaTop{pointer-events:none}' +
+      'body.laTop #top{transform:translateY(calc(-100% - 10px))!important;transition:transform .28s cubic-bezier(.23,1,.32,1)!important}' +
+      'body.laTop.laTopVer #top,body.laTop #top:focus-within{transform:none!important}}' +
+      '@media (prefers-reduced-motion:reduce){body.laTop #top{transition:none!important}}';
+    D.head.appendChild(css);
+    D.body.classList.add('laTop');
+    var visible = false, tOcultar = null, ENTRA = 24, MARGEN = 40, RETARDO = 700;
+    function mostrar() {
+      if (tOcultar) { clearTimeout(tOcultar); tOcultar = null; }
+      if (!visible) { visible = true; D.body.classList.add('laTopVer'); }
+    }
+    function ocultarLuego() {
+      if (!visible || tOcultar) return;
+      tOcultar = setTimeout(function () { tOcultar = null; visible = false; D.body.classList.remove('laTopVer'); }, RETARDO);
+    }
+    D.addEventListener('mousemove', function (e) {
+      if (e.clientY <= ENTRA) return mostrar();
+      if (visible) {
+        var alto = top.offsetHeight || 56;
+        if (e.clientY <= alto + MARGEN) mostrar(); else ocultarLuego();
+      }
+    }, { passive: true });
+    D.documentElement.addEventListener('mouseleave', function () { ocultarLuego(); });
+  })();
+
   /* ---------- 2 · enlace de la tarea con entrega ---------- */
   var NOMBRE = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
   var q = new URLSearchParams(location.search);
