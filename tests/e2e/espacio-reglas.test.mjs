@@ -292,3 +292,24 @@ test('Entregas · un estudiante unido con la invitación entrega aunque su nombr
   const conLista = unido({ tareas: db.tareas, estudiantesPorProfe: { profe1: { vale: { nombre: 'Vale', creado: 1 } } } });
   assert.equal(ok(rules.canWrite(`tareas/${C}/entregas/est2`, e, EST2, conLista)), true, 'en la lista escrita, como antes');
 });
+
+/* --------------------------------------------- tareas dirigidas (perfil del estudiante) */
+
+test('TareasDe · el dueño de la tarea apunta su tarea dirigida en tareasDe/<est>; el estudiante la lee y lee esa tarea', () => {
+  const C = 'k3x9a0b7zq';
+  const db = unido({ tareas: { [C]: { dueno: 'profe1', tablero: 'a1-mucho-gusto', creada: AHORA - 5, para: 'est1' },
+    m000000000: { dueno: 'profe2', tablero: 'a1-mucho-gusto', creada: AHORA - 5 } } });
+  assert.equal(ok(rules.canWrite(`tareasDe/est1/${C}`, true, PROFE, db)), true, 'su dueño');
+  assert.equal(ok(rules.canWrite(`tareasDe/est1/${C}`, true, OTRO_PROFE, db)), false, 'otro profe');
+  assert.equal(ok(rules.canWrite(`tareasDe/est1/${C}`, true, EST, db)), false, 'el estudiante no');
+  assert.equal(ok(rules.canWrite('tareasDe/est1/m000000000', true, PROFE, db)), false, 'tarea ajena');
+  assert.equal(ok(rules.canWrite('tareasDe/est1/noexiste00', true, PROFE, db)), false, 'tarea que no existe');
+  assert.equal(ok(rules.canWrite(`tareasDe/est1/${C}`, 'si', PROFE, db)), false, 'solo true');
+  const con = unido({ tareas: db.tareas, tareasDe: { est1: { [C]: true } } });
+  assert.equal(ok(rules.canRead('tareasDe/est1', EST, con)), true, 'el estudiante lee su índice');
+  assert.equal(ok(rules.canRead('tareasDe/est1', EST2, con)), false, 'otro no');
+  assert.equal(ok(rules.canRead(`tareas/${C}`, EST, con)), true, 'lee la tarea dirigida a él');
+  assert.equal(ok(rules.canRead(`tareas/${C}`, EST2, con)), false, 'otro estudiante no');
+  assert.equal(ok(rules.canRead('tareas/m000000000', EST, con)), false, 'ni una que no es para él');
+  assert.equal(ok(rules.canWrite(`tareasDe/est1/${C}`, null, PROFE, con)), true, 'el dueño la quita');
+});

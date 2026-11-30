@@ -72,8 +72,9 @@ def botones_proporcionados(page, donde, selector=".btn, .pb"):
     assert not malos, f"{donde}: botones desproporcionados {malos}"
 
 
-def contexto(browser, base, usuario=None, ancho=1366, alto=860, movil=False):
-    ctx = browser.new_context(viewport={"width": ancho, "height": alto}, device_scale_factor=1, is_mobile=movil, has_touch=movil, locale="es-CO")
+def contexto(browser, base, usuario=None, ancho=1366, alto=860, movil=False, zona=None):
+    ctx = browser.new_context(viewport={"width": ancho, "height": alto}, device_scale_factor=1, is_mobile=movil, has_touch=movil, locale="es-CO",
+                              **({"timezone_id": zona} if zona else {}))
     ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=base)
 
     def sdk(route):

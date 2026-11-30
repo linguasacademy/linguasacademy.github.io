@@ -275,3 +275,47 @@ test('guardarNota de 4000 caracteres pasa y 4001 no; nota() la lee', async () =>
   await E.guardarNota('est1', '');
   assert.equal(fb.leer('notas/profe1/est1'), null, 'vacía se borra');
 });
+
+/* ------------------------------------------------------------ Tarea 7 */
+
+const dosProfes = () => crearFalso(base({
+  alumnos: { profe1: { est1: { nombre: 'Valentina', unido: 1 } }, profe2: { est1: { nombre: 'Valentina', unido: 1 } } },
+  estudiantes: { est1: { nombre: 'Valentina', creado: 1, profes: { profe1: 'Ana Gómez', profe2: 'Bea' } } },
+  clases: {
+    profe1: { c000000001: { inicio: INICIO + 2000, zona: 'America/Bogota', tablero: 'a1-mucho-gusto', estudiantes: { est1: true }, sala: 'sala000001' },
+              c000000003: { inicio: INICIO - 5000, zona: 'America/Bogota', tablero: 'a2-me-lo-llevo', estudiantes: { est1: true }, hecha: true } },
+    profe2: { c000000002: { inicio: INICIO + 1000, zona: 'America/Sao_Paulo', tablero: 'b1-yo-que-tu', estudiantes: { est1: true } } }
+  },
+  clasesDe: { est1: { profe1: { c000000001: true, c000000003: true }, profe2: { c000000002: true } } },
+  tareas: {
+    t000000001: { dueno: 'profe1', tablero: 'a1-mucho-gusto', creada: 5, para: 'est1' },
+    t000000002: { dueno: 'profe2', tablero: 'a2-me-lo-llevo', creada: 6, para: 'est1', entregas: { est1: entrega(5, 6, 200) } }
+  },
+  tareasDe: { est1: { t000000001: true, t000000002: true } }
+}));
+
+test('miAgenda junta clases de dos profes ordenadas por inicio', async () => {
+  const fb = dosProfes();
+  const l = plano(await cargarEspacio(fb, EST).miAgenda());
+  assert.deepEqual(l.map(c => [c.id, c.profe, c.nombreProfe]), [
+    ['c000000003', 'profe1', 'Ana Gómez'], ['c000000002', 'profe2', 'Bea'], ['c000000001', 'profe1', 'Ana Gómez']]);
+  assert.equal(l[2].sala, 'sala000001');
+});
+
+test('miAgenda no incluye clases de un profe que lo quitó', async () => {
+  const fb = dosProfes();
+  await cargarEspacio(fb, OTRO_PROFE).quitarAlumno('est1');
+  assert.deepEqual(plano(await cargarEspacio(fb, EST).miAgenda()).map(c => c.profe), ['profe1', 'profe1']);
+  /* aunque quede un índice viejo (el estudiante dejó al profe: clasesDe no lo borra él) */
+  const fb2 = dosProfes();
+  await cargarEspacio(fb2, EST).dejarProfe('profe2');
+  assert.deepEqual(plano(await cargarEspacio(fb2, EST).miAgenda()).map(c => c.profe), ['profe1', 'profe1']);
+});
+
+test('misTareas lista las tareas dirigidas, pendientes y hechas, con su profe', async () => {
+  const l = plano(await cargarEspacio(dosProfes(), EST).misTareas());
+  assert.deepEqual(l, [
+    { profe: 'profe2', nombreProfe: 'Bea', tarea: 't000000002', tablero: 'a2-me-lo-llevo', creada: 6, entregada: true, aciertos: 5, total: 6 },
+    { profe: 'profe1', nombreProfe: 'Ana Gómez', tarea: 't000000001', tablero: 'a1-mucho-gusto', creada: 5, entregada: false }
+  ]);
+});

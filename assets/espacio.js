@@ -221,6 +221,33 @@
     if (!est) return null;
     return { nombre: est.nombre || '', profes: await misProfes(f, uid, est) };
   }
+  /* Sus clases con los profes que lo siguen teniendo, ordenadas por inicio */
+  async function miAgenda() {
+    const { f, uid } = await yo();
+    const [est, indice] = await Promise.all([leer(f, 'estudiantes/' + uid).catch(() => null), leer(f, 'clasesDe/' + uid).catch(() => null)]);
+    const profes = await misProfes(f, uid, est);
+    const l = [];
+    await Promise.all(profes.map(p => Promise.all(Object.keys((indice || {})[p.uid] || {}).map(async id => {
+      const c = await leer(f, 'clases/' + p.uid + '/' + id).catch(() => null);
+      if (c) l.push(Object.assign(deClase(id, c), { profe: p.uid, nombreProfe: p.nombre }));
+    }))));
+    return l.sort((a, b) => a.inicio - b.inicio);
+  }
+  /* Tareas que sus profes le dejaron a él (tareasDe/<uid>): pendientes y entregadas, las más nuevas primero */
+  async function misTareas() {
+    const { f, uid } = await yo();
+    const [est, indice] = await Promise.all([leer(f, 'estudiantes/' + uid).catch(() => null), leer(f, 'tareasDe/' + uid).catch(() => null)]);
+    const nombres = Object.fromEntries((await misProfes(f, uid, est)).map(p => [p.uid, p.nombre]));
+    const l = await Promise.all(Object.keys(indice || {}).map(async c => {
+      const t = await leer(f, 'tareas/' + c).catch(() => null);
+      if (!t || !(t.dueno in nombres)) return null;
+      const e = t.entregas && t.entregas[uid];
+      const r = { profe: t.dueno, nombreProfe: nombres[t.dueno], tarea: c, tablero: t.tablero, creada: t.creada || 0, entregada: !!e };
+      if (e) { r.aciertos = +(e.puntaje || {}).aciertos || 0; r.total = +(e.puntaje || {}).total || 0; }
+      return r;
+    }));
+    return l.filter(Boolean).sort((a, b) => b.creada - a.creada);
+  }
   async function dejarProfe(uidProfe) {
     const { f, uid } = await yo();
     await f.db.ref('alumnos/' + uidProfe + '/' + uid).remove();
@@ -230,5 +257,5 @@
   window.LA_ESPACIO = { id10, invitacion, nuevaInvitacion, alumnos, actualizarAlumno, quitarAlumno,
     grupos, guardarGrupo, borrarGrupo, clases, guardarClase, borrarClase, marcarHecha, abrirClase, fechaLocal,
     ficha, nota, guardarNota,
-    unirse, miPerfil, dejarProfe };
+    unirse, miPerfil, dejarProfe, miAgenda, misTareas };
 })();

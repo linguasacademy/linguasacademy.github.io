@@ -141,7 +141,7 @@
     },
     "tareas": {
       "$c": {
-        ".read": "auth != null && data.child('dueno').val() === auth.uid",
+        ".read": "auth != null && (data.child('dueno').val() === auth.uid || data.child('para').val() === auth.uid)",
         ".write": "auth != null && ((!data.exists() && newData.child('dueno').val() === auth.uid && auth.provider !== 'anonymous' && (root.child('profes').child(auth.uid).child('estado').val() === 'aprobado' || root.child('admins').child(auth.uid).val() === true)) || (!newData.exists() && data.child('dueno').val() === auth.uid))",
         ".validate": "$c.matches(/^[0-9a-z]{10}$/) && newData.hasChildren(['dueno', 'tablero', 'creada'])",
         "dueno": {
@@ -423,6 +423,15 @@
           "$other": {
             ".validate": false
           }
+        }
+      }
+    },
+    "tareasDe": {
+      "$e": {
+        ".read": "auth != null && auth.uid === $e",
+        "$c": {
+          ".write": "auth != null && root.child('tareas').child($c).child('dueno').val() === auth.uid",
+          ".validate": "newData.val() === true && $c.matches(/^[0-9a-z]{10}$/)"
         }
       }
     }

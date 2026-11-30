@@ -57,6 +57,8 @@
       if (para) t.para = String(para).slice(0, 128);
       try {
         await conTiempo(F.db.ref().update({ ['tareas/' + cod]: t, ['tareasPorProfe/' + u.uid + '/' + cod]: true }), 12000);
+        /* dirigida: el estudiante la encuentra en su perfil (las reglas piden que la tarea ya exista) */
+        if (t.para) await conTiempo(F.db.ref('tareasDe/' + t.para + '/' + cod).set(true), 12000).catch(e => console.warn(e));
         return { codigo: cod, url: url(tablero, cod) };
       } catch (e) {
         /* un código repetido también se rechaza: se intenta una vez más con otro */
