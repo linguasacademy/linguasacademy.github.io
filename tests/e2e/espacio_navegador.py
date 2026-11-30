@@ -8,6 +8,8 @@ SDK de Firebase por helpers/firebase-falso.js. Crece con cada tarea del plan:
   unirse()       el estudiante abre la invitación, entra con Google y ve a su profe (Tarea 4)
   agenda()       grupos; clase individual, de dos y de grupo; orden; abrir; marcar como hecha (Tarea 5)
   ficha()        próximas, hechas, entregas con puntaje, nota privada que sigue al recargar, tarea dirigida (Tarea 6)
+  perfil()       próxima clase en hora local, «Entrar a la clase» solo con sala, tareas, tableros vistos,
+                 dejar a un profe con confirmación, sin clases (Tarea 7)
 Sin desborde a 390 y 1366. Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
 """
 from __future__ import annotations
@@ -318,6 +320,7 @@ def ficha(browser, base):
     nuevas = [c for c, t in (arbol(base, "tareas") or {}).items() if t.get("para") == "est1"]
     assert len(nuevas) == 1, arbol(base, "tareas")
     assert arbol(base, "tareasPorProfe/profe1/" + nuevas[0]) is True
+    assert arbol(base, "tareasDe/est1/" + nuevas[0]) is True, "el estudiante la encuentra en su perfil"
     assert page.evaluate("navigator.clipboard.readText()").endswith("&tarea=" + nuevas[0])
 
     # la nota sigue al recargar; volver a la lista
@@ -336,6 +339,74 @@ def ficha(browser, base):
     ctx.close()
 
 
+def perfil(browser, base):
+    """Tarea 7 · perfil completo del estudiante."""
+    EST2 = {"uid": "est2", "isAnonymous": False, "provider": "google.com", "email": "bru@ejemplo.co", "displayName": "Bruno"}
+    entrega = {"nombre": "Vale", "clave": "vale", "fecha": 1795200000000, "puntaje": {"aciertos": 5, "total": 6}, "lengua": "es"}
+    semilla(base,
+            alumnos={"profe1": {"est1": {"nombre": "Valentina Ríos", "unido": 1}, "est2": {"nombre": "Bruno", "unido": 2}},
+                     "profe2": {"est1": {"nombre": "Valentina Ríos", "unido": 1}}},
+            estudiantes={"est1": {"nombre": "Valentina Ríos", "creado": 1, "profes": {"profe1": "Ana Gómez", "profe2": "Bea"}},
+                         "est2": {"nombre": "Bruno", "creado": 2, "profes": {"profe1": "Ana Gómez"}}},
+            clases={"profe1": {"c000000001": {"inicio": 1800054000000, "zona": "America/Bogota", "tablero": "a1-mucho-gusto", "estudiantes": {"est1": True}, "sala": "sala000001"},
+                               "c000000003": {"inicio": 1795186800000, "zona": "America/Bogota", "tablero": "a2-me-lo-llevo", "estudiantes": {"est1": True}, "hecha": True}},
+                    "profe2": {"c000000002": {"inicio": 1800486000000, "zona": "America/Sao_Paulo", "tablero": "b1-yo-que-tu", "estudiantes": {"est1": True}}}},
+            clasesDe={"est1": {"profe1": {"c000000001": True, "c000000003": True}, "profe2": {"c000000002": True}}},
+            tareas={"t000000001": {"dueno": "profe1", "tablero": "a1-mucho-gusto", "creada": 5, "para": "est1"},
+                    "t000000002": {"dueno": "profe2", "tablero": "a2-me-lo-llevo", "creada": 6, "para": "est1", "entregas": {"est1": entrega}}},
+            tareasDe={"est1": {"t000000001": True, "t000000002": True}})
+    ctx = tn.contexto(browser, base, EST, zona="America/Sao_Paulo")
+    ctx.add_init_script("localStorage.setItem('la-estudiante', 'est1')")
+    page = ctx.new_page()
+    page.goto(base + "/estudiantes.html")
+    p = page.locator("[data-perfil]")
+    proxima = p.locator("[data-pf-proxima]")
+    expect(proxima).to_contain_text("Mucho gusto")
+    expect(proxima).to_contain_text("20:00")          # 18:00 en Bogotá = 20:00 en São Paulo
+    expect(proxima).to_contain_text("Ana Gómez")
+    entrar = p.get_by_role("link", name=re.compile("Entrar a la clase"))
+    expect(entrar).to_have_count(1)
+    assert entrar.get_attribute("href").endswith("a1-mucho-gusto.html?sala=sala000001"), entrar.get_attribute("href")
+    expect(p.locator("[data-pf-clases]")).to_contain_text("Bea")
+    pend = p.locator("[data-pf-tarea='t000000001']")
+    expect(pend.get_by_role("link")).to_have_attribute("href", re.compile(r"estudiantes\.html\?t=a1-mucho-gusto&tarea=t000000001$"))
+    expect(p.locator("[data-pf-tarea='t000000002']")).to_contain_text("5/6")
+    visto = p.locator("[data-pf-vistos]").get_by_role("link", name=re.compile("Me lo llevo"))
+    expect(visto).to_have_attribute("href", re.compile(r"estudiantes\.html\?t=a2-me-lo-llevo$"))
+    sin_desborde(page, "perfil 1366")
+    foto(page, "perfil-1366")
+
+    # dejar a un profe, con confirmación
+    bea = p.locator("[data-pf-profe='profe2']")
+    bea.get_by_role("button", name=re.compile("Dejar a este profe")).click()
+    expect(bea).to_contain_text("Dejarás de ver sus clases")
+    bea.get_by_role("button", name="Cancelar").click()
+    assert arbol(base, "alumnos/profe2/est1") is not None
+    bea.get_by_role("button", name=re.compile("Dejar a este profe")).click()
+    bea.get_by_role("button", name=re.compile("Sí, dejar")).click()
+    expect(p.locator("[data-pf-profe='profe2']")).to_have_count(0)
+    expect(p.locator("[data-pf-clases]")).not_to_contain_text("Bea")
+    assert arbol(base, "alumnos/profe2/est1") is None
+    ctx.close()
+
+    # sin clases
+    ctx = tn.contexto(browser, base, EST2, ancho=390, alto=844, movil=True)
+    ctx.add_init_script("localStorage.setItem('la-estudiante', 'est2')")
+    page = ctx.new_page()
+    page.goto(base + "/estudiantes.html")
+    expect(page.locator("[data-perfil]")).to_contain_text("Tu profe aún no ha agendado clases")
+    sin_desborde(page, "perfil sin clases 390")
+    ctx.close()
+    ctx = tn.contexto(browser, base, EST, ancho=390, alto=844, movil=True)
+    ctx.add_init_script("localStorage.setItem('la-estudiante', 'est1')")
+    page = ctx.new_page()
+    page.goto(base + "/estudiantes.html")
+    expect(page.locator("[data-pf-proxima]")).to_be_visible()
+    sin_desborde(page, "perfil 390")
+    foto(page, "perfil-390")
+    ctx.close()
+
+
 def main():
     global CAPTURAS
     if "--capturas" in sys.argv:
@@ -351,6 +422,7 @@ def main():
             unirse(browser, base)
             agenda(browser, base)
             ficha(browser, base)
+            perfil(browser, base)
             browser.close()
         print("OK · espacio del profe y perfil del estudiante")
     finally:

@@ -31,6 +31,22 @@
       inv_vencida_texto: 'Pídele a tu profe su enlace nuevo.',
       hola: 'Hola, {nombre}',
       tu_profe: 'Tu profe: {nombre}',
+      proxima: 'Tu próxima clase',
+      con: 'con {profe}',
+      entrar: 'Entrar a la clase',
+      sin_clases: 'Tu profe aún no ha agendado clases.',
+      siguientes: 'Después',
+      tareas: 'Tus tareas',
+      sin_tareas: 'Sin tareas por ahora.',
+      hacer: 'Hacer la tarea',
+      entregada: 'Entregada · {a}/{b}',
+      vistos: 'Tableros vistos',
+      sin_vistos: 'Aquí aparecen los tableros de tus clases.',
+      profes: 'Tus profes',
+      dejar: 'Dejar a este profe',
+      dejar_texto: 'Dejarás de ver sus clases y sus tareas. Puedes volver con su enlace.',
+      dejar_si: 'Sí, dejar a {profe}',
+      cancelar: 'Cancelar',
       practicar: 'Practicar por tu cuenta',
       salir: 'Salir',
       error: 'No se pudo cargar. Revisa tu conexión e inténtalo otra vez.',
@@ -47,6 +63,22 @@
       inv_vencida_texto: 'Ask your teacher for their new link.',
       hola: 'Hi, {nombre}',
       tu_profe: 'Your teacher: {nombre}',
+      proxima: 'Your next lesson',
+      con: 'with {profe}',
+      entrar: 'Join the lesson',
+      sin_clases: 'Your teacher hasn’t scheduled lessons yet.',
+      siguientes: 'After that',
+      tareas: 'Your homework',
+      sin_tareas: 'No homework for now.',
+      hacer: 'Do the homework',
+      entregada: 'Handed in · {a}/{b}',
+      vistos: 'Boards covered',
+      sin_vistos: 'The boards from your lessons show up here.',
+      profes: 'Your teachers',
+      dejar: 'Leave this teacher',
+      dejar_texto: 'You will stop seeing their lessons and homework. You can come back with their link.',
+      dejar_si: 'Yes, leave {profe}',
+      cancelar: 'Cancel',
       practicar: 'Practice on your own',
       salir: 'Sign out',
       error: 'Couldn’t load. Check your connection and try again.',
@@ -63,6 +95,22 @@
       inv_vencida_texto: 'Peça ao seu professor o link novo.',
       hola: 'Olá, {nombre}',
       tu_profe: 'Seu professor: {nombre}',
+      proxima: 'Sua próxima aula',
+      con: 'com {profe}',
+      entrar: 'Entrar na aula',
+      sin_clases: 'Seu professor ainda não agendou aulas.',
+      siguientes: 'Depois',
+      tareas: 'Suas tarefas',
+      sin_tareas: 'Nenhuma tarefa por enquanto.',
+      hacer: 'Fazer a tarefa',
+      entregada: 'Entregue · {a}/{b}',
+      vistos: 'Quadros vistos',
+      sin_vistos: 'Os quadros das suas aulas aparecem aqui.',
+      profes: 'Seus professores',
+      dejar: 'Sair da turma deste professor',
+      dejar_texto: 'Você deixará de ver as aulas e as tarefas dele. Pode voltar com o link dele.',
+      dejar_si: 'Sim, sair da turma de {profe}',
+      cancelar: 'Cancelar',
       practicar: 'Praticar por conta própria',
       salir: 'Sair',
       error: 'Não foi possível carregar. Confira sua conexão e tente de novo.',
@@ -167,16 +215,80 @@
     const p = await W.LA_ESPACIO.miPerfil();
     if (!p) return soltar();
     ponerPista(u.uid);
+    const [agenda, tareas] = await Promise.all([W.LA_ESPACIO.miAgenda(), W.LA_ESPACIO.misTareas()]);
+    Object.assign(p, { agenda, tareas });
     poner(() => vistaPerfil(p));
+  }
+  const CAT = {};
+  (W.CATALOGO || []).forEach(c => { CAT[String(c.archivo || '').replace(/\.html$/, '')] = c; });
+  const titulo = n => (CAT[n] && CAT[n].titulo) || n;
+  const lenguaDe = n => (CAT[n] && CAT[n].idioma) || 'es';
+  const conPractica = n => (W.PRACTICA_INDICE || []).indexOf(n) >= 0;
+  const cuando = c => W.LA_ESPACIO.fechaLocal(c.inicio, c.zona);
+  const EN_CURSO = 2 * 3600 * 1000;   /* una clase empezada hace menos de 2 h sigue siendo «la próxima» */
+  let dejando = null;                 /* uid del profe con la confirmación de «Dejar» abierta */
+
+  function clase(c, grande) {
+    return h(grande ? 'div.pf__proxima' : 'li.pf__clase', grande ? { 'data-pf-proxima': '' } : null,
+      h('span.pf__cuando', { text: cuando(c) }),
+      h('span.pf__tablero', { lang: lenguaDe(c.tablero), text: titulo(c.tablero) }),
+      h('span.pf__con', { text: t('con', { profe: c.nombreProfe || '—' }) }),
+      c.sala ? h('a.pb.pb--pri.pf__entrar', { href: c.tablero + '.html?sala=' + c.sala, text: t('entrar') }) : null);
+  }
+  function seccion(titulo, attr, cuerpo) {
+    return h('section.pf__sec', { [attr]: '' }, h('h2.pf__h', { text: titulo }), cuerpo);
   }
   function vistaPerfil(p) {
     const pila = (p.nombre || '').split(' ')[0];
+    const ahora = Date.now();
+    const proximas = p.agenda.filter(c => !c.hecha && c.inicio >= ahora - EN_CURSO);
+    const vistos = [];
+    p.agenda.filter(c => c.hecha).reverse().concat(p.tareas.filter(x => x.entregada))
+      .forEach(x => { if (vistos.indexOf(x.tablero) < 0) vistos.push(x.tablero); });
     main.append(h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '' },
       h('h1.pr-h1', { text: t('hola', { nombre: pila }) }),
-      h('ul.perfil__profes', null, p.profes.map(x => h('li', { text: t('tu_profe', { nombre: x.nombre || '—' }) }))),
+      seccion(t('proxima'), 'data-pf-clases', proximas.length
+        ? [clase(proximas[0], true), proximas.length > 1 ? h('h3.pf__sub', { text: t('siguientes') }) : null,
+           proximas.length > 1 ? h('ul.pf__lista', null, proximas.slice(1).map(c => clase(c, false))) : null]
+        : h('p.pr-muted', { text: t('sin_clases') })),
+      seccion(t('tareas'), 'data-pf-tareas', p.tareas.length
+        ? h('ul.pf__lista', null, p.tareas.map(x => h('li.pf__tarea', { 'data-pf-tarea': x.tarea },
+            h('span.pf__tablero', { lang: lenguaDe(x.tablero), text: titulo(x.tablero) }),
+            h('span.pf__con', { text: t('con', { profe: x.nombreProfe || '—' }) }),
+            x.entregada
+              ? h('span.pf__hecha', { text: t('entregada', { a: x.aciertos, b: x.total }) })
+              : h('a.pb.pb--sec.pf__hacer', { href: 'estudiantes.html?t=' + x.tablero + '&tarea=' + x.tarea, text: t('hacer') }))))
+        : h('p.pr-muted', { text: t('sin_tareas') })),
+      seccion(t('vistos'), 'data-pf-vistos', vistos.length
+        ? h('ul.pf__vistos', null, vistos.map(n => h('li', null, conPractica(n)
+            ? h('a', { href: 'estudiantes.html?t=' + n, lang: lenguaDe(n), text: titulo(n) })
+            : h('span', { lang: lenguaDe(n), text: titulo(n) }))))
+        : h('p.pr-muted', { text: t('sin_vistos') })),
+      seccion(t('profes'), 'data-pf-profes', h('ul.pf__profes', null, p.profes.map(x => {
+        const li = h('li.pf__profe', { 'data-pf-profe': x.uid }, h('span', { text: t('tu_profe', { nombre: x.nombre || '—' }) }));
+        if (dejando === x.uid) {
+          li.append(h('div.pf__dejar', { role: 'group' },
+            h('p', { text: t('dejar_texto') }),
+            h('div.perfil__acc', null,
+              h('button.pb.pb--pri', { type: 'button', text: t('dejar_si', { profe: x.nombre || '' }), onclick: () => dejar(x) }),
+              h('button.pb.pb--ghost', { type: 'button', text: t('cancelar'), onclick: () => { dejando = null; repintarYFoco('[data-pf-profe="' + x.uid + '"] .pf__dejar-btn'); } }))));
+        } else {
+          li.append(h('button.pb.pb--ghost.pf__dejar-btn', { type: 'button', 'aria-label': t('dejar') + ': ' + (x.nombre || ''), text: t('dejar'),
+            onclick: () => { dejando = x.uid; repintarYFoco('[data-pf-profe="' + x.uid + '"] .pf__dejar .pb--ghost'); } }));
+        }
+        return li;
+      }))),
       h('div.perfil__acc', null,
         h('a.pb.pb--sec', { href: 'estudiantes.html?repaso=1', text: t('practicar') }),
         h('button.pb.pb--ghost', { type: 'button', text: t('salir'), onclick: async () => { ponerPista(null); await W.LA.salir().catch(() => {}); location.replace('estudiantes.html'); } }))));
+  }
+  function repintarYFoco(sel) {
+    main.textContent = ''; pintarVista();
+    const e = main.querySelector(sel); if (e) e.focus();
+  }
+  async function dejar(x) {
+    try { await W.LA_ESPACIO.dejarProfe(x.uid); dejando = null; await perfil(); }
+    catch (e) { console.warn(e); vistaError(arrancar); }
   }
 
   function arrancar() {
