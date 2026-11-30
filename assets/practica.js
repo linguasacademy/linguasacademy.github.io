@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026112902';
+  var VERSION = '2026113002';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -104,10 +104,10 @@
       'fin.compartido': 'Listo.',
       'fin.no_copia': 'No se pudo copiar. Selecciona el texto y cópialo.',
       'ent.entregar': 'Entregar a mi profe', 'ent.otra_vez': 'Volver a entregar', 'ent.entregando': 'Entregando…',
-      'ent.nombre': 'Tu nombre, tal como lo tiene tu profe', 'ent.nombre_falta': 'Escribe tu nombre para que tu profe sepa de quién es.',
+      'ent.nombre': 'Tu nombre', 'ent.nombre_falta': 'Escribe tu nombre para que tu profe sepa de quién es.',
       'ent.lista': 'Entregada.', 'ent.lista_el': 'Entregada el {f}. Si la repites, puedes volver a entregarla.',
       'ent.fallo': 'No se pudo entregar. Revisa tu conexión e inténtalo otra vez, o copia el resumen y envíaselo a tu profe.',
-      'ent.cerrada': 'Tu profe todavía no tiene este nombre en su lista, o la tarea ya no recibe entregas. Revisa que tu nombre esté escrito como te lo dio tu profe o pídele que te agregue. Mientras tanto, copia el resumen y envíaselo.',
+      'ent.cerrada': 'Esta tarea ya no recibe entregas. Copia el resumen y envíaselo a tu profe.',
       'ent.copiar': 'Copiar el resumen',
       'fin.sin_codigo': 'Este enlace no tiene código de entrega: copia el resumen y pégalo en el chat con tu profe. Para entregarla en línea, ábrela desde el enlace de la tarea en el tablero de tu clase.',
       'mas.otra': 'Siguiente práctica'
@@ -168,10 +168,10 @@
       'fin.compartido': 'Done.',
       'fin.no_copia': "Couldn't copy. Select the text and copy it.",
       'ent.entregar': 'Hand in to my teacher', 'ent.otra_vez': 'Hand in again', 'ent.entregando': 'Handing in…',
-      'ent.nombre': 'Your name, as your teacher has it', 'ent.nombre_falta': 'Write your name so your teacher knows who it is from.',
+      'ent.nombre': 'Your name', 'ent.nombre_falta': 'Write your name so your teacher knows who it is from.',
       'ent.lista': 'Handed in.', 'ent.lista_el': 'Handed in on {f}. If you redo it, you can hand it in again.',
       'ent.fallo': "Couldn't hand it in. Check your connection and try again, or copy the summary and send it to your teacher.",
-      'ent.cerrada': "Your teacher doesn't have this name on their list yet, or this homework no longer takes submissions. Check that you wrote your name the way your teacher has it, or ask them to add you. Meanwhile, copy the summary and send it to them.",
+      'ent.cerrada': 'This homework no longer takes submissions. Copy the summary and send it to your teacher.',
       'ent.copiar': 'Copy the summary',
       'fin.sin_codigo': 'This link has no hand-in code: copy the summary and paste it in your chat with your teacher. To hand it in online, open it from the homework link in your class board.',
       'mas.otra': 'Next practice'
@@ -232,10 +232,10 @@
       'fin.compartido': 'Pronto.',
       'fin.no_copia': 'Não foi possível copiar. Selecione o texto e copie.',
       'ent.entregar': 'Entregar ao meu professor', 'ent.otra_vez': 'Entregar de novo', 'ent.entregando': 'Entregando…',
-      'ent.nombre': 'Seu nome, do jeito que seu professor tem', 'ent.nombre_falta': 'Escreva seu nome para seu professor saber de quem é.',
+      'ent.nombre': 'Seu nome', 'ent.nombre_falta': 'Escreva seu nome para seu professor saber de quem é.',
       'ent.lista': 'Entregue.', 'ent.lista_el': 'Entregue em {f}. Se refizer, pode entregar de novo.',
       'ent.fallo': 'Não foi possível entregar. Confira sua conexão e tente de novo, ou copie o resumo e envie ao seu professor.',
-      'ent.cerrada': 'Seu professor ainda não tem este nome na lista dele, ou a tarefa não recebe mais entregas. Confira se escreveu o nome do jeito que seu professor tem ou peça para ele te adicionar. Enquanto isso, copie o resumo e envie para ele.',
+      'ent.cerrada': 'Esta tarefa não recebe mais entregas. Copie o resumo e envie ao seu professor.',
       'ent.copiar': 'Copiar o resumo',
       'fin.sin_codigo': 'Este link não tem código de entrega: copie o resumo e cole no chat com seu professor. Para entregar on-line, abra pelo link da tarefa no quadro da sua aula.',
       'mas.otra': 'Próxima prática'
@@ -463,6 +463,7 @@
     return vistaTemas(nivel);
   }
   function repintar() {
+    if (W.LA_PERFIL && W.LA_PERFIL.activo()) return W.LA_PERFIL.repintar();
     if (P) return pintarFase();
     pintar(VISTA ? VISTA.p : params());
   }
@@ -1445,11 +1446,15 @@
       if (a && (a.tagName === 'BUTTON' || a.tagName === 'A' || a.tagName === 'TEXTAREA' || a.tagName === 'INPUT')) return;
       ev.preventDefault(); siguiente();
     });
+    /* perfil del estudiante (assets/perfil.js): con ?invita= o con sesión de estudiante, la página es suya */
+    if (W.LA_PERFIL && W.LA_PERFIL.toma(main)) return;
     pintar(params());
   }
 
   /* para las pruebas */
-  W.LinguasPractica = { normalizar: normalizar, sinTildes: sinTildes, comparar: comparar, contar: contar, txt: txt };
+  W.LinguasPractica = { normalizar: normalizar, sinTildes: sinTildes, comparar: comparar, contar: contar, txt: txt,
+    /* perfil.js devuelve la página a la práctica, y lee la lengua de apoyo elegida */
+    pintar: function () { pintar(params()); }, apoyo: function () { return AP; } };
 
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', arrancar);
   else arrancar();

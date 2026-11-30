@@ -367,7 +367,7 @@ test('M3: CSS tokens in assets/site.css and scoped rules in tableros.html are pr
   assert.ok(!siteCss.includes('.idiomas'), '.idiomas layout rules must stay scoped to tableros.html');
 
   assert.ok(tablerosHtml.includes('placeholder="Ej. restaurante, pasado, familia, subjuntivo…"'));
-  for (const cls of ['.t__portada', '.t__sello', '.t__acciones', '.t__accion--abrir', '.t__accion--pronto']) {
+  for (const cls of ['.t__portada', '.t__sello', '.t__acciones', '.t__accion--abrir', '.t__accion--entrar']) {
     assert.ok(tablerosHtml.includes(cls), `missing ${cls} in tableros.html`);
   }
 });

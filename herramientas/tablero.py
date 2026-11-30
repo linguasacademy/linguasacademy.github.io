@@ -18,16 +18,14 @@ Uso local (Claude o el dueño):
 Uso en el workflow .github/workflows/tableros.yml (necesita secretos):
 
     python3 herramientas/tablero.py procesar     # abre sellos, escribe/borra claves/<nombre>
-    python3 herramientas/tablero.py regenerar    # rehace todas las vistas previas
 
 Qué escribe «agregar»:
     t/<nombre>.bin             el tablero cifrado (AES-256-GCM, mismo formato que cifrar.py y admin.html)
     <nombre>.html              el cargador (herramientas/cargador.html)
     pendientes/<nombre>.sello  la clave AES sellada con herramientas/sello_publico.pem (RSA-OAEP-SHA256)
     assets/catalogo.js         la línea del tablero (se crea o se actualiza)
-El original NUNCA se copia al repositorio. La vista previa pública se genera
-en el workflow a partir de t/<nombre>.bin descifrado con la clave sellada
-(el .bin ya es la copia cifrada del original; no hace falta otra).
+El original NUNCA se copia al repositorio. Los visitantes prueban un tablero
+completo con la prueba gratis (prueba/<uid> en Firebase): no hay vistas previas.
 
 Formato de un sello (JSON):
     {"v":1, "nombre":..., "alg":"RSA-OAEP-256", "huella":<sha256 de la clave pública, 16 hex>,
@@ -44,10 +42,7 @@ import html as _html
 import json
 import os
 import re
-import shutil
-import subprocess
 import sys
-import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -69,8 +64,6 @@ PUBLICA = HERR / "sello_publico.pem"
 CATALOGO = REPO / "assets" / "catalogo.js"
 PEND = REPO / "pendientes"
 BORRAR = PEND / "borrar.txt"
-VISTA = REPO / "vista"
-VISTA_SCRIPT = HERR / "vista_previa.mjs"
 DB_URL = "https://linguas-tableros-default-rtdb.firebaseio.com"
 
 NOMBRE_RE = re.compile(r"^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$")
@@ -396,8 +389,7 @@ def cmd_quitar(a) -> None:
     if len(resto) != len(entradas):
         escribir_catalogo(cabeza, resto, cola)
         quitados.append("assets/catalogo.js")
-    for p in (REPO / "t" / (nombre + ".bin"), REPO / (nombre + ".html"), VISTA / (nombre + ".html"),
-              PEND / (nombre + ".sello")):
+    for p in (REPO / "t" / (nombre + ".bin"), REPO / (nombre + ".html"), PEND / (nombre + ".sello")):
         if p.exists():
             p.unlink()
             quitados.append(rel(p))
@@ -431,8 +423,6 @@ def cmd_listar(a) -> None:
                     marcas.append("clave pendiente")
                 if not (REPO / "t" / (n + ".bin")).exists():
                     marcas.append("FALTA t/.bin")
-                if (VISTA / (n + ".html")).exists():
-                    marcas.append("vista previa")
                 if e.get("vivo"):
                     marcas.append("en vivo")
                 print(f"    {n:<40} {e.get('titulo', '')}" + (f"  [{', '.join(marcas)}]" if marcas else ""))
@@ -550,36 +540,6 @@ MSG_FALTA = {
 }
 
 
-def generar_vista(nombre: str, original: bytes) -> bool:
-    """Llama a herramientas/vista_previa.mjs con el original en un archivo temporal fuera del repositorio."""
-    if not VISTA_SCRIPT.is_file():
-        aviso(f"No existe {rel(VISTA_SCRIPT)}; se omite la vista previa de {nombre}.")
-        return False
-    if not shutil.which("node"):
-        aviso(f"node no está instalado; se omite la vista previa de {nombre}.")
-        return False
-    VISTA.mkdir(exist_ok=True)
-    tmp = Path(tempfile.mkdtemp(prefix="la-tablero-"))
-    try:
-        os.chmod(tmp, 0o700)
-        fuente = tmp / (nombre + ".html")
-        fd = os.open(fuente, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(fd, "wb") as f:
-            f.write(original)
-        destino = VISTA / (nombre + ".html")
-        p = subprocess.run(["node", str(VISTA_SCRIPT), str(fuente), str(destino)], cwd=REPO,
-                           capture_output=True, text=True, timeout=300)
-        if p.returncode != 0 or not destino.is_file():
-            # No se reenvía la salida completa: podría citar fragmentos del original.
-            ultima = (p.stderr or "").strip().splitlines()[-1:] or ["(sin mensaje)"]
-            aviso(f"vista_previa.mjs falló con {nombre} (código {p.returncode}): {ultima[0][:200]}")
-            return False
-        print(f"  vista previa: vista/{nombre}.html")
-        return True
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-
-
 def preparar(necesita_sello: bool):
     """Carga los secretos que hacen falta; si falta alguno, explica exactamente cuál y dónde ponerlo."""
     faltan, priv, fb = [], None, None
@@ -641,15 +601,13 @@ def cmd_procesar(a) -> None:
                 raise Fallo(f"t/{nombre}.bin no es el que se selló (¿se cifró otra vez sin sello nuevo?). "
                             "Vuelve a ejecutar «agregar».")
             try:
-                original = descifrar_tablero(binario, clave)
+                descifrar_tablero(binario, clave)
             except Exception:
                 raise Fallo(f"La clave sellada no abre t/{nombre}.bin.")
             if nombre not in catalogo:
                 aviso(f"{nombre} no está en assets/catalogo.js (se guarda la clave igualmente).")
             fb.escribir(nombre, k)
             print(f"Clave guardada: claves/{nombre}")
-            generar_vista(nombre, original)
-            del original
             sello.unlink()
         except Fallo as e:
             errores.append(str(e))
@@ -659,43 +617,6 @@ def cmd_procesar(a) -> None:
             error_gha("Tableros", e)
         raise SystemExit(1)
     print("Listo: pendientes procesados.")
-
-
-def cmd_regenerar(a) -> None:
-    _, fb = preparar(necesita_sello=False)
-    errores, hechos = [], 0
-    nombres = nombres_catalogo()
-    for nombre in nombres:
-        bin_path = REPO / "t" / (nombre + ".bin")
-        if not bin_path.is_file():
-            continue
-        if (PEND / (nombre + ".sello")).exists():
-            aviso(f"{nombre} tiene un sello pendiente; ejecuta primero «procesar».")
-            continue
-        try:
-            k = fb.leer(nombre)
-            if not isinstance(k, str):
-                raise Fallo(f"No hay clave en Firebase para {nombre} (claves/{nombre}).")
-            enmascarar(k)
-            try:
-                original = descifrar_tablero(bin_path.read_bytes(), unb64u(k))
-            except Exception:
-                raise Fallo(f"La clave de Firebase no abre t/{nombre}.bin.")
-            if generar_vista(nombre, original):
-                hechos += 1
-            del original
-        except Fallo as e:
-            errores.append(str(e))
-    if VISTA.is_dir():
-        for v in VISTA.glob("*.html"):
-            if v.stem not in nombres:
-                v.unlink()
-                print(f"  vista huérfana borrada: vista/{v.name}")
-    print(f"Vistas previas regeneradas: {hechos} de {len(nombres)}.")
-    if errores:
-        for e in errores:
-            error_gha("Tableros", e)
-        raise SystemExit(1)
 
 
 # ----------------------------------------------------------------- CLI
@@ -737,7 +658,6 @@ def main(argv=None) -> int:
 
     sub.add_parser("listar", help="lo publicado, por idioma y nivel").set_defaults(fn=cmd_listar)
     sub.add_parser("procesar", help="(workflow) abre los sellos y actualiza Firebase").set_defaults(fn=cmd_procesar)
-    sub.add_parser("regenerar", help="(workflow) rehace todas las vistas previas").set_defaults(fn=cmd_regenerar)
 
     a = p.parse_args(argv)
     try:

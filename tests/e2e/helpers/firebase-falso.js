@@ -13,6 +13,9 @@
   function leerJSON(st, k) { try { return JSON.parse(st.getItem(k) || 'null'); } catch (e) { return null; } }
   var usuario = leerJSON(sessionStorage, '__fb_usuario') || leerJSON(localStorage, '__fb_anon');
   var oyentesAuth = [];
+  /* Como el SDK real: al cargar, currentUser vale null hasta que se restaura la sesión guardada */
+  var restaurada = false;
+  setTimeout(function () { restaurada = true; }, 40);
   function authReglas() { return usuario ? { uid: usuario.uid, isAnonymous: !!usuario.isAnonymous, provider: usuario.isAnonymous ? 'anonymous' : (usuario.provider || 'password') } : null; }
   function objUsuario() {
     if (!usuario) return null;
@@ -21,11 +24,21 @@
   }
   function avisarAuth() { oyentesAuth.slice().forEach(function (f) { f(objUsuario()); }); }
   var auth = {
-    get currentUser() { return objUsuario(); },
-    onAuthStateChanged: function (f) { setTimeout(function () { f(objUsuario()); }, 0); oyentesAuth.push(f); return function () { var i = oyentesAuth.indexOf(f); if (i >= 0) oyentesAuth.splice(i, 1); }; },
+    get currentUser() { return restaurada ? objUsuario() : null; },
+    onAuthStateChanged: function (f) { setTimeout(function () { restaurada = true; f(objUsuario()); }, 40); oyentesAuth.push(f); return function () { var i = oyentesAuth.indexOf(f); if (i >= 0) oyentesAuth.splice(i, 1); }; },
     signInAnonymously: function () {
       usuario = { uid: 'anon' + Math.random().toString(36).slice(2, 12), isAnonymous: true };
       localStorage.setItem('__fb_anon', JSON.stringify(usuario));
+      avisarAuth();
+      return Promise.resolve({ user: objUsuario() });
+    },
+    /* «Entrar con Google»: la cuenta la pone la prueba en sessionStorage «__fb_google»; sin ella, se cerró la ventana */
+    signInWithPopup: function () {
+      var g = leerJSON(sessionStorage, '__fb_google');
+      if (!g) { var e = new Error('popup'); e.code = 'auth/popup-closed-by-user'; return Promise.reject(e); }
+      usuario = Object.assign({ provider: 'google.com', isAnonymous: false }, g);
+      sessionStorage.setItem('__fb_usuario', JSON.stringify(usuario));
+      localStorage.removeItem('__fb_anon');
       avisarAuth();
       return Promise.resolve({ user: objUsuario() });
     },

@@ -9,7 +9,7 @@ un estudiante anónimo hace la práctica y entrega; el panel la recibe en vivo, 
 vuelve a entregar (sobrescribe); un segundo estudiante entrega desde el teléfono; borrar
 una entrega, archivar y borrar la tarea con la confirmación propia; entregar a una tarea
 borrada (respaldo: copiar el resumen); catálogo sin sesión (enlace sin &tarea); profe
-pendiente → entrar.html?volver=panel.html. Capturas a 1366 y 390.
+rechazado → entrar.html?volver=panel.html. Capturas a 1366 y 390.
 Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
 """
 from __future__ import annotations
@@ -72,8 +72,9 @@ def botones_proporcionados(page, donde, selector=".btn, .pb"):
     assert not malos, f"{donde}: botones desproporcionados {malos}"
 
 
-def contexto(browser, base, usuario=None, ancho=1366, alto=860, movil=False):
-    ctx = browser.new_context(viewport={"width": ancho, "height": alto}, device_scale_factor=1, is_mobile=movil, has_touch=movil, locale="es-CO")
+def contexto(browser, base, usuario=None, ancho=1366, alto=860, movil=False, zona=None):
+    ctx = browser.new_context(viewport={"width": ancho, "height": alto}, device_scale_factor=1, is_mobile=movil, has_touch=movil, locale="es-CO",
+                              **({"timezone_id": zona} if zona else {}))
     ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=base)
 
     def sdk(route):
@@ -134,7 +135,7 @@ def main():
     api(base, "semilla", {"arbol": {
         "admins": {},
         "profes": {"profe1": {"nombre": "Ana Profe", "correo": "ana@ejemplo.co", "estado": "aprobado"},
-                   "profe3": {"nombre": "Ceci", "correo": "ceci@ejemplo.co", "estado": "pendiente"}}}})
+                   "profe3": {"nombre": "Ceci", "correo": "ceci@ejemplo.co", "estado": "rechazado"}}}})
     try:
         with sync_playwright() as p:
             try:
@@ -178,7 +179,7 @@ def main():
 
             # ---------- 2. El panel la muestra, sin entregas ----------
             panel = cp.new_page()
-            panel.goto(base + "/panel.html")
+            panel.goto(base + "/panel.html#tareas")
             fila = panel.locator(f".tl__btn[data-cod='{cod}']")
             expect(fila).to_be_visible()
             expect(fila.locator(".cuenta")).to_have_text("0")
@@ -260,7 +261,7 @@ def main():
 
             # ---------- 7. Panel en el teléfono ----------
             pm = contexto(browser, base, PROFE, ancho=390, alto=844, movil=True).new_page()
-            pm.goto(base + "/panel.html")
+            pm.goto(base + "/panel.html#tareas")
             expect(pm.locator(f".tl__btn[data-cod='{cod}']")).to_be_visible()
             expect(pm.locator(".td__t")).to_be_hidden()
             sin_desborde(pm, "panel móvil lista")
@@ -305,7 +306,7 @@ def main():
 
             # ---------- 10. Cambiar el idioma del panel ----------
             panel.locator(".idioma-sel button[data-poner-idioma='en']").first.click()
-            expect(panel.locator("h1")).to_have_text("What your students handed in")
+            expect(panel.locator("#p-tareas h2").first).to_have_text("What your students handed in")
             expect(panel.locator(".td__enlace .btn--secondary")).to_contain_text("Copy link")
             panel.locator(".idioma-sel button[data-poner-idioma='pt']").first.click()
             expect(panel.locator(".td__enlace .btn--secondary")).to_contain_text("Copiar link")
@@ -315,7 +316,7 @@ def main():
             panel.locator(".td__acc .btn--peligro-t").click()
             expect(conf.locator("#dlg-confirmar-d")).to_contain_text("(1)")
             conf.locator("[data-si]").click()
-            expect(panel.locator(".pv")).to_be_visible()
+            expect(panel.locator("#p-tareas .pv")).to_be_visible()
             arbol = api(base, "arbol")
             assert cod not in (arbol.get("tareas") or {}) and cod not in ((arbol.get("tareasPorProfe") or {}).get("profe1") or {}), arbol
             foto(panel, "1366-8-panel-vacio")
@@ -342,7 +343,7 @@ def main():
             expect(limpio.locator(".pr-practica[data-fase='inicio']")).to_be_visible()
             assert limpio.locator("a[href*='panel.html']").count() == 0
 
-            # ---------- 14. Profe pendiente o sin sesión → entrar ----------
+            # ---------- 14. Profe rechazado o sin sesión (las cuentas «pendiente» se activan solas desde la fase 4) → entrar ----------
             pend = contexto(browser, base, PENDIENTE).new_page()
             pend.goto(base + "/panel.html")
             pend.wait_for_url(re.compile(r"/entrar\.html\?volver=panel\.html"))
