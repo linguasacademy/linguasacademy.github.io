@@ -201,6 +201,29 @@ def unirse(browser, base):
     assert page.locator("[data-perfil]").count() == 0
     ctx.close()
 
+    # el profe crea un enlace nuevo: quien ya se unió y abre el viejo sigue viendo su perfil
+    t = tn.api(base, "arbol")
+    t["invitaciones"] = {"new111new111": {"profe": "profe1", "nombreProfe": "Ana Gómez", "creada": 1764000000001}}
+    t["invitacionDe"] = {"profe1": "new111new111"}
+    tn.api(base, "semilla", {"arbol": t})
+    ctx = tn.contexto(browser, base, EST)
+    page = ctx.new_page()
+    page.goto(base + "/estudiantes.html?invita=" + COD)
+    expect(page.locator("[data-perfil]")).to_contain_text("Tu profe: Ana Gómez")
+    expect(page.locator("[data-perfil-aviso]")).to_contain_text("Ese enlace ya no sirve")
+    ctx.close()
+
+    # otro dispositivo, sin la pista guardada: «Mi perfil» → entrar con Google → su perfil
+    ctx = tn.contexto(browser, base)
+    con_google(ctx, EST)
+    page = ctx.new_page()
+    page.goto(base + "/estudiantes.html")
+    expect(page.locator("#pr-app h1")).to_be_visible()
+    page.get_by_role("link", name="Mi perfil").click()
+    page.get_by_role("button", name=re.compile("Entrar con Google")).click()
+    expect(page.locator("[data-perfil]")).to_contain_text("Tu profe: Ana Gómez")
+    ctx.close()
+
 
 ALUMNOS = {"est1": {"nombre": "Valentina Ríos", "unido": 1764000000000},
            "est2": {"nombre": "Bruno", "unido": 1764000000001},
@@ -268,8 +291,10 @@ def agenda(browser, base):
     clases.nth(2).get_by_role("button", name="Guardar").click()
     expect(page.locator("[data-clase-hecha]")).to_have_count(1)
     expect(page.locator("[data-clase-hecha]")).to_contain_text("Repasar los saludos formales.")
-    hecha = [c for c in arbol(base, "clases/profe1").values() if c.get("hecha")]
-    assert len(hecha) == 1 and hecha[0]["nota"] == "Repasar los saludos formales.", hecha
+    hecha = [k for k, c in arbol(base, "clases/profe1").items() if c.get("hecha")]
+    assert len(hecha) == 1, hecha
+    assert "nota" not in arbol(base, "clases/profe1/" + hecha[0]), "la nota no vive en la clase (la leen los asistentes)"
+    assert arbol(base, "notasClase/profe1/" + hecha[0]) == "Repasar los saludos formales."
 
     # abrir clase: la sala del tablero, guardada en la clase
     page.locator("[data-clase]").nth(0).get_by_role("button", name=re.compile("Abrir clase")).click()

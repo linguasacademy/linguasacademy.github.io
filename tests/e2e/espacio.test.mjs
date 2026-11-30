@@ -197,11 +197,14 @@ test('guardarClase escribe y limpia clasesDe', async () => {
   const c = fb.leer('clases/profe1/' + id);
   assert.equal(c.inicio, INICIO + 3600000);
   assert.equal(c.hecha, true, 'editar no borra lo que ya tenía');
-  assert.equal(c.nota, 'Bien con los saludos.');
+  assert.equal(c.nota, undefined, 'la nota no vive en la clase (la leen los asistentes)');
+  assert.equal(fb.leer('notasClase/profe1/' + id), 'Bien con los saludos.');
+  assert.equal(plano(await E.clases()).find(x => x.id === id).nota, 'Bien con los saludos.', 'clases() la trae para el profe');
   await E.borrarClase(id);
   assert.equal(fb.leer('clases/profe1/' + id), null);
   assert.equal(fb.leer('clasesDe/est2'), null);
   assert.equal(fb.leer('clasesDe/est3'), null);
+  assert.equal(fb.leer('notasClase/profe1/' + id), null, 'borrar la clase borra su nota');
 });
 
 test('clases() ordena por inicio y filtra con desde', async () => {
@@ -240,10 +243,11 @@ const entrega = (aciertos, total, fecha) => ({ nombre: 'x', clave: 'x', fecha, p
 const conFicha = () => crearFalso(base({
   alumnos: { profe1: { est1: { nombre: 'Valentina', unido: 1, nivel: 'A2' }, est2: { nombre: 'Bruno', unido: 2 } } },
   clases: { profe1: {
-    c000000001: { inicio: INICIO, zona: 'America/Bogota', tablero: 'a1-mucho-gusto', estudiantes: { est1: true }, hecha: true, nota: 'Bien' },
+    c000000001: { inicio: INICIO, zona: 'America/Bogota', tablero: 'a1-mucho-gusto', estudiantes: { est1: true }, hecha: true },
     c000000002: { inicio: INICIO + 86400000, zona: 'America/Bogota', tablero: 'a2-me-lo-llevo', estudiantes: { est1: true, est2: true } },
     c000000003: { inicio: INICIO, zona: 'America/Bogota', tablero: 'b1-yo-que-tu', estudiantes: { est2: true }, hecha: true }
   } },
+  notasClase: { profe1: { c000000001: 'Bien' } },
   tareasPorProfe: { profe1: { t000000001: true, t000000002: true } },
   tareas: {
     t000000001: { dueno: 'profe1', tablero: 'a1-mucho-gusto', creada: 5, entregas: { est1: entrega(7, 8, 100), est2: entrega(3, 8, 101) } },
@@ -362,4 +366,31 @@ test('porNivel separa vistos y faltan según el catálogo (en el idioma de lo qu
   const { porNivel: vacio, serie } = plano(await E.avance('est2'));
   assert.deepEqual(Object.keys(vacio), ['A2']);
   assert.equal(serie.length, 1);
+});
+
+/* ------------------------------------------------------------ revisión de código */
+
+test('quitarAlumno lo saca de las clases futuras (y borra la que se queda sin nadie); las hechas no cambian', async () => {
+  const fb = crearFalso(base({
+    alumnos: { profe1: { est1: { nombre: 'V', unido: 1 }, est2: { nombre: 'B', unido: 2 } } },
+    clases: { profe1: {
+      c000000001: { inicio: 4102444800000, zona: 'UTC', tablero: 'a1-mucho-gusto', estudiantes: { est1: true, est2: true } },
+      c000000002: { inicio: 4102444800000, zona: 'UTC', tablero: 'a1-mucho-gusto', estudiantes: { est1: true } },
+      c000000003: { inicio: 1000, zona: 'UTC', tablero: 'a1-mucho-gusto', estudiantes: { est1: true }, hecha: true } } },
+    clasesDe: { est1: { profe1: { c000000001: true, c000000002: true, c000000003: true } }, est2: { profe1: { c000000001: true } } }
+  }));
+  await cargarEspacio(fb, PROFE).quitarAlumno('est1');
+  assert.deepEqual(fb.leer('clases/profe1/c000000001/estudiantes'), { est2: true });
+  assert.equal(fb.leer('clases/profe1/c000000002'), null, 'sin nadie: se borra');
+  assert.deepEqual(fb.leer('clases/profe1/c000000003/estudiantes'), { est1: true }, 'el historial se queda');
+});
+
+test('dejarProfe borra su índice de clases de ese profe; misTareas no muestra las archivadas', async () => {
+  const fb = dosProfes();
+  const S = cargarEspacio(fb, EST);
+  await S.dejarProfe('profe2');
+  assert.equal(fb.leer('clasesDe/est1/profe2'), null);
+  const fb2 = dosProfes();
+  fb2.arbol.tareas.t000000001.archivada = true;
+  assert.deepEqual(plano(await cargarEspacio(fb2, EST).misTareas()).map(t => t.tarea), ['t000000002']);
 });

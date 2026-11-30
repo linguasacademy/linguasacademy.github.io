@@ -183,5 +183,5 @@
     return 'Algo falló. Inténtalo otra vez en un momento.';
   }
 
-  window.LA = { app, estado, entrar, conGoogle, crearFicha, solicitar, salir, restablecer, solicitudes, decidir, motivo };
+  window.LA = { app, usuario, estado, entrar, conGoogle, crearFicha, solicitar, salir, restablecer, solicitudes, decidir, motivo };
 })();

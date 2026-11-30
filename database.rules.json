@@ -369,9 +369,6 @@
           "hecha": {
             ".validate": "newData.val() === true"
           },
-          "nota": {
-            ".validate": "newData.isString() && newData.val().length <= 600"
-          },
           "$other": {
             ".validate": false
           }
@@ -382,10 +379,19 @@
       "$e": {
         ".read": "auth != null && auth.uid === $e",
         "$p": {
-          ".write": "auth != null && auth.uid === $p && auth.provider !== 'anonymous' && (root.child('profes').child(auth.uid).child('estado').val() === 'aprobado' || root.child('admins').child(auth.uid).val() === true)",
+          ".write": "auth != null && ((auth.uid === $p && auth.provider !== 'anonymous' && (root.child('profes').child(auth.uid).child('estado').val() === 'aprobado' || root.child('admins').child(auth.uid).val() === true) && (!newData.exists() || root.child('alumnos').child($p).child($e).exists())) || (auth.uid === $e && !newData.exists()))",
           "$id": {
             ".validate": "$id.matches(/^[0-9a-z]{10}$/) && newData.val() === true"
           }
+        }
+      }
+    },
+    "notasClase": {
+      "$p": {
+        ".read": "auth != null && auth.uid === $p",
+        ".write": "auth != null && auth.uid === $p && auth.provider !== 'anonymous' && (root.child('profes').child(auth.uid).child('estado').val() === 'aprobado' || root.child('admins').child(auth.uid).val() === true)",
+        "$id": {
+          ".validate": "$id.matches(/^[0-9a-z]{10}$/) && newData.isString() && newData.val().length <= 600"
         }
       }
     },
@@ -409,7 +415,7 @@
       "$e": {
         ".read": "auth != null && auth.uid === $e",
         "$c": {
-          ".write": "auth != null && root.child('tareas').child($c).child('dueno').val() === auth.uid",
+          ".write": "auth != null && ((root.child('tareas').child($c).child('dueno').val() === auth.uid && (!newData.exists() || (root.child('tareas').child($c).child('para').val() === $e && root.child('alumnos').child(auth.uid).child($e).exists()))) || (auth.uid === $e && !newData.exists()))",
           ".validate": "newData.val() === true && $c.matches(/^[0-9a-z]{10}$/)"
         }
       }

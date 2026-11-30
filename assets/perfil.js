@@ -14,6 +14,7 @@
   const q = new URLSearchParams(location.search);
   const INVITA = q.has('invita') ? (q.get('invita') || '') : null;
   const LIBRE = ['t', 'tema', 'nivel', 'repaso', 'tarea'].some(k => q.get(k));
+  const PEDIR = q.get('perfil') === '1';   /* «Mi perfil» desde la cabecera: entrar con Google si hace falta */
   const PISTA = 'la-estudiante';
   const pista = () => { try { return localStorage.getItem(PISTA); } catch (e) { return null; } };
   const ponerPista = v => { try { v ? localStorage.setItem(PISTA, v) : localStorage.removeItem(PISTA); } catch (e) {} };
@@ -47,6 +48,13 @@
       dejar_texto: 'Dejarás de ver sus clases y sus tareas. Puedes volver con su enlace.',
       dejar_si: 'Sí, dejar a {profe}',
       cancelar: 'Cancelar',
+      aviso_vencida: 'Ese enlace ya no sirve, pero ya estás en la clase.',
+      mi_perfil: 'Mi perfil',
+      entrar_titulo: 'Tu perfil',
+      entrar_texto: 'Entra con la cuenta de Google con la que te uniste a tu clase.',
+      entrar_google: 'Entrar con Google',
+      sin_perfil: 'Esta cuenta aún no está en ninguna clase',
+      sin_perfil_texto: 'Abre el enlace que te dio tu profe para unirte.',
       practicar: 'Practicar por tu cuenta',
       salir: 'Salir',
       error: 'No se pudo cargar. Revisa tu conexión e inténtalo otra vez.',
@@ -79,6 +87,13 @@
       dejar_texto: 'You will stop seeing their lessons and homework. You can come back with their link.',
       dejar_si: 'Yes, leave {profe}',
       cancelar: 'Cancel',
+      aviso_vencida: 'That link no longer works, but you’re already in the class.',
+      mi_perfil: 'My profile',
+      entrar_titulo: 'Your profile',
+      entrar_texto: 'Sign in with the Google account you used to join your class.',
+      entrar_google: 'Sign in with Google',
+      sin_perfil: 'This account isn’t in any class yet',
+      sin_perfil_texto: 'Open the link your teacher gave you to join.',
       practicar: 'Practice on your own',
       salir: 'Sign out',
       error: 'Couldn’t load. Check your connection and try again.',
@@ -111,6 +126,13 @@
       dejar_texto: 'Você deixará de ver as aulas e as tarefas dele. Pode voltar com o link dele.',
       dejar_si: 'Sim, sair da turma de {profe}',
       cancelar: 'Cancelar',
+      aviso_vencida: 'Esse link não funciona mais, mas você já está na turma.',
+      mi_perfil: 'Meu perfil',
+      entrar_titulo: 'Seu perfil',
+      entrar_texto: 'Entre com a conta do Google que você usou para entrar na turma.',
+      entrar_google: 'Entrar com o Google',
+      sin_perfil: 'Esta conta ainda não está em nenhuma turma',
+      sin_perfil_texto: 'Abra o link que seu professor te deu para entrar.',
       practicar: 'Praticar por conta própria',
       salir: 'Sair',
       error: 'Não foi possível carregar. Confira sua conexão e tente de novo.',
@@ -164,9 +186,9 @@
   /* ---------- invitación ---------- */
   async function invitacion() {
     const F = await W.LA.app();
+    const u = await W.LA.usuario();
     const inv = /^[0-9a-z]{12}$/.test(INVITA) ? await F.db.ref('invitaciones/' + INVITA).once('value').then(s => s.val()).catch(() => null) : null;
-    if (!inv || !inv.profe) return vencida();
-    const u = F.auth.currentUser;
+    if (!inv || !inv.profe) return vencida(u);
     const conCuenta = !!u && !u.isAnonymous;
     if (conCuenta && await F.db.ref('alumnos/' + inv.profe + '/' + u.uid).once('value').then(s => s.exists()).catch(() => false)) {
       await W.LA_ESPACIO.unirse(INVITA);
@@ -201,7 +223,14 @@
         estado));
     });
   }
-  function vencida() {
+  /* Enlace viejo: quien ya está en una clase ve su perfil con un aviso; los demás, el mensaje y nada más */
+  let aviso = '';
+  async function vencida(u) {
+    if (u === undefined) u = await W.LA.usuario().catch(() => null);
+    if (u && !u.isAnonymous && await W.LA_ESPACIO.miPerfil().catch(() => null)) {
+      aviso = t('aviso_vencida'); sinInvita();
+      return perfil();
+    }
     poner(() => main.append(h('section.pr-wrap.pr-col.perfil', null,
       h('h1.pr-h1', { text: t('inv_vencida') }),
       h('p.pr-lead', { text: t('inv_vencida_texto') }))));
@@ -209,11 +238,10 @@
 
   /* ---------- perfil ---------- */
   async function perfil() {
-    const F = await W.LA.app();
-    const u = F.auth.currentUser;
-    if (!u || u.isAnonymous) return soltar();
+    const u = await W.LA.usuario();
+    if (!u || u.isAnonymous) return PEDIR ? vistaEntrar() : soltar();
     const p = await W.LA_ESPACIO.miPerfil();
-    if (!p) return soltar();
+    if (!p) return PEDIR ? vistaSinPerfil() : soltar();
     ponerPista(u.uid);
     const [agenda, tareas] = await Promise.all([W.LA_ESPACIO.miAgenda(), W.LA_ESPACIO.misTareas()]);
     Object.assign(p, { agenda, tareas });
@@ -238,6 +266,29 @@
   function seccion(titulo, attr, cuerpo) {
     return h('section.pf__sec', { [attr]: '' }, h('h2.pf__h', { text: titulo }), cuerpo);
   }
+  function vistaEntrar() {
+    let estado = null, btn = null;
+    poner(() => {
+      btn = h('button.pb.pb--pri.perfil__google', { type: 'button', onclick: async () => {
+        btn.disabled = true; estado.textContent = '';
+        try { await W.LA.conGoogle(); await perfil(); }
+        catch (e) { btn.disabled = false; console.warn(e); estado.textContent = W.LA.motivo ? W.LA.motivo(e) : t('error'); }
+      } });
+      btn.insertAdjacentHTML('afterbegin', GOOGLE);
+      btn.append(h('span', { text: t('entrar_google') }));
+      estado = h('p.perfil__estado', { role: 'status' });
+      main.append(h('section.pr-wrap.pr-col.perfil', null,
+        h('h1.pr-h1', { text: t('entrar_titulo') }),
+        h('p.pr-lead', { text: t('entrar_texto') }),
+        h('div.perfil__acc', null, btn), estado));
+    });
+  }
+  function vistaSinPerfil() {
+    poner(() => main.append(h('section.pr-wrap.pr-col.perfil', null,
+      h('h1.pr-h1', { text: t('sin_perfil') }),
+      h('p.pr-lead', { text: t('sin_perfil_texto') }),
+      h('div.perfil__acc', null, h('a.pb.pb--sec', { href: 'estudiantes.html?repaso=1', text: t('practicar') })))));
+  }
   function vistaPerfil(p) {
     const pila = (p.nombre || '').split(' ')[0];
     const ahora = Date.now();
@@ -246,6 +297,7 @@
     p.agenda.filter(c => c.hecha).reverse().concat(p.tareas.filter(x => x.entregada))
       .forEach(x => { if (vistos.indexOf(x.tablero) < 0) vistos.push(x.tablero); });
     main.append(h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '' },
+      aviso ? h('p.perfil__aviso', { role: 'status', 'data-perfil-aviso': '', text: aviso }) : null,
       h('h1.pr-h1', { text: t('hola', { nombre: pila }) }),
       seccion(t('proxima'), 'data-pf-clases', proximas.length
         ? [clase(proximas[0], true), proximas.length > 1 ? h('h3.pf__sub', { text: t('siguientes') }) : null,
@@ -296,14 +348,18 @@
     (INVITA != null ? invitacion() : perfil()).catch(e => { console.warn(e); vistaError(arrancar); });
   }
 
+  /* «Mi perfil» en la cabecera de estudiantes.html */
+  function rotularEnlace() { const a = D.querySelector('[data-perfil-link]'); if (a) a.textContent = t('mi_perfil'); }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', rotularEnlace); else rotularEnlace();
+
   W.LA_PERFIL = {
     toma(m) {
-      if (INVITA == null && (LIBRE || !pista())) return false;
+      if (INVITA == null && !PEDIR && (LIBRE || !pista())) return false;
       main = m; activo = true;
       arrancar();
       return true;
     },
     activo: () => activo,
-    repintar() { if (pintarVista) { main.textContent = ''; pintarVista(); } }
+    repintar() { if (pintarVista) { main.textContent = ''; pintarVista(); } rotularEnlace(); }
   };
 })();

@@ -186,7 +186,7 @@ test('Clases · solo el profe escribe; la leen el profe y cada estudiante de est
   const db = unido();
   const ID = 'c000000001';
   assert.equal(ok(rules.canWrite(`clases/profe1/${ID}`, clase(), PROFE, db)), true, 'crea');
-  assert.equal(ok(rules.canWrite(`clases/profe1/${ID}`, clase({ grupo: 'g000000001', sala: 'sala-123', hecha: true, nota: 'Bien' }), PROFE, db)), true, 'con todo');
+  assert.equal(ok(rules.canWrite(`clases/profe1/${ID}`, clase({ grupo: 'g000000001', sala: 'sala-123', hecha: true }), PROFE, db)), true, 'con todo');
   assert.equal(ok(rules.canWrite(`clases/profe1/${ID}`, clase(), EST, db)), false, 'EST no');
   assert.equal(ok(rules.canWrite(`clases/profe1/${ID}`, clase(), OTRO_PROFE, db)), false, 'OTRO_PROFE no');
   const conC = unido({ clases: { profe1: { [ID]: clase() } } });
@@ -197,13 +197,11 @@ test('Clases · solo el profe escribe; la leen el profe y cada estudiante de est
   assert.equal(ok(rules.canRead(`clases/profe1/${ID}`, null, conC)), false, 'sin sesión');
 });
 
-test('Clases · inicio número, zona ≤ 60, nota ≤ 600', () => {
+test('Clases · inicio número, zona ≤ 60, tablero ≤ 80, sala ≤ 40', () => {
   const db = unido();
   const P = 'clases/profe1/c000000001';
   assert.equal(ok(rules.canWrite(P, clase({ inicio: 'mañana' }), PROFE, db)), false, 'inicio número');
   assert.equal(ok(rules.canWrite(P, clase({ zona: 'x'.repeat(61) }), PROFE, db)), false, 'zona ≤ 60');
-  assert.equal(ok(rules.canWrite(P, clase({ nota: 'x'.repeat(601) }), PROFE, db)), false, 'nota ≤ 600');
-  assert.equal(ok(rules.canWrite(P, clase({ nota: 'x'.repeat(600) }), PROFE, db)), true, 'nota = 600');
   assert.equal(ok(rules.canWrite(P, clase({ tablero: 'x'.repeat(81) }), PROFE, db)), false, 'tablero ≤ 80');
   assert.equal(ok(rules.canWrite(P, clase({ sala: 'x'.repeat(41) }), PROFE, db)), false, 'sala ≤ 40');
   assert.equal(ok(rules.canWrite(P, clase({ hecha: false }), PROFE, db)), false, 'hecha solo true');
@@ -313,4 +311,37 @@ test('TareasDe · el dueño de la tarea apunta su tarea dirigida en tareasDe/<es
   assert.equal(ok(rules.canRead(`tareas/${C}`, EST2, con)), false, 'otro estudiante no');
   assert.equal(ok(rules.canRead('tareas/m000000000', EST, con)), false, 'ni una que no es para él');
   assert.equal(ok(rules.canWrite(`tareasDe/est1/${C}`, null, PROFE, con)), true, 'el dueño la quita');
+});
+
+/* --------------------------------------------- revisión de código (30 nov.) */
+
+test('NotasClase · la nota de «Marcar como hecha» solo la ve el profe; la clase ya no guarda nota', () => {
+  const ID = 'c000000001';
+  const db = unido({ clases: { profe1: { [ID]: { inicio: AHORA, zona: 'America/Bogota', tablero: 'a1-mucho-gusto', estudiantes: { est1: true }, hecha: true } } },
+    notasClase: { profe1: { [ID]: 'Ana no hizo la tarea' } } });
+  assert.equal(ok(rules.canRead(`notasClase/profe1/${ID}`, PROFE, db)), true, 'el profe');
+  assert.equal(ok(rules.canRead(`notasClase/profe1/${ID}`, EST, db)), false, 'el asistente no');
+  assert.equal(ok(rules.canWrite(`notasClase/profe1/${ID}`, 'Bien', PROFE, db)), true);
+  assert.equal(ok(rules.canWrite(`notasClase/profe1/${ID}`, 'x'.repeat(601), PROFE, db)), false, '≤ 600');
+  assert.equal(ok(rules.canWrite(`notasClase/profe1/${ID}`, 'Bien', EST, db)), false);
+  assert.equal(ok(rules.canWrite(`clases/profe1/${ID}/nota`, 'Bien', PROFE, db)), false, 'la clase ya no tiene nota (la leen los asistentes)');
+});
+
+test('ClasesDe y TareasDe · solo para estudiantes propios; el estudiante limpia su índice', () => {
+  const C = 'k3x9a0b7zq';
+  const db = unido({ tareas: { [C]: { dueno: 'profe1', tablero: 'a1-mucho-gusto', creada: AHORA - 5, para: 'est1' },
+    m000000000: { dueno: 'profe1', tablero: 'a1-mucho-gusto', creada: AHORA - 5, para: 'est2' } } });
+  const ajeno = { uid: 'profe9', isAnonymous: false, provider: 'google.com' };
+  const db9 = { ...db, profes: { ...db.profes, profe9: { nombre: 'Z', correo: 'z@x.co', estado: 'aprobado' } } };
+  assert.equal(ok(rules.canWrite('clasesDe/est1/profe9/c000000001', true, ajeno, db9)), false, 'un profe sin relación no escribe en su índice');
+  assert.equal(ok(rules.canWrite('clasesDe/est2/profe1/c000000001', true, PROFE, db)), false, 'ni a quien no está en su lista');
+  assert.equal(ok(rules.canWrite('clasesDe/est1/profe1/c000000001', true, PROFE, db)), true, 'su estudiante sí');
+  assert.equal(ok(rules.canWrite('tareasDe/est2/m000000000', true, PROFE, db)), false, 'tareasDe: est2 no es su estudiante');
+  assert.equal(ok(rules.canWrite(`tareasDe/est2/${C}`, true, PROFE, db)), false, 'tareasDe: la tarea no es para él');
+  const con = unido({ tareas: db.tareas, clasesDe: { est1: { profe1: { c000000001: true } } }, tareasDe: { est1: { [C]: true } } });
+  assert.equal(ok(rules.canWrite('clasesDe/est1/profe1', null, EST, con)), true, 'el estudiante borra el índice de un profe');
+  assert.equal(ok(rules.canWrite(`tareasDe/est1/${C}`, null, EST, con)), true, 'y sus tareas dirigidas');
+  assert.equal(ok(rules.canWrite('clasesDe/est1/profe1/c000000009', true, EST, con)), false, 'pero no escribe');
+  /* borrar una tarea dirigida: el dueño borra la tarea y su índice en la misma operación (root = antes) */
+  assert.equal(ok(rules.canWrite(`tareasDe/est1/${C}`, null, PROFE, con)), true);
 });

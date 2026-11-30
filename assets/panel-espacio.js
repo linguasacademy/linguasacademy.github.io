@@ -348,6 +348,7 @@
       ev.preventDefault();
       const x = f.elements;
       if (!x.fecha.value || !x.hora.value) return error(f, T('esp.ag.err.fecha'));
+      if (new Date(x.fecha.value + 'T' + x.hora.value).getTime() < Date.now()) return error(f, T('esp.ag.err.pasada'));
       if (!x.tablero.value) return error(f, T('esp.ag.err.tablero'));
       const porGrupo = x.para.value === 'grupo';
       const est = porGrupo ? [] : elegidos(f.querySelector('[data-para="est"]'));
