@@ -158,8 +158,6 @@ p { margin: 0; text-wrap: pretty; }
 .nav__entrar { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: 15px; font-weight: 500; color: var(--muted); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 5px; white-space: nowrap; transition: color var(--dur-ui) var(--ease-out), text-decoration-color var(--dur-ui) var(--ease-out); }
 .nav__entrar:hover, .nav__entrar[aria-current] { color: var(--ink); text-decoration-color: currentColor; }
 .nav__actions { display: flex; align-items: center; gap: 8px; flex: none; }
-.nav__estudiantes { position: relative; }
-.nav__estudiantes + .nav__entrar::before { content: ""; width: 1px; height: 18px; background: var(--line-2); margin: 0 10px 0 -10px; }
 .nav__user { font-size: 15px; color: var(--muted); max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav .menu-btn { display: none; }
 .nav__registro { margin-left: 4px; }
