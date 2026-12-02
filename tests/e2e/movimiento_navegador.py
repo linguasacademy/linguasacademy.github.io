@@ -134,26 +134,28 @@ def titulo_se_escribe(browser, base):
     h1 = page.locator("#h1")
     expect(h1).to_have_attribute("data-escrito", "")
     expect(page.get_by_role("heading", level=1)).to_have_accessible_name(TITULO)
-    letras = page.evaluate("""() => [...document.querySelectorAll('#h1 .letra')].map(l => ({
-      t: l.textContent, d: parseFloat(getComputedStyle(l).animationDelay) }))""")
-    assert "".join(l["t"] for l in letras) == TITULO.replace(" ", ""), "las letras no forman el título"
-    d = [l["d"] for l in letras]
-    assert d == sorted(d) and len(set(d)) == len(d), "las letras deberían salir una tras otra"
-    assert page.locator("#h1 em .letra").count() > 0, "«ya está lista.» conserva su color (em)"
-    assert page.locator("#h1 [aria-hidden='true'] .letra").count() == len(letras), "las letras van ocultas al lector"
-    page.wait_for_timeout(int(d[-1] * 1000) + 400)
-    ops = page.evaluate("() => [...document.querySelectorAll('#h1 .letra')].map(l => getComputedStyle(l).opacity)")
+    pal = page.evaluate("""() => [...document.querySelectorAll('#h1 .palabra')].map(p => ({
+      t: p.textContent, d: parseFloat(getComputedStyle(p).animationDelay), dur: parseFloat(getComputedStyle(p).animationDuration) }))""")
+    assert " ".join(p["t"] for p in pal) == TITULO, "las palabras no forman el título"
+    d = [p["d"] for p in pal]
+    assert d == sorted(d) and len(set(d)) == len(d), "las palabras deberían salir una tras otra"
+    assert all(p["dur"] >= 0.7 for p in pal), "cada palabra entra con calma (0,7 s o más)"
+    assert page.locator("#h1 .letra, #h1 .cursor").count() == 0, "sin letra por letra ni cursor"
+    assert page.locator("#h1 em .palabra").count() > 0, "«ya está lista.» conserva su color (em)"
+    assert page.locator("#h1 [aria-hidden='true'] .palabra").count() == len(pal), "las palabras van ocultas al lector"
+    page.wait_for_timeout(int((d[-1] + pal[-1]["dur"]) * 1000) + 200)
+    ops = page.evaluate("() => [...document.querySelectorAll('#h1 .palabra')].map(p => getComputedStyle(p).opacity)")
     assert set(ops) == {"1"}, "al terminar, todo el título se ve"
     page.locator("[data-selector-idioma] button", has_text="EN").first.click()
     expect(h1).to_contain_text("ready")
-    assert page.locator("#h1 .letra").count() == 0, "al cambiar de idioma el título queda quieto"
+    assert page.locator("#h1 .palabra").count() == 0, "al cambiar de idioma el título queda quieto"
     ctx.close()
     ctx = tn.contexto(browser, base)
     page = ctx.new_page()
     page.emulate_media(reduced_motion="reduce")
     page.goto(base + "/index.html")
     expect(page.locator("#h1")).to_have_text(TITULO)
-    assert page.locator("#h1 .letra").count() == 0, "con «reducir movimiento» el título no se escribe"
+    assert page.locator("#h1 .palabra").count() == 0, "con «reducir movimiento» el título no se anima"
     ctx.close()
 
 
