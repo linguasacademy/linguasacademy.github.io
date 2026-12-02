@@ -5,6 +5,9 @@ Uso: python3 tests/e2e/movimiento_navegador.py
 Comprueba que el título y los botones del héroe entran escalonados (cada pieza empieza después
 de la anterior y todo termina en menos de un segundo) y que con «reducir movimiento» no hay
 entrada animada: todo está visible desde el primer momento.
+También, que las figuras del fondo del héroe flotan lento (vuelta de 12 s o más), son decorativas
+(aria-hidden, sin captar el cursor), no abren scroll horizontal en móvil y se quedan quietas con
+«reducir movimiento».
 Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
 """
 from __future__ import annotations
@@ -62,6 +65,46 @@ def sin_movimiento(browser, base):
     ctx.close()
 
 
+FIGURAS = """() => [...document.querySelectorAll('.hero__formas > *')].map(el => {
+  const a = el.getAnimations().filter(x => x.animationName);
+  return { anims: a.map(x => ({ dur: x.effect.getComputedTiming().duration, it: x.effect.getComputedTiming().iterations })),
+           eventos: getComputedStyle(el).pointerEvents };
+})"""
+
+
+def figuras_flotan(browser, base):
+    ctx = tn.contexto(browser, base)
+    page = ctx.new_page()
+    page.goto(base + "/index.html")
+    caja = page.locator(".hero__formas")
+    assert caja.count() == 1, "falta el contenedor de figuras del héroe"
+    assert caja.get_attribute("aria-hidden") == "true", "las figuras deben ser decorativas (aria-hidden)"
+    figs = page.evaluate(FIGURAS)
+    assert len(figs) >= 3, f"se esperaban al menos 3 figuras, hay {len(figs)}"
+    for i, f in enumerate(figs):
+        assert len(f["anims"]) == 1, f"figura {i}: debería flotar con una animación: {f}"
+        a = f["anims"][0]
+        assert a["it"] == float("inf") and a["dur"] >= 12000, f"figura {i}: debe flotar lento y sin fin: {a}"
+        assert f["eventos"] == "none", f"figura {i}: no debe captar el cursor"
+    ctx.close()
+    ctx = tn.contexto(browser, base, ancho=375, alto=740, movil=True)
+    page = ctx.new_page()
+    page.goto(base + "/index.html")
+    ancho = page.evaluate("() => [document.documentElement.scrollWidth, innerWidth]")
+    assert ancho[0] <= ancho[1], f"las figuras abren scroll horizontal en móvil: {ancho}"
+    ctx.close()
+
+
+def figuras_quietas(browser, base):
+    ctx = tn.contexto(browser, base)
+    page = ctx.new_page()
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "/index.html")
+    for i, f in enumerate(page.evaluate(FIGURAS)):
+        assert f["anims"] == [], f"figura {i}: con «reducir movimiento» debe quedarse quieta: {f}"
+    ctx.close()
+
+
 def main() -> int:
     proc, base = tn.servidor()
     try:
@@ -69,6 +112,8 @@ def main() -> int:
             browser = p.chromium.launch()
             con_movimiento(browser, base)
             sin_movimiento(browser, base)
+            figuras_flotan(browser, base)
+            figuras_quietas(browser, base)
             browser.close()
     finally:
         proc.terminate()
