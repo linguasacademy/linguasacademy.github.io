@@ -163,6 +163,8 @@ p { margin: 0; text-wrap: pretty; }
 .nav__user { font-size: 15px; color: var(--muted); max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav .menu-btn { display: none; }
 .nav__registro { margin-left: 4px; }
+/* con la sesión abierta no se ofrece «Registrarse» (html[data-sesion] lo ponen site.js y auth.js) */
+[data-sesion] [data-solo-sin-sesion] { display: none !important; }
 .brand img { transition: transform 260ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) { .brand:hover img { transform: rotate(-8deg) scale(1.04); } }
 

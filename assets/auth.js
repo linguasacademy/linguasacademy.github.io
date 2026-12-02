@@ -43,6 +43,7 @@
   /* El perfil se guarda en este navegador: las páginas abren al instante y se confirma por detrás */
   const CK = 'la-perfil';
   const conAcceso = p => !!p && (p.estado === 'aprobado' || p.admin === true);
+  const marcarSesion = on => document.documentElement.toggleAttribute('data-sesion', on);
   function guardado(uid) { try { const c = JSON.parse(localStorage.getItem(CK) || 'null'); return c && c.uid === uid ? c : null; } catch (e) { return null; } }
   async function perfilRed(u) {
     const F = await app();
@@ -50,6 +51,7 @@
     const r = Object.assign({ uid: u.uid, correo: u.email, estado: 'sin-solicitud', nombre: '', nombreGoogle: u.displayName || '' }, p || {}, { admin: adm });
     await activar(F, u, r);
     try { localStorage.setItem(CK, JSON.stringify(r)); } catch (e) {}
+    marcarSesion(true);
     return r;
   }
   /* Acceso directo: activa una cuenta antigua en "pendiente". La ficha que falta
@@ -90,6 +92,7 @@
   /* Estado completo para una página: { usuario, perfil } */
   async function estado() {
     const u = await usuario();
+    marcarSesion(!!u && !u.isAnonymous);
     return { usuario: u && !u.isAnonymous ? u : null, perfil: await perfil(u) };
   }
 
@@ -148,6 +151,7 @@
       borrar.forEach(k => st.removeItem(k));
     };
     try { limpiarClaves(localStorage, true); } catch (e) {}
+    marcarSesion(false);
     try { limpiarClaves(sessionStorage, false); } catch (e) {}
     const F = await app(); await F.auth.signOut();
   }
