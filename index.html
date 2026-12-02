@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>document.documentElement.classList.add('js');
-/* El título se escribe letra por letra; si algo falla, a los 2,5 s se muestra igual */
+/* El título entra palabra por palabra; si algo falla, a los 2,5 s se muestra igual */
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('escribe'); setTimeout(() => document.documentElement.classList.remove('escribe'), 2500); }</script>
 <script src="assets/i18n.js?v=2026120102"></script>
 <title data-i18n="meta.titulo">Lingua's Academy · La clase de mañana ya está lista</title>
@@ -157,13 +157,13 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 .cierre__cta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 24px; }
 
 /* aparecer al bajar: una vez, 450 ms, escalonado de a 60 ms (máximo tres pasos) */
-.js [data-ver] { opacity: 0; transform: translateY(40px) scale(.97); transition: opacity 600ms var(--ease-out), transform 900ms var(--ease-out); }
+.js [data-ver] { opacity: 0; transform: translateY(28px) scale(.985); transition: opacity 900ms var(--ease-out), transform 1200ms var(--ease-out); }
 .js [data-ver].visto { opacity: 1; transform: none; }
-.js :is(.momentos, .muestras__lista) > [data-ver]:nth-child(2) { transition-delay: 80ms; }
-.js :is(.momentos, .muestras__lista) > [data-ver]:nth-child(3) { transition-delay: 160ms; }
-.js :is(.momentos, .muestras__lista) > [data-ver]:nth-child(n+4) { transition-delay: 240ms; }
+.js :is(.momentos, .muestras__lista) > [data-ver]:nth-child(2) { transition-delay: 120ms; }
+.js :is(.momentos, .muestras__lista) > [data-ver]:nth-child(3) { transition-delay: 240ms; }
+.js :is(.momentos, .muestras__lista) > [data-ver]:nth-child(n+4) { transition-delay: 360ms; }
 /* la foto de cada muestra se asienta dentro de su tarjeta mientras la tarjeta sube */
-.js .muestra[data-ver] .muestra__foto img { scale: 1.08; transition: scale 1200ms var(--ease-out); transition-delay: inherit; }
+.js .muestra[data-ver] .muestra__foto img { scale: 1.05; transition: scale 1600ms var(--ease-out); transition-delay: inherit; }
 .js .muestra[data-ver].visto .muestra__foto img { scale: 1; }
 /* entrada del héroe: escalonada de a 60 ms; «translate» deja intacta la rotación de la letra a mano */
 @keyframes hero-entra { from { opacity: 0; translate: 0 12px; } }
@@ -171,23 +171,20 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 .hero__text > :nth-child(2) { animation-delay: 60ms; }
 .hero__text > :nth-child(3) { animation-delay: 120ms; }
 .hero__text > :nth-child(4) { animation-delay: 180ms; }
-/* las fotos se pegan al tablero una tras otra: bajan un poco más grandes, presionan y quedan.
+/* las fotos se asientan en el tablero una tras otra, despacio y sin rebote.
    «scale» y «translate» no pisan la rotación (transform) de cada foto */
-@keyframes pegar { 0% { opacity: 0; scale: 1.1; translate: 0 -16px; } 55% { opacity: 1; scale: .985; translate: 0 2px; } 100% { scale: 1; translate: 0 0; } }
-.mesa__in > * { animation: pegar 650ms var(--ease-out) both; }
+@keyframes pegar { from { opacity: 0; scale: 1.04; translate: 0 10px; } }
+.mesa__in > * { animation: pegar 1100ms var(--ease-out) both; }
 .mesa__board--back { animation-delay: 200ms; }
-.mesa__board--front { animation-delay: 380ms; }
-.mesa__foto--profe { animation-delay: 560ms; }
-.mesa__foto--estudiante { animation-delay: 740ms; }
-.chip-ui--vivo { animation-delay: 920ms; }
-.nota--1 { animation-delay: 1100ms; }
-/* el título se escribe: cada letra aparece a su turno y al final parpadea el cursor */
+.mesa__board--front { animation-delay: 350ms; }
+.mesa__foto--profe { animation-delay: 500ms; }
+.mesa__foto--estudiante { animation-delay: 650ms; }
+.chip-ui--vivo { animation-delay: 800ms; }
+.nota--1 { animation-delay: 950ms; }
+/* el título entra palabra por palabra: sube un poco y se aclara */
 .escribe #h1:not([data-escrito]) { visibility: hidden; }
-#h1 .palabra { white-space: nowrap; }
-#h1 .letra { animation: letra 60ms linear both; }
-@keyframes letra { from { opacity: 0; } }
-#h1 .cursor { display: inline-block; width: .06em; height: .8em; margin-left: .06em; background: var(--action); vertical-align: -.04em; opacity: 0; animation: cursor 1.6s steps(1) forwards; }
-@keyframes cursor { 0%, 25%, 50% { opacity: 1; } 12.5%, 37.5%, 62.5%, 100% { opacity: 0; } }
+#h1 .palabra { display: inline-block; animation: palabra 900ms var(--ease-out) both; }
+@keyframes palabra { from { opacity: 0; translate: 0 .25em; filter: blur(6px); } }
 /* figuras de la paleta que flotan lento detrás del héroe */
 .hero { position: relative; isolation: isolate; }
 .hero__formas { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
@@ -492,8 +489,8 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 (() => {
   'use strict';
 
-  /* El título se escribe letra por letra (después de que i18n.js ponga el texto del idioma).
-     El lector de pantalla lee el título entero (copia oculta); las letras van con aria-hidden.
+  /* El título entra palabra por palabra (después de que i18n.js ponga el texto del idioma).
+     El lector de pantalla lee el título entero (copia oculta); las palabras van con aria-hidden.
      Si luego cambia el idioma, i18n.js reemplaza el contenido y el título queda quieto. */
   const escribir = () => {
     const h = document.getElementById('h1');
@@ -506,22 +503,17 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
       c.textContent.split(/(\s+)/).forEach(p => {
         if (!p) return;
         if (/^\s+$/.test(p)) return f.append(' ');
-        const w = document.createElement('span'); w.className = 'palabra';
-        [...p].forEach(ch => {
-          const l = document.createElement('span'); l.className = 'letra'; l.textContent = ch;
-          l.style.animationDelay = (250 + i++ * 38) + 'ms'; w.append(l);
-        });
+        const w = document.createElement('span'); w.className = 'palabra'; w.textContent = p;
+        w.style.animationDelay = (200 + i++ * 110) + 'ms';
         f.append(w);
       });
       c.replaceWith(f);
     });
     partir(vista);
-    const cursor = document.createElement('span'); cursor.className = 'cursor';
-    cursor.style.animationDelay = (250 + i * 38) + 'ms';
     const oculto = document.createElement('span'); oculto.className = 'visually-hidden'; oculto.innerHTML = h.innerHTML;
-    const letras = document.createElement('span'); letras.setAttribute('aria-hidden', 'true');
-    letras.append(...vista.childNodes, cursor);
-    h.replaceChildren(oculto, letras);
+    const palabras = document.createElement('span'); palabras.setAttribute('aria-hidden', 'true');
+    palabras.append(...vista.childNodes);
+    h.replaceChildren(oculto, palabras);
     h.setAttribute('data-escrito', '');
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', escribir); else escribir();
