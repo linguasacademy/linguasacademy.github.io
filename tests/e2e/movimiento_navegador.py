@@ -18,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 try:
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import sync_playwright, expect
     import tareas_navegador as tn  # servidor(), contexto()
 except Exception:  # pragma: no cover
     print("SKIP: Playwright no está instalado")
@@ -105,6 +105,82 @@ def figuras_quietas(browser, base):
     ctx.close()
 
 
+PEGADAS = [".mesa__board--back", ".mesa__board--front", ".mesa__foto--profe", ".mesa__foto--estudiante", ".chip-ui--vivo", ".nota--1"]
+TITULO = "La clase de mañana ya está lista."
+
+
+def fotos_se_pegan(browser, base, reducir=False):
+    ctx = tn.contexto(browser, base)
+    page = ctx.new_page()
+    if reducir:
+        page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "/index.html")
+    entradas = page.evaluate(ENTRADAS, PEGADAS)
+    if reducir:
+        assert all(a == [] for a in entradas), f"con «reducir movimiento» las fotos no se animan: {entradas}"
+    else:
+        for sel, a in zip(PEGADAS, entradas):
+            assert len(a) == 1 and a[0]["nombre"] == "pegar", f"{sel}: debería pegarse al tablero: {a}"
+        r = [a[0]["delay"] for a in entradas]
+        assert r == sorted(r) and len(set(r)) == len(r), f"las fotos deberían pegarse una tras otra: {r}"
+        assert max(a[0]["fin"] for a in entradas) <= 2200, "pegar las fotos tarda demasiado"
+    ctx.close()
+
+
+def titulo_se_escribe(browser, base):
+    ctx = tn.contexto(browser, base)
+    page = ctx.new_page()
+    page.goto(base + "/index.html")
+    h1 = page.locator("#h1")
+    expect(h1).to_have_attribute("data-escrito", "")
+    expect(page.get_by_role("heading", level=1)).to_have_accessible_name(TITULO)
+    letras = page.evaluate("""() => [...document.querySelectorAll('#h1 .letra')].map(l => ({
+      t: l.textContent, d: parseFloat(getComputedStyle(l).animationDelay) }))""")
+    assert "".join(l["t"] for l in letras) == TITULO.replace(" ", ""), "las letras no forman el título"
+    d = [l["d"] for l in letras]
+    assert d == sorted(d) and len(set(d)) == len(d), "las letras deberían salir una tras otra"
+    assert page.locator("#h1 em .letra").count() > 0, "«ya está lista.» conserva su color (em)"
+    assert page.locator("#h1 [aria-hidden='true'] .letra").count() == len(letras), "las letras van ocultas al lector"
+    page.wait_for_timeout(int(d[-1] * 1000) + 400)
+    ops = page.evaluate("() => [...document.querySelectorAll('#h1 .letra')].map(l => getComputedStyle(l).opacity)")
+    assert set(ops) == {"1"}, "al terminar, todo el título se ve"
+    page.locator("[data-selector-idioma] button", has_text="EN").first.click()
+    expect(h1).to_contain_text("ready")
+    assert page.locator("#h1 .letra").count() == 0, "al cambiar de idioma el título queda quieto"
+    ctx.close()
+    ctx = tn.contexto(browser, base)
+    page = ctx.new_page()
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "/index.html")
+    expect(page.locator("#h1")).to_have_text(TITULO)
+    assert page.locator("#h1 .letra").count() == 0, "con «reducir movimiento» el título no se escribe"
+    ctx.close()
+
+
+TRANSFORMA = """s => { const m = new DOMMatrix(getComputedStyle(document.querySelector(s)).transform);
+  return { y: m.m42, escala: m.a }; }"""
+
+
+def secciones_suben(browser, base, reducir=False):
+    ctx = tn.contexto(browser, base)
+    page = ctx.new_page()
+    if reducir:
+        page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "/index.html")
+    t = page.evaluate(TRANSFORMA, ".momento")
+    if reducir:
+        assert t == {"y": 0, "escala": 1}, f"con «reducir movimiento» solo se desvanecen: {t}"
+    else:
+        assert t["y"] >= 24 and t["escala"] < 1, f"antes de verse deberían esperar más abajo y algo menores: {t}"
+        foto = page.evaluate("() => getComputedStyle(document.querySelector('.muestra__foto img')).scale")
+        assert foto not in ("none", "1"), f"las fotos de las muestras deberían asentarse: {foto}"
+        page.locator(".momento").first.scroll_into_view_if_needed()
+        page.wait_for_timeout(1400)
+        t = page.evaluate(TRANSFORMA, ".momento")
+        assert t == {"y": 0, "escala": 1}, f"después de verse quedan en su lugar: {t}"
+    ctx.close()
+
+
 def main() -> int:
     proc, base = tn.servidor()
     try:
@@ -114,6 +190,11 @@ def main() -> int:
             sin_movimiento(browser, base)
             figuras_flotan(browser, base)
             figuras_quietas(browser, base)
+            fotos_se_pegan(browser, base)
+            fotos_se_pegan(browser, base, reducir=True)
+            titulo_se_escribe(browser, base)
+            secciones_suben(browser, base)
+            secciones_suben(browser, base, reducir=True)
             browser.close()
     finally:
         proc.terminate()
