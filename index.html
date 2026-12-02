@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&family=Caveat:wght@500;600&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2026112202">
+<link rel="stylesheet" href="assets/site.css?v=2026120101">
 <style>
 .mano { font-family: 'Caveat', cursive; font-weight: 600; line-height: 1; }
 .pad { padding-top: clamp(56px, 7vw, 104px); padding-bottom: clamp(56px, 7vw, 104px); }
@@ -160,7 +160,24 @@
 .js :is(.momentos, .muestras__lista) > [data-ver]:nth-child(2) { transition-delay: 60ms; }
 .js :is(.momentos, .muestras__lista) > [data-ver]:nth-child(3) { transition-delay: 120ms; }
 .js :is(.momentos, .muestras__lista) > [data-ver]:nth-child(n+4) { transition-delay: 180ms; }
+/* entrada del héroe: escalonada de a 60 ms; «translate» deja intacta la rotación de la letra a mano */
+@keyframes hero-entra { from { opacity: 0; translate: 0 12px; } }
+.hero__text > * { animation: hero-entra var(--dur-reveal) var(--ease-out) both; }
+.hero__text > :nth-child(2) { animation-delay: 60ms; }
+.hero__text > :nth-child(3) { animation-delay: 120ms; }
+.hero__text > :nth-child(4) { animation-delay: 180ms; }
+/* figuras de la paleta que flotan lento detrás del héroe */
+.hero { position: relative; isolation: isolate; }
+.hero__formas { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.hero__formas > * { position: absolute; pointer-events: none; animation: flota 16s ease-in-out infinite; }
+@keyframes flota { 50% { translate: 0 -18px; rotate: 10deg; } }
+.forma--circulo { width: clamp(90px, 11vw, 160px); aspect-ratio: 1; border-radius: 50%; background: var(--en-soft); top: 14%; left: -40px; }
+.forma--cuadro { width: clamp(56px, 6vw, 88px); aspect-ratio: 1; border-radius: 14px; background: var(--pt-soft); bottom: 12%; left: 38%; rotate: 12deg; animation-duration: 19s; animation-delay: -6s; }
+.forma--aro { width: clamp(70px, 8vw, 120px); aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--action); opacity: .22; top: calc(var(--nav) + 16px); right: 4%; animation-duration: 22s; animation-delay: -11s; }
+@media (max-width: 639px) { .forma--aro { display: none; } }
+.forma--triangulo { width: clamp(48px, 5vw, 76px); aspect-ratio: 1; background: var(--es-soft); clip-path: polygon(50% 0, 100% 100%, 0 100%); bottom: 6%; right: 30%; animation-duration: 17s; animation-delay: -3s; }
 @media (prefers-reduced-motion: reduce) {
+  .hero__text > *, .hero__formas > * { animation: none !important; }
   .js [data-ver] { transform: none; transition: opacity 150ms ease; transition-delay: 0s !important; }
   .mesa__board, .mesa__foto, .vivo__play, .faq summary::after { transition-property: opacity, color, background-color, border-color, box-shadow !important; transition-duration: 150ms !important; }
   .mesa:hover * { transform: none; }
@@ -197,13 +214,12 @@
       <ul class="nav__links">
         <li><a href="estudiantes.html" data-i18n="nav.estudiante">Estudiante</a></li>
         <li><a href="panel.html" data-i18n="nav.profesor">Profesor</a></li>
-        <li><a href="tableros.html" data-i18n="nav.tableros">Tableros</a></li>
       </ul>
     </nav>
     <div class="nav__actions">
       <div class="nav__idioma" data-selector-idioma></div>
       <a class="nav__entrar" href="entrar.html" data-cuenta-link data-i18n="nav.entrar">Entrar</a>
-      <a class="btn btn--primary btn--sm nav__registro" href="entrar.html#crear" data-i18n="nav.registrarse">Registrarse</a>
+      <a class="btn btn--primary btn--sm nav__registro" data-solo-sin-sesion href="entrar.html#crear" data-i18n="nav.registrarse">Registrarse</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir el menú" data-i18n-aria="nav.menu_abrir_aria" data-txt-abrir-aria="Abrir el menú" data-txt-cerrar-aria="Cerrar el menú" data-i18n-txt-abrir-aria="nav.menu_abrir_aria" data-i18n-txt-cerrar-aria="nav.menu_cerrar_aria"><svg class="menu-btn__ico" viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
     </div>
   </div>
@@ -211,13 +227,13 @@
 <nav class="sheet" id="menu" aria-label="Menú" data-i18n-aria="nav.menu" hidden>
   <a href="estudiantes.html" data-i18n="nav.estudiante">Estudiante</a>
   <a href="panel.html" data-i18n="nav.profesor">Profesor</a>
-  <a href="tableros.html" data-i18n="nav.tableros">Tableros</a>
-  <a class="btn btn--primary" href="entrar.html#crear" data-i18n="nav.registrarse">Registrarse</a>
+  <a class="btn btn--primary" href="entrar.html#crear" data-solo-sin-sesion data-i18n="nav.registrarse">Registrarse</a>
   <a class="sheet__sec" href="entrar.html" data-cuenta-link data-i18n="nav.entrar_largo">Entrar con mi cuenta</a>
 </nav>
 
 <main id="top">
   <section class="hero" aria-labelledby="h1">
+    <div class="hero__formas" aria-hidden="true"><span class="forma--circulo"></span><span class="forma--cuadro"></span><span class="forma--aro"></span><span class="forma--triangulo"></span></div>
     <div class="wrap">
       <div class="hero__text">
         <p class="mano hero__para" data-i18n="hero.para">para profes de español, inglés y portugués</p>
@@ -446,9 +462,9 @@
 </footer>
 
 <script src="assets/catalogo.js?v=2026112901" defer></script>
-<script src="assets/site.js?v=2026112801"></script>
+<script src="assets/site.js?v=2026120101"></script>
 <script src="assets/fb.js?v=2026111802"></script>
-<script src="assets/auth.js?v=2026113001"></script>
+<script src="assets/auth.js?v=2026120101"></script>
 <script>
 (() => {
   'use strict';
