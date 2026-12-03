@@ -135,6 +135,15 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 .muestra__acc { margin-top: auto; padding-top: 8px; display: flex; }
 .muestra__cta svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .muestras__pie { display: flex; justify-content: center; }
+/* la tarjeta se eleva un poco al pasar el cursor y toda ella abre la prueba, como en el catálogo */
+.muestra { position: relative; transition: translate var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out), border-color var(--dur-ui) var(--ease-out); }
+.muestra__cta::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: var(--r-lg); }
+/* al presionar se hunde la tarjeta, no el botón: si el botón se encogiera, su ::after también y el clic se perdería */
+.muestra__cta:active { transform: none; }
+.muestra:has(.muestra__cta:active) { translate: 0 2px; box-shadow: none; transition-duration: 100ms; }
+@media (hover: hover) and (pointer: fine) {
+  .muestra:hover { translate: 0 -3px; border-color: var(--lvl); box-shadow: 0 16px 32px -24px rgba(30, 63, 47,.45); }
+}
 
 /* preguntas */
 .preguntas .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 64px; align-items: start; }
@@ -159,9 +168,11 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 /* aparecer al bajar: una vez, 450 ms, escalonado de a 60 ms (máximo tres pasos) */
 .js [data-ver] { opacity: 0; transform: translateY(28px) scale(.985); transition: opacity 900ms var(--ease-out), transform 1200ms var(--ease-out); }
 .js [data-ver].visto { opacity: 1; transform: none; }
-.js :is(.momentos, .muestras__lista) > [data-ver]:nth-child(2) { transition-delay: 120ms; }
-.js :is(.momentos, .muestras__lista) > [data-ver]:nth-child(3) { transition-delay: 240ms; }
-.js :is(.momentos, .muestras__lista) > [data-ver]:nth-child(n+4) { transition-delay: 360ms; }
+/* en las muestras, el retraso de la entrada no toca la elevación (translate, sombra y borde van sin esperar) */
+.js .muestra[data-ver] { transition: opacity 900ms var(--ease-out), transform 1200ms var(--ease-out), translate var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out), border-color var(--dur-ui) var(--ease-out); }
+.js :is(.momentos, .muestras__lista) > [data-ver]:nth-child(2) { transition-delay: 120ms, 120ms, 0s, 0s, 0s; }
+.js :is(.momentos, .muestras__lista) > [data-ver]:nth-child(3) { transition-delay: 240ms, 240ms, 0s, 0s, 0s; }
+.js :is(.momentos, .muestras__lista) > [data-ver]:nth-child(n+4) { transition-delay: 360ms, 360ms, 0s, 0s, 0s; }
 /* la foto de cada muestra se asienta dentro de su tarjeta mientras la tarjeta sube */
 .js .muestra[data-ver] .muestra__foto img { scale: 1.05; transition: scale 1600ms var(--ease-out); transition-delay: inherit; }
 .js .muestra[data-ver].visto .muestra__foto img { scale: 1; }
@@ -199,6 +210,8 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
   .hero__text > *, .hero__formas > *, .mesa__in > * { animation: none !important; }
   .js .muestra[data-ver] .muestra__foto img { scale: none; transition: none; }
   .js [data-ver] { transform: none; transition: opacity 150ms ease; transition-delay: 0s !important; }
+  .js .muestra[data-ver] { transition: opacity 150ms ease, box-shadow 150ms ease, border-color 150ms ease; }
+  .muestra:hover, .muestra:has(.muestra__cta:active) { translate: none; }
   .mesa__board, .mesa__foto, .vivo__play, .faq summary::after { transition-property: opacity, color, background-color, border-color, box-shadow !important; transition-duration: 150ms !important; }
   .mesa:hover * { transform: none; }
 }

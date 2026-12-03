@@ -183,6 +183,38 @@ def secciones_suben(browser, base, reducir=False):
     ctx.close()
 
 
+def muestras_se_elevan(browser, base, reducir=False):
+    """Las tarjetas de tableros de la portada se elevan un poco al pasar el cursor, sin retraso,
+    y toda la tarjeta abre la prueba (como en el catálogo). Con «reducir movimiento» no se mueven."""
+    ctx = tn.contexto(browser, base)
+    page = ctx.new_page()
+    if reducir:
+        page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "/index.html")
+    tarjetas = page.locator(".muestra")
+    tarjetas.nth(2).scroll_into_view_if_needed()
+    page.wait_for_timeout(2000)
+    # la tercera tarjeta entra con retraso al bajar; al pasar el cursor no debe esperar ese retraso
+    # con el ratón directo: la tarjeta se mueve al elevarse y una ficha sobre ella no está «quieta»
+    caja = tarjetas.nth(2).locator(".muestra__desc").bounding_box()
+    page.mouse.move(caja["x"] + caja["width"] / 2, caja["y"] + caja["height"] / 2)
+    page.wait_for_timeout(120 if not reducir else 300)
+    y = page.evaluate("""() => { const t = getComputedStyle(document.querySelectorAll('.muestra')[2]).translate;
+      return t === 'none' ? 0 : parseFloat(t.split(' ')[1] || 0); }""")
+    if reducir:
+        assert y == 0, f"con «reducir movimiento» la tarjeta no se mueve: {y}"
+    else:
+        assert -6 <= y <= -1, f"la tarjeta debería elevarse un poco y de inmediato: {y}"
+        page.mouse.move(0, 0)
+        page.wait_for_timeout(400)
+        y = page.evaluate("() => getComputedStyle(document.querySelectorAll('.muestra')[2]).translate")
+        assert y in ("none", "0px"), f"al salir el cursor vuelve a su sitio: {y}"
+    caja = tarjetas.nth(0).locator(".muestra__desc").bounding_box()
+    page.mouse.click(caja["x"] + caja["width"] / 2, caja["y"] + caja["height"] / 2)
+    page.wait_for_url("**/a2-a-como-esta-la-pina.html?probar=1", wait_until="commit")
+    ctx.close()
+
+
 def main() -> int:
     proc, base = tn.servidor()
     try:
@@ -197,6 +229,8 @@ def main() -> int:
             titulo_se_escribe(browser, base)
             secciones_suben(browser, base)
             secciones_suben(browser, base, reducir=True)
+            muestras_se_elevan(browser, base)
+            muestras_se_elevan(browser, base, reducir=True)
             browser.close()
     finally:
         proc.terminate()
