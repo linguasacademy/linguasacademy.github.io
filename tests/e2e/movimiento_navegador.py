@@ -8,6 +8,8 @@ entrada animada: todo está visible desde el primer momento.
 También, que las figuras del fondo del héroe flotan lento (vuelta de 12 s o más), son decorativas
 (aria-hidden, sin captar el cursor), no abren scroll horizontal en móvil y se quedan quietas con
 «reducir movimiento».
+Además, que el cambio entre páginas del sitio se funde (corto) y que el menú del teléfono se abre
+con un movimiento breve; ambos sin desplazamiento con «reducir movimiento».
 Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
 """
 from __future__ import annotations
@@ -215,6 +217,61 @@ def muestras_se_elevan(browser, base, reducir=False):
     ctx.close()
 
 
+PAGINAS_SITIO = ["/index.html", "/entrar.html", "/suscripcion.html", "/tableros.html", "/estudiantes.html", "/404.html"]
+
+# Regla @view-transition activa (dentro de un @media que se cumple) y duración del fundido.
+# Se mira la regla y no una navegación real porque, sin pantalla, Chromium a veces omite la
+# transición entre documentos aunque la página la pida (pasa también con páginas mínimas).
+TRANSICION = """() => {
+  const out = { navegacion: null, fundido: [] };
+  const ver = (reglas) => { for (const r of reglas) {
+    if (r instanceof CSSMediaRule) { if (matchMedia(r.conditionText).matches) ver(r.cssRules); }
+    else if (window.CSSViewTransitionRule && r instanceof CSSViewTransitionRule) out.navegacion = r.navigation;
+    else if (r.selectorText && r.selectorText.includes('::view-transition-')) out.fundido.push(r.style.animationDuration);
+  } };
+  for (const h of document.styleSheets) { try { ver(h.cssRules); } catch (e) {} }
+  return out;
+}"""
+
+
+def paginas_se_funden(browser, base, reducir=False):
+    """Al pasar de una página del sitio a otra, la nueva entra con un fundido corto (transición de
+    vista entre documentos). Con «reducir movimiento» el cambio es directo, sin transición."""
+    ctx = tn.contexto(browser, base)
+    page = ctx.new_page()
+    if reducir:
+        page.emulate_media(reduced_motion="reduce")
+    for ruta in PAGINAS_SITIO:
+        page.goto(base + ruta)
+        t = page.evaluate(TRANSICION)
+        if reducir:
+            assert t["navegacion"] is None, f"{ruta}: con «reducir movimiento» el cambio de página no se anima: {t}"
+        else:
+            assert t["navegacion"] == "auto", f"{ruta}: el cambio de página debería fundirse: {t}"
+            ms = [float(d[:-2]) if d.endswith("ms") else float(d[:-1]) * 1000 for d in t["fundido"]]
+            assert ms and max(ms) <= 300, f"{ruta}: el fundido debe ser corto (≤ 300 ms): {t}"
+    ctx.close()
+
+
+def menu_movil_suave(browser, base, reducir=False):
+    """El menú del teléfono se abre con un movimiento corto; con «reducir movimiento», solo se funde."""
+    ctx = tn.contexto(browser, base, ancho=390, alto=844, movil=True)
+    page = ctx.new_page()
+    if reducir:
+        page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "/index.html")
+    page.locator(".menu-btn").click()
+    t = page.evaluate("""() => { const s = getComputedStyle(document.getElementById('menu'));
+      return { props: s.transitionProperty, durs: s.transitionDuration.split(',').map(parseFloat) }; }""")
+    assert "opacity" in t["props"] and max(t["durs"]) <= 0.3 and max(t["durs"]) > 0, f"el menú debe fundirse rápido: {t}"
+    if reducir:
+        assert "transform" not in t["props"], f"con «reducir movimiento» el menú no se desplaza: {t}"
+    else:
+        assert "transform" in t["props"], f"el menú debería bajar un poco al abrirse: {t}"
+    expect(page.locator("#menu")).to_be_visible()
+    ctx.close()
+
+
 def main() -> int:
     proc, base = tn.servidor()
     try:
@@ -231,6 +288,10 @@ def main() -> int:
             secciones_suben(browser, base, reducir=True)
             muestras_se_elevan(browser, base)
             muestras_se_elevan(browser, base, reducir=True)
+            paginas_se_funden(browser, base)
+            paginas_se_funden(browser, base, reducir=True)
+            menu_movil_suave(browser, base)
+            menu_movil_suave(browser, base, reducir=True)
             browser.close()
     finally:
         proc.terminate()
