@@ -10,6 +10,7 @@ También, que las figuras del fondo del héroe flotan lento (vuelta de 12 s o m�
 «reducir movimiento».
 Además, que el cambio entre páginas del sitio se funde (corto) y que el menú del teléfono se abre
 con un movimiento breve; ambos sin desplazamiento con «reducir movimiento».
+Por último, que el pájaro del logo saluda una vez al cargar la portada y no con «reducir movimiento».
 Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
 """
 from __future__ import annotations
@@ -272,6 +273,34 @@ def menu_movil_suave(browser, base, reducir=False):
     ctx.close()
 
 
+BUHO = """() => { const el = document.querySelector('header.nav .brand img');
+  return el.getAnimations().filter(x => x.animationName).map(x => { const t = x.effect.getComputedTiming();
+    return { nombre: x.animationName, it: t.iterations, delay: t.delay, fin: t.endTime }; }); }"""
+
+
+def buho_saluda(browser, base, reducir=False):
+    """Al cargar la portada, el pájaro del logo saluda una vez (corto, después de la entrada del
+    héroe). Con «reducir movimiento» se queda quieto. En otras páginas no saluda al cargar."""
+    ctx = tn.contexto(browser, base)
+    page = ctx.new_page()
+    if reducir:
+        page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "/index.html")
+    a = page.evaluate(BUHO)
+    if reducir:
+        assert a == [], f"con «reducir movimiento» el pájaro no saluda: {a}"
+    else:
+        assert len(a) == 1 and a[0]["nombre"] == "saluda", f"el pájaro debería saludar al cargar: {a}"
+        assert a[0]["it"] == 1, f"saluda una sola vez: {a}"
+        assert a[0]["delay"] > 0 and a[0]["fin"] <= 2000, f"saluda pronto y corto (≤ 2 s): {a}"
+        page.wait_for_timeout(a[0]["fin"] + 100)
+        r = page.evaluate("() => getComputedStyle(document.querySelector('header.nav .brand img')).rotate")
+        assert r in ("none", "0deg"), f"al terminar el saludo vuelve a su sitio: {r}"
+    page.goto(base + "/tableros.html")
+    assert page.evaluate(BUHO) == [], "fuera de la portada el pájaro no saluda al cargar"
+    ctx.close()
+
+
 def main() -> int:
     proc, base = tn.servidor()
     try:
@@ -292,6 +321,8 @@ def main() -> int:
             paginas_se_funden(browser, base, reducir=True)
             menu_movil_suave(browser, base)
             menu_movil_suave(browser, base, reducir=True)
+            buho_saluda(browser, base)
+            buho_saluda(browser, base, reducir=True)
             browser.close()
     finally:
         proc.terminate()
