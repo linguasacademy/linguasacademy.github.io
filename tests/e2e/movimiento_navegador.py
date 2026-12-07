@@ -10,7 +10,9 @@ También, que las figuras del fondo del héroe flotan lento (vuelta de 12 s o m�
 «reducir movimiento».
 Además, que el cambio entre páginas del sitio se funde (corto) y que el menú del teléfono se abre
 con un movimiento breve; ambos sin desplazamiento con «reducir movimiento».
-Por último, que el pájaro del logo saluda una vez al cargar la portada y no con «reducir movimiento».
+Que el pájaro del logo saluda una vez al cargar la portada y no con «reducir movimiento».
+Por último, un barrido: con «reducir movimiento» ninguna página del sitio desplaza nada al cargar,
+al bajar ni al pasar el cursor (escritorio y teléfono).
 Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
 """
 from __future__ import annotations
@@ -301,6 +303,46 @@ def buho_saluda(browser, base, reducir=False):
     ctx.close()
 
 
+MOVIMIENTO_VIVO = """() => document.getAnimations().map(a => ({
+  quien: a.effect && a.effect.target ? (a.effect.target.className || a.effect.target.tagName) + '' : '?',
+  nombre: a.animationName || a.transitionProperty || '?',
+  mueve: a.effect.getKeyframes().some(k => ['transform', 'translate', 'rotate', 'scale', 'top', 'left']
+    .some(p => p in k && k[p] !== 'none')) }))
+  .filter(a => a.mueve)"""
+
+INTERACTIVOS = "a, button, .muestra, .tarjeta"
+
+
+def barrido_reducir(browser, base):
+    """Revisión final de la fase 5: con «reducir movimiento», ninguna página del sitio desplaza nada
+    al cargar, al bajar hasta el final ni al pasar el cursor por enlaces, botones y tarjetas."""
+    for ancho, alto, movil in ((1280, 800, False), (390, 844, True)):
+        ctx = tn.contexto(browser, base, ancho=ancho, alto=alto, movil=movil)
+        page = ctx.new_page()
+        page.emulate_media(reduced_motion="reduce")
+        for ruta in PAGINAS_SITIO:
+            page.goto(base + ruta)
+            page.wait_for_timeout(600)
+            vivos = page.evaluate(MOVIMIENTO_VIVO)
+            assert vivos == [], f"{ruta} ({ancho}px): algo se mueve al cargar: {vivos}"
+            page.evaluate("() => window.scrollTo(0, document.body.scrollHeight)")
+            page.wait_for_timeout(300)
+            vivos = page.evaluate(MOVIMIENTO_VIVO)
+            assert vivos == [], f"{ruta} ({ancho}px): algo se mueve al bajar: {vivos}"
+            if not movil:
+                page.evaluate("() => window.scrollTo(0, 0)")
+                piezas = page.locator(INTERACTIVOS).locator("visible=true")
+                for i in range(min(piezas.count(), 60)):
+                    el = piezas.nth(i)
+                    try:
+                        el.hover(timeout=500, force=True)
+                    except Exception:
+                        continue
+                    vivos = page.evaluate(MOVIMIENTO_VIVO)
+                    assert vivos == [], f"{ruta}: algo se mueve al pasar el cursor: {vivos}"
+        ctx.close()
+
+
 def main() -> int:
     proc, base = tn.servidor()
     try:
@@ -323,6 +365,7 @@ def main() -> int:
             menu_movil_suave(browser, base, reducir=True)
             buho_saluda(browser, base)
             buho_saluda(browser, base, reducir=True)
+            barrido_reducir(browser, base)
             browser.close()
     finally:
         proc.terminate()
