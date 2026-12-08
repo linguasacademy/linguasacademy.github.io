@@ -8,6 +8,11 @@ entrada animada: todo está visible desde el primer momento.
 También, que las figuras del fondo del héroe flotan lento (vuelta de 12 s o más), son decorativas
 (aria-hidden, sin captar el cursor), no abren scroll horizontal en móvil y se quedan quietas con
 «reducir movimiento».
+Además, que el cambio entre páginas del sitio se funde (corto) y que el menú del teléfono se abre
+con un movimiento breve; ambos sin desplazamiento con «reducir movimiento».
+Que el pájaro del logo saluda una vez al cargar la portada y no con «reducir movimiento».
+Por último, un barrido: con «reducir movimiento» ninguna página del sitio desplaza nada al cargar,
+al bajar ni al pasar el cursor (escritorio y teléfono).
 Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
 """
 from __future__ import annotations
@@ -183,6 +188,161 @@ def secciones_suben(browser, base, reducir=False):
     ctx.close()
 
 
+def muestras_se_elevan(browser, base, reducir=False):
+    """Las tarjetas de tableros de la portada se elevan un poco al pasar el cursor, sin retraso,
+    y toda la tarjeta abre la prueba (como en el catálogo). Con «reducir movimiento» no se mueven."""
+    ctx = tn.contexto(browser, base)
+    page = ctx.new_page()
+    if reducir:
+        page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "/index.html")
+    tarjetas = page.locator(".muestra")
+    tarjetas.nth(2).scroll_into_view_if_needed()
+    page.wait_for_timeout(2000)
+    # la tercera tarjeta entra con retraso al bajar; al pasar el cursor no debe esperar ese retraso
+    # con el ratón directo: la tarjeta se mueve al elevarse y una ficha sobre ella no está «quieta»
+    caja = tarjetas.nth(2).locator(".muestra__desc").bounding_box()
+    page.mouse.move(caja["x"] + caja["width"] / 2, caja["y"] + caja["height"] / 2)
+    page.wait_for_timeout(120 if not reducir else 300)
+    y = page.evaluate("""() => { const t = getComputedStyle(document.querySelectorAll('.muestra')[2]).translate;
+      return t === 'none' ? 0 : parseFloat(t.split(' ')[1] || 0); }""")
+    if reducir:
+        assert y == 0, f"con «reducir movimiento» la tarjeta no se mueve: {y}"
+    else:
+        assert -6 <= y <= -1, f"la tarjeta debería elevarse un poco y de inmediato: {y}"
+        page.mouse.move(0, 0)
+        page.wait_for_timeout(400)
+        y = page.evaluate("() => getComputedStyle(document.querySelectorAll('.muestra')[2]).translate")
+        assert y in ("none", "0px"), f"al salir el cursor vuelve a su sitio: {y}"
+    caja = tarjetas.nth(0).locator(".muestra__desc").bounding_box()
+    page.mouse.click(caja["x"] + caja["width"] / 2, caja["y"] + caja["height"] / 2)
+    page.wait_for_url("**/a2-a-como-esta-la-pina.html?probar=1", wait_until="commit")
+    ctx.close()
+
+
+PAGINAS_SITIO = ["/index.html", "/entrar.html", "/suscripcion.html", "/tableros.html", "/estudiantes.html", "/404.html"]
+
+# Regla @view-transition activa (dentro de un @media que se cumple) y duración del fundido.
+# Se mira la regla y no una navegación real porque, sin pantalla, Chromium a veces omite la
+# transición entre documentos aunque la página la pida (pasa también con páginas mínimas).
+TRANSICION = """() => {
+  const out = { navegacion: null, fundido: [] };
+  const ver = (reglas) => { for (const r of reglas) {
+    if (r instanceof CSSMediaRule) { if (matchMedia(r.conditionText).matches) ver(r.cssRules); }
+    else if (window.CSSViewTransitionRule && r instanceof CSSViewTransitionRule) out.navegacion = r.navigation;
+    else if (r.selectorText && r.selectorText.includes('::view-transition-')) out.fundido.push(r.style.animationDuration);
+  } };
+  for (const h of document.styleSheets) { try { ver(h.cssRules); } catch (e) {} }
+  return out;
+}"""
+
+
+def paginas_se_funden(browser, base, reducir=False):
+    """Al pasar de una página del sitio a otra, la nueva entra con un fundido corto (transición de
+    vista entre documentos). Con «reducir movimiento» el cambio es directo, sin transición."""
+    ctx = tn.contexto(browser, base)
+    page = ctx.new_page()
+    if reducir:
+        page.emulate_media(reduced_motion="reduce")
+    for ruta in PAGINAS_SITIO:
+        page.goto(base + ruta)
+        t = page.evaluate(TRANSICION)
+        if reducir:
+            assert t["navegacion"] is None, f"{ruta}: con «reducir movimiento» el cambio de página no se anima: {t}"
+        else:
+            assert t["navegacion"] == "auto", f"{ruta}: el cambio de página debería fundirse: {t}"
+            ms = [float(d[:-2]) if d.endswith("ms") else float(d[:-1]) * 1000 for d in t["fundido"]]
+            assert ms and max(ms) <= 300, f"{ruta}: el fundido debe ser corto (≤ 300 ms): {t}"
+    ctx.close()
+
+
+def menu_movil_suave(browser, base, reducir=False):
+    """El menú del teléfono se abre con un movimiento corto; con «reducir movimiento», solo se funde."""
+    ctx = tn.contexto(browser, base, ancho=390, alto=844, movil=True)
+    page = ctx.new_page()
+    if reducir:
+        page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "/index.html")
+    page.locator(".menu-btn").click()
+    t = page.evaluate("""() => { const s = getComputedStyle(document.getElementById('menu'));
+      return { props: s.transitionProperty, durs: s.transitionDuration.split(',').map(parseFloat) }; }""")
+    assert "opacity" in t["props"] and max(t["durs"]) <= 0.3 and max(t["durs"]) > 0, f"el menú debe fundirse rápido: {t}"
+    if reducir:
+        assert "transform" not in t["props"], f"con «reducir movimiento» el menú no se desplaza: {t}"
+    else:
+        assert "transform" in t["props"], f"el menú debería bajar un poco al abrirse: {t}"
+    expect(page.locator("#menu")).to_be_visible()
+    ctx.close()
+
+
+BUHO = """() => { const el = document.querySelector('header.nav .brand img');
+  return el.getAnimations().filter(x => x.animationName).map(x => { const t = x.effect.getComputedTiming();
+    return { nombre: x.animationName, it: t.iterations, delay: t.delay, fin: t.endTime }; }); }"""
+
+
+def buho_saluda(browser, base, reducir=False):
+    """Al cargar la portada, el pájaro del logo saluda una vez (corto, después de la entrada del
+    héroe). Con «reducir movimiento» se queda quieto. En otras páginas no saluda al cargar."""
+    ctx = tn.contexto(browser, base)
+    page = ctx.new_page()
+    if reducir:
+        page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "/index.html")
+    a = page.evaluate(BUHO)
+    if reducir:
+        assert a == [], f"con «reducir movimiento» el pájaro no saluda: {a}"
+    else:
+        assert len(a) == 1 and a[0]["nombre"] == "saluda", f"el pájaro debería saludar al cargar: {a}"
+        assert a[0]["it"] == 1, f"saluda una sola vez: {a}"
+        assert a[0]["delay"] > 0 and a[0]["fin"] <= 2000, f"saluda pronto y corto (≤ 2 s): {a}"
+        page.wait_for_timeout(a[0]["fin"] + 100)
+        r = page.evaluate("() => getComputedStyle(document.querySelector('header.nav .brand img')).rotate")
+        assert r in ("none", "0deg"), f"al terminar el saludo vuelve a su sitio: {r}"
+    page.goto(base + "/tableros.html")
+    assert page.evaluate(BUHO) == [], "fuera de la portada el pájaro no saluda al cargar"
+    ctx.close()
+
+
+MOVIMIENTO_VIVO = """() => document.getAnimations().map(a => ({
+  quien: a.effect && a.effect.target ? (a.effect.target.className || a.effect.target.tagName) + '' : '?',
+  nombre: a.animationName || a.transitionProperty || '?',
+  mueve: a.effect.getKeyframes().some(k => ['transform', 'translate', 'rotate', 'scale', 'top', 'left']
+    .some(p => p in k && k[p] !== 'none')) }))
+  .filter(a => a.mueve)"""
+
+INTERACTIVOS = "a, button, .muestra, .tarjeta"
+
+
+def barrido_reducir(browser, base):
+    """Revisión final de la fase 5: con «reducir movimiento», ninguna página del sitio desplaza nada
+    al cargar, al bajar hasta el final ni al pasar el cursor por enlaces, botones y tarjetas."""
+    for ancho, alto, movil in ((1280, 800, False), (390, 844, True)):
+        ctx = tn.contexto(browser, base, ancho=ancho, alto=alto, movil=movil)
+        page = ctx.new_page()
+        page.emulate_media(reduced_motion="reduce")
+        for ruta in PAGINAS_SITIO:
+            page.goto(base + ruta)
+            page.wait_for_timeout(600)
+            vivos = page.evaluate(MOVIMIENTO_VIVO)
+            assert vivos == [], f"{ruta} ({ancho}px): algo se mueve al cargar: {vivos}"
+            page.evaluate("() => window.scrollTo(0, document.body.scrollHeight)")
+            page.wait_for_timeout(300)
+            vivos = page.evaluate(MOVIMIENTO_VIVO)
+            assert vivos == [], f"{ruta} ({ancho}px): algo se mueve al bajar: {vivos}"
+            if not movil:
+                page.evaluate("() => window.scrollTo(0, 0)")
+                piezas = page.locator(INTERACTIVOS).locator("visible=true")
+                for i in range(min(piezas.count(), 60)):
+                    el = piezas.nth(i)
+                    try:
+                        el.hover(timeout=500, force=True)
+                    except Exception:
+                        continue
+                    vivos = page.evaluate(MOVIMIENTO_VIVO)
+                    assert vivos == [], f"{ruta}: algo se mueve al pasar el cursor: {vivos}"
+        ctx.close()
+
+
 def main() -> int:
     proc, base = tn.servidor()
     try:
@@ -197,6 +357,15 @@ def main() -> int:
             titulo_se_escribe(browser, base)
             secciones_suben(browser, base)
             secciones_suben(browser, base, reducir=True)
+            muestras_se_elevan(browser, base)
+            muestras_se_elevan(browser, base, reducir=True)
+            paginas_se_funden(browser, base)
+            paginas_se_funden(browser, base, reducir=True)
+            menu_movil_suave(browser, base)
+            menu_movil_suave(browser, base, reducir=True)
+            buho_saluda(browser, base)
+            buho_saluda(browser, base, reducir=True)
+            barrido_reducir(browser, base)
             browser.close()
     finally:
         proc.terminate()
