@@ -1,0 +1,91 @@
+# Cómo crear un tablero nuevo
+
+Todos los tableros salen de la misma plantilla, así que se ven igual y cambian juntos: si cambia un color en `assets/tokens.css`, cambia en todos.
+
+## 1. Copia la plantilla fuera del repositorio
+
+```bash
+mkdir -p originales
+cp herramientas/plantilla-tablero.html originales/a1-tema.html
+```
+
+`originales/` está en `.gitignore`: **un original nunca se sube**. El nombre va en minúsculas, con nivel y tema: `a1-tema`, `b2-otro-tema`, `en-a2-tema`, `pt-b1-tema`.
+
+## 2. Cambia solo dos cosas
+
+**La ficha**, al principio del último `<script>`:
+
+```js
+const CLASE = { titulo: 'Primer día', idioma: 'Español', nivel: 'A1', tema: 'Saludos y presentaciones · 25 min' };
+```
+
+También el `<title>` con el mismo título.
+
+**Las secciones**, dentro de `<div id="contenido">`. Una `<section>` por pantalla, en orden:
+
+```html
+<section data-tipo="act" data-titulo="Preséntate" data-min="10">
+  <p class="consigna">Completa en voz alta con tus datos.</p>
+  <ul class="fichas"><li><span class="es">Me llamo…</span></li></ul>
+</section>
+```
+
+| `data-tipo` | Nombre en pantalla | Color |
+| --- | --- | --- |
+| `intro` | Introducción | naranja |
+| `obj` | Objetivos | lima |
+| `act` | Actividad | cielo |
+| `res` | Resumen | hoja |
+| `tarea` | Tarea | bosque |
+
+`data-min` son los minutos que cuenta el cronómetro de esa sección.
+
+## 3. Piezas que puedes usar dentro de una sección
+
+| Pieza | Para qué |
+| --- | --- |
+| `<p class="consigna">` | La instrucción, un poco más grande |
+| `<span class="es">` | La palabra o frase en el idioma que se aprende (en negrita) |
+| `<ul class="fichas">` | Palabras o frases en fichas |
+| `<p class="mano">` | Una frase corta a mano (Caveat) |
+| `<p class="ayuda">` | Nota de apoyo, en gris |
+| `<button class="btn btn--ghost btn--sm" data-ventana="x">` | Abre la ventana con el contenido de `<template id="v-x">` |
+| Botones, etiquetas, avisos y figuras | Los de `estilo.html` (`btn`, `etiqueta`, `aviso`, `figura`) |
+
+Reglas:
+
+- No pongas colores ni fuentes fijos: usa las variables de `assets/tokens.css` (`var(--bosque)`, `var(--naranja)`…).
+- Cada texto debe aportar. Nada de relleno.
+- No cambies los `id` de la estructura (`app`, `top`, `bMenu`, `lado`, `escena`, `lamina`, `velo`, `popup`, `popC`): los usan `vivo.js` y `assets/tablero-ajustes.js`.
+- Las animaciones nuevas van con `@media (prefers-reduced-motion: reduce)`, como en la plantilla.
+
+## 4. Míralo antes de publicar
+
+```bash
+python3 -m http.server 8000
+```
+
+Abre `http://localhost:8000/originales/a1-tema.html` en el computador y con el tamaño de un celular. Las flechas ← → cambian de sección y la tecla S oculta el menú.
+
+## 5. Publícalo
+
+```bash
+python3 herramientas/tablero.py agregar originales/a1-tema.html --nivel A1 --idioma es \
+    --titulo "Primer día" --tema "Saludos y presentaciones" --gramatica "ser, llamarse" --consignas es \
+    --foto "https://images.unsplash.com/photo-…" --foto-alt "Dos personas se saludan" \
+    --nota "Para la primera clase" --nota-en "For the first class" --nota-pt "Para a primeira aula"
+python3 herramientas/verificar.py
+git add -A && git commit -m "Tablero nuevo: Primer día" && git push
+```
+
+`agregar` cifra el tablero, escribe su cargador y su línea en el catálogo. Al hacer push, el workflow **Tableros** guarda la clave en Firebase; tarda uno o dos minutos. Las demás opciones están en el `README.md`.
+
+## Si cambia la pantalla de carga
+
+Si cambias `herramientas/cargador.html`, rehaz los cargadores de todos los tableros:
+
+```bash
+python3 herramientas/tablero.py cargadores
+```
+
+`verificar.py` avisa si alguno quedó desactualizado.
