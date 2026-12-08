@@ -33,6 +33,22 @@
     '#escena>#lamina{width:100%;max-width:min(1040px,100%)!important;margin-left:auto!important;margin-right:auto!important}';
   D.head.appendChild(st);
 
+  /* ---------- 1c · barra de desplazamiento del menú lateral (8 dic. 2026) ----------
+     El menú tiene las esquinas redondeadas y la barra que sube y baja salía cuadrada, pegada
+     al borde de punta a punta. Ahora es fina, redondeada, con el color del tablero, y no llega
+     a las esquinas. Firefox no admite esas formas: allí queda fina y del mismo color. */
+  var sb = D.createElement('style');
+  sb.id = 'laScroll';
+  sb.textContent =
+    '#lado::-webkit-scrollbar,#indice::-webkit-scrollbar{width:10px}' +
+    '#lado::-webkit-scrollbar-track,#indice::-webkit-scrollbar-track{background:transparent;margin:16px 0}' +
+    '#lado::-webkit-scrollbar-thumb,#indice::-webkit-scrollbar-thumb{background:rgba(30,63,47,.28);border-radius:999px;border:3px solid transparent;background-clip:padding-box}' +
+    '#lado::-webkit-scrollbar-thumb:hover,#indice::-webkit-scrollbar-thumb:hover{background-color:rgba(30,63,47,.5)}' +
+    '#lado::-webkit-scrollbar-button,#indice::-webkit-scrollbar-button{display:none;height:0}' +
+    '#lado::-webkit-scrollbar-corner,#indice::-webkit-scrollbar-corner{background:transparent}' +
+    '@supports not selector(::-webkit-scrollbar){#lado,#indice{scrollbar-width:thin;scrollbar-color:rgba(30,63,47,.35) transparent}}';
+  D.head.appendChild(sb);
+
   /* ---------- 1a · ajuste al tamaño de pantalla (fase 6, 8 dic. 2026) ----------
      Solo en los tableros que lo piden con <body data-ajuste="pantalla">
      (los hechos con herramientas/plantilla-tablero.html). Los ya publicados
@@ -75,6 +91,7 @@
       '@media (prefers-reduced-motion:reduce){body.laTop #top{transition:none!important}}';
     D.head.appendChild(css);
     D.body.classList.add('laTop');
+    nombreFijo();
     var visible = false, tOcultar = null, ENTRA = 24, MARGEN = 40, RETARDO = 700;
     function mostrar() {
       if (tOcultar) { clearTimeout(tOcultar); tOcultar = null; }
@@ -92,6 +109,65 @@
       }
     }, { passive: true });
     D.documentElement.addEventListener('mouseleave', function () { ocultarLuego(); });
+
+    /* Nombre a la vista (8 dic. 2026): con la barra escondida no se perdía de vista qué tablero es.
+       Una franja fina, dentro del flujo (no tapa nada), con el logo y el título del tablero;
+       cuando la barra baja, la cubre. El título sale de la ficha del menú lateral o del <title>. */
+    function nombreFijo() {
+      var escena = D.getElementById('escena');
+      if (!escena || D.getElementById('laNombre')) return;
+      var fuente = D.querySelector('#lado .ficha h1, #lado .ficha b, #fTitulo');
+      var titulo = ((fuente && fuente.textContent) || D.title || '').replace(/\s+/g, ' ').trim();
+      var cs = D.createElement('style');
+      cs.id = 'laNombreStyle';
+      cs.textContent =
+        '#laNombre{display:none}' +
+        '@media (hover:hover) and (pointer:fine){' +
+        'body.laTop #laNombre{display:flex;align-items:center;gap:8px;max-width:min(1040px,100%);margin:0 auto 6px;min-height:26px;' +
+        'font:600 14px/1.2 var(--fuente-texto,var(--texto,"Schibsted Grotesk",system-ui,sans-serif));color:var(--bosque,#1E3F2F);opacity:.8;' +
+        'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none;user-select:none}' +
+        'body.laTop #laNombre img{width:20px;height:20px;flex:none;display:block}' +
+        'body.laTop #laNombre .t{overflow:hidden;text-overflow:ellipsis}' +
+        'body.laTop #laNombre .sep{opacity:.5}}' +
+        '@media (hover:hover) and (pointer:fine){body.laTop.laNombreAjusta #escena>#laNombre+#lamina{min-height:calc(100% - 36px)!important}}' +
+        '@media print{#laNombre{display:none!important}}';
+      D.head.appendChild(cs);
+      var n = D.createElement('div');
+      n.id = 'laNombre';
+      n.setAttribute('aria-hidden', 'true');   /* el título ya está en la ficha y en el <title> */
+      var logo = D.querySelector('#bMenu img');
+      var img = D.createElement('img');
+      img.alt = '';
+      img.src = (logo && logo.getAttribute('src')) || 'assets/logo/nuevo/logo.svg';
+      n.appendChild(img);
+      var marca = D.createElement('span');
+      marca.textContent = "Lingua's Academy";
+      n.appendChild(marca);
+      if (titulo) {
+        var sep = D.createElement('span'); sep.className = 'sep'; sep.textContent = '·'; n.appendChild(sep);
+        var t = D.createElement('span'); t.className = 't'; t.textContent = titulo; n.appendChild(t);
+      }
+      escena.insertBefore(n, escena.firstChild);
+      /* la lámina que ocupa todo el alto deja sitio a la franja, sin barra de desplazamiento de más */
+      var lam = D.getElementById('lamina');
+      if (lam) {
+        var mh = (W.getComputedStyle ? W.getComputedStyle(lam).minHeight : '') || '';
+        if (mh && mh !== 'auto' && mh !== '0px') D.body.classList.add('laNombreAjusta');
+      }
+      /* si el tablero rellena la ficha después (plantilla nueva: #fTitulo), se actualiza */
+      if (fuente) {
+        new MutationObserver(function () {
+          var v = (fuente.textContent || '').replace(/\s+/g, ' ').trim();
+          if (!v) return;
+          var tt = n.querySelector('.t');
+          if (!tt) {
+            var sp = D.createElement('span'); sp.className = 'sep'; sp.textContent = '·'; n.appendChild(sp);
+            tt = D.createElement('span'); tt.className = 't'; n.appendChild(tt);
+          }
+          tt.textContent = v;
+        }).observe(fuente, { childList: true, characterData: true, subtree: true });
+      }
+    }
   })();
 
   /* ---------- 2 · enlace de la tarea con entrega ---------- */
