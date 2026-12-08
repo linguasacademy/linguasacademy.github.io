@@ -383,6 +383,9 @@
      no tapa el menú, ni «Reiniciar pestaña», ni hace bajar la barra de arriba */
   @media (hover:hover) and (pointer:fine){
     body.con-sala.vivo-plegado #lado{padding-bottom:0;margin-bottom:56px!important}
+    /* abierta, la barra de la sala tiene su propio espacio abajo: la lámina y el menú se acortan y nada queda tapado */
+    body.con-sala.vivo-abierta #lado{padding-bottom:0;margin-bottom:66px!important}
+    body.con-sala.vivo-abierta #escena{padding-bottom:66px!important}
     #vivoChip.plegado{left:14px;bottom:10px;padding:2px}
     #vivoChip.plegado .x{width:36px;height:36px}
   }
@@ -633,19 +636,20 @@
     let esProfeChip = window.LA_PROFE === true;
     /* Plegada: queda solo el botón redondo de la sala (lo demás, también el «Estudiante» de abrir.js,
        se esconde con CSS). Se recuerda en la pestaña, para que al recargar no vuelva a abrirse. */
-    const PK = 'la-vivo-plegado';
+    const PK = 'la-vivo-abierta';   /* '1' = el profe la dejó abierta; si no, arranca plegada */
     const marcaPlegado = si => {
       c.classList.toggle('plegado', si);
       c.classList.toggle('en-vivo', si && !!SALA);
       document.body.classList.toggle('vivo-plegado', si);
+      document.body.classList.toggle('vivo-abierta', !si && c.isConnected);
     };
     const plegar = () => {
       c.innerHTML = (esProfeChip ? volverHtml : '') + '<button class="x" type="button" title="Sala en vivo: mostrar los controles" aria-label="' + (SALA ? 'Sala en vivo abierta: mostrar los controles' : 'Mostrar la sala en vivo') + '" aria-expanded="false">' + ico('radio', 20) + '</button>';
       marcaPlegado(true);
-      ses.set(PK, '1');
-      c.querySelector('.x').onclick = () => { ses.del(PK); marcaPlegado(false); pintar(); const p = c.querySelector('button,a'); if (p && p.focus) p.focus(); };
+      ses.del(PK);
+      c.querySelector('.x').onclick = () => { ses.set(PK, '1'); marcaPlegado(false); pintar(); const p = c.querySelector('button,a'); if (p && p.focus) p.focus(); };
     };
-    const quitaChip = () => { c.remove(); document.body.classList.remove('con-sala'); };
+    const quitaChip = () => { c.remove(); document.body.classList.remove('con-sala', 'vivo-abierta', 'vivo-plegado'); };
     const pide = ses.get('la-vivo-aviso');
     if (pide) { ses.del('la-vivo-aviso'); avisar(pide, 5000); }
 
@@ -685,7 +689,7 @@
               docs.forEach((j, clave) => { d[clave] = { j, t }; });
               if (docs.size) await F.db.ref('salas/' + id + '/d').set(d);
             }
-            ses.del(PK);   /* la sala nueva se abre con los controles a la vista («Copiar enlace del estudiante») */
+            ses.set(PK, '1');   /* la sala nueva se abre con los controles a la vista («Copiar enlace del estudiante») */
             location.href = location.pathname + '?sala=' + id + (conAvance() ? '&con=' + conAvance() : '');
           } catch (err) { console.error(err); b.disabled = false; b.innerHTML = ico('radio') + 'Abrir sala en vivo'; avisar('No se pudo crear la sala. Revisa la conexión e inténtalo otra vez.'); }
         };
@@ -803,7 +807,9 @@
 
     /* primero se pinta como siempre (ahí se decide si es el profe o el estudiante); solo el profe la ve plegada */
     pintar().then(() => {
-      if (ses.get(PK) === '1' && esProfeChip && c.isConnected && !CERRADA && !c.querySelector('.si')) plegar();
+      /* plegada por defecto (8 dic. 2026, Arley): abierta solo si el profe la abrió o acaba de crear la sala */
+      if (ses.get(PK) !== '1' && esProfeChip && c.isConnected && !CERRADA && !c.querySelector('.si')) plegar();
+      else if (c.isConnected) marcaPlegado(false);
     }).catch(() => {});
     if (SALA) sala().then(S => { if (S.profe && !S.cerrada) avisar('Sala abierta. Toca «Copiar enlace del estudiante» y pégalo en el chat de la clase.', 6000); }).catch(() => {});
   }
