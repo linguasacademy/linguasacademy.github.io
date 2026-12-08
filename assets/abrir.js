@@ -341,6 +341,12 @@
       fila.firstChild.focus();
     });
 
+    /* avance.js encontró dónde quedó este estudiante la última vez y el tablero sigue desde ahí */
+    document.addEventListener('la:avance-restaurado', () => {
+      quienes.textContent = 'Con ' + elegidos.map(x => x.nombre).join(', ') + ' · sigue donde quedó';
+      quienes.title = quienes.textContent;
+    });
+
     /* «Continuar» desde Mi espacio abre el tablero con ?con=<ficha>: ese estudiante ya queda elegido */
     const con = (q.get('con') || '').replace(/[^0-9A-Za-z]/g, '').slice(0, 128);
     if (con) {

@@ -513,21 +513,33 @@ test('Tareas · para solo acepta ids [A-Za-z0-9]', () => {
 /* ------------------------------------------------------------ avance de los tableros (8 dic. 2026) */
 test('Avance · el profe guarda y lee el avance de un tablero a nombre de su estudiante; nadie más', () => {
   const db = unido();
-  const av = { t: AHORA, titulo: 'Mucho gusto', d: { 'sesion~estado': { j: '{"pantalla":3}', t: AHORA } } };
-  assert.equal(ok(rules.canWrite('avance/profe1/est1/a1-mucho-gusto', av, PROFE, db)), true, 'PROFE guarda');
-  const con = paso(db, 'avance/profe1/est1/a1-mucho-gusto', av);
-  assert.equal(ok(rules.canRead('avance/profe1', PROFE, con)), true, 'PROFE lee todo su avance');
-  assert.equal(ok(rules.canWrite('avance/profe1/est1/a1-mucho-gusto/d/sesion~estado', { j: '{"pantalla":4}', t: AHORA }, PROFE, con)), true, 'un documento');
-  assert.equal(ok(rules.canWrite('avance/profe1/est1/a1-mucho-gusto', null, PROFE, con)), true, 'PROFE lo quita');
-  assert.equal(ok(rules.canRead('avance/profe1', OTRO_PROFE, con)), false, 'otro profe no lee');
-  assert.equal(ok(rules.canRead('avance/profe1/est1', EST, con)), false, 'el estudiante no lee');
-  assert.equal(ok(rules.canWrite('avance/profe1/est1/a1-mucho-gusto', av, OTRO_PROFE, db)), false, 'otro profe no escribe');
-  assert.equal(ok(rules.canWrite('avance/profe1/est1/a1-mucho-gusto', av, EST, db)), false, 'el estudiante no escribe');
-  assert.equal(ok(rules.canWrite('avance/profe1/est1/a1-mucho-gusto', av, ANON, db)), false, 'anónimo');
-  assert.equal(ok(rules.canWrite('avance/profe4/est1/a1-mucho-gusto', av, RECHAZADO, db)), false, 'profe rechazado');
-  assert.equal(ok(rules.canWrite('avance/profe1/nadie/a1-mucho-gusto', av, PROFE, db)), false, 'ficha que no existe');
-  assert.equal(ok(rules.canWrite('avance/profe1/est1/A1_Raro', av, PROFE, db)), false, 'nombre de tablero raro');
-  assert.equal(ok(rules.canWrite('avance/profe1/est1/a1-mucho-gusto', { ...av, x: 1 }, PROFE, db)), false, 'campo de más');
-  assert.equal(ok(rules.canWrite('avance/profe1/est1/a1-mucho-gusto', { ...av, d: { a: { j: 'x'.repeat(65537), t: AHORA } } }, PROFE, db)), false, 'documento enorme');
-  assert.equal(ok(rules.canWrite('avance/profe1/est1/a1-mucho-gusto', { ...av, titulo: 'x'.repeat(201) }, PROFE, db)), false, 'título largo');
+  const ind = { t: AHORA, titulo: 'Mucho gusto' };
+  const doc = { j: '{"pantalla":3}', t: AHORA };
+  assert.equal(ok(rules.canWrite('avance/profe1/est1/a1-mucho-gusto', ind, PROFE, db)), true, 'índice');
+  assert.equal(ok(rules.canWrite('avanceD/profe1/est1/a1-mucho-gusto/sesion~estado', doc, PROFE, db)), true, 'documento');
+  const con = paso(paso(db, 'avance/profe1/est1/a1-mucho-gusto', ind), 'avanceD/profe1/est1/a1-mucho-gusto/sesion~estado', doc);
+  assert.equal(ok(rules.canRead('avance/profe1', PROFE, con)), true, 'PROFE lee su índice');
+  assert.equal(ok(rules.canRead('avanceD/profe1/est1/a1-mucho-gusto', PROFE, con)), true, 'PROFE lee los documentos');
+  assert.equal(ok(rules.canWrite('avance/profe1/est1/a1-mucho-gusto', null, PROFE, con)), true, 'quita un tablero');
+  assert.equal(ok(rules.canWrite('avance/profe1/est1', null, PROFE, con)), true, 'quita todo lo del estudiante');
+  assert.equal(ok(rules.canWrite('avanceD/profe1/est1', null, PROFE, con)), true, 'quita todos sus documentos');
+  /* la ficha ya borrada: se puede limpiar, no escribir */
+  const sinFicha = paso(con, 'alumnos/profe1/est1', null);
+  assert.equal(ok(rules.canWrite('avance/profe1/est1', null, PROFE, sinFicha)), true, 'limpiar sin ficha');
+  assert.equal(ok(rules.canWrite('avanceD/profe1/est1/a1-mucho-gusto/x', doc, PROFE, sinFicha)), false, 'escribir sin ficha');
+  assert.equal(ok(rules.canWrite('avance/profe1/est1', {}, PROFE, con)), false, 'en $e solo se borra');
+  for (const [quien, a] of [['otro profe', OTRO_PROFE], ['estudiante', EST], ['anónimo', ANON]]) {
+    assert.equal(ok(rules.canRead('avance/profe1', a, con)), false, quien + ' no lee el índice');
+    assert.equal(ok(rules.canRead('avanceD/profe1/est1/a1-mucho-gusto', a, con)), false, quien + ' no lee documentos');
+    assert.equal(ok(rules.canWrite('avance/profe1/est1/a1-mucho-gusto', ind, a, db)), false, quien + ' no escribe');
+    assert.equal(ok(rules.canWrite('avanceD/profe1/est1/a1-mucho-gusto/x', doc, a, db)), false, quien + ' no escribe documentos');
+    assert.equal(ok(rules.canWrite('avance/profe1/est1', null, a, con)), false, quien + ' no borra');
+  }
+  assert.equal(ok(rules.canWrite('avance/profe4/est1/a1-mucho-gusto', ind, RECHAZADO, db)), false, 'profe rechazado');
+  assert.equal(ok(rules.canWrite('avance/profe1/nadie/a1-mucho-gusto', ind, PROFE, db)), false, 'ficha que no existe');
+  assert.equal(ok(rules.canWrite('avance/profe1/est1/A1_Raro', ind, PROFE, db)), false, 'nombre de tablero raro');
+  assert.equal(ok(rules.canWrite('avanceD/profe1/est1/A1_Raro/x', doc, PROFE, db)), false, 'documento de tablero raro');
+  assert.equal(ok(rules.canWrite('avance/profe1/est1/a1-mucho-gusto', { ...ind, d: {} }, PROFE, db)), false, 'campo de más');
+  assert.equal(ok(rules.canWrite('avanceD/profe1/est1/a1-mucho-gusto/x', { j: 'x'.repeat(65537), t: AHORA }, PROFE, db)), false, 'documento enorme');
+  assert.equal(ok(rules.canWrite('avance/profe1/est1/a1-mucho-gusto', { ...ind, titulo: 'x'.repeat(201) }, PROFE, db)), false, 'título largo');
 });
