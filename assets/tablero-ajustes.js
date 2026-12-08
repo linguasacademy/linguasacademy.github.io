@@ -88,7 +88,7 @@
     css.textContent =
       '@media (hover:hover) and (pointer:fine){' +
       'body.laTop #zonaTop{pointer-events:none}' +
-      'body.laTop #top{transform:translateY(calc(-100% - var(--laTopT,8px) - 12px))!important;transition:transform .28s cubic-bezier(.23,1,.32,1)!important}' +
+      'body.laTop #top{transform:translateY(calc(-100% - var(--laTopT,8px) - 12px))!important;transition:transform .45s cubic-bezier(.32,.72,0,1)!important}' +
       'body.laTop.laTopVer #top,body.laTop #top:focus-within{transform:none!important}' +
       /* la barra que baja va con el tablero (8 dic. 2026, Arley): dentro de la lámina, al lado del menú lateral,
          sin tocar sus bordes y con todas las esquinas redondeadas; solo el nombre del sitio, sin el título del tablero */
@@ -100,6 +100,9 @@
       'body.laTop #top #bMenu,body.laTop #top #bAnt,body.laTop #top #bInicio,body.laTop #top #bSig{background:#ffffff1f!important;border-radius:10px!important;min-height:36px}' +
       'body.laTop #top #bMenu:hover,body.laTop #top #bAnt:hover,body.laTop #top #bInicio:hover,body.laTop #top #bSig:hover{background:#ffffff33!important}' +
       'body.laTop #top .tnav{gap:6px;border:0!important;padding:0!important;margin:0!important}' +
+      /* «Añadir» alineado con las demás pastillas: icono y texto centrados, misma altura */
+      'body.laTop #top #bEditar{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;height:36px!important;min-height:36px;margin:0!important;border-radius:10px!important;line-height:1;align-self:center}' +
+      'body.laTop #top #bEditar svg{flex:none;display:block}' +
       'body.laTop .tmenu span{display:inline!important}}' +
       '@media (prefers-reduced-motion:reduce){body.laTop #top{transition:none!important}}';
     D.head.appendChild(css);
@@ -151,6 +154,81 @@
     }, { passive: true });
     D.documentElement.addEventListener('mouseleave', function () { ocultarLuego(); });
 
+  })();
+
+  /* ---------- 1e · movimiento fluido (8 dic. 2026) ----------
+     Arley: «cuando le doy clic a algo va muy rápido; que todo sea más fluido, al estilo de Apple».
+     · Al cambiar de sección, pestaña o página, el contenido nuevo entra con un fundido corto y
+       un desplazamiento de pocos píxeles (curva tipo iOS). Solo cuando cambia lo que se ve, no
+       en cada clic dentro de un ejercicio.
+     · Las ventanas emergentes aparecen con fundido y una escala suave.
+     · Los botones responden al tocar (se hunden un poco) y cambian de color con transición.
+     Con «reducir movimiento» del sistema no se anima nada. */
+  (function fluido() {
+    if (!W.matchMedia || W.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var EASE = 'cubic-bezier(.32,.72,0,1)';
+    var cs = D.createElement('style');
+    cs.id = 'laFluido';
+    cs.textContent =
+      '#top button,#top a,.tabs button,.pie button,.btn,#lado .indice a,#lado .indice button,#indice a,#indice button,#vivoChip button,#vivoChip a,.reini,#bHecha{' +
+      'transition:background-color .25s ' + EASE + ',color .25s ' + EASE + ',border-color .25s ' + EASE + ',box-shadow .25s ' + EASE + ',transform .3s ' + EASE + ',opacity .25s ' + EASE + '}' +
+      '#top button:active,.tabs button:active,.pie button:active,.btn:active,#vivoChip button:active,#vivoChip a:active,.reini:active,#bHecha:active{transform:scale(.96)}' +
+      '#vivoChip{transition:opacity .3s ' + EASE + '}';
+    D.head.appendChild(cs);
+
+    var lam = D.getElementById('lamina');
+    if (!lam || !W.MutationObserver || !lam.animate) return;
+    function firma() {
+      var h = lam.querySelector('h2'), t = lam.querySelector('.tabs [aria-selected="true"], .tabs .on, .tabs .activa');
+      var pag = lam.querySelector('.libro .nav [aria-current], .paginas .on, [data-pagina].on');
+      return [(h && h.textContent) || '', (t && t.textContent) || '', (pag && pag.textContent) || ''].join('|');
+    }
+    var antes = firma(), pendiente = false;
+    function entra() {
+      pendiente = false;
+      var ahora = firma();
+      if (ahora === antes) return;
+      var cambioSeccion = ahora.split('|')[0] !== antes.split('|')[0];
+      antes = ahora;
+      /* sección nueva: entra toda la lámina; pestaña o página nueva: entra solo lo de abajo de las pestañas */
+      var hijos = Array.prototype.slice.call(lam.children);
+      var blanco = hijos;
+      if (!cambioSeccion) {
+        var tabs = lam.querySelector('.tabs');
+        if (tabs) {
+          var tope = tabs.getBoundingClientRect().bottom;
+          blanco = Array.prototype.slice.call(lam.querySelectorAll('*')).filter(function (el) {
+            var p = el.parentElement;
+            return el.getBoundingClientRect().top >= tope - 1 && p && p.getBoundingClientRect().top < tope - 1;
+          }).slice(0, 12);
+          if (!blanco.length) blanco = hijos.slice(1);
+        }
+      }
+      blanco.forEach(function (el, i) {
+        try {
+          el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+            { duration: 420, delay: Math.min(i, 4) * 35, easing: EASE, fill: 'backwards' });
+        } catch (e) {}
+      });
+    }
+    new MutationObserver(function () {
+      if (pendiente) return;
+      pendiente = true;
+      (W.requestAnimationFrame || setTimeout)(entra);
+    }).observe(lam, { childList: true, subtree: true });
+
+    /* ventanas emergentes (#velo) */
+    var velo = D.getElementById('velo');
+    if (velo) {
+      new MutationObserver(function () {
+        if (velo.hidden) return;
+        try {
+          velo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: EASE });
+          var pop = velo.querySelector('.popup, [role="dialog"]');
+          if (pop) pop.animate([{ opacity: 0, transform: 'scale(.96) translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: EASE });
+        } catch (e) {}
+      }).observe(velo, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
+    }
   })();
 
   /* ---------- 1d · consignas en español o en inglés (8 dic. 2026) ----------
