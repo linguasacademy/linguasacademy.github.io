@@ -379,14 +379,12 @@
   #vivoChip.plegado .x:hover{background:#ffffff26}
   #vivoChip.plegado.en-vivo .x::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#3FCB7E;box-shadow:0 0 0 2px #12303A}
   body.con-sala.vivo-plegado #lado{padding-bottom:56px}
-  /* en computador, plegada sube a la franja libre de arriba (la del nombre del tablero, tablero-ajustes.js):
-     así no tapa ni el menú lateral ni los botones de abajo de la lámina */
+  /* en computador, plegada queda abajo a la izquierda, DEBAJO del menú lateral (que se acorta para dejarle sitio):
+     no tapa el menú, ni «Reiniciar pestaña», ni hace bajar la barra de arriba */
   @media (hover:hover) and (pointer:fine){
-    body.laTop #vivoChip.plegado{left:auto;right:14px;bottom:auto;top:6px;padding:2px}
-    body.laTop #vivoChip.plegado .x{width:30px;height:30px}
-    body.laTop #vivoChip.plegado .x svg{width:17px;height:17px}
-    body.laTop #vivoChip.plegado.en-vivo .x::after{top:2px;right:2px;width:8px;height:8px}
-    body.laTop.con-sala.vivo-plegado #lado{padding-bottom:0}
+    body.con-sala.vivo-plegado #lado{padding-bottom:0;margin-bottom:56px!important}
+    #vivoChip.plegado{left:14px;bottom:10px;padding:2px}
+    #vivoChip.plegado .x{width:36px;height:36px}
   }
   #vivoAviso{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#12303A;color:#fff;font:600 15px system-ui,sans-serif;padding:10px 16px;border-radius:12px;box-shadow:0 6px 20px #0005;max-width:90vw}
   #vivoAviso[hidden]{display:none}

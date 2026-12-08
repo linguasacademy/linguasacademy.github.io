@@ -87,13 +87,33 @@
       '@media (hover:hover) and (pointer:fine){' +
       'body.laTop #zonaTop{pointer-events:none}' +
       'body.laTop #top{transform:translateY(calc(-100% - 10px))!important;transition:transform .28s cubic-bezier(.23,1,.32,1)!important}' +
-      'body.laTop.laTopVer #top,body.laTop #top:focus-within{transform:none!important}}' +
+      'body.laTop.laTopVer #top,body.laTop #top:focus-within{transform:none!important}' +
+      /* la barra que baja tiene el ancho de la lámina, no el de toda la pantalla (8 dic. 2026) */
+      'body.laTop #top{left:var(--laTopL,0px)!important;right:var(--laTopR,0px)!important;width:auto!important;border-radius:0 0 16px 16px}' +
+      'body.laTop #laTitulo{flex:0 1 auto;min-width:0;max-width:34ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:15px;opacity:.92;padding:0 4px}}' +
       '@media (prefers-reduced-motion:reduce){body.laTop #top{transition:none!important}}';
     D.head.appendChild(css);
     D.body.classList.add('laTop');
     nombreFijo();
     var visible = false, tOcultar = null, ENTRA = 24, MARGEN = 40, RETARDO = 700;
+    var raiz = D.documentElement;
+    function ancho() {
+      var lam = D.getElementById('lamina');
+      if (!lam) return;
+      var r = lam.getBoundingClientRect();
+      if (!r.width) return;
+      var L = Math.max(8, Math.round(r.left)), R = Math.max(8, Math.round(W.innerWidth - r.right));
+      /* si la lámina es muy angosta, la barra no se aprieta: mínimo 760 px, centrada sobre la lámina */
+      var falta = 760 - (W.innerWidth - L - R);
+      if (falta > 0) { L = Math.max(8, L - Math.ceil(falta / 2)); R = Math.max(8, R - Math.ceil(falta / 2)); }
+      raiz.style.setProperty('--laTopL', L + 'px');
+      raiz.style.setProperty('--laTopR', R + 'px');
+    }
+    ancho();
+    W.addEventListener('resize', ancho);
+    setTimeout(ancho, 800);
     function mostrar() {
+      ancho();
       if (tOcultar) { clearTimeout(tOcultar); tOcultar = null; }
       if (!visible) { visible = true; D.body.classList.add('laTopVer'); }
     }
@@ -110,61 +130,24 @@
     }, { passive: true });
     D.documentElement.addEventListener('mouseleave', function () { ocultarLuego(); });
 
-    /* Nombre a la vista (8 dic. 2026): con la barra escondida no se perdía de vista qué tablero es.
-       Una franja fina, dentro del flujo (no tapa nada), con el logo y el título del tablero;
-       cuando la barra baja, la cubre. El título sale de la ficha del menú lateral o del <title>. */
+    /* Título en la barra (8 dic. 2026): la barra que baja al pasar el ratón muestra, junto al logo,
+       el título del tablero. Sale de la ficha del menú lateral o, si no hay, del <title>. */
     function nombreFijo() {
-      var escena = D.getElementById('escena');
-      if (!escena || D.getElementById('laNombre')) return;
+      if (D.getElementById('laTitulo')) return;
       var fuente = D.querySelector('#lado .ficha h1, #lado .ficha b, #fTitulo');
-      var titulo = ((fuente && fuente.textContent) || D.title || '').replace(/\s+/g, ' ').trim();
-      var cs = D.createElement('style');
-      cs.id = 'laNombreStyle';
-      cs.textContent =
-        '#laNombre{display:none}' +
-        '@media (hover:hover) and (pointer:fine){' +
-        'body.laTop #laNombre{display:flex;align-items:center;gap:8px;max-width:min(1040px,100%);margin:0 auto 6px;min-height:26px;' +
-        'font:600 14px/1.2 var(--fuente-texto,var(--texto,"Schibsted Grotesk",system-ui,sans-serif));color:var(--bosque,#1E3F2F);opacity:.8;' +
-        'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none;user-select:none}' +
-        'body.laTop #laNombre img{width:20px;height:20px;flex:none;display:block}' +
-        'body.laTop #laNombre .t{overflow:hidden;text-overflow:ellipsis}' +
-        'body.laTop #laNombre .sep{opacity:.5}}' +
-        '@media (hover:hover) and (pointer:fine){body.laTop.laNombreAjusta #escena>#laNombre+#lamina{min-height:calc(100% - 36px)!important}}' +
-        '@media print{#laNombre{display:none!important}}';
-      D.head.appendChild(cs);
-      var n = D.createElement('div');
-      n.id = 'laNombre';
-      n.setAttribute('aria-hidden', 'true');   /* el título ya está en la ficha y en el <title> */
-      var logo = D.querySelector('#bMenu img');
-      var img = D.createElement('img');
-      img.alt = '';
-      img.src = (logo && logo.getAttribute('src')) || 'assets/logo/nuevo/logo.svg';
-      n.appendChild(img);
-      var marca = D.createElement('span');
-      marca.textContent = "Lingua's Academy";
-      n.appendChild(marca);
-      if (titulo) {
-        var sep = D.createElement('span'); sep.className = 'sep'; sep.textContent = '·'; n.appendChild(sep);
-        var t = D.createElement('span'); t.className = 't'; t.textContent = titulo; n.appendChild(t);
-      }
-      escena.insertBefore(n, escena.firstChild);
-      /* la lámina que ocupa todo el alto deja sitio a la franja, sin barra de desplazamiento de más */
-      var lam = D.getElementById('lamina');
-      if (lam) {
-        var mh = (W.getComputedStyle ? W.getComputedStyle(lam).minHeight : '') || '';
-        if (mh && mh !== 'auto' && mh !== '0px') D.body.classList.add('laNombreAjusta');
-      }
+      var limpio = function (t) { return String(t || '').replace(/\s+/g, ' ').trim(); };
+      var titulo = limpio(fuente && fuente.textContent) || limpio(D.title);
+      var t = D.createElement('span');
+      t.id = 'laTitulo';
+      t.textContent = titulo;
+      if (!titulo) t.hidden = true;
+      var bm = D.getElementById('bMenu');
+      if (bm && bm.parentNode === top) top.insertBefore(t, bm.nextSibling); else top.insertBefore(t, top.firstChild);
       /* si el tablero rellena la ficha después (plantilla nueva: #fTitulo), se actualiza */
       if (fuente) {
         new MutationObserver(function () {
-          var v = (fuente.textContent || '').replace(/\s+/g, ' ').trim();
-          if (!v) return;
-          var tt = n.querySelector('.t');
-          if (!tt) {
-            var sp = D.createElement('span'); sp.className = 'sep'; sp.textContent = '·'; n.appendChild(sp);
-            tt = D.createElement('span'); tt.className = 't'; n.appendChild(tt);
-          }
-          tt.textContent = v;
+          var v = limpio(fuente.textContent);
+          if (v) { t.textContent = v; t.hidden = false; }
         }).observe(fuente, { childList: true, characterData: true, subtree: true });
       }
     }
