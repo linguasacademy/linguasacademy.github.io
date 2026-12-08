@@ -83,6 +83,7 @@
       avance_desc: '{n} tareas: de {a} % a {b} %.',
       manejas: 'Lo que ya manejas',
       manejas_texto: 'Frases de los temas que viste. Las marcadas ya te salen bien.',
+      sin_frases: 'Cuando veas tus primeros temas, aquí aparecen sus frases para repasar.',
       dominada: 'Ya te sale',
       mejorar: 'Para mejorar',
       mejorar_texto: 'Tus últimos errores, con la forma correcta.',
@@ -126,6 +127,7 @@
       avance_desc: '{n} homework: from {a} % to {b} %.',
       manejas: 'What you already know',
       manejas_texto: 'Phrases from the topics you saw. The marked ones you already get right.',
+      sin_frases: 'When you see your first topics, their phrases show up here to review.',
       dominada: 'Got it',
       mejorar: 'To improve',
       mejorar_texto: 'Your latest mistakes, with the correct form.',
@@ -198,6 +200,7 @@
       avance_desc: '{n} tarefas: de {a} % a {b} %.',
       manejas: 'O que você já domina',
       manejas_texto: 'Frases dos temas que você viu. As marcadas você já acerta.',
+      sin_frases: 'Quando você vir os primeiros temas, as frases aparecem aqui para revisar.',
       dominada: 'Já sabe',
       mejorar: 'Para melhorar',
       mejorar_texto: 'Seus últimos erros, com a forma correta.',
@@ -463,7 +466,7 @@
     const Y = v => A + (H - A - B) * (1 - v / 100);
     const desc = t('avance_desc', { n, a: serie[0].pct, b: serie[n - 1].pct });
     return h('figure.pf__graf', null,
-      s('svg', { viewBox: `0 0 ${W2} ${H}`, role: 'img', 'aria-label': desc, class: 'pf__svg' },
+      s('svg', { viewBox: `0 0 ${W2} ${H}`, role: 'img', 'aria-labelledby': 'pf-graf-desc', class: 'pf__svg' },
         [0, 50, 100].map(v => [s('line', { x1: L, x2: W2 - R, y1: Y(v), y2: Y(v), class: 'pf__rejilla' }),
           s('text', { x: L - 8, y: Y(v) + 4, 'text-anchor': 'end', class: 'pf__eje' }, v + ' %')]),
         s('polyline', { points: serie.map(d => X(d.fecha) + ',' + Y(d.pct)).join(' '), class: 'pf__linea' }),
@@ -471,7 +474,7 @@
           s('title', null, fechaCorta(d.fecha) + ' · ' + titulo(d.tablero) + ': ' + d.pct + ' %'))),
         s('text', { x: X(x0), y: H - 8, 'text-anchor': 'start', class: 'pf__eje' }, fechaCorta(x0)),
         s('text', { x: X(x1), y: H - 8, 'text-anchor': 'end', class: 'pf__eje' }, fechaCorta(x1))),
-      h('figcaption.pr-muted', { text: desc }));
+      h('figcaption.pr-muted', { id: 'pf-graf-desc', text: desc }));
   }
   function cifra(clave, valor, rotulo) {
     return h('div.pf__cifra', { 'data-cifra': clave }, h('span.pf__num', { text: valor }), h('span.pf__rot', { text: rotulo }));
@@ -518,7 +521,7 @@
            h('ul.pf__frases', null, manejas.map(x => h('li.pf__frase' + (x.dominada ? '.pf__frase--ok' : ''), null,
              h('q', { lang: lenguaDe(x.tablero), text: x.frase }),
              x.dominada ? h('span.pf__ok', { text: t('dominada') }) : null)))]
-        : h('p.pr-muted', { text: t('sin_vistos') })),
+        : h('p.pr-muted', { text: t('sin_frases') })),
       seccion(t('mejorar'), 'data-pf-mejorar', mej.errores.length || mej.tipo
         ? [mej.errores.length ? h('p.pr-muted', { text: t('mejorar_texto') }) : null,
            mej.errores.length ? h('ul.pf__errores', null, mej.errores.map(e => h('li.pf__error', null,

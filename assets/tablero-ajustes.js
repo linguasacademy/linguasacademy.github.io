@@ -186,7 +186,11 @@
       upd['tareasPorProfe/' + u.uid + '/' + c] = true;
       return conTiempo(db.ref().update(upd), 15000).then(function () {
         /* dirigida: aparece en el historial del estudiante (las reglas piden que la tarea ya exista) */
-        return para ? conTiempo(db.ref('tareasDe/' + para + '/' + c).set(true), 15000).then(function () { return c; }) : c;
+        if (!para) return c;
+        var ind = {};
+        ind['tareasDe/' + para + '/' + c] = true;
+        ind['tareasPara/' + u.uid + '/' + para + '/' + c] = true;   /* lo lee la cuenta unida por enlace personal */
+        return conTiempo(db.ref().update(ind), 15000).then(function () { return c; });
       });
     });
   }

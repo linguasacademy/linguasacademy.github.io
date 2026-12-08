@@ -74,6 +74,13 @@ def profe(b, base):
     f = page.locator("[data-ficha]")
     expect(f.locator("[data-fi-enlace]")).to_contain_text("Aún no se registra")
     expect(f.locator("[data-fi-entregas]")).to_contain_text("6/8")
+    # al abrir la ficha, sus tareas dirigidas de antes quedan en el índice que lee la cuenta unida
+    page.wait_for_function("true")
+    for _ in range(20):
+        if arbol(base, "tareasPara/profe1/" + MANUAL + "/t000000001"):
+            break
+        page.wait_for_timeout(250)
+    assert arbol(base, "tareasPara/profe1/" + MANUAL + "/t000000001") is True
     f.get_by_role("button", name="Copiar su enlace").click()
     expect(page.locator("[data-aviso]").filter(has_text="copiado")).to_be_visible()
     url = page.evaluate("navigator.clipboard.readText()")
@@ -114,6 +121,7 @@ def con_enlace(base, **extra):
                     "t000000002": {"dueno": "profe1", "tablero": "a1-pase-por-favor", "creada": AHORA - 1000, "para": MANUAL}},
             tareasPorProfe={"profe1": {"t000000001": True, "t000000002": True}},
             tareasDe={MANUAL: {"t000000001": True, "t000000002": True}},
+            tareasPara={"profe1": {MANUAL: {"t000000001": True, "t000000002": True}}},
             **extra)
 
 
@@ -139,7 +147,6 @@ def estudiante(b, base):
     assert "enlace=" not in page.url, page.url
     assert arbol(base, "alumnos/profe1/" + MANUAL + "/cuenta") == "est1"
     assert arbol(base, "cuentaEn/est1/profe1") == MANUAL
-    assert arbol(base, "cuentaDe/" + MANUAL) == "est1"
     pf = page.locator("[data-perfil]")
     expect(pf).to_contain_text("Mucho gusto")
     expect(pf).to_contain_text("6")
@@ -193,9 +200,9 @@ def unido(base):
                                  "entregas": {"anon8": entrega(7, 8, AHORA - 8 * 86400000)}}
     t["tareasPorProfe"]["profe1"]["t000000003"] = True
     t["tareasDe"][MANUAL]["t000000003"] = True
+    t["tareasPara"]["profe1"][MANUAL]["t000000003"] = True
     t["alumnos"]["profe1"][MANUAL]["cuenta"] = "est1"
     t["cuentaEn"] = {"est1": {"profe1": MANUAL}}
-    t["cuentaDe"] = {MANUAL: "est1"}
     t["estudiantes"] = {"est1": {"nombre": "Julián Pérez", "creado": AHORA, "enlace": ENL, "profes": {"profe1": "Ana Profe"}}}
     tn.api(base, "semilla", {"arbol": t})
 
@@ -240,6 +247,7 @@ def panel(b, base):
     t["clasesDe"] = {}
     t["tareas"] = {}
     t["tareasDe"] = {}
+    t["tareasPara"] = {}
     tn.api(base, "semilla", {"arbol": t})
     ctx = tn.contexto(b, base, usuario=EST, ancho=390, alto=844, movil=True)
     ctx.add_init_script("localStorage.setItem('la-estudiante', 'est1')")

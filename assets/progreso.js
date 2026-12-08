@@ -123,8 +123,9 @@
     var tipos = {};
     ent.forEach(function (t) {
       (t.ejercicios || []).forEach(function (x) {
+        if (!x) return;
         var tot = +x.total || 0, ac = +x.aciertos || 0;
-        if (!x || tot <= 0 || ac > tot) return;
+        if (tot <= 0 || ac > tot) return;
         var k = String(x.tipo || 'otro'), v = tipos[k] || (tipos[k] = { a: 0, b: 0 });
         v.a += ac; v.b += tot;
       });

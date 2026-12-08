@@ -106,7 +106,7 @@ test('unirse con código vigente une al estudiante y guarda su nombre de Google'
   assert.equal(fb.leer('estudiantes/est1/invitacion'), inv.codigo);
   assert.equal(fb.leer('estudiantes/est1/profes/profe1'), 'Ana Gómez');
   const perfil = plano(await S.miPerfil());
-  assert.deepEqual(perfil, { nombre: 'Valentina Ríos', profes: [{ uid: 'profe1', nombre: 'Ana Gómez' }] });
+  assert.deepEqual(perfil, { nombre: 'Valentina Ríos', profes: [{ uid: 'profe1', nombre: 'Ana Gómez', ficha: 'est1' }] });
 });
 
 test('unirse con código viejo lanza invitacion-vencida', async () => {
@@ -319,7 +319,7 @@ test('miAgenda no incluye clases de un profe que lo quitó', async () => {
 test('misTareas lista las tareas dirigidas, pendientes y hechas, con su profe', async () => {
   const l = plano(await cargarEspacio(dosProfes(), EST).misTareas());
   assert.deepEqual(l, [
-    { profe: 'profe2', nombreProfe: 'Bea', tarea: 't000000002', tablero: 'a2-me-lo-llevo', creada: 6, entregada: true, aciertos: 5, total: 6 },
+    { profe: 'profe2', nombreProfe: 'Bea', tarea: 't000000002', tablero: 'a2-me-lo-llevo', creada: 6, entregada: true, aciertos: 5, total: 6, fecha: 200, errores: [], ejercicios: [] },
     { profe: 'profe1', nombreProfe: 'Ana Gómez', tarea: 't000000001', tablero: 'a1-mucho-gusto', creada: 5, entregada: false }
   ]);
 });
