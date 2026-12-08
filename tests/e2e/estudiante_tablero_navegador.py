@@ -10,6 +10,9 @@ Uso: python3 tests/e2e/estudiante_tablero_navegador.py
 - Un nombre que solo se parece a alguien de la lista («valentina» y «Valentina Ríos») no crea a nadie sin
   preguntar: «¿Es Valentina Ríos?» o «Es otra persona».
 - En Mi espacio, quien no tiene cuenta dice «Sin cuenta», no «Se unió».
+- El enlace de la práctica del tablero pasa a ser una tarea dirigida a ese estudiante (para: <id>, en tareasDe/<id>),
+  con su nombre en la etiqueta; si son varios, cada uno recibe la suya y el enlace del tablero sigue siendo el general.
+- Lo que el estudiante entregue en esa tarea, aunque sea sin cuenta, aparece en su ficha.
 - En Mi espacio aparece en la lista y su ficha muestra la clase hecha con ese tablero.
 - Teclado (Enter guarda, Escape cierra y devuelve el foco) y sin desborde a 390 ni a 1366.
 Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
@@ -33,7 +36,8 @@ except Exception:  # pragma: no cover
 
 TABLERO = "a1-mucho-gusto"
 CLAVE = os.urandom(32)
-HTML = b'<!doctype html><html lang="es"><body><div id="app"><main id="escena"><div id="lamina"><h1 id="tablero-ok">Mucho gusto</h1></div></main></div></body></html>'
+HTML = (b'<!doctype html><html lang="es"><body><div id="app"><main id="escena"><div id="lamina"><h1 id="tablero-ok">Mucho gusto</h1>'
+        b'<a id="practica" href="estudiantes.html?t=a1-mucho-gusto">Practicar en casa</a></div></main></div></body></html>')
 
 
 def binario() -> bytes:
@@ -80,6 +84,8 @@ def main() -> int:
             errores = []
             page.on("pageerror", lambda e: errores.append(str(e)))
             expect(page.locator("#vivoChip [data-la-estudiante]")).to_have_text(re.compile("Estudiante"))
+            expect(page.locator("#practica")).to_have_attribute("href", re.compile(r"&tarea=[0-9a-z]{10}$"))
+            general = page.get_attribute("#practica", "href").rsplit("=", 1)[1]
             guardar(page, "Julián Pérez")
             arbol = tn.api(base, "arbol")
             nuevos = {k: v for k, v in arbol["alumnos"]["profe1"].items() if k != "est1"}
@@ -91,6 +97,14 @@ def main() -> int:
             (cid, c), = clases.items()
             assert c["tablero"] == TABLERO and c["hecha"] is True and c["estudiantes"] == {mid: True}, c
             assert arbol["clasesDe"][mid]["profe1"][cid] is True
+
+            # el enlace de la práctica del tablero ahora es la tarea de Julián
+            page.wait_for_function("!document.getElementById('practica').href.endsWith('" + general + "')")
+            suya = page.get_attribute("#practica", "href").rsplit("=", 1)[1]
+            arbol = tn.api(base, "arbol")
+            t = arbol["tareas"][suya]
+            assert t["para"] == mid and t["tablero"] == TABLERO and "Julián Pérez" in t["etiqueta"], t
+            assert arbol["tareasDe"][mid][suya] is True
 
             # la lista del profe se ofrece al escribir
             page.locator("[data-la-estudiante]").click()
@@ -130,9 +144,30 @@ def main() -> int:
             expect(page.locator("[data-la-estudiantes]")).to_contain_text("julian")
             assert len(tn.api(base, "arbol")["alumnos"]["profe1"]) == 4, tn.api(base, "arbol")["alumnos"]["profe1"]
 
+            # varios estudiantes: cada uno con su tarea; el enlace del tablero vuelve a la general
+            arbol = tn.api(base, "arbol")
+            dirigidas = {c: x["para"] for c, x in arbol["tareas"].items() if x.get("para")}
+            assert set(dirigidas.values()) >= {mid, "est1"}, dirigidas
+            expect(page.locator("#practica")).to_have_attribute("href", re.compile("tarea=" + general + "$"))
+
             tn.sin_desborde(page, "tablero con la ventana del estudiante 1366")
             assert not errores, errores
             ctx.close()
+
+            # al reabrir el tablero con un solo estudiante, se reutiliza su tarea (no se duplica)
+            antes = len(tn.api(base, "arbol")["tareas"])
+            ctx, page = abrir(b, base)
+            page.evaluate("sessionStorage.clear()")
+            guardar(page, "Julián Pérez")
+            page.wait_for_function("document.getElementById('practica').href.endsWith('" + suya + "')")
+            assert len(tn.api(base, "arbol")["tareas"]) == antes, "se duplicó la tarea de Julián"
+            ctx.close()
+
+            # una entrega sin cuenta en su tarea aparece en su ficha
+            arbol = tn.api(base, "arbol")
+            arbol["tareas"][suya]["entregas"] = {"anon9": {"nombre": "Julián", "clave": "julian", "fecha": 1765000000000,
+                                                          "puntaje": {"aciertos": 6, "total": 8}, "lengua": "es"}}
+            tn.api(base, "semilla", {"arbol": arbol})
 
             # 2 · Mi espacio: está en la lista y su ficha tiene la clase hecha
             ctx = tn.contexto(b, base, usuario=tn.PROFE)
@@ -143,6 +178,7 @@ def main() -> int:
             expect(page.locator("[data-alumno='est1']")).to_contain_text("Se unió")
             page.get_by_role("button", name="Ver la ficha de Julián Pérez").click()
             expect(page.locator("[data-ficha] [data-fi-hechas]")).to_contain_text("Mucho gusto")
+            expect(page.locator("[data-ficha]")).to_contain_text("6/8")
             ctx.close()
 
             # 3 · celular
