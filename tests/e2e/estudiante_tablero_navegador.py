@@ -37,7 +37,8 @@ except Exception:  # pragma: no cover
 TABLERO = "a1-mucho-gusto"
 CLAVE = os.urandom(32)
 HTML = (b'<!doctype html><html lang="es"><body><div id="app"><main id="escena"><div id="lamina"><h1 id="tablero-ok">Mucho gusto</h1>'
-        b'<a id="practica" href="estudiantes.html?t=a1-mucho-gusto">Practicar en casa</a></div></main></div></body></html>')
+        b'<a id="practica" href="estudiantes.html?t=a1-mucho-gusto">Practicar en casa</a></div></main></div>'
+        b'<script src="vivo.js"></script></body></html>')   # el vivo.js real: repinta la barra del profe
 
 
 def binario() -> bytes:
@@ -62,8 +63,20 @@ def abrir(browser, base, ancho=1366, alto=800, movil=False):
     return ctx, page
 
 
+def abrir_ventana(page):
+    """Pulsa «Estudiante». Si vivo.js repinta la barra justo en el clic, este se pierde: se pulsa otra vez."""
+    for _ in range(3):
+        page.locator("[data-la-estudiante]").click()
+        try:
+            page.wait_for_function("!document.getElementById('laEst').hidden", timeout=2000)
+            return
+        except Exception:
+            continue
+    raise AssertionError("la ventana «Estudiante» no se abre")
+
+
 def guardar(page, nombre):
-    page.locator("[data-la-estudiante]").click()
+    abrir_ventana(page)
     campo = page.get_by_role("combobox", name="¿Con quién es esta clase?")
     expect(campo).to_be_visible()
     expect(campo).to_be_focused()
@@ -83,6 +96,8 @@ def main() -> int:
             ctx, page = abrir(b, base)
             errores = []
             page.on("pageerror", lambda e: errores.append(str(e)))
+            # vivo.js pinta «Abrir sala en vivo» en la misma barra: el botón «Estudiante» tiene que seguir ahí
+            expect(page.locator("#vivoChip").get_by_role("button", name=re.compile("Abrir sala en vivo"))).to_be_visible()
             expect(page.locator("#vivoChip [data-la-estudiante]")).to_have_text(re.compile("Estudiante"))
             expect(page.locator("#practica")).to_have_attribute("href", re.compile(r"&tarea=[0-9a-z]{10}$"))
             general = page.get_attribute("#practica", "href").rsplit("=", 1)[1]
@@ -108,7 +123,7 @@ def main() -> int:
             assert arbol["tareasPara"]["profe1"][mid][suya] is True
 
             # la lista del profe se ofrece al escribir
-            page.locator("[data-la-estudiante]").click()
+            abrir_ventana(page)
             page.wait_for_function("document.querySelectorAll('#laEstLista option').length >= 2")
             opciones = page.evaluate("[...document.querySelectorAll('#laEstLista option')].map(o => o.value)")
             assert "Valentina Ríos" in opciones and "Julián Pérez" in opciones, opciones
@@ -124,7 +139,7 @@ def main() -> int:
             assert cid2 == cid and c["estudiantes"] == {mid: True, "est1": True}, c
             assert arbol["clasesDe"]["est1"]["profe1"][cid] is True
             # un nombre que solo se parece: pregunta antes de crear
-            page.locator("[data-la-estudiante]").click()
+            abrir_ventana(page)
             campo = page.get_by_role("combobox", name="¿Con quién es esta clase?")
             campo.fill("valentina")
             campo.press("Enter")
@@ -134,11 +149,11 @@ def main() -> int:
             es_ella.click()
             expect(page.locator("[data-la-estudiantes]")).to_contain_text("Valentina Ríos")
             assert len(tn.api(base, "arbol")["alumnos"]["profe1"]) == 2, "se creó un duplicado"
-            page.locator("[data-la-estudiante]").click()
+            abrir_ventana(page)
             campo.fill("Sofía Ruiz")
             campo.press("Enter")
             expect(page.locator("[data-la-estudiantes]")).to_contain_text("Sofía Ruiz")
-            page.locator("[data-la-estudiante]").click()
+            abrir_ventana(page)
             campo.fill("julian")
             campo.press("Enter")
             page.get_by_role("button", name="Es otra persona").click()

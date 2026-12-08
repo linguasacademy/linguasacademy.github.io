@@ -195,6 +195,12 @@
     quienes.setAttribute('aria-live', 'polite');
     chip.appendChild(boton);
     chip.appendChild(quienes);
+    /* vivo.js repinta la barra (innerHTML) al mostrar «Abrir sala en vivo» o la sala: se vuelven a poner al final */
+    new MutationObserver(() => {
+      if (!chip.isConnected) return;
+      if (!chip.contains(boton)) chip.appendChild(boton);
+      if (!chip.contains(quienes)) chip.appendChild(quienes);
+    }).observe(chip, { childList: true });
 
     const caja = document.createElement('div');
     caja.id = 'laEst';
