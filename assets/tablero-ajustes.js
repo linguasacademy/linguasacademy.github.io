@@ -32,7 +32,11 @@
   st.textContent =
     '#escena>#lamina{width:100%;max-width:min(1040px,100%)!important;margin-left:auto!important;margin-right:auto!important}' +
     /* sin los circulitos de avance en la barra (8 dic. 2026, Arley: no hacen falta); queda su espacio flexible */
-    '#top #prog,#top .tprog{visibility:hidden!important;pointer-events:none!important}';
+    '#top #prog,#top .tprog{visibility:hidden!important;pointer-events:none!important}' +
+    /* sin el aviso de guardado («Guardado», «Solo esta sesión»…) en la barra (8 dic. 2026, Arley) */
+    '#top #guard,#top .guard{display:none!important}' +
+    /* «Next / Siguiente» de los ejercicios, del mismo tamaño que «Done / Hecha» */
+    '#lamina .btn.sig{min-height:44px!important;height:44px;min-width:116px;padding:0 20px!important;border-radius:999px!important;font-size:17px!important;font-weight:700!important;justify-content:center;box-sizing:border-box}';
   D.head.appendChild(st);
 
   /* ---------- 1c · barra de desplazamiento del menú lateral (8 dic. 2026) ----------
