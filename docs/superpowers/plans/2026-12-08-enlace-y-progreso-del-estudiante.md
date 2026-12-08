@@ -120,6 +120,14 @@ Esperado: todo PASA; «Verificación completada sin errores».
 
 - [ ] **Step 5: Commit** — `Reglas: enlace personal del estudiante y lectura con la cuenta unida`
 
+### Hecho antes de empezar (8 dic. 2026, pedido de Arley)
+
+- **El enlace del tablero es la tarea del estudiante.** Al escribir un estudiante en la ventana «Estudiante» del tablero, `abrir.js` emite `la:estudiantes` con `[{id, nombre}]`. Entonces `tablero-ajustes.js`:
+  - crea o reutiliza una tarea dirigida por estudiante (`para: <id>`, etiqueta «Desde el tablero · <nombre>», `tareasDe/<id>/<c>`);
+  - con un solo estudiante, pone su código en el enlace de práctica del tablero y en la sala; con varios, deja la tarea general.
+- **`entregasDe` en `espacio.js`** ya cuenta como del estudiante la entrega más reciente de una tarea con `para === id`, sea cual sea el uid. Queda hecha esa parte de la Task 2.
+- Prueba: `tests/e2e/estudiante_tablero_navegador.py`.
+
 ### Task 2: Profe · enlace en la ficha, cambiar enlace y tareas dirigidas que cuentan
 
 **Files:**
