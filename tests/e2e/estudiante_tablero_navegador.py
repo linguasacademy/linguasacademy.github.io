@@ -35,10 +35,10 @@ except Exception:  # pragma: no cover
     print("SKIP: Playwright o cryptography no están instalados")
     sys.exit(77)
 
-TABLERO = "a1-mucho-gusto"
+TABLERO = "a1-pase-por-favor"
 CLAVE = os.urandom(32)
-HTML = (b'<!doctype html><html lang="es"><body><div id="app"><main id="escena"><div id="lamina"><h1 id="tablero-ok">Mucho gusto</h1>'
-        b'<a id="practica" href="estudiantes.html?t=a1-mucho-gusto">Practicar en casa</a></div></main></div>'
+HTML = (b'<!doctype html><html lang="es"><body><div id="app"><main id="escena"><div id="lamina"><h1 id="tablero-ok">Pase, por favor</h1>'
+        b'<a id="practica" href="estudiantes.html?t=a1-pase-por-favor">Practicar en casa</a></div></main></div>'
         b'<script src="vivo.js"></script></body></html>')   # el vivo.js real: repinta la barra del profe
 
 
@@ -64,8 +64,17 @@ def abrir(browser, base, ancho=1366, alto=800, movil=False):
     return ctx, page
 
 
+def desplegar(page):
+    """La barra de la sala arranca plegada (solo el botón redondo): se despliega para ver «Estudiante» y la sala."""
+    page.wait_for_function("document.querySelector('#vivoChip.plegado') || document.body.classList.contains('vivo-abierta')")
+    if page.locator("#vivoChip.plegado").count():
+        page.locator("#vivoChip .x").click()
+        page.wait_for_function("!document.querySelector('#vivoChip.plegado')")
+
+
 def abrir_ventana(page):
     """Pulsa «Estudiante». Si vivo.js repinta la barra justo en el clic, este se pierde: se pulsa otra vez."""
+    desplegar(page)
     for _ in range(3):
         page.locator("[data-la-estudiante]").click()
         try:
@@ -103,6 +112,10 @@ def main() -> int:
             ctx, page = abrir(b, base)
             errores = []
             page.on("pageerror", lambda e: errores.append(str(e)))
+            # la barra arranca plegada: «Estudiante» está, pero escondido hasta desplegarla
+            page.wait_for_function("document.querySelector('#vivoChip.plegado')")
+            expect(page.locator("#vivoChip [data-la-estudiante]")).to_be_hidden()
+            desplegar(page)
             # vivo.js pinta «Abrir sala en vivo» en la misma barra: el botón «Estudiante» tiene que seguir ahí
             expect(page.locator("#vivoChip").get_by_role("button", name=re.compile("Abrir sala en vivo"))).to_be_visible()
             expect(page.locator("#vivoChip [data-la-estudiante]")).to_have_text(re.compile("Estudiante"))
@@ -202,7 +215,7 @@ def main() -> int:
             expect(fila).to_contain_text("Sin cuenta")
             expect(page.locator("[data-alumno='est1']")).to_contain_text("Se unió")
             page.get_by_role("button", name="Ver la ficha de Julián Pérez").click()
-            expect(page.locator("[data-ficha] [data-fi-hechas]")).to_contain_text("Mucho gusto")
+            expect(page.locator("[data-ficha] [data-fi-hechas]")).to_contain_text("Pase, por favor")
             expect(page.locator("[data-ficha]")).to_contain_text("6/8")
             ctx.close()
 

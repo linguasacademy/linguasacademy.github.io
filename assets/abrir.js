@@ -210,10 +210,10 @@
     chip.appendChild(boton);
     chip.appendChild(quienes);
     /* vivo.js repinta la barra (innerHTML) al mostrar «Abrir sala en vivo» o la sala: se vuelven a poner al final */
-    /* No en la barra plegada («Ocultar») ni en la pregunta «¿Cerrar la sala?», que son solo de vivo.js */
+    /* No en la pregunta «¿Cerrar la sala?», que es solo de vivo.js. En la barra plegada vivo.js lo esconde con CSS. */
     if (typeof MutationObserver === 'function') new MutationObserver(() => {
       if (!chip.isConnected) return;
-      if (chip.getAttribute('role') === 'alertdialog' || chip.querySelector('button.x[aria-expanded="false"]')) return;
+      if (chip.getAttribute('role') === 'alertdialog') return;
       if (!chip.contains(boton)) chip.appendChild(boton);
       if (!chip.contains(quienes)) chip.appendChild(quienes);
     }).observe(chip, { childList: true });

@@ -47,7 +47,7 @@ def html(con_vivo: bool) -> bytes:
     return ('<!doctype html><html lang="es"><head><title>Mucho gusto</title></head><body><div id="app"><main id="escena"><div id="lamina">'
             '<h1 id="tablero-ok">Mucho gusto</h1><p>Pantalla <span id="pantalla">0</span></p>'
             '<button id="sig" type="button">Siguiente</button><span id="guard"></span>'
-            '<a id="practica" href="estudiantes.html?t=a1-mucho-gusto">Practicar en casa</a></div></main></div>' + vivo +
+            '<a id="practica" href="estudiantes.html?t=a1-pase-por-favor">Practicar en casa</a></div></main></div>' + vivo +
             '<script>let db=null,estado={pantalla:0};const P=document.getElementById("pantalla");const pinta=()=>{P.textContent=estado.pantalla;};'
             'document.getElementById("sig").onclick=()=>{estado.pantalla++;pinta();if(db)db.doc("sesion/estado").set(estado);};'
             '(async()=>{try{db=window.claude&&window.claude.use?await window.claude.use("db"):null;}catch(e){db=null;}'
@@ -124,6 +124,7 @@ def main() -> int:
             esperar(lambda: pantalla_guardada(base) == 4, "sigue guardando")
 
             # 3 · la sala en vivo arranca con el avance y conserva ?con=
+            et.desplegar(page)
             page.locator("#vivoChip").get_by_role("button", name=re.compile("Abrir sala en vivo")).click()
             page.wait_for_url(re.compile(r"\?sala=[a-z0-9]+&con=est1$"))
             expect(page.locator("#pantalla")).to_have_text("4")
@@ -156,6 +157,7 @@ def main() -> int:
 
             # 4b · con la sala ya abierta, elegirla trae su avance a la sala (no lo pisa)
             ctx, page, errores = abrir(b, base)
+            et.desplegar(page)
             page.locator("#vivoChip").get_by_role("button", name=re.compile("Abrir sala en vivo")).click()
             page.wait_for_url(re.compile(r"\?sala=[a-z0-9]+$"))
             expect(page.locator("#guard")).to_have_text("guarda")
@@ -168,9 +170,8 @@ def main() -> int:
             esperar(lambda: pantalla_guardada(base) == 7, "sigue desde su avance en la sala")
             # «Ocultar la barra» la pliega del todo: «Estudiante» no vuelve a la barra plegada
             page.locator("#vivoChip").get_by_role("button", name="Ocultar la barra de la sala").click()
-            time.sleep(0.4)
-            assert page.locator("#vivoChip [data-la-estudiante]").count() == 0, "la barra plegada trae «Estudiante»"
-            page.locator("#vivoChip").get_by_role("button", name="Mostrar la sala en vivo").click()
+            expect(page.locator("#vivoChip [data-la-estudiante]")).to_be_hidden()
+            page.locator("#vivoChip .x").click()
             expect(page.locator("#vivoChip [data-la-estudiante]")).to_be_visible()
             # con la sala abierta, otro nombre solo puede sumarse al grupo
             et.abrir_ventana(page)
@@ -247,7 +248,7 @@ def main() -> int:
             assert page.get_by_role("tab", name="Agenda").count() == 0
             expect(page.locator("[data-avance]")).to_have_count(2)
             fila = page.locator("[data-avance]").filter(has_text="Valentina Ríos")
-            expect(fila).to_contain_text("Mucho gusto")
+            expect(fila).to_contain_text("Pase, por favor")
             expect(fila.get_by_role("link", name=re.compile("Continuar"))).to_have_attribute("href", TABLERO + ".html?con=est1")
             tn.sin_desborde(page, "pestaña Avance 1366")
             fila.get_by_role("button", name=re.compile("Quitar")).click()
