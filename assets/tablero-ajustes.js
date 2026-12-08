@@ -211,12 +211,15 @@
   /* El profe escribió con quién es la clase (ventana «Estudiante» de abrir.js): cada estudiante tiene
      su tarea dirigida de este tablero. Con uno solo, el enlace del tablero pasa a ser la suya; con
      varios, el enlace es uno para todos y sigue siendo el general. */
+  var enCurso = Promise.resolve(), dirigida = false;   /* dirigida: ya hay estudiante; el código general no pisa el suyo */
   D.addEventListener('la:estudiantes', function (e) {
     var lista = (e.detail || []).filter(function (x) { return x && /^[A-Za-z0-9]{1,128}$/.test(x.id || ''); });
     var app = fb();
     if (!lista.length || !app || W.LA_PROFE !== true || COMO_ALUMNO) return;
+    dirigida = true;
     var db = app.database();
-    usuario(app.auth()).then(function (u) {
+    /* en fila detrás del código general (pedirCodigo): el del estudiante siempre queda de último */
+    enCurso = enCurso.then(function () { return usuario(app.auth()); }).then(function (u) {
       if (!u || u.isAnonymous) return null;
       return Promise.all(lista.map(function (x) {
         return tareaQue(db, u, function (t) { return t.para === x.id; }, ETIQUETA + ' · ' + (x.nombre || ''), x.id);
@@ -236,13 +239,13 @@
     if (!app) { pedido = false; return; }
     var esProfe = W.LA_PROFE === true && !COMO_ALUMNO;
     if (esProfe) {
-      usuario(app.auth()).then(function (u) {
+      enCurso = usuario(app.auth()).then(function (u) {
         if (!u || u.isAnonymous) return null;
         /* si la sala ya tiene su código, se reutiliza */
         return (SALA ? leerDocSala(app.database()).catch(function () { return null; }) : Promise.resolve(null))
-          .then(function (c) { return c || tareaDelProfe(app, u); });
+          .then(function (c) { return c || (dirigida ? null : tareaDelProfe(app, u)); });
       }).then(function (c) {
-        if (c) { codigo = c; aplicarTodo(); }
+        if (c && !dirigida) { codigo = c; aplicarTodo(); }
       }, function (e) { console.warn('[tarea] sin código de entrega:', e); });
     } else if (SALA) {
       /* el estudiante (o la vista de prueba): escucha el código que deja el profe */

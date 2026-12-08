@@ -110,7 +110,7 @@
       <div data-modo="crear" style="gap:28px">
         <div style="display:grid;gap:16px">
           <h1 data-i18n="crear.titulo">Crear tu cuenta de profe</h1>
-          <p class="lead" data-i18n="crear.lead">Con tu cuenta de Google, en un paso. Abres todos los tableros, gratis.</p>
+          <p class="lead" data-i18n="crear.lead">Con tu cuenta de Google, en un paso. Cuando aprobemos tu cuenta, abres todos los tableros, gratis.</p>
         </div>
         <div class="google-box">
           <button class="btn btn--google" type="button" data-google><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.4c-.5 2.8-2.1 5.2-4.5 6.8l7.3 5.7c4.3-4 6.9-9.9 6.9-16.5z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span data-i18n="crear.google">Continuar con Google</span></button>
@@ -140,7 +140,7 @@
             <label class="opcion"><input type="checkbox" name="idiomas" value="pt"> <span data-i18n="ficha.pt">Portugués</span></label>
             <p class="field__error" id="p-idiomas-error"></p>
           </fieldset>
-          <button class="btn btn--primary" type="submit" data-i18n="ficha.boton">Guardar y entrar</button>
+          <button class="btn btn--primary" type="submit" data-i18n="ficha.boton">Enviar solicitud</button>
           <p class="form__status" role="status" data-form-status></p>
         </form>
         <div class="alt-links"><button class="plain-btn link" type="button" data-salir data-i18n="ficha.otra">Usar otra cuenta</button></div>
@@ -166,8 +166,8 @@
 
       <!-- 3 · cuenta sin acceso -->
       <div data-modo="estado" style="gap:24px">
-        <h1 data-i18n="estado.rechazado_titulo">Esta cuenta no tiene acceso al catálogo</h1>
-        <p class="lead" data-i18n="estado.rechazado_texto">Si crees que es un error, escríbele a la administración de Lingua’s Academy.</p>
+        <h1 data-estado-titulo data-i18n="estado.rechazado_titulo">Esta cuenta no tiene acceso al catálogo</h1>
+        <p class="lead" data-estado-texto data-i18n="estado.rechazado_texto">Si crees que es un error, escríbele a la administración de Lingua’s Academy.</p>
         <p class="muted" data-estado-linea hidden><span data-i18n="estado.sesion">Sesión abierta como</span> <b data-estado-nombre></b><span data-estado-correo></span>.</p>
         <div class="btn-row"><button class="btn btn--secondary" type="button" data-salir data-i18n="estado.salir">Salir</button></div>
       </div>
@@ -262,6 +262,13 @@
       ir('confirmar');
       return true;
     }
+    /* «pendiente»: la solicitud espera a la administración; cualquier otro estado: sin acceso */
+    const cual = perfil.estado === 'pendiente' ? 'pendiente' : 'rechazado';
+    [['titulo', 'Esta cuenta no tiene acceso al catálogo'], ['texto', 'Si crees que es un error, escríbele a la administración de Lingua’s Academy.']].forEach(([k, porDefecto]) => {
+      const e = document.querySelector('[data-estado-' + k + ']');
+      e.dataset.i18n = 'estado.' + cual + '_' + k;
+      e.textContent = T('estado.' + cual + '_' + k, porDefecto);
+    });
     document.querySelector('[data-estado-nombre]').textContent = nombre || correo;
     document.querySelector('[data-estado-correo]').textContent = nombre && correo ? ' (' + correo + ')' : '';
     document.querySelector('[data-estado-linea]').hidden = !(nombre || correo);

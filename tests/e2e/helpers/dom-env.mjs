@@ -374,6 +374,11 @@ class MockElement extends MockNode {
     return this._attrs.has(key) ? this._attrs.get(key) : null;
   }
   hasAttribute(k) { return this._attrs.has(String(k).toLowerCase()); }
+  toggleAttribute(k, on) {
+    const poner = on === undefined ? !this.hasAttribute(k) : !!on;
+    if (poner) this.setAttribute(k, ''); else this.removeAttribute(k);
+    return poner;
+  }
   removeAttribute(k) {
     const key = String(k).toLowerCase();
     this._attrs.delete(key);
@@ -910,6 +915,8 @@ export function createBrowserEnv(options = {}) {
     TextDecoder,
     URL: PatchedURL,
     URLSearchParams,
+    /* el DOM falso no avisa de cambios: basta con que exista (abrir.js, vivo.js, tablero-ajustes.js, sin-creditos.js) */
+    MutationObserver: class { observe() {} disconnect() {} takeRecords() { return []; } },
     Blob: MockBlob,
     Event: MockEvent,
     CustomEvent: MockEvent,

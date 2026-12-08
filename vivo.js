@@ -205,6 +205,10 @@
   });
 
   function hacerDb(S) {
+    /* elegir al estudiante con la sala ya abierta: su avance guardado entra a la sala (avance.js) */
+    if (S.profe && window.LA_AVANCE) {
+      window.LA_AVANCE.aSala = (k, j) => { if (!CERRADA) S.raiz.child('d').child(k).set({ j, t: S.TS }).catch(() => {}); };
+    }
     return {
       doc(ruta) {
         const r = S.raiz.child('d').child(clave(ruta));

@@ -100,15 +100,29 @@ def main() -> int:
             expect(f.locator("#p-nombre")).to_be_focused()
             assert not api(base, "arbol").get("profes")
 
-            # 1c · Guardar: ficha creada y al catálogo
+            # 1c · Enviar: la ficha nace «pendiente» y la página dice que espera la aprobación (no entra al catálogo)
             f.locator("#p-nombre").fill("Ana María Ruiz")
             f.locator('input[value="pt"]').check()
             f.locator('button[type="submit"]').click()
-            page.wait_for_url("**/tableros.html")
+            expect(page.get_by_role("heading", name="Tu solicitud está en revisión")).to_be_visible()
+            assert "tableros.html" not in page.url
             ficha = api(base, "arbol")["profes"]["g1"]
             assert ficha["nombre"] == "Ana María Ruiz", ficha
             assert ficha["idiomas"] == {"es": True, "pt": True}, ficha
-            assert ficha["idioma"] == "varios" and ficha["estado"] == "aprobado" and ficha["correo"] == "ana@ejemplo.co", ficha
+            assert ficha["idioma"] == "varios" and ficha["estado"] == "pendiente" and ficha["correo"] == "ana@ejemplo.co", ficha
+            sin_desborde(page, "solicitud en revisión 1366")
+            # al volver sigue pendiente: no se aprueba sola
+            page.goto(base + "/entrar.html")
+            expect(page.get_by_role("heading", name="Tu solicitud está en revisión")).to_be_visible()
+            assert api(base, "arbol")["profes"]["g1"]["estado"] == "pendiente"
+            # el catálogo la trata como visitante y el panel la devuelve a Entrar
+            page.goto(base + "/panel.html")
+            page.wait_for_url("**/entrar.html?volver=panel.html")
+            # la administración aprueba: entra
+            arbol = api(base, "arbol"); arbol["profes"]["g1"]["estado"] = "aprobado"
+            api(base, "semilla", {"arbol": arbol})
+            page.goto(base + "/entrar.html")
+            page.wait_for_url("**/tableros.html")
             ctx.close()
 
             # 1d · Un solo idioma: idioma = ese idioma
@@ -121,7 +135,8 @@ def main() -> int:
             sin_desborde(page, "confirmar es 390")
             f.locator('input[value="en"]').check()
             f.locator('button[type="submit"]').click()
-            page.wait_for_url("**/tableros.html")
+            expect(page.get_by_role("heading", name="Tu solicitud está en revisión")).to_be_visible()
+            sin_desborde(page, "solicitud en revisión 390")
             ficha = api(base, "arbol")["profes"]["g1"]
             assert ficha["idioma"] == "en" and ficha["idiomas"] == {"en": True} and ficha["nombre"] == "Ana Ruiz", ficha
             ctx.close()

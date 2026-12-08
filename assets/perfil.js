@@ -38,6 +38,7 @@
       enl_ver: 'Ver mi progreso',
       enl_usado: 'Este enlace ya se usó con otra cuenta de Google. Pídele a tu profe uno nuevo.',
       enl_otra: 'Tu cuenta ya está unida a otra ficha de {profe}. Pídele que te dé un solo enlace.',
+      enl_propio: 'Este enlace es de tu estudiante y esta es tu cuenta de profe. Envíaselo: lo abre con su propia cuenta de Google.',
       enl_vencido: 'Este enlace ya no funciona',
       enl_vencido_texto: 'Tu profe lo cambió. Pídele el nuevo.',
       hola: 'Hola, {nombre}',
@@ -110,6 +111,7 @@
       enl_ver: 'See my progress',
       enl_usado: 'This link was already used with another Google account. Ask your teacher for a new one.',
       enl_otra: 'Your account is already linked to another record of {profe}. Ask them for a single link.',
+      enl_propio: 'This link belongs to your student and this is your teacher account. Send it to them: they open it with their own Google account.',
       enl_vencido: 'This link no longer works',
       enl_vencido_texto: 'Your teacher changed it. Ask them for the new one.',
       cifra_clases: 'lessons taken',
@@ -182,6 +184,7 @@
       enl_ver: 'Ver meu progresso',
       enl_usado: 'Este link já foi usado com outra conta do Google. Peça um novo ao seu professor.',
       enl_otra: 'Sua conta já está unida a outra ficha de {profe}. Peça um link só.',
+      enl_propio: 'Este link é do seu aluno e esta é a sua conta de professor. Envie para ele: ele abre com a própria conta do Google.',
       enl_vencido: 'Este link não funciona mais',
       enl_vencido_texto: 'Seu professor trocou o link. Peça o novo.',
       cifra_clases: 'aulas feitas',
@@ -349,6 +352,7 @@
         if (m === 'enlace-vencido') { estado.textContent = t('enl_vencido_texto'); return; }
         if (m === 'enlace-usado') { estado.textContent = t('enl_usado'); return; }
         if (m === 'otra-ficha') { estado.textContent = t('enl_otra', { profe }); return; }
+        if (m === 'enlace-propio') { estado.textContent = t('enl_propio'); return; }
         console.warn(e);
         estado.textContent = W.LA && W.LA.motivo ? W.LA.motivo(e) : t('error');
       }
@@ -524,7 +528,7 @@
            mej.errores.length ? h('ul.pf__errores', null, mej.errores.map(e => h('li.pf__error', null,
              h('span.pf__mal', null, h('span.visually-hidden', { text: t('escribiste') + ': ' }), h('del', { lang: lenguaDe(e.tablero), text: e.escrito || '—' })),
              h('span.pf__bien', null, h('span.visually-hidden', { text: t('correcto') + ': ' }), h('ins', { lang: lenguaDe(e.tablero), text: e.correcto }))))) : null,
-           mej.tipo ? h('p.pf__cuesta', { text: t('cuesta', { tipo: t('tipo_' + mej.tipo.tipo) === 'tipo_' + mej.tipo.tipo ? mej.tipo.tipo : t('tipo_' + mej.tipo.tipo), pct: mej.tipo.pct }) }) : null]
+           mej.tipo ? h('p.pf__cuesta', { text: t('cuesta', { tipo: TX.es['tipo_' + mej.tipo.tipo] ? t('tipo_' + mej.tipo.tipo) : mej.tipo.tipo, pct: mej.tipo.pct }) }) : null]
         : h('p.pr-muted', { text: t('sin_mejorar') })),
       seccion(t('vistos'), 'data-pf-vistos', vistos.length
         ? [...Object.keys(P.vistosPorNivel).map(nv => {

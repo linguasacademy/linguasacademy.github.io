@@ -341,6 +341,8 @@
     }
     const en = await leer(f, 'enlaces/' + cod).catch(() => null);
     if (!en || !en.profe || !en.alumno) throw vencido();
+    /* el profe abrió el enlace de su estudiante con su propia sesión: no lo gasta */
+    if (en.profe === u.uid) throw new Error('enlace-propio');
     const profe = en.profe, alumno = en.alumno, nombreProfe = String(en.nombreProfe || '').slice(0, 80);
     const r = { profe, nombreProfe, alumno };
     const marcar = () => f.db.ref('estudiantes/' + u.uid + '/profes/' + profe).set(nombreProfe || true);
@@ -430,6 +432,9 @@
     /* unido por enlace: se desune (la ficha y su historial siguen siendo del profe) */
     const ficha = await leer(f, 'cuentaEn/' + uid + '/' + uidProfe).catch(() => null);
     if (ficha && ficha !== uid) {
+      /* primero su nombre y su cuenta en la ficha del profe: sin eso seguiría leyendo la ficha */
+      await f.db.ref('alumnos/' + uidProfe + '/' + ficha + '/cuentaNombre').remove().catch(e => console.warn(e));
+      await f.db.ref('alumnos/' + uidProfe + '/' + ficha + '/cuenta').remove();
       await f.db.ref('cuentaEn/' + uid + '/' + uidProfe).remove();
       await f.db.ref('estudiantes/' + uid + '/profes/' + uidProfe).remove();
       return;
