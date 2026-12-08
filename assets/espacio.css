@@ -17,6 +17,8 @@
 .pest__tab[aria-selected="true"]::after { background: var(--action); }
 .pest__tab:focus-visible { outline: 3px solid var(--en); outline-offset: -3px; border-radius: var(--r-sm); }
 @media (hover: hover) and (pointer: fine) { .pest__tab:hover { color: var(--ink); } }
+/* Teléfono estrecho: las tres pestañas caben enteras (sin pestañas escondidas tras un desplazamiento invisible) */
+@media (max-width: 479px) { .pest { gap: 0; } .pest__tab { flex: 1 1 auto; padding: 0 8px; } }
 
 .esp { display: grid; gap: 28px; }
 .esp[hidden] { display: none; }
