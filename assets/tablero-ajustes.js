@@ -30,8 +30,26 @@
   var st = D.createElement('style');
   st.id = 'laAjustes';
   st.textContent =
-    '#escena>#lamina{width:100%;max-width:min(1040px,100%)!important;margin-left:auto!important;margin-right:auto!important}';
+    '#escena>#lamina{width:100%;max-width:min(1040px,100%)!important;margin-left:auto!important;margin-right:auto!important}' +
+    /* sin los circulitos de avance en la barra (8 dic. 2026, Arley: no hacen falta); queda su espacio flexible */
+    '#top #prog,#top .tprog{visibility:hidden!important;pointer-events:none!important}';
   D.head.appendChild(st);
+
+  /* ---------- 1c · barra de desplazamiento del menú lateral (8 dic. 2026) ----------
+     El menú tiene las esquinas redondeadas y la barra que sube y baja salía cuadrada, pegada
+     al borde de punta a punta. Ahora es fina, redondeada, con el color del tablero, y no llega
+     a las esquinas. Firefox no admite esas formas: allí queda fina y del mismo color. */
+  var sb = D.createElement('style');
+  sb.id = 'laScroll';
+  sb.textContent =
+    '#lado::-webkit-scrollbar,#indice::-webkit-scrollbar{width:10px}' +
+    '#lado::-webkit-scrollbar-track,#indice::-webkit-scrollbar-track{background:transparent;margin:16px 0}' +
+    '#lado::-webkit-scrollbar-thumb,#indice::-webkit-scrollbar-thumb{background:rgba(30,63,47,.28);border-radius:999px;border:3px solid transparent;background-clip:padding-box}' +
+    '#lado::-webkit-scrollbar-thumb:hover,#indice::-webkit-scrollbar-thumb:hover{background-color:rgba(30,63,47,.5)}' +
+    '#lado::-webkit-scrollbar-button,#indice::-webkit-scrollbar-button{display:none;height:0}' +
+    '#lado::-webkit-scrollbar-corner,#indice::-webkit-scrollbar-corner{background:transparent}' +
+    '@supports not selector(::-webkit-scrollbar){#lado,#indice{scrollbar-width:thin;scrollbar-color:rgba(30,63,47,.35) transparent}}';
+  D.head.appendChild(sb);
 
   /* ---------- 1a · ajuste al tamaño de pantalla (fase 6, 8 dic. 2026) ----------
      Solo en los tableros que lo piden con <body data-ajuste="pantalla">
@@ -70,13 +88,53 @@
     css.textContent =
       '@media (hover:hover) and (pointer:fine){' +
       'body.laTop #zonaTop{pointer-events:none}' +
-      'body.laTop #top{transform:translateY(calc(-100% - 10px))!important;transition:transform .28s cubic-bezier(.23,1,.32,1)!important}' +
-      'body.laTop.laTopVer #top,body.laTop #top:focus-within{transform:none!important}}' +
+      'body.laTop #top{transform:translateY(calc(-100% - var(--laTopT,8px) - 12px))!important;transition:transform .28s cubic-bezier(.23,1,.32,1)!important}' +
+      'body.laTop.laTopVer #top,body.laTop #top:focus-within{transform:none!important}' +
+      /* la barra que baja va con el tablero (8 dic. 2026, Arley): dentro de la lámina, al lado del menú lateral,
+         sin tocar sus bordes y con todas las esquinas redondeadas; solo el nombre del sitio, sin el título del tablero */
+      'body.laTop #top{top:var(--laTopT,8px)!important;left:var(--laTopL,8px)!important;right:auto!important;width:max-content!important;max-width:var(--laTopW,calc(100vw - 16px))!important;border-radius:16px!important}' +
+      /* estilo compacto, como la barra de la sala en vivo (8 dic. 2026, Arley): solo el ancho de su contenido,
+         centrada sobre la lámina, fondo oscuro translúcido, sombra suave y botones en píldora */
+      'body.laTop #top{height:auto!important;min-height:0!important;padding:6px!important;gap:6px!important;background:#12303Aee!important;border:0!important;box-shadow:0 6px 20px #0005!important;flex-wrap:nowrap}' +
+      'body.laTop #top #prog,body.laTop #top .tprog{display:none!important}' +
+      'body.laTop #top #bMenu,body.laTop #top #bAnt,body.laTop #top #bInicio,body.laTop #top #bSig{background:#ffffff1f!important;border-radius:10px!important;min-height:36px}' +
+      'body.laTop #top #bMenu:hover,body.laTop #top #bAnt:hover,body.laTop #top #bInicio:hover,body.laTop #top #bSig:hover{background:#ffffff33!important}' +
+      'body.laTop #top .tnav{gap:6px;border:0!important;padding:0!important;margin:0!important}' +
+      'body.laTop .tmenu span{display:inline!important}}' +
       '@media (prefers-reduced-motion:reduce){body.laTop #top{transition:none!important}}';
     D.head.appendChild(css);
     D.body.classList.add('laTop');
     var visible = false, tOcultar = null, ENTRA = 24, MARGEN = 40, RETARDO = 700;
+    var raiz = D.documentElement;
+    function ancho() {
+      var lam = D.getElementById('lamina');
+      if (!lam) return;
+      var r = lam.getBoundingClientRect();
+      if (!r.width) return;
+      var M = 10;   /* separación de los bordes de la lámina */
+      var L = Math.max(8, Math.round(r.left + M)), R = Math.max(8, Math.round(W.innerWidth - r.right + M));
+      raiz.style.setProperty('--laTopT', Math.max(8, Math.round(r.top + M)) + 'px');
+      /* tan ancha como su contenido y centrada sobre la lámina; nunca más ancha que la lámina */
+      var maxW = Math.max(320, W.innerWidth - L - R);
+      raiz.style.setProperty('--laTopW', maxW + 'px');
+      var w = Math.min(top.offsetWidth || maxW, maxW);
+      var izq = Math.round(r.left + r.width / 2 - w / 2);
+      izq = Math.min(Math.max(8, izq), Math.max(8, W.innerWidth - w - 8));
+      raiz.style.setProperty('--laTopL', izq + 'px');
+    }
+    ancho();
+    W.addEventListener('resize', ancho);
+    setTimeout(ancho, 800);
+    /* se mueve con el tablero: al ocultar o mostrar el menú lateral, o cuando cambia la lámina */
+    if (W.ResizeObserver) {
+      var ro = new ResizeObserver(function () { ancho(); });
+      ['lamina', 'lado', 'escena', 'top'].forEach(function (id) { var el = D.getElementById(id); if (el) ro.observe(el); });
+    }
+    var app = D.getElementById('app');
+    if (app && W.MutationObserver) new MutationObserver(function () { setTimeout(ancho, 30); }).observe(app, { attributes: true, attributeFilter: ['class'] });
+    if (W.MutationObserver) new MutationObserver(function () { setTimeout(ancho, 30); }).observe(D.body, { attributes: true, attributeFilter: ['class'] });
     function mostrar() {
+      ancho();
       if (tOcultar) { clearTimeout(tOcultar); tOcultar = null; }
       if (!visible) { visible = true; D.body.classList.add('laTopVer'); }
     }
@@ -92,7 +150,147 @@
       }
     }, { passive: true });
     D.documentElement.addEventListener('mouseleave', function () { ocultarLuego(); });
+
   })();
+
+  /* ---------- 1d · consignas en español o en inglés (8 dic. 2026) ----------
+     Pedido de Arley: en cada tablero se pueden cambiar las consignas (el «para qué», los pasos
+     y la línea de instrucción de cada pestaña) entre español e inglés, con un selector en la
+     barra de arriba, junto al avance. Los tableros con consignas en portugués también ofrecen PT.
+     Las traducciones vienen DENTRO del tablero cifrado, en window.LA_CONSIGNAS:
+       { base: 'en' | 'es' | 'pt', t: { '<consigna original>': { es: '…', en: '…' } } }
+     Sin ese mapa no aparece el selector. Solo cambia el texto de las consignas; los ejercicios no.
+     En la sala en vivo el profe elige y el estudiante ve lo mismo (salas/<sala>/d/la-consignas). */
+  (function esperar(n) {
+    /* este archivo puede llegar antes que los scripts del tablero: se espera el mapa unos segundos */
+    if (W.LA_CONSIGNAS && D.getElementById('lamina')) return consignas();
+    if (n < 100) setTimeout(function () { esperar(n + 1); }, 150);
+  })(0);
+  function consignas() {
+    if (D.getElementById('laLengua')) return;
+    var MAPA = W.LA_CONSIGNAS;
+    var top = D.getElementById('top'), lam = D.getElementById('lamina');
+    if (!MAPA || !MAPA.t || !top || !lam) return;
+    var BASE = /^(es|en|pt)$/.test(MAPA.base) ? MAPA.base : 'es';
+    var NOM = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
+    var qs = new URLSearchParams(location.search);
+    var SALA = (qs.get('sala') || '').replace(/[^a-z0-9]/gi, '').slice(0, 24);
+    var COMO_ALUMNO = qs.get('como') === 'estudiante';
+    var esAlumno = function () { return COMO_ALUMNO || (!!SALA && W.LA_PROFE === false); };
+    var CK = 'la-consignas:' + NOM, DOCC = 'la-consignas';
+    var LENGUAS = BASE === 'pt' ? ['es', 'en', 'pt'] : ['es', 'en'];
+    var NOMBRES = { es: 'Consignas en español', en: 'Instructions in English', pt: 'Consignas em português' };
+
+    /* índice por texto (sin etiquetas ni espacios de más), para reconocer la consigna ya pintada */
+    var norm = function (s) { return String(s || '').replace(/\s+/g, ' ').trim(); };
+    var tmp = D.createElement('template');
+    var texto = function (html) { tmp.innerHTML = html; return norm(tmp.content.textContent); };
+    var IDX = {};
+    Object.keys(MAPA.t).forEach(function (k) { IDX[texto(k)] = MAPA.t[k]; });
+
+    var lengua = BASE;
+    try { var g = sessionStorage.getItem(CK); if (LENGUAS.indexOf(g) >= 0) lengua = g; } catch (e) {}
+
+    var SEL = '.instr__para,.pasos>li,.instr>span,p.consigna';
+    function traducir() {
+      var ns = lam.querySelectorAll(SEL);
+      for (var i = 0; i < ns.length; i++) {
+        var n = ns[i];
+        /* si el tablero volvió a pintar el nodo, lo que hay ahora es el original */
+        if (n.__laOrig === undefined || n.innerHTML !== n.__laPuesto) n.__laOrig = n.innerHTML;
+        var e = IDX[texto(n.__laOrig)];
+        var html = (lengua !== BASE && e && e[lengua]) ? e[lengua] : n.__laOrig;
+        if (n.innerHTML !== html) n.innerHTML = html;
+        n.__laPuesto = n.innerHTML;
+        var caja = n.closest('.instr');
+        if (caja) caja.setAttribute('lang', lengua === 'en' ? 'en' : lengua === 'pt' ? 'pt-BR' : 'es');
+      }
+    }
+    var pendiente = false;
+    function luego() {
+      if (pendiente) return;
+      pendiente = true;
+      (W.requestAnimationFrame || setTimeout)(function () { pendiente = false; traducir(); });
+    }
+    new MutationObserver(luego).observe(lam, { childList: true, subtree: true, characterData: true });
+
+    /* el selector, junto al avance (#prog), solo para el profe */
+    var cs = D.createElement('style');
+    cs.id = 'laConsignasStyle';
+    cs.textContent =
+      '#laLengua{display:inline-flex;align-items:center;flex:none;gap:2px;padding:2px;border-radius:10px;background:#ffffff1a}' +
+      '#laLengua[hidden]{display:none}' +
+      '#laLengua button{all:unset;box-sizing:border-box;cursor:pointer;min-width:34px;height:24px;padding:0 8px;border-radius:8px;text-align:center;' +
+      'font:600 12px/24px var(--mono,ui-monospace,monospace);letter-spacing:.06em;color:#fff;opacity:.75}' +
+      '#laLengua button:hover{opacity:1;background:#ffffff1f}' +
+      '#laLengua button[aria-pressed=true]{opacity:1;background:#fff;color:var(--tinta,var(--bosque,#1E3F2F))}' +
+      '#laLengua button:focus-visible{outline:2px solid #F4B51E;outline-offset:1px}' +
+      /* en el celular la barra va justa: botones más angostos para que quepa todo */
+      '@media (max-width:600px){#laLengua{gap:0;padding:1px}#laLengua button{min-width:24px;padding:0 4px;font-size:11px;letter-spacing:.02em}}' +
+      '@media print{#laLengua{display:none}}';
+    D.head.appendChild(cs);
+    var caja = D.createElement('div');
+    caja.id = 'laLengua';
+    caja.setAttribute('role', 'group');
+    caja.setAttribute('aria-label', 'Idioma de las consignas');
+    caja.title = 'Idioma de las consignas';
+    var botones = {};
+    LENGUAS.forEach(function (l) {
+      var b = D.createElement('button');
+      b.type = 'button';
+      b.textContent = l.toUpperCase();
+      b.title = NOMBRES[l];
+      b.setAttribute('lang', l);
+      b.addEventListener('click', function () { elegir(l, true); });
+      botones[l] = b;
+      caja.appendChild(b);
+    });
+    var prog = D.getElementById('prog');
+    if (prog && prog.parentNode === top) top.insertBefore(caja, prog.nextSibling);
+    else { var cr = D.getElementById('crono'); if (cr && cr.parentNode === top) top.insertBefore(caja, cr); else top.appendChild(caja); }
+    if (esAlumno()) caja.hidden = true;
+
+    function marcar() {
+      for (var l in botones) botones[l].setAttribute('aria-pressed', l === lengua ? 'true' : 'false');
+    }
+    function app(nombre) {
+      if (!W.firebase || !W.firebase.apps) return null;
+      for (var i = 0; i < W.firebase.apps.length; i++) if (W.firebase.apps[i].name === nombre) return W.firebase.apps[i];
+      return null;
+    }
+    function ref() {
+      var a = (COMO_ALUMNO && app('vista-estudiante')) || app('[DEFAULT]');
+      return a && SALA ? a.database().ref('salas/' + SALA + '/d/' + DOCC) : null;
+    }
+    function elegir(l, delProfe) {
+      if (LENGUAS.indexOf(l) < 0) return;
+      lengua = l;
+      try { sessionStorage.setItem(CK, l); } catch (e) {}
+      marcar();
+      traducir();
+      if (delProfe && !esAlumno()) {
+        var r = ref();
+        if (r) r.set({ j: JSON.stringify({ l: l }), t: W.firebase.database.ServerValue.TIMESTAMP })
+          .catch(function (e) { console.warn('[consignas] no se pudo guardar en la sala:', e); });
+      }
+    }
+    marcar();
+    traducir();
+
+    /* sala en vivo: el estudiante sigue al profe; el profe que recarga recupera su elección */
+    if (SALA) {
+      var intentos = 0;
+      (function escuchar() {
+        var r = ref();
+        if (!r) { if (++intentos < 40) setTimeout(escuchar, 500); return; }
+        r.on('value', function (s) {
+          var v = s.val(), l = null;
+          try { l = v && JSON.parse(v.j).l; } catch (e) {}
+          if (l && l !== lengua) elegir(l, false);
+        }, function () {});
+      })();
+    }
+  }
 
   /* ---------- 2 · enlace de la tarea con entrega ---------- */
   var NOMBRE = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
