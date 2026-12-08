@@ -80,6 +80,12 @@
     extraerScripts(doc.head, document.head);
     extraerScripts(doc.body, document.body);
 
+    /* Colores y medidas del sitio: tokens.css va antes que el CSS del tablero (fase 6) */
+    const tk = document.createElement('link');
+    tk.setAttribute('rel', 'stylesheet');
+    tk.setAttribute('href', 'assets/tokens.css?v=1');
+    document.head.insertBefore(tk, document.head.firstChild);
+
     /* Sin créditos de fotos: las imágenes son de uso libre */
     const sc = document.createElement('script');
     sc.src = 'assets/sin-creditos.js?v=2';
