@@ -12,6 +12,7 @@
      clases/<uidProfe>/<id>       { inicio, zona, tablero, estudiantes, grupo?, sala?, hecha?, nota? }
      clasesDe/<uidEst>/<uidProfe>/<id>  true
      notas/<uidProfe>/<uidEst>    texto privado del profe
+     avance/<uidProfe>/<ficha>/<tablero>  { t, titulo, d } tablero a medias (avance.js)
    ===================================================================== */
 (() => {
   'use strict';
@@ -122,6 +123,7 @@
     if (a && COD16.test(a.enlace || '')) await f.db.ref('enlaces/' + a.enlace).remove().catch(() => {});
     await f.db.ref('alumnos/' + uid + '/' + uidEst).remove();
     await f.db.ref('clasesDe/' + uidEst + '/' + uid).remove().catch(() => {});
+    await f.db.ref('avance/' + uid + '/' + uidEst).remove().catch(() => {});
     const gs = await leer(f, 'grupos/' + uid).catch(() => null) || {};
     for (const [g, v] of Object.entries(gs)) if (v.estudiantes && v.estudiantes[uidEst]) await f.db.ref('grupos/' + uid + '/' + g + '/estudiantes/' + uidEst).remove();
     /* sale de las clases que aún no se dan (las hechas quedan en su historial); una clase sin nadie se borra */
@@ -436,7 +438,24 @@
     await f.db.ref('clasesDe/' + uid + '/' + uidProfe).remove().catch(() => {});
   }
 
-  window.LA_ESPACIO = { id10, invitacion, nuevaInvitacion, enlaceDe, cambiarEnlace, alumnos, actualizarAlumno, quitarAlumno,
+  /* Tableros a medias (avance.js): avance/<profe>/<ficha>/<tablero> = { t, titulo, d }.
+     Lista plana, lo más reciente primero, sin los documentos (d), que solo usa el tablero. */
+  async function aMedias() {
+    const { f, uid } = await yo();
+    const v = (await leer(f, 'avance/' + uid)) || {};
+    const out = [];
+    for (const ficha in v) for (const tablero in (v[ficha] || {})) {
+      const x = v[ficha][tablero] || {};
+      out.push({ ficha, tablero, titulo: x.titulo || '', t: x.t || 0 });
+    }
+    return out.sort((a, b) => b.t - a.t);
+  }
+  async function quitarAMedias(ficha, tablero) {
+    const { f, uid } = await yo();
+    await f.db.ref('avance/' + uid + '/' + ficha + '/' + tablero).remove();
+  }
+
+  window.LA_ESPACIO = { id10, aMedias, quitarAMedias, invitacion, nuevaInvitacion, enlaceDe, cambiarEnlace, alumnos, actualizarAlumno, quitarAlumno,
     grupos, guardarGrupo, borrarGrupo, clases, guardarClase, borrarClase, marcarHecha, abrirClase, fechaLocal,
     ficha, avance, nota, guardarNota,
     unirse, unirseConEnlace, miPerfil, dejarProfe, miAgenda, misTareas };
