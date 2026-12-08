@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import re
 import sys
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -267,9 +268,11 @@ def agenda(browser, base):
     expect(page.locator("[data-grupo]")).to_contain_text("2")
 
     # individual, de dos y de grupo; la agenda las ordena por fecha
-    nueva_clase(page, "2026-12-10", "18:00", ["Ángela"])
-    nueva_clase(page, "2026-12-08", "09:30", ["Valentina Ríos", "Bruno"])
-    nueva_clase(page, "2026-12-09", "18:00", grupo="Martes B1")
+    # fechas siempre futuras (con fechas fijas la prueba caducaba: la agenda rechaza horas pasadas)
+    dia = lambda n: (date.today() + timedelta(days=n)).isoformat()
+    nueva_clase(page, dia(4), "18:00", ["Ángela"])
+    nueva_clase(page, dia(2), "09:30", ["Valentina Ríos", "Bruno"])
+    nueva_clase(page, dia(3), "18:00", grupo="Martes B1")
     clases = page.locator("[data-clase]")
     expect(clases).to_have_count(3)
     expect(clases.nth(0)).to_contain_text("Bruno")
@@ -388,14 +391,17 @@ def perfil(browser, base):
     """Tarea 7 · perfil completo del estudiante."""
     EST2 = {"uid": "est2", "isAnonymous": False, "provider": "google.com", "email": "bru@ejemplo.co", "displayName": "Bruno"}
     entrega = {"nombre": "Vale", "clave": "vale", "fecha": 1795200000000, "puntaje": {"aciertos": 5, "total": 6}, "lengua": "es"}
+    # clases futuras siempre a las 23:00 UTC (18:00 en Bogotá, 20:00 en São Paulo); con fechas fijas la prueba caducaba
+    base_ = datetime.now(timezone.utc).replace(hour=23, minute=0, second=0, microsecond=0) + timedelta(days=40)
+    PROX1, PROX2 = int(base_.timestamp() * 1000), int((base_ + timedelta(days=5)).timestamp() * 1000)
     semilla(base,
             alumnos={"profe1": {"est1": {"nombre": "Valentina Ríos", "unido": 1}, "est2": {"nombre": "Bruno", "unido": 2}},
                      "profe2": {"est1": {"nombre": "Valentina Ríos", "unido": 1}}},
             estudiantes={"est1": {"nombre": "Valentina Ríos", "creado": 1, "profes": {"profe1": "Ana Gómez", "profe2": "Bea"}},
                          "est2": {"nombre": "Bruno", "creado": 2, "profes": {"profe1": "Ana Gómez"}}},
-            clases={"profe1": {"c000000001": {"inicio": 1800054000000, "zona": "America/Bogota", "tablero": "a1-mucho-gusto", "estudiantes": {"est1": True}, "sala": "sala000001"},
+            clases={"profe1": {"c000000001": {"inicio": PROX1, "zona": "America/Bogota", "tablero": "a1-mucho-gusto", "estudiantes": {"est1": True}, "sala": "sala000001"},
                                "c000000003": {"inicio": 1795186800000, "zona": "America/Bogota", "tablero": "a2-me-lo-llevo", "estudiantes": {"est1": True}, "hecha": True}},
-                    "profe2": {"c000000002": {"inicio": 1800486000000, "zona": "America/Sao_Paulo", "tablero": "b1-yo-que-tu", "estudiantes": {"est1": True}}}},
+                    "profe2": {"c000000002": {"inicio": PROX2, "zona": "America/Sao_Paulo", "tablero": "b1-yo-que-tu", "estudiantes": {"est1": True}}}},
             clasesDe={"est1": {"profe1": {"c000000001": True, "c000000003": True}, "profe2": {"c000000002": True}}},
             tareas={"t000000001": {"dueno": "profe1", "tablero": "a1-mucho-gusto", "creada": 5, "para": "est1"},
                     "t000000002": {"dueno": "profe2", "tablero": "a2-me-lo-llevo", "creada": 6, "para": "est1", "entregas": {"est1": entrega}}},
