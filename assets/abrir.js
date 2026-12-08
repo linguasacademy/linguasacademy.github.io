@@ -93,7 +93,7 @@
 
     /* Tablero centrado y enlace de la tarea con código de entrega (28 nov. 2026) */
     const aj = document.createElement('script');
-    aj.src = 'assets/tablero-ajustes.js?v=7';
+    aj.src = 'assets/tablero-ajustes.js?v=8';
     document.head.appendChild(aj);
 
     if (esProfe) {
