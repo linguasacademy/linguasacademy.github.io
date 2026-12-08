@@ -345,3 +345,29 @@ test('ClasesDe y TareasDe · solo para estudiantes propios; el estudiante limpia
   /* borrar una tarea dirigida: el dueño borra la tarea y su índice en la misma operación (root = antes) */
   assert.equal(ok(rules.canWrite(`tareasDe/est1/${C}`, null, PROFE, con)), true);
 });
+
+/* ---------- estudiantes sin cuenta (8 dic. 2026): el profe escribe su nombre al abrir un tablero ---------- */
+const MANUAL = 'm0a1b2c3d4';
+const sinCuenta = (extra = {}) => ({ nombre: 'Julián Pérez', unido: AHORA, manual: true, ...extra });
+
+test('Sin cuenta · PROFE aprobado crea alumnos/PROFE/m… con manual: true; nadie más, ni con otra forma de id', () => {
+  const db = base();
+  assert.equal(ok(rules.canWrite(`alumnos/profe1/${MANUAL}`, sinCuenta(), PROFE, db)), true, 'PROFE crea');
+  assert.equal(ok(rules.canWrite(`alumnos/profe1/${MANUAL}`, sinCuenta(), OTRO_PROFE, db)), false, 'otro profe');
+  assert.equal(ok(rules.canWrite(`alumnos/profe1/${MANUAL}`, sinCuenta(), EST, db)), false, 'un estudiante');
+  assert.equal(ok(rules.canWrite(`alumnos/profe4/${MANUAL}`, sinCuenta(), RECHAZADO, db)), false, 'profe no aprobado');
+  assert.equal(ok(rules.canWrite('alumnos/profe1/est9', sinCuenta(), PROFE, db)), false, 'id que no es de estudiante sin cuenta');
+  assert.equal(ok(rules.canWrite(`alumnos/profe1/${MANUAL}`, sinCuenta({ manual: null }), PROFE, db)), false, 'sin manual: true');
+  assert.equal(ok(rules.canWrite(`alumnos/profe1/${MANUAL}`, sinCuenta({ nombre: '' }), PROFE, db)), false, 'nombre vacío');
+  assert.equal(ok(rules.canWrite(`alumnos/profe1/${MANUAL}`, sinCuenta({ nombre: 'x'.repeat(81) }), PROFE, db)), false, 'nombre > 80');
+  const conEl = base({ alumnos: { profe1: { [MANUAL]: sinCuenta() } } });
+  assert.equal(ok(rules.canWrite(`alumnos/profe1/${MANUAL}/nivel`, 'A2', PROFE, conEl)), true, 'PROFE le pone nivel');
+  assert.equal(ok(rules.canWrite(`alumnos/profe1/${MANUAL}`, null, PROFE, conEl)), true, 'PROFE lo quita');
+});
+
+test('Sin cuenta · PROFE guarda una clase hecha con él y lo apunta en clasesDe', () => {
+  const db = base({ alumnos: { profe1: { [MANUAL]: sinCuenta() } } });
+  const hoy = { inicio: AHORA, zona: 'America/Bogota', tablero: 'a1-mucho-gusto', estudiantes: { [MANUAL]: true }, hecha: true };
+  assert.equal(ok(rules.canWrite('clases/profe1/c000000009', hoy, PROFE, db)), true, 'la clase');
+  assert.equal(ok(rules.canWrite(`clasesDe/${MANUAL}/profe1/c000000009`, true, PROFE, db)), true, 'clasesDe');
+});
