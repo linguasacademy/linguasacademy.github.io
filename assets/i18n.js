@@ -5,6 +5,15 @@
    Al cambiar de idioma se avisa con el evento «la:idioma» en document.
    Para añadir un texto: ponle data-i18n="clave" en la página y escribe la clave en es, en y pt.
    Los títulos y descripciones de los tableros no se traducen (son contenido del curso). */
+
+/* Fundido entre páginas (site.css, @view-transition): si el navegador lo cancela antes de mostrar la página
+   (por ejemplo, cuando una página redirige al instante), la página se muestra igual, sin fundido. Esa
+   cancelación no es un error y no debe quedar en la consola. Este archivo va en el <head> del sitio. */
+addEventListener('unhandledrejection', e => {
+  const r = e.reason;
+  if (r && r.name === 'InvalidStateError' && /^Transition was aborted/.test(r.message || '')) e.preventDefault();
+});
+
 (() => {
   'use strict';
   const D = {

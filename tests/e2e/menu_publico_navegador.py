@@ -9,6 +9,9 @@ Uso: python3 tests/e2e/menu_publico_navegador.py
   Con sesión tampoco queda el enlace de la cuenta («Entrar» / «Mis tableros»): sobra junto a «Profesor».
 - Catálogo y Mi espacio son del profe: sin enlace a la zona de estudiantes y sin «Inicio» en el
   menú del teléfono (el logo ya lleva al inicio).
+- En todas las páginas, el botón del menú del teléfono es el ícono (tres rayas), sin la palabra «Menú»,
+  y cabe en su caja también a 320 px; al abrirlo cambia su etiqueta para el lector de pantalla.
+- En el espacio del profe, las tres pestañas (Estudiantes, Agenda, Tareas) caben enteras a 320 px.
 Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
 """
 from __future__ import annotations
@@ -73,6 +76,41 @@ def espacio_del_profe(browser, base):
         ctx.close()
 
 
+def boton_del_menu(browser, base):
+    for usuario, rutas in ((None, PAGINAS + ["/tableros.html"]), (tn.PROFE, ["/tableros.html", "/panel.html"])):
+        for ancho in (320, 390):
+            ctx = tn.contexto(browser, base, usuario=usuario, ancho=ancho, alto=740, movil=True)
+            page = ctx.new_page()
+            for ruta in rutas:
+                page.goto(base + ruta)
+                b = page.locator(".menu-btn")
+                expect(b).to_be_visible()
+                donde = f"{ruta} {ancho}{' (profe)' if usuario else ''}"
+                assert b.locator("svg.menu-btn__ico").count() == 1, f"{donde}: el botón del menú no es el ícono"
+                assert b.inner_text().strip() == "", f"{donde}: el botón del menú lleva texto: {b.inner_text()!r}"
+                cabe = page.evaluate("(() => { const e = document.querySelector('.menu-btn'); return e.scrollWidth <= e.clientWidth + 1; })()")
+                assert cabe, f"{donde}: el contenido se sale del botón del menú"
+                b.click()
+                assert b.get_attribute("aria-expanded") == "true", f"{donde}: el menú no abre"
+                assert "Cerrar" in (b.get_attribute("aria-label") or ""), f"{donde}: la etiqueta no cambia al abrir"
+                b.click()
+            ctx.close()
+
+
+def pestanas_caben(browser, base):
+    for ancho, lengua in ((320, "es"), (390, "es"), (320, "en"), (320, "pt")):
+        ctx = tn.contexto(browser, base, usuario=tn.PROFE, ancho=ancho, alto=740, movil=True)
+        page = ctx.new_page()
+        page.goto(base + "/panel.html?lang=" + lengua)
+        expect(page.locator(".pest__tab").last).to_be_visible()
+        r = page.evaluate("(() => { const p = document.querySelector('.pest'); const q = p.getBoundingClientRect();"
+                          " return [...p.querySelectorAll('.pest__tab')].map(t => { const b = t.getBoundingClientRect();"
+                          " return [t.textContent.trim(), b.left >= q.left - 1 && b.right <= q.right + 1]; }); })()")
+        cortadas = [t for t, cabe in r if not cabe]
+        assert not cortadas, f"panel {ancho} {lengua}: pestañas cortadas {cortadas}"
+        ctx.close()
+
+
 def main() -> int:
     proc, base = tn.servidor()
     try:
@@ -81,6 +119,8 @@ def main() -> int:
             solo_perfiles(browser, base)
             sin_registro_con_sesion(browser, base)
             espacio_del_profe(browser, base)
+            boton_del_menu(browser, base)
+            pestanas_caben(browser, base)
             browser.close()
     finally:
         proc.terminate()
