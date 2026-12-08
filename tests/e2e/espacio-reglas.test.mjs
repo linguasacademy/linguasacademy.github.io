@@ -543,3 +543,15 @@ test('Avance · el profe guarda y lee el avance de un tablero a nombre de su est
   assert.equal(ok(rules.canWrite('avanceD/profe1/est1/a1-mucho-gusto/x', { j: 'x'.repeat(65537), t: AHORA }, PROFE, db)), false, 'documento enorme');
   assert.equal(ok(rules.canWrite('avance/profe1/est1/a1-mucho-gusto', { ...ind, titulo: 'x'.repeat(201) }, PROFE, db)), false, 'título largo');
 });
+
+/* ------------------------------------------------------------ auditoría del 8 dic. 2026 */
+test('Dejar al profe · la cuenta unida por enlace se quita de la ficha y ya no lee nada de ella', () => {
+  const db = paso(unidoM(), `alumnos/profe1/${MANUAL}/cuentaNombre`, 'Valentina');
+  assert.equal(ok(rules.canWrite(`alumnos/profe1/${MANUAL}/cuentaNombre`, null, EST, db)), true, 'quita su nombre');
+  assert.equal(ok(rules.canWrite(`alumnos/profe1/${MANUAL}/cuenta`, null, EST, db)), true, 'quita su cuenta');
+  assert.equal(ok(rules.canWrite(`alumnos/profe1/${MANUAL}/cuenta`, null, EST2, db)), false, 'otra cuenta no');
+  assert.equal(ok(rules.canWrite(`alumnos/profe1/${MANUAL}/cuenta`, 'est2', EST, db)), false, 'no la cambia por otra');
+  const sin = paso(db, `alumnos/profe1/${MANUAL}/cuenta`, null);
+  assert.equal(ok(rules.canRead(`alumnos/profe1/${MANUAL}`, EST, sin)), false, 'ya no lee la ficha');
+  assert.equal(ok(rules.canRead(`clasesDe/${MANUAL}/profe1`, EST, sin)), false, 'ni sus clases');
+});

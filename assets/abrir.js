@@ -210,8 +210,10 @@
     chip.appendChild(boton);
     chip.appendChild(quienes);
     /* vivo.js repinta la barra (innerHTML) al mostrar «Abrir sala en vivo» o la sala: se vuelven a poner al final */
-    new MutationObserver(() => {
+    /* No en la barra plegada («Ocultar») ni en la pregunta «¿Cerrar la sala?», que son solo de vivo.js */
+    if (typeof MutationObserver === 'function') new MutationObserver(() => {
       if (!chip.isConnected) return;
+      if (chip.getAttribute('role') === 'alertdialog' || chip.querySelector('button.x[aria-expanded="false"]')) return;
       if (!chip.contains(boton)) chip.appendChild(boton);
       if (!chip.contains(quienes)) chip.appendChild(quienes);
     }).observe(chip, { childList: true });
@@ -271,7 +273,8 @@
         return m && m !== n && (m.split(' ').some(p => p.startsWith(n)) || m.includes(n) || n.includes(m));
       }).slice(0, 3);
     };
-    async function guardar(nombre, otraPersona, fijo) {
+    /* La ficha de ese nombre en la lista del profe; si no está, se crea un estudiante sin cuenta */
+    async function fichaDe(nombre, otraPersona, fijo) {
       const a = app(), db = a.database(), uid = a.auth().currentUser.uid;
       const v = await alumnos();
       let est = fijo && v[fijo] ? fijo : otraPersona ? null : Object.keys(v).find(k => v[k] && sinTildes(v[k].nombre) === sinTildes(nombre));
@@ -279,6 +282,11 @@
         est = 'm' + azar(9);
         await db.ref('alumnos/' + uid + '/' + est).set({ nombre, unido: firebase.database.ServerValue.TIMESTAMP, manual: true });
       }
+      return { id: est, nombre: v[est] ? v[est].nombre : nombre };
+    }
+    async function guardar(nombre, otraPersona, fijo) {
+      const a = app(), db = a.database(), uid = a.auth().currentUser.uid;
+      const quien = await fichaDe(nombre, otraPersona, fijo), est = quien.id;
       let id = claseGuardada();
       const existe = id && (await db.ref('clases/' + uid + '/' + id + '/tablero').once('value')).val() === NOMBRE;
       if (existe) await db.ref('clases/' + uid + '/' + id + '/estudiantes/' + est).set(true);
@@ -290,21 +298,66 @@
       }
       try { sessionStorage.setItem(CK_CLASE, JSON.stringify({ id, t: Date.now() })); } catch (e) {}
       await db.ref('clasesDe/' + est + '/' + uid + '/' + id).set(true);
-      return { id: est, nombre: v[est] ? v[est].nombre : nombre };
+      return quien;
+    }
+    /* Otra clase, con otro estudiante, en la misma pestaña: el tablero se abre de nuevo para él
+       (su avance o desde el principio) y su clase se apunta aparte. */
+    async function cambiarA(nombre, otraPersona) {
+      enviar.disabled = true;
+      try {
+        const quien = await fichaDe(nombre, otraPersona);
+        if (window.LA_AVANCE) await window.LA_AVANCE.volcar().catch(() => {});
+        try { sessionStorage.removeItem(CK_CLASE); } catch (e) {}
+        location.href = location.pathname + '?con=' + quien.id;
+      } catch (err) {
+        enviar.disabled = false;
+        aviso.className = 'mal';
+        aviso.textContent = 'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.';
+      }
+    }
+    /* Ya hay alguien en esta clase y llega otro nombre: ¿clase en grupo o cambio de estudiante?
+       En grupo comparten el avance del tablero; el cambio no mezcla el avance de uno con el del otro.
+       Con la sala en vivo abierta solo cabe el grupo: para cambiar se cierra la sala. */
+    function elegir(nombre, otraPersona) {
+      const ya = !otraPersona && elegidos.some(x => sinTildes(x.nombre) === sinTildes(nombre));
+      if (!elegidos.length || ya) { confirmar(nombre, otraPersona); return; }
+      const con = elegidos.map(x => x.nombre).join(', ');
+      aviso.className = '';
+      aviso.textContent = SALA ? 'Se suma a la clase con ' + con + ' y comparten el avance. Para cambiar de estudiante, cierra la sala.'
+        : '¿Clase en grupo con ' + con + ', o cambias de estudiante?';
+      const fila = document.createElement('span');
+      fila.className = 'fila';
+      const grupo = document.createElement('button');
+      grupo.type = 'button'; grupo.className = 'cerrar'; grupo.textContent = 'Clase en grupo';
+      grupo.addEventListener('click', () => confirmar(nombre, otraPersona));
+      fila.appendChild(grupo);
+      if (!SALA) {
+        const cambio = document.createElement('button');
+        cambio.type = 'button'; cambio.className = 'cerrar'; cambio.textContent = 'Cambiar de estudiante';
+        cambio.addEventListener('click', () => cambiarA(nombre, otraPersona));
+        fila.appendChild(cambio);
+      }
+      aviso.appendChild(fila);
+      grupo.focus();
     }
 
     boton.addEventListener('click', () => { if (caja.hidden) abrirCaja(); else cerrar(); });
     caja.querySelector('.cerrar').addEventListener('click', cerrar);
     caja.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); cerrar(); } });
+    let restaurado = false, fallado = false;
+    function pintaQuienes() {
+      quienes.textContent = fallado ? 'Sin conexión: el avance no se está guardando. Recarga la página.'
+        : elegidos.length ? 'Con ' + elegidos.map(x => x.nombre).join(', ') + (restaurado ? ' · sigue donde quedó' : '') : '';
+      quienes.title = quienes.textContent;
+    }
     async function confirmar(nombre, otraPersona, fijo) {
       enviar.disabled = true; enviar.textContent = 'Guardando…';
       try {
         const quedo = await guardar(nombre, otraPersona, fijo);
         if (!elegidos.some(x => x.id === quedo.id)) elegidos.push(quedo);
-        quienes.textContent = 'Con ' + elegidos.map(x => x.nombre).join(', ');
+        pintaQuienes();
         /* tablero-ajustes.js deja en el tablero el enlace de la tarea de ese estudiante */
         document.dispatchEvent(new CustomEvent('la:estudiantes', { detail: elegidos.slice() }));
-        quienes.title = quienes.textContent;
         cerrar();
       } catch (err) {
         aviso.className = 'mal';
@@ -322,7 +375,7 @@
       try { v = await alumnos(); } catch (err) {}
       const igual = Object.keys(v).some(k => v[k] && sinTildes(v[k].nombre) === sinTildes(nombre));
       const cerca = igual ? [] : parecidos(v, nombre);
-      if (!cerca.length) { confirmar(nombre, false); return; }
+      if (!cerca.length) { elegir(nombre, false); return; }
       /* Se parece a alguien de la lista: se pregunta antes de crear un estudiante nuevo */
       aviso.textContent = '¿Es alguien de tu lista?';
       const fila = document.createElement('span');
@@ -330,22 +383,21 @@
       cerca.forEach(k => {
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'cerrar'; b.textContent = 'Es ' + v[k].nombre;
-        b.addEventListener('click', () => confirmar(v[k].nombre, false));
+        b.addEventListener('click', () => elegir(v[k].nombre, false));
         fila.appendChild(b);
       });
       const otra = document.createElement('button');
       otra.type = 'button'; otra.className = 'cerrar'; otra.textContent = 'Es otra persona';
-      otra.addEventListener('click', () => confirmar(nombre, true));
+      otra.addEventListener('click', () => elegir(nombre, true));
       fila.appendChild(otra);
       aviso.appendChild(fila);
       fila.firstChild.focus();
     });
 
-    /* avance.js encontró dónde quedó este estudiante la última vez y el tablero sigue desde ahí */
-    document.addEventListener('la:avance-restaurado', () => {
-      quienes.textContent = 'Con ' + elegidos.map(x => x.nombre).join(', ') + ' · sigue donde quedó';
-      quienes.title = quienes.textContent;
-    });
+    /* avance.js avisa: encontró dónde quedó este estudiante y el tablero sigue desde ahí, o no pudo leer
+       lo guardado (entonces no guarda encima y el profe recarga cuando vuelva la conexión) */
+    document.addEventListener('la:avance-restaurado', () => { restaurado = true; pintaQuienes(); });
+    document.addEventListener('la:avance-fallo', () => { fallado = true; pintaQuienes(); });
 
     /* «Continuar» desde Mi espacio abre el tablero con ?con=<ficha>: ese estudiante ya queda elegido */
     const con = (q.get('con') || '').replace(/[^0-9A-Za-z]/g, '').slice(0, 128);

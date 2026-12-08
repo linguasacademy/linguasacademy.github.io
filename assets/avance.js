@@ -9,6 +9,7 @@
    window.LA_AVANCE.espejo(ruta, datos)
                            en la sala en vivo, cada cambio del profe pasa por aquí.
    window.LA_AVANCE.todo() los documentos actuales, para sembrar la sala.
+   window.LA_AVANCE.aSala  la pone vivo.js en la sala: (clave, json) → escribe en salas/<sala>/d.
    Con estudiantes elegidos (evento la:estudiantes) cada cambio se copia,
    agrupado cada 600 ms, a avanceD/<profe>/<ficha>/<tablero>/<doc> = {j, t},
    y avance/<profe>/<ficha>/<tablero> = {t, titulo} queda como índice.
@@ -39,6 +40,13 @@
   const sucios = new Set();
   let fichas = CON ? [CON] : [];
   let reloj = null, carga = null, esperando = null;
+  /* si no se pudo leer lo guardado, no se guarda encima: se avisa y el profe recarga */
+  let sinLeer = false;
+  const fallo = e => {
+    console.warn('[avance] no se pudo leer:', e);
+    sinLeer = true;
+    document.dispatchEvent(new CustomEvent('la:avance-fallo'));
+  };
 
   const foto = k => ({
     exists: mem.has(k),
@@ -51,7 +59,7 @@
   async function volcar() {
     clearTimeout(reloj); reloj = null;
     if (esperando) await esperando;
-    if (!fichas.length || !sucios.size || !uid()) return;
+    if (sinLeer || !fichas.length || !sucios.size || !uid()) return;
     const claves = [...sucios].filter(k => mem.has(k) && mem.get(k).length <= MAX);
     sucios.clear();
     const t = Date.now(), titulo = String(document.title || NOMBRE).slice(0, 200);
@@ -84,7 +92,7 @@
     carga = (async () => {
       if (!CON || !uid()) return;
       try { (await lo(CON)).forEach((j, k) => { if (!mem.has(k)) mem.set(k, j); }); }
-      catch (e) { console.warn('[avance] no se pudo leer:', e); }
+      catch (e) { fallo(e); }
     })();
     return carga;
   }
@@ -118,11 +126,13 @@
         try {
           const guardado = await lo(nuevos[0]);
           if (guardado.size) {
-            guardado.forEach((j, k) => { mem.set(k, j); avisarOyentes(k); });
+            /* en la sala en vivo el tablero lee de la sala: lo guardado se escribe allí (vivo.js deja aSala) */
+            const aSala = window.LA_AVANCE.aSala;
+            guardado.forEach((j, k) => { mem.set(k, j); if (aSala) aSala(k, j); else avisarOyentes(k); });
             sucios.clear();
             document.dispatchEvent(new CustomEvent('la:avance-restaurado'));
           }
-        } catch (err) { console.warn('[avance] no se pudo leer:', err); }
+        } catch (err) { fallo(err); return; }
       }
       fichas = nuevos;
       mem.forEach((_, k) => sucios.add(k));
