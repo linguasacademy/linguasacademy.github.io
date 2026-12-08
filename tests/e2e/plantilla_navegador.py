@@ -104,14 +104,43 @@ def main() -> int:
             page.locator("#indice button").nth(2).click()
             page.locator("#lamina [data-ventana]").first.click()
             expect(page.locator("#velo")).to_be_visible()
+            for _ in range(4):
+                page.keyboard.press("Tab")
+            assert page.evaluate("!!document.activeElement.closest('#popup')"), "Tab se sale de la ventana abierta"
             page.keyboard.press("Escape")
             expect(page.locator("#velo")).to_be_hidden()
             foco = page.evaluate("document.activeElement && document.activeElement.hasAttribute('data-ventana')")
             assert foco, "al cerrar la ventana el foco no vuelve al botón que la abrió"
 
+            sobra = page.evaluate("(() => { const e = document.getElementById('escena'); return e.scrollWidth - e.clientWidth; })()")
+            assert sobra <= 0, f"#escena tiene barra horizontal ({sobra}px)"
+
+            # teclado: el foco no se pierde al cambiar de sección
+            page.locator("#indice button").nth(0).click()
+            assert page.evaluate("document.activeElement.getAttribute('aria-current')") == "step", "tras elegir en el índice, el foco se pierde"
+            page.locator("#lamina [data-ir='sig']").focus()
+            page.keyboard.press("Enter")
+            assert page.evaluate("document.activeElement.matches('#lamina h2')"), "tras «Siguiente» en la lámina, el foco no va al título"
+            assert page.get_attribute("#lamina", "aria-live") is None, "la lámina entera se lee en voz alta en cada cambio"
+
+            # número de una sección hecha: se lee sobre su fondo (también la «Tarea», en bosque)
+            for i in range(n):
+                page.locator("#indice button").nth(i).click()
+            page.locator("#indice button").nth(0).click()
+            colores = page.evaluate("[...document.querySelectorAll('#indice .hecha .num')].map(e => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor])")
+            assert colores and all(c != f for c, f in colores), f"número invisible en una sección hecha: {colores}"
+
             tn.sin_desborde(page, "plantilla 1366")
             tn.sin_emojis(page, "plantilla 1366")
             assert not errores, errores
+            page.close()
+
+            # 1b · un título con < y & se muestra tal cual (no se interpreta como HTML)
+            page = b.new_page(viewport={"width": 1366, "height": 768})
+            raro = PLANTILLA.read_text(encoding="utf-8").replace('data-titulo="¿Cómo te llamas?"', 'data-titulo="Uno &lt; dos &amp; tres"', 1)
+            page.route("**" + RUTA, lambda r: r.fulfill(status=200, content_type="text/html; charset=utf-8", body=raro))
+            page.goto(base + RUTA)
+            assert titulo(page) == "Uno < dos & tres", f"título mal mostrado: {titulo(page)!r}"
             page.close()
 
             # 2 · celular
@@ -119,6 +148,9 @@ def main() -> int:
             page.goto(base + RUTA)
             tn.sin_desborde(page, "plantilla 390")
             assert "plegado" in (page.get_attribute("#app", "class") or ""), "en celular el menú empieza plegado"
+            page.set_viewport_size({"width": 1366, "height": 768})
+            page.wait_for_timeout(150)
+            assert "plegado" not in (page.get_attribute("#app", "class") or ""), "al pasar a pantalla ancha, el menú no se despliega"
             page.close()
 
             # 3 · sala en vivo: guarda el estado y sigue al profe
@@ -153,7 +185,7 @@ def main() -> int:
             page.on("pageerror", lambda e: errores.append(str(e)))
             page.goto(base + "/" + TABLERO + ".html")
             expect(page.locator("#lamina h2")).to_be_visible()
-            page.wait_for_function("getComputedStyle(document.getElementById('lamina')).zoom !== '1'")
+            page.wait_for_function("getComputedStyle(document.getElementById('lamina')).zoom !== '1'")  # la plantilla pide el ajuste
             fondo = page.evaluate("getComputedStyle(document.querySelector('#lado .etiqueta')).backgroundColor")
             assert fondo not in ("rgba(0, 0, 0, 0)", ""), "publicada, la etiqueta de nivel pierde componentes.css"
             page.mouse.move(960, 4)  # en computador la barra aparece al acercar el ratón arriba (tablero-ajustes.js)

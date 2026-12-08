@@ -49,7 +49,7 @@ También el `<title>` con el mismo título.
 | `<ul class="fichas">` | Palabras o frases en fichas |
 | `<p class="mano">` | Una frase corta a mano (Caveat) |
 | `<p class="ayuda">` | Nota de apoyo, en gris |
-| `<button class="btn btn--ghost btn--sm" data-ventana="x">` | Abre la ventana con el contenido de `<template id="v-x">` |
+| `<button class="btn btn--ghost btn--sm" data-ventana="x">` | Abre la ventana con el contenido de `<template id="v-x">`; el título de la ventana va en `<h3 id="popT">` |
 | Botones, etiquetas, avisos y figuras | Los de `estilo.html` (`btn`, `etiqueta`, `aviso`, `figura`) |
 
 Reglas:
@@ -58,6 +58,7 @@ Reglas:
 - Cada texto debe aportar. Nada de relleno.
 - No cambies los `id` de la estructura (`app`, `top`, `bMenu`, `lado`, `escena`, `lamina`, `velo`, `popup`, `popC`): los usan `vivo.js` y `assets/tablero-ajustes.js`.
 - Las animaciones nuevas van con `@media (prefers-reduced-motion: reduce)`, como en la plantilla.
+- Deja `<body data-ajuste="pantalla">`: en computador agranda el tablero en pantallas grandes. Si el tablero tiene una actividad de arrastrar con coordenadas propias, quítalo y pruébalo.
 
 ## 4. Míralo antes de publicar
 
@@ -65,7 +66,7 @@ Reglas:
 python3 -m http.server 8000
 ```
 
-Abre `http://localhost:8000/originales/a1-tema.html` en el computador y con el tamaño de un celular. Las flechas ← → cambian de sección y la tecla S oculta el menú.
+Abre `http://localhost:8000/originales/a1-tema.html` en el computador y con el tamaño de un celular. Las flechas ← → cambian de sección y la tecla S oculta el menú. Arriba dirá «Solo esta sesión»: es normal, la sala en vivo solo existe cuando el tablero está publicado.
 
 ## 5. Publícalo
 
@@ -89,3 +90,7 @@ python3 herramientas/tablero.py cargadores
 ```
 
 `verificar.py` avisa si alguno quedó desactualizado.
+
+## Si cambia `assets/tokens.css` o `assets/tablero-ajustes.js`
+
+Sube su `?v=` en `assets/abrir.js` (y el de `abrir.js` en `herramientas/cargador.html`, luego `tablero.py cargadores`) para que los navegadores no usen la copia vieja.
