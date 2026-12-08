@@ -379,13 +379,10 @@
   #vivoChip.plegado .x:hover{background:#ffffff26}
   #vivoChip.plegado.en-vivo .x::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#3FCB7E;box-shadow:0 0 0 2px #12303A}
   body.con-sala.vivo-plegado #lado{padding-bottom:56px}
-  /* en computador, plegada queda abajo a la izquierda, DEBAJO del menú lateral (que se acorta para dejarle sitio):
-     no tapa el menú, ni «Reiniciar pestaña», ni hace bajar la barra de arriba */
+  /* en computador, plegada queda abajo a la izquierda, encima del tablero (no hace bajar la barra de arriba) */
   @media (hover:hover) and (pointer:fine){
-    body.con-sala.vivo-plegado #lado{padding-bottom:0;margin-bottom:56px!important}
-    /* abierta, la barra de la sala tiene su propio espacio abajo: la lámina y el menú se acortan y nada queda tapado */
-    body.con-sala.vivo-abierta #lado{padding-bottom:0;margin-bottom:66px!important}
-    body.con-sala.vivo-abierta #escena{padding-bottom:66px!important}
+    /* superpuesta al tablero, sin que el menú ni la lámina le hagan espacio (8 dic. 2026, Arley) */
+    body.con-sala.vivo-plegado #lado,body.con-sala.vivo-abierta #lado{padding-bottom:0}
     #vivoChip.plegado{left:14px;bottom:10px;padding:2px}
     #vivoChip.plegado .x{width:36px;height:36px}
   }
