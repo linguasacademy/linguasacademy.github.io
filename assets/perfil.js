@@ -45,7 +45,6 @@
       proxima: 'Tu próxima clase',
       con: 'con {profe}',
       entrar: 'Entrar a la clase',
-      sin_clases: 'Tu profe aún no ha agendado clases.',
       siguientes: 'Después',
       tareas: 'Tus tareas',
       sin_tareas: 'Sin tareas por ahora.',
@@ -143,7 +142,6 @@
       proxima: 'Your next lesson',
       con: 'with {profe}',
       entrar: 'Join the lesson',
-      sin_clases: 'Your teacher hasn’t scheduled lessons yet.',
       siguientes: 'After that',
       tareas: 'Your homework',
       sin_tareas: 'No homework for now.',
@@ -216,7 +214,6 @@
       proxima: 'Sua próxima aula',
       con: 'com {profe}',
       entrar: 'Entrar na aula',
-      sin_clases: 'Seu professor ainda não agendou aulas.',
       siguientes: 'Depois',
       tareas: 'Suas tarefas',
       sin_tareas: 'Nenhuma tarefa por enquanto.',
@@ -511,10 +508,10 @@
            P.hechas.length ? h('h3.pf__sub', { text: t('hechas') }) : null,
            P.hechas.length ? h('ul.pf__lista', null, P.hechas.map(itemTarea)) : null]
         : h('p.pr-muted', { text: t('sin_tareas_det') })),
-      seccion(t('proxima'), 'data-pf-clases', proximas.length
-        ? [clase(proximas[0], true), proximas.length > 1 ? h('h3.pf__sub', { text: t('siguientes') }) : null,
-           proximas.length > 1 ? h('ul.pf__lista', null, proximas.slice(1).map(x => clase(x, false))) : null]
-        : h('p.pr-muted', { text: t('sin_clases') })),
+      /* las clases las agenda Preply: la sección solo aparece si hay alguna próxima en la plataforma */
+      proximas.length ? seccion(t('proxima'), 'data-pf-clases',
+        [clase(proximas[0], true), proximas.length > 1 ? h('h3.pf__sub', { text: t('siguientes') }) : null,
+         proximas.length > 1 ? h('ul.pf__lista', null, proximas.slice(1).map(x => clase(x, false))) : null]) : null,
       serie.length >= 2 ? seccion(t('avance'), 'data-pf-serie', grafica(serie)) : null,
       seccion(t('manejas'), 'data-pf-manejas', manejas.length
         ? [h('p.pr-muted', { text: t('manejas_texto') }),

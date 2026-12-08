@@ -9,7 +9,7 @@
    ===================================================================== */
 (() => {
   'use strict';
-  const VERSION_VIVO = '2026112702';   // súbela cada vez que cambie vivo.js
+  const VERSION_VIVO = '2026120801';   // súbela cada vez que cambie vivo.js
   const { CFG, SDK, carga, conTiempo, denegado, leer2 } = window.LA_FB;
   const NOMBRE = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
   const q = new URLSearchParams(location.search);
@@ -127,6 +127,20 @@
        llegar: sin esta espera, el tablero arrancaba antes que vivo.js, no encontraba la sala y quedaba
        en modo local (el estudiante podía navegar y nada se veía en tiempo real). */
     (async () => {
+      /* Avance del tablero a nombre del estudiante (avance.js): antes que el tablero, que lo pide al arrancar.
+         Un tablero sin vivo.js recibe un window.claude mínimo; vivo.js lo reemplaza si el tablero lo trae. */
+      if (esProfe) {
+        await new Promise(ok => {
+          const s = document.createElement('script');
+          s.src = 'assets/avance.js?v=1';
+          s.onload = ok; s.onerror = ok; setTimeout(ok, 15000);
+          document.head.appendChild(s);
+        });
+        const traeVivo = scripts.some(x => /^(\.\/)?vivo\.js$/.test(x.nodo.getAttribute('src') || ''));
+        if (window.LA_AVANCE && !window.claude && !traeVivo) {
+          window.claude = { use: async n => n === 'db' ? window.LA_AVANCE.db() : n === 'user' ? { canEdit: async () => true } : null };
+        }
+      }
       for (const { nodo, destino, antes } of scripts) {
         const s = document.createElement('script');
         Array.from(nodo.attributes).forEach(a => s.setAttribute(a.name, a.value));
@@ -195,6 +209,12 @@
     quienes.setAttribute('aria-live', 'polite');
     chip.appendChild(boton);
     chip.appendChild(quienes);
+    /* vivo.js repinta la barra (innerHTML) al mostrar «Abrir sala en vivo» o la sala: se vuelven a poner al final */
+    new MutationObserver(() => {
+      if (!chip.isConnected) return;
+      if (!chip.contains(boton)) chip.appendChild(boton);
+      if (!chip.contains(quienes)) chip.appendChild(quienes);
+    }).observe(chip, { childList: true });
 
     const caja = document.createElement('div');
     caja.id = 'laEst';
@@ -218,9 +238,10 @@
       return (await a.database().ref('alumnos/' + uid).once('value')).val() || {};
     }
     function cerrar() {
+      const abierta = !caja.hidden;
       caja.hidden = true;
       boton.setAttribute('aria-expanded', 'false');
-      boton.focus();
+      if (abierta) boton.focus();   /* al elegirlo solo (?con=) el foco se queda donde estaba */
     }
     async function abrirCaja() {
       caja.hidden = false;
@@ -250,10 +271,10 @@
         return m && m !== n && (m.split(' ').some(p => p.startsWith(n)) || m.includes(n) || n.includes(m));
       }).slice(0, 3);
     };
-    async function guardar(nombre, otraPersona) {
+    async function guardar(nombre, otraPersona, fijo) {
       const a = app(), db = a.database(), uid = a.auth().currentUser.uid;
       const v = await alumnos();
-      let est = otraPersona ? null : Object.keys(v).find(k => v[k] && sinTildes(v[k].nombre) === sinTildes(nombre));
+      let est = fijo && v[fijo] ? fijo : otraPersona ? null : Object.keys(v).find(k => v[k] && sinTildes(v[k].nombre) === sinTildes(nombre));
       if (!est) {
         est = 'm' + azar(9);
         await db.ref('alumnos/' + uid + '/' + est).set({ nombre, unido: firebase.database.ServerValue.TIMESTAMP, manual: true });
@@ -275,10 +296,10 @@
     boton.addEventListener('click', () => { if (caja.hidden) abrirCaja(); else cerrar(); });
     caja.querySelector('.cerrar').addEventListener('click', cerrar);
     caja.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); cerrar(); } });
-    async function confirmar(nombre, otraPersona) {
+    async function confirmar(nombre, otraPersona, fijo) {
       enviar.disabled = true; enviar.textContent = 'Guardando…';
       try {
-        const quedo = await guardar(nombre, otraPersona);
+        const quedo = await guardar(nombre, otraPersona, fijo);
         if (!elegidos.some(x => x.id === quedo.id)) elegidos.push(quedo);
         quienes.textContent = 'Con ' + elegidos.map(x => x.nombre).join(', ');
         /* tablero-ajustes.js deja en el tablero el enlace de la tarea de ese estudiante */
@@ -319,6 +340,20 @@
       aviso.appendChild(fila);
       fila.firstChild.focus();
     });
+
+    /* avance.js encontró dónde quedó este estudiante la última vez y el tablero sigue desde ahí */
+    document.addEventListener('la:avance-restaurado', () => {
+      quienes.textContent = 'Con ' + elegidos.map(x => x.nombre).join(', ') + ' · sigue donde quedó';
+      quienes.title = quienes.textContent;
+    });
+
+    /* «Continuar» desde Mi espacio abre el tablero con ?con=<ficha>: ese estudiante ya queda elegido */
+    const con = (q.get('con') || '').replace(/[^0-9A-Za-z]/g, '').slice(0, 128);
+    if (con) {
+      alumnos().then(v => {
+        if (v[con] && v[con].nombre) confirmar(v[con].nombre, false, con);
+      }).catch(() => {});
+    }
   }
 
   /* Prueba gratis: un visitante sin cuenta abre UN tablero completo (prueba/<uid> en Firebase).
