@@ -86,16 +86,15 @@
     css.textContent =
       '@media (hover:hover) and (pointer:fine){' +
       'body.laTop #zonaTop{pointer-events:none}' +
-      'body.laTop #top{transform:translateY(calc(-100% - 24px))!important;transition:transform .28s cubic-bezier(.23,1,.32,1)!important}' +
+      'body.laTop #top{transform:translateY(calc(-100% - var(--laTopT,8px) - 12px))!important;transition:transform .28s cubic-bezier(.23,1,.32,1)!important}' +
       'body.laTop.laTopVer #top,body.laTop #top:focus-within{transform:none!important}' +
-      /* la barra que baja va con el tablero (8 dic. 2026, Arley): del borde izquierdo del menú lateral
-         (o de la lámina, si el menú está oculto) al borde derecho de la lámina, con todas las esquinas redondeadas */
-      'body.laTop #top{top:8px!important;left:var(--laTopL,8px)!important;right:var(--laTopR,8px)!important;width:auto!important;border-radius:16px!important}' +
-      'body.laTop #laTitulo{flex:0 1 auto;min-width:0;max-width:34ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:15px;opacity:.92;padding:0 4px}}' +
+      /* la barra que baja va con el tablero (8 dic. 2026, Arley): dentro de la lámina, al lado del menú lateral,
+         sin tocar sus bordes y con todas las esquinas redondeadas; solo el nombre del sitio, sin el título del tablero */
+      'body.laTop #top{top:var(--laTopT,8px)!important;left:var(--laTopL,8px)!important;right:var(--laTopR,8px)!important;width:auto!important;border-radius:16px!important}' +
+      'body.laTop .tmenu span{display:inline!important}}' +
       '@media (prefers-reduced-motion:reduce){body.laTop #top{transition:none!important}}';
     D.head.appendChild(css);
     D.body.classList.add('laTop');
-    nombreFijo();
     var visible = false, tOcultar = null, ENTRA = 24, MARGEN = 40, RETARDO = 700;
     var raiz = D.documentElement;
     function ancho() {
@@ -103,13 +102,9 @@
       if (!lam) return;
       var r = lam.getBoundingClientRect();
       if (!r.width) return;
-      var izq = r.left;
-      var lado = D.getElementById('lado');
-      if (lado) {
-        var rl = lado.getBoundingClientRect(), cs = W.getComputedStyle(lado);
-        if (rl.width > 40 && cs.display !== 'none' && cs.visibility !== 'hidden') izq = Math.min(izq, rl.left);
-      }
-      var L = Math.max(8, Math.round(izq)), R = Math.max(8, Math.round(W.innerWidth - r.right));
+      var M = 10;   /* separación de los bordes de la lámina */
+      var L = Math.max(8, Math.round(r.left + M)), R = Math.max(8, Math.round(W.innerWidth - r.right + M));
+      raiz.style.setProperty('--laTopT', Math.max(8, Math.round(r.top + M)) + 'px');
       /* si la lámina es muy angosta, la barra no se aprieta: mínimo 760 px, centrada sobre la lámina */
       var falta = 760 - (W.innerWidth - L - R);
       if (falta > 0) { L = Math.max(8, L - Math.ceil(falta / 2)); R = Math.max(8, R - Math.ceil(falta / 2)); }
@@ -145,27 +140,6 @@
     }, { passive: true });
     D.documentElement.addEventListener('mouseleave', function () { ocultarLuego(); });
 
-    /* Título en la barra (8 dic. 2026): la barra que baja al pasar el ratón muestra, junto al logo,
-       el título del tablero. Sale de la ficha del menú lateral o, si no hay, del <title>. */
-    function nombreFijo() {
-      if (D.getElementById('laTitulo')) return;
-      var fuente = D.querySelector('#lado .ficha h1, #lado .ficha b, #fTitulo');
-      var limpio = function (t) { return String(t || '').replace(/\s+/g, ' ').trim(); };
-      var titulo = limpio(fuente && fuente.textContent) || limpio(D.title);
-      var t = D.createElement('span');
-      t.id = 'laTitulo';
-      t.textContent = titulo;
-      if (!titulo) t.hidden = true;
-      var bm = D.getElementById('bMenu');
-      if (bm && bm.parentNode === top) top.insertBefore(t, bm.nextSibling); else top.insertBefore(t, top.firstChild);
-      /* si el tablero rellena la ficha después (plantilla nueva: #fTitulo), se actualiza */
-      if (fuente) {
-        new MutationObserver(function () {
-          var v = limpio(fuente.textContent);
-          if (v) { t.textContent = v; t.hidden = false; }
-        }).observe(fuente, { childList: true, characterData: true, subtree: true });
-      }
-    }
   })();
 
   /* ---------- 1d · consignas en español o en inglés (8 dic. 2026) ----------
