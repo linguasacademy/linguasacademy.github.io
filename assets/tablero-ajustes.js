@@ -30,7 +30,9 @@
   var st = D.createElement('style');
   st.id = 'laAjustes';
   st.textContent =
-    '#escena>#lamina{width:100%;max-width:min(1040px,100%)!important;margin-left:auto!important;margin-right:auto!important}';
+    '#escena>#lamina{width:100%;max-width:min(1040px,100%)!important;margin-left:auto!important;margin-right:auto!important}' +
+    /* sin los circulitos de avance en la barra (8 dic. 2026, Arley: no hacen falta); queda su espacio flexible */
+    '#top #prog,#top .tprog{visibility:hidden!important;pointer-events:none!important}';
   D.head.appendChild(st);
 
   /* ---------- 1c · barra de desplazamiento del menú lateral (8 dic. 2026) ----------
