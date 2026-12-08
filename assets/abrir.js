@@ -119,6 +119,7 @@
       chip.appendChild(volver);
       document.body.appendChild(chip);
       document.body.classList.add('con-sala');
+      ventanaEstudiante(chip);
     }
 
     /* Los scripts se ejecutan EN ORDEN, esperando a que cargue cada uno con src antes de seguir.
@@ -141,6 +142,181 @@
         if (listo) await listo;
       }
     })();
+  }
+
+  /* ---------- Estudiante de la clase (8 dic. 2026) ----------
+     El profe escribe con quién es la clase y queda en el historial (la ficha de Mi espacio):
+     una clase hecha de hoy con este tablero en clases/<profe>/<id> y clasesDe/<est>/<profe>/<id>.
+     Si el nombre no está en su lista, se crea un estudiante sin cuenta (alumnos/<profe>/m…, manual):
+     muchos estudiantes nunca han entrado a la plataforma. Varios nombres en la misma apertura van a
+     la misma clase; al recargar el tablero en las 4 horas siguientes se sigue usando esa clase. */
+  const sinTildes = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const azar = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => '0123456789abcdefghijklmnopqrstuvwxyz'[x % 36]).join('');
+  function ventanaEstudiante(chip) {
+    const CK_CLASE = 'la-clase-hoy:' + NOMBRE;
+    const st = document.createElement('style');
+    st.id = 'laEstStyle';
+    st.textContent =
+      '#vivoChip button.la-est{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:10px;padding:8px 12px;background:#ffffff1f;white-space:nowrap}' +
+      '#vivoChip button.la-est:hover{background:#ffffff33}' +
+      '#vivoChip button.la-est:focus-visible{outline:3px solid #F4B51E;outline-offset:2px}' +
+      '#vivoChip .la-quienes{padding:0 6px;font-weight:600;max-width:40ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+      '#vivoChip .la-quienes:empty{display:none}' +
+      '#laEst{position:fixed;left:12px;bottom:72px;z-index:20;width:min(360px,calc(100vw - 24px));box-sizing:border-box;padding:16px;' +
+      'background:var(--hueso,#FBFAF6);color:var(--bosque,#1E3F2F);border:1px solid var(--linea-fuerte,#1E3F2F52);border-radius:14px;' +
+      'box-shadow:4px 4px 0 var(--bosque,#1E3F2F);font:500 16px/1.4 system-ui,\'Segoe UI\',sans-serif}' +
+      '#laEst[hidden]{display:none}' +
+      '#laEst form{display:grid;gap:10px;margin:0}' +
+      '#laEst label{font-weight:700}' +
+      '#laEst input{font:inherit;color:inherit;min-height:44px;padding:0 12px;border:1.5px solid var(--borde-campo,#6E7F75);border-radius:10px;background:#fff;width:100%;box-sizing:border-box}' +
+      '#laEst .fila{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}' +
+      '#laEst button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:999px;cursor:pointer;border:1.5px solid var(--bosque,#1E3F2F)}' +
+      '#laEst button[type=submit]{background:var(--naranja,#D96C38);color:var(--bosque,#1E3F2F)}' +
+      '#laEst button.cerrar{background:transparent;color:inherit}' +
+      '#laEst :focus-visible{outline:3px solid var(--naranja-texto,#A04A1C);outline-offset:2px}' +
+      '#laEst p{margin:0;font-size:14px}' +
+      '#laEst p .fila{display:flex;margin-top:8px;justify-content:flex-start}' +
+      '#laEst p.mal{color:var(--error,#B03A2E)}' +
+      '@media print{#laEst{display:none}}';
+    document.head.appendChild(st);
+
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'la-est';
+    boton.setAttribute('data-la-estudiante', '');
+    boton.setAttribute('aria-haspopup', 'dialog');
+    boton.setAttribute('aria-expanded', 'false');
+    boton.setAttribute('aria-controls', 'laEst');
+    boton.title = 'Escribe con quién es esta clase: queda en su historial';
+    boton.textContent = 'Estudiante';
+    const quienes = document.createElement('span');
+    quienes.className = 'la-quienes';
+    quienes.setAttribute('data-la-estudiantes', '');
+    quienes.setAttribute('aria-live', 'polite');
+    chip.appendChild(boton);
+    chip.appendChild(quienes);
+
+    const caja = document.createElement('div');
+    caja.id = 'laEst';
+    caja.hidden = true;
+    caja.setAttribute('role', 'dialog');
+    caja.setAttribute('aria-labelledby', 'laEstEtiqueta');
+    caja.innerHTML =
+      '<form novalidate><label id="laEstEtiqueta" for="laEstNombre">¿Con quién es esta clase?</label>' +
+      '<input id="laEstNombre" list="laEstLista" autocomplete="off" maxlength="80" required>' +
+      '<datalist id="laEstLista"></datalist>' +
+      '<p id="laEstAviso" role="status"></p>' +
+      '<div class="fila"><button type="button" class="cerrar">Cerrar</button><button type="submit">Guardar en su historial</button></div></form>';
+    document.body.appendChild(caja);
+    const form = caja.querySelector('form'), campo = caja.querySelector('input'), lista = caja.querySelector('datalist'),
+      aviso = caja.querySelector('#laEstAviso'), enviar = caja.querySelector('button[type=submit]');
+
+    const app = () => firebase.apps.find(a => a.name === '[DEFAULT]');
+    const nombres = [];
+    async function alumnos() {
+      const a = app(), uid = a.auth().currentUser.uid;
+      return (await a.database().ref('alumnos/' + uid).once('value')).val() || {};
+    }
+    function cerrar() {
+      caja.hidden = true;
+      boton.setAttribute('aria-expanded', 'false');
+      boton.focus();
+    }
+    async function abrirCaja() {
+      caja.hidden = false;
+      boton.setAttribute('aria-expanded', 'true');
+      aviso.textContent = ''; aviso.className = '';
+      campo.value = '';
+      campo.focus();
+      try {
+        const v = await alumnos();
+        lista.replaceChildren(...Object.values(v).map(x => x && x.nombre).filter(Boolean).sort((x, y) => x.localeCompare(y, 'es'))
+          .map(n => { const o = document.createElement('option'); o.value = n; return o; }));
+      } catch (e) { /* sin la lista se puede escribir igual */ }
+    }
+    function claseGuardada() {
+      try {
+        const g = JSON.parse(sessionStorage.getItem(CK_CLASE) || 'null');
+        if (g && /^[0-9a-z]{10}$/.test(g.id) && Date.now() - g.t < 4 * 3600 * 1000) return g.id;
+      } catch (e) {}
+      return null;
+    }
+    /* Quien de la lista se parece al nombre escrito, sin ser el mismo («valentina» → «Valentina Ríos») */
+    const parecidos = (v, nombre) => {
+      const n = sinTildes(nombre);
+      if (n.length < 2) return [];
+      return Object.keys(v).filter(k => {
+        const m = sinTildes(v[k] && v[k].nombre);
+        return m && m !== n && (m.split(' ').some(p => p.startsWith(n)) || m.includes(n) || n.includes(m));
+      }).slice(0, 3);
+    };
+    async function guardar(nombre, otraPersona) {
+      const a = app(), db = a.database(), uid = a.auth().currentUser.uid;
+      const v = await alumnos();
+      let est = otraPersona ? null : Object.keys(v).find(k => v[k] && sinTildes(v[k].nombre) === sinTildes(nombre));
+      if (!est) {
+        est = 'm' + azar(9);
+        await db.ref('alumnos/' + uid + '/' + est).set({ nombre, unido: firebase.database.ServerValue.TIMESTAMP, manual: true });
+      }
+      let id = claseGuardada();
+      const existe = id && (await db.ref('clases/' + uid + '/' + id + '/tablero').once('value')).val() === NOMBRE;
+      if (existe) await db.ref('clases/' + uid + '/' + id + '/estudiantes/' + est).set(true);
+      else {
+        id = azar(10);
+        let zona = 'UTC';
+        try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) {}
+        await db.ref('clases/' + uid + '/' + id).set({ inicio: Date.now(), zona: zona.slice(0, 60), tablero: NOMBRE, estudiantes: { [est]: true }, hecha: true });
+      }
+      try { sessionStorage.setItem(CK_CLASE, JSON.stringify({ id, t: Date.now() })); } catch (e) {}
+      await db.ref('clasesDe/' + est + '/' + uid + '/' + id).set(true);
+      return v[est] ? v[est].nombre : nombre;
+    }
+
+    boton.addEventListener('click', () => { if (caja.hidden) abrirCaja(); else cerrar(); });
+    caja.querySelector('.cerrar').addEventListener('click', cerrar);
+    caja.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); cerrar(); } });
+    async function confirmar(nombre, otraPersona) {
+      enviar.disabled = true; enviar.textContent = 'Guardando…';
+      try {
+        const quedo = await guardar(nombre, otraPersona);
+        if (!nombres.some(n => sinTildes(n) === sinTildes(quedo))) nombres.push(quedo);
+        quienes.textContent = 'Con ' + nombres.join(', ');
+        quienes.title = quienes.textContent;
+        cerrar();
+      } catch (err) {
+        aviso.className = 'mal';
+        aviso.textContent = 'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.';
+      } finally {
+        enviar.disabled = false; enviar.textContent = 'Guardar en su historial';
+      }
+    }
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const nombre = campo.value.replace(/\s+/g, ' ').trim();
+      aviso.className = ''; aviso.textContent = '';
+      if (!nombre) { aviso.className = 'mal'; aviso.textContent = 'Escribe el nombre del estudiante.'; campo.focus(); return; }
+      let v = {};
+      try { v = await alumnos(); } catch (err) {}
+      const igual = Object.keys(v).some(k => v[k] && sinTildes(v[k].nombre) === sinTildes(nombre));
+      const cerca = igual ? [] : parecidos(v, nombre);
+      if (!cerca.length) { confirmar(nombre, false); return; }
+      /* Se parece a alguien de la lista: se pregunta antes de crear un estudiante nuevo */
+      aviso.textContent = '¿Es alguien de tu lista?';
+      const fila = document.createElement('span');
+      fila.className = 'fila';
+      cerca.forEach(k => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'cerrar'; b.textContent = 'Es ' + v[k].nombre;
+        b.addEventListener('click', () => confirmar(v[k].nombre, false));
+        fila.appendChild(b);
+      });
+      const otra = document.createElement('button');
+      otra.type = 'button'; otra.className = 'cerrar'; otra.textContent = 'Es otra persona';
+      otra.addEventListener('click', () => confirmar(nombre, true));
+      fila.appendChild(otra);
+      aviso.appendChild(fila);
+      fila.firstChild.focus();
+    });
   }
 
   /* Prueba gratis: un visitante sin cuenta abre UN tablero completo (prueba/<uid> en Firebase).
