@@ -97,12 +97,97 @@ def profe(b, base):
     ctx.close()
 
 
+ENL = "enlace0000000001"
+
+
+def con_enlace(base, **extra):
+    """Ficha sin cuenta con su enlace, una clase hecha, una próxima y dos tareas dirigidas (una entregada sin cuenta)."""
+    semilla(base,
+            alumnos={"profe1": {MANUAL: {"nombre": "Julián Pérez", "unido": AHORA - 9 * 86400000, "manual": True, "enlace": ENL},
+                                "est9": {"nombre": "Bruno", "unido": AHORA - 86400000}}},
+            enlaces={ENL: {"profe": "profe1", "alumno": MANUAL, "nombre": "Julián Pérez", "nombreProfe": "Ana Profe", "creado": AHORA - 1000}},
+            clases={"profe1": {"c000000001": {"inicio": AHORA - 86400000, "zona": "America/Bogota", "tablero": "a1-mucho-gusto", "estudiantes": {MANUAL: True}, "hecha": True},
+                               "c000000002": {"inicio": 4102444800000, "zona": "America/Bogota", "tablero": "a1-pase-por-favor", "estudiantes": {MANUAL: True}}}},
+            clasesDe={MANUAL: {"profe1": {"c000000001": True, "c000000002": True}}},
+            tareas={"t000000001": {"dueno": "profe1", "tablero": "a1-mucho-gusto", "creada": AHORA - 86400000, "para": MANUAL,
+                                   "entregas": {"anon9": entrega(6, 8, AHORA - 3600000)}},
+                    "t000000002": {"dueno": "profe1", "tablero": "a1-pase-por-favor", "creada": AHORA - 1000, "para": MANUAL}},
+            tareasPorProfe={"profe1": {"t000000001": True, "t000000002": True}},
+            tareasDe={MANUAL: {"t000000001": True, "t000000002": True}},
+            **extra)
+
+
+def estudiante(b, base):
+    con_enlace(base)
+    # sin sesión: saludo y entrar con Google
+    ctx = tn.contexto(b, base, ancho=390, alto=844, movil=True)
+    page = ctx.new_page()
+    page.goto(base + "/estudiantes.html?enlace=" + ENL)
+    v = page.locator("[data-enlace]")
+    expect(v).to_contain_text("Hola, Julián")
+    expect(v).to_contain_text("Ana Profe")
+    expect(v.get_by_role("button", name=re.compile("Google"))).to_be_visible()
+    tn.sin_desborde(page, "enlace sin sesión 390")
+    ctx.close()
+
+    # con Google: se une la cuenta y ve su perfil con lo de su ficha
+    ctx = tn.contexto(b, base, usuario=EST)
+    page = ctx.new_page()
+    page.goto(base + "/estudiantes.html?enlace=" + ENL)
+    page.locator("[data-enlace]").get_by_role("button", name=re.compile("Ver mi progreso")).click()
+    expect(page.locator("[data-perfil]")).to_be_visible()
+    assert "enlace=" not in page.url, page.url
+    assert arbol(base, "alumnos/profe1/" + MANUAL + "/cuenta") == "est1"
+    assert arbol(base, "cuentaEn/est1/profe1") == MANUAL
+    assert arbol(base, "cuentaDe/" + MANUAL) == "est1"
+    pf = page.locator("[data-perfil]")
+    expect(pf).to_contain_text("Mucho gusto")
+    expect(pf).to_contain_text("6")
+    expect(pf.locator("[data-pf-tarea='t000000002']")).to_be_visible()
+    expect(pf).to_contain_text("Pase, por favor")
+    ctx.close()
+
+    # otra cuenta con el mismo enlace: ya se usó, y no se escribe nada
+    ctx = tn.contexto(b, base, usuario=EST2)
+    page = ctx.new_page()
+    page.goto(base + "/estudiantes.html?enlace=" + ENL)
+    page.locator("[data-enlace]").get_by_role("button", name=re.compile("Ver mi progreso")).click()
+    expect(page.locator("[data-enlace]")).to_contain_text("ya se usó")
+    assert arbol(base, "cuentaEn/est2") is None
+    ctx.close()
+
+    # enlace cambiado: ya no funciona
+    ctx = tn.contexto(b, base, usuario=EST2)
+    page = ctx.new_page()
+    page.goto(base + "/estudiantes.html?enlace=zzzzzzzzzzzzzzzz")
+    expect(page.locator("main")).to_contain_text("ya no funciona")
+    ctx.close()
+
+    # quien ya estaba en la lista (ficha = su uid) entra con su enlace sin duplicar nada
+    ENL9 = "enlace0000000009"
+    EST9 = {"uid": "est9", "isAnonymous": False, "provider": "google.com", "email": "bruno@ejemplo.co", "displayName": "Bruno"}
+    t = tn.api(base, "arbol")
+    t["alumnos"]["profe1"]["est9"]["enlace"] = ENL9
+    t.setdefault("enlaces", {})[ENL9] = {"profe": "profe1", "alumno": "est9", "nombre": "Bruno", "nombreProfe": "Ana Profe", "creado": AHORA}
+    t.setdefault("estudiantes", {})["est9"] = {"nombre": "Bruno", "creado": AHORA, "profes": {"profe1": "Ana Profe"}}
+    tn.api(base, "semilla", {"arbol": t})
+    n = len(arbol(base, "alumnos/profe1"))
+    ctx = tn.contexto(b, base, usuario=EST9)
+    page = ctx.new_page()
+    page.goto(base + "/estudiantes.html?enlace=" + ENL9)
+    page.locator("[data-enlace]").get_by_role("button", name=re.compile("Ver mi progreso")).click()
+    expect(page.locator("[data-perfil]")).to_be_visible()
+    assert len(arbol(base, "alumnos/profe1")) == n
+    ctx.close()
+
+
 def main() -> int:
     proc, base = tn.servidor()
     try:
         with sync_playwright() as p:
             b = p.chromium.launch()
             profe(b, base)
+            estudiante(b, base)
             b.close()
     finally:
         proc.terminate()
