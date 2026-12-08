@@ -12,7 +12,7 @@
      clases/<uidProfe>/<id>       { inicio, zona, tablero, estudiantes, grupo?, sala?, hecha?, nota? }
      clasesDe/<uidEst>/<uidProfe>/<id>  true
      notas/<uidProfe>/<uidEst>    texto privado del profe
-     avance/<uidProfe>/<ficha>/<tablero>  { t, titulo, d } tablero a medias (avance.js)
+     avance/<uidProfe>/<ficha>/<tablero>  { t, titulo } tablero a medias (avance.js); avanceD/… sus documentos
    ===================================================================== */
 (() => {
   'use strict';
@@ -120,10 +120,12 @@
     const { f, uid } = await yo();
     const a = await leer(f, 'alumnos/' + uid + '/' + uidEst).catch(() => null);
     await desunir(f, uid, uidEst, a);
+    /* su avance en los tableros, antes de quitar la ficha */
+    await f.db.ref('avance/' + uid + '/' + uidEst).remove().catch(e => console.warn(e));
+    await f.db.ref('avanceD/' + uid + '/' + uidEst).remove().catch(e => console.warn(e));
     if (a && COD16.test(a.enlace || '')) await f.db.ref('enlaces/' + a.enlace).remove().catch(() => {});
     await f.db.ref('alumnos/' + uid + '/' + uidEst).remove();
     await f.db.ref('clasesDe/' + uidEst + '/' + uid).remove().catch(() => {});
-    await f.db.ref('avance/' + uid + '/' + uidEst).remove().catch(() => {});
     const gs = await leer(f, 'grupos/' + uid).catch(() => null) || {};
     for (const [g, v] of Object.entries(gs)) if (v.estudiantes && v.estudiantes[uidEst]) await f.db.ref('grupos/' + uid + '/' + g + '/estudiantes/' + uidEst).remove();
     /* sale de las clases que aún no se dan (las hechas quedan en su historial); una clase sin nadie se borra */
@@ -438,8 +440,8 @@
     await f.db.ref('clasesDe/' + uid + '/' + uidProfe).remove().catch(() => {});
   }
 
-  /* Tableros a medias (avance.js): avance/<profe>/<ficha>/<tablero> = { t, titulo, d }.
-     Lista plana, lo más reciente primero, sin los documentos (d), que solo usa el tablero. */
+  /* Tableros a medias (avance.js): el índice avance/<profe>/<ficha>/<tablero> = { t, titulo }.
+     Los documentos (avanceD/…) solo los lee el tablero. Lista plana, lo más reciente primero. */
   async function aMedias() {
     const { f, uid } = await yo();
     const v = (await leer(f, 'avance/' + uid)) || {};
@@ -452,6 +454,7 @@
   }
   async function quitarAMedias(ficha, tablero) {
     const { f, uid } = await yo();
+    await f.db.ref('avanceD/' + uid + '/' + ficha + '/' + tablero).remove();
     await f.db.ref('avance/' + uid + '/' + ficha + '/' + tablero).remove();
   }
 

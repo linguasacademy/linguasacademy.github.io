@@ -754,10 +754,12 @@
         si.textContent = 'Cerrando la sala…';
         const cierre = cerrarSalaEnFirebase(S);
         let hecho = false;
-        cierre.then(() => {
+        cierre.then(async () => {
           hecho = true;
           CERRADA = true; apagarEscuchas();
           ses.set('la-vivo-aviso', 'Sala cerrada. Tu estudiante ya salió de la clase.');
+          /* el último cambio del avance se guarda antes de volver al tablero sin sala */
+          if (window.LA_AVANCE) await window.LA_AVANCE.volcar().catch(() => {});
           location.href = sinSala();
         }, err => {
           console.error(err);

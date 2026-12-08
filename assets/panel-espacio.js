@@ -321,7 +321,8 @@
   const focoEn = sel => requestAnimationFrame(() => { const e = document.querySelector(sel); if (e) e.focus(); });
 
   async function recargarAvance() {
-    medias = await E.aMedias();
+    /* sin ficha (el estudiante se quitó o dejó al profe) no hay nada que continuar */
+    medias = (await E.aMedias()).filter(x => lista.some(a => a.uid === x.ficha));
     pintarAvance();
   }
   function itemAvance(x) {

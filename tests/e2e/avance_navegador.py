@@ -2,9 +2,10 @@
 """El avance de cada tablero se guarda a nombre del estudiante y se continúa después (8 dic. 2026).
 
 Uso: python3 tests/e2e/avance_navegador.py
-- Sin estudiante elegido nada se guarda en avance/. Al escribir su nombre, lo que el tablero guarda con
-  claude.use('db') (aquí, la pantalla) queda en avance/<profe>/<ficha>/<tablero>/d y la dirección pasa a
-  llevar ?con=<ficha>; cada cambio después también se guarda.
+- Sin estudiante elegido nada se guarda. Al escribir su nombre, lo que el tablero guarda con
+  claude.use('db') (aquí, la pantalla) queda en avanceD/<profe>/<ficha>/<tablero>, con el índice
+  avance/<profe>/<ficha>/<tablero> = {t, titulo}, y la dirección pasa a llevar ?con=<ficha>.
+- Elegirlo a mano en un tablero que ya tenía avance no lo pisa: el tablero sigue desde ahí.
 - Abrir <tablero>.html?con=<ficha> arranca donde quedó, con el estudiante ya elegido y la clase de hoy
   apuntada en su historial.
 - Abrir la sala en vivo desde ahí: la sala arranca con ese avance y la dirección conserva ?con=.
@@ -72,8 +73,8 @@ def avance(base):
 
 
 def pantalla_guardada(base, ficha="est1"):
-    t = (avance(base).get(ficha) or {}).get(TABLERO) or {}
-    d = (t.get("d") or {}).get(DOC)
+    docs = ((((tn.api(base, "arbol").get("avanceD") or {}).get("profe1") or {}).get(ficha) or {}).get(TABLERO)) or {}
+    d = docs.get(DOC)
     return json.loads(d["j"])["pantalla"] if d else None
 
 
@@ -101,7 +102,7 @@ def main() -> int:
             et.guardar(page, "Valentina Ríos")
             esperar(lambda: pantalla_guardada(base) == 2, "se guarda la pantalla 2")
             t = avance(base)["est1"][TABLERO]
-            assert t["titulo"] == "Mucho gusto" and isinstance(t["t"], (int, float)), t
+            assert t["titulo"] == "Mucho gusto" and isinstance(t["t"], (int, float)) and set(t) == {"t", "titulo"}, t
             page.wait_for_function("new URLSearchParams(location.search).get('con') === 'est1'")
             page.click("#sig")
             esperar(lambda: pantalla_guardada(base) == 3, "se guarda la pantalla 3")
@@ -130,6 +131,17 @@ def main() -> int:
             assert not errores, errores
             ctx.close()
 
+            # 3b · elegirla a mano desde el catálogo (sin ?con=) no pisa lo de la vez pasada: sigue desde ahí
+            ctx, page, errores = abrir(b, base)
+            page.click("#sig")
+            et.guardar(page, "Valentina Ríos")
+            expect(page.locator("#pantalla")).to_have_text("5")
+            expect(page.locator("[data-la-estudiantes]")).to_contain_text("sigue donde quedó")
+            time.sleep(1.2)
+            assert pantalla_guardada(base) == 5, pantalla_guardada(base)
+            assert not errores, errores
+            ctx.close()
+
             # 4 · un tablero sin vivo.js también guarda
             ctx, page, errores = abrir(b, base, "?con=est1", con_vivo=False)
             expect(page.locator("#pantalla")).to_have_text("5")
@@ -152,7 +164,7 @@ def main() -> int:
             fila.get_by_role("button", name=re.compile("Quitar")).click()
             page.get_by_role("dialog").get_by_role("button", name=re.compile("Quitar")).click()
             expect(page.locator("[data-avance]")).to_have_count(0)
-            esperar(lambda: avance(base) == {}, "se quitó el avance")
+            esperar(lambda: avance(base) == {} and pantalla_guardada(base) is None, "se quitó el avance")
             page.set_viewport_size({"width": 390, "height": 844})
             tn.sin_desborde(page, "pestaña Avance 390")
             ctx.close()
