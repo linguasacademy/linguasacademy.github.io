@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import html
 import json
 import re
 import shutil
@@ -104,6 +105,14 @@ def check_catalog_parity() -> list[str]:
     return errors
 
 
+def loader_esperado(texto: str) -> str:
+    """El cargador que herramientas/cargador.html produce con el mismo título que `texto`."""
+    m = re.search(r"<title>([^<]*)</title>", texto)
+    titulo = html.unescape(m.group(1)) if m else ""
+    plantilla = (ROOT / "herramientas" / "cargador.html").read_text(encoding="utf-8")
+    return plantilla.replace("{{TITULO}}", html.escape(titulo, quote=True))
+
+
 def check_loaders() -> list[str]:
     """Cada <nombre>.html de tablero en la raíz debe ser un cargador, nunca el original."""
     errors: list[str] = []
@@ -114,6 +123,8 @@ def check_loaders() -> list[str]:
             errors.append(f"{p.name}: nombre de tablero no válido (o falta en NON_BOARD_HTML de verificar.py si no es un tablero)")
         if "assets/abrir.js" not in text or p.stat().st_size > LOADER_MAX_BYTES:
             errors.append(f"{p.name} no es un cargador: parece un tablero original en claro. No lo subas; usa herramientas/tablero.py agregar")
+        elif text != loader_esperado(text):
+            errors.append(f"{p.name}: el cargador no coincide con herramientas/cargador.html. Rehazlos con: python3 herramientas/tablero.py cargadores")
     if not errors:
         print(f"[OK] {len(boards)} cargadores de tablero (ningún original en claro en la raíz)")
     return errors

@@ -18,7 +18,7 @@
   const PROBAR = q.get('probar') === '1';
 
   const caja = document.getElementById('caja');
-  const decir = (html) => { caja.innerHTML = '<img src="logo.svg" alt=""><p>' + html + '</p>'; };
+  const decir = (html) => { caja.innerHTML = '<img src="assets/logo/nuevo/logo.svg" alt=""><p>' + html + '</p>'; };
   /* avisos para el estudiante: en español y, si su navegador está en inglés o portugués, también en su lengua */
   const LENGUA = ((navigator.language || 'es').slice(0, 2)).toLowerCase();
   const TRAD = {
