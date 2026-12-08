@@ -33,6 +33,29 @@
     '#escena>#lamina{width:100%;max-width:min(1040px,100%)!important;margin-left:auto!important;margin-right:auto!important}';
   D.head.appendChild(st);
 
+  /* ---------- 1a · ajuste al tamaño de pantalla (fase 6, 8 dic. 2026) ----------
+     Solo en los tableros que lo piden con <body data-ajuste="pantalla">
+     (los hechos con herramientas/plantilla-tablero.html). Los ya publicados
+     no cambian: un zoom podría descolocar sus actividades de arrastrar.
+     En computador la lámina crece con la ventana, como una diapositiva:
+     hasta 1366 px de ancho queda igual; en una pantalla grande no se pierde
+     en el centro con letra pequeña. Entre 1 y 1,6: nunca encoge. Respeta el
+     zoom del navegador (Ctrl +): se mide la ventana en píxeles «al 100 %».
+     Por debajo de 1024 px de ancho (celular, tableta) no se toca. */
+  (function ajuste() {
+    var lamina = D.getElementById('lamina');
+    if (!lamina || !D.body || D.body.getAttribute('data-ajuste') !== 'pantalla') return;
+    var dpr0 = W.devicePixelRatio || 1;
+    function calcular() {
+      var u = (W.devicePixelRatio || 1) / dpr0;   // zoom del navegador desde que abrió el tablero
+      var w = W.innerWidth * u, h = W.innerHeight * u;
+      var z = w < 1024 ? 1 : Math.min(1.6, Math.max(1, Math.min(w / 1366, h / 660)));
+      lamina.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3);
+    }
+    calcular();
+    W.addEventListener('resize', calcular);
+  })();
+
   /* ---------- 1b · barra de menú sin parpadeo (29 nov. 2026) ----------
      Antes la barra se mostraba solo con :hover en CSS y, en el borde,
      subía y bajaba muy rápido. Ahora la controla este script: aparece al

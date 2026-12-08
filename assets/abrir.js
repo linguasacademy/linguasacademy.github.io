@@ -18,7 +18,7 @@
   const PROBAR = q.get('probar') === '1';
 
   const caja = document.getElementById('caja');
-  const decir = (html) => { caja.innerHTML = '<img src="logo.svg" alt=""><p>' + html + '</p>'; };
+  const decir = (html) => { caja.innerHTML = '<img src="assets/logo/nuevo/logo.svg" alt=""><p>' + html + '</p>'; };
   /* avisos para el estudiante: en español y, si su navegador está en inglés o portugués, también en su lengua */
   const LENGUA = ((navigator.language || 'es').slice(0, 2)).toLowerCase();
   const TRAD = {
@@ -80,6 +80,12 @@
     extraerScripts(doc.head, document.head);
     extraerScripts(doc.body, document.body);
 
+    /* Colores y medidas del sitio: tokens.css va antes que el CSS del tablero (fase 6) */
+    const tk = document.createElement('link');
+    tk.setAttribute('rel', 'stylesheet');
+    tk.setAttribute('href', 'assets/tokens.css?v=1');
+    document.head.insertBefore(tk, document.head.firstChild);
+
     /* Sin créditos de fotos: las imágenes son de uso libre */
     const sc = document.createElement('script');
     sc.src = 'assets/sin-creditos.js?v=2';
@@ -87,7 +93,7 @@
 
     /* Tablero centrado y enlace de la tarea con código de entrega (28 nov. 2026) */
     const aj = document.createElement('script');
-    aj.src = 'assets/tablero-ajustes.js?v=2';
+    aj.src = 'assets/tablero-ajustes.js?v=3';
     document.head.appendChild(aj);
 
     if (esProfe) {

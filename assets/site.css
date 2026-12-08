@@ -405,6 +405,11 @@ main { display: block; }
 /* ---------- motion ----------
    Reducir movimiento quita desplazamientos, no la respuesta: los cambios de color,
    borde y opacidad siguen, cortos. */
+/* Cambio entre páginas del sitio: fundido corto. Con «reducir movimiento», directo. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; animation-timing-function: var(--ease-out); }
+}
 @media (prefers-reduced-motion: reduce) {
   .brand img, .menu-btn__ico path { transition: none !important; }
   .brand:hover img { transform: none !important; }

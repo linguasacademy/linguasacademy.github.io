@@ -73,6 +73,10 @@ def main():
             tn.sin_desborde(page, "catálogo público 1366")
             probar.click()
             expect(page.locator("#tablero-ok")).to_have_text(PRUEBA)
+            # fase 6: el tablero carga tokens.css del sitio (la paleta llega a todos los tableros)
+            page.wait_for_function("getComputedStyle(document.documentElement).getPropertyValue('--bosque').trim() !== ''")
+            bosque = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bosque').trim()")
+            assert bosque.upper() == "#1E3F2F", f"el tablero no tiene la paleta del sitio: {bosque!r}"
             arbol = tn.api(base, "arbol")
             assert list((arbol.get("prueba") or {}).values()) == [PRUEBA], arbol.get("prueba")
 

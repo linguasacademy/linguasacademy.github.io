@@ -431,6 +431,22 @@ def cmd_listar(a) -> None:
         print("Claves por borrar en Firebase: " + ", ".join(sorted(borrar)))
 
 
+def cmd_cargadores(a) -> None:
+    """Rehace todos los cargadores de la raíz con herramientas/cargador.html, conservando su título."""
+    cambiados = 0
+    for e in leer_catalogo()[1]:
+        p = REPO / e["archivo"]
+        if not p.is_file():
+            continue
+        viejo = p.read_text(encoding="utf-8")
+        m = re.search(r"<title>([^<]*)</title>", viejo)
+        nuevo = cargador_html(_html.unescape(m.group(1)) if m else e.get("titulo", ""))
+        if nuevo != viejo:
+            p.write_text(nuevo, encoding="utf-8")
+            cambiados += 1
+    print(f"Cargadores rehechos: {cambiados}.")
+
+
 # ----------------------------------------------------------------- Firebase (solo workflow)
 
 class Firebase:
@@ -657,6 +673,7 @@ def main(argv=None) -> int:
     q.set_defaults(fn=cmd_quitar)
 
     sub.add_parser("listar", help="lo publicado, por idioma y nivel").set_defaults(fn=cmd_listar)
+    sub.add_parser("cargadores", help="rehace los cargadores de la raíz con herramientas/cargador.html").set_defaults(fn=cmd_cargadores)
     sub.add_parser("procesar", help="(workflow) abre los sellos y actualiza Firebase").set_defaults(fn=cmd_procesar)
 
     a = p.parse_args(argv)
