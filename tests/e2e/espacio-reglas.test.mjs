@@ -371,3 +371,101 @@ test('Sin cuenta · PROFE guarda una clase hecha con él y lo apunta en clasesDe
   assert.equal(ok(rules.canWrite('clases/profe1/c000000009', hoy, PROFE, db)), true, 'la clase');
   assert.equal(ok(rules.canWrite(`clasesDe/${MANUAL}/profe1/c000000009`, true, PROFE, db)), true, 'clasesDe');
 });
+
+/* ---------- enlace personal y cuenta unida (8 dic. 2026, plan 2026-12-08 · Task 1) ---------- */
+const ENL = 'enlace0000000001';
+const ENL2 = 'enlace0000000002';
+const enlace = (extra = {}) => ({ profe: 'profe1', alumno: MANUAL, nombre: 'Julián Pérez', nombreProfe: 'Ana', creado: AHORA, ...extra });
+const conManual = (extra = {}) => base({
+  alumnos: { profe1: { [MANUAL]: sinCuenta({ enlace: ENL }) } },
+  enlaces: { [ENL]: enlace({ creado: AHORA - 1000 }) },
+  clases: { profe1: { c000000009: { inicio: AHORA, zona: 'America/Bogota', tablero: 'a1-mucho-gusto', estudiantes: { [MANUAL]: true }, hecha: true } } },
+  clasesDe: { [MANUAL]: { profe1: { c000000009: true } } },
+  tareas: { t000000009: { dueno: 'profe1', tablero: 'a1-mucho-gusto', creada: AHORA - 5, para: MANUAL } },
+  tareasDe: { [MANUAL]: { t000000009: true } },
+  ...extra
+});
+/* EST ya escribió su ficha con el enlace (primer paso de unirse con enlace) */
+const conEnlace = (extra = {}) => conManual({ estudiantes: { est1: est({ enlace: ENL }) }, ...extra });
+const paso = (db, ruta, valor) => {
+  const copia = JSON.parse(JSON.stringify(db));
+  const partes = ruta.split('/'); let n = copia;
+  partes.slice(0, -1).forEach(p => { n = n[p] = n[p] || {}; });
+  n[partes[partes.length - 1]] = valor;
+  return copia;
+};
+const unidoM = () => {
+  let db = conEnlace();
+  db = paso(db, `alumnos/profe1/${MANUAL}/cuenta`, 'est1');
+  db = paso(db, 'cuentaEn/est1/profe1', MANUAL);
+  return paso(db, `cuentaDe/${MANUAL}`, 'est1');
+};
+
+test('Enlace · PROFE crea enlaces/ENL para una ficha suya; OTRO_PROFE y EST no; código de 16 [0-9a-z]; PROFE lo borra', () => {
+  const db = conManual();
+  assert.equal(ok(rules.canWrite(`enlaces/${ENL2}`, enlace(), PROFE, db)), true, 'PROFE crea');
+  assert.equal(ok(rules.canWrite(`alumnos/profe1/${MANUAL}/enlace`, ENL2, PROFE, db)), true, 'lo apunta en la ficha');
+  assert.equal(ok(rules.canWrite(`enlaces/${ENL2}`, enlace({ profe: 'profe2' }), OTRO_PROFE, db)), false, 'ficha que no es suya');
+  assert.equal(ok(rules.canWrite(`enlaces/${ENL2}`, enlace(), OTRO_PROFE, db)), false, 'a nombre de otro');
+  assert.equal(ok(rules.canWrite(`enlaces/${ENL2}`, enlace({ profe: 'est1' }), EST, db)), false, 'un estudiante');
+  assert.equal(ok(rules.canWrite('enlaces/corto', enlace(), PROFE, db)), false, 'código de 16');
+  assert.equal(ok(rules.canWrite(`enlaces/${ENL}`, enlace({ nombre: 'Otro' }), PROFE, db)), false, 'no se pisa');
+  assert.equal(ok(rules.canWrite(`enlaces/${ENL}`, null, PROFE, db)), true, 'PROFE lo borra');
+  assert.equal(ok(rules.canWrite(`enlaces/${ENL}`, null, OTRO_PROFE, db)), false, 'otro no lo borra');
+  assert.equal(ok(rules.canWrite(`alumnos/profe1/${MANUAL}/enlace`, 'corto', PROFE, db)), false, 'enlace de 16 en la ficha');
+});
+
+test('Enlace · cualquiera con sesión lee enlaces/ENL; nadie lista enlaces/', () => {
+  const db = conManual();
+  assert.equal(ok(rules.canRead(`enlaces/${ENL}`, EST, db)), true, 'con sesión');
+  assert.equal(ok(rules.canRead(`enlaces/${ENL}`, ANON, db)), true, 'anónimo (para el saludo)');
+  assert.equal(ok(rules.canRead(`enlaces/${ENL}`, null, db)), false, 'sin sesión');
+  assert.equal(ok(rules.canRead('enlaces', EST, db)), false, 'no se lista');
+});
+
+test('Unir · EST con estudiantes/est1/enlace = ENL escribe cuenta, cuentaNombre, cuentaEn, cuentaDe y profes/profe1, en ese orden', () => {
+  let db = conEnlace();
+  assert.equal(ok(rules.canWrite('estudiantes/est1', est({ enlace: ENL }), EST, base())), true, 'su ficha con el enlace');
+  assert.equal(ok(rules.canWrite(`alumnos/profe1/${MANUAL}/cuenta`, 'est1', EST, db)), true, 'cuenta');
+  db = paso(db, `alumnos/profe1/${MANUAL}/cuenta`, 'est1');
+  assert.equal(ok(rules.canWrite(`alumnos/profe1/${MANUAL}/cuentaNombre`, 'Julián Pérez', EST, db)), true, 'cuentaNombre');
+  assert.equal(ok(rules.canWrite('cuentaEn/est1/profe1', MANUAL, EST, db)), true, 'cuentaEn');
+  db = paso(db, 'cuentaEn/est1/profe1', MANUAL);
+  assert.equal(ok(rules.canWrite(`cuentaDe/${MANUAL}`, 'est1', EST, db)), true, 'cuentaDe');
+  db = paso(db, `cuentaDe/${MANUAL}`, 'est1');
+  assert.equal(ok(rules.canWrite('estudiantes/est1/profes/profe1', 'Ana', EST, db)), true, 'profes/profe1 sin alumnos/profe1/est1');
+});
+
+test('Unir · no se une con la cuenta ya tomada, otro enlace, anónimo, otra ficha del mismo profe o el uid de otro', () => {
+  const tomada = paso(conEnlace({ estudiantes: { est1: est({ enlace: ENL }), est2: est({ enlace: ENL }) } }), `alumnos/profe1/${MANUAL}/cuenta`, 'est1');
+  assert.equal(ok(rules.canWrite(`alumnos/profe1/${MANUAL}/cuenta`, 'est2', EST2, tomada)), false, 'ya se usó');
+  assert.equal(ok(rules.canWrite(`alumnos/profe1/${MANUAL}/cuenta`, 'est1', EST, conManual({ estudiantes: { est1: est({ enlace: ENL2 }) } }))), false, 'otro enlace');
+  const anon = conManual({ estudiantes: { anon1: est({ enlace: ENL }) } });
+  assert.equal(ok(rules.canWrite(`alumnos/profe1/${MANUAL}/cuenta`, 'anon1', ANON, anon)), false, 'anónimo');
+  const otraFicha = paso(conEnlace(), 'cuentaEn/est1/profe1', 'm9z9z9z9z9');
+  assert.equal(ok(rules.canWrite(`alumnos/profe1/${MANUAL}/cuenta`, 'est1', EST, otraFicha)), false, 'ya unido a otra ficha de PROFE');
+  assert.equal(ok(rules.canWrite(`alumnos/profe1/${MANUAL}/cuenta`, 'est2', EST, conEnlace())), false, 'uid de otro');
+  assert.equal(ok(rules.canWrite('cuentaEn/est1/profe1', MANUAL, EST, conEnlace())), false, 'cuentaEn sin cuenta');
+  assert.equal(ok(rules.canWrite(`cuentaDe/${MANUAL}`, 'est1', EST, conEnlace())), false, 'cuentaDe sin cuenta');
+});
+
+test('Leer como la ficha · EST unido lee la ficha, sus clases y sus tareas dirigidas; EST2 no', () => {
+  const db = unidoM();
+  for (const ruta of [`alumnos/profe1/${MANUAL}`, `clasesDe/${MANUAL}/profe1`, 'clases/profe1/c000000009', `tareasDe/${MANUAL}`, 'tareas/t000000009', `cuentaDe/${MANUAL}`, 'cuentaEn/est1']) {
+    assert.equal(ok(rules.canRead(ruta, EST, db)), true, 'EST lee ' + ruta);
+    assert.equal(ok(rules.canRead(ruta.replace('cuentaEn/est1', 'cuentaEn/est2'), EST2, db)), ruta === 'cuentaEn/est1', 'EST2 ' + ruta);
+  }
+});
+
+test('Cambiar enlace · PROFE borra cuenta, cuentaEn y cuentaDe; después EST ya no lee lo de la ficha', () => {
+  const db = unidoM();
+  assert.equal(ok(rules.canWrite(`alumnos/profe1/${MANUAL}/cuenta`, null, PROFE, db)), true, 'cuenta');
+  assert.equal(ok(rules.canWrite('cuentaEn/est1/profe1', null, PROFE, db)), true, 'cuentaEn');
+  assert.equal(ok(rules.canWrite(`cuentaDe/${MANUAL}`, null, PROFE, db)), true, 'cuentaDe');
+  assert.equal(ok(rules.canWrite(`cuentaDe/${MANUAL}`, null, OTRO_PROFE, db)), false, 'otro profe no');
+  let sin = paso(db, `cuentaDe/${MANUAL}`, null);
+  sin = paso(sin, 'cuentaEn/est1/profe1', null);
+  sin = paso(sin, `alumnos/profe1/${MANUAL}/cuenta`, null);
+  assert.equal(ok(rules.canRead(`clasesDe/${MANUAL}/profe1`, EST, sin)), false, 'clasesDe');
+  assert.equal(ok(rules.canRead('tareas/t000000009', EST, sin)), false, 'tarea');
+});
