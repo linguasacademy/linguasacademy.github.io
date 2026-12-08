@@ -56,6 +56,9 @@
   const COMO_ALUMNO = Q.get('como') === 'estudiante';
   const NOMBRE = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
   const enlaceAlumno = id => location.origin + location.pathname + '?sala=' + id;
+  /* ?con=<ficha>: el estudiante cuyo avance se guarda (avance.js); se conserva al abrir o cerrar la sala */
+  const conAvance = () => (new URLSearchParams(location.search).get('con') || '').replace(/[^0-9A-Za-z]/g, '').slice(0, 128);
+  const sinSala = () => location.pathname + (conAvance() ? '?con=' + conAvance() : '');
   const ses = {
     get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
     set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} },
@@ -206,7 +209,12 @@
       doc(ruta) {
         const r = S.raiz.child('d').child(clave(ruta));
         return {
-          set: data => CERRADA ? Promise.resolve() : r.set({ j: JSON.stringify(data === undefined ? null : data), t: S.TS }),
+          set: data => {
+            if (CERRADA) return Promise.resolve();
+            /* el avance del tablero a nombre del estudiante (avance.js) sigue al día también en la sala */
+            if (S.profe && window.LA_AVANCE) window.LA_AVANCE.espejo(ruta, data);
+            return r.set({ j: JSON.stringify(data === undefined ? null : data), t: S.TS });
+          },
           get: () => r.once('value').then(foto),
           onSnapshot(cb, err) {
             const h = s => { if (!CERRADA) cb(foto(s)); };
@@ -313,7 +321,12 @@
   let _db = null, _room = null;
   window.claude = {
     use: async nombre => {
-      if (!SALA || CERRADA) return null;   // sin sala: modo local, como antes
+      /* sin sala: el profe guarda el avance a nombre del estudiante (avance.js); los demás, modo local */
+      if (!SALA && !CERRADA && window.LA_AVANCE) {
+        if (nombre === 'db') return window.LA_AVANCE.db();
+        if (nombre === 'user') return { canEdit: async () => true };
+      }
+      if (!SALA || CERRADA) return null;
       let S;
       try { S = await conectar(); } catch (e) { return null; }
       if (S.cerrada || CERRADA) return null;
@@ -544,7 +557,7 @@
         /* otra pestaña del profe cerró la sala: esta vuelve al tablero sin sala */
         CERRADA = true; apagarEscuchas();
         ses.set('la-vivo-aviso', 'La sala se cerró.');
-        location.href = location.pathname;
+        location.href = sinSala();
       } else {
         cerrarPantalla(true);
       }
@@ -640,7 +653,13 @@
             /* tablero protegido: la sala recibe la clave para que el estudiante pueda abrirlo */
             const k = window.LA_CLAVE || ses.get('la-clave:' + NOMBRE);
             if (k) await F.db.ref('salas/' + id + '/clave').set(k);
-            location.href = location.pathname + '?sala=' + id;
+            /* la sala arranca donde va el tablero (avance.js), no desde cero */
+            if (window.LA_AVANCE) {
+              const docs = await window.LA_AVANCE.todo(), d = {}, t = Date.now();
+              docs.forEach((j, clave) => { d[clave] = { j, t }; });
+              if (docs.size) await F.db.ref('salas/' + id + '/d').set(d);
+            }
+            location.href = location.pathname + '?sala=' + id + (conAvance() ? '&con=' + conAvance() : '');
           } catch (err) { console.error(err); b.disabled = false; b.innerHTML = ico('radio') + 'Abrir sala en vivo'; avisar('No se pudo crear la sala. Revisa la conexión e inténtalo otra vez.'); }
         };
         return;
@@ -662,7 +681,7 @@
       esProfeChip = true;
       if (S.cerrada) {
         c.innerHTML = volverHtml + '<span class="txt">Esta sala ya cerró.</span><button class="sinsala" type="button">Volver al tablero sin sala</button>';
-        c.querySelector('.sinsala').onclick = () => { location.href = location.pathname; };
+        c.querySelector('.sinsala').onclick = () => { location.href = sinSala(); };
         return;
       }
       vigilar(S);
@@ -739,7 +758,7 @@
           hecho = true;
           CERRADA = true; apagarEscuchas();
           ses.set('la-vivo-aviso', 'Sala cerrada. Tu estudiante ya salió de la clase.');
-          location.href = location.pathname;
+          location.href = sinSala();
         }, err => {
           console.error(err);
           c.setAttribute('role', 'region'); c.removeAttribute('aria-describedby');
