@@ -127,6 +127,10 @@
 @media (min-width: 1024px) { .fi .td__volver { display: inline-flex; } }
 .fi__cab { display: grid; gap: 4px; }
 .fi__cab h2 { outline: none; overflow-wrap: anywhere; }
+.fi__enlace { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 18px; background: var(--paper-2); border-radius: var(--r-md); }
+.fi__enlace-txt { display: grid; gap: 4px; flex: 1 1 320px; min-width: 0; }
+.fi__enlace .hint, .fi__estado { margin: 0; }
+.fi__estado { font-weight: 600; }
 .fi__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 899px) { .fi__cols { grid-template-columns: minmax(0, 1fr); } }
 .fi__bloque { display: grid; gap: 10px; align-content: start; padding: 18px; background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r-md); min-width: 0; }
