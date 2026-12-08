@@ -141,7 +141,7 @@
     },
     "tareas": {
       "$c": {
-        ".read": "auth != null && (data.child('dueno').val() === auth.uid || data.child('para').val() === auth.uid)",
+        ".read": "auth != null && (data.child('dueno').val() === auth.uid || data.child('para').val() === auth.uid || (data.child('para').isString() && data.child('dueno').isString() && root.child('alumnos').child(data.child('dueno').val()).child(data.child('para').val()).child('cuenta').val() === auth.uid))",
         ".write": "auth != null && ((!data.exists() && newData.child('dueno').val() === auth.uid && auth.provider !== 'anonymous' && (root.child('profes').child(auth.uid).child('estado').val() === 'aprobado' || root.child('admins').child(auth.uid).val() === true)) || (!newData.exists() && data.child('dueno').val() === auth.uid))",
         ".validate": "$c.matches(/^[0-9a-z]{10}$/) && newData.hasChildren(['dueno', 'tablero', 'creada'])",
         "dueno": {
@@ -228,7 +228,7 @@
           }
         },
         "para": {
-          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 128"
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9]{1,128}$/)"
         },
         "$other": {
           ".validate": false
@@ -270,6 +270,31 @@
         ".validate": "newData.isString() && newData.val().matches(/^[0-9a-z]{12}$/)"
       }
     },
+    "enlaces": {
+      "$c": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.child('profe').val() === auth.uid && auth.provider !== 'anonymous' && (root.child('profes').child(auth.uid).child('estado').val() === 'aprobado' || root.child('admins').child(auth.uid).val() === true) && newData.child('alumno').isString() && root.child('alumnos').child(auth.uid).child(newData.child('alumno').val()).exists()) || (!newData.exists() && data.child('profe').val() === auth.uid))",
+        ".validate": "$c.matches(/^[0-9a-z]{16}$/) && newData.hasChildren(['profe', 'alumno', 'nombre', 'nombreProfe', 'creado'])",
+        "profe": {
+          ".validate": "newData.isString()"
+        },
+        "alumno": {
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9]{1,128}$/)"
+        },
+        "nombre": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+        },
+        "nombreProfe": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "creado": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
     "estudiantes": {
       "$e": {
         ".read": "auth != null && auth.uid === $e",
@@ -286,8 +311,11 @@
         },
         "profes": {
           "$p": {
-            ".validate": "(newData.val() === true || (newData.isString() && newData.val().length > 0 && newData.val().length <= 80)) && root.child('alumnos').child($p).child($e).exists()"
+            ".validate": "(newData.val() === true || (newData.isString() && newData.val().length > 0 && newData.val().length <= 80)) && (root.child('alumnos').child($p).child($e).exists() || root.child('cuentaEn').child($e).child($p).exists())"
           }
+        },
+        "enlace": {
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9a-z]{16}$/)"
         },
         "$other": {
           ".validate": false
@@ -298,7 +326,7 @@
       "$p": {
         ".read": "auth != null && auth.uid === $p",
         "$e": {
-          ".read": "auth != null && (auth.uid === $p || auth.uid === $e)",
+          ".read": "auth != null && (auth.uid === $p || auth.uid === $e || data.child('cuenta').val() === auth.uid)",
           ".write": "auth != null && ((auth.uid === $p && data.exists()) || (auth.uid === $p && auth.provider !== 'anonymous' && !data.exists() && $e.matches(/^m[0-9a-z]{9}$/) && newData.child('manual').val() === true && (root.child('profes').child(auth.uid).child('estado').val() === 'aprobado' || root.child('admins').child(auth.uid).val() === true)) || (auth.uid === $e && !newData.exists()) || (auth.uid === $e && auth.provider !== 'anonymous' && !data.exists() && !newData.child('idioma').exists() && !newData.child('nivel').exists() && root.child('invitacionDe').child($p).isString() && root.child('estudiantes').child($e).child('invitacion').val() === root.child('invitacionDe').child($p).val() && root.child('invitaciones').child(root.child('invitacionDe').child($p).val()).child('profe').val() === $p))",
           ".validate": "newData.hasChildren(['nombre', 'unido'])",
           "nombre": {
@@ -316,9 +344,29 @@
           "manual": {
             ".validate": "newData.val() === true"
           },
+          "enlace": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9a-z]{16}$/)"
+          },
+          "cuenta": {
+            ".write": "auth != null && auth.provider !== 'anonymous' && !data.exists() && newData.val() === auth.uid && root.child('estudiantes').child(auth.uid).child('enlace').exists() && root.child('estudiantes').child(auth.uid).child('enlace').val() === root.child('alumnos').child($p).child($e).child('enlace').val() && root.child('enlaces').child(root.child('estudiantes').child(auth.uid).child('enlace').val()).child('alumno').val() === $e && root.child('enlaces').child(root.child('estudiantes').child(auth.uid).child('enlace').val()).child('profe').val() === $p && !root.child('cuentaEn').child(auth.uid).child($p).exists()",
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "cuentaNombre": {
+            ".write": "auth != null && root.child('alumnos').child($p).child($e).child('cuenta').val() === auth.uid",
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+          },
           "$other": {
             ".validate": false
           }
+        }
+      }
+    },
+    "cuentaEn": {
+      "$u": {
+        ".read": "auth != null && auth.uid === $u",
+        "$p": {
+          ".write": "auth != null && ((auth.uid === $u && auth.provider !== 'anonymous' && newData.isString() && root.child('alumnos').child($p).child(newData.val()).child('cuenta').val() === auth.uid) || (!newData.exists() && (auth.uid === $u || auth.uid === $p)))",
+          ".validate": "newData.isString() && newData.val().length <= 128"
         }
       }
     },
@@ -347,7 +395,7 @@
         ".read": "auth != null && auth.uid === $p",
         ".write": "auth != null && auth.uid === $p && auth.provider !== 'anonymous' && (root.child('profes').child(auth.uid).child('estado').val() === 'aprobado' || root.child('admins').child(auth.uid).val() === true)",
         "$id": {
-          ".read": "auth != null && data.child('estudiantes').child(auth.uid).exists()",
+          ".read": "auth != null && (data.child('estudiantes').child(auth.uid).exists() || (root.child('cuentaEn').child(auth.uid).child($p).exists() && data.child('estudiantes').child(root.child('cuentaEn').child(auth.uid).child($p).val()).exists() && root.child('alumnos').child($p).child(root.child('cuentaEn').child(auth.uid).child($p).val()).child('cuenta').val() === auth.uid))",
           ".validate": "$id.matches(/^[0-9a-z]{10}$/) && newData.hasChildren(['inicio', 'zona', 'tablero', 'estudiantes'])",
           "inicio": {
             ".validate": "newData.isNumber()"
@@ -385,7 +433,8 @@
           ".write": "auth != null && ((auth.uid === $p && auth.provider !== 'anonymous' && (root.child('profes').child(auth.uid).child('estado').val() === 'aprobado' || root.child('admins').child(auth.uid).val() === true) && (!newData.exists() || root.child('alumnos').child($p).child($e).exists())) || (auth.uid === $e && !newData.exists()))",
           "$id": {
             ".validate": "$id.matches(/^[0-9a-z]{10}$/) && newData.val() === true"
-          }
+          },
+          ".read": "auth != null && root.child('alumnos').child($p).child($e).child('cuenta').val() === auth.uid"
         }
       }
     },
@@ -420,6 +469,17 @@
         "$c": {
           ".write": "auth != null && ((root.child('tareas').child($c).child('dueno').val() === auth.uid && (!newData.exists() || (root.child('tareas').child($c).child('para').val() === $e && root.child('alumnos').child(auth.uid).child($e).exists()))) || (auth.uid === $e && !newData.exists()))",
           ".validate": "newData.val() === true && $c.matches(/^[0-9a-z]{10}$/)"
+        }
+      }
+    },
+    "tareasPara": {
+      "$p": {
+        "$e": {
+          ".read": "auth != null && (auth.uid === $p || root.child('alumnos').child($p).child($e).child('cuenta').val() === auth.uid)",
+          "$c": {
+            ".write": "auth != null && auth.uid === $p && auth.provider !== 'anonymous' && (!newData.exists() || (root.child('tareas').child($c).child('dueno').val() === auth.uid && root.child('tareas').child($c).child('para').val() === $e && root.child('alumnos').child(auth.uid).child($e).exists()))",
+            ".validate": "newData.val() === true && $c.matches(/^[0-9a-z]{10}$/)"
+          }
         }
       }
     }
