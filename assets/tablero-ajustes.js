@@ -92,7 +92,14 @@
       'body.laTop.laTopVer #top,body.laTop #top:focus-within{transform:none!important}' +
       /* la barra que baja va con el tablero (8 dic. 2026, Arley): dentro de la lámina, al lado del menú lateral,
          sin tocar sus bordes y con todas las esquinas redondeadas; solo el nombre del sitio, sin el título del tablero */
-      'body.laTop #top{top:var(--laTopT,8px)!important;left:var(--laTopL,8px)!important;right:var(--laTopR,8px)!important;width:auto!important;border-radius:16px!important}' +
+      'body.laTop #top{top:var(--laTopT,8px)!important;left:var(--laTopL,8px)!important;right:auto!important;width:max-content!important;max-width:var(--laTopW,calc(100vw - 16px))!important;border-radius:16px!important}' +
+      /* estilo compacto, como la barra de la sala en vivo (8 dic. 2026, Arley): solo el ancho de su contenido,
+         centrada sobre la lámina, fondo oscuro translúcido, sombra suave y botones en píldora */
+      'body.laTop #top{height:auto!important;min-height:0!important;padding:6px!important;gap:6px!important;background:#12303Aee!important;border:0!important;box-shadow:0 6px 20px #0005!important;flex-wrap:nowrap}' +
+      'body.laTop #top #prog,body.laTop #top .tprog{display:none!important}' +
+      'body.laTop #top #bMenu,body.laTop #top #bAnt,body.laTop #top #bInicio,body.laTop #top #bSig{background:#ffffff1f!important;border-radius:10px!important;min-height:36px}' +
+      'body.laTop #top #bMenu:hover,body.laTop #top #bAnt:hover,body.laTop #top #bInicio:hover,body.laTop #top #bSig:hover{background:#ffffff33!important}' +
+      'body.laTop #top .tnav{gap:6px;border:0!important;padding:0!important;margin:0!important}' +
       'body.laTop .tmenu span{display:inline!important}}' +
       '@media (prefers-reduced-motion:reduce){body.laTop #top{transition:none!important}}';
     D.head.appendChild(css);
@@ -107,11 +114,13 @@
       var M = 10;   /* separación de los bordes de la lámina */
       var L = Math.max(8, Math.round(r.left + M)), R = Math.max(8, Math.round(W.innerWidth - r.right + M));
       raiz.style.setProperty('--laTopT', Math.max(8, Math.round(r.top + M)) + 'px');
-      /* si la lámina es muy angosta, la barra no se aprieta: mínimo 760 px, centrada sobre la lámina */
-      var falta = 760 - (W.innerWidth - L - R);
-      if (falta > 0) { L = Math.max(8, L - Math.ceil(falta / 2)); R = Math.max(8, R - Math.ceil(falta / 2)); }
-      raiz.style.setProperty('--laTopL', L + 'px');
-      raiz.style.setProperty('--laTopR', R + 'px');
+      /* tan ancha como su contenido y centrada sobre la lámina; nunca más ancha que la lámina */
+      var maxW = Math.max(320, W.innerWidth - L - R);
+      raiz.style.setProperty('--laTopW', maxW + 'px');
+      var w = Math.min(top.offsetWidth || maxW, maxW);
+      var izq = Math.round(r.left + r.width / 2 - w / 2);
+      izq = Math.min(Math.max(8, izq), Math.max(8, W.innerWidth - w - 8));
+      raiz.style.setProperty('--laTopL', izq + 'px');
     }
     ancho();
     W.addEventListener('resize', ancho);
@@ -119,7 +128,7 @@
     /* se mueve con el tablero: al ocultar o mostrar el menú lateral, o cuando cambia la lámina */
     if (W.ResizeObserver) {
       var ro = new ResizeObserver(function () { ancho(); });
-      ['lamina', 'lado', 'escena'].forEach(function (id) { var el = D.getElementById(id); if (el) ro.observe(el); });
+      ['lamina', 'lado', 'escena', 'top'].forEach(function (id) { var el = D.getElementById(id); if (el) ro.observe(el); });
     }
     var app = D.getElementById('app');
     if (app && W.MutationObserver) new MutationObserver(function () { setTimeout(ancho, 30); }).observe(app, { attributes: true, attributeFilter: ['class'] });
