@@ -29,7 +29,7 @@ except Exception:  # pragma: no cover
 
 RUTA = "/herramientas/plantilla-tablero.html"
 PLANTILLA = Path(__file__).resolve().parents[2] / "herramientas" / "plantilla-tablero.html"
-TABLERO = "a1-mucho-gusto"  # cualquier cargador publicado sirve
+TABLERO = "a1-pase-por-favor"  # cualquier cargador publicado sirve
 CLAVE = os.urandom(32)
 ESTRUCTURA = ["app", "top", "bMenu", "lado", "indice", "escena", "lamina", "velo", "popup", "popC", "prog", "crono", "guard"]
 

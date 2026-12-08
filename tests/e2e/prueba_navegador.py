@@ -30,7 +30,7 @@ except Exception:  # pragma: no cover
     print("SKIP: Playwright o cryptography no están instalados")
     sys.exit(77)
 
-PRUEBA, OTRO = "a1-mucho-gusto", "a2-me-lo-llevo"
+PRUEBA, OTRO = "a1-pase-por-favor", "a2-ayer-fui"
 CLAVE = os.urandom(32)
 CLAVE_TXT = base64.urlsafe_b64encode(CLAVE).decode().rstrip("=")
 

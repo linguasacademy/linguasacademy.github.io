@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-TABLERO = "a1-esta-es-mi-familia"
+TABLERO = "a1-en-la-mesa-con-la-familia"
 
 try:
     from playwright.sync_api import sync_playwright, expect
@@ -184,7 +184,7 @@ def main():
             expect(fila).to_be_visible()
             expect(fila.locator(".cuenta")).to_have_text("0")
             expect(fila).to_contain_text("Grupo del martes")
-            expect(panel.locator(".td__t")).to_have_text("Esta es mi familia")
+            expect(panel.locator(".td__t")).to_have_text("En la mesa con la familia")
             expect(panel.locator(".td__vacio")).to_be_visible()
             assert panel.locator("meta[name='robots'][content='noindex']").count() == 1
             sin_desborde(panel, "panel vacío"); sin_emojis(panel, "panel vacío")
