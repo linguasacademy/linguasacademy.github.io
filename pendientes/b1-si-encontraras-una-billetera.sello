@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "b1-si-encontraras-una-billetera",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "qwg05+Q6jxEFv1S/n6H9FNDMTSRX+Cd4BNr3PyqeLNDVt0jIRwnlUsr1A9Ov5O8VJc1jF7/p/cqb1kxDqbxTW0kVVZBhmq5Lg1Ad4INTtXoyFfaWrZZVk69DVBZ/dCr5EQ8uaMaWEFHHp/i8lwHmSDZlabqASej9suT4+B5TpK7oTfLiYFHIG4XrPfDbDZkSBLCoFJqORD90nFxJG5vbSFcBUdjEIG7w6g9RcdSDoYpDbhy7Xm9EcioNClubM/XCkAN2jGqoUQ9+tgi2SIgxenWOT/Er/v5r1LeqKu18cpHyzbh5HQxObXEGnkUKVpZaiuE165vDoTIR0BjC+uwtG0eRHEPRyKpIAtLuVQaSV3eMpDshirB8pJF2Hw4lbpjRxH7e/q+YdpTJAnQU90acCdic7vw8GDezmdhOel5cnsXvinrBHRI1SCsEnkPPDaqBh1T7QRWawZEgJQ/UBjva8RBUWFb4b1eLAVwXaqYaARt+ddNr0y/km+qybmTwfNvLxQgFdzaM+tS0sDXK+wDZQttLV6UZgxmhHszqDCRoPbvSYv+EpTMaUoaOHP8NOiNz/LoZICvCRxydMCtyFgAt81Nl6Pgb33CriZGleP4Z7V6Hqd47+AAqfVs1AAwEQQHF60NFQj4ULtyQV5xkHNlxBYGAQjYzpSCX48wNI7Jcucw=",
+ "bin_sha256": "6e1726ddf2547d521a3d2c92be8242757e18d1b4a71c0c9e3d26b3e28ac8536e"
+}
