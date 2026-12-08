@@ -13,6 +13,7 @@
   const W = window, D = document;
   const q = new URLSearchParams(location.search);
   const INVITA = q.has('invita') ? (q.get('invita') || '') : null;
+  const ENLACE = q.has('enlace') ? (q.get('enlace') || '') : null;   /* enlace personal del estudiante (su profe se lo manda) */
   const LIBRE = ['t', 'tema', 'nivel', 'repaso', 'tarea'].some(k => q.get(k));
   const PEDIR = q.get('perfil') === '1';   /* «Mi perfil» desde la cabecera: entrar con Google si hace falta */
   const PISTA = 'la-estudiante';
@@ -30,6 +31,15 @@
       inv_unirme: 'Unirme a la clase de {profe}',
       inv_vencida: 'Este enlace ya no sirve',
       inv_vencida_texto: 'Pídele a tu profe su enlace nuevo.',
+      enl_kicker: 'tu progreso',
+      enl_titulo: 'Hola, {nombre}',
+      enl_texto: '{profe} guardó aquí tus clases y tus tareas. Entra con Google para ver tu progreso y repasar los temas.',
+      enl_google: 'Entrar con Google',
+      enl_ver: 'Ver mi progreso',
+      enl_usado: 'Este enlace ya se usó con otra cuenta de Google. Pídele a tu profe uno nuevo.',
+      enl_otra: 'Tu cuenta ya está unida a otra ficha de {profe}. Pídele que te dé un solo enlace.',
+      enl_vencido: 'Este enlace ya no funciona',
+      enl_vencido_texto: 'Tu profe lo cambió. Pídele el nuevo.',
       hola: 'Hola, {nombre}',
       tu_profe: 'Tu profe: {nombre}',
       proxima: 'Tu próxima clase',
@@ -69,6 +79,15 @@
       inv_unirme: 'Join {profe}’s class',
       inv_vencida: 'This link no longer works',
       inv_vencida_texto: 'Ask your teacher for their new link.',
+      enl_kicker: 'your progress',
+      enl_titulo: 'Hi, {nombre}',
+      enl_texto: '{profe} saved your lessons and homework here. Sign in with Google to see your progress and review your topics.',
+      enl_google: 'Sign in with Google',
+      enl_ver: 'See my progress',
+      enl_usado: 'This link was already used with another Google account. Ask your teacher for a new one.',
+      enl_otra: 'Your account is already linked to another record of {profe}. Ask them for a single link.',
+      enl_vencido: 'This link no longer works',
+      enl_vencido_texto: 'Your teacher changed it. Ask them for the new one.',
       hola: 'Hi, {nombre}',
       tu_profe: 'Your teacher: {nombre}',
       proxima: 'Your next lesson',
@@ -108,6 +127,15 @@
       inv_unirme: 'Participar da aula de {profe}',
       inv_vencida: 'Este link não funciona mais',
       inv_vencida_texto: 'Peça ao seu professor o link novo.',
+      enl_kicker: 'seu progresso',
+      enl_titulo: 'Oi, {nombre}',
+      enl_texto: '{profe} guardou aqui suas aulas e suas tarefas. Entre com o Google para ver seu progresso e revisar os temas.',
+      enl_google: 'Entrar com o Google',
+      enl_ver: 'Ver meu progresso',
+      enl_usado: 'Este link já foi usado com outra conta do Google. Peça um novo ao seu professor.',
+      enl_otra: 'Sua conta já está unida a outra ficha de {profe}. Peça um link só.',
+      enl_vencido: 'Este link não funciona mais',
+      enl_vencido_texto: 'Seu professor trocou o link. Peça o novo.',
       hola: 'Olá, {nombre}',
       tu_profe: 'Seu professor: {nombre}',
       proxima: 'Sua próxima aula',
@@ -223,6 +251,50 @@
         estado));
     });
   }
+  /* ---------- enlace personal: entrar con Google y unir la cuenta a la ficha ---------- */
+  async function porEnlace() {
+    const F = await W.LA.app();
+    let u = await W.LA.usuario();
+    if (!u) { await F.auth.signInAnonymously().catch(() => null); u = await W.LA.usuario(); }
+    const en = /^[0-9a-z]{16}$/.test(ENLACE) ? await F.db.ref('enlaces/' + ENLACE).once('value').then(s => s.val()).catch(() => null) : null;
+    if (!en || !en.profe) {
+      return poner(() => main.append(h('section.pr-wrap.pr-col.perfil', null,
+        h('h1.pr-h1', { text: t('enl_vencido') }),
+        h('p.pr-lead', { text: t('enl_vencido_texto') }))));
+    }
+    const conCuenta = !!u && !u.isAnonymous;
+    const profe = en.nombreProfe || '';
+    let estado = null, btn = null;
+    const entrar = async () => {
+      btn.disabled = true; estado.textContent = '';
+      try {
+        await W.LA_ESPACIO.unirseConEnlace(ENLACE);
+        sinInvita();
+        await perfil();
+      } catch (e) {
+        btn.disabled = false;
+        const m = e && e.message;
+        if (m === 'enlace-vencido') { estado.textContent = t('enl_vencido_texto'); return; }
+        if (m === 'enlace-usado') { estado.textContent = t('enl_usado'); return; }
+        if (m === 'otra-ficha') { estado.textContent = t('enl_otra', { profe }); return; }
+        console.warn(e);
+        estado.textContent = W.LA && W.LA.motivo ? W.LA.motivo(e) : t('error');
+      }
+    };
+    poner(() => {
+      btn = h('button.pb.pb--pri.perfil__google', { type: 'button', onclick: entrar });
+      if (!conCuenta) btn.insertAdjacentHTML('afterbegin', GOOGLE);
+      btn.append(h('span', { text: t(conCuenta ? 'enl_ver' : 'enl_google') }));
+      estado = h('p.perfil__estado', { role: 'status' });
+      main.append(h('section.pr-wrap.pr-col.perfil.perfil--inv', { 'data-enlace': '' },
+        h('p.pr-kicker', { text: t('enl_kicker') }),
+        h('h1.pr-h1', { text: t('enl_titulo', { nombre: String(en.nombre || '').split(' ')[0] }) }),
+        h('p.pr-lead', { text: t('enl_texto', { profe }) }),
+        h('div.perfil__acc', null, btn),
+        estado));
+    });
+  }
+
   /* Enlace viejo: quien ya está en una clase ve su perfil con un aviso; los demás, el mensaje y nada más */
   let aviso = '';
   async function vencida(u) {
@@ -345,7 +417,7 @@
 
   function arrancar() {
     cargando();
-    (INVITA != null ? invitacion() : perfil()).catch(e => { console.warn(e); vistaError(arrancar); });
+    (ENLACE != null ? porEnlace() : INVITA != null ? invitacion() : perfil()).catch(e => { console.warn(e); vistaError(arrancar); });
   }
 
   /* «Mi perfil» en la cabecera de estudiantes.html */
@@ -354,7 +426,7 @@
 
   W.LA_PERFIL = {
     toma(m) {
-      if (INVITA == null && !PEDIR && (LIBRE || !pista())) return false;
+      if (INVITA == null && ENLACE == null && !PEDIR && (LIBRE || !pista())) return false;
       main = m; activo = true;
       arrancar();
       return true;
