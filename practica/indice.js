@@ -1,5 +1,6 @@
 /* Generado por herramientas/indice_practica.py a partir de practica/datos/*.js. No lo edites a mano. */
 window.PRACTICA_INDICE = [
+  "a1-cual-es-mas-rapido",
   "a1-donde-esta-coco",
   "a1-el-menu-de-chispa",
   "a1-en-la-mesa-con-la-familia",
@@ -26,7 +27,9 @@ window.PRACTICA_INDICE = [
   "a2-ayer-fui",
   "a2-cada-uno-a-su-hora",
   "a2-casa-o-apartamento",
+  "a2-cuando-era-nino",
   "a2-cuentame-de-ti",
+  "a2-el-mas-famoso-del-museo",
   "a2-el-viaje-a-la-finca",
   "a2-habitacion-207",
   "a2-la-maleta-perdida",
@@ -56,6 +59,7 @@ window.PRACTICA_INDICE = [
   "b1-pasajero-con-mala-pata",
   "b1-que-harias-si",
   "b1-quien-sera",
+  "b1-si-encontraras-una-billetera",
   "b1-sin-spoilers-por-favor",
   "b1-todo-iba-bien-hasta-que",
   "b1-y-que-te-dijo",
@@ -68,6 +72,7 @@ window.PRACTICA_INDICE = [
   "b2-si-pero-no"
 ];
 window.PRACTICA_META = {
+  "a1-cual-es-mas-rapido": {"tematica": "ciudad", "nivel": "A1", "items": 36},
   "a1-donde-esta-coco": {"tematica": "casa", "nivel": "A1", "items": 35},
   "a1-el-menu-de-chispa": {"tematica": "comida", "nivel": "A1", "items": 28},
   "a1-en-la-mesa-con-la-familia": {"tematica": "familia", "nivel": "A1", "items": 36},
@@ -94,7 +99,9 @@ window.PRACTICA_META = {
   "a2-ayer-fui": {"tematica": "viajes", "nivel": "A2", "items": 41},
   "a2-cada-uno-a-su-hora": {"tematica": "rutina", "nivel": "A2", "items": 36},
   "a2-casa-o-apartamento": {"tematica": "casa", "nivel": "A2", "items": 35},
+  "a2-cuando-era-nino": {"tematica": "relatos", "nivel": "A2", "items": 41},
   "a2-cuentame-de-ti": {"tematica": "presentaciones", "nivel": "A2", "items": 42},
+  "a2-el-mas-famoso-del-museo": {"tematica": "opiniones", "nivel": "A2", "items": 42},
   "a2-el-viaje-a-la-finca": {"tematica": "viajes", "nivel": "A2", "items": 37},
   "a2-habitacion-207": {"tematica": "viajes", "nivel": "A2", "items": 36},
   "a2-la-maleta-perdida": {"tematica": "viajes", "nivel": "A2", "items": 44},
@@ -124,6 +131,7 @@ window.PRACTICA_META = {
   "b1-pasajero-con-mala-pata": {"tematica": "viajes", "nivel": "B1", "items": 46},
   "b1-que-harias-si": {"tematica": "hipotesis", "nivel": "B1", "items": 47},
   "b1-quien-sera": {"tematica": "hipotesis", "nivel": "B1", "items": 40},
+  "b1-si-encontraras-una-billetera": {"tematica": "hipotesis", "nivel": "B1", "items": 44},
   "b1-sin-spoilers-por-favor": {"tematica": "ocio", "nivel": "B1", "items": 39},
   "b1-todo-iba-bien-hasta-que": {"tematica": "relatos", "nivel": "B1", "items": 48},
   "b1-y-que-te-dijo": {"tematica": "relatos", "nivel": "B1", "items": 42},
