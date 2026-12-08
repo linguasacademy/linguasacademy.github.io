@@ -368,6 +368,8 @@
   #vivoChip .ok{background:#157A43}
   #vivoChip .txt{padding:0 6px;opacity:.95;font-weight:600}
   #vivoChip .x{padding:8px 10px}
+  /* la X de cerrar va en la esquina, al final de la barra (8 dic. 2026, Arley) */
+  #vivoChip>.x{order:99;margin-left:auto}
   #vivoChip .ico{flex:none}
   #vivoChip button[aria-pressed="true"]{background:#ffffff40}
   /* plegada (8 dic. 2026): solo un botón redondo y discreto en la esquina, para no tapar el tablero
