@@ -1,5 +1,6 @@
 /* Generado por herramientas/indice_practica.py a partir de practica/datos/*.js. No lo edites a mano. */
 window.PRACTICA_INDICE = [
+  "a1-cual-es-mas-rapido",
   "a1-donde-esta-coco",
   "a1-el-menu-de-chispa",
   "a1-en-la-mesa-con-la-familia",
@@ -71,6 +72,7 @@ window.PRACTICA_INDICE = [
   "b2-si-pero-no"
 ];
 window.PRACTICA_META = {
+  "a1-cual-es-mas-rapido": {"tematica": "ciudad", "nivel": "A1", "items": 36},
   "a1-donde-esta-coco": {"tematica": "casa", "nivel": "A1", "items": 35},
   "a1-el-menu-de-chispa": {"tematica": "comida", "nivel": "A1", "items": 28},
   "a1-en-la-mesa-con-la-familia": {"tematica": "familia", "nivel": "A1", "items": 36},
