@@ -13,6 +13,7 @@
   const W = window, D = document;
   const q = new URLSearchParams(location.search);
   const INVITA = q.has('invita') ? (q.get('invita') || '') : null;
+  const ENLACE = q.has('enlace') ? (q.get('enlace') || '') : null;   /* enlace personal del estudiante (su profe se lo manda) */
   const LIBRE = ['t', 'tema', 'nivel', 'repaso', 'tarea'].some(k => q.get(k));
   const PEDIR = q.get('perfil') === '1';   /* «Mi perfil» desde la cabecera: entrar con Google si hace falta */
   const PISTA = 'la-estudiante';
@@ -30,6 +31,15 @@
       inv_unirme: 'Unirme a la clase de {profe}',
       inv_vencida: 'Este enlace ya no sirve',
       inv_vencida_texto: 'Pídele a tu profe su enlace nuevo.',
+      enl_kicker: 'tu progreso',
+      enl_titulo: 'Hola, {nombre}',
+      enl_texto: '{profe} guardó aquí tus clases y tus tareas. Entra con Google para ver tu progreso y repasar los temas.',
+      enl_google: 'Entrar con Google',
+      enl_ver: 'Ver mi progreso',
+      enl_usado: 'Este enlace ya se usó con otra cuenta de Google. Pídele a tu profe uno nuevo.',
+      enl_otra: 'Tu cuenta ya está unida a otra ficha de {profe}. Pídele que te dé un solo enlace.',
+      enl_vencido: 'Este enlace ya no funciona',
+      enl_vencido_texto: 'Tu profe lo cambió. Pídele el nuevo.',
       hola: 'Hola, {nombre}',
       tu_profe: 'Tu profe: {nombre}',
       proxima: 'Tu próxima clase',
@@ -58,7 +68,32 @@
       practicar: 'Practicar por tu cuenta',
       salir: 'Salir',
       error: 'No se pudo cargar. Revisa tu conexión e inténtalo otra vez.',
-      reintentar: 'Volver a intentarlo'
+      reintentar: 'Volver a intentarlo',
+      cifra_clases: 'clases tomadas',
+      cifra_temas: 'temas vistos',
+      cifra_tareas: 'tareas hechas',
+      cifra_aciertos: 'de aciertos',
+      de: '{a} de {b}',
+      por_hacer: 'Por hacer',
+      hechas: 'Hechas',
+      repasar_fallos: 'Repasar lo que fallé',
+      sin_tareas_det: 'Cuando tu profe te deje una tarea, aparece aquí.',
+      avance: 'Tu avance',
+      avance_una: 'Tu primera tarea: {a} %.',
+      avance_desc: '{n} tareas: de {a} % a {b} %.',
+      manejas: 'Lo que ya manejas',
+      manejas_texto: 'Frases de los temas que viste. Las marcadas ya te salen bien.',
+      sin_frases: 'Cuando veas tus primeros temas, aquí aparecen sus frases para repasar.',
+      dominada: 'Ya te sale',
+      mejorar: 'Para mejorar',
+      mejorar_texto: 'Tus últimos errores, con la forma correcta.',
+      escribiste: 'Escribiste',
+      correcto: 'Lo correcto',
+      cuesta: 'Lo que más te cuesta: {tipo} ({pct} % de aciertos).',
+      sin_mejorar: 'Cuando entregues tareas, aquí verás qué repasar.',
+      te_espera: 'Te espera: {titulo}',
+      repasar: 'Repasar',
+      tipo_elige: 'elegir la forma correcta', tipo_completa: 'completar', tipo_empareja: 'emparejar', tipo_ordena: 'ordenar', tipo_transforma: 'transformar frases'
     },
     en: {
       cargando: 'Loading your profile…',
@@ -69,6 +104,40 @@
       inv_unirme: 'Join {profe}’s class',
       inv_vencida: 'This link no longer works',
       inv_vencida_texto: 'Ask your teacher for their new link.',
+      enl_kicker: 'your progress',
+      enl_titulo: 'Hi, {nombre}',
+      enl_texto: '{profe} saved your lessons and homework here. Sign in with Google to see your progress and review your topics.',
+      enl_google: 'Sign in with Google',
+      enl_ver: 'See my progress',
+      enl_usado: 'This link was already used with another Google account. Ask your teacher for a new one.',
+      enl_otra: 'Your account is already linked to another record of {profe}. Ask them for a single link.',
+      enl_vencido: 'This link no longer works',
+      enl_vencido_texto: 'Your teacher changed it. Ask them for the new one.',
+      cifra_clases: 'lessons taken',
+      cifra_temas: 'topics seen',
+      cifra_tareas: 'homework done',
+      cifra_aciertos: 'correct',
+      de: '{a} of {b}',
+      por_hacer: 'To do',
+      hechas: 'Done',
+      repasar_fallos: 'Review my mistakes',
+      sin_tareas_det: 'When your teacher gives you homework, it shows up here.',
+      avance: 'Your progress',
+      avance_una: 'Your first homework: {a} %.',
+      avance_desc: '{n} homework: from {a} % to {b} %.',
+      manejas: 'What you already know',
+      manejas_texto: 'Phrases from the topics you saw. The marked ones you already get right.',
+      sin_frases: 'When you see your first topics, their phrases show up here to review.',
+      dominada: 'Got it',
+      mejorar: 'To improve',
+      mejorar_texto: 'Your latest mistakes, with the correct form.',
+      escribiste: 'You wrote',
+      correcto: 'Correct',
+      cuesta: 'What you find hardest: {tipo} ({pct} % correct).',
+      sin_mejorar: 'When you hand in homework, you will see here what to review.',
+      te_espera: 'Up next: {titulo}',
+      repasar: 'Review',
+      tipo_elige: 'choosing the right form', tipo_completa: 'filling in', tipo_empareja: 'matching', tipo_ordena: 'ordering', tipo_transforma: 'transforming sentences',
       hola: 'Hi, {nombre}',
       tu_profe: 'Your teacher: {nombre}',
       proxima: 'Your next lesson',
@@ -108,6 +177,40 @@
       inv_unirme: 'Participar da aula de {profe}',
       inv_vencida: 'Este link não funciona mais',
       inv_vencida_texto: 'Peça ao seu professor o link novo.',
+      enl_kicker: 'seu progresso',
+      enl_titulo: 'Oi, {nombre}',
+      enl_texto: '{profe} guardou aqui suas aulas e suas tarefas. Entre com o Google para ver seu progresso e revisar os temas.',
+      enl_google: 'Entrar com o Google',
+      enl_ver: 'Ver meu progresso',
+      enl_usado: 'Este link já foi usado com outra conta do Google. Peça um novo ao seu professor.',
+      enl_otra: 'Sua conta já está unida a outra ficha de {profe}. Peça um link só.',
+      enl_vencido: 'Este link não funciona mais',
+      enl_vencido_texto: 'Seu professor trocou o link. Peça o novo.',
+      cifra_clases: 'aulas feitas',
+      cifra_temas: 'temas vistos',
+      cifra_tareas: 'tarefas feitas',
+      cifra_aciertos: 'de acertos',
+      de: '{a} de {b}',
+      por_hacer: 'A fazer',
+      hechas: 'Feitas',
+      repasar_fallos: 'Revisar o que errei',
+      sin_tareas_det: 'Quando seu professor deixar uma tarefa, ela aparece aqui.',
+      avance: 'Seu progresso',
+      avance_una: 'Sua primeira tarefa: {a} %.',
+      avance_desc: '{n} tarefas: de {a} % a {b} %.',
+      manejas: 'O que você já domina',
+      manejas_texto: 'Frases dos temas que você viu. As marcadas você já acerta.',
+      sin_frases: 'Quando você vir os primeiros temas, as frases aparecem aqui para revisar.',
+      dominada: 'Já sabe',
+      mejorar: 'Para melhorar',
+      mejorar_texto: 'Seus últimos erros, com a forma correta.',
+      escribiste: 'Você escreveu',
+      correcto: 'O correto',
+      cuesta: 'O que mais custa: {tipo} ({pct} % de acertos).',
+      sin_mejorar: 'Quando você entregar tarefas, aqui verá o que revisar.',
+      te_espera: 'Próximo tema: {titulo}',
+      repasar: 'Revisar',
+      tipo_elige: 'escolher a forma certa', tipo_completa: 'completar', tipo_empareja: 'relacionar', tipo_ordena: 'ordenar', tipo_transforma: 'transformar frases',
       hola: 'Olá, {nombre}',
       tu_profe: 'Seu professor: {nombre}',
       proxima: 'Sua próxima aula',
@@ -223,6 +326,50 @@
         estado));
     });
   }
+  /* ---------- enlace personal: entrar con Google y unir la cuenta a la ficha ---------- */
+  async function porEnlace() {
+    const F = await W.LA.app();
+    let u = await W.LA.usuario();
+    if (!u) { await F.auth.signInAnonymously().catch(() => null); u = await W.LA.usuario(); }
+    const en = /^[0-9a-z]{16}$/.test(ENLACE) ? await F.db.ref('enlaces/' + ENLACE).once('value').then(s => s.val()).catch(() => null) : null;
+    if (!en || !en.profe) {
+      return poner(() => main.append(h('section.pr-wrap.pr-col.perfil', null,
+        h('h1.pr-h1', { text: t('enl_vencido') }),
+        h('p.pr-lead', { text: t('enl_vencido_texto') }))));
+    }
+    const conCuenta = !!u && !u.isAnonymous;
+    const profe = en.nombreProfe || '';
+    let estado = null, btn = null;
+    const entrar = async () => {
+      btn.disabled = true; estado.textContent = '';
+      try {
+        await W.LA_ESPACIO.unirseConEnlace(ENLACE);
+        sinInvita();
+        await perfil();
+      } catch (e) {
+        btn.disabled = false;
+        const m = e && e.message;
+        if (m === 'enlace-vencido') { estado.textContent = t('enl_vencido_texto'); return; }
+        if (m === 'enlace-usado') { estado.textContent = t('enl_usado'); return; }
+        if (m === 'otra-ficha') { estado.textContent = t('enl_otra', { profe }); return; }
+        console.warn(e);
+        estado.textContent = W.LA && W.LA.motivo ? W.LA.motivo(e) : t('error');
+      }
+    };
+    poner(() => {
+      btn = h('button.pb.pb--pri.perfil__google', { type: 'button', onclick: entrar });
+      if (!conCuenta) btn.insertAdjacentHTML('afterbegin', GOOGLE);
+      btn.append(h('span', { text: t(conCuenta ? 'enl_ver' : 'enl_google') }));
+      estado = h('p.perfil__estado', { role: 'status' });
+      main.append(h('section.pr-wrap.pr-col.perfil.perfil--inv', { 'data-enlace': '' },
+        h('p.pr-kicker', { text: t('enl_kicker') }),
+        h('h1.pr-h1', { text: t('enl_titulo', { nombre: String(en.nombre || '').split(' ')[0] }) }),
+        h('p.pr-lead', { text: t('enl_texto', { profe }) }),
+        h('div.perfil__acc', null, btn),
+        estado));
+    });
+  }
+
   /* Enlace viejo: quien ya está en una clase ve su perfil con un aviso; los demás, el mensaje y nada más */
   let aviso = '';
   async function vencida(u) {
@@ -245,7 +392,21 @@
     ponerPista(u.uid);
     const [agenda, tareas] = await Promise.all([W.LA_ESPACIO.miAgenda(), W.LA_ESPACIO.misTareas()]);
     Object.assign(p, { agenda, tareas });
+    /* las frases de «lo que ya manejas» salen de la práctica de cada tablero visto */
+    const pr = W.LA_PROGRESO ? W.LA_PROGRESO.calcular({ agenda, tareas, catalogo: W.CATALOGO || [], ahora: Date.now() }) : null;
+    if (pr) await Promise.all(pr.vistos.filter(conPractica).map(cargarPractica));
     poner(() => vistaPerfil(p));
+  }
+  /* practica/datos/<n>.js define window.PRACTICA[n]; si no llega en 8 s, el panel sigue sin esas frases */
+  function cargarPractica(n) {
+    if (W.PRACTICA && W.PRACTICA[n]) return Promise.resolve();
+    return new Promise(ok => {
+      const sc = D.createElement('script');
+      sc.src = 'practica/datos/' + n + '.js';
+      sc.onload = sc.onerror = () => ok();
+      setTimeout(ok, 8000);
+      D.head.appendChild(sc);
+    });
   }
   const CAT = {};
   (W.CATALOGO || []).forEach(c => { CAT[String(c.archivo || '').replace(/\.html$/, '')] = c; });
@@ -289,32 +450,98 @@
       h('p.pr-lead', { text: t('sin_perfil_texto') }),
       h('div.perfil__acc', null, h('a.pb.pb--sec', { href: 'estudiantes.html?repaso=1', text: t('practicar') })))));
   }
+  /* Gráfica de línea del puntaje de cada tarea (una sola serie, eje rotulado, alternativa en texto) */
+  const SVG = 'http://www.w3.org/2000/svg';
+  function s(tag, attrs, ...hijos) {
+    const e = D.createElementNS(SVG, tag);
+    for (const [k, v] of Object.entries(attrs || {})) if (v != null) e.setAttribute(k, String(v));
+    hijos.flat(Infinity).forEach(c => c != null && e.append(typeof c === 'string' ? D.createTextNode(c) : c));
+    return e;
+  }
+  const fechaCorta = ms => { try { return new Date(ms).toLocaleDateString(lengua() === 'es' ? 'es' : lengua() === 'pt' ? 'pt-BR' : 'en', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
+  function grafica(serie) {
+    const W2 = 420, H = 160, L = 44, R = 14, A = 12, B = 28, n = serie.length;
+    const x0 = serie[0].fecha, x1 = serie[n - 1].fecha;
+    const X = f => x1 === x0 ? (L + W2 - R) / 2 : L + (W2 - L - R) * (f - x0) / (x1 - x0);
+    const Y = v => A + (H - A - B) * (1 - v / 100);
+    const desc = t('avance_desc', { n, a: serie[0].pct, b: serie[n - 1].pct });
+    return h('figure.pf__graf', null,
+      s('svg', { viewBox: `0 0 ${W2} ${H}`, role: 'img', 'aria-labelledby': 'pf-graf-desc', class: 'pf__svg' },
+        [0, 50, 100].map(v => [s('line', { x1: L, x2: W2 - R, y1: Y(v), y2: Y(v), class: 'pf__rejilla' }),
+          s('text', { x: L - 8, y: Y(v) + 4, 'text-anchor': 'end', class: 'pf__eje' }, v + ' %')]),
+        s('polyline', { points: serie.map(d => X(d.fecha) + ',' + Y(d.pct)).join(' '), class: 'pf__linea' }),
+        serie.map(d => s('circle', { cx: X(d.fecha), cy: Y(d.pct), r: 5, class: 'pf__punto' },
+          s('title', null, fechaCorta(d.fecha) + ' · ' + titulo(d.tablero) + ': ' + d.pct + ' %'))),
+        s('text', { x: X(x0), y: H - 8, 'text-anchor': 'start', class: 'pf__eje' }, fechaCorta(x0)),
+        s('text', { x: X(x1), y: H - 8, 'text-anchor': 'end', class: 'pf__eje' }, fechaCorta(x1))),
+      h('figcaption.pr-muted', { id: 'pf-graf-desc', text: desc }));
+  }
+  function cifra(clave, valor, rotulo) {
+    return h('div.pf__cifra', { 'data-cifra': clave }, h('span.pf__num', { text: valor }), h('span.pf__rot', { text: rotulo }));
+  }
   function vistaPerfil(p) {
     const pila = (p.nombre || '').split(' ')[0];
+    const P = W.LA_PROGRESO.calcular({ agenda: p.agenda, tareas: p.tareas, catalogo: W.CATALOGO || [], ahora: Date.now() });
     const ahora = Date.now();
     const proximas = p.agenda.filter(c => !c.hecha && c.inicio >= ahora - EN_CURSO);
-    const vistos = [];
-    p.agenda.filter(c => c.hecha).reverse().concat(p.tareas.filter(x => x.entregada))
-      .forEach(x => { if (vistos.indexOf(x.tablero) < 0) vistos.push(x.tablero); });
+    const vistos = P.vistos;
+    const manejas = W.LA_PROGRESO.manejas(vistos, W.PRACTICA || {}, p.tareas, W.CATALOGO || []);
+    const mej = W.LA_PROGRESO.mejorar(p.tareas);
+    const serie = W.LA_PROGRESO.serie(p.tareas);
+    const c = P.cifras;
+    const itemTarea = x => h('li.pf__tarea', { 'data-pf-tarea': x.tarea },
+      h('span.pf__tablero', { lang: lenguaDe(x.tablero), text: titulo(x.tablero) }),
+      h('span.pf__con', { text: t('con', { profe: x.nombreProfe || '—' }) }),
+      x.entregada
+        ? h('span.pf__hecha', { text: t('entregada', { a: x.aciertos, b: x.total }) })
+        : h('a.pb.pb--sec.pf__hacer', { href: 'estudiantes.html?t=' + x.tablero + '&tarea=' + x.tarea, text: t('hacer') }),
+      x.entregada && conPractica(x.tablero) && x.total > x.aciertos
+        ? h('a.pf__repasar', { href: 'estudiantes.html?t=' + x.tablero, text: t('repasar_fallos') }) : null);
     main.append(h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '' },
       aviso ? h('p.perfil__aviso', { role: 'status', 'data-perfil-aviso': '', text: aviso }) : null,
       h('h1.pr-h1', { text: t('hola', { nombre: pila }) }),
+      h('div.pf__cifras', { 'data-pf-cifras': '' },
+        cifra('clases', String(c.clases), t('cifra_clases')),
+        cifra('temas', String(c.temas), t('cifra_temas')),
+        cifra('tareas', c.tareasTotal ? t('de', { a: c.tareasHechas, b: c.tareasTotal }) : '0', t('cifra_tareas')),
+        cifra('aciertos', c.aciertos == null ? '—' : c.aciertos + ' %', t('cifra_aciertos'))),
+      seccion(t('tareas'), 'data-pf-tareas', p.tareas.length
+        ? [P.porHacer.length ? h('h3.pf__sub', { text: t('por_hacer') }) : null,
+           P.porHacer.length ? h('ul.pf__lista', null, P.porHacer.map(itemTarea)) : null,
+           P.hechas.length ? h('h3.pf__sub', { text: t('hechas') }) : null,
+           P.hechas.length ? h('ul.pf__lista', null, P.hechas.map(itemTarea)) : null]
+        : h('p.pr-muted', { text: t('sin_tareas_det') })),
       seccion(t('proxima'), 'data-pf-clases', proximas.length
         ? [clase(proximas[0], true), proximas.length > 1 ? h('h3.pf__sub', { text: t('siguientes') }) : null,
-           proximas.length > 1 ? h('ul.pf__lista', null, proximas.slice(1).map(c => clase(c, false))) : null]
+           proximas.length > 1 ? h('ul.pf__lista', null, proximas.slice(1).map(x => clase(x, false))) : null]
         : h('p.pr-muted', { text: t('sin_clases') })),
-      seccion(t('tareas'), 'data-pf-tareas', p.tareas.length
-        ? h('ul.pf__lista', null, p.tareas.map(x => h('li.pf__tarea', { 'data-pf-tarea': x.tarea },
-            h('span.pf__tablero', { lang: lenguaDe(x.tablero), text: titulo(x.tablero) }),
-            h('span.pf__con', { text: t('con', { profe: x.nombreProfe || '—' }) }),
-            x.entregada
-              ? h('span.pf__hecha', { text: t('entregada', { a: x.aciertos, b: x.total }) })
-              : h('a.pb.pb--sec.pf__hacer', { href: 'estudiantes.html?t=' + x.tablero + '&tarea=' + x.tarea, text: t('hacer') }))))
-        : h('p.pr-muted', { text: t('sin_tareas') })),
+      serie.length >= 2 ? seccion(t('avance'), 'data-pf-serie', grafica(serie)) : null,
+      seccion(t('manejas'), 'data-pf-manejas', manejas.length
+        ? [h('p.pr-muted', { text: t('manejas_texto') }),
+           h('ul.pf__frases', null, manejas.map(x => h('li.pf__frase' + (x.dominada ? '.pf__frase--ok' : ''), null,
+             h('q', { lang: lenguaDe(x.tablero), text: x.frase }),
+             x.dominada ? h('span.pf__ok', { text: t('dominada') }) : null)))]
+        : h('p.pr-muted', { text: t('sin_frases') })),
+      seccion(t('mejorar'), 'data-pf-mejorar', mej.errores.length || mej.tipo
+        ? [mej.errores.length ? h('p.pr-muted', { text: t('mejorar_texto') }) : null,
+           mej.errores.length ? h('ul.pf__errores', null, mej.errores.map(e => h('li.pf__error', null,
+             h('span.pf__mal', null, h('span.visually-hidden', { text: t('escribiste') + ': ' }), h('del', { lang: lenguaDe(e.tablero), text: e.escrito || '—' })),
+             h('span.pf__bien', null, h('span.visually-hidden', { text: t('correcto') + ': ' }), h('ins', { lang: lenguaDe(e.tablero), text: e.correcto }))))) : null,
+           mej.tipo ? h('p.pf__cuesta', { text: t('cuesta', { tipo: t('tipo_' + mej.tipo.tipo) === 'tipo_' + mej.tipo.tipo ? mej.tipo.tipo : t('tipo_' + mej.tipo.tipo), pct: mej.tipo.pct }) }) : null]
+        : h('p.pr-muted', { text: t('sin_mejorar') })),
       seccion(t('vistos'), 'data-pf-vistos', vistos.length
-        ? h('ul.pf__vistos', null, vistos.map(n => h('li', null, conPractica(n)
+        ? [...Object.keys(P.vistosPorNivel).map(nv => {
+            const v = P.vistosPorNivel[nv];
+            return h('div.pf__nivel', null,
+              h('p.pf__nivel-cab', null, h('b', { text: nv }), ' ', h('span.pr-muted', { text: t('de', { a: v.vistos.length, b: v.total }) })),
+              h('div.pf__barra', { role: 'presentation' }, h('span', { style: 'width:' + Math.round(100 * v.vistos.length / Math.max(1, v.total)) + '%' })));
+          }),
+          h('ul.pf__vistos', null, vistos.map(n => h('li', null, conPractica(n)
             ? h('a', { href: 'estudiantes.html?t=' + n, lang: lenguaDe(n), text: titulo(n) })
-            : h('span', { lang: lenguaDe(n), text: titulo(n) }))))
+            : h('span', { lang: lenguaDe(n), text: titulo(n) })))),
+          P.siguiente ? h('p.pf__siguiente', { 'data-pf-siguiente': '' }, conPractica(P.siguiente)
+            ? h('a', { href: 'estudiantes.html?t=' + P.siguiente, text: t('te_espera', { titulo: titulo(P.siguiente) }) })
+            : h('span', { text: t('te_espera', { titulo: titulo(P.siguiente) }) })) : null]
         : h('p.pr-muted', { text: t('sin_vistos') })),
       seccion(t('profes'), 'data-pf-profes', h('ul.pf__profes', null, p.profes.map(x => {
         const li = h('li.pf__profe', { 'data-pf-profe': x.uid }, h('span', { text: t('tu_profe', { nombre: x.nombre || '—' }) }));
@@ -345,7 +572,7 @@
 
   function arrancar() {
     cargando();
-    (INVITA != null ? invitacion() : perfil()).catch(e => { console.warn(e); vistaError(arrancar); });
+    (ENLACE != null ? porEnlace() : INVITA != null ? invitacion() : perfil()).catch(e => { console.warn(e); vistaError(arrancar); });
   }
 
   /* «Mi perfil» en la cabecera de estudiantes.html */
@@ -354,7 +581,7 @@
 
   W.LA_PERFIL = {
     toma(m) {
-      if (INVITA == null && !PEDIR && (LIBRE || !pista())) return false;
+      if (INVITA == null && ENLACE == null && !PEDIR && (LIBRE || !pista())) return false;
       main = m; activo = true;
       arrancar();
       return true;

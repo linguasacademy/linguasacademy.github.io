@@ -50,3 +50,35 @@
 .perfil__aviso { padding: 10px 14px; border-radius: var(--r-md); background: var(--en-soft); color: var(--ink); font-size: 15.5px; }
 .pr-nav__perfil { font-weight: 500; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); min-height: 44px; display: inline-flex; align-items: center; padding: 0 6px; }
 .pr-nav__perfil:focus-visible { outline: 3px solid var(--en); outline-offset: 2px; border-radius: 6px; }
+
+/* ---------- panel «Mi progreso» (8 dic. 2026) ---------- */
+.pf__cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 639px) { .pf__cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pf__cifra { display: grid; gap: 2px; padding: 16px; border-radius: var(--r-md); background: var(--paper-2); min-width: 0; }
+.pf__num { font: 400 clamp(28px, 1.2vw + 22px, 40px)/1.05 var(--f-display); overflow-wrap: anywhere; }
+.pf__rot { font-size: 15px; color: var(--ink-2); }
+.pf__repasar { grid-column: 1; font-size: 15px; color: var(--ink); text-underline-offset: 3px; }
+.pf__repasar:focus-visible, .pf__siguiente a:focus-visible { outline: 3px solid var(--en); outline-offset: 2px; }
+.pf__graf { margin: 0; display: grid; gap: 6px; }
+.pf__svg { width: 100%; max-width: 560px; height: auto; display: block; }
+.pf__rejilla { stroke: var(--line); stroke-width: 1; }
+.pf__eje { font: 500 12px var(--f-mono); fill: var(--muted); }
+.pf__linea { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.pf__punto { fill: var(--card); stroke: var(--ink); stroke-width: 2.5; }
+.pf__frases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 8px; }
+.pf__frase { display: grid; gap: 6px; align-content: start; padding: 12px 14px; border-radius: var(--r-md); border: 1.5px solid var(--line); background: var(--card); }
+.pf__frase q { font-weight: 500; overflow-wrap: anywhere; }
+.pf__frase--ok { border-color: var(--ok); }
+.pf__ok { justify-self: start; font: 500 12.5px/1.3 var(--f-mono); color: var(--ok); }
+.pf__errores { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pf__error { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 10px 14px; border-radius: var(--r-md); background: var(--paper-2); overflow-wrap: anywhere; }
+.pf__error del { color: var(--ink-2); text-decoration-thickness: 1.5px; }
+.pf__error ins { text-decoration: none; font-weight: 600; }
+.pf__bien::before { content: "→ "; color: var(--muted); }
+.pf__cuesta { margin: 0; font-weight: 500; }
+.pf__nivel { display: grid; gap: 6px; }
+.pf__nivel-cab { margin: 0; }
+.pf__barra { height: 8px; border-radius: 999px; background: var(--paper-2); overflow: hidden; }
+.pf__barra span { display: block; height: 100%; background: var(--ink); border-radius: inherit; }
+.pf__siguiente { margin: 0; font-weight: 500; }
+.pf__siguiente a { color: var(--ink); text-underline-offset: 3px; }

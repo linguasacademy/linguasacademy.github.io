@@ -105,6 +105,7 @@ def main() -> int:
             t = arbol["tareas"][suya]
             assert t["para"] == mid and t["tablero"] == TABLERO and "Julián Pérez" in t["etiqueta"], t
             assert arbol["tareasDe"][mid][suya] is True
+            assert arbol["tareasPara"]["profe1"][mid][suya] is True
 
             # la lista del profe se ofrece al escribir
             page.locator("[data-la-estudiante]").click()

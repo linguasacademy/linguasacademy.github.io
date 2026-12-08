@@ -58,7 +58,11 @@
       try {
         await conTiempo(F.db.ref().update({ ['tareas/' + cod]: t, ['tareasPorProfe/' + u.uid + '/' + cod]: true }), 12000);
         /* dirigida: el estudiante la encuentra en su perfil (las reglas piden que la tarea ya exista) */
-        if (t.para) await conTiempo(F.db.ref('tareasDe/' + t.para + '/' + cod).set(true), 12000).catch(e => console.warn(e));
+        if (t.para) {
+          await conTiempo(F.db.ref('tareasDe/' + t.para + '/' + cod).set(true), 12000).catch(e => console.warn(e));
+          /* para la cuenta unida por enlace personal (lee por profe) */
+          await conTiempo(F.db.ref('tareasPara/' + u.uid + '/' + t.para + '/' + cod).set(true), 12000).catch(e => console.warn(e));
+        }
         return { codigo: cod, url: url(tablero, cod) };
       } catch (e) {
         /* un código repetido también se rechaza: se intenta una vez más con otro */
