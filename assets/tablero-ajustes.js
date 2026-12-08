@@ -34,17 +34,22 @@
   D.head.appendChild(st);
 
   /* ---------- 1a · ajuste al tamaño de pantalla (fase 6, 8 dic. 2026) ----------
-     En computador la lámina crece o se encoge con la ventana, como una
-     diapositiva: en 1366×768 queda igual; en una pantalla grande no se
-     pierde en el centro con letra pequeña, y en una baja se corta menos.
-     Entre 0,8 y 1,6. Por debajo de 1024 px de ancho (celular, tableta) no
-     se toca: allí manda el diseño adaptable de cada tablero. */
+     Solo en los tableros que lo piden con <body data-ajuste="pantalla">
+     (los hechos con herramientas/plantilla-tablero.html). Los ya publicados
+     no cambian: un zoom podría descolocar sus actividades de arrastrar.
+     En computador la lámina crece con la ventana, como una diapositiva:
+     hasta 1366 px de ancho queda igual; en una pantalla grande no se pierde
+     en el centro con letra pequeña. Entre 1 y 1,6: nunca encoge. Respeta el
+     zoom del navegador (Ctrl +): se mide la ventana en píxeles «al 100 %».
+     Por debajo de 1024 px de ancho (celular, tableta) no se toca. */
   (function ajuste() {
     var lamina = D.getElementById('lamina');
-    if (!lamina) return;
+    if (!lamina || !D.body || D.body.getAttribute('data-ajuste') !== 'pantalla') return;
+    var dpr0 = W.devicePixelRatio || 1;
     function calcular() {
-      var w = W.innerWidth, h = W.innerHeight;
-      var z = w < 1024 ? 1 : Math.min(1.6, Math.max(0.8, Math.min(w / 1366, h / 768)));
+      var u = (W.devicePixelRatio || 1) / dpr0;   // zoom del navegador desde que abrió el tablero
+      var w = W.innerWidth * u, h = W.innerHeight * u;
+      var z = w < 1024 ? 1 : Math.min(1.6, Math.max(1, Math.min(w / 1366, h / 660)));
       lamina.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3);
     }
     calcular();

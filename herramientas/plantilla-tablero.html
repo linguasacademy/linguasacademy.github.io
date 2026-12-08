@@ -84,6 +84,8 @@ body.laTop #top { position: fixed; top: 0; left: 0; right: 0; }
   border-right: 1px solid var(--linea); display: flex; flex-direction: column;
 }
 #app.plegado #lado { visibility: hidden; }
+.lamina h2:focus { outline: none; }
+.lamina h2:focus-visible { outline: 3px solid var(--foco); outline-offset: 4px; }
 .ficha { padding: var(--e-5) var(--e-4) var(--e-4); display: grid; gap: var(--e-2); }
 .ficha h1 { margin: 0; font: var(--peso-titulo) var(--t-h3)/var(--lh-subtitulo) var(--f-titulo); letter-spacing: var(--tracking-titulo); }
 .ficha .fila { display: flex; flex-wrap: wrap; gap: var(--e-2); }
@@ -100,7 +102,7 @@ body.laTop #top { position: fixed; top: 0; left: 0; right: 0; }
   width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
   border: 2px solid var(--c); font: 500 var(--t-label)/1 var(--f-mono);
 }
-#indice .hecha .num { background: var(--c); }
+#indice .hecha .num { background: color-mix(in srgb, var(--c) 35%, var(--blanco)); }
 #indice .que { display: grid; }
 #indice .que small { font: 500 11px/1.3 var(--f-mono); letter-spacing: var(--tracking-etiqueta); text-transform: uppercase; color: var(--texto-2); }
 #indice .que b { font-weight: var(--peso-fuerte); font-size: var(--t-small); line-height: 1.3; }
@@ -108,7 +110,7 @@ body.laTop #top { position: fixed; top: 0; left: 0; right: 0; }
 
 /* ── Escena y lámina ──────────────────────────────────── */
 #escena { grid-row: 2; position: relative; overflow: auto; padding: var(--e-6) var(--e-5) var(--e-7); }
-#escena > .figura--absoluta { pointer-events: none; }
+.decor { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .lamina {
   position: relative; z-index: 1; max-width: 1040px; margin: 0 auto;
   background: var(--superficie); border: 1px solid var(--linea-fuerte); border-radius: var(--radio-l);
@@ -156,7 +158,7 @@ body.laTop #top { position: fixed; top: 0; left: 0; right: 0; }
 @media print { #top, #lado, #velo { display: none !important; } #app { display: block; } body { overflow: visible; } }
 </style>
 </head>
-<body>
+<body data-ajuste="pantalla">
 <div id="app">
   <header id="top">
     <button id="bMenu" class="tboton" aria-controls="lado" aria-expanded="true" title="Mostrar u ocultar el menú (tecla S)">
@@ -184,9 +186,11 @@ body.laTop #top { position: fixed; top: 0; left: 0; right: 0; }
   </aside>
 
   <main id="escena">
-    <span class="figura figura--abanico figura--absoluta" style="--c: var(--lima); --t: 220px; right: -40px; top: 12px" aria-hidden="true"></span>
-    <span class="figura figura--hexagono figura--absoluta" style="--c: var(--cielo); --t: 96px; left: 8px; bottom: 16px" aria-hidden="true"></span>
-    <div class="lamina" id="lamina" aria-live="polite"></div>
+    <div class="decor" aria-hidden="true">
+      <span class="figura figura--abanico figura--absoluta" style="--c: var(--lima); --t: 220px; right: -40px; top: 12px"></span>
+      <span class="figura figura--hexagono figura--absoluta" style="--c: var(--cielo); --t: 96px; left: 8px; bottom: 16px"></span>
+    </div>
+    <div class="lamina" id="lamina"></div>
   </main>
 </div>
 
@@ -264,6 +268,7 @@ const CLASE = {
 (() => {
   'use strict';
   const $ = s => document.querySelector(s);
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const TIPOS = {
     intro: { nombre: 'Introducción', c: 'var(--t-intro)' },
     obj: { nombre: 'Objetivos', c: 'var(--t-obj)' },
@@ -292,7 +297,7 @@ const CLASE = {
     lamina.innerHTML =
       '<div class="cabeza"><span class="etiqueta">' + t.nombre + '</span>' +
       (s.min ? '<span class="min">' + s.min + ' MIN</span>' : '') + '</div>' +
-      '<h2>' + s.titulo + '</h2>' + s.html +
+      '<h2 tabindex="-1">' + esc(s.titulo) + '</h2>' + s.html +
       '<div class="lamina-pie"><span class="ayuda">' + (s.i + 1) + ' de ' + SECS.length + '</span>' +
       (s.i < SECS.length - 1 ? '<button class="btn btn--primary" type="button" data-ir="sig">Siguiente</button>' : '') + '</div>';
     lamina.style.animation = 'none'; void lamina.offsetWidth; lamina.style.animation = '';
@@ -301,7 +306,7 @@ const CLASE = {
       (x.i === estado.pantalla ? ' aria-current="step"' : '') +
       (estado.hechas.includes(x.i) ? ' class="hecha"' : '') + '>' +
       '<span class="num">' + (x.i + 1) + '</span>' +
-      '<span class="que"><small>' + TIPOS[x.tipo].nombre + (x.min ? ' · ' + x.min + ' min' : '') + '</small><b>' + x.titulo + '</b></span></button>'
+      '<span class="que"><small>' + TIPOS[x.tipo].nombre + (x.min ? ' · ' + x.min + ' min' : '') + '</small><b>' + esc(x.titulo) + '</b></span></button>'
     ).join('');
     $('#prog').innerHTML = SECS.map(x =>
       '<span class="' + (estado.hechas.includes(x.i) ? 'hecha' : '') + (x.i === estado.pantalla ? ' ahora' : '') + '"></span>').join('');
@@ -313,9 +318,14 @@ const CLASE = {
     i = Math.max(0, Math.min(SECS.length - 1, i | 0));
     if (i !== estado.pantalla && !estado.hechas.includes(estado.pantalla)) estado.hechas.push(estado.pantalla);
     estado.pantalla = i;
+    /* pintar() rehace la lámina y el índice: el foco que estaba allí se lleva al título o a la sección actual */
+    const a = document.activeElement;
+    const enIndice = a && a.closest && a.closest('#indice'), enLamina = a && a.closest && a.closest('#lamina');
     reiniciaCrono();
     pintar();
     $('#escena').scrollTop = 0;
+    if (enIndice && !app.classList.contains('plegado')) $('#indice [aria-current]').focus();
+    else if (enLamina || enIndice) $('#lamina h2').focus({ preventScroll: true });
     if (!desdeFuera) guardar();
   }
 
@@ -325,9 +335,8 @@ const CLASE = {
   async function guardar() {
     const datos = JSON.stringify(estado);
     if (!db || datos === ultimo) return;
-    ultimo = datos;
-    try { await db.doc('sesion/estado').set(JSON.parse(datos)); marca('Guardado', true); }
-    catch (e) { marca('Solo esta sesión'); }
+    try { await db.doc('sesion/estado').set(JSON.parse(datos)); ultimo = datos; marca('Guardado', true); }
+    catch (e) { /* en la sala solo guarda el profe: el estudiante sigue conectado aunque su cambio no se guarde */ }
   }
   async function conectar() {
     try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
@@ -336,7 +345,9 @@ const CLASE = {
     db.doc('sesion/estado').onSnapshot(snap => {
       const d = snap && snap.exists ? snap.data() : null;
       if (!d || typeof d.pantalla !== 'number') return;
-      ultimo = JSON.stringify(d);
+      const llega = JSON.stringify(d);
+      if (llega === ultimo || llega === JSON.stringify(estado)) { ultimo = llega; return; }
+      ultimo = llega;
       if (Array.isArray(d.hechas)) estado.hechas = d.hechas.filter(n => Number.isInteger(n));
       if (d.pantalla !== estado.pantalla) irA(d.pantalla, true); else pintar();
     });
@@ -368,7 +379,9 @@ const CLASE = {
   }
   $('#bMenu').addEventListener('click', () => plegar(!app.classList.contains('plegado')));
   const angosta = () => window.innerWidth < 900;
-  if (angosta()) plegar(true);
+  let eraAngosta = angosta();
+  if (eraAngosta) plegar(true);
+  window.addEventListener('resize', () => { const ahora = angosta(); if (ahora !== eraAngosta) { eraAngosta = ahora; plegar(ahora); } });
 
   /* ---------- ventana ---------- */
   const velo = $('#velo'), popC = $('#popC');
@@ -402,6 +415,13 @@ const CLASE = {
   $('#bVaciar').addEventListener('click', () => { estado.hechas = []; ultimo = ''; irA(0); });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !velo.hidden) { cerrar(); return; }
+    if (e.key === 'Tab' && !velo.hidden) {
+      const f = [...$('#popup').querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled);
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && (i === -1 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); }
+      return;
+    }
     if (!velo.hidden || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); irA(estado.pantalla + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); irA(estado.pantalla - 1); }

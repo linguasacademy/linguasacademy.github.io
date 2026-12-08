@@ -2,9 +2,11 @@
 """Fase 6 · ajuste automático del tablero al tamaño de pantalla (assets/tablero-ajustes.js).
 
 Uso: python3 tests/e2e/ajuste_navegador.py
-En computador (desde 1024 px de ancho), la lámina (#lamina) crece o se encoge con la ventana,
-como una diapositiva: zoom = mín(ancho/1366, alto/768), entre 0,8 y 1,6. En 1366×768 queda igual.
-En celular y tableta no se toca: allí manda el diseño adaptable de cada tablero.
+Solo en los tableros que lo piden (<body data-ajuste="pantalla">, los hechos con la plantilla nueva):
+en computador (desde 1024 px de ancho) la lámina (#lamina) crece con la ventana, como una diapositiva:
+zoom = mín(ancho/1366, alto/660), entre 1 y 1,6. Nunca encoge, y respeta el zoom del navegador (Ctrl +):
+si la persona agranda, el tablero agranda. En celular y tableta no se toca.
+Los tableros ya publicados (sin data-ajuste) no cambian: podrían tener actividades de arrastrar.
 Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
 """
 from __future__ import annotations
@@ -27,15 +29,17 @@ html,body{height:100%;margin:0}body{overflow:hidden}
 #lado{grid-row:1}#escena{overflow:auto;padding:52px 14px 12px}
 #lamina{min-height:500px}
 @media (max-width:899px){#app{grid-template-columns:1fr}#lado{display:none}}
-</style></head><body><div id="app"><header id="top"></header><aside id="lado"></aside>
+</style></head><body data-ajuste="pantalla"><div id="app"><header id="top"></header><aside id="lado"></aside>
 <main id="escena"><div class="lamina" id="lamina"><h1>Tablero</h1></div></main></div></body></html>"""
 
 CASOS = [  # (ancho, alto, zoom esperado, tolerancia)
     (1366, 768, 1.0, 0.001),
+    (1366, 650, 1.0, 0.001),   # portátil común: la ventana útil es más baja que la pantalla
     (1920, 1080, 1.406, 0.01),
+    (1920, 950, 1.406, 0.01),
     (2560, 1440, 1.6, 0.001),
-    (1280, 650, 0.846, 0.01),
-    (1024, 500, 0.8, 0.001),
+    (1280, 650, 1.0, 0.001),   # nunca encoge
+    (1024, 500, 1.0, 0.001),
     (390, 844, 1.0, 0.001),
 ]
 
@@ -64,9 +68,30 @@ def main() -> int:
                 if abs(z2 - 1.6) > 0.001:
                     fallos.append(f"al agrandar la ventana: zoom {z2:.3f}, se esperaba 1.6")
             page.close()
-        # «reducir movimiento» no importa aquí; pero un tablero sin #lamina no debe romper nada
+        # Ctrl + del navegador: baja la ventana en píxeles CSS y sube devicePixelRatio en la misma proporción;
+        # el tablero no debe deshacer el zoom de la persona
         page = b.new_page(viewport={"width": 1920, "height": 1080})
-        page.set_content("<!doctype html><html><body><main id='escena'><p>sin lámina</p></main></body></html>")
+        page.set_content(TABLERO)
+        page.add_script_tag(path=str(ROOT / "assets" / "tablero-ajustes.js"))
+        page.evaluate("Object.defineProperty(window, 'devicePixelRatio', {get: () => 1.25, configurable: true})")
+        page.set_viewport_size({"width": 1536, "height": 864})
+        page.wait_for_timeout(200)
+        z = page.evaluate("parseFloat(getComputedStyle(document.getElementById('lamina')).zoom || '1')")
+        if abs(z - 1.406) > 0.01:
+            fallos.append(f"con Ctrl + (125 %): zoom {z:.3f}, se esperaba 1.406 (el del tablero no cambia; agranda el navegador)")
+        page.close()
+        # un tablero publicado sin data-ajuste no cambia
+        page = b.new_page(viewport={"width": 2560, "height": 1440})
+        page.set_content(TABLERO.replace(' data-ajuste="pantalla"', ''))
+        page.add_script_tag(path=str(ROOT / "assets" / "tablero-ajustes.js"))
+        page.wait_for_timeout(150)
+        z = page.evaluate("parseFloat(getComputedStyle(document.getElementById('lamina')).zoom || '1')")
+        if z != 1:
+            fallos.append(f"tablero sin data-ajuste: zoom {z}, debe quedar en 1")
+        page.close()
+        # un tablero sin #lamina no debe romper nada
+        page = b.new_page(viewport={"width": 1920, "height": 1080})
+        page.set_content("<!doctype html><html><body data-ajuste='pantalla'><main id='escena' data-x><p>sin lámina</p></main></body></html>")
         errores = []
         page.on("pageerror", lambda e: errores.append(str(e)))
         page.add_script_tag(path=str(ROOT / "assets" / "tablero-ajustes.js"))
