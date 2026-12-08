@@ -12,6 +12,7 @@
      clases/<uidProfe>/<id>       { inicio, zona, tablero, estudiantes, grupo?, sala?, hecha?, nota? }
      clasesDe/<uidEst>/<uidProfe>/<id>  true
      notas/<uidProfe>/<uidEst>    texto privado del profe
+     avance/<uidProfe>/<ficha>/<tablero>  { t, titulo } tablero a medias (avance.js); avanceD/… sus documentos
    ===================================================================== */
 (() => {
   'use strict';
@@ -119,6 +120,9 @@
     const { f, uid } = await yo();
     const a = await leer(f, 'alumnos/' + uid + '/' + uidEst).catch(() => null);
     await desunir(f, uid, uidEst, a);
+    /* su avance en los tableros, antes de quitar la ficha */
+    await f.db.ref('avance/' + uid + '/' + uidEst).remove().catch(e => console.warn(e));
+    await f.db.ref('avanceD/' + uid + '/' + uidEst).remove().catch(e => console.warn(e));
     if (a && COD16.test(a.enlace || '')) await f.db.ref('enlaces/' + a.enlace).remove().catch(() => {});
     await f.db.ref('alumnos/' + uid + '/' + uidEst).remove();
     await f.db.ref('clasesDe/' + uidEst + '/' + uid).remove().catch(() => {});
@@ -436,7 +440,25 @@
     await f.db.ref('clasesDe/' + uid + '/' + uidProfe).remove().catch(() => {});
   }
 
-  window.LA_ESPACIO = { id10, invitacion, nuevaInvitacion, enlaceDe, cambiarEnlace, alumnos, actualizarAlumno, quitarAlumno,
+  /* Tableros a medias (avance.js): el índice avance/<profe>/<ficha>/<tablero> = { t, titulo }.
+     Los documentos (avanceD/…) solo los lee el tablero. Lista plana, lo más reciente primero. */
+  async function aMedias() {
+    const { f, uid } = await yo();
+    const v = (await leer(f, 'avance/' + uid)) || {};
+    const out = [];
+    for (const ficha in v) for (const tablero in (v[ficha] || {})) {
+      const x = v[ficha][tablero] || {};
+      out.push({ ficha, tablero, titulo: x.titulo || '', t: x.t || 0 });
+    }
+    return out.sort((a, b) => b.t - a.t);
+  }
+  async function quitarAMedias(ficha, tablero) {
+    const { f, uid } = await yo();
+    await f.db.ref('avanceD/' + uid + '/' + ficha + '/' + tablero).remove();
+    await f.db.ref('avance/' + uid + '/' + ficha + '/' + tablero).remove();
+  }
+
+  window.LA_ESPACIO = { id10, aMedias, quitarAMedias, invitacion, nuevaInvitacion, enlaceDe, cambiarEnlace, alumnos, actualizarAlumno, quitarAlumno,
     grupos, guardarGrupo, borrarGrupo, clases, guardarClase, borrarClase, marcarHecha, abrirClase, fechaLocal,
     ficha, avance, nota, guardarNota,
     unirse, unirseConEnlace, miPerfil, dejarProfe, miAgenda, misTareas };
