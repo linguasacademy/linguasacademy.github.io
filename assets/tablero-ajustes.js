@@ -36,7 +36,7 @@
     /* sin el aviso de guardado («Guardado», «Solo esta sesión»…) en la barra (8 dic. 2026, Arley) */
     '#top #guard,#top .guard{display:none!important}' +
     /* «Next / Siguiente» de los ejercicios, del mismo tamaño que «Done / Hecha» */
-    '#lamina .btn.sig{min-height:44px!important;height:44px;min-width:116px;padding:0 20px!important;border-radius:999px!important;font-size:17px!important;font-weight:700!important;justify-content:center;box-sizing:border-box}';
+    '#lamina .btn.sig{min-height:44px!important;height:44px;min-width:116px;width:auto!important;max-width:max-content!important;padding:0 20px!important;border-radius:999px!important;font-size:17px!important;font-weight:700!important;justify-content:center;box-sizing:border-box}';
   D.head.appendChild(st);
 
   /* ---------- 1c · barra de desplazamiento del menú lateral (8 dic. 2026) ----------
