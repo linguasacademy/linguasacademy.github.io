@@ -162,31 +162,68 @@
     });
   }
 
-  /* El profe: su tarea «Desde el tablero» para este tablero, o una nueva */
-  function tareaDelProfe(app, u) {
-    var db = app.database();
-    var TS = W.firebase.database.ServerValue.TIMESTAMP;
+  /* Las tareas vigentes del profe para este tablero (las 80 más nuevas de su lista) */
+  function tareasDeEsteTablero(db, u) {
     return leer(db.ref('tareasPorProfe/' + u.uid)).then(function (lista) {
       var cods = Object.keys(lista || {}).filter(function (c) { return COD_RE.test(c); }).slice(-80);
       return Promise.all(cods.map(function (c) {
         return leer(db.ref('tareas/' + c)).then(function (t) { return t ? { c: c, t: t } : null; }, function () { return null; });
       }));
     }).then(function (ts) {
-      var mias = ts.filter(function (x) {
-        return x && x.t.tablero === NOMBRE && x.t.etiqueta === ETIQUETA && !x.t.archivada && x.t.dueno === u.uid;
-      }).sort(function (a, b) { return (b.t.creada || 0) - (a.t.creada || 0); });
-      if (mias.length) return mias[0].c;
-      var c = nuevoCodigo(), upd = {};
-      upd['tareas/' + c] = { dueno: u.uid, tablero: NOMBRE, creada: TS, etiqueta: ETIQUETA };
-      upd['tareasPorProfe/' + u.uid + '/' + c] = true;
-      return conTiempo(db.ref().update(upd), 15000).then(function () { return c; });
-    }).then(function (c) {
-      if (!SALA) return c;
-      /* en la sala, el estudiante lo lee de aquí (solo el dueño de la sala puede escribirlo) */
-      return conTiempo(db.ref('salas/' + SALA + '/d/' + DOC).set({ j: JSON.stringify({ codigo: c }), t: TS }), 15000)
-        .then(function () { return c; }, function () { return c; });
+      return ts.filter(function (x) { return x && x.t.tablero === NOMBRE && !x.t.archivada && x.t.dueno === u.uid; })
+        .sort(function (a, b) { return (b.t.creada || 0) - (a.t.creada || 0); });
     });
   }
+  /* La tarea que cumple `es`, o una nueva con `etiqueta` (y `para`, si va dirigida a un estudiante) */
+  function tareaQue(db, u, es, etiqueta, para) {
+    var TS = W.firebase.database.ServerValue.TIMESTAMP;
+    return tareasDeEsteTablero(db, u).then(function (mias) {
+      var hay = mias.filter(function (x) { return es(x.t); });
+      if (hay.length) return hay[0].c;
+      var c = nuevoCodigo(), upd = {};
+      upd['tareas/' + c] = { dueno: u.uid, tablero: NOMBRE, creada: TS, etiqueta: etiqueta.slice(0, 60) };
+      if (para) upd['tareas/' + c].para = para;
+      upd['tareasPorProfe/' + u.uid + '/' + c] = true;
+      return conTiempo(db.ref().update(upd), 15000).then(function () {
+        /* dirigida: aparece en el historial del estudiante (las reglas piden que la tarea ya exista) */
+        return para ? conTiempo(db.ref('tareasDe/' + para + '/' + c).set(true), 15000).then(function () { return c; }) : c;
+      });
+    });
+  }
+  function enSala(db, c) {
+    if (!SALA) return Promise.resolve(c);
+    /* en la sala, el estudiante lo lee de aquí (solo el dueño de la sala puede escribirlo) */
+    return conTiempo(db.ref('salas/' + SALA + '/d/' + DOC).set({ j: JSON.stringify({ codigo: c }), t: W.firebase.database.ServerValue.TIMESTAMP }), 15000)
+      .then(function () { return c; }, function () { return c; });
+  }
+  /* El profe: su tarea «Desde el tablero» para este tablero, o una nueva */
+  var general = null;
+  function tareaDelProfe(app, u) {
+    var db = app.database();
+    return tareaQue(db, u, function (t) { return t.etiqueta === ETIQUETA && !t.para; }, ETIQUETA, null)
+      .then(function (c) { general = c; return enSala(db, c); });
+  }
+
+  /* El profe escribió con quién es la clase (ventana «Estudiante» de abrir.js): cada estudiante tiene
+     su tarea dirigida de este tablero. Con uno solo, el enlace del tablero pasa a ser la suya; con
+     varios, el enlace es uno para todos y sigue siendo el general. */
+  D.addEventListener('la:estudiantes', function (e) {
+    var lista = (e.detail || []).filter(function (x) { return x && /^[A-Za-z0-9]{1,128}$/.test(x.id || ''); });
+    var app = fb();
+    if (!lista.length || !app || W.LA_PROFE !== true || COMO_ALUMNO) return;
+    var db = app.database();
+    usuario(app.auth()).then(function (u) {
+      if (!u || u.isAnonymous) return null;
+      return Promise.all(lista.map(function (x) {
+        return tareaQue(db, u, function (t) { return t.para === x.id; }, ETIQUETA + ' · ' + (x.nombre || ''), x.id);
+      })).then(function (cods) {
+        if (cods.length === 1) return cods[0];
+        return general || tareaDelProfe(app, u);
+      }).then(function (c) { return enSala(db, c); });
+    }).then(function (c) {
+      if (c) { codigo = c; aplicarTodo(); }
+    }, function (err) { console.warn('[tarea] sin tarea del estudiante:', err); });
+  });
 
   function pedirCodigo() {
     if (pedido) return;

@@ -170,11 +170,17 @@
   /* ---------- ficha y notas (profe) ---------- */
   /* Próximas y hechas de sus clases con este profe, y sus entregas (por su cuenta) en las tareas del profe */
   /* Entregas del estudiante (por su cuenta) en las tareas de este profe, con sus ejercicios */
+  /* Una tarea dirigida a él (para) es suya: cuenta su entrega más reciente, la haya hecho con o sin cuenta */
   async function entregasDe(f, uid, uidEst) {
     const indice = await leer(f, 'tareasPorProfe/' + uid).catch(() => null);
     const tareas = await Promise.all(Object.keys(indice || {}).map(c => leer(f, 'tareas/' + c).then(t => [c, t]).catch(() => [c, null])));
-    return tareas.filter(([, t]) => t && t.entregas && t.entregas[uidEst]).map(([c, t]) => {
-      const e = t.entregas[uidEst], p = e.puntaje || {};
+    const suya = t => {
+      if (!t || !t.entregas) return null;
+      if (t.para === uidEst) return Object.values(t.entregas).sort((a, b) => (b.fecha || 0) - (a.fecha || 0))[0] || null;
+      return t.entregas[uidEst] || null;
+    };
+    return tareas.filter(([, t]) => suya(t)).map(([c, t]) => {
+      const e = suya(t), p = e.puntaje || {};
       return { tarea: c, tablero: t.tablero, fecha: e.fecha || 0, aciertos: +p.aciertos || 0, total: +p.total || 0,
         ejercicios: Object.values(e.ejercicios || {}) };
     });

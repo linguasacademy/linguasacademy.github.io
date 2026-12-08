@@ -93,7 +93,7 @@
 
     /* Tablero centrado y enlace de la tarea con código de entrega (28 nov. 2026) */
     const aj = document.createElement('script');
-    aj.src = 'assets/tablero-ajustes.js?v=3';
+    aj.src = 'assets/tablero-ajustes.js?v=4';
     document.head.appendChild(aj);
 
     if (esProfe) {
@@ -212,7 +212,7 @@
       aviso = caja.querySelector('#laEstAviso'), enviar = caja.querySelector('button[type=submit]');
 
     const app = () => firebase.apps.find(a => a.name === '[DEFAULT]');
-    const nombres = [];
+    const elegidos = [];   /* [{id, nombre}] de esta clase */
     async function alumnos() {
       const a = app(), uid = a.auth().currentUser.uid;
       return (await a.database().ref('alumnos/' + uid).once('value')).val() || {};
@@ -269,7 +269,7 @@
       }
       try { sessionStorage.setItem(CK_CLASE, JSON.stringify({ id, t: Date.now() })); } catch (e) {}
       await db.ref('clasesDe/' + est + '/' + uid + '/' + id).set(true);
-      return v[est] ? v[est].nombre : nombre;
+      return { id: est, nombre: v[est] ? v[est].nombre : nombre };
     }
 
     boton.addEventListener('click', () => { if (caja.hidden) abrirCaja(); else cerrar(); });
@@ -279,8 +279,10 @@
       enviar.disabled = true; enviar.textContent = 'Guardando…';
       try {
         const quedo = await guardar(nombre, otraPersona);
-        if (!nombres.some(n => sinTildes(n) === sinTildes(quedo))) nombres.push(quedo);
-        quienes.textContent = 'Con ' + nombres.join(', ');
+        if (!elegidos.some(x => x.id === quedo.id)) elegidos.push(quedo);
+        quienes.textContent = 'Con ' + elegidos.map(x => x.nombre).join(', ');
+        /* tablero-ajustes.js deja en el tablero el enlace de la tarea de ese estudiante */
+        document.dispatchEvent(new CustomEvent('la:estudiantes', { detail: elegidos.slice() }));
         quienes.title = quienes.textContent;
         cerrar();
       } catch (err) {
