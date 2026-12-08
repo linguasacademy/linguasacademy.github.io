@@ -86,10 +86,11 @@
     css.textContent =
       '@media (hover:hover) and (pointer:fine){' +
       'body.laTop #zonaTop{pointer-events:none}' +
-      'body.laTop #top{transform:translateY(calc(-100% - 10px))!important;transition:transform .28s cubic-bezier(.23,1,.32,1)!important}' +
+      'body.laTop #top{transform:translateY(calc(-100% - 24px))!important;transition:transform .28s cubic-bezier(.23,1,.32,1)!important}' +
       'body.laTop.laTopVer #top,body.laTop #top:focus-within{transform:none!important}' +
-      /* la barra que baja tiene el ancho de la lámina, no el de toda la pantalla (8 dic. 2026) */
-      'body.laTop #top{left:var(--laTopL,0px)!important;right:var(--laTopR,0px)!important;width:auto!important;border-radius:0 0 16px 16px}' +
+      /* la barra que baja va con el tablero (8 dic. 2026, Arley): del borde izquierdo del menú lateral
+         (o de la lámina, si el menú está oculto) al borde derecho de la lámina, con todas las esquinas redondeadas */
+      'body.laTop #top{top:8px!important;left:var(--laTopL,8px)!important;right:var(--laTopR,8px)!important;width:auto!important;border-radius:16px!important}' +
       'body.laTop #laTitulo{flex:0 1 auto;min-width:0;max-width:34ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:15px;opacity:.92;padding:0 4px}}' +
       '@media (prefers-reduced-motion:reduce){body.laTop #top{transition:none!important}}';
     D.head.appendChild(css);
@@ -102,7 +103,13 @@
       if (!lam) return;
       var r = lam.getBoundingClientRect();
       if (!r.width) return;
-      var L = Math.max(8, Math.round(r.left)), R = Math.max(8, Math.round(W.innerWidth - r.right));
+      var izq = r.left;
+      var lado = D.getElementById('lado');
+      if (lado) {
+        var rl = lado.getBoundingClientRect(), cs = W.getComputedStyle(lado);
+        if (rl.width > 40 && cs.display !== 'none' && cs.visibility !== 'hidden') izq = Math.min(izq, rl.left);
+      }
+      var L = Math.max(8, Math.round(izq)), R = Math.max(8, Math.round(W.innerWidth - r.right));
       /* si la lámina es muy angosta, la barra no se aprieta: mínimo 760 px, centrada sobre la lámina */
       var falta = 760 - (W.innerWidth - L - R);
       if (falta > 0) { L = Math.max(8, L - Math.ceil(falta / 2)); R = Math.max(8, R - Math.ceil(falta / 2)); }
@@ -112,6 +119,14 @@
     ancho();
     W.addEventListener('resize', ancho);
     setTimeout(ancho, 800);
+    /* se mueve con el tablero: al ocultar o mostrar el menú lateral, o cuando cambia la lámina */
+    if (W.ResizeObserver) {
+      var ro = new ResizeObserver(function () { ancho(); });
+      ['lamina', 'lado', 'escena'].forEach(function (id) { var el = D.getElementById(id); if (el) ro.observe(el); });
+    }
+    var app = D.getElementById('app');
+    if (app && W.MutationObserver) new MutationObserver(function () { setTimeout(ancho, 30); }).observe(app, { attributes: true, attributeFilter: ['class'] });
+    if (W.MutationObserver) new MutationObserver(function () { setTimeout(ancho, 30); }).observe(D.body, { attributes: true, attributeFilter: ['class'] });
     function mostrar() {
       ancho();
       if (tOcultar) { clearTimeout(tOcultar); tOcultar = null; }
