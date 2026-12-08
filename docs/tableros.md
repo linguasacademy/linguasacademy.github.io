@@ -68,6 +68,18 @@ python3 -m http.server 8000
 
 Abre `http://localhost:8000/originales/a1-tema.html` en el computador y con el tamaño de un celular. Las flechas ← → cambian de sección y la tecla S oculta el menú. Arriba dirá «Solo esta sesión»: es normal, la sala en vivo solo existe cuando el tablero está publicado.
 
+## 4b. Consignas en español y en inglés
+
+Todo tablero trae sus consignas en las dos lenguas: el profe las cambia con el selector **ES / EN** de la barra de arriba (lo pinta `assets/tablero-ajustes.js`; en la sala en vivo el estudiante ve la que elige el profe). Las consignas son los `<p class="consigna">` (y, en la plantilla v10, `instr`, `para` y `pasos`).
+
+```bash
+python3 herramientas/poner-consignas.py lista originales/a1-tema.html > originales/consignas-a1-tema.json
+# rellena la otra lengua de cada consigna ("es" o "en"; las dos si el original está en portugués)
+python3 herramientas/poner-consignas.py poner originales/a1-tema.html originales/consignas-a1-tema.json --base es
+```
+
+Español latinoamericano con *tú*; los nombres de botones se dejan como se ven en pantalla.
+
 ## 5. Publícalo
 
 ```bash
