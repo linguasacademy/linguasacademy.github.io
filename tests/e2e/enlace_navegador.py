@@ -181,6 +181,78 @@ def estudiante(b, base):
     ctx.close()
 
 
+def unido(base):
+    """Lo de con_enlace, con la cuenta de EST ya unida a la ficha y una segunda tarea entregada (con errores)."""
+    con_enlace(base)
+    t = tn.api(base, "arbol")
+    t["tareas"]["t000000001"]["entregas"]["anon9"] = entrega(
+        6, 8, AHORA - 3600000,
+        errores=[{"p": "¿De dónde eres?", "escrito": "Yo soy de Brasil", "correcto": "Soy de Brasil"}],
+        ejercicios=[{"tipo": "completa", "aciertos": 1, "total": 4}, {"tipo": "elige", "aciertos": 5, "total": 4 + 0}])
+    t["tareas"]["t000000003"] = {"dueno": "profe1", "tablero": "a1-mucho-gusto", "creada": AHORA - 9 * 86400000, "para": MANUAL,
+                                 "entregas": {"anon8": entrega(7, 8, AHORA - 8 * 86400000)}}
+    t["tareasPorProfe"]["profe1"]["t000000003"] = True
+    t["tareasDe"][MANUAL]["t000000003"] = True
+    t["alumnos"]["profe1"][MANUAL]["cuenta"] = "est1"
+    t["cuentaEn"] = {"est1": {"profe1": MANUAL}}
+    t["cuentaDe"] = {MANUAL: "est1"}
+    t["estudiantes"] = {"est1": {"nombre": "Julián Pérez", "creado": AHORA, "enlace": ENL, "profes": {"profe1": "Ana Profe"}}}
+    tn.api(base, "semilla", {"arbol": t})
+
+
+def panel(b, base):
+    unido(base)
+    # en Mi espacio ya no dice «Sin cuenta»: se registró
+    ctx, page = abrir_ficha(b, base)
+    expect(page.locator("[data-ficha] .fi__cab")).not_to_contain_text("Sin cuenta")
+    expect(page.locator("[data-fi-registro]")).to_contain_text("Registrado con Google")
+    ctx.close()
+    for ancho, alto, movil in ((1366, 860, False), (390, 844, True), (320, 640, True)):
+        ctx = tn.contexto(b, base, usuario=EST, ancho=ancho, alto=alto, movil=movil)
+        ctx.add_init_script("localStorage.setItem('la-estudiante', 'est1')")
+        page = ctx.new_page()
+        errores = []
+        page.on("pageerror", lambda e: errores.append(str(e)))
+        page.goto(base + "/estudiantes.html")
+        pf = page.locator("[data-perfil]")
+        expect(pf).to_be_visible()
+        c = pf.locator("[data-pf-cifras]")
+        expect(c.locator("[data-cifra=clases]")).to_contain_text("1")
+        expect(c.locator("[data-cifra=tareas]")).to_contain_text("2 de 3")
+        expect(c.locator("[data-cifra=aciertos]")).to_contain_text("81")
+        expect(pf.locator("[data-pf-tareas] [data-pf-tarea='t000000002']")).to_contain_text("Hacer")
+        expect(pf.locator("[data-pf-manejas]")).to_contain_text("me llamo")
+        expect(pf.locator("[data-pf-mejorar]")).to_contain_text("Yo soy de Brasil")
+        expect(pf.locator("[data-pf-mejorar]")).to_contain_text("Soy de Brasil")
+        expect(pf.locator("[data-pf-serie] svg")).to_be_visible()
+        expect(pf.locator("[data-pf-vistos]")).to_contain_text("A1")
+        expect(pf.locator("[data-pf-vistos]")).to_contain_text("Mucho gusto")
+        expect(pf.locator("[data-pf-siguiente]")).to_be_visible()
+        expect(pf.locator("[data-pf-clases]")).to_contain_text("Pase, por favor")
+        tn.sin_desborde(page, f"panel {ancho}")
+        tn.sin_emojis(page, f"panel {ancho}")
+        assert not errores, errores
+        ctx.close()
+
+    # panel vacío: un estudiante unido sin clases ni tareas
+    t = tn.api(base, "arbol")
+    t["clases"] = {}
+    t["clasesDe"] = {}
+    t["tareas"] = {}
+    t["tareasDe"] = {}
+    tn.api(base, "semilla", {"arbol": t})
+    ctx = tn.contexto(b, base, usuario=EST, ancho=390, alto=844, movil=True)
+    ctx.add_init_script("localStorage.setItem('la-estudiante', 'est1')")
+    page = ctx.new_page()
+    page.goto(base + "/estudiantes.html")
+    pf = page.locator("[data-perfil]")
+    expect(pf.locator("[data-pf-tareas]")).to_contain_text("Cuando tu profe te deje una tarea")
+    expect(pf.locator("[data-pf-cifras] [data-cifra=aciertos]")).to_contain_text("—")
+    assert pf.locator("[data-pf-serie] svg").count() == 0
+    tn.sin_desborde(page, "panel vacío 390")
+    ctx.close()
+
+
 def main() -> int:
     proc, base = tn.servidor()
     try:
@@ -188,6 +260,7 @@ def main() -> int:
             b = p.chromium.launch()
             profe(b, base)
             estudiante(b, base)
+            panel(b, base)
             b.close()
     finally:
         proc.terminate()
