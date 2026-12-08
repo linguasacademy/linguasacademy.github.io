@@ -48,6 +48,8 @@ Sin sesión, el cargador lleva a `entrar.html`. **Nunca subas el `.html` origina
 
 ## Añadir o quitar tableros (Claude)
 
+Para crear un tablero nuevo con el estilo del sitio, parte de `herramientas/plantilla-tablero.html` y sigue la guía corta [`docs/tableros.md`](docs/tableros.md).
+
 Claude añade y quita tableros con `herramientas/tablero.py`, sin pasar por `admin.html` y sin credenciales de Firebase. La clave de cada tablero viaja **sellada** (cifrada con `herramientas/sello_publico.pem`) y un workflow de GitHub, que sí tiene los secretos, la abre y la guarda en Firebase.
 
 ```sh

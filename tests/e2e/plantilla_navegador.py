@@ -7,23 +7,30 @@ Comprueba que la plantilla:
   · tiene la estructura común que usan vivo.js y tablero-ajustes.js;
   · navega con botones, índice y teclado (← → y S), marca el progreso y abre/cierra la ventana;
   · guarda y sigue el estado con window.claude.use('db') (sala en vivo) y, sin él, avisa «Solo esta sesión»;
-  · no se desborda a 390 ni a 1366 y apaga el movimiento con «reducir movimiento».
+  · no se desborda a 390 ni a 1366 y apaga el movimiento con «reducir movimiento»;
+  · cifrada y abierta por su cargador (como un tablero publicado), se ve y se ajusta igual.
 Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
 """
 from __future__ import annotations
 
+import os
+import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
     from playwright.sync_api import sync_playwright, expect
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     import tareas_navegador as tn  # servidor(), sin_desborde(), sin_emojis()
 except Exception:  # pragma: no cover
     print("SKIP: Playwright no está instalado")
     sys.exit(77)
 
 RUTA = "/herramientas/plantilla-tablero.html"
+PLANTILLA = Path(__file__).resolve().parents[2] / "herramientas" / "plantilla-tablero.html"
+TABLERO = "a1-mucho-gusto"  # cualquier cargador publicado sirve
+CLAVE = os.urandom(32)
 ESTRUCTURA = ["app", "top", "bMenu", "lado", "indice", "escena", "lamina", "velo", "popup", "popC", "prog", "crono", "guard"]
 
 # Una sala falsa: window.claude.use('db') con documentos en memoria y oyentes
@@ -131,6 +138,29 @@ def main() -> int:
             page.goto(base + RUTA)
             dur = page.evaluate("getComputedStyle(document.getElementById('lamina')).animationDuration")
             assert dur in ("0s", "1e-05s", "0.00001s"), f"con «reducir movimiento» la lámina sigue animada ({dur})"
+            ctx.close()
+
+            # 5 · cifrada y abierta por el cargador, como un tablero publicado (profe con sesión)
+            import base64
+            iv = os.urandom(12)
+            binario = iv + AESGCM(CLAVE).encrypt(iv, PLANTILLA.read_bytes(), None)
+            tn.api(base, "semilla", {"arbol": {"admins": {}, "claves": {TABLERO: base64.urlsafe_b64encode(CLAVE).decode().rstrip("=")},
+                                               "profes": {"profe1": {"nombre": "Ana Profe", "correo": "ana@ejemplo.co", "estado": "aprobado"}}}})
+            ctx = tn.contexto(b, base, usuario=tn.PROFE, ancho=1920, alto=1080)
+            ctx.route(re.compile(r".*/t/[a-z0-9-]+\.bin$"), lambda r: r.fulfill(status=200, content_type="application/octet-stream", body=binario))
+            page = ctx.new_page()
+            errores = []
+            page.on("pageerror", lambda e: errores.append(str(e)))
+            page.goto(base + "/" + TABLERO + ".html")
+            expect(page.locator("#lamina h2")).to_be_visible()
+            page.wait_for_function("getComputedStyle(document.getElementById('lamina')).zoom !== '1'")
+            fondo = page.evaluate("getComputedStyle(document.querySelector('#lado .etiqueta')).backgroundColor")
+            assert fondo not in ("rgba(0, 0, 0, 0)", ""), "publicada, la etiqueta de nivel pierde componentes.css"
+            page.mouse.move(960, 4)  # en computador la barra aparece al acercar el ratón arriba (tablero-ajustes.js)
+            page.click("#bSig")
+            assert page.locator("#indice button").nth(1).get_attribute("aria-current") == "step"
+            tn.sin_desborde(page, "plantilla publicada 1920")
+            assert not errores, errores
             ctx.close()
             b.close()
     finally:
