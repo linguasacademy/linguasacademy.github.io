@@ -191,7 +191,7 @@
     var lengua = BASE;
     try { var g = sessionStorage.getItem(CK); if (LENGUAS.indexOf(g) >= 0) lengua = g; } catch (e) {}
 
-    var SEL = '.instr__para,.pasos>li,.instr>span';
+    var SEL = '.instr__para,.pasos>li,.instr>span,p.consigna';
     function traducir() {
       var ns = lam.querySelectorAll(SEL);
       for (var i = 0; i < ns.length; i++) {
