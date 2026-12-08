@@ -114,7 +114,7 @@
   }
 
   /* ---------- ficha del estudiante ---------- */
-  let datosFicha = null, notaFicha = '', avanceFicha = null;
+  let datosFicha = null, notaFicha = '', avanceFicha = null, enlaceFicha = null;
   function verFicha(uid, empujar) {
     if (uid === fichaDe) return;
     fichaDe = uid; datosFicha = null;
@@ -129,7 +129,7 @@
     if (!datosFicha || datosFicha.alumno.uid !== uid) {
       caja.textContent = '';
       caja.append(h('p.panel__estado', { role: 'status', text: T('panel.cargando') }));
-      try { [datosFicha, notaFicha, avanceFicha] = await Promise.all([E.ficha(uid), E.nota(uid), E.avance(uid)]); } catch (e) { return fallo(e); }
+      try { [datosFicha, notaFicha, avanceFicha, enlaceFicha] = await Promise.all([E.ficha(uid), E.nota(uid), E.avance(uid), E.enlaceDe(uid).catch(() => null)]); } catch (e) { return fallo(e); }
       if (fichaDe !== uid) return;
     }
     const d = datosFicha;
@@ -153,6 +153,14 @@
       h('div.fi__cab', null,
         h('h2.esp__h', { tabindex: '-1', text: a.nombre || '—' }),
         h('p.al__meta', null, [a.idioma ? may(T('cat.idioma.' + a.idioma)) : null, a.nivel || null, a.unido ? T(a.manual ? 'esp.al.sinCuenta' : 'esp.al.unido', { fecha: fecha(a.unido) }) : null].filter(Boolean).join(' · '))),
+      h('section.fi__enlace', { 'data-fi-enlace': '', 'data-codigo': enlaceFicha ? enlaceFicha.codigo : '' },
+        h('div.fi__enlace-txt', null,
+          h('h3.fi__h', { text: T('esp.fi.enlace') }),
+          h('p.hint', { text: T('esp.fi.enlaceTexto') }),
+          h('p.fi__estado', { 'data-fi-registro': '', text: a.cuenta ? T('esp.fi.enlaceUnido', { nombre: a.cuentaNombre || a.nombre || '' }) : T('esp.fi.enlaceSinRegistro') })),
+        h('div.btn-row', null,
+          boton('btn--primary btn--sm', 'copy', T('esp.fi.enlaceCopiar'), { 'data-foco': 'fi-enlace-copiar', disabled: enlaceFicha ? null : '', onclick: () => copiarEnlaceFicha() }),
+          boton('btn--ghost btn--sm', 'refresh-cw', T('esp.fi.enlaceCambiar'), { 'data-foco': 'fi-enlace-cambiar', onclick: () => cambiarEnlaceFicha(uid) }))),
       h('div.fi__cols', null,
         bloque(T('esp.fi.proximas'), 'data-fi-proximas', d.proximas.map(c => item(c, false)), T('esp.fi.sinProximas')),
         bloque(T('esp.fi.hechas'), 'data-fi-hechas', d.hechas.map(c => item(c, true)), T('esp.fi.sinHechas')),
@@ -266,6 +274,20 @@
     } catch (e) { fallo(e); }
   }
 
+  function copiarEnlaceFicha() {
+    if (!enlaceFicha) return;
+    const url = enlaceFicha.url;
+    copiar(url).then(() => avisar(T('panel.copiado'), true), () => avisar(T('panel.copiarFallo', { url }), false));
+  }
+  async function cambiarEnlaceFicha(uid) {
+    if (!await confirmar(T('esp.fi.enlaceCambiar.titulo'), T('esp.fi.enlaceCambiar.texto'), T('esp.fi.enlaceCambiar'))) return;
+    try {
+      enlaceFicha = await E.cambiarEnlace(uid);
+      datosFicha = await E.ficha(uid);
+      pintar(); focoEn('[data-foco="fi-enlace-copiar"]');
+      avisar(T('esp.fi.enlaceCambiado'), true);
+    } catch (e) { fallo(e); }
+  }
   function copiarInv() {
     copiar(inv.enlace).then(() => avisar(T('panel.copiado'), true), () => avisar(T('panel.copiarFallo', { url: inv.enlace }), false));
   }

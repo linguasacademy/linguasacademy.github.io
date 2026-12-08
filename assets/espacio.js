@@ -55,6 +55,42 @@
     return nuevaInvitacion();
   }
 
+  /* ---------- enlace personal de cada estudiante (profe) ----------
+     enlaces/<cod16> { profe, alumno, nombre, nombreProfe, creado } y alumnos/<profe>/<id>/enlace.
+     Con él, el estudiante entra con Google y su cuenta se une a esta ficha (unirseConEnlace). */
+  const COD16 = /^[0-9a-z]{16}$/;
+  const urlEnlace = cod => new URL('estudiantes.html?enlace=' + cod, location.href).href;
+  async function crearEnlace(f, uid, u, idEst) {
+    const a = await leer(f, 'alumnos/' + uid + '/' + idEst);
+    if (!a) throw new Error('sin-alumno');
+    const ficha = await leer(f, 'profes/' + uid + '/nombre').catch(() => null);
+    const cod = azar(16);
+    await f.db.ref('enlaces/' + cod).set({ profe: uid, alumno: idEst, nombre: String(a.nombre || '—').slice(0, 80),
+      nombreProfe: String(ficha || u.displayName || '').trim().slice(0, 80), creado: f.TS });
+    await f.db.ref('alumnos/' + uid + '/' + idEst + '/enlace').set(cod);
+    return cod;
+  }
+  /* El enlace del estudiante (lo crea la primera vez): { codigo, url } */
+  async function enlaceDe(idEst) {
+    const { f, uid, u } = await yo();
+    const cod = await leer(f, 'alumnos/' + uid + '/' + idEst + '/enlace');
+    const c = COD16.test(cod || '') && await leer(f, 'enlaces/' + cod) ? cod : await crearEnlace(f, uid, u, idEst);
+    return { codigo: c, url: urlEnlace(c) };
+  }
+  /* Otro enlace: el viejo deja de funcionar y la cuenta que estuviera unida se desune */
+  async function cambiarEnlace(idEst) {
+    const { f, uid, u } = await yo();
+    const a = await leer(f, 'alumnos/' + uid + '/' + idEst) || {};
+    if (a.cuenta) {
+      await f.db.ref('cuentaEn/' + a.cuenta + '/' + uid).remove().catch(() => {});
+      if (a.cuenta !== idEst) await f.db.ref('cuentaDe/' + idEst).remove().catch(() => {});
+      await f.db.ref('alumnos/' + uid + '/' + idEst).update({ cuenta: null, cuentaNombre: null });
+    }
+    if (COD16.test(a.enlace || '')) await f.db.ref('enlaces/' + a.enlace).remove().catch(() => {});
+    const c = await crearEnlace(f, uid, u, idEst);
+    return { codigo: c, url: urlEnlace(c) };
+  }
+
   /* ---------- estudiantes del profe ---------- */
   async function alumnos() {
     const { f, uid } = await yo();
@@ -317,7 +353,7 @@
     await f.db.ref('clasesDe/' + uid + '/' + uidProfe).remove().catch(() => {});
   }
 
-  window.LA_ESPACIO = { id10, invitacion, nuevaInvitacion, alumnos, actualizarAlumno, quitarAlumno,
+  window.LA_ESPACIO = { id10, invitacion, nuevaInvitacion, enlaceDe, cambiarEnlace, alumnos, actualizarAlumno, quitarAlumno,
     grupos, guardarGrupo, borrarGrupo, clases, guardarClase, borrarClase, marcarHecha, abrirClase, fechaLocal,
     ficha, avance, nota, guardarNota,
     unirse, miPerfil, dejarProfe, miAgenda, misTareas };
