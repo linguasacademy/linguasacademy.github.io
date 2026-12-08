@@ -52,7 +52,9 @@ Arley pidió «sé creativa»: las decisiones de cómo construirlo son de Claude
 enlaces/<codigo>                 { profe, alumno, creado }       código: 16 caracteres [0-9a-z], al azar
 alumnos/<profe>/<id>/enlace      <codigo>                        lo escribe el profe
 alumnos/<profe>/<id>/cuenta      <uid de Google>                 lo escribe el estudiante, una sola vez
+alumnos/<profe>/<id>/cuentaNombre <nombre de Google>             lo escribe con cuenta (para que el profe vea quién se unió)
 cuentaEn/<uid>/<profe>           <id de la ficha>                la escribe el estudiante (índice para su panel)
+cuentaDe/<id>                    <uid>                           la escribe el estudiante (lecturas por id: clasesDe, tareasDe, tareas)
 ```
 
 - **Quién lee `enlaces/<codigo>`:** cualquiera con sesión que conozca el código. No se puede listar, igual que `invitaciones/`.
@@ -99,9 +101,8 @@ Las notas privadas del profe (`notas/`, `notasClase/`) siguen siendo solo del pr
 
 ### Entregas
 
-- La entrega va a `tareas/<codigo>/entregas/<uid>`, como hoy.
-- Si viene de su panel, lleva además `alumno: <id>` (validado: la cuenta está unida a esa ficha).
-- La ficha y el avance del profe juntan las entregas de `<id>` y de su `cuenta`.
+- La entrega va a `tareas/<codigo>/entregas/<uid>`, como hoy; no lleva ningún campo nuevo.
+- Una tarea con `para: <id>` es de ese estudiante: la ficha, el avance del profe y el panel del estudiante cuentan como suyas todas sus entregas, sea cual sea el uid (cuenta la más reciente). Se suman las entregas de `<id>` y de su `cuenta` en las demás tareas del profe.
 
 ### Profe · Mi espacio
 
