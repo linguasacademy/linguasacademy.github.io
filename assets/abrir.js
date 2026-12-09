@@ -323,8 +323,8 @@
       if (!elegidos.length || ya) { confirmar(nombre, otraPersona); return; }
       const con = elegidos.map(x => x.nombre).join(', ');
       aviso.className = '';
-      aviso.textContent = SALA ? 'Se suma a la clase con ' + con + ' y comparten el avance. Para cambiar de estudiante, cierra la sala.'
-        : '¿Clase en grupo con ' + con + ', o cambias de estudiante?';
+      aviso.textContent = SALA ? 'Se suma a la clase con ' + con + ' y comparten el avance de este tablero (el que tuviera aparte se reemplaza). Para cambiar de estudiante, cierra la sala.'
+        : '¿Clase en grupo con ' + con + ' (comparten el avance de este tablero), o cambias de estudiante?';
       const fila = document.createElement('span');
       fila.className = 'fila';
       const grupo = document.createElement('button');
@@ -346,7 +346,7 @@
     caja.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); cerrar(); } });
     let restaurado = false, fallado = false;
     function pintaQuienes() {
-      quienes.textContent = fallado ? 'Sin conexión: el avance no se está guardando. Recarga la página.'
+      quienes.textContent = fallado ? 'El avance no se está guardando. Recarga la página.'
         : elegidos.length ? 'Con ' + elegidos.map(x => x.nombre).join(', ') + (restaurado ? ' · sigue donde quedó' : '') : '';
       quienes.title = quienes.textContent;
     }
