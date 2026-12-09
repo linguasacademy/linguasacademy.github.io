@@ -43,7 +43,7 @@ def semilla(base, **extra):
         "admins": {},
         "profes": {"profe1": {"nombre": "Ana Profe", "correo": "ana@ejemplo.co", "estado": "aprobado"}},
         "alumnos": {"profe1": {MANUAL: {"nombre": "Julián Pérez", "unido": AHORA - 9 * 86400000, "manual": True}}},
-        "tareas": {"t000000001": {"dueno": "profe1", "tablero": "a1-mucho-gusto", "creada": AHORA - 86400000, "para": MANUAL,
+        "tareas": {"t000000001": {"dueno": "profe1", "tablero": "a1-pase-por-favor", "creada": AHORA - 86400000, "para": MANUAL,
                                   "etiqueta": "Desde el tablero · Julián Pérez", "entregas": {"anon9": entrega(6, 8, AHORA - 3600000)}}},
         "tareasPorProfe": {"profe1": {"t000000001": True}},
         "tareasDe": {MANUAL: {"t000000001": True}},
@@ -113,10 +113,10 @@ def con_enlace(base, **extra):
             alumnos={"profe1": {MANUAL: {"nombre": "Julián Pérez", "unido": AHORA - 9 * 86400000, "manual": True, "enlace": ENL},
                                 "est9": {"nombre": "Bruno", "unido": AHORA - 86400000}}},
             enlaces={ENL: {"profe": "profe1", "alumno": MANUAL, "nombre": "Julián Pérez", "nombreProfe": "Ana Profe", "creado": AHORA - 1000}},
-            clases={"profe1": {"c000000001": {"inicio": AHORA - 86400000, "zona": "America/Bogota", "tablero": "a1-mucho-gusto", "estudiantes": {MANUAL: True}, "hecha": True},
+            clases={"profe1": {"c000000001": {"inicio": AHORA - 86400000, "zona": "America/Bogota", "tablero": "a1-pase-por-favor", "estudiantes": {MANUAL: True}, "hecha": True},
                                "c000000002": {"inicio": 4102444800000, "zona": "America/Bogota", "tablero": "a1-pase-por-favor", "estudiantes": {MANUAL: True}}}},
             clasesDe={MANUAL: {"profe1": {"c000000001": True, "c000000002": True}}},
-            tareas={"t000000001": {"dueno": "profe1", "tablero": "a1-mucho-gusto", "creada": AHORA - 86400000, "para": MANUAL,
+            tareas={"t000000001": {"dueno": "profe1", "tablero": "a1-pase-por-favor", "creada": AHORA - 86400000, "para": MANUAL,
                                    "entregas": {"anon9": entrega(6, 8, AHORA - 3600000)}},
                     "t000000002": {"dueno": "profe1", "tablero": "a1-pase-por-favor", "creada": AHORA - 1000, "para": MANUAL}},
             tareasPorProfe={"profe1": {"t000000001": True, "t000000002": True}},
@@ -148,7 +148,7 @@ def estudiante(b, base):
     assert arbol(base, "alumnos/profe1/" + MANUAL + "/cuenta") == "est1"
     assert arbol(base, "cuentaEn/est1/profe1") == MANUAL
     pf = page.locator("[data-perfil]")
-    expect(pf).to_contain_text("Mucho gusto")
+    expect(pf).to_contain_text("Pase, por favor")
     expect(pf).to_contain_text("6")
     expect(pf.locator("[data-pf-tarea='t000000002']")).to_be_visible()
     expect(pf).to_contain_text("Pase, por favor")
@@ -196,7 +196,7 @@ def unido(base):
         6, 8, AHORA - 3600000,
         errores=[{"p": "¿De dónde eres?", "escrito": "Yo soy de Brasil", "correcto": "Soy de Brasil"}],
         ejercicios=[{"tipo": "completa", "aciertos": 1, "total": 4}, {"tipo": "elige", "aciertos": 5, "total": 4 + 0}])
-    t["tareas"]["t000000003"] = {"dueno": "profe1", "tablero": "a1-mucho-gusto", "creada": AHORA - 9 * 86400000, "para": MANUAL,
+    t["tareas"]["t000000003"] = {"dueno": "profe1", "tablero": "a1-pase-por-favor", "creada": AHORA - 9 * 86400000, "para": MANUAL,
                                  "entregas": {"anon8": entrega(7, 8, AHORA - 8 * 86400000)}}
     t["tareasPorProfe"]["profe1"]["t000000003"] = True
     t["tareasDe"][MANUAL]["t000000003"] = True
@@ -209,10 +209,32 @@ def unido(base):
 
 def panel(b, base):
     unido(base)
+    # el tablero que va trabajando con su profe: en la pantalla 3 de 8
+    a = arbol(base)
+    a["avance"] = {"profe1": {MANUAL: {"a1-pase-por-favor": {"t": AHORA - 3600000, "titulo": "Pase, por favor", "paso": 3, "de": 8}}}}
+    tn.api(base, "semilla", {"arbol": a})
     # en Mi espacio ya no dice «Sin cuenta»: se registró
     ctx, page = abrir_ficha(b, base)
     expect(page.locator("[data-ficha] .fi__cab")).not_to_contain_text("Sin cuenta")
     expect(page.locator("[data-fi-registro]")).to_contain_text("Registrado con Google")
+    assert page.locator("[data-nombre]").count() == 0, "el nombre de la persona ya no va en la barra de arriba"
+    # Avance: el tablero con su barra
+    page.get_by_role("tab", name="Avance").click()
+    fila = page.locator("[data-avance]").filter(has_text="Pase, por favor")
+    expect(fila).to_contain_text("Julián Pérez")
+    expect(fila.get_by_role("img", name="Va en la 3 de 8")).to_be_visible()
+    assert "medias" not in page.locator("[data-esp-avance]").inner_text()
+    # Tareas: cada estudiante con lo que ha entregado y lo que le falta
+    page.get_by_role("tab", name="Tareas").click()
+    suyo = page.locator("[data-te='" + MANUAL + "']")
+    expect(suyo).to_contain_text("Julián Pérez")
+    expect(suyo).to_contain_text("2 de 3 entregadas")
+    expect(suyo).to_contain_text("6/8")
+    expect(suyo).to_contain_text("Sin entregar")
+    expect(page.locator("[data-te='est9']")).to_contain_text("Sin tareas")
+    tn.sin_desborde(page, "tareas por estudiante 1366")
+    page.set_viewport_size({"width": 390, "height": 844})
+    tn.sin_desborde(page, "tareas por estudiante 390")
     ctx.close()
     for ancho, alto, movil in ((1366, 860, False), (390, 844, True), (320, 640, True)):
         ctx = tn.contexto(b, base, usuario=EST, ancho=ancho, alto=alto, movil=movil)
@@ -228,12 +250,14 @@ def panel(b, base):
         expect(c.locator("[data-cifra=tareas]")).to_contain_text("2 de 3")
         expect(c.locator("[data-cifra=aciertos]")).to_contain_text("81")
         expect(pf.locator("[data-pf-tareas] [data-pf-tarea='t000000002']")).to_contain_text("Hacer")
-        expect(pf.locator("[data-pf-manejas]")).to_contain_text("me llamo")
+        expect(pf.locator("[data-pf-manejas]")).to_contain_text("Pase, por favor")
         expect(pf.locator("[data-pf-mejorar]")).to_contain_text("Yo soy de Brasil")
         expect(pf.locator("[data-pf-mejorar]")).to_contain_text("Soy de Brasil")
         expect(pf.locator("[data-pf-serie] svg")).to_be_visible()
+        expect(pf.locator("[data-pf-encurso]")).to_contain_text("Vas en la 3 de 8")
+        expect(pf.locator("[data-pf-encurso]").get_by_role("img", name="Vas en la 3 de 8")).to_be_visible()
         expect(pf.locator("[data-pf-vistos]")).to_contain_text("A1")
-        expect(pf.locator("[data-pf-vistos]")).to_contain_text("Mucho gusto")
+        expect(pf.locator("[data-pf-vistos]")).to_contain_text("Pase, por favor")
         expect(pf.locator("[data-pf-siguiente]")).to_be_visible()
         expect(pf.locator("[data-pf-clases]")).to_contain_text("Pase, por favor")
         tn.sin_desborde(page, f"panel {ancho}")

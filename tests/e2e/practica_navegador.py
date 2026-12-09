@@ -18,7 +18,7 @@ import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PRACTICA = "a1-esta-es-mi-familia"
+PRACTICA = "a1-en-la-mesa-con-la-familia"
 
 try:
     from playwright.sync_api import sync_playwright, expect
@@ -184,7 +184,7 @@ def recorrer(page, base, lengua, ancho, alto, capturas, n):
     page.locator("[data-accion='enviar']").click()
     expect(page.locator(".pr-enviado")).not_to_be_empty()
     texto = page.evaluate("navigator.clipboard.readText()")
-    assert texto.startswith("Práctica · Esta es mi familia (A1)"), texto[:80]
+    assert texto.startswith("Práctica · En la mesa con la familia (A1)"), texto[:80]
     assert f"A la primera: {total - errores_esperados} de {total}" in texto
     assert "Reto (" in texto and "Se llama Pedro" in texto
     assert "estudiantes.html?t=" + PRACTICA in texto

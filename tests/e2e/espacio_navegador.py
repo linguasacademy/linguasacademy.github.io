@@ -180,7 +180,7 @@ def unirse(browser, base):
     page.goto(base + "/estudiantes.html")
     expect(page.locator("[data-perfil]")).to_contain_text("Tu profe: Ana Gómez")
     # la práctica sigue a mano
-    page.goto(base + "/estudiantes.html?t=a1-esta-es-mi-familia")
+    page.goto(base + "/estudiantes.html?t=a1-en-la-mesa-con-la-familia")
     expect(page.locator(".pr-practica[data-fase='inicio']")).to_be_visible()
     ctx.close()
 
@@ -235,7 +235,7 @@ CLAVE = "k" * 44
 def avance(browser, base):
     """La pestaña Agenda pasó a ser «Avance» (Preply agenda las clases): sin tableros a medias, lo explica.
     Lo demás de «Avance» está en avance_navegador.py."""
-    semilla(base, alumnos={"profe1": ALUMNOS}, claves={"a1-mucho-gusto": CLAVE})
+    semilla(base, alumnos={"profe1": ALUMNOS}, claves={"a1-pase-por-favor": CLAVE})
     ctx = tn.contexto(browser, base, PROFE)
     page = ctx.new_page()
     page.goto(base + "/panel.html#agenda")
@@ -250,13 +250,13 @@ def ficha(browser, base):
     """Tarea 6 · ficha del estudiante y notas privadas."""
     semilla(base, alumnos={"profe1": {"est1": dict(ALUMNOS["est1"], nivel="A2"), "est2": ALUMNOS["est2"]}},
             clases={"profe1": {
-                "c000000001": {"inicio": 1764000000000, "zona": "America/Bogota", "tablero": "a1-mucho-gusto", "estudiantes": {"est1": True}, "hecha": True, "nota": "Bien"},
-                "c000000002": {"inicio": 1796000000000, "zona": "America/Bogota", "tablero": "a2-me-lo-llevo", "estudiantes": {"est1": True}}}},
+                "c000000001": {"inicio": 1764000000000, "zona": "America/Bogota", "tablero": "a1-pase-por-favor", "estudiantes": {"est1": True}, "hecha": True, "nota": "Bien"},
+                "c000000002": {"inicio": 1796000000000, "zona": "America/Bogota", "tablero": "a2-ayer-fui", "estudiantes": {"est1": True}}}},
             tareasPorProfe={"profe1": {"t000000001": True, "t000000002": True}},
-            tareas={"t000000001": {"dueno": "profe1", "tablero": "a1-mucho-gusto", "creada": 1764000000000,
+            tareas={"t000000001": {"dueno": "profe1", "tablero": "a1-pase-por-favor", "creada": 1764000000000,
                                    "entregas": {"est1": {"nombre": "Vale", "clave": "vale", "fecha": 1764100000000, "puntaje": {"aciertos": 7, "total": 8}, "lengua": "es",
                                                          "ejercicios": {"0": {"tipo": "elige", "aciertos": 4, "total": 4}, "1": {"tipo": "completa", "aciertos": 3, "total": 4}}}}},
-                    "t000000002": {"dueno": "profe1", "tablero": "a2-me-lo-llevo", "creada": 1764200000000,
+                    "t000000002": {"dueno": "profe1", "tablero": "a2-ayer-fui", "creada": 1764200000000,
                                    "entregas": {"est1": {"nombre": "Vale", "clave": "vale", "fecha": 1764300000000, "puntaje": {"aciertos": 5, "total": 8}, "lengua": "es",
                                                          "ejercicios": {"0": {"tipo": "completa", "aciertos": 1, "total": 4}}}}}})
     ctx = tn.contexto(browser, base, PROFE)
@@ -265,8 +265,8 @@ def ficha(browser, base):
     page.get_by_role("button", name="Ver la ficha de Valentina Ríos").click()
     f = page.locator("[data-ficha]")
     expect(f.locator("h2").first).to_have_text("Valentina Ríos")
-    expect(f.locator("[data-fi-proximas]")).to_contain_text("Me lo llevo")
-    expect(f.locator("[data-fi-hechas]")).to_contain_text("Mucho gusto")
+    expect(f.locator("[data-fi-proximas]")).to_contain_text("Ayer fui")
+    expect(f.locator("[data-fi-hechas]")).to_contain_text("Pase, por favor")
     expect(f.locator("[data-fi-entregas]")).to_contain_text("7/8")
     # Tarea 6b · gráficos de avance: puntaje en el tiempo, temas por nivel y lo que más le cuesta
     av = f.locator("[data-fi-avance]")
@@ -274,7 +274,7 @@ def ficha(browser, base):
     expect(serie.locator("svg circle")).to_have_count(2)
     expect(serie.locator("svg")).to_have_attribute("aria-labelledby", re.compile(r"\S"))
     expect(av.locator("figure[data-graf='niveles']")).to_contain_text("A1")
-    expect(av.locator("figure[data-graf='niveles']")).to_contain_text("Mucho gusto")
+    expect(av.locator("figure[data-graf='niveles']")).to_contain_text("Pase, por favor")
     tipos = av.locator("figure[data-graf='tipos'] [data-tipo]")
     expect(tipos).to_have_count(2)
     expect(tipos.first).to_have_attribute("data-tipo", "completa")   # lo que más le cuesta, primero
@@ -329,12 +329,12 @@ def perfil(browser, base):
                      "profe2": {"est1": {"nombre": "Valentina Ríos", "unido": 1}}},
             estudiantes={"est1": {"nombre": "Valentina Ríos", "creado": 1, "profes": {"profe1": "Ana Gómez", "profe2": "Bea"}},
                          "est2": {"nombre": "Bruno", "creado": 2, "profes": {"profe1": "Ana Gómez"}}},
-            clases={"profe1": {"c000000001": {"inicio": PROX1, "zona": "America/Bogota", "tablero": "a1-mucho-gusto", "estudiantes": {"est1": True}, "sala": "sala000001"},
-                               "c000000003": {"inicio": 1795186800000, "zona": "America/Bogota", "tablero": "a2-me-lo-llevo", "estudiantes": {"est1": True}, "hecha": True}},
+            clases={"profe1": {"c000000001": {"inicio": PROX1, "zona": "America/Bogota", "tablero": "a1-pase-por-favor", "estudiantes": {"est1": True}, "sala": "sala000001"},
+                               "c000000003": {"inicio": 1795186800000, "zona": "America/Bogota", "tablero": "a2-ayer-fui", "estudiantes": {"est1": True}, "hecha": True}},
                     "profe2": {"c000000002": {"inicio": PROX2, "zona": "America/Sao_Paulo", "tablero": "b1-yo-que-tu", "estudiantes": {"est1": True}}}},
             clasesDe={"est1": {"profe1": {"c000000001": True, "c000000003": True}, "profe2": {"c000000002": True}}},
-            tareas={"t000000001": {"dueno": "profe1", "tablero": "a1-mucho-gusto", "creada": 5, "para": "est1"},
-                    "t000000002": {"dueno": "profe2", "tablero": "a2-me-lo-llevo", "creada": 6, "para": "est1", "entregas": {"est1": entrega}}},
+            tareas={"t000000001": {"dueno": "profe1", "tablero": "a1-pase-por-favor", "creada": 5, "para": "est1"},
+                    "t000000002": {"dueno": "profe2", "tablero": "a2-ayer-fui", "creada": 6, "para": "est1", "entregas": {"est1": entrega}}},
             tareasDe={"est1": {"t000000001": True, "t000000002": True}})
     ctx = tn.contexto(browser, base, EST, zona="America/Sao_Paulo")
     ctx.add_init_script("localStorage.setItem('la-estudiante', 'est1')")
@@ -342,18 +342,18 @@ def perfil(browser, base):
     page.goto(base + "/estudiantes.html")
     p = page.locator("[data-perfil]")
     proxima = p.locator("[data-pf-proxima]")
-    expect(proxima).to_contain_text("Mucho gusto")
+    expect(proxima).to_contain_text("Pase, por favor")
     expect(proxima).to_contain_text("20:00")          # 18:00 en Bogotá = 20:00 en São Paulo
     expect(proxima).to_contain_text("Ana Gómez")
     entrar = p.get_by_role("link", name=re.compile("Entrar a la clase"))
     expect(entrar).to_have_count(1)
-    assert entrar.get_attribute("href").endswith("a1-mucho-gusto.html?sala=sala000001"), entrar.get_attribute("href")
+    assert entrar.get_attribute("href").endswith("a1-pase-por-favor.html?sala=sala000001"), entrar.get_attribute("href")
     expect(p.locator("[data-pf-clases]")).to_contain_text("Bea")
     pend = p.locator("[data-pf-tarea='t000000001']")
-    expect(pend.get_by_role("link")).to_have_attribute("href", re.compile(r"estudiantes\.html\?t=a1-mucho-gusto&tarea=t000000001$"))
+    expect(pend.get_by_role("link")).to_have_attribute("href", re.compile(r"estudiantes\.html\?t=a1-pase-por-favor&tarea=t000000001$"))
     expect(p.locator("[data-pf-tarea='t000000002']")).to_contain_text("5/6")
-    visto = p.locator("[data-pf-vistos]").get_by_role("link", name=re.compile("Me lo llevo"))
-    expect(visto).to_have_attribute("href", re.compile(r"estudiantes\.html\?t=a2-me-lo-llevo$"))
+    visto = p.locator("[data-pf-vistos]").get_by_role("link", name=re.compile("Ayer fui"))
+    expect(visto).to_have_attribute("href", re.compile(r"estudiantes\.html\?t=a2-ayer-fui$"))
     sin_desborde(page, "perfil 1366")
     foto(page, "perfil-1366")
 

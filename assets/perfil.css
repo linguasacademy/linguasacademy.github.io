@@ -82,3 +82,7 @@
 .pf__barra span { display: block; height: 100%; background: var(--ink); border-radius: inherit; }
 .pf__siguiente { margin: 0; font-weight: 500; }
 .pf__siguiente a { color: var(--ink); text-underline-offset: 3px; }
+
+/* tableros que va trabajando: título, barra y «vas en la 3 de 8» */
+.pf__curso { display: grid; gap: 6px; }
+.pf__curso-t { font-weight: 600; overflow-wrap: anywhere; }

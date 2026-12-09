@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-TABLERO = "a1-esta-es-mi-familia"
+TABLERO = "a1-en-la-mesa-con-la-familia"
 
 try:
     from playwright.sync_api import sync_playwright, expect
@@ -184,7 +184,7 @@ def main():
             expect(fila).to_be_visible()
             expect(fila.locator(".cuenta")).to_have_text("0")
             expect(fila).to_contain_text("Grupo del martes")
-            expect(panel.locator(".td__t")).to_have_text("Esta es mi familia")
+            expect(panel.locator(".td__t")).to_have_text("En la mesa con la familia")
             expect(panel.locator(".td__vacio")).to_be_visible()
             assert panel.locator("meta[name='robots'][content='noindex']").count() == 1
             sin_desborde(panel, "panel vacío"); sin_emojis(panel, "panel vacío")
@@ -306,7 +306,7 @@ def main():
 
             # ---------- 10. Cambiar el idioma del panel ----------
             panel.locator(".idioma-sel button[data-poner-idioma='en']").first.click()
-            expect(panel.locator("#p-tareas h2").first).to_have_text("What your students handed in")
+            expect(panel.locator("#p-tareas > h2")).to_have_text("What your students handed in")
             expect(panel.locator(".td__enlace .btn--secondary")).to_contain_text("Copy link")
             panel.locator(".idioma-sel button[data-poner-idioma='pt']").first.click()
             expect(panel.locator(".td__enlace .btn--secondary")).to_contain_text("Copiar link")
@@ -316,7 +316,7 @@ def main():
             panel.locator(".td__acc .btn--peligro-t").click()
             expect(conf.locator("#dlg-confirmar-d")).to_contain_text("(1)")
             conf.locator("[data-si]").click()
-            expect(panel.locator("#p-tareas .pv")).to_be_visible()
+            expect(panel.locator("#p-tareas [data-lista] .pv")).to_be_visible()
             arbol = api(base, "arbol")
             assert cod not in (arbol.get("tareas") or {}) and cod not in ((arbol.get("tareasPorProfe") or {}).get("profe1") or {}), arbol
             foto(panel, "1366-8-panel-vacio")

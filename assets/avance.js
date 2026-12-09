@@ -9,6 +9,9 @@
    window.LA_AVANCE.espejo(ruta, datos)
                            en la sala en vivo, cada cambio del profe pasa por aquí.
    window.LA_AVANCE.todo() los documentos actuales, para sembrar la sala.
+   window.LA_AVANCE.sembrar(clave, json)  vivo.js pasa lo que la sala ya tenía.
+   window.LA_AVANCE.sinLeer  true si no se pudo leer lo guardado (no se guarda encima ni se abre sala).
+   window.LA_AVANCE.aSala  la pone vivo.js en la sala: (clave, json) → escribe en salas/<sala>/d.
    Con estudiantes elegidos (evento la:estudiantes) cada cambio se copia,
    agrupado cada 600 ms, a avanceD/<profe>/<ficha>/<tablero>/<doc> = {j, t},
    y avance/<profe>/<ficha>/<tablero> = {t, titulo} queda como índice.
@@ -39,6 +42,13 @@
   const sucios = new Set();
   let fichas = CON ? [CON] : [];
   let reloj = null, carga = null, esperando = null;
+  /* si no se pudo leer lo guardado, no se guarda encima: se avisa y el profe recarga */
+  let sinLeer = false;
+  const fallo = e => {
+    console.warn('[avance] no se pudo leer:', e);
+    sinLeer = true;
+    document.dispatchEvent(new CustomEvent('la:avance-fallo'));
+  };
 
   const foto = k => ({
     exists: mem.has(k),
@@ -47,20 +57,48 @@
   });
   const avisarOyentes = k => (oyentes.get(k) || []).forEach(f => { try { f(foto(k)); } catch (e) { console.error(e); } });
 
+  /* Por dónde va el tablero, para la barra de Mi espacio: { paso, de }. El paso sale de lo que el tablero
+     guarda (un documento con «pantalla» o parecido); el total, de su índice. Si el tablero no lo deja ver,
+     no se inventa: el índice queda sin esos campos y la lista muestra solo la fecha. */
+  function progreso() {
+    let paso = null;
+    /* primero el documento de la sesión (plantilla de los tableros); después, cualquier otro */
+    const orden = [...mem.keys()].sort((a, b) => (b === 'sesion~estado') - (a === 'sesion~estado'));
+    for (const k0 of orden) {
+      const j = mem.get(k0);
+      let o; try { o = JSON.parse(j); } catch (e) { continue; }
+      if (!o || typeof o !== 'object') continue;
+      for (const k of ['pantalla', 'seccion', 'paso', 'pagina', 'slide', 'actual']) {
+        if (Number.isInteger(o[k]) && o[k] >= 0 && o[k] < 1000) { paso = o[k] + 1; break; }
+      }
+      if (paso) break;
+    }
+    if (!paso) return {};
+    let de = 0;
+    for (const sel of ['#indice button', '#contenido > section', '[data-seccion]']) {
+      try { de = document.querySelectorAll(sel).length; } catch (e) { de = 0; }
+      if (de > 1) break;
+    }
+    return de > 1 && de <= 1000 && paso <= de ? { paso, de } : { paso };
+  }
+
   /* cada ficha por separado: si una falla, las demás se guardan; lo que falló se reintenta en el próximo cambio */
   async function volcar() {
     clearTimeout(reloj); reloj = null;
     if (esperando) await esperando;
-    if (!fichas.length || !sucios.size || !uid()) return;
+    if (sinLeer || !fichas.length || !sucios.size || !uid()) return;
     const claves = [...sucios].filter(k => mem.has(k) && mem.get(k).length <= MAX);
     sucios.clear();
     const t = Date.now(), titulo = String(document.title || NOMBRE).slice(0, 200);
+    const ind = Object.assign({ t, titulo }, progreso());
     await Promise.all(fichas.map(f => {
-      const upd = { [indice(f)]: { t, titulo } };
+      const upd = { [indice(f)]: ind };
       claves.forEach(k => { upd[docs(f) + '/' + k] = { j: mem.get(k), t }; });
       return app().database().ref().update(upd).catch(e => {
         console.warn('[avance] no se guardó:', e);
         claves.forEach(k => sucios.add(k));
+        /* rechazado (no es un corte de red, que Firebase reintenta solo): el profe tiene que saberlo */
+        if (/permission/i.test((e && (e.code || e.message)) || '')) document.dispatchEvent(new CustomEvent('la:avance-fallo'));
       });
     }));
   }
@@ -84,7 +122,7 @@
     carga = (async () => {
       if (!CON || !uid()) return;
       try { (await lo(CON)).forEach((j, k) => { if (!mem.has(k)) mem.set(k, j); }); }
-      catch (e) { console.warn('[avance] no se pudo leer:', e); }
+      catch (e) { fallo(e); }
     })();
     return carga;
   }
@@ -118,14 +156,24 @@
         try {
           const guardado = await lo(nuevos[0]);
           if (guardado.size) {
-            guardado.forEach((j, k) => { mem.set(k, j); avisarOyentes(k); });
+            /* en la sala en vivo el tablero lee de la sala: lo guardado se escribe allí (vivo.js deja aSala) */
+            const aSala = window.LA_AVANCE.aSala;
+            guardado.forEach((j, k) => { mem.set(k, j); if (aSala) aSala(k, j); else avisarOyentes(k); });
             sucios.clear();
             document.dispatchEvent(new CustomEvent('la:avance-restaurado'));
           }
-        } catch (err) { console.warn('[avance] no se pudo leer:', err); }
+        } catch (err) { fallo(err); return; }
       }
       fichas = nuevos;
       mem.forEach((_, k) => sucios.add(k));
+      /* quien se suma a una clase en grupo recibe el avance del grupo entero: el que tuviera aparte en
+         este tablero se reemplaza (no se mezclan documentos de dos avances distintos) */
+      if (!primera && uid() && !sinLeer) {
+        const t = Date.now(), todo = {};
+        mem.forEach((j, k) => { if (j.length <= MAX) todo[k] = { j, t }; });
+        await Promise.all(nuevos.filter(f => !antes.includes(f)).map(f =>
+          app().database().ref(docs(f)).set(todo).catch(err => console.warn('[avance] no se guardó:', err))));
+      }
     })();
     esperando.then(() => { esperando = null; volcar(); });
     if (nuevos.length === 1) {
@@ -141,6 +189,9 @@
     con: CON,
     db: async () => { await cargar(); return db; },
     espejo: (ruta, datos) => { poner(clave(ruta), datos); },
+    /* lo que la sala ya tenía cuando el profe entró: así, al elegir estudiante en la sala, se guarda todo */
+    sembrar: (k, j) => { if (typeof j === 'string' && !mem.has(k)) { mem.set(k, j); sucios.add(k); } },
+    get sinLeer() { return sinLeer; },
     todo: async () => { await cargar(); if (esperando) await esperando; return new Map(mem); },
     volcar
   };

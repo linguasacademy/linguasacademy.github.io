@@ -14,6 +14,7 @@ Uso: python3 tests/e2e/estudiante_tablero_navegador.py
   con su nombre en la etiqueta; si son varios, cada uno recibe la suya y el enlace del tablero sigue siendo el general.
 - Lo que el estudiante entregue en esa tarea, aunque sea sin cuenta, aparece en su ficha.
 - En Mi espacio aparece en la lista y su ficha muestra la clase hecha con ese tablero.
+- Con alguien ya en la clase, otro nombre pregunta: «Clase en grupo» (comparten clase y avance) o «Cambiar de estudiante».
 - Teclado (Enter guarda, Escape cierra y devuelve el foco) y sin desborde a 390 ni a 1366.
 Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
 """
@@ -34,10 +35,10 @@ except Exception:  # pragma: no cover
     print("SKIP: Playwright o cryptography no están instalados")
     sys.exit(77)
 
-TABLERO = "a1-mucho-gusto"
+TABLERO = "a1-pase-por-favor"
 CLAVE = os.urandom(32)
-HTML = (b'<!doctype html><html lang="es"><body><div id="app"><main id="escena"><div id="lamina"><h1 id="tablero-ok">Mucho gusto</h1>'
-        b'<a id="practica" href="estudiantes.html?t=a1-mucho-gusto">Practicar en casa</a></div></main></div>'
+HTML = (b'<!doctype html><html lang="es"><body><div id="app"><main id="escena"><div id="lamina"><h1 id="tablero-ok">Pase, por favor</h1>'
+        b'<a id="practica" href="estudiantes.html?t=a1-pase-por-favor">Practicar en casa</a></div></main></div>'
         b'<script src="vivo.js"></script></body></html>')   # el vivo.js real: repinta la barra del profe
 
 
@@ -63,8 +64,17 @@ def abrir(browser, base, ancho=1366, alto=800, movil=False):
     return ctx, page
 
 
+def desplegar(page):
+    """La barra de la sala arranca plegada (solo el botón redondo): se despliega para ver «Estudiante» y la sala."""
+    page.wait_for_function("document.querySelector('#vivoChip.plegado') || document.body.classList.contains('vivo-abierta')")
+    if page.locator("#vivoChip.plegado").count():
+        page.locator("#vivoChip .x").click()
+        page.wait_for_function("!document.querySelector('#vivoChip.plegado')")
+
+
 def abrir_ventana(page):
     """Pulsa «Estudiante». Si vivo.js repinta la barra justo en el clic, este se pierde: se pulsa otra vez."""
+    desplegar(page)
     for _ in range(3):
         page.locator("[data-la-estudiante]").click()
         try:
@@ -75,13 +85,19 @@ def abrir_ventana(page):
     raise AssertionError("la ventana «Estudiante» no se abre")
 
 
-def guardar(page, nombre):
+def guardar(page, nombre, grupo=False):
+    """grupo=True: ya hay alguien en la clase y este nombre es nuevo → responde «Clase en grupo»."""
     abrir_ventana(page)
     campo = page.get_by_role("combobox", name="¿Con quién es esta clase?")
     expect(campo).to_be_visible()
     expect(campo).to_be_focused()
     campo.fill(nombre)
     campo.press("Enter")
+    if grupo:
+        b = page.get_by_role("button", name="Clase en grupo")
+        expect(b).to_be_focused()
+        expect(page.get_by_role("button", name="Cambiar de estudiante")).to_be_visible()
+        b.click()
     expect(page.locator("[data-la-estudiantes]")).to_contain_text(nombre.split()[0], ignore_case=True)
 
 
@@ -96,6 +112,10 @@ def main() -> int:
             ctx, page = abrir(b, base)
             errores = []
             page.on("pageerror", lambda e: errores.append(str(e)))
+            # la barra arranca plegada: «Estudiante» está, pero escondido hasta desplegarla
+            page.wait_for_function("document.querySelector('#vivoChip.plegado')")
+            expect(page.locator("#vivoChip [data-la-estudiante]")).to_be_hidden()
+            desplegar(page)
             # vivo.js pinta «Abrir sala en vivo» en la misma barra: el botón «Estudiante» tiene que seguir ahí
             expect(page.locator("#vivoChip").get_by_role("button", name=re.compile("Abrir sala en vivo"))).to_be_visible()
             expect(page.locator("#vivoChip [data-la-estudiante]")).to_have_text(re.compile("Estudiante"))
@@ -131,8 +151,8 @@ def main() -> int:
             expect(page.get_by_role("combobox", name="¿Con quién es esta clase?")).to_be_hidden()
             expect(page.locator("[data-la-estudiante]")).to_be_focused()
 
-            guardar(page, "valentina rios")
-            guardar(page, "Julián Pérez")
+            guardar(page, "valentina rios", grupo=True)
+            guardar(page, "Julián Pérez")   # ya está en la clase: no pregunta
             arbol = tn.api(base, "arbol")
             assert len(arbol["alumnos"]["profe1"]) == 2, arbol["alumnos"]["profe1"]
             (cid2, c), = arbol["clases"]["profe1"].items()
@@ -146,17 +166,19 @@ def main() -> int:
             es_ella = page.get_by_role("button", name="Es Valentina Ríos")
             expect(es_ella).to_be_visible()
             expect(page.get_by_role("button", name="Es otra persona")).to_be_visible()
-            es_ella.click()
+            es_ella.click()   # ya está en la clase: no pregunta por el grupo
             expect(page.locator("[data-la-estudiantes]")).to_contain_text("Valentina Ríos")
             assert len(tn.api(base, "arbol")["alumnos"]["profe1"]) == 2, "se creó un duplicado"
             abrir_ventana(page)
             campo.fill("Sofía Ruiz")
             campo.press("Enter")
+            page.get_by_role("button", name="Clase en grupo").click()
             expect(page.locator("[data-la-estudiantes]")).to_contain_text("Sofía Ruiz")
             abrir_ventana(page)
             campo.fill("julian")
             campo.press("Enter")
             page.get_by_role("button", name="Es otra persona").click()
+            page.get_by_role("button", name="Clase en grupo").click()
             expect(page.locator("[data-la-estudiantes]")).to_contain_text("julian")
             assert len(tn.api(base, "arbol")["alumnos"]["profe1"]) == 4, tn.api(base, "arbol")["alumnos"]["profe1"]
 
@@ -193,7 +215,7 @@ def main() -> int:
             expect(fila).to_contain_text("Sin cuenta")
             expect(page.locator("[data-alumno='est1']")).to_contain_text("Se unió")
             page.get_by_role("button", name="Ver la ficha de Julián Pérez").click()
-            expect(page.locator("[data-ficha] [data-fi-hechas]")).to_contain_text("Mucho gusto")
+            expect(page.locator("[data-ficha] [data-fi-hechas]")).to_contain_text("Pase, por favor")
             expect(page.locator("[data-ficha]")).to_contain_text("6/8")
             ctx.close()
 
