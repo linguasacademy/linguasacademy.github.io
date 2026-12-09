@@ -20,7 +20,8 @@ window.PRACTICA_INDICE = [
   "b1-si-encontraras-una-billetera",
   "b1-te-llamo-y-no-contestas",
   "b1-y-que-te-dijo",
-  "b1-y-si-llueve"
+  "b1-y-si-llueve",
+  "b2-que-cada-uno-limpie"
 ];
 window.PRACTICA_META = {
   "a1-como-se-escribe": {"tematica": "presentaciones", "nivel": "A1", "items": 36},
@@ -43,5 +44,6 @@ window.PRACTICA_META = {
   "b1-si-encontraras-una-billetera": {"tematica": "hipotesis", "nivel": "B1", "items": 44},
   "b1-te-llamo-y-no-contestas": {"tematica": "relatos", "nivel": "B1", "items": 40},
   "b1-y-que-te-dijo": {"tematica": "relatos", "nivel": "B1", "items": 42},
-  "b1-y-si-llueve": {"tematica": "hipotesis", "nivel": "B1", "items": 42}
+  "b1-y-si-llueve": {"tematica": "hipotesis", "nivel": "B1", "items": 42},
+  "b2-que-cada-uno-limpie": {"tematica": "casa", "nivel": "B2", "items": 32}
 };
