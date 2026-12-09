@@ -6,7 +6,7 @@
 <script>document.documentElement.classList.add('js');
 /* El título entra palabra por palabra; si algo falla, a los 2,5 s se muestra igual */
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('escribe'); setTimeout(() => document.documentElement.classList.remove('escribe'), 2500); }</script>
-<script src="assets/i18n.js?v=2026120903"></script>
+<script src="assets/i18n.js?v=2026120904"></script>
 <title data-i18n="meta.titulo">Lingua's Academy · La clase de mañana ya está lista</title>
 <meta name="description" content="Tableros interactivos para profes de idiomas: abres uno, compartes un enlace y empieza la clase, con actividades, juego y tarea." data-i18n-content="meta.descripcion">
 <meta name="theme-color" content="#FFFFFF">
@@ -109,13 +109,22 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 
 /* en vivo */
 .vivo { background: var(--night); color: var(--on-night); }
-.vivo .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 48px 64px; }
-.vivo__text { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
+.vivo .wrap { display: flex; flex-direction: column; gap: 48px; }
+/* el video es la guía de la plataforma: va a todo el ancho, debajo del texto */
+.vivo__text { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 64px; align-items: end; }
+.vivo__text > .mano, .vivo__text > h2 { grid-column: 1; }
+.vivo__text > p:not(.mano), .vivo__text > .ruta { grid-column: 2; }
+.vivo__text > .mano { grid-row: 1; align-self: end; }
+.vivo__text > h2 { grid-row: 2 / span 2; align-self: start; }
+.vivo__text > p:not(.mano) { grid-row: 2; }
+.vivo__text > .ruta { grid-row: 3; }
 .vivo__text .mano { font-size: 32px; color: #FFD27A; }
-.vivo__text p:not(.mano) { color: var(--on-night-2); max-width: 26em; }
-.vivo__video { flex: 1.5 1 480px; min-width: 0; position: relative; margin: 0; }
-.vivo__video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 16px; border: 1px solid rgba(243,239,230,.25); background: #0B1322; }
-.vivo__play { position: absolute; right: 12px; bottom: 12px; min-height: 36px; padding: 0 14px; border-radius: var(--r-btn); border: 0; background: rgba(16,27,48,.88); color: #fff; font: 600 14px/1 var(--f-text); cursor: pointer; transition: transform var(--dur-press) var(--ease-out); }
+.vivo__text p:not(.mano) { color: var(--on-night-2); max-width: 30em; }
+.vivo__video { width: 100%; min-width: 0; position: relative; margin: 0; }
+.vivo__video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 18px; border: 1px solid rgba(243,239,230,.25); background: #F3F0E7; box-shadow: 0 40px 80px -40px rgba(0,0,0,.55); }
+.vivo__mandos { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 8px; }
+.vivo__play { min-height: 40px; padding: 0 16px; border-radius: var(--r-btn); border: 0; background: rgba(16,27,48,.88); color: #fff; font: 600 15px/1 var(--f-text); cursor: pointer; transition: transform var(--dur-press) var(--ease-out); display: inline-flex; align-items: center; gap: 8px; }
+.vivo__play svg { width: 16px; height: 16px; flex: none; }
 .vivo__play:active { transform: scale(.97); }
 
 /* tableros de muestra: cada uno es un lugar */
@@ -226,6 +235,8 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 @media (max-width: 959px) {
   .momentos { grid-template-columns: 1fr; }
   .preguntas .wrap { grid-template-columns: 1fr; }
+  .vivo__text { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
+  .vivo__text > .mano { align-self: flex-start; }
 }
 @media (max-width: 639px) {
   .hero__para { font-size: 26px; }
@@ -238,6 +249,9 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
   .nota--1 { display: none; }
   .muestras__lista { grid-template-columns: 1fr; }
   .vivo__text .ruta__suma { font-size: 24px; }
+  .vivo__mandos { position: static; justify-content: flex-end; margin-top: 12px; }
+  .vivo__play { background: rgba(243,239,230,.12); border: 1px solid rgba(243,239,230,.28); }
+  .vivo__play { min-height: 36px; padding: 0 12px; font-size: 14px; }
   .momento { padding: 22px; }
 }
 </style>
@@ -317,8 +331,8 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
         </div>
       </div>
       <figure class="vivo__video" data-ver>
-        <video src="assets/video/como-funciona.mp4" poster="assets/video/como-funciona.jpg" width="1600" height="900" muted loop playsinline preload="metadata" aria-label="Video de 74 segundos, en 8 pasos: elegir un tablero, conducir la clase, abrir la sala en vivo, el estudiante entra sin cuenta, resuelven juntos, la misión, la práctica con entrega y el avance de cada estudiante" data-i18n-aria="vivo.video_aria" data-video></video>
-        <button class="vivo__play" type="button" data-video-btn aria-label="Reproducir el video" data-txt-play="Reproducir" data-txt-pause="Pausar" data-txt-play-aria="Reproducir el video" data-txt-pause-aria="Pausar el video" data-i18n-txt-play="vivo.play" data-i18n-txt-pause="vivo.pause" data-i18n-txt-play-aria="vivo.play_aria" data-i18n-txt-pause-aria="vivo.pause_aria" data-i18n-aria="vivo.play_aria" data-i18n="vivo.play">Reproducir</button>
+        <video src="assets/video/como-funciona.mp4?v=2" poster="assets/video/como-funciona.jpg?v=2" width="1600" height="900" muted loop playsinline preload="metadata" aria-label="Video de 74 segundos, en 8 pasos: elegir un tablero, conducir la clase, abrir la sala en vivo, el estudiante entra sin cuenta, resuelven juntos, la misión, la práctica con entrega y el avance de cada estudiante" data-i18n-aria="vivo.video_aria" data-video></video>
+        <div class="vivo__mandos"><button class="vivo__play" type="button" data-video-btn aria-label="Reproducir el video" data-txt-play="Reproducir" data-txt-pause="Pausar" data-txt-play-aria="Reproducir el video" data-txt-pause-aria="Pausar el video" data-i18n-txt-play="vivo.play" data-i18n-txt-pause="vivo.pause" data-i18n-txt-play-aria="vivo.play_aria" data-i18n-txt-pause-aria="vivo.pause_aria" data-i18n-aria="vivo.play_aria" data-i18n="vivo.play">Reproducir</button><button class="vivo__play" type="button" data-video-grande aria-label="Ver el video en pantalla completa" data-i18n-aria="vivo.grande_aria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span data-i18n="vivo.grande">Pantalla completa</span></button></div>
       </figure>
     </div>
   </section>
@@ -575,6 +589,13 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
   let pausaManual = false;
   vb.addEventListener('click', () => { if (vid.paused) { pausaManual = false; vid.play().catch(() => {}); } else { pausaManual = true; vid.pause(); } });
   vid.addEventListener('play', () => poner(true)); vid.addEventListener('pause', () => poner(false));
+  /* Pantalla completa: el video se ve grande y con sonido de mandos nativos */
+  const vg = document.querySelector('[data-video-grande]');
+  vg.addEventListener('click', () => {
+    pausaManual = false; vid.currentTime = 0; vid.play().catch(() => {});
+    const f = vid.requestFullscreen || vid.webkitRequestFullscreen || vid.webkitEnterFullscreen;
+    if (f) { try { const r = f.call(vid); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+  });
   document.addEventListener('la:idioma', () => poner(!vid.paused));
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
     new IntersectionObserver(es => es.forEach(e => {
