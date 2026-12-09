@@ -433,8 +433,13 @@
     const ficha = await leer(f, 'cuentaEn/' + uid + '/' + uidProfe).catch(() => null);
     if (ficha && ficha !== uid) {
       /* primero su nombre y su cuenta en la ficha del profe: sin eso seguiría leyendo la ficha */
-      await f.db.ref('alumnos/' + uidProfe + '/' + ficha + '/cuentaNombre').remove().catch(e => console.warn(e));
-      await f.db.ref('alumnos/' + uidProfe + '/' + ficha + '/cuenta').remove();
+      /* solo si la cuenta de la ficha sigue siendo la suya: si el profe ya la desunió (o esto quedó a
+         medias), la lectura se niega y se sigue con lo demás para que pueda salir y volver a unirse */
+      const suya = await leer(f, 'alumnos/' + uidProfe + '/' + ficha + '/cuenta').catch(() => null);
+      if (suya === uid) {
+        await f.db.ref('alumnos/' + uidProfe + '/' + ficha + '/cuentaNombre').remove().catch(e => console.warn(e));
+        await f.db.ref('alumnos/' + uidProfe + '/' + ficha + '/cuenta').remove();
+      }
       await f.db.ref('cuentaEn/' + uid + '/' + uidProfe).remove();
       await f.db.ref('estudiantes/' + uid + '/profes/' + uidProfe).remove();
       return;

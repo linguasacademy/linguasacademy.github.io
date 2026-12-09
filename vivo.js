@@ -208,6 +208,7 @@
     /* elegir al estudiante con la sala ya abierta: su avance guardado entra a la sala (avance.js) */
     if (S.profe && window.LA_AVANCE) {
       window.LA_AVANCE.aSala = (k, j) => { if (!CERRADA) S.raiz.child('d').child(k).set({ j, t: S.TS }).catch(() => {}); };
+      S.raiz.child('d').once('value').then(s => { s.forEach(c => { const v = c.val(); if (v) window.LA_AVANCE.sembrar(c.key, v.j); }); }).catch(() => {});
     }
     return {
       doc(ruta) {
@@ -677,6 +678,8 @@
         c.innerHTML = volverHtml + '<button class="rojo abre" type="button">' + ico('radio') + 'Abrir sala en vivo</button>' + cerrarX;
         c.querySelector('.x').onclick = plegar;
         c.querySelector('.abre').onclick = async e => {
+          /* no se pudo leer el avance guardado del estudiante: la sala arrancaría en blanco y lo pisaría */
+          if (window.LA_AVANCE && window.LA_AVANCE.sinLeer) { avisar('No se pudo leer el avance guardado. Recarga la página antes de abrir la sala.', 8000); return; }
           const b = e.currentTarget || c.querySelector('.abre'); b.disabled = true; b.textContent = 'Creando la sala…';
           try {
             const F = await firebaseListo(), id = idNuevo();
