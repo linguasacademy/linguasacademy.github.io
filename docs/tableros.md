@@ -68,9 +68,26 @@ python3 -m http.server 8000
 
 Abre `http://localhost:8000/originales/a1-tema.html` en el computador y con el tamaño de un celular. Las flechas ← → cambian de sección y la tecla S oculta el menú. Arriba dirá «Solo esta sesión»: es normal, la sala en vivo solo existe cuando el tablero está publicado.
 
-## 4b. Consignas en español y en inglés
+## 4b. Todo el tablero en español, inglés (y portugués)
 
-Todo tablero trae sus consignas en las dos lenguas: el profe las cambia con el selector **ES / EN** de la barra de arriba (lo pinta `assets/tablero-ajustes.js`; en la sala en vivo el estudiante ve la que elige el profe). Las consignas son los `<p class="consigna">` (y, en la plantilla v10, `instr`, `para` y `pasos`).
+Desde el 9 dic. 2026 el selector **ES / EN** (y **PT** si las consignas originales están en portugués) cambia **todo** el tablero, no solo las consignas: menú lateral, etiquetas (ACTIVIDAD / ACTIVITY), botones (Hecha / Done, Comprobar / Check), avisos de acierto y error, pistas y la misión. Lo que el estudiante aprende (diálogos, frases modelo, lecturas en la lengua meta) no cambia. En español, las traducciones paralelas de un diálogo o una frase quedan vacías en vez de repetir la misma frase. Los mandos del profe siguen en español.
+
+Cómo funciona: el tablero lleva dentro de su cifrado una copia de su script principal ya traducida a cada lengua (`<script type="text/plain" id="laMotor-es">`…) y `window.LA_LENGUAS`. Al cambiar de lengua se guarda la elección y la página se recarga; el avance sigue en la sala o en la cuenta, y en la sala en vivo el estudiante recarga con la lengua del profe.
+
+```bash
+# 1) qué falta traducir (una línea por texto; ¤ = hueco de ${...})
+node herramientas/lenguas/faltan.js originales/a1-tema.html diccionario.json es > faltan-es.txt
+# 2) añade las traducciones a diccionario.json: { "texto original": { "es": "…", "en": "…" } }
+# 3) arma el tablero con todas sus lenguas (base = lengua de las consignas originales)
+node herramientas/lenguas/lenguas.js originales/a1-tema.html diccionario.json en originales/a1-tema.html
+node herramientas/lenguas/residuo.js originales/a1-tema.html es   # textos que siguen en otra lengua
+```
+
+Necesita `npm i acorn acorn-walk`. El diccionario común (botones, etiquetas y los textos de los tableros ya hechos) no va al repositorio porque lleva el texto de los tableros: está en los archivos del proyecto, `plantilla-v10/lenguas/diccionario.json`. Una traducción tiene que conservar los mismos huecos ¤ que el original.
+
+### Antes: solo consignas
+
+Los tableros sin `LA_LENGUAS` siguen cambiando solo las consignas con `window.LA_CONSIGNAS`. Todo tablero trae sus consignas en las dos lenguas: el profe las cambia con el selector **ES / EN** de la barra de arriba (lo pinta `assets/tablero-ajustes.js`; en la sala en vivo el estudiante ve la que elige el profe). Las consignas son los `<p class="consigna">` (y, en la plantilla v10, `instr`, `para` y `pasos`).
 
 ```bash
 python3 herramientas/poner-consignas.py lista originales/a1-tema.html > originales/consignas-a1-tema.json
