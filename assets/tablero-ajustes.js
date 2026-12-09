@@ -359,7 +359,11 @@
         try { sessionStorage.setItem(CK, l); } catch (e) {}
         lengua = l;
         marcar();
-        var recargar = function () { location.reload(); };
+        var recargar = function () {
+          /* ?lengua= manda sobre lo guardado: se quita para que valga la elección nueva */
+          var u = new URL(location.href);
+          if (u.searchParams.has('lengua')) { u.searchParams.delete('lengua'); location.replace(u.toString()); } else location.reload();
+        };
         var r0 = delProfe && !esAlumno() ? ref() : null;
         if (r0) {
           r0.set({ j: JSON.stringify({ l: l }), t: W.firebase.database.ServerValue.TIMESTAMP }).then(recargar, recargar);
