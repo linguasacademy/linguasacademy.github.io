@@ -209,10 +209,32 @@ def unido(base):
 
 def panel(b, base):
     unido(base)
+    # el tablero que va trabajando con su profe: en la pantalla 3 de 8
+    a = arbol(base)
+    a["avance"] = {"profe1": {MANUAL: {"a1-pase-por-favor": {"t": AHORA - 3600000, "titulo": "Pase, por favor", "paso": 3, "de": 8}}}}
+    tn.api(base, "semilla", {"arbol": a})
     # en Mi espacio ya no dice «Sin cuenta»: se registró
     ctx, page = abrir_ficha(b, base)
     expect(page.locator("[data-ficha] .fi__cab")).not_to_contain_text("Sin cuenta")
     expect(page.locator("[data-fi-registro]")).to_contain_text("Registrado con Google")
+    assert page.locator("[data-nombre]").count() == 0, "el nombre de la persona ya no va en la barra de arriba"
+    # Avance: el tablero con su barra
+    page.get_by_role("tab", name="Avance").click()
+    fila = page.locator("[data-avance]").filter(has_text="Pase, por favor")
+    expect(fila).to_contain_text("Julián Pérez")
+    expect(fila.get_by_role("img", name="Va en la 3 de 8")).to_be_visible()
+    assert "medias" not in page.locator("[data-esp-avance]").inner_text()
+    # Tareas: cada estudiante con lo que ha entregado y lo que le falta
+    page.get_by_role("tab", name="Tareas").click()
+    suyo = page.locator("[data-te='" + MANUAL + "']")
+    expect(suyo).to_contain_text("Julián Pérez")
+    expect(suyo).to_contain_text("2 de 3 entregadas")
+    expect(suyo).to_contain_text("6/8")
+    expect(suyo).to_contain_text("Sin entregar")
+    expect(page.locator("[data-te='est9']")).to_contain_text("Sin tareas")
+    tn.sin_desborde(page, "tareas por estudiante 1366")
+    page.set_viewport_size({"width": 390, "height": 844})
+    tn.sin_desborde(page, "tareas por estudiante 390")
     ctx.close()
     for ancho, alto, movil in ((1366, 860, False), (390, 844, True), (320, 640, True)):
         ctx = tn.contexto(b, base, usuario=EST, ancho=ancho, alto=alto, movil=movil)
@@ -232,6 +254,8 @@ def panel(b, base):
         expect(pf.locator("[data-pf-mejorar]")).to_contain_text("Yo soy de Brasil")
         expect(pf.locator("[data-pf-mejorar]")).to_contain_text("Soy de Brasil")
         expect(pf.locator("[data-pf-serie] svg")).to_be_visible()
+        expect(pf.locator("[data-pf-encurso]")).to_contain_text("Vas en la 3 de 8")
+        expect(pf.locator("[data-pf-encurso]").get_by_role("img", name="Vas en la 3 de 8")).to_be_visible()
         expect(pf.locator("[data-pf-vistos]")).to_contain_text("A1")
         expect(pf.locator("[data-pf-vistos]")).to_contain_text("Pase, por favor")
         expect(pf.locator("[data-pf-siguiente]")).to_be_visible()

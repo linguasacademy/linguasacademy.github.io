@@ -453,9 +453,47 @@
     const out = [];
     for (const ficha in v) for (const tablero in (v[ficha] || {})) {
       const x = v[ficha][tablero] || {};
-      out.push({ ficha, tablero, titulo: x.titulo || '', t: x.t || 0 });
+      out.push({ ficha, tablero, titulo: x.titulo || '', t: x.t || 0, paso: +x.paso || 0, de: +x.de || 0 });
     }
     return out.sort((a, b) => b.t - a.t);
+  }
+  /* El estudiante con cuenta unida ve por dónde va en cada tablero (el índice de su ficha) */
+  async function miAvance() {
+    const { f, uid } = await yo();
+    const est = await leer(f, 'estudiantes/' + uid).catch(() => null);
+    const out = [];
+    for (const p of await misProfes(f, uid, est)) {
+      const v = await leer(f, 'avance/' + p.uid + '/' + p.ficha).catch(() => null) || {};
+      for (const tablero in v) {
+        const x = v[tablero] || {};
+        out.push({ tablero, titulo: x.titulo || '', t: x.t || 0, paso: +x.paso || 0, de: +x.de || 0 });
+      }
+    }
+    return out.sort((a, b) => b.t - a.t);
+  }
+
+  /* Pestaña Tareas, por estudiante: las tareas que se le dejaron a él (para) con o sin entrega, y las
+     generales que entregó con su cuenta. Lo más reciente primero. */
+  async function tareasPorEstudiante() {
+    const { f, uid } = await yo();
+    const [fichas, indice] = await Promise.all([leer(f, 'alumnos/' + uid), leer(f, 'tareasPorProfe/' + uid).catch(() => null)]);
+    const tareas = (await Promise.all(Object.keys(indice || {}).map(c => leer(f, 'tareas/' + c).then(t => [c, t]).catch(() => [c, null]))))
+      .filter(([, t]) => t);
+    return Object.entries(fichas || {}).map(([id, a]) => {
+      const cuenta = a && a.cuenta;
+      const suyas = [];
+      for (const [c, t] of tareas) {
+        const ents = t.entregas || {};
+        const e = ents[id] || (cuenta && ents[cuenta]) ||
+          (t.para === id ? Object.values(ents).sort((x, y) => (y.fecha || 0) - (x.fecha || 0))[0] : null) || null;
+        if (!e && (t.para !== id || t.archivada)) continue;
+        const p = (e && e.puntaje) || {};
+        suyas.push({ tarea: c, tablero: t.tablero, creada: t.creada || 0, entregada: !!e, fecha: e ? e.fecha || 0 : 0,
+          aciertos: +p.aciertos || 0, total: +p.total || 0 });
+      }
+      suyas.sort((x, y) => (y.fecha || y.creada) - (x.fecha || x.creada));
+      return { uid: id, nombre: (a && a.nombre) || '', tareas: suyas };
+    }).sort((x, y) => x.nombre.localeCompare(y.nombre, 'es'));
   }
   async function quitarAMedias(ficha, tablero) {
     const { f, uid } = await yo();
@@ -463,7 +501,7 @@
     await f.db.ref('avance/' + uid + '/' + ficha + '/' + tablero).remove();
   }
 
-  window.LA_ESPACIO = { id10, aMedias, quitarAMedias, invitacion, nuevaInvitacion, enlaceDe, cambiarEnlace, alumnos, actualizarAlumno, quitarAlumno,
+  window.LA_ESPACIO = { id10, aMedias, quitarAMedias, miAvance, tareasPorEstudiante, invitacion, nuevaInvitacion, enlaceDe, cambiarEnlace, alumnos, actualizarAlumno, quitarAlumno,
     grupos, guardarGrupo, borrarGrupo, clases, guardarClase, borrarClase, marcarHecha, abrirClase, fechaLocal,
     ficha, avance, nota, guardarNota,
     unirse, unirseConEnlace, miPerfil, dejarProfe, miAgenda, misTareas };

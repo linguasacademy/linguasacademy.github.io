@@ -47,6 +47,7 @@ def html(con_vivo: bool) -> bytes:
     return ('<!doctype html><html lang="es"><head><title>Mucho gusto</title></head><body><div id="app"><main id="escena"><div id="lamina">'
             '<h1 id="tablero-ok">Mucho gusto</h1><p>Pantalla <span id="pantalla">0</span></p>'
             '<button id="sig" type="button">Siguiente</button><span id="guard"></span>'
+            '<nav id="indice">' + '<button type="button">s</button>' * 8 + '</nav>'
             '<a id="practica" href="estudiantes.html?t=a1-pase-por-favor">Practicar en casa</a></div></main></div>' + vivo +
             '<script>let db=null,estado={pantalla:0};const P=document.getElementById("pantalla");const pinta=()=>{P.textContent=estado.pantalla;};'
             'document.getElementById("sig").onclick=()=>{estado.pantalla++;pinta();if(db)db.doc("sesion/estado").set(estado);};'
@@ -106,7 +107,8 @@ def main() -> int:
             et.guardar(page, "Valentina Ríos")
             esperar(lambda: pantalla_guardada(base) == 2, "se guarda la pantalla 2")
             t = avance(base)["est1"][TABLERO]
-            assert t["titulo"] == "Mucho gusto" and isinstance(t["t"], (int, float)) and set(t) == {"t", "titulo"}, t
+            assert t["titulo"] == "Mucho gusto" and isinstance(t["t"], (int, float)) and set(t) == {"t", "titulo", "paso", "de"}, t
+            assert t["paso"] == 3 and t["de"] == 8, t   # pantalla 2 (desde 0) de las 8 del índice
             page.wait_for_function("new URLSearchParams(location.search).get('con') === 'est1'")
             page.click("#sig")
             esperar(lambda: pantalla_guardada(base) == 3, "se guarda la pantalla 3")

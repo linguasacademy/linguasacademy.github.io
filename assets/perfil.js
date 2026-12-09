@@ -51,6 +51,8 @@
       sin_tareas: 'Sin tareas por ahora.',
       hacer: 'Hacer la tarea',
       entregada: 'Entregada · {a}/{b}',
+      en_curso: 'Tableros que vas trabajando',
+      va: 'Vas en la {a} de {b}',
       vistos: 'Tableros vistos',
       sin_vistos: 'Aquí aparecen los tableros de tus clases.',
       profes: 'Tus profes',
@@ -149,6 +151,8 @@
       sin_tareas: 'No homework for now.',
       hacer: 'Do the homework',
       entregada: 'Handed in · {a}/{b}',
+      en_curso: 'Boards in progress',
+      va: 'You are on {a} of {b}',
       vistos: 'Boards covered',
       sin_vistos: 'The boards from your lessons show up here.',
       profes: 'Your teachers',
@@ -222,6 +226,8 @@
       sin_tareas: 'Nenhuma tarefa por enquanto.',
       hacer: 'Fazer a tarefa',
       entregada: 'Entregue · {a}/{b}',
+      en_curso: 'Quadros em andamento',
+      va: 'Você está na {a} de {b}',
       vistos: 'Quadros vistos',
       sin_vistos: 'Os quadros das suas aulas aparecem aqui.',
       profes: 'Seus professores',
@@ -391,8 +397,9 @@
     const p = await W.LA_ESPACIO.miPerfil();
     if (!p) return PEDIR ? vistaSinPerfil() : soltar();
     ponerPista(u.uid);
-    const [agenda, tareas] = await Promise.all([W.LA_ESPACIO.miAgenda(), W.LA_ESPACIO.misTareas()]);
-    Object.assign(p, { agenda, tareas });
+    const [agenda, tareas, enCurso] = await Promise.all([W.LA_ESPACIO.miAgenda(), W.LA_ESPACIO.misTareas(),
+      W.LA_ESPACIO.miAvance().catch(() => [])]);
+    Object.assign(p, { agenda, tareas, enCurso });
     /* las frases de «lo que ya manejas» salen de la práctica de cada tablero visto */
     const pr = W.LA_PROGRESO ? W.LA_PROGRESO.calcular({ agenda, tareas, catalogo: W.CATALOGO || [], ahora: Date.now() }) : null;
     if (pr) await Promise.all(pr.vistos.filter(conPractica).map(cargarPractica));
@@ -530,6 +537,13 @@
              h('span.pf__bien', null, h('span.visually-hidden', { text: t('correcto') + ': ' }), h('ins', { lang: lenguaDe(e.tablero), text: e.correcto }))))) : null,
            mej.tipo ? h('p.pf__cuesta', { text: t('cuesta', { tipo: TX.es['tipo_' + mej.tipo.tipo] ? t('tipo_' + mej.tipo.tipo) : mej.tipo.tipo, pct: mej.tipo.pct }) }) : null]
         : h('p.pr-muted', { text: t('sin_mejorar') })),
+      /* por dónde va en cada tablero que está trabajando con su profe (lo guarda avance.js) */
+      (p.enCurso || []).some(x => x.paso && x.de) ? seccion(t('en_curso'), 'data-pf-encurso',
+        h('ul.pf__lista', null, p.enCurso.filter(x => x.paso && x.de).map(x => h('li.pf__curso', null,
+          h('span.pf__curso-t', { lang: lenguaDe(x.tablero), text: titulo(x.tablero) }),
+          h('div.pf__barra', { role: 'img', 'aria-label': t('va', { a: x.paso, b: x.de }) },
+            h('span', { style: 'width:' + Math.round(Math.min(1, x.paso / x.de) * 100) + '%' })),
+          h('span.pr-muted', { text: t('va', { a: x.paso, b: x.de }) }))))) : null,
       seccion(t('vistos'), 'data-pf-vistos', vistos.length
         ? [...Object.keys(P.vistosPorNivel).map(nv => {
             const v = P.vistosPorNivel[nv];

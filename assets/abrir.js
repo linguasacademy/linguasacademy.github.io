@@ -9,7 +9,7 @@
    ===================================================================== */
 (() => {
   'use strict';
-  const VERSION_VIVO = '2026120805';   // súbela cada vez que cambie vivo.js
+  const VERSION_VIVO = '2026120806';   // súbela cada vez que cambie vivo.js
   const { CFG, SDK, carga, conTiempo, denegado, leer2 } = window.LA_FB;
   const NOMBRE = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
   const q = new URLSearchParams(location.search);
@@ -93,7 +93,7 @@
 
     /* Tablero centrado y enlace de la tarea con código de entrega (28 nov. 2026) */
     const aj = document.createElement('script');
-    aj.src = 'assets/tablero-ajustes.js?v=13';
+    aj.src = 'assets/tablero-ajustes.js?v=14';
     document.head.appendChild(aj);
 
     if (esProfe) {
@@ -132,7 +132,7 @@
       if (esProfe) {
         await new Promise(ok => {
           const s = document.createElement('script');
-          s.src = 'assets/avance.js?v=1';
+          s.src = 'assets/avance.js?v=2';
           s.onload = ok; s.onerror = ok; setTimeout(ok, 15000);
           document.head.appendChild(s);
         });
