@@ -76,35 +76,40 @@ def pestana(page, nombre):
 
 
 def estudiantes(browser, base):
-    """Tarea 3 · invitación y lista de estudiantes."""
+    """Estudiantes (rediseño del 9 dic. 2026): sin enlace de invitación; se agregan por nombre y cada uno
+    tiene su enlace personal al instante. Idioma y nivel se editan en la ficha; quitar con confirmación."""
     semilla(base)
     ctx = tn.contexto(browser, base, PROFE)
     page = ctx.new_page()
     page.goto(base + "/panel.html")
     expect(page.get_by_role("tab", name="Estudiantes")).to_have_attribute("aria-selected", "true")
-    url = page.locator("[data-inv-url]")
-    expect(url).to_contain_text("estudiantes.html?invita=")
-    codigo = arbol(base, "invitacionDe/profe1")
-    assert re.fullmatch(r"[0-9a-z]{12}", codigo or ""), codigo
-    expect(page.locator("[data-al-vacio]")).to_contain_text("Comparte tu enlace para que tus estudiantes se unan")
-    page.get_by_role("button", name="Copiar enlace").click()
-    expect(page.locator("[data-aviso]")).to_contain_text("Enlace copiado")
-    assert page.evaluate("navigator.clipboard.readText()") == base + "/estudiantes.html?invita=" + codigo
+    expect(page.locator("[data-al-vacio]")).to_be_visible()
+    assert page.locator("[data-inv-url]").count() == 0, "ya no hay enlace de invitación"
+    assert page.get_by_text("Lo que entregaron tus estudiantes").count() == 0
     sin_desborde(page, "estudiantes vacío 1366")
     foto(page, "estudiantes-vacio-1366")
 
-    # enlace nuevo: pide confirmación y el viejo deja de servir
-    page.get_by_role("button", name="Crear un enlace nuevo").click()
-    dlg = page.locator("#dlg-confirmar")
-    expect(dlg).to_be_visible()
-    expect(dlg).to_contain_text("dejará de servir")
-    dlg.locator("[data-si]").click()
-    expect(page.locator("[data-aviso]")).to_contain_text("Enlace nuevo")
-    nuevo = arbol(base, "invitacionDe/profe1")
-    assert nuevo != codigo and arbol(base, "invitaciones/" + codigo) is None
-    expect(url).to_contain_text(nuevo)
+    # agregar: queda en la lista, con ficha sin cuenta y su enlace personal copiado
+    page.get_by_label("Nombre del estudiante nuevo").fill("Camila Pérez")
+    page.get_by_role("button", name="Agregar").click()
+    expect(page.locator("[data-aviso]")).to_contain_text("Camila Pérez")
+    f = page.locator("[data-ficha]")
+    expect(f.locator("h2").first).to_have_text("Camila Pérez")
+    expect(f.locator("[data-fi-enlace]")).to_be_visible()
+    al = arbol(base, "alumnos/profe1") or {}
+    (mid, m), = al.items()
+    assert re.fullmatch(r"m[0-9a-z]{9}", mid) and m["manual"] is True and re.fullmatch(r"[0-9a-z]{16}", m.get("enlace", "")), al
+    assert page.evaluate("navigator.clipboard.readText()").endswith("estudiantes.html?enlace=" + m["enlace"])
+    page.locator("[data-fi-volver]").click()
+    expect(page.locator("[data-alumno]")).to_have_count(1)
 
-    # dos estudiantes sembrados: nivel e idioma editables
+    # el mismo nombre (sin tildes) no crea otro
+    page.get_by_label("Nombre del estudiante nuevo").fill("camila perez")
+    page.get_by_role("button", name="Agregar").click()
+    expect(page.locator("[data-aviso]")).to_contain_text("ya está")
+    assert len(arbol(base, "alumnos/profe1")) == 1
+
+    # registrados: sin mensaje de enviar el enlace
     t = tn.api(base, "arbol")
     t["alumnos"] = {"profe1": {"est1": {"nombre": "Valentina Ríos", "unido": 1764000000000, "idioma": "en", "nivel": "A2"},
                                "est2": {"nombre": LARGO, "unido": 1764100000000}}}
@@ -113,28 +118,31 @@ def estudiantes(browser, base):
     filas = page.locator("[data-alumno]")
     expect(filas).to_have_count(2)
     expect(filas.nth(0)).to_contain_text(LARGO[:20])  # «Maximiliano» antes que «Valentina»
-    val = page.locator("[data-alumno='est1']")
-    val.get_by_label("Nivel").select_option("B1")
+    page.get_by_role("button", name="Ver la ficha de Valentina Ríos").click()
+    f = page.locator("[data-ficha]")
+    expect(f.locator("h2").first).to_have_text("Valentina Ríos")
+    assert f.locator("[data-fi-enlace]").count() == 0, "registrada: no se muestra el enlace para registrarse"
+    f.get_by_label("Nivel").select_option("B1")
     expect(page.locator("[data-aviso]")).to_contain_text("Guardado")
     esperar(page, base, "alumnos/profe1/est1/nivel", "B1")
-    val.get_by_label("Idioma").select_option("pt")
+    f.get_by_label("Idioma").select_option("pt")
     esperar(page, base, "alumnos/profe1/est1/idioma", "pt")
-    sin_desborde(page, "estudiantes con nombre largo 1366")
-    foto(page, "estudiantes-1366")
+    sin_desborde(page, "ficha con nombre largo 1366")
 
     # quitar: cancelar no cambia nada; confirmar lo saca
-    val.get_by_role("button", name=re.compile("Quitar")).click()
+    dlg = page.locator("#dlg-confirmar")
+    f.get_by_role("button", name=re.compile("Quitar")).click()
     expect(dlg).to_be_visible()
     expect(dlg).to_contain_text("Valentina Ríos")
     dlg.locator("[data-no]").click()
     expect(dlg).to_be_hidden()
     assert arbol(base, "alumnos/profe1/est1") is not None
-    val.get_by_role("button", name=re.compile("Quitar")).click()
+    f.get_by_role("button", name=re.compile("Quitar")).click()
     dlg.locator("[data-si]").click()
     expect(page.locator("[data-alumno]")).to_have_count(1)
     assert arbol(base, "alumnos/profe1/est1") is None
+    foto(page, "estudiantes-1366")
 
-    # las tareas siguen en su pestaña
     pestana(page, "Tareas")
     expect(page.locator("#p-tareas h2").first).to_be_visible()
     expect(page.locator("#p-estudiantes")).to_be_hidden()
@@ -279,7 +287,7 @@ def ficha(browser, base):
     expect(tipos).to_have_count(2)
     expect(tipos.first).to_have_attribute("data-tipo", "completa")   # lo que más le cuesta, primero
     expect(av.locator("[data-graf-tabla]")).to_have_count(2)        # cada gráfico con sus datos en tabla
-    nota = f.get_by_label(re.compile("Notas privadas"))
+    nota = f.get_by_role("textbox", name="Comentarios")
     nota.fill("Le cuesta el pretérito.")
     f.get_by_role("button", name="Guardar nota").click()
     esperar(page, base, "notas/profe1/est1", "Le cuesta el pretérito.")
@@ -298,13 +306,13 @@ def ficha(browser, base):
 
     # la nota sigue al recargar; volver a la lista
     page.goto(base + "/panel.html#e=est1")
-    expect(page.locator("[data-ficha]").get_by_label(re.compile("Notas privadas"))).to_have_value("Le cuesta el pretérito.")
+    expect(page.locator("[data-ficha]").get_by_role("textbox", name="Comentarios")).to_have_value("Le cuesta el pretérito.")
     page.locator("[data-fi-volver]").click()
     expect(page.locator("[data-alumno]")).to_have_count(2)
     # sin entregas: un mensaje claro en vez de gráficos vacíos
     page.get_by_role("button", name="Ver la ficha de Bruno").click()
     expect(page.locator("[data-fi-avance]")).to_contain_text("Cuando entregue tareas")
-    assert page.locator("[data-fi-avance] svg").count() == 0
+    assert page.locator("[data-fi-avance] figure").count() == 0
     page.locator("[data-fi-volver]").click()
     ctx.close()
 
@@ -389,6 +397,73 @@ def perfil(browser, base):
     ctx.close()
 
 
+def errores_y_avance(browser, base):
+    """Tareas con todos sus errores (también la entrega sin cuenta con su mismo nombre), Avance con cada
+    tablero completado o sin completar, y la próxima clase asignada desde la ficha (9 dic. 2026)."""
+    semilla(base, alumnos={"profe1": {"est1": dict(ALUMNOS["est1"], nivel="A2"), "est2": ALUMNOS["est2"],
+                                      "m000000001": {"nombre": "Ángela Ruiz", "unido": 1764000000003, "manual": True}}},
+            avance={"profe1": {"est1": {"a1-pase-por-favor": {"t": 1764500000000, "paso": 6, "de": 6},
+                                        "a2-ayer-fui": {"t": 1764600000000, "paso": 2, "de": 7}}}},
+            tareasPorProfe={"profe1": {"t000000001": True, "t000000002": True}},
+            tareas={"t000000001": {"dueno": "profe1", "tablero": "a1-pase-por-favor", "creada": 1764000000000, "para": "est1",
+                                   "entregas": {"est1": {"nombre": "Vale", "fecha": 1764100000000, "puntaje": {"aciertos": 6, "total": 8}, "lengua": "es",
+                                                         "errores": {"0": {"p": "Ayer yo ___ al cine.", "escrito": "va", "correcto": "fui"},
+                                                                     "1": {"escrito": "comí", "correcto": "comió"}},
+                                                         "reto": "Me gusta el café."}}},
+                    "t000000002": {"dueno": "profe1", "tablero": "a2-ayer-fui", "creada": 1764200000000,
+                                   "entregas": {"anon9": {"nombre": "angela ruiz", "fecha": 1764300000000, "puntaje": {"aciertos": 3, "total": 4}, "lengua": "es",
+                                                          "errores": {"0": {"escrito": "tenido", "correcto": "tuve"}}}}}})
+    ctx = tn.contexto(browser, base, PROFE)
+    page = ctx.new_page()
+    page.goto(base + "/panel.html#tareas")
+    expect(page.get_by_role("tab", name="Tareas")).to_have_attribute("aria-selected", "true")
+    vale = page.locator("[data-te='est1']")
+    expect(vale).to_contain_text("2 errores")
+    expect(vale).to_contain_text("Ayer yo ___ al cine.")
+    expect(vale).to_contain_text("fui")
+    expect(vale).to_contain_text("Me gusta el café.")
+    angela = page.locator("[data-te='m000000001']")
+    expect(angela).to_contain_text("tuve")   # entregó sin cuenta, con su mismo nombre
+    sin_desborde(page, "tareas 1366")
+    foto(page, "tareas-1366")
+
+    pestana(page, "Avance")
+    g = page.locator("#p-avance")
+    expect(g.locator("[data-avance='est1/a1-pase-por-favor']")).to_contain_text("Completado")
+    expect(g.locator("[data-avance='est1/a2-ayer-fui']")).to_contain_text("Sin completar")
+    g.get_by_role("radio", name=re.compile("Completados")).click()
+    expect(g.locator("[data-avance]")).to_have_count(1)
+    g.get_by_role("radio", name=re.compile("Todos")).click()
+    expect(g.locator("[data-avance]")).to_have_count(2)
+    sin_desborde(page, "avance 1366")
+    foto(page, "avance-1366")
+
+    # próxima clase: se asigna el tablero que sigue y se abre con su nombre
+    pestana(page, "Estudiantes")
+    page.get_by_role("button", name="Ver la ficha de Valentina Ríos").click()
+    f = page.locator("[data-ficha]")
+    expect(f.locator("[data-fi-tableros]")).to_contain_text("Completado")
+    expect(f.locator("[data-fi-entregas]")).to_contain_text("comió")
+    f.get_by_label("Tablero", exact=True).select_option("a2-ayer-fui")
+    f.get_by_role("button", name="Asignar").click()
+    expect(page.locator("[data-aviso]")).to_contain_text("Próxima clase")
+    expect(f.locator("[data-fi-proximas] a[href='a2-ayer-fui.html?con=est1']")).to_be_visible()
+    cs = arbol(base, "clases/profe1") or {}
+    assert any(c["tablero"] == "a2-ayer-fui" and not c.get("hecha") and c["estudiantes"] == {"est1": True} for c in cs.values()), cs
+    foto(page, "ficha-completa-1366")
+    ctx.close()
+
+    for ancho, alto, n in ((390, 844, "390"), (820, 1180, "tablet")):
+        ctx = tn.contexto(browser, base, PROFE, ancho=ancho, alto=alto, movil=True)
+        page = ctx.new_page()
+        for h_ in ("#e=est1", "#tareas", "#avance"):
+            page.goto(base + "/panel.html" + h_)
+            page.wait_for_timeout(700)
+            sin_desborde(page, h_ + " " + n)
+            foto(page, "m" + n + h_.replace("#", "-").replace("=", ""))
+        ctx.close()
+
+
 def main():
     global CAPTURAS
     if "--capturas" in sys.argv:
@@ -404,6 +479,7 @@ def main():
             unirse(browser, base)
             avance(browser, base)
             ficha(browser, base)
+            errores_y_avance(browser, base)
             perfil(browser, base)
             browser.close()
         print("OK · espacio del profe y perfil del estudiante")

@@ -1,8 +1,14 @@
 /* =====================================================================
    panel-espacio.js · Lingua's Academy
-   Pestañas del espacio del profe (panel.html): Estudiantes, Avance y Tareas.
-   Datos con window.LA_ESPACIO (assets/espacio.js); utilidades y acceso
-   con window.LA_PANEL (assets/panel.js). Iconos: Lucide (ISC).
+   Espacio del profe (panel.html), rediseño del 9 dic. 2026:
+     Estudiantes  lista en tarjetas y la ficha completa de cada uno (próxima clase,
+                  tareas con sus errores, avance en los tableros, gráficos, comentarios).
+     Avance       cada tablero de cada estudiante, completado o sin completar.
+     Tareas       las tareas de cada estudiante con todos sus errores.
+   Movimiento: cambio de sección y de vista con fundido y desplazamiento corto
+   (curva cubic-bezier(.32,.72,0,1)); con «reducir movimiento», solo fundido.
+   Datos con window.LA_ESPACIO (assets/espacio.js); utilidades y acceso con
+   window.LA_PANEL (assets/panel.js). Iconos: Lucide (ISC).
    ===================================================================== */
 (() => {
   'use strict';
@@ -11,37 +17,109 @@
   const { T, h, boton, avisar, copiar, confirmar, fecha } = P;
   Object.assign(P.ICO, {
     'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
-    'user-minus': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="22" x2="16" y1="11" y2="11"/>'
+    'user-minus': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="22" x2="16" y1="11" y2="11"/>',
+    'user-plus': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
+    'calendar-plus': '<path d="M8 2v4"/><path d="M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18"/><path d="M16 19h6"/><path d="M19 16v6"/>',
+    'calendar': '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+    'play': '<polygon points="6 3 20 12 6 21 6 3"/>',
+    'circle-check': '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    'circle-dashed': '<path d="M10.1 2.18a9.93 9.93 0 0 1 3.8 0"/><path d="M17.6 3.71a9.95 9.95 0 0 1 2.69 2.7"/><path d="M21.82 10.1a9.93 9.93 0 0 1 0 3.8"/><path d="M20.29 17.6a9.95 9.95 0 0 1-2.7 2.69"/><path d="M13.9 21.82a9.94 9.94 0 0 1-3.8 0"/><path d="M6.4 20.29a9.95 9.95 0 0 1-2.69-2.7"/><path d="M2.18 13.9a9.93 9.93 0 0 1 0-3.8"/><path d="M3.71 6.4a9.95 9.95 0 0 1 2.7-2.69"/>',
+    'message-square': '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    'link': '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+    'layout-grid': '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+    'clipboard-check': '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+    'chart-line': '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>'
   });
+  const ico = P.icono;
   const $ = s => document.querySelector(s);
   const fallo = e => { console.warn(e); avisar(T('panel.error'), false); };
   const may = s => s ? s.charAt(0).toLocaleUpperCase() + s.slice(1) : s;
   const IDIOMAS = ['es', 'en', 'pt'];
   const NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+  const lenguaDe = n => { const c = P.CAT[n]; return c ? c.idioma : 'es'; };
+  const nivelDe = n => { const c = P.CAT[n]; return c ? c.nivel : ''; };
+  const tituloDe = (n, guardado) => { const c = P.CAT[n]; return c ? c.titulo : (guardado || n); };
+  const tipoNombre = x => { const k = 'panel.tipo.' + x; const v = T(k); return v === k || v === 'undefined' ? T('panel.tipo.otro') : v; };
+  const registrado = a => !!(a && (a.cuenta || !a.manual));
+  const iniciales = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(p => p.charAt(0).toLocaleUpperCase()).join('') || '?';
+  const focoEn = sel => requestAnimationFrame(() => { const e = typeof sel === 'string' ? document.querySelector(sel) : sel; if (e) e.focus({ preventScroll: true }); });
+  const tituloTablero = (n, guardado, attrs) => h('span', Object.assign({ lang: lenguaDe(n), text: tituloDe(n, guardado) }, attrs || {}));
+  const tono = p => p >= 80 ? 'alto' : p < 50 ? 'bajo' : 'medio';
+
+  /* ---------- movimiento ---------- */
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  const CURVA = 'cubic-bezier(.32,.72,0,1)';
+  /* Entrada de una vista: fundido y un desplazamiento corto en la dirección del cambio */
+  function entrar(el, dx, dy) {
+    if (!el || !el.animate) return;
+    const desde = quieto.matches ? { opacity: 0 } : { opacity: 0, transform: `translate(${dx || 0}px, ${dy == null ? 8 : dy}px)` };
+    const hasta = quieto.matches ? { opacity: 1 } : { opacity: 1, transform: 'none' };
+    el.animate([desde, hasta], { duration: quieto.matches ? 160 : 380, easing: CURVA });
+  }
+  /* Tarjetas que llegan juntas: una detrás de otra (30 ms), solo las primeras ocho */
+  function cascada(lista) {
+    if (quieto.matches || !lista) return;
+    [...lista].slice(0, 8).forEach((el, i) => el.animate && el.animate(
+      [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 360, delay: 40 + i * 30, easing: CURVA, fill: 'backwards' }));
+  }
+  function salir(el) {
+    if (!el || !el.animate || el.hidden) return Promise.resolve();
+    const a = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: quieto.matches ? 90 : 130, easing: 'ease-out', fill: 'forwards' });
+    return a.finished.then(() => a, () => a).then(x => { requestAnimationFrame(() => x.cancel()); });
+  }
 
   /* ---------- pestañas (role=tablist; flechas, Inicio y Fin) ---------- */
   const tabs = [...document.querySelectorAll('[data-pestanas] [role="tab"]')];
+  const pista = $('[data-pista]');
   const deHash = () => {
     const x = location.hash || '';
     if (/^#(t=|tareas$)/.test(x)) return 'tareas';
     if (/^#e=/.test(x)) return 'estudiantes';
-    if (x === '#agenda') return 'avance';   /* la pestaña Agenda pasó a ser Avance */
+    if (x === '#agenda') return 'avance';
     const m = /^#([a-z]+)/.exec(x);
     return m && tabs.some(t => t.dataset.tab === m[1]) ? m[1] : null;
   };
-  function mostrar(nombre, foco) {
+  /* La pastilla del segmento activo se desliza bajo la pestaña elegida */
+  function moverPista(animar) {
+    const t = tabs.find(x => x.getAttribute('aria-selected') === 'true');
+    if (!pista || !t || !t.offsetWidth) return;
+    if (!animar || quieto.matches) pista.style.transition = 'none';
+    pista.style.width = t.offsetWidth + 'px';
+    pista.style.transform = 'translateX(' + t.offsetLeft + 'px)';
+    pista.dataset.lista = '';
+    if (!animar || quieto.matches) requestAnimationFrame(() => requestAnimationFrame(() => { pista.style.transition = ''; }));
+  }
+  let actual = null, turno = 0;
+  async function mostrar(nombre, foco) {
+    const tab = tabs.find(t => t.dataset.tab === nombre);
+    if (nombre === actual) { if (foco) tab.focus(); return; }
+    const antes = actual, iA = tabs.findIndex(t => t.dataset.tab === antes), iN = tabs.indexOf(tab);
+    actual = nombre;
+    const mio = ++turno;
     tabs.forEach(t => {
-      const on = t.dataset.tab === nombre;
+      const on = t === tab;
       t.setAttribute('aria-selected', String(on));
       t.tabIndex = on ? 0 : -1;
-      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
       if (on && foco) t.focus();
     });
+    moverPista(antes != null);
+    const nuevo = document.getElementById('p-' + nombre);
+    const viejo = antes ? document.getElementById('p-' + antes) : null;
+    if (viejo && !viejo.hidden) { await salir(viejo); if (mio !== turno) return; }
+    tabs.forEach(t => { const p = document.getElementById(t.getAttribute('aria-controls')); if (p !== nuevo) p.hidden = true; });
+    nuevo.hidden = false;
+    if (nombre === 'avance') pintarAvance(true);
+    if (nombre === 'tareas') pintarTareas(true);
+    if (antes != null) entrar(nuevo, iN > iA ? 18 : -18, 0);
   }
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => {
       mostrar(t.dataset.tab);
-      try { history.replaceState(history.state, '', location.pathname + location.search + '#' + t.dataset.tab); } catch (e) {}
+      if (t.dataset.tab !== 'estudiantes' || !fichaDe) {
+        try { history.replaceState(history.state, '', location.pathname + location.search + '#' + t.dataset.tab); } catch (e) {}
+      }
     });
     t.addEventListener('keydown', e => {
       const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
@@ -51,25 +129,63 @@
       d.click(); d.focus();
     });
   });
+  addEventListener('resize', () => moverPista(false));
+  if (window.ResizeObserver) new ResizeObserver(() => moverPista(false)).observe(document.querySelector('[data-pestanas]'));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => moverPista(false));
   addEventListener('hashchange', () => { const n = deHash(); if (n) mostrar(n); verFicha(fichaDeHash(), false); });
-  mostrar(deHash() || 'estudiantes');
 
-  /* ---------- Estudiantes ---------- */
+  /* ---------- datos: se cargan juntos y todas las pestañas pintan del mismo estado ---------- */
   const caja = $('[data-esp-estudiantes]');
   const estado = $('[data-esp-estado]');
-  let inv = null, lista = [];
+  const S = { lista: [], tareas: [], medias: [], clases: [], listo: false };
   const fichaDeHash = () => { const m = /^#e=([A-Za-z0-9_-]{1,128})$/.exec(location.hash || ''); return m ? m[1] : null; };
-  let fichaDe = fichaDeHash();   /* uid del estudiante cuya ficha está abierta (#e=<uid>) */
+  let fichaDe = fichaDeHash();
 
-  async function cargar() {
-    [inv, lista] = await Promise.all([E.invitacion(), E.alumnos()]);
-    estado.hidden = true; caja.hidden = false;
-    pintar();
+  async function cargarTodo() {
+    const [lista, tareas, medias, clases] = await Promise.all([
+      E.alumnos(),
+      E.tareasPorEstudiante().catch(e => { console.warn(e); return []; }),
+      E.aMedias().catch(e => { console.warn(e); return []; }),
+      E.clases().catch(e => { console.warn(e); return []; })]);
+    Object.assign(S, { lista, tareas, medias, clases, listo: true });
+  }
+  const alumno = uid => S.lista.find(a => a.uid === uid);
+  const tareasDe = uid => (S.tareas.find(x => x.uid === uid) || { tareas: [] }).tareas;
+
+  /* Tableros de un estudiante: lo que guardó avance.js (paso de un total) y las clases hechas con él.
+     Completado = llegó a la última pantalla. */
+  function tablerosDe(uid) {
+    const m = new Map();
+    S.medias.filter(x => x.ficha === uid).forEach(x => m.set(x.tablero, { tablero: x.tablero, titulo: x.titulo, t: x.t, paso: x.paso, de: x.de, guardado: true }));
+    S.clases.filter(c => c.hecha && c.estudiantes.includes(uid) && c.tablero).forEach(c => {
+      const y = m.get(c.tablero);
+      if (y) y.t = Math.max(y.t || 0, c.inicio || 0);
+      else m.set(c.tablero, { tablero: c.tablero, titulo: '', t: c.inicio || 0, paso: 0, de: 0, guardado: false });
+    });
+    return [...m.values()].map(x => Object.assign(x, { completo: !!(x.paso && x.de && x.paso >= x.de) }))
+      .sort((a, b) => (b.t || 0) - (a.t || 0));
+  }
+  function resumen(uid) {
+    const ts = tareasDe(uid), hechas = ts.filter(x => x.entregada), con = hechas.filter(x => x.total > 0);
+    const a = con.reduce((s, x) => s + x.aciertos, 0), b = con.reduce((s, x) => s + x.total, 0);
+    const tb = tablerosDe(uid);
+    return { tareas: ts.length, entregadas: hechas.length, promedio: b ? pct(a, b) : null,
+      errores: hechas.reduce((s, x) => s + x.errores.length, 0), tableros: tb.length, completos: tb.filter(x => x.completo).length };
   }
 
+  /* ---------- piezas comunes ---------- */
+  const avatar = (nombre, grande) => h('span.avatar' + (grande ? '.avatar--xl' : ''), { 'aria-hidden': 'true', text: iniciales(nombre) });
+  function chip(texto, t, icono) {
+    return h('span.chip' + (t ? '.chip--' + t : ''), null, icono ? ico(icono) : null, h('span', { text: texto }));
+  }
+  function barra(v, t) {
+    const i = h('i'); i.style.width = Math.max(0, Math.min(100, v)) + '%';
+    return h('span.pbar', { 'aria-hidden': 'true', 'data-tono': t || null }, i);
+  }
+  function vacio(texto) { return h('div.vacio', null, h('p', { text: texto })); }
   function selector(a, campo, opciones, etiqueta) {
     const id = 'al-' + campo + '-' + a.uid.replace(/[^A-Za-z0-9_-]/g, '');
-    const sel = h('select', { id, 'data-foco': id },
+    const sel = h('select', { id },
       h('option', { value: '', text: T('esp.al.sin') }),
       opciones.map(([v, txt]) => h('option', { value: v, text: txt })));
     sel.value = a[campo] || '';
@@ -77,115 +193,322 @@
       a[campo] = sel.value || undefined;
       E.actualizarAlumno(a.uid, { [campo]: sel.value || null }).then(() => avisar(T('esp.guardado'), true), fallo);
     });
-    return h('div.field.al__campo', null, h('label', { for: id, text: etiqueta }), sel);
+    return h('div.field.campo-mini', null, h('label', { for: id, text: etiqueta }), sel);
+  }
+  const metaAlumno = a => [a.idioma ? may(T('cat.idioma.' + a.idioma)) : null, a.nivel || null].filter(Boolean).join(' · ');
+
+  /* Una tarea con su puntaje y todos sus errores (pestaña Tareas y ficha) */
+  function tareaItem(x) {
+    const lengua = x.lengua || lenguaDe(x.tablero);
+    const p = pct(x.aciertos, x.total);
+    const cab = h('div.tk__cab', null,
+      h('div.tk__que', null,
+        tituloTablero(x.tablero, null, { class: 'tk__t' }),
+        h('span.tk__meta', { text: x.entregada ? T('esp.te.entregada', { fecha: fecha(x.fecha) }) : T('esp.te.dejada', { fecha: fecha(x.creada) }) })),
+      x.entregada
+        ? h('div.tk__pt', null,
+          h('b', { 'aria-hidden': 'true', text: x.total ? x.aciertos + '/' + x.total : '—' }),
+          x.total ? barra(p, tono(p)) : null,
+          h('span.visually-hidden', { text: T('esp.fi.puntaje', { a: x.aciertos, b: x.total }) }))
+        : h('div.tk__pt', null, chip(T('esp.te.falta'), 'falta', 'circle-dashed'),
+          boton('btn--ghost btn--sm', 'copy', T('esp.te.copiar'), { onclick: () => {
+            const url = window.LA_TAREAS.url(x.tablero, x.tarea);
+            copiar(url).then(() => avisar(T('panel.copiado'), true), () => avisar(T('panel.copiarFallo', { url }), false));
+          } })));
+    const li = h('li.tk' + (x.entregada ? '' : '.tk--falta'), { 'data-tarea': x.tarea }, cab);
+    if (!x.entregada) return li;
+    const cuerpo = h('div.tk__cuerpo');
+    if (x.errores.length) {
+      cuerpo.append(h('ul.errs', { 'aria-label': T('panel.errores') }, x.errores.map(e => h('li', null,
+        e.p ? h('p.errs__p', { lang: lengua, text: e.p }) : null,
+        h('p.errs__fila', null,
+          h('span.errs__mal', null, ico('x'), h('span.visually-hidden', { text: T('panel.escribio') + ': ' }), h('span', { lang: lengua, text: e.escrito || '—' })),
+          h('span.errs__bien', null, ico('check'), h('span.visually-hidden', { text: T('panel.correcto') + ': ' }), h('span', { lang: lengua, text: e.correcto || '' })))))));
+    } else cuerpo.append(h('p.tk__ok', null, ico('circle-check'), h('span', { text: T('panel.sinErrores') })));
+    if (x.reto) cuerpo.append(h('div.tk__reto', null, h('span.tk__h', { text: T('panel.reto') }), h('p', { lang: lengua, text: x.reto })));
+    li.append(cuerpo);
+    return li;
   }
 
-  function fila(a) {
-    return h('li.al__fila', { 'data-alumno': a.uid },
-      h('div.al__quien', null,
-        h('span.al__nombre', { text: a.nombre || '—' }),
-        a.unido ? h('span.al__meta', { text: T(a.manual && !a.cuenta ? 'esp.al.sinCuenta' : 'esp.al.unido', { fecha: fecha(a.unido) }) }) : null),
-      selector(a, 'idioma', IDIOMAS.map(l => [l, may(T('cat.idioma.' + l))]), T('esp.al.idioma')),
-      selector(a, 'nivel', NIVELES.map(n => [n, n]), T('esp.al.nivel')),
-      boton('btn--secondary btn--sm al__ficha', null, T('esp.fi.ver'),
-        { 'aria-label': T('esp.fi.ver_aria', { nombre: a.nombre || '' }), 'data-foco': 'ficha-' + a.uid, onclick: () => verFicha(a.uid, true) }),
-      boton('btn--ghost btn--sm btn--peligro-t al__quitar', 'user-minus', T('esp.al.quitar'),
-        { 'aria-label': T('esp.al.quitar_aria', { nombre: a.nombre || '' }), 'data-foco': 'quitar-' + a.uid, onclick: () => quitar(a) }));
+  /* Un tablero con su estado: completado o sin completar */
+  function tableroItem(uid, x) {
+    const titulo = tituloDe(x.tablero, x.titulo);
+    const nombre = (alumno(uid) || {}).nombre || '';
+    const va = x.paso && x.de ? T('esp.med.va', { a: Math.min(x.paso, x.de), b: x.de }) : null;
+    return h('li.tb' + (x.completo ? '.tb--ok' : ''), { 'data-avance': uid + '/' + x.tablero, 'data-nivel': nivelDe(x.tablero) || null },
+      h('span.tb__niv', { text: nivelDe(x.tablero) || '·', 'aria-hidden': 'true' }),
+      h('div.tb__que', null,
+        tituloTablero(x.tablero, x.titulo, { class: 'tb__t' }),
+        h('span.tb__meta', { text: [va, x.t ? T('esp.med.cuando', { fecha: fecha(x.t) }) : null].filter(Boolean).join(' · ') }),
+        x.paso && x.de ? barra(pct(Math.min(x.paso, x.de), x.de), x.completo ? 'alto' : 'medio') : null),
+      x.completo ? chip(T('esp.av.completo'), 'ok', 'circle-check') : chip(T('esp.av.sinCompletar'), 'falta', 'circle-dashed'),
+      h('div.tb__acc', null,
+        h('a.btn.btn--secondary.btn--sm', { href: x.tablero + '.html?con=' + encodeURIComponent(uid),
+          'aria-label': T('esp.med.continuar_aria', { tablero: titulo, nombre }) },
+        ico('play'), h('span', { text: x.completo ? T('esp.av.repasar') : T('esp.med.continuar') })),
+        x.guardado ? boton('btn--ghost btn--sm btn--peligro-t btn--solo', 'trash-2', '', {
+          'aria-label': T('esp.med.quitar_aria', { tablero: titulo, nombre }), title: T('esp.med.quitar'),
+          onclick: () => quitarMedia(uid, x.tablero, titulo, nombre) }) : null));
   }
 
-  function pintar() {
-    if (!inv) return;
-    if (fichaDe && lista.some(a => a.uid === fichaDe)) return pintarFicha();
+  /* ========== Estudiantes ========== */
+  function pintarLista(animar) {
     caja.textContent = '';
-    const url = inv.enlace;
-    caja.append(
-      h('div.inv', null,
-        h('div.inv__txt', null,
-          h('h2.esp__h', { text: T('esp.inv.titulo') }),
-          h('p.esp__lead', { text: T('esp.inv.texto') })),
-        h('div.inv__fila', null,
-          h('span.inv__url', { title: url, 'data-inv-url': '' }, h('span.visually-hidden', { text: T('esp.inv.enlace') + ': ' }), url.replace(/^https:\/\//, '')),
-          boton('btn--primary btn--sm', 'copy', T('esp.inv.copiar'), { 'data-foco': 'inv-copiar', onclick: () => copiarInv() })),
-        boton('btn--ghost btn--sm inv__nuevo', 'refresh-cw', T('esp.inv.nuevo'), { 'data-foco': 'inv-nuevo', onclick: () => nueva() })),
-      h('div.al-cab', null,
-        h('h2.esp__h', null, T('esp.tab.estudiantes'), ' ', h('span.cuenta' + (lista.length ? '.cuenta--hay' : ''), { text: String(lista.length) }))),
-      lista.length
-        ? h('ul.al', { 'aria-label': T('esp.tab.estudiantes') }, lista.map(fila))
-        : h('div.pv.al__vacio', { 'data-al-vacio': '' }, h('p', { text: T('esp.al.vacio') })));
+    const campo = h('input', { id: 'al-nuevo', type: 'text', autocomplete: 'off', maxlength: 80, placeholder: T('esp.al.nuevoPh'), enterkeyhint: 'done' });
+    const btn = boton('btn--primary btn--sm', 'user-plus', T('esp.al.agregar'), { type: 'submit' });
+    const form = h('form.al-nuevo', { onsubmit: ev => { ev.preventDefault(); agregar(campo, btn); } },
+      h('label.visually-hidden', { for: 'al-nuevo', text: T('esp.al.nuevo') }), campo, btn);
+    caja.append(h('div.sec-cab', null,
+      h('div', null,
+        h('h2.esp__h', { tabindex: '-1' }, T('esp.tab.estudiantes'), ' ', h('span.cuenta' + (S.lista.length ? '.cuenta--hay' : ''), { text: String(S.lista.length) })),
+        h('p.esp__lead', { text: T('esp.al.lead') })),
+      form));
+    if (!S.lista.length) { caja.append(h('div', { 'data-al-vacio': '' }, vacio(T('esp.al.vacioNuevo')))); return; }
+    const ul = h('ul.al', { 'aria-label': T('esp.tab.estudiantes') }, S.lista.map(tarjeta));
+    caja.append(ul);
+    if (animar) cascada(ul.children);
+  }
+  function tarjeta(a) {
+    const r = resumen(a.uid);
+    const datos = [
+      r.tareas ? T('esp.al.tareasN', { a: r.entregadas, b: r.tareas }) : null,
+      r.tableros ? T('esp.al.tablerosN', { a: r.completos, b: r.tableros }) : null,
+      r.promedio != null ? T('esp.al.promedio', { p: r.promedio }) : null].filter(Boolean);
+    return h('li', { 'data-alumno': a.uid },
+      h('button.al__card', { type: 'button', 'aria-label': T('esp.fi.ver_aria', { nombre: a.nombre || '' }), 'data-foco': 'ficha-' + a.uid,
+        onclick: () => verFicha(a.uid, true) },
+      avatar(a.nombre),
+      h('span.al__txt', null,
+        h('span.al__nombre', { text: a.nombre || '—' }),
+        h('span.al__meta', null,
+          metaAlumno(a) ? h('span', { text: metaAlumno(a) }) : null,
+          registrado(a) ? chip(T('esp.al.registrado'), 'ok') : chip(T('esp.al.sinRegistro'), null)),
+        h('span.al__datos' + (datos.length ? '' : '.muted'), { text: datos.length ? datos.join(' · ') : T('esp.al.sinDatos') })),
+      h('span.al__chev', { 'aria-hidden': 'true' }, ico('chevron-right'))));
+  }
+  async function agregar(campo, btn) {
+    const nombre = campo.value.replace(/\s+/g, ' ').trim();
+    if (!nombre) { campo.focus(); avisar(T('esp.al.escribeNombre'), false); return; }
+    btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
+    try {
+      const r = await E.crearAlumno(nombre);
+      S.lista = await E.alumnos();
+      campo.value = '';
+      if (!r.nuevo) avisar(T('esp.al.yaEsta', { nombre }), true);
+      else if (r.enlace) copiar(r.enlace.url).then(() => avisar(T('esp.al.agregadoCopiado', { nombre }), true), () => avisar(T('esp.al.agregado', { nombre }), true));
+      else avisar(T('esp.al.agregado', { nombre }), true);
+      verFicha(r.uid, true);
+    } catch (e) { fallo(e); } finally { btn.removeAttribute('aria-busy'); btn.disabled = false; }
   }
 
-  /* ---------- ficha del estudiante ---------- */
-  let datosFicha = null, notaFicha = '', avanceFicha = null, enlaceFicha = null;
+  /* ---------- ficha ---------- */
+  let ficha = null;   /* { uid, datos, nota, av, enlace } */
   function verFicha(uid, empujar) {
     if (uid === fichaDe) return;
-    fichaDe = uid; datosFicha = null;
+    const de = fichaDe;
+    fichaDe = uid;
     if (empujar) { try { history.pushState(history.state, '', location.pathname + location.search + (uid ? '#e=' + uid : '#estudiantes')); } catch (e) {} }
-    pintar();
-    if (!uid) focoEn('[data-foco="ficha-' + CSS.escape(volviendoDe || '') + '"]');
+    if (uid && actual !== 'estudiantes') mostrar('estudiantes');
+    if (!S.listo) return;
+    if (uid) { pintarFicha(true); return; }
+    salir(caja).then(() => {
+      if (fichaDe) return;
+      pintarLista(false);
+      entrar(caja, -18, 0);
+      focoEn('[data-foco="ficha-' + CSS.escape(de || '') + '"]');
+    });
   }
-  let volviendoDe = null;
-  async function pintarFicha() {
+  async function pintarFicha(animar) {
     const uid = fichaDe;
-    const a = lista.find(x => x.uid === uid);
-    if (!datosFicha || datosFicha.alumno.uid !== uid) {
+    const a = alumno(uid);
+    if (!a) { fichaDe = null; pintarLista(false); return; }
+    if (animar) await salir(caja);
+    if (!ficha || ficha.uid !== uid) {
       caja.textContent = '';
-      caja.append(h('p.panel__estado', { role: 'status', text: T('panel.cargando') }));
-      try { [datosFicha, notaFicha, avanceFicha, enlaceFicha] = await Promise.all([E.ficha(uid), E.nota(uid), E.avance(uid), E.enlaceDe(uid).catch(() => null)]); } catch (e) { return fallo(e); }
+      caja.append(h('div.cargando', { role: 'status' }, h('span.giro', { 'aria-hidden': 'true' }), h('span', { text: T('panel.cargando') })));
+      try {
+        const [datos, nota, avc, enlace] = await Promise.all([E.ficha(uid), E.nota(uid), E.avance(uid),
+          registrado(a) ? Promise.resolve(null) : E.enlaceDe(uid).catch(() => null)]);
+        ficha = { uid, datos, nota, av: avc, enlace };
+      } catch (e) { return fallo(e); }
       if (fichaDe !== uid) return;
     }
-    const d = datosFicha;
-    const item = (c, conNota) => h('li.fi__item', null,
-      h('span.fi__cuando', { text: E.fechaLocal(c.inicio, c.zona) }),
-      h('span.fi__tablero', { lang: lenguaDe(c.tablero), text: tituloDe(c.tablero) }),
-      conNota && c.nota ? h('span.fi__nota', { text: c.nota }) : null);
-    const bloque = (titulo, attr, items, vacio) => h('section.fi__bloque', { [attr]: '' },
-      h('h3.fi__h', { text: titulo }),
-      items.length ? h('ul.fi__lista', null, items) : h('p.fi__vacio', { text: vacio }));
-    const area = h('textarea', { id: 'fi-nota', maxlength: 4000, rows: 5, 'aria-describedby': 'fi-nota-ayuda' });
-    area.value = notaFicha;
+    construirFicha(a);
+    if (animar) { entrar(caja, 18, 0); window.scrollTo({ top: 0, behavior: quieto.matches ? 'auto' : 'smooth' }); }
+    const t2 = caja.querySelector('.fi__cab h2');
+    if (animar || document.activeElement === document.body || !caja.contains(document.activeElement)) t2.focus({ preventScroll: true });
+  }
+
+  function seccion(clave, icono, titulo, ...cuerpo) {
+    return h('section.fs', { ['data-fi-' + clave]: '', 'aria-labelledby': 'fs-' + clave },
+      h('h3.fs__h', { id: 'fs-' + clave }, ico(icono), h('span', { text: titulo })), ...cuerpo);
+  }
+
+  function construirFicha(a) {
+    const uid = a.uid, d = ficha.datos, r = resumen(uid);
     const conPractica = new Set(Array.isArray(window.PRACTICA_INDICE) ? window.PRACTICA_INDICE : []);
-    const opciones = Object.entries(P.CAT).filter(([n]) => conPractica.has(n));
-    const selT = h('select', { id: 'fi-tablero' }, h('option', { value: '', text: '—' }),
-      opciones.map(([n, c]) => h('option', { value: n, text: c.nivel + ' · ' + c.titulo })));
+    const todos = Object.entries(P.CAT);
+    const ordenar = l => l.slice().sort(([, x], [, y]) => (x.idioma === a.idioma ? 0 : 1) - (y.idioma === a.idioma ? 0 : 1) ||
+      String(x.nivel).localeCompare(String(y.nivel)) || String(x.titulo).localeCompare(String(y.titulo), 'es'));
+    const opcionesTablero = (l, id) => h('select', { id }, h('option', { value: '', text: '—' }),
+      ordenar(l).map(([n, c]) => h('option', { value: n, text: c.nivel + ' · ' + c.titulo + (a.idioma && c.idioma !== a.idioma ? ' (' + String(c.idioma).toUpperCase() + ')' : '') })));
+
+    /* cabecera */
+    const cab = h('header.fi__cab', null,
+      avatar(a.nombre, true),
+      h('div.fi__quien', null,
+        h('h2.esp__h', { tabindex: '-1', text: a.nombre || '—' }),
+        h('p.fi__meta', null,
+          registrado(a) ? chip(a.cuentaNombre ? T('esp.fi.enlaceUnido', { nombre: a.cuentaNombre }) : T('esp.al.registrado'), 'ok', 'circle-check') : chip(T('esp.al.sinRegistro'), null),
+          a.unido ? h('span', { text: T(a.manual && !a.cuenta ? 'esp.al.sinCuenta' : 'esp.al.unido', { fecha: fecha(a.unido) }) }) : null)),
+      h('div.fi__ajustes', null,
+        selector(a, 'idioma', IDIOMAS.map(l => [l, may(T('cat.idioma.' + l))]), T('esp.al.idioma')),
+        selector(a, 'nivel', NIVELES.map(n => [n, n]), T('esp.al.nivel'))));
+
+    /* números */
+    const stat = (v, l) => h('div.stat', null, h('b', { text: v }), h('span', { text: l }));
+    const stats = h('div.stats', null,
+      stat(r.promedio != null ? r.promedio + ' %' : '—', T('esp.fi.statPromedio')),
+      stat(r.entregadas + '/' + r.tareas, T('esp.fi.statTareas')),
+      stat(r.completos + '/' + r.tableros, T('esp.fi.statTableros')),
+      stat(String(r.errores), T('esp.fi.statErrores')));
+
+    /* próxima clase: el profe le asigna el tablero que sigue; al abrirlo con su nombre queda como hecha */
+    const fechaP = h('input', { id: 'fi-prox-fecha', type: 'date' });
+    const selP = opcionesTablero(todos, 'fi-prox-tablero');
+    const btnP = boton('btn--secondary btn--sm', 'calendar-plus', T('esp.fi.proximaAsignar'), { type: 'submit' });
+    const proxima = seccion('proximas', 'calendar-plus', T('esp.fi.proxima'),
+      d.proximas.length ? h('ul.tbs', null, d.proximas.map(c => h('li.tb.tb--prox', { 'data-nivel': nivelDe(c.tablero) || null },
+        h('span.tb__niv', { text: nivelDe(c.tablero) || '·', 'aria-hidden': 'true' }),
+        h('div.tb__que', null, tituloTablero(c.tablero, null, { class: 'tb__t' }),
+          h('span.tb__meta', { text: c.inicio > Date.now() + 60000 ? E.fechaLocal(c.inicio, c.zona) : T('esp.fi.proximaSinFecha') })),
+        h('div.tb__acc', null,
+          h('a.btn.btn--primary.btn--sm', { href: c.tablero + '.html?con=' + encodeURIComponent(uid) }, ico('play'), h('span', { text: T('esp.fi.proximaAbrir') })),
+          boton('btn--ghost btn--sm btn--peligro-t btn--solo', 'trash-2', '', { 'aria-label': T('esp.fi.proximaQuitar'), title: T('esp.fi.proximaQuitar'),
+            onclick: () => quitarProxima(c) }))))) : h('p.fs__ayuda', { text: T('esp.fi.proximaAyuda') }),
+      h('form.fs__form', { onsubmit: ev => { ev.preventDefault(); asignarProxima(a, selP.value, fechaP.value, btnP); } },
+        h('div.field', null, h('label', { for: 'fi-prox-tablero', text: T('esp.fi.proximaTablero') }), selP),
+        h('div.field.field--fecha', null, h('label', { for: 'fi-prox-fecha', text: T('esp.fi.proximaFecha') }), fechaP),
+        btnP));
+
+    /* enlace personal: solo si aún no se registra */
+    const enlace = registrado(a) ? null : h('section.fs.fs--enlace', { 'data-fi-enlace': '', 'data-codigo': ficha.enlace ? ficha.enlace.codigo : '' },
+      h('h3.fs__h', null, ico('link'), h('span', { text: T('esp.fi.enlace') })),
+      h('p.fs__ayuda', { 'data-fi-registro': '', text: T('esp.fi.enlaceTexto') }),
+      h('div.btn-row', null,
+        boton('btn--primary btn--sm', 'copy', T('esp.fi.enlaceCopiar'), { 'data-foco': 'fi-enlace-copiar', disabled: ficha.enlace ? null : '', onclick: () => copiarEnlace() }),
+        boton('btn--ghost btn--sm', 'refresh-cw', T('esp.fi.enlaceCambiar'), { onclick: () => cambiarEnlace(uid) })));
+
+    /* tareas con sus errores, y dejar una nueva */
+    const ts = tareasDe(uid);
+    const opT = todos.filter(([n]) => conPractica.has(n));
+    const selT = opcionesTablero(opT, 'fi-tablero');
+    const btnT = boton('btn--secondary btn--sm', 'clipboard-check', T('esp.fi.tareaCrear'), { type: 'submit' });
+    const tareas = seccion('entregas', 'clipboard-check', T('esp.fi.tareas'),
+      ts.length ? h('ul.tks', null, ts.map(tareaItem)) : h('p.fs__vacio', { text: T('esp.fi.sinEntregas') }),
+      opT.length ? h('form.fs__form', { onsubmit: ev => { ev.preventDefault(); dejarTarea(a, selT.value, btnT); } },
+        h('div.field', null, h('label', { for: 'fi-tablero', text: T('esp.fi.tareaTablero') }), selT), btnT) : null);
+
+    /* tableros: completados o sin completar */
+    const tb = tablerosDe(uid);
+    const tableros = seccion('tableros', 'layout-grid', T('esp.fi.tableros'),
+      tb.length ? h('ul.tbs', null, tb.map(x => tableroItem(uid, x))) : h('p.fs__vacio', { text: T('esp.med.vacio') }));
+
+    /* comentarios */
+    const area = h('textarea', { id: 'fi-nota', maxlength: 4000, rows: 4, 'aria-describedby': 'fi-nota-ayuda', placeholder: T('esp.fi.notaPh') });
+    area.value = ficha.nota;
+    const notas = seccion('nota', 'message-square', T('esp.fi.nota'),
+      h('form.fs__nota', { onsubmit: ev => { ev.preventDefault(); guardarNota(uid, area.value); } },
+        h('label.visually-hidden', { for: 'fi-nota', text: T('esp.fi.nota') }),
+        h('p.fs__ayuda', { id: 'fi-nota-ayuda', text: T('esp.fi.notaAyuda') }),
+        area,
+        boton('btn--secondary btn--sm', null, T('esp.fi.guardarNota'), { type: 'submit' })));
+
+    /* historial de clases */
+    const historial = seccion('hechas', 'calendar', T('esp.fi.historial'),
+      d.hechas.length ? h('ul.hist', null, d.hechas.map(c => h('li', null,
+        h('span.hist__cuando', { text: E.fechaLocal(c.inicio, c.zona) }),
+        tituloTablero(c.tablero, null, { class: 'hist__t' }),
+        c.nota ? h('span.hist__nota', { text: c.nota }) : null))) : h('p.fs__vacio', { text: T('esp.fi.sinHechas') }));
+
     caja.textContent = '';
     caja.append(h('div.fi', { 'data-ficha': uid },
-      h('button.td__volver.fi__volver', { type: 'button', 'data-fi-volver': '', onclick: () => { volviendoDe = uid; verFicha(null, true); } },
-        P.icono('arrow-left'), h('span', { text: T('esp.fi.volver') })),
-      h('div.fi__cab', null,
-        h('h2.esp__h', { tabindex: '-1', text: a.nombre || '—' }),
-        h('p.al__meta', null, [a.idioma ? may(T('cat.idioma.' + a.idioma)) : null, a.nivel || null, a.unido ? T(a.manual && !a.cuenta ? 'esp.al.sinCuenta' : 'esp.al.unido', { fecha: fecha(a.unido) }) : null].filter(Boolean).join(' · '))),
-      h('section.fi__enlace', { 'data-fi-enlace': '', 'data-codigo': enlaceFicha ? enlaceFicha.codigo : '' },
-        h('div.fi__enlace-txt', null,
-          h('h3.fi__h', { text: T('esp.fi.enlace') }),
-          h('p.hint', { text: T('esp.fi.enlaceTexto') }),
-          h('p.fi__estado', { 'data-fi-registro': '', text: a.cuenta ? T('esp.fi.enlaceUnido', { nombre: a.cuentaNombre || a.nombre || '' }) : T('esp.fi.enlaceSinRegistro') })),
-        h('div.btn-row', null,
-          boton('btn--primary btn--sm', 'copy', T('esp.fi.enlaceCopiar'), { 'data-foco': 'fi-enlace-copiar', disabled: enlaceFicha ? null : '', onclick: () => copiarEnlaceFicha() }),
-          boton('btn--ghost btn--sm', 'refresh-cw', T('esp.fi.enlaceCambiar'), { 'data-foco': 'fi-enlace-cambiar', onclick: () => cambiarEnlaceFicha(uid) }))),
+      h('button.volver', { type: 'button', 'data-fi-volver': '', onclick: () => verFicha(null, true) },
+        ico('arrow-left'), h('span', { text: T('esp.fi.volver') })),
+      cab, stats,
       h('div.fi__cols', null,
-        bloque(T('esp.fi.proximas'), 'data-fi-proximas', d.proximas.map(c => item(c, false)), T('esp.fi.sinProximas')),
-        bloque(T('esp.fi.hechas'), 'data-fi-hechas', d.hechas.map(c => item(c, true)), T('esp.fi.sinHechas')),
-        bloque(T('esp.fi.entregas'), 'data-fi-entregas', d.entregas.map(e => h('li.fi__item', null,
-          h('span.fi__cuando', { text: fecha(e.fecha) }),
-          h('span.fi__tablero', { lang: lenguaDe(e.tablero), text: tituloDe(e.tablero) }),
-          h('span.fi__pt', null, h('span', { 'aria-hidden': 'true', text: e.aciertos + '/' + e.total }),
-            h('span.visually-hidden', { text: T('esp.fi.puntaje', { a: e.aciertos, b: e.total }) })))), T('esp.fi.sinEntregas'))),
-      graficos(avanceFicha),
-      h('form.fi__nota', { onsubmit: ev => { ev.preventDefault(); guardarNotaFicha(uid, area.value); } },
-        h('div.field', null,
-          h('label', { for: 'fi-nota', text: T('esp.fi.nota') }),
-          h('p.hint', { id: 'fi-nota-ayuda', text: T('esp.fi.notaAyuda') }),
-          area),
-        boton('btn--secondary btn--sm', null, T('esp.fi.guardarNota'), { type: 'submit' })),
-      opciones.length ? h('form.fi__tarea', { onsubmit: ev => { ev.preventDefault(); dejarTarea(a, selT.value); } },
-        h('h3.fi__h', { text: T('esp.fi.tarea') }),
-        h('div.fi__tarea-fila', null,
-          h('div.field', null, h('label', { for: 'fi-tablero', text: T('esp.fi.tareaTablero') }), selT),
-          boton('btn--primary btn--sm', null, T('esp.fi.tareaCrear'), { type: 'submit' }))) : null));
-    const t2 = caja.querySelector('.fi__cab h2');
-    if (document.activeElement === document.body || !caja.contains(document.activeElement)) t2.focus({ preventScroll: true });
+        h('div.fi__col', null, proxima, enlace, tareas),
+        h('div.fi__col', null, tableros, notas, historial)),
+      graficos(ficha.av),
+      h('div.fi__pie', null,
+        boton('btn--ghost btn--sm btn--peligro-t', 'user-minus', T('esp.al.quitar'),
+          { 'aria-label': T('esp.al.quitar_aria', { nombre: a.nombre || '' }), onclick: () => quitar(a) }))));
   }
-  /* ---------- gráficos de avance (SVG; un solo tono, sin animación) ---------- */
+
+  async function asignarProxima(a, tablero, dia, btn) {
+    if (!tablero) { avisar(T('esp.ag.err.tablero'), false); focoEn('#fi-prox-tablero'); return; }
+    let inicio = Date.now();
+    if (dia) { const t = new Date(dia + 'T12:00:00').getTime(); if (!isNaN(t)) inicio = t; }
+    let zona = 'UTC';
+    try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) {}
+    btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
+    try {
+      await E.guardarClase(null, { inicio, zona, tablero, estudiantes: [a.uid] });
+      await recargarFicha();
+      avisar(T('esp.fi.proximaLista', { nombre: a.nombre || '' }), true);
+    } catch (e) { fallo(e); } finally { btn.removeAttribute('aria-busy'); btn.disabled = false; }
+  }
+  async function quitarProxima(c) {
+    try { await E.borrarClase(c.id); await recargarFicha(); avisar(T('esp.fi.proximaQuitada'), true); } catch (e) { fallo(e); }
+  }
+  async function recargarFicha() {
+    const uid = fichaDe;
+    S.clases = await E.clases().catch(() => S.clases);
+    if (ficha && ficha.uid === uid) ficha.datos = await E.ficha(uid);
+    if (fichaDe === uid && alumno(uid)) construirFicha(alumno(uid));
+  }
+  async function guardarNota(uid, texto) {
+    try { await E.guardarNota(uid, texto); if (ficha && ficha.uid === uid) ficha.nota = texto; avisar(T('esp.guardado'), true); } catch (e) { fallo(e); }
+  }
+  async function dejarTarea(a, tablero, btn) {
+    if (!tablero) { avisar(T('esp.ag.err.tablero'), false); focoEn('#fi-tablero'); return; }
+    btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
+    try {
+      const r = await window.LA_TAREAS.crear(tablero, '', a.uid);
+      copiar(r.url).then(() => avisar(T('esp.fi.tareaHecha', { nombre: a.nombre || '' }), true),
+        () => avisar(T('esp.fi.tareaNoCopia', { url: r.url }), false));
+      S.tareas = await E.tareasPorEstudiante().catch(() => S.tareas);
+      if (fichaDe === a.uid) construirFicha(a);
+    } catch (e) { fallo(e); } finally { btn.removeAttribute('aria-busy'); btn.disabled = false; }
+  }
+  function copiarEnlace() {
+    if (!ficha || !ficha.enlace) return;
+    const url = ficha.enlace.url;
+    copiar(url).then(() => avisar(T('panel.copiado'), true), () => avisar(T('panel.copiarFallo', { url }), false));
+  }
+  async function cambiarEnlace(uid) {
+    if (!await confirmar(T('esp.fi.enlaceCambiar.titulo'), T('esp.fi.enlaceCambiar.texto'), T('esp.fi.enlaceCambiar'))) return;
+    try {
+      ficha.enlace = await E.cambiarEnlace(uid);
+      S.lista = await E.alumnos();
+      construirFicha(alumno(uid)); focoEn('[data-foco="fi-enlace-copiar"]');
+      avisar(T('esp.fi.enlaceCambiado'), true);
+    } catch (e) { fallo(e); }
+  }
+  async function quitar(a) {
+    const nombre = a.nombre || '';
+    if (!await confirmar(T('esp.al.quitar.titulo', { nombre }), T('esp.al.quitar.texto'), T('esp.al.quitar'))) return;
+    try {
+      await E.quitarAlumno(a.uid);
+      S.lista = S.lista.filter(x => x.uid !== a.uid);
+      S.medias = S.medias.filter(x => x.ficha !== a.uid);
+      S.tareas = S.tareas.filter(x => x.uid !== a.uid);
+      avisar(T('esp.al.quitado', { nombre }), true);
+      if (fichaDe === a.uid) verFicha(null, true); else { pintarLista(false); focoEn('.sec-cab h2'); }
+    } catch (e) { fallo(e); }
+  }
+
+  /* ---------- gráficos de avance (SVG; un solo tono) ---------- */
   const SVG = 'http://www.w3.org/2000/svg';
   function s(tag, attrs, ...hijos) {
     const e = document.createElementNS(SVG, tag);
@@ -194,7 +517,6 @@
     return e;
   }
   let nGraf = 0;
-  const tipoNombre = x => { const k = 'panel.tipo.' + x; const v = T(k); return v === k || v === 'undefined' ? T('panel.tipo.otro') : v; };
   function tabla(cols, filas) {
     return h('details.gf__datos', { 'data-graf-tabla': '' },
       h('summary', { text: T('esp.av.datos') }),
@@ -214,26 +536,23 @@
     const X = f => n === 1 || x1 === x0 ? (L + W - R) / 2 : L + (W - L - R) * (f - x0) / (x1 - x0);
     const Y = p => A + (H - A - B) * (1 - p / 100);
     const desc = n === 1 ? T('esp.av.serieUna', { a: serie[0].pct }) : T('esp.av.serieDesc', { a: serie[0].pct, b: serie[n - 1].pct, n });
-    return figura('serie', T('esp.av.serie'), desc, id => {
-      const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'gf__svg', role: 'img', 'aria-labelledby': id + '-t ' + id + '-d' },
-        [0, 50, 100].map(p => [s('line', { x1: L, x2: W - R, y1: Y(p), y2: Y(p), class: 'gf__rejilla' }),
-          s('text', { x: L - 8, y: Y(p) + 4, 'text-anchor': 'end', class: 'gf__eje' }, p + ' %')]),
-        n > 1 ? s('polyline', { points: serie.map(d => X(d.fecha) + ',' + Y(d.pct)).join(' '), class: 'gf__linea' }) : null,
-        serie.map(d => s('circle', { cx: X(d.fecha), cy: Y(d.pct), r: 5, class: 'gf__punto', tabindex: '-1' },
-          s('title', null, fecha(d.fecha) + ' · ' + tituloDe(d.tablero) + ': ' + d.pct + ' %'))),
-        s('text', { x: X(x0), y: H - 8, 'text-anchor': n === 1 ? 'middle' : 'start', class: 'gf__eje' }, fecha(x0)),
-        n > 1 ? s('text', { x: X(x1), y: H - 8, 'text-anchor': 'end', class: 'gf__eje' }, fecha(x1)) : null);
-      return svg;
-    }, tabla([T('esp.av.col.fecha'), T('esp.av.col.tablero'), T('esp.av.col.puntaje')], serie.map(d => [fecha(d.fecha), tituloDe(d.tablero), d.pct + ' %'])));
+    return figura('serie', T('esp.av.serie'), desc, id => s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'gf__svg', role: 'img', 'aria-labelledby': id + '-t ' + id + '-d' },
+      [0, 50, 100].map(p => [s('line', { x1: L, x2: W - R, y1: Y(p), y2: Y(p), class: 'gf__rejilla' }),
+        s('text', { x: L - 8, y: Y(p) + 4, 'text-anchor': 'end', class: 'gf__eje' }, p + ' %')]),
+      n > 1 ? s('polyline', { points: serie.map(d => X(d.fecha) + ',' + Y(d.pct)).join(' '), class: 'gf__linea' }) : null,
+      serie.map(d => s('circle', { cx: X(d.fecha), cy: Y(d.pct), r: 5, class: 'gf__punto' },
+        s('title', null, fecha(d.fecha) + ' · ' + tituloDe(d.tablero) + ': ' + d.pct + ' %'))),
+      s('text', { x: X(x0), y: H - 8, 'text-anchor': n === 1 ? 'middle' : 'start', class: 'gf__eje' }, fecha(x0)),
+      n > 1 ? s('text', { x: X(x1), y: H - 8, 'text-anchor': 'end', class: 'gf__eje' }, fecha(x1)) : null),
+    tabla([T('esp.av.col.fecha'), T('esp.av.col.tablero'), T('esp.av.col.puntaje')], serie.map(d => [fecha(d.fecha), tituloDe(d.tablero), d.pct + ' %'])));
   }
   function graficoNiveles(porNivel) {
     return figura('niveles', T('esp.av.niveles'), null,
       h('ul.gf__niveles', null, Object.entries(porNivel).map(([nv, v]) => {
-        const t = v.vistos.length + v.faltan.length, pct = t ? Math.round(100 * v.vistos.length / t) : 0;
-        const barra = h('span.gf__pista', { 'aria-hidden': 'true' }, h('i', { style: 'width:' + pct + '%' }));
+        const t = v.vistos.length + v.faltan.length, p = t ? Math.round(100 * v.vistos.length / t) : 0;
         return h('li.gf__nivel', null,
           h('div.gf__nivel-cab', null, h('b', { text: nv }), h('span', { text: T('esp.av.nivelN', { v: v.vistos.length, t }) })),
-          barra,
+          barra(p),
           h('ul.gf__chips', null, v.vistos.map(n => h('li', { lang: lenguaDe(n), text: tituloDe(n) }))),
           v.faltan.length ? h('details.gf__faltan', null, h('summary', { text: T('esp.av.faltan', { n: v.faltan.length }) }),
             h('ul.gf__chips.gf__chips--faltan', null, v.faltan.map(n => h('li', { lang: lenguaDe(n), text: tituloDe(n) })))) : null);
@@ -242,153 +561,115 @@
   function graficoTipos(porTipo) {
     return figura('tipos', T('esp.av.tipos'), T('esp.av.tiposDesc'),
       h('ul.gf__barras', null, porTipo.map(x => {
-        const pct = Math.round(100 * x.a / x.b);
+        const p = Math.round(100 * x.a / x.b);
         return h('li.gf__barra', { 'data-tipo': x.tipo },
           h('span.gf__barra-t', { text: tipoNombre(x.tipo) }),
-          h('span.gf__pista', { 'aria-hidden': 'true' }, h('i', { style: 'width:' + Math.max(pct, 1) + '%' })),
-          h('span.gf__barra-v', { text: x.a + '/' + x.b + ' · ' + pct + ' %' }));
+          barra(Math.max(p, 1), tono(p)),
+          h('span.gf__barra-v', { text: x.a + '/' + x.b + ' · ' + p + ' %' }));
       })),
       tabla([T('esp.av.col.tipo'), T('esp.av.col.aciertos'), '%'], porTipo.map(x => [tipoNombre(x.tipo), x.a + '/' + x.b, Math.round(100 * x.a / x.b) + ' %'])));
   }
-  function graficos(av) {
-    const caja = h('section.fi__avance', { 'data-fi-avance': '', 'aria-labelledby': 'fi-av-t' }, h('h3.fi__h', { id: 'fi-av-t', text: T('esp.av.titulo') }));
-    if (!av) return caja;
-    const hayNiveles = Object.keys(av.porNivel).length > 0;
-    if (!av.serie.length) caja.append(h('p.fi__vacio', { text: T('esp.av.vacio') }));
+  function graficos(avc) {
+    const c = h('section.fi__avance', { 'data-fi-avance': '', 'aria-labelledby': 'fi-av-t' },
+      h('h3.fs__h', { id: 'fi-av-t' }, ico('chart-line'), h('span', { text: T('esp.av.titulo') })));
+    if (!avc) return c;
+    if (!avc.serie.length) c.append(h('p.fs__vacio', { text: T('esp.av.vacio') }));
     const fila = h('div.fi__graficos');
-    if (av.serie.length) fila.append(graficoSerie(av.serie));
-    if (av.porTipo.length) fila.append(graficoTipos(av.porTipo));
-    if (hayNiveles) fila.append(graficoNiveles(av.porNivel));
-    if (fila.children.length) caja.append(fila);
-    return caja;
+    if (avc.serie.length) fila.append(graficoSerie(avc.serie));
+    if (avc.porTipo.length) fila.append(graficoTipos(avc.porTipo));
+    if (Object.keys(avc.porNivel).length) fila.append(graficoNiveles(avc.porNivel));
+    if (fila.children.length) c.append(fila);
+    return c;
   }
 
-  async function guardarNotaFicha(uid, texto) {
-    try { await E.guardarNota(uid, texto); notaFicha = texto; avisar(T('esp.guardado'), true); } catch (e) { fallo(e); }
-  }
-  async function dejarTarea(a, tablero) {
-    if (!tablero) return;
-    try {
-      const r = await window.LA_TAREAS.crear(tablero, '', a.uid);
-      copiar(r.url).then(() => avisar(T('esp.fi.tareaHecha', { nombre: a.nombre || '' }), true),
-        () => avisar(T('esp.fi.tareaNoCopia', { url: r.url }), false));
-    } catch (e) { fallo(e); }
-  }
-
-  function copiarEnlaceFicha() {
-    if (!enlaceFicha) return;
-    const url = enlaceFicha.url;
-    copiar(url).then(() => avisar(T('panel.copiado'), true), () => avisar(T('panel.copiarFallo', { url }), false));
-  }
-  async function cambiarEnlaceFicha(uid) {
-    if (!await confirmar(T('esp.fi.enlaceCambiar.titulo'), T('esp.fi.enlaceCambiar.texto'), T('esp.fi.enlaceCambiar'))) return;
-    try {
-      enlaceFicha = await E.cambiarEnlace(uid);
-      datosFicha = await E.ficha(uid);
-      pintar(); focoEn('[data-foco="fi-enlace-copiar"]');
-      avisar(T('esp.fi.enlaceCambiado'), true);
-    } catch (e) { fallo(e); }
-  }
-  function copiarInv() {
-    copiar(inv.enlace).then(() => avisar(T('panel.copiado'), true), () => avisar(T('panel.copiarFallo', { url: inv.enlace }), false));
-  }
-  async function nueva() {
-    if (!await confirmar(T('esp.inv.nuevo.titulo'), T('esp.inv.nuevo.texto'), T('esp.inv.nuevo.si'))) return;
-    try { inv = await E.nuevaInvitacion(); pintar(); avisar(T('esp.inv.nuevo.ok'), true); } catch (e) { fallo(e); }
-  }
-  async function quitar(a) {
-    const nombre = a.nombre || '';
-    if (!await confirmar(T('esp.al.quitar.titulo', { nombre }), T('esp.al.quitar.texto'), T('esp.al.quitar'))) return;
-    try {
-      await E.quitarAlumno(a.uid);
-      lista = lista.filter(x => x.uid !== a.uid);
-      pintar();
-      avisar(T('esp.al.quitado', { nombre }), true);
-      const cab = caja.querySelector('.al-cab h2');
-      cab.tabIndex = -1; cab.focus();
-    } catch (e) { fallo(e); }
-  }
-
-  /* ---------- Avance en los tableros (8 dic. 2026) ----------
-     Preply agenda las clases: esta pestaña muestra cada tablero empezado con cada estudiante, con una
-     barra de por dónde van (avance.js lo guarda), y «Continuar» lo abre en ese punto. La agenda y los grupos ya no se muestran;
-     sus datos siguen en Firebase. */
+  /* ========== Avance: cada tablero, completado o sin completar ========== */
   const av = $('[data-esp-avance]');
-  let medias = [];
-  const nombreDe = uid => (lista.find(a => a.uid === uid) || {}).nombre || '—';
-  const lenguaDe = n => { const c = P.CAT[n]; return c ? c.idioma : 'es'; };
-  const tituloDe = (n, guardado) => { const c = P.CAT[n]; return c ? c.titulo : (guardado || n); };
-  const focoEn = sel => requestAnimationFrame(() => { const e = document.querySelector(sel); if (e) e.focus(); });
-
-  async function recargarAvance() {
-    /* sin ficha (el estudiante se quitó o dejó al profe) no hay nada que continuar */
-    medias = (await E.aMedias()).filter(x => lista.some(a => a.uid === x.ficha));
-    pintarAvance();
-  }
-  function itemAvance(x) {
-    const titulo = tituloDe(x.tablero, x.titulo), nombre = nombreDe(x.ficha);
-    return h('li.av__item', { 'data-avance': x.ficha + '/' + x.tablero },
-      h('div.av__que', null,
-        h('span.av__tablero', { lang: lenguaDe(x.tablero), text: titulo }),
-        h('span.av__quien', { text: nombre })),
-      h('div.av__va', null,
-        x.paso && x.de ? h('div.av__barra', { role: 'img', 'aria-label': T('esp.med.va', { a: x.paso, b: x.de }) },
-          h('span', { style: 'width:' + Math.round(Math.min(1, x.paso / x.de) * 100) + '%' })) : null,
-        h('span.av__cuando', { text: [x.paso && x.de ? T('esp.med.va', { a: x.paso, b: x.de }) : x.paso ? T('esp.med.vaSolo', { a: x.paso }) : null,
-          T('esp.med.cuando', { fecha: fecha(x.t) })].filter(Boolean).join(' · ') })),
-      h('div.av__acc', null,
-        h('a.btn.btn--primary.btn--sm', { href: x.tablero + '.html?con=' + encodeURIComponent(x.ficha), 'aria-label': T('esp.med.continuar_aria', { tablero: titulo, nombre }), text: T('esp.med.continuar') }),
-        boton('btn--ghost btn--sm btn--peligro-t', 'trash-2', T('esp.med.quitar'), { 'aria-label': T('esp.med.quitar_aria', { tablero: titulo, nombre }), onclick: () => quitarMedia(x, titulo, nombre) })));
-  }
-  function pintarAvance() {
+  let filtroAv = 'todos';
+  function pintarAvance(animar) {
+    if (!S.listo) return;
     av.textContent = '';
-    av.append(h('h2.esp__h', { text: T('esp.med.titulo') }));
-    av.append(medias.length
-      ? h('ul.av', null, medias.map(itemAvance))
-      : h('div.pv', { 'data-av-vacio': '' }, h('p', { text: T('esp.med.vacio') })));
+    const grupos = S.lista.map(a => ({ a, tb: tablerosDe(a.uid) })).filter(g => g.tb.length);
+    const total = grupos.reduce((n, g) => n + g.tb.length, 0), completos = grupos.reduce((n, g) => n + g.tb.filter(x => x.completo).length, 0);
+    const seg = h('div.seg', { role: 'radiogroup', 'aria-label': T('esp.av.filtro') },
+      [['todos', T('esp.av.todos'), total], ['falta', T('esp.av.sinCompletar'), total - completos], ['ok', T('esp.av.completos'), completos]].map(([v, txt, n]) =>
+        h('button.seg__op', { type: 'button', role: 'radio', 'aria-checked': String(filtroAv === v),
+          onclick: () => { filtroAv = v; pintarAvance(false); focoEn('.seg__op[aria-checked="true"]'); entrar(av.querySelector('.grupos, .vacio'), 0, 6); } },
+        h('span', { text: txt }), h('span.seg__n', { text: String(n) }))));
+    av.append(h('div.sec-cab', null,
+      h('div', null, h('h2.esp__h', { text: T('esp.med.titulo') }), h('p.esp__lead', { text: T('esp.av.lead') })),
+      total ? seg : null));
+    if (!total) { av.append(h('div', { 'data-av-vacio': '' }, vacio(T('esp.med.vacio')))); return; }
+    const vale = x => filtroAv === 'todos' || (filtroAv === 'ok') === x.completo;
+    const vis = grupos.map(g => ({ a: g.a, todos: g.tb, tb: g.tb.filter(vale) })).filter(g => g.tb.length);
+    if (!vis.length) { av.append(vacio(filtroAv === 'ok' ? T('esp.av.ningunoOk') : T('esp.av.ningunoFalta'))); return; }
+    const cont = h('div.grupos', null, vis.map(g => h('section.grupo', { 'aria-label': g.a.nombre || '—' },
+      h('div.grupo__cab', null,
+        avatar(g.a.nombre),
+        h('a.grupo__nombre', { href: '#e=' + encodeURIComponent(g.a.uid), text: g.a.nombre || '—' }),
+        h('span.grupo__n', { text: T('esp.al.tablerosN', { a: g.todos.filter(x => x.completo).length, b: g.todos.length }) })),
+      h('ul.tbs', null, g.tb.map(x => tableroItem(g.a.uid, x))))));
+    av.append(cont);
+    if (animar) cascada(cont.children);
   }
-  async function quitarMedia(x, titulo, nombre) {
+  async function quitarMedia(uid, tablero, titulo, nombre) {
     if (!await confirmar(T('esp.med.quitar.titulo', { tablero: titulo, nombre }), T('esp.med.quitar.texto'), T('esp.med.quitar'))) return;
     try {
-      await E.quitarAMedias(x.ficha, x.tablero);
-      medias = medias.filter(m => m !== x);
-      pintarAvance();
+      await E.quitarAMedias(uid, tablero);
+      S.medias = S.medias.filter(m => !(m.ficha === uid && m.tablero === tablero));
       avisar(T('esp.med.quitado'), true);
-      focoEn('[data-esp-avance] h2');
+      if (actual === 'avance') pintarAvance(false);
+      else if (fichaDe === uid) construirFicha(alumno(uid));
     } catch (e) { fallo(e); }
   }
 
-  /* ---------- Tareas por estudiante (8 dic. 2026) ----------
-     Quién ha cumplido: cada estudiante con las tareas que se le dejaron y las que entregó.
-     Debajo sigue la lista por tarea (panel.js), donde se abren las entregas. */
+  /* ========== Tareas: las de cada estudiante con todos sus errores ========== */
   const te = $('[data-esp-tareas-est]');
-  let porEst = null;
-  async function recargarTareasEst() {
-    try { porEst = await E.tareasPorEstudiante(); } catch (e) { console.warn(e); porEst = null; }
-    pintarTareasEst();
-  }
-  function pintarTareasEst() {
-    if (!te) return;
+  function pintarTareas(animar) {
+    if (!S.listo || !te) return;
     te.textContent = '';
-    if (!porEst) return;
-    te.append(h('h2.esp__h', { text: T('esp.te.titulo') }));
-    if (!porEst.length) { te.append(h('div.pv', null, h('p', { text: T('esp.te.sinAlumnos') }))); return; }
-    te.append(h('ul.te', null, porEst.map(a => {
-      const hechas = a.tareas.filter(x => x.entregada).length;
-      return h('li.te__est', { 'data-te': a.uid },
-        h('div.te__cab', null,
-          h('a.te__nombre', { href: '#e=' + encodeURIComponent(a.uid), text: a.nombre || '—' }),
-          h('span.te__n', { text: a.tareas.length ? T('esp.te.n', { a: hechas, b: a.tareas.length }) : T('esp.te.sin') })),
-        a.tareas.length ? h('ul.te__lista', null, a.tareas.map(x => h('li.te__t' + (x.entregada ? '' : '.te__t--falta'), null,
-          h('span.te__tablero', { lang: lenguaDe(x.tablero), text: tituloDe(x.tablero) }),
-          h('span.te__estado', { text: x.entregada
-            ? T('esp.te.entregada', { fecha: fecha(x.fecha) }) + (x.total ? ' · ' + x.aciertos + '/' + x.total : '')
-            : T('esp.te.falta') })))) : null);
-    })));
+    te.append(h('div.sec-cab', null, h('div', null, h('h2.esp__h', { text: T('esp.te.titulo') }), h('p.esp__lead', { text: T('esp.te.lead') }))));
+    const con = S.tareas.filter(x => x.tareas.length);
+    if (!con.length) { te.append(vacio(S.tareas.length ? T('esp.te.ninguna') : T('esp.te.sinAlumnos'))); return; }
+    const abrir = con.length <= 3;
+    const cont = h('div.grupos', null, con.map(x => {
+      const hechas = x.tareas.filter(t => t.entregada).length;
+      const errs = x.tareas.reduce((n, t) => n + t.errores.length, 0);
+      return h('details.grupo.grupo--plegable', { 'data-te': x.uid, open: abrir || null },
+        h('summary.grupo__cab', null,
+          avatar(x.nombre),
+          h('span.grupo__nombre', { text: x.nombre || '—' }),
+          h('span.grupo__n', { text: T('esp.te.n', { a: hechas, b: x.tareas.length }) + ' · ' + (errs === 1 ? T('esp.te.unError') : T('esp.te.nErrores', { n: errs })) }),
+          h('span.grupo__chev', { 'aria-hidden': 'true' }, ico('chevron-right'))),
+        h('div.grupo__cuerpo', null,
+          h('ul.tks', null, x.tareas.map(tareaItem)),
+          h('a.grupo__ficha', { href: '#e=' + encodeURIComponent(x.uid) }, h('span', { text: T('esp.fi.ver_aria', { nombre: x.nombre || '' }) }), ico('chevron-right'))));
+    }));
+    te.append(cont);
+    if (animar) cascada(cont.children);
   }
-  const tabTareas = tabs.find(t => t.dataset.tab === 'tareas');
-  if (tabTareas) tabTareas.addEventListener('click', () => { recargarTareasEst(); });
 
-  document.addEventListener('la:idioma', () => { pintar(); pintarAvance(); pintarTareasEst(); });
-  P.listo.then(() => cargar().then(recargarAvance).then(recargarTareasEst).catch(e => { console.warn(e); estado.removeAttribute('data-i18n'); estado.textContent = T('panel.errorCarga'); }));
+  /* ---------- arranque ---------- */
+  document.addEventListener('la:idioma', () => {
+    if (!S.listo) return;
+    if (fichaDe && alumno(fichaDe) && ficha) construirFicha(alumno(fichaDe)); else if (!fichaDe) pintarLista(false);
+    pintarAvance(false); pintarTareas(false);
+    moverPista(false);
+  });
+  mostrar(deHash() || 'estudiantes');
+  P.listo.then(() => cargarTodo().then(() => {
+    estado.hidden = true; caja.hidden = false;
+    if (fichaDe && alumno(fichaDe)) pintarFicha(false); else { fichaDe = null; pintarLista(true); }
+    if (actual === 'avance') pintarAvance(true);
+    if (actual === 'tareas') pintarTareas(true);
+    moverPista(false);
+    /* al volver a esta pestaña del navegador, los datos se ponen al día sin parpadeo */
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      cargarTodo().then(() => {
+        if (actual === 'avance') pintarAvance(false);
+        else if (actual === 'tareas') pintarTareas(false);
+        else if (!fichaDe) pintarLista(false);
+      }).catch(() => {});
+    });
+  }).catch(e => { console.warn(e); estado.removeAttribute('data-i18n'); estado.textContent = T('panel.errorCarga'); }));
 })();

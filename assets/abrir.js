@@ -93,7 +93,7 @@
 
     /* Tablero centrado y enlace de la tarea con código de entrega (28 nov. 2026) */
     const aj = document.createElement('script');
-    aj.src = 'assets/tablero-ajustes.js?v=19';
+    aj.src = 'assets/tablero-ajustes.js?v=20';
     document.head.appendChild(aj);
 
     if (esProfe) {
@@ -191,6 +191,16 @@
       '#laEst p{margin:0;font-size:14px}' +
       '#laEst p .fila{display:flex;margin-top:8px;justify-content:flex-start}' +
       '#laEst p.mal{color:var(--error,#B03A2E)}' +
+      '#laEst .tarea{display:grid;gap:8px;padding:12px;border-radius:12px;background:#F3F0E7;margin-top:2px}' +
+      '#laEst .tarea[hidden]{display:none}' +
+      '#laEst .tarea b{font-size:14px}' +
+      '#laEst .tarea code{display:block;font:500 13px/1.4 ui-monospace,monospace;overflow-wrap:anywhere;color:var(--bosque,#1E3F2F)}' +
+      '#laEst .tarea .fila{justify-content:flex-start}' +
+      '#laEst .tarea button{background:var(--bosque,#1E3F2F);color:#fff}' +
+      '#laEst .tarea a{color:inherit;font-weight:700;font-size:14px;align-self:center}' +
+      '#laEst{transform-origin:left bottom;transition:opacity .2s cubic-bezier(.23,1,.32,1),transform .2s cubic-bezier(.23,1,.32,1)}' +
+      '@starting-style{#laEst{opacity:0;transform:translateY(6px) scale(.97)}}' +
+      '@media (prefers-reduced-motion:reduce){#laEst{transition:opacity .15s}}' +
       '@media print{#laEst{display:none}}';
     document.head.appendChild(st);
 
@@ -228,10 +238,46 @@
       '<input id="laEstNombre" list="laEstLista" autocomplete="off" maxlength="80" required>' +
       '<datalist id="laEstLista"></datalist>' +
       '<p id="laEstAviso" role="status"></p>' +
+      '<div class="tarea" id="laEstTarea" hidden aria-live="polite"><b id="laEstTareaT"></b><code id="laEstTareaUrl"></code>' +
+      '<div class="fila"><button type="button" id="laEstCopiar" hidden>Copiar enlace de la tarea</button><a id="laEstAbrir" target="_blank" rel="noopener" hidden>Abrir</a></div></div>' +
       '<div class="fila"><button type="button" class="cerrar">Cerrar</button><button type="submit">Guardar en su historial</button></div></form>';
     document.body.appendChild(caja);
     const form = caja.querySelector('form'), campo = caja.querySelector('input'), lista = caja.querySelector('datalist'),
       aviso = caja.querySelector('#laEstAviso'), enviar = caja.querySelector('button[type=submit]');
+    /* Enlace de la tarea del estudiante: aparece aquí en cuanto se escribe su nombre (9 dic. 2026).
+       Lo crea tablero-ajustes.js (evento la:estudiantes) y lo avisa con la:tarea. */
+    const zTarea = caja.querySelector('#laEstTarea'), zT = caja.querySelector('#laEstTareaT'),
+      zUrl = caja.querySelector('#laEstTareaUrl'), zCopiar = caja.querySelector('#laEstCopiar'), zAbrir = caja.querySelector('#laEstAbrir');
+    let urlTarea = '', esperaTarea = 0;
+    const deQuien = () => elegidos.length === 1 ? 'Tarea de ' + elegidos[0].nombre : 'Tarea de la clase';
+    function mostrarTarea(estado) {
+      zTarea.hidden = false;
+      clearTimeout(esperaTarea);
+      if (estado === 'creando') {
+        zT.textContent = deQuien(); zUrl.textContent = 'Creando el enlace…'; zCopiar.hidden = true; zAbrir.hidden = true;
+        esperaTarea = setTimeout(() => mostrarTarea('error'), 20000);
+      } else if (estado === 'error') {
+        zT.textContent = deQuien(); zUrl.textContent = 'No se pudo crear el enlace de la tarea. Revisa tu conexión y vuelve a escribir el nombre.';
+        zCopiar.hidden = true; zAbrir.hidden = true;
+      } else {
+        zT.textContent = deQuien(); zUrl.textContent = urlTarea.replace(/^https:\/\//, '');
+        zCopiar.hidden = false; zAbrir.hidden = false; zAbrir.href = urlTarea;
+      }
+    }
+    function copiarTarea(solo) {
+      if (!urlTarea || !navigator.clipboard) return;
+      navigator.clipboard.writeText(urlTarea).then(() => { zCopiar.textContent = 'Copiado'; setTimeout(() => { zCopiar.textContent = 'Copiar enlace de la tarea'; }, 1800); },
+        () => { if (!solo) zCopiar.textContent = 'Selecciona el enlace y cópialo'; });
+    }
+    zCopiar.addEventListener('click', () => copiarTarea(false));
+    document.addEventListener('la:tarea', e => {
+      const d = e.detail || {};
+      if (d.error || !d.url) { mostrarTarea('error'); return; }
+      urlTarea = d.url;
+      mostrarTarea('listo');
+      copiarTarea(true);
+      if (!caja.hidden) zCopiar.focus();
+    });
 
     const app = () => firebase.apps.find(a => a.name === '[DEFAULT]');
     const elegidos = [];   /* [{id, nombre}] de esta clase */
@@ -250,6 +296,7 @@
       boton.setAttribute('aria-expanded', 'true');
       aviso.textContent = ''; aviso.className = '';
       campo.value = '';
+      if (urlTarea) mostrarTarea('listo');
       campo.focus();
       try {
         const v = await alumnos();
@@ -289,8 +336,19 @@
       const quien = await fichaDe(nombre, otraPersona, fijo), est = quien.id;
       let id = claseGuardada();
       const existe = id && (await db.ref('clases/' + uid + '/' + id + '/tablero').once('value')).val() === NOMBRE;
+      /* «Próxima clase» asignada en Mi espacio con este tablero: esta clase es esa y pasa a hecha */
+      let asignada = null;
+      if (!existe) {
+        try {
+          const cs = (await db.ref('clases/' + uid).once('value')).val() || {};
+          asignada = Object.keys(cs).find(k => cs[k] && !cs[k].hecha && cs[k].tablero === NOMBRE && cs[k].estudiantes && cs[k].estudiantes[est]) || null;
+        } catch (e) { asignada = null; }
+      }
       if (existe) await db.ref('clases/' + uid + '/' + id + '/estudiantes/' + est).set(true);
-      else {
+      else if (asignada) {
+        id = asignada;
+        await db.ref('clases/' + uid + '/' + id).update({ hecha: true, inicio: Date.now() });
+      } else {
         id = azar(10);
         let zona = 'UTC';
         try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) {}
@@ -356,9 +414,12 @@
         const quedo = await guardar(nombre, otraPersona, fijo);
         if (!elegidos.some(x => x.id === quedo.id)) elegidos.push(quedo);
         pintaQuienes();
-        /* tablero-ajustes.js deja en el tablero el enlace de la tarea de ese estudiante */
+        /* tablero-ajustes.js deja en el tablero el enlace de la tarea de ese estudiante y lo avisa (la:tarea):
+           la ventana se queda abierta para mostrarlo y copiarlo */
+        mostrarTarea('creando');
+        aviso.className = ''; aviso.textContent = '';
+        if (sinTildes(campo.value) === sinTildes(nombre)) campo.value = '';
         document.dispatchEvent(new CustomEvent('la:estudiantes', { detail: elegidos.slice() }));
-        cerrar();
       } catch (err) {
         aviso.className = 'mal';
         aviso.textContent = 'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.';

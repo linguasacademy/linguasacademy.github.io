@@ -177,22 +177,16 @@ def main():
             assert api(base, "arbol")["tareasPorProfe"]["profe1"][cod] is True
             sin_emojis(cat, "catálogo")
 
-            # ---------- 2. El panel la muestra, sin entregas ----------
+            # ---------- 2. El panel ya no lista las tareas por separado (9 dic. 2026): todo va por estudiante ----------
             panel = cp.new_page()
             panel.goto(base + "/panel.html#tareas")
-            fila = panel.locator(f".tl__btn[data-cod='{cod}']")
-            expect(fila).to_be_visible()
-            expect(fila.locator(".cuenta")).to_have_text("0")
-            expect(fila).to_contain_text("Grupo del martes")
-            expect(panel.locator(".td__t")).to_have_text("En la mesa con la familia")
-            expect(panel.locator(".td__vacio")).to_be_visible()
+            expect(panel.get_by_role("tab", name="Tareas")).to_have_attribute("aria-selected", "true")
+            expect(panel.locator("#p-tareas h2").first).to_have_text("Tareas y errores")
+            assert panel.locator(".tl__btn").count() == 0 and panel.get_by_text("Lo que entregaron tus estudiantes").count() == 0
             assert panel.locator("meta[name='robots'][content='noindex']").count() == 1
             sin_desborde(panel, "panel vacío"); sin_emojis(panel, "panel vacío")
             botones_proporcionados(panel, "panel")
             foto(panel, "1366-2-panel-sin-entregas")
-            panel.locator(".td__enlace .btn--secondary").click()
-            expect(panel.locator("[data-aviso]")).to_have_text(re.compile("Enlace copiado"))
-            assert panel.evaluate("navigator.clipboard.readText()") == url
 
             # ---------- 3. Un estudiante hace la tarea y la entrega ----------
             ce = contexto(browser, base)
@@ -223,16 +217,15 @@ def main():
             assert "Se llama Pedro" in e["reto"] and e["lengua"] in ("es", "en", "pt") and isinstance(e["fecha"], int)
             assert est.evaluate("JSON.parse(localStorage.getItem('la-practica')).nombre") == "Valentina"
 
-            # ---------- 4. El panel la recibe en vivo ----------
-            expect(fila.locator(".cuenta")).to_have_text("1")
-            row = panel.locator(".en__fila").first
-            expect(row).to_contain_text("Valentina")
-            expect(row).to_contain_text(f"{total - errores}/{total}")
-            row.click()
-            expect(row).to_have_attribute("aria-expanded", "true")
-            expect(panel.locator(".errs li")).to_have_count(errores)
-            expect(panel.locator(".reto")).to_contain_text("Se llama Pedro")
-            expect(panel.locator(".ejs li")).to_have_count(len(e["ejercicios"]))
+            # ---------- 4. En el panel, la entrega (sin cuenta, con su mismo nombre) sale en su ficha con todos sus errores ----------
+            arbol = api(base, "arbol")
+            arbol.setdefault("alumnos", {}).setdefault("profe1", {})["mvalentina"] = {"nombre": "Valentina", "unido": 1764000000000, "manual": True}
+            api(base, "semilla", {"arbol": arbol})
+            panel.reload()
+            te = panel.locator("[data-te='mvalentina']")
+            expect(te).to_contain_text(f"{total - errores}/{total}")
+            expect(te.locator(".errs li")).to_have_count(errores)
+            expect(te.locator(".tk__reto")).to_contain_text("Se llama Pedro")
             sin_desborde(panel, "panel con entrega"); sin_emojis(panel, "panel con entrega")
             foto(panel, "1366-5-panel-entrega-abierta")
 
@@ -254,72 +247,25 @@ def main():
             mov.locator("[data-accion='entregar']").click()
             expect(mov.locator(".pr-enviado")).to_contain_text("Entregada")
             foto(mov, "390-2-estudiante-entregada")
-            expect(fila.locator(".cuenta")).to_have_text("2")
-            expect(panel.locator(".en__fila").first).to_contain_text("Tomás")  # la más reciente arriba
-            # la entrega que estaba abierta sigue abierta tras el repintado
-            expect(panel.locator(".en__fila[aria-expanded='true']")).to_contain_text("Valentina")
 
             # ---------- 7. Panel en el teléfono ----------
             pm = contexto(browser, base, PROFE, ancho=390, alto=844, movil=True).new_page()
             pm.goto(base + "/panel.html#tareas")
-            expect(pm.locator(f".tl__btn[data-cod='{cod}']")).to_be_visible()
-            expect(pm.locator(".td__t")).to_be_hidden()
-            sin_desborde(pm, "panel móvil lista")
-            foto(pm, "390-3-panel-lista")
-            pm.locator(f".tl__btn[data-cod='{cod}']").click()
-            expect(pm.locator(".td__t")).to_be_visible()
-            expect(pm.locator(".tl__btn")).to_be_hidden()
-            pm.locator(".en__fila", has_text="Valentina").click()
-            expect(pm.locator(".reto")).to_be_visible()
-            sin_desborde(pm, "panel móvil detalle")
-            foto(pm, "390-4-panel-detalle")
-            pm.go_back()
-            expect(pm.locator(".tl__btn").first).to_be_visible()
-            pm.locator(f".tl__btn[data-cod='{cod}']").click()
-            pm.locator(".td__volver").click()
-            expect(pm.locator(".tl__btn").first).to_be_visible()
-
-            # ---------- 8. Borrar una entrega (Cancelar no borra) ----------
-            panel.locator(".en__fila", has_text="Valentina").locator("xpath=..").locator(".btn--peligro-t").click()
-            conf = panel.locator("#dlg-confirmar")
-            expect(conf).to_be_visible()
-            expect(conf.locator("#dlg-confirmar-t")).to_contain_text("Valentina")
-            panel.wait_for_timeout(300)
-            foto(panel, "1366-6-confirmar-borrar-entrega", False)
-            conf.locator("[data-no]").click()
-            expect(conf).to_be_hidden()
-            assert len(entregas(base, cod)) == 2
-            panel.locator(".en__fila", has_text="Valentina").locator("xpath=..").locator(".btn--peligro-t").click()
-            conf.locator("[data-si]").click()
-            expect(fila.locator(".cuenta")).to_have_text("1")
-            assert list(entregas(base, cod).values())[0]["nombre"] == "Tomás"
-
-            # ---------- 9. Archivar, ver archivadas y sacar del archivo ----------
-            panel.locator(".td__acc .btn--ghost").first.click()
-            expect(panel.locator("[data-aviso]")).to_have_text(re.compile("archivada"))
-            expect(panel.locator(".tl__arch")).to_be_visible()
-            assert api(base, "arbol")["tareas"][cod]["archivada"] is True
-            foto(panel, "1366-7-panel-archivada")
-            panel.locator(".td__acc .btn--ghost").first.click()
-            expect(panel.locator(".tl__arch")).to_have_count(0)
-            assert "archivada" not in api(base, "arbol")["tareas"][cod]
+            expect(pm.locator("[data-te='mvalentina'] .errs li")).to_have_count(errores)
+            sin_desborde(pm, "panel móvil")
+            foto(pm, "390-3-panel-tareas")
 
             # ---------- 10. Cambiar el idioma del panel ----------
             panel.locator(".idioma-sel button[data-poner-idioma='en']").first.click()
-            expect(panel.locator("#p-tareas > h2")).to_have_text("What your students handed in")
-            expect(panel.locator(".td__enlace .btn--secondary")).to_contain_text("Copy link")
+            expect(panel.locator("#p-tareas h2").first).to_have_text("Homework and mistakes")
             panel.locator(".idioma-sel button[data-poner-idioma='pt']").first.click()
-            expect(panel.locator(".td__enlace .btn--secondary")).to_contain_text("Copiar link")
+            expect(panel.locator("#p-tareas h2").first).to_have_text("Tarefas e erros")
             panel.locator(".idioma-sel button[data-poner-idioma='es']").first.click()
 
-            # ---------- 11. Borrar la tarea; la entrega tardía cae al respaldo ----------
-            panel.locator(".td__acc .btn--peligro-t").click()
-            expect(conf.locator("#dlg-confirmar-d")).to_contain_text("(1)")
-            conf.locator("[data-si]").click()
-            expect(panel.locator("#p-tareas [data-lista] .pv")).to_be_visible()
+            # ---------- 11. La tarea se borra; la entrega tardía cae al respaldo ----------
             arbol = api(base, "arbol")
-            assert cod not in (arbol.get("tareas") or {}) and cod not in ((arbol.get("tareasPorProfe") or {}).get("profe1") or {}), arbol
-            foto(panel, "1366-8-panel-vacio")
+            arbol["tareas"].pop(cod, None); arbol["tareasPorProfe"]["profe1"].pop(cod, None)
+            api(base, "semilla", {"arbol": arbol})
             entregar.click()
             expect(est.locator(".pr-enviado")).to_contain_text("ya no recibe entregas")
             expect(est.locator("[data-accion='copiar']")).to_be_visible()

@@ -478,7 +478,8 @@
   }
 
   /* Pestaña Tareas, por estudiante: las tareas que se le dejaron a él (para) con o sin entrega, y las
-     generales que entregó con su cuenta. Lo más reciente primero. */
+     generales que entregó con su cuenta o con su mismo nombre (sin tildes ni mayúsculas: muchos entregan
+     sin cuenta). Con sus errores, ejercicios y reto, para retomarlos en clase. Lo más reciente primero. */
   async function tareasPorEstudiante() {
     const { f, uid } = await yo();
     const [fichas, indice] = await Promise.all([leer(f, 'alumnos/' + uid), leer(f, 'tareasPorProfe/' + uid).catch(() => null)]);
@@ -489,24 +490,48 @@
       const suyas = [];
       for (const [c, t] of tareas) {
         const ents = t.entregas || {};
+        const recientes = Object.values(ents).sort((x, y) => (y.fecha || 0) - (x.fecha || 0));
+        const n = norm(a && a.nombre);
         const e = ents[id] || (cuenta && ents[cuenta]) ||
-          (t.para === id ? Object.values(ents).sort((x, y) => (y.fecha || 0) - (x.fecha || 0))[0] : null) || null;
+          (t.para === id ? recientes[0] : null) ||
+          (!t.para && n ? recientes.find(x => norm(x.nombre) === n) : null) || null;
         if (!e && (t.para !== id || t.archivada)) continue;
         const p = (e && e.puntaje) || {};
         suyas.push({ tarea: c, tablero: t.tablero, creada: t.creada || 0, entregada: !!e, fecha: e ? e.fecha || 0 : 0,
-          aciertos: +p.aciertos || 0, total: +p.total || 0 });
+          aciertos: +p.aciertos || 0, total: +p.total || 0, para: t.para === id,
+          errores: e ? Object.values(e.errores || {}) : [], ejercicios: e ? Object.values(e.ejercicios || {}) : [],
+          reto: e && e.reto ? String(e.reto) : '', lengua: e && e.lengua ? e.lengua : '' });
       }
       suyas.sort((x, y) => (y.fecha || y.creada) - (x.fecha || x.creada));
       return { uid: id, nombre: (a && a.nombre) || '', tareas: suyas };
     }).sort((x, y) => x.nombre.localeCompare(y.nombre, 'es'));
   }
+  const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+  /* Agregar un estudiante desde el panel (9 dic. 2026): ficha sin cuenta (m…) y su enlace personal
+     al instante. Si ya hay alguien con ese nombre, se devuelve esa ficha. */
+  async function crearAlumno(nombre) {
+    const { f, uid } = await yo();
+    nombre = String(nombre || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (!nombre) throw new Error('sin-nombre');
+    const v = await leer(f, 'alumnos/' + uid) || {};
+    let id = Object.keys(v).find(k => v[k] && norm(v[k].nombre) === norm(nombre));
+    const nuevo = !id;
+    if (!id) {
+      id = 'm' + azar(9);
+      await f.db.ref('alumnos/' + uid + '/' + id).set({ nombre, unido: f.TS, manual: true });
+    }
+    const enlace = await enlaceDe(id).catch(() => null);
+    return { uid: id, nuevo, enlace };
+  }
+
   async function quitarAMedias(ficha, tablero) {
     const { f, uid } = await yo();
     await f.db.ref('avanceD/' + uid + '/' + ficha + '/' + tablero).remove();
     await f.db.ref('avance/' + uid + '/' + ficha + '/' + tablero).remove();
   }
 
-  window.LA_ESPACIO = { id10, aMedias, quitarAMedias, miAvance, tareasPorEstudiante, invitacion, nuevaInvitacion, enlaceDe, cambiarEnlace, alumnos, actualizarAlumno, quitarAlumno,
+  window.LA_ESPACIO = { id10, norm, crearAlumno, aMedias, quitarAMedias, miAvance, tareasPorEstudiante, invitacion, nuevaInvitacion, enlaceDe, cambiarEnlace, alumnos, actualizarAlumno, quitarAlumno,
     grupos, guardarGrupo, borrarGrupo, clases, guardarClase, borrarClase, marcarHecha, abrirClase, fechaLocal,
     ficha, avance, nota, guardarNota,
     unirse, unirseConEnlace, miPerfil, dejarProfe, miAgenda, misTareas };
