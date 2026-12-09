@@ -555,3 +555,19 @@ test('Dejar al profe · la cuenta unida por enlace se quita de la ficha y ya no 
   assert.equal(ok(rules.canRead(`alumnos/profe1/${MANUAL}`, EST, sin)), false, 'ya no lee la ficha');
   assert.equal(ok(rules.canRead(`clasesDe/${MANUAL}/profe1`, EST, sin)), false, 'ni sus clases');
 });
+
+test('Avance · la barra (paso, de) y la cuenta unida a la ficha lee su índice, no los documentos ni lo de otros', () => {
+  const db = unidoM();
+  const ind = { t: AHORA, titulo: 'Mucho gusto', paso: 3, de: 8 };
+  assert.equal(ok(rules.canWrite(`avance/profe1/${MANUAL}/a1-mucho-gusto`, ind, PROFE, db)), true, 'con paso y de');
+  assert.equal(ok(rules.canWrite(`avance/profe1/${MANUAL}/a1-mucho-gusto`, { ...ind, paso: 0 }, PROFE, db)), false, 'paso 0');
+  assert.equal(ok(rules.canWrite(`avance/profe1/${MANUAL}/a1-mucho-gusto`, { ...ind, de: 'ocho' }, PROFE, db)), false, 'de no numérico');
+  const con = paso(db, `avance/profe1/${MANUAL}/a1-mucho-gusto`, ind);
+  assert.equal(ok(rules.canRead(`avance/profe1/${MANUAL}`, EST, con)), true, 'la cuenta unida lee su índice');
+  assert.equal(ok(rules.canRead(`avanceD/profe1/${MANUAL}`, EST, con)), false, 'no los documentos');
+  assert.equal(ok(rules.canRead('avance/profe1', EST, con)), false, 'no todo el índice del profe');
+  assert.equal(ok(rules.canRead(`avance/profe1/${MANUAL}`, EST2, con)), false, 'otra cuenta no');
+  assert.equal(ok(rules.canRead(`avance/profe1/${MANUAL}`, ANON, con)), false, 'anónimo no');
+  assert.equal(ok(rules.canWrite(`avance/profe1/${MANUAL}/a1-mucho-gusto`, ind, EST, con)), false, 'la cuenta unida no escribe');
+  assert.equal(ok(rules.canWrite(`avance/profe1/${MANUAL}`, null, EST, con)), false, 'ni borra');
+});

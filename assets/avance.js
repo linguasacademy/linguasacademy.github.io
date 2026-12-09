@@ -55,6 +55,28 @@
   });
   const avisarOyentes = k => (oyentes.get(k) || []).forEach(f => { try { f(foto(k)); } catch (e) { console.error(e); } });
 
+  /* Por dónde va el tablero, para la barra de Mi espacio: { paso, de }. El paso sale de lo que el tablero
+     guarda (un documento con «pantalla» o parecido); el total, de su índice. Si el tablero no lo deja ver,
+     no se inventa: el índice queda sin esos campos y la lista muestra solo la fecha. */
+  function progreso() {
+    let paso = null;
+    for (const j of mem.values()) {
+      let o; try { o = JSON.parse(j); } catch (e) { continue; }
+      if (!o || typeof o !== 'object') continue;
+      for (const k of ['pantalla', 'seccion', 'paso', 'pagina', 'slide', 'actual']) {
+        if (Number.isInteger(o[k]) && o[k] >= 0 && o[k] < 1000) { paso = o[k] + 1; break; }
+      }
+      if (paso) break;
+    }
+    if (!paso) return {};
+    let de = 0;
+    for (const sel of ['#indice button', '#contenido > section', '[data-seccion]']) {
+      try { de = document.querySelectorAll(sel).length; } catch (e) { de = 0; }
+      if (de > 1) break;
+    }
+    return de > 1 && paso <= de ? { paso, de } : { paso };
+  }
+
   /* cada ficha por separado: si una falla, las demás se guardan; lo que falló se reintenta en el próximo cambio */
   async function volcar() {
     clearTimeout(reloj); reloj = null;
@@ -63,8 +85,9 @@
     const claves = [...sucios].filter(k => mem.has(k) && mem.get(k).length <= MAX);
     sucios.clear();
     const t = Date.now(), titulo = String(document.title || NOMBRE).slice(0, 200);
+    const ind = Object.assign({ t, titulo }, progreso());
     await Promise.all(fichas.map(f => {
-      const upd = { [indice(f)]: { t, titulo } };
+      const upd = { [indice(f)]: ind };
       claves.forEach(k => { upd[docs(f) + '/' + k] = { j: mem.get(k), t }; });
       return app().database().ref().update(upd).catch(e => {
         console.warn('[avance] no se guardó:', e);

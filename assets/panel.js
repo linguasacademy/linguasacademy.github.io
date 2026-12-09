@@ -386,8 +386,6 @@
     let r;
     try { r = await LA.estado(); } catch (e) { console.warn(e); ponerEstado(T('panel.errorCarga')); return; }
     if (!r.usuario || !conAcceso(r.perfil)) { location.replace(enlace('entrar.html?volver=panel.html')); return; }
-    const nombre = (r.perfil.nombre || r.usuario.displayName || r.usuario.email || '').trim();
-    $('[data-nombre]').textContent = nombre;
     document.querySelectorAll('[data-salir]').forEach(el => { el.hidden = false; });
     document.querySelectorAll('[data-solo-admin]').forEach(el => { el.hidden = !r.perfil.admin; });
     try { F = await LA.app(); } catch (e) { console.warn(e); ponerEstado(T('panel.errorCarga')); return; }

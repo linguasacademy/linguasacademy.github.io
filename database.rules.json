@@ -496,10 +496,17 @@
             "titulo": {
               ".validate": "newData.isString() && newData.val().length <= 200"
             },
+            "paso": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1000"
+            },
+            "de": {
+              ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 1000"
+            },
             "$other": {
               ".validate": false
             }
-          }
+          },
+          ".read": "auth != null && auth.provider !== 'anonymous' && root.child('alumnos').child($p).child($e).child('cuenta').val() === auth.uid"
         }
       }
     },
