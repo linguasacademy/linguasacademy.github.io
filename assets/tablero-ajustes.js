@@ -245,23 +245,29 @@
      En la sala en vivo el profe elige y el estudiante ve lo mismo (salas/<sala>/d/la-consignas). */
   (function esperar(n) {
     /* este archivo puede llegar antes que los scripts del tablero: se espera el mapa unos segundos */
-    if (W.LA_CONSIGNAS && D.getElementById('lamina')) return consignas();
+    if ((W.LA_LENGUAS || W.LA_CONSIGNAS) && D.getElementById('lamina')) return consignas();
     if (n < 100) setTimeout(function () { esperar(n + 1); }, 150);
   })(0);
   function consignas() {
     if (D.getElementById('laLengua')) return;
-    var MAPA = W.LA_CONSIGNAS;
+    /* Desde el 9 dic. 2026 (pedido de Arley: TODO el tablero en la lengua elegida, no solo las consignas)
+       el tablero trae window.LA_LENGUAS: su motor completo traducido a cada lengua. Cambiar de lengua
+       guarda la elección y recarga la página; el avance sigue guardado en la sala o en la cuenta.
+       Los tableros que solo traen window.LA_CONSIGNAS cambian solo las consignas, sin recargar. */
+    var TODO = W.LA_LENGUAS && W.LA_LENGUAS.hay ? W.LA_LENGUAS : null;
+    var MAPA = W.LA_CONSIGNAS || { t: {} };
     var top = D.getElementById('top'), lam = D.getElementById('lamina');
-    if (!MAPA || !MAPA.t || !top || !lam) return;
-    var BASE = /^(es|en|pt)$/.test(MAPA.base) ? MAPA.base : 'es';
+    if (!top || !lam || (!TODO && !MAPA.t)) return;
+    var BASE = TODO ? TODO.base : /^(es|en|pt)$/.test(MAPA.base) ? MAPA.base : 'es';
     var NOM = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
     var qs = new URLSearchParams(location.search);
     var SALA = (qs.get('sala') || '').replace(/[^a-z0-9]/gi, '').slice(0, 24);
     var COMO_ALUMNO = qs.get('como') === 'estudiante';
     var esAlumno = function () { return COMO_ALUMNO || (!!SALA && W.LA_PROFE === false); };
     var CK = 'la-consignas:' + NOM, DOCC = 'la-consignas';
-    var LENGUAS = BASE === 'pt' ? ['es', 'en', 'pt'] : ['es', 'en'];
-    var NOMBRES = { es: 'Consignas en español', en: 'Instructions in English', pt: 'Consignas em português' };
+    var LENGUAS = TODO ? TODO.hay : BASE === 'pt' ? ['es', 'en', 'pt'] : ['es', 'en'];
+    var NOMBRES = TODO ? { es: 'Tablero en español', en: 'Board in English', pt: 'Quadro em português' }
+      : { es: 'Consignas en español', en: 'Instructions in English', pt: 'Consignas em português' };
 
     /* índice por texto (sin etiquetas ni espacios de más), para reconocer la consigna ya pintada */
     var norm = function (s) { return String(s || '').replace(/\s+/g, ' ').trim(); };
@@ -272,9 +278,11 @@
 
     var lengua = BASE;
     try { var g = sessionStorage.getItem(CK); if (LENGUAS.indexOf(g) >= 0) lengua = g; } catch (e) {}
+    if (TODO && LENGUAS.indexOf(W.LA_LENGUA) >= 0) lengua = W.LA_LENGUA;
 
     var SEL = '.instr__para,.pasos>li,.instr>span,p.consigna';
     function traducir() {
+      if (TODO) return;
       var ns = lam.querySelectorAll(SEL);
       for (var i = 0; i < ns.length; i++) {
         var n = ns[i];
@@ -346,6 +354,19 @@
     }
     function elegir(l, delProfe) {
       if (LENGUAS.indexOf(l) < 0) return;
+      if (TODO) {
+        if (l === lengua) return;
+        try { sessionStorage.setItem(CK, l); } catch (e) {}
+        lengua = l;
+        marcar();
+        var recargar = function () { location.reload(); };
+        var r0 = delProfe && !esAlumno() ? ref() : null;
+        if (r0) {
+          r0.set({ j: JSON.stringify({ l: l }), t: W.firebase.database.ServerValue.TIMESTAMP }).then(recargar, recargar);
+          setTimeout(recargar, 2500);
+        } else recargar();
+        return;
+      }
       lengua = l;
       try { sessionStorage.setItem(CK, l); } catch (e) {}
       marcar();
