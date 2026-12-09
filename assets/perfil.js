@@ -38,6 +38,7 @@
       enl_ver: 'Ver mi progreso',
       enl_usado: 'Este enlace ya se usó con otra cuenta de Google. Pídele a tu profe uno nuevo.',
       enl_otra: 'Tu cuenta ya está unida a otra ficha de {profe}. Pídele que te dé un solo enlace.',
+      enl_propio: 'Este enlace es de tu estudiante y esta es tu cuenta de profe. Envíaselo: lo abre con su propia cuenta de Google.',
       enl_vencido: 'Este enlace ya no funciona',
       enl_vencido_texto: 'Tu profe lo cambió. Pídele el nuevo.',
       hola: 'Hola, {nombre}',
@@ -50,6 +51,8 @@
       sin_tareas: 'Sin tareas por ahora.',
       hacer: 'Hacer la tarea',
       entregada: 'Entregada · {a}/{b}',
+      en_curso: 'Tableros que vas trabajando',
+      va: 'Vas en la {a} de {b}',
       vistos: 'Tableros vistos',
       sin_vistos: 'Aquí aparecen los tableros de tus clases.',
       profes: 'Tus profes',
@@ -110,6 +113,7 @@
       enl_ver: 'See my progress',
       enl_usado: 'This link was already used with another Google account. Ask your teacher for a new one.',
       enl_otra: 'Your account is already linked to another record of {profe}. Ask them for a single link.',
+      enl_propio: 'This link belongs to your student and this is your teacher account. Send it to them: they open it with their own Google account.',
       enl_vencido: 'This link no longer works',
       enl_vencido_texto: 'Your teacher changed it. Ask them for the new one.',
       cifra_clases: 'lessons taken',
@@ -147,6 +151,8 @@
       sin_tareas: 'No homework for now.',
       hacer: 'Do the homework',
       entregada: 'Handed in · {a}/{b}',
+      en_curso: 'Boards in progress',
+      va: 'You are on {a} of {b}',
       vistos: 'Boards covered',
       sin_vistos: 'The boards from your lessons show up here.',
       profes: 'Your teachers',
@@ -182,6 +188,7 @@
       enl_ver: 'Ver meu progresso',
       enl_usado: 'Este link já foi usado com outra conta do Google. Peça um novo ao seu professor.',
       enl_otra: 'Sua conta já está unida a outra ficha de {profe}. Peça um link só.',
+      enl_propio: 'Este link é do seu aluno e esta é a sua conta de professor. Envie para ele: ele abre com a própria conta do Google.',
       enl_vencido: 'Este link não funciona mais',
       enl_vencido_texto: 'Seu professor trocou o link. Peça o novo.',
       cifra_clases: 'aulas feitas',
@@ -219,6 +226,8 @@
       sin_tareas: 'Nenhuma tarefa por enquanto.',
       hacer: 'Fazer a tarefa',
       entregada: 'Entregue · {a}/{b}',
+      en_curso: 'Quadros em andamento',
+      va: 'Você está na {a} de {b}',
       vistos: 'Quadros vistos',
       sin_vistos: 'Os quadros das suas aulas aparecem aqui.',
       profes: 'Seus professores',
@@ -349,6 +358,7 @@
         if (m === 'enlace-vencido') { estado.textContent = t('enl_vencido_texto'); return; }
         if (m === 'enlace-usado') { estado.textContent = t('enl_usado'); return; }
         if (m === 'otra-ficha') { estado.textContent = t('enl_otra', { profe }); return; }
+        if (m === 'enlace-propio') { estado.textContent = t('enl_propio'); return; }
         console.warn(e);
         estado.textContent = W.LA && W.LA.motivo ? W.LA.motivo(e) : t('error');
       }
@@ -387,8 +397,9 @@
     const p = await W.LA_ESPACIO.miPerfil();
     if (!p) return PEDIR ? vistaSinPerfil() : soltar();
     ponerPista(u.uid);
-    const [agenda, tareas] = await Promise.all([W.LA_ESPACIO.miAgenda(), W.LA_ESPACIO.misTareas()]);
-    Object.assign(p, { agenda, tareas });
+    const [agenda, tareas, enCurso] = await Promise.all([W.LA_ESPACIO.miAgenda(), W.LA_ESPACIO.misTareas(),
+      W.LA_ESPACIO.miAvance().catch(() => [])]);
+    Object.assign(p, { agenda, tareas, enCurso });
     /* las frases de «lo que ya manejas» salen de la práctica de cada tablero visto */
     const pr = W.LA_PROGRESO ? W.LA_PROGRESO.calcular({ agenda, tareas, catalogo: W.CATALOGO || [], ahora: Date.now() }) : null;
     if (pr) await Promise.all(pr.vistos.filter(conPractica).map(cargarPractica));
@@ -524,8 +535,15 @@
            mej.errores.length ? h('ul.pf__errores', null, mej.errores.map(e => h('li.pf__error', null,
              h('span.pf__mal', null, h('span.visually-hidden', { text: t('escribiste') + ': ' }), h('del', { lang: lenguaDe(e.tablero), text: e.escrito || '—' })),
              h('span.pf__bien', null, h('span.visually-hidden', { text: t('correcto') + ': ' }), h('ins', { lang: lenguaDe(e.tablero), text: e.correcto }))))) : null,
-           mej.tipo ? h('p.pf__cuesta', { text: t('cuesta', { tipo: t('tipo_' + mej.tipo.tipo) === 'tipo_' + mej.tipo.tipo ? mej.tipo.tipo : t('tipo_' + mej.tipo.tipo), pct: mej.tipo.pct }) }) : null]
+           mej.tipo ? h('p.pf__cuesta', { text: t('cuesta', { tipo: TX.es['tipo_' + mej.tipo.tipo] ? t('tipo_' + mej.tipo.tipo) : mej.tipo.tipo, pct: mej.tipo.pct }) }) : null]
         : h('p.pr-muted', { text: t('sin_mejorar') })),
+      /* por dónde va en cada tablero que está trabajando con su profe (lo guarda avance.js) */
+      (p.enCurso || []).some(x => x.paso && x.de) ? seccion(t('en_curso'), 'data-pf-encurso',
+        h('ul.pf__lista', null, p.enCurso.filter(x => x.paso && x.de).map(x => h('li.pf__curso', null,
+          h('span.pf__curso-t', { lang: lenguaDe(x.tablero), text: titulo(x.tablero) }),
+          h('div.pf__barra', { role: 'img', 'aria-label': t('va', { a: x.paso, b: x.de }) },
+            h('span', { style: 'width:' + Math.round(Math.min(1, x.paso / x.de) * 100) + '%' })),
+          h('span.pr-muted', { text: t('va', { a: x.paso, b: x.de }) }))))) : null,
       seccion(t('vistos'), 'data-pf-vistos', vistos.length
         ? [...Object.keys(P.vistosPorNivel).map(nv => {
             const v = P.vistosPorNivel[nv];

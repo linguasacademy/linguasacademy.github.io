@@ -3,8 +3,8 @@
 
 Uso: python3 tests/e2e/entrar_confirmacion_navegador.py
 Levanta helpers/rtdb-servidor.mjs y sustituye el SDK de Firebase por helpers/firebase-falso.js.
-- Al guardar la primera entrada, el estado del formulario dice «Hola, <nombre>…» antes de
-  pasar al catálogo (es / en / pt).
+- Al guardar la primera entrada la cuenta queda «pendiente»: «Tu solicitud está en revisión»
+  (es / en / pt) y no pasa al catálogo hasta que la administración la apruebe (8 dic. 2026).
 - Cuenta sin acceso: «Sesión abierta como <nombre> (<correo>).»; nunca «como .».
 - Sin nombre ni correo, esa línea no aparece.
 - Sin desborde en 390×844 y 1366×800.
@@ -24,7 +24,7 @@ except Exception:  # pragma: no cover
     print("SKIP: Playwright no está instalado")
     sys.exit(77)
 
-HOLA = {"es": "Hola, Ana María Ruiz", "en": "Hi, Ana María Ruiz", "pt": "Olá, Ana María Ruiz"}
+REVISION = {"es": "Tu solicitud está en revisión", "en": "Your request is being reviewed", "pt": "Seu pedido está em análise"}
 SIN_ACCESO = {"uid": "r1", "isAnonymous": False, "provider": "google.com", "email": "rosa@ejemplo.co", "displayName": "Rosa G."}
 ANONIMO = {"uid": "r2", "isAnonymous": False, "provider": "google.com"}
 
@@ -36,7 +36,7 @@ def main() -> int:
             nav = p.chromium.launch()
             errores = []
 
-            # 1 · Primera entrada: «Hola, <nombre>» antes de ir al catálogo
+            # 1 · Primera entrada: queda en revisión
             for lengua, (ancho, alto) in (("es", (1366, 800)), ("en", (390, 844)), ("pt", (390, 844))):
                 api(base, "semilla", {"arbol": {}})
                 ctx = contexto(nav, base, NUEVO, ancho, alto)
@@ -46,10 +46,12 @@ def main() -> int:
                 f.locator("#p-nombre").fill("Ana María Ruiz")
                 f.locator('input[value="es"]').check()
                 f.locator('button[type="submit"]').click()
-                estado = f.locator("[data-form-status]")
-                expect(estado).to_contain_text(HOLA[lengua])
-                sin_desborde(page, f"hola {lengua} {ancho}")
-                page.wait_for_url("**/tableros.html*")
+                titulo = page.locator('[data-modo="estado"] h1')
+                expect(titulo).to_have_text(REVISION[lengua])
+                expect(page.locator("[data-estado-linea]")).to_contain_text("Ana María Ruiz")
+                sin_desborde(page, f"en revisión {lengua} {ancho}")
+                assert "entrar.html" in page.url, page.url   # no pasa al catálogo sin aprobación
+                assert api(base, "arbol")["profes"][list(api(base, "arbol")["profes"])[0]]["estado"] == "pendiente"
                 ctx.close()
 
             # 2 · Cuenta sin acceso: nombre y correo, nunca «como .»

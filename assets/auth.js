@@ -6,12 +6,13 @@
    Datos en Realtime Database:
      profes/<uid>  { nombre, correo, idioma, idiomas, mensaje, estado, creado }
                    idiomas: { es, en, pt: true } (los que enseña); idioma: el único o "varios"
-                   estado: "aprobado" | "rechazado" ("pendiente" solo en cuentas antiguas)
-     admins/<uid>  true   (quien puede quitar o devolver el acceso)
+                   estado: "pendiente" | "aprobado" | "rechazado"
+     admins/<uid>  true   (quien aprueba, quita o devuelve el acceso, en admin.html)
 
-   Quien crea la cuenta entra directo: la primera vez confirma su nombre
-   y sus idiomas (crearFicha) y la ficha nace "aprobado"; las cuentas
-   antiguas en "pendiente" se activan solas al entrar.
+   Quien crea la cuenta confirma su nombre y sus idiomas (crearFicha) y la
+   ficha nace "pendiente": entra al catálogo cuando la administración la
+   aprueba (8 dic. 2026). Los estudiantes no pasan por aquí: entran con el
+   enlace personal que les da su profe (espacio.js).
 
    Las reglas que protegen estos datos están en database.rules.json.
    ===================================================================== */
@@ -49,24 +50,10 @@
     const F = await app();
     const [p, adm] = await Promise.all([leer2(F.db.ref('profes/' + u.uid)), leer2(F.db.ref('admins/' + u.uid)).then(v => v === true)]);
     const r = Object.assign({ uid: u.uid, correo: u.email, estado: 'sin-solicitud', nombre: '', nombreGoogle: u.displayName || '' }, p || {}, { admin: adm });
-    await activar(F, u, r);
     try { localStorage.setItem(CK, JSON.stringify(r)); } catch (e) {}
     marcarSesion(true);
     return r;
   }
-  /* Acceso directo: activa una cuenta antigua en "pendiente". La ficha que falta
-     ("sin-solicitud") la crea crearFicha cuando el profe confirma nombre e idiomas.
-     Si la escritura falla (por ejemplo, reglas sin publicar), el perfil queda como estaba. */
-  async function activar(F, u, r) {
-    if (r.admin) return;
-    try {
-      if (r.estado === 'pendiente') {
-        await F.db.ref('profes/' + u.uid + '/estado').set('aprobado');
-        r.estado = 'aprobado';
-      }
-    } catch (e) { console.warn(e); }
-  }
-
   /* Primera entrada: el profe confirma su nombre y los idiomas que enseña ('es', 'en', 'pt') */
   async function crearFicha({ nombre, idiomas }) {
     const F = await app();
@@ -75,7 +62,7 @@
     await F.db.ref('profes/' + u.uid).set({
       nombre: (nombre || '').trim().slice(0, 80), correo: (u.email || '').toLowerCase(),
       idioma: l.length === 1 ? l[0] : 'varios', idiomas: Object.fromEntries(l.map(x => [x, true])),
-      mensaje: '', estado: 'aprobado', creado: F.TS
+      mensaje: '', estado: 'pendiente', creado: F.TS
     });
     return perfil(u, true);
   }
@@ -112,7 +99,7 @@
     try {
       await F.db.ref('profes/' + r.user.uid).set({
         nombre: n, correo: correo.trim().toLowerCase(), idioma: idioma || 'es', mensaje: (mensaje || '').trim().slice(0, 600),
-        estado: 'aprobado', creado: F.TS
+        estado: 'pendiente', creado: F.TS
       });
     } catch (e) {
       if (typeof r.user.delete === 'function') await r.user.delete().catch(() => {});

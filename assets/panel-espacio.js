@@ -309,9 +309,9 @@
     } catch (e) { fallo(e); }
   }
 
-  /* ---------- Avance: tableros a medias (8 dic. 2026) ----------
-     Preply agenda las clases: esta pestaña muestra dónde quedó cada tablero con cada estudiante
-     (avance.js lo guarda) y «Continuar» lo abre en ese punto. La agenda y los grupos ya no se muestran;
+  /* ---------- Avance en los tableros (8 dic. 2026) ----------
+     Preply agenda las clases: esta pestaña muestra cada tablero empezado con cada estudiante, con una
+     barra de por dónde van (avance.js lo guarda), y «Continuar» lo abre en ese punto. La agenda y los grupos ya no se muestran;
      sus datos siguen en Firebase. */
   const av = $('[data-esp-avance]');
   let medias = [];
@@ -331,7 +331,11 @@
       h('div.av__que', null,
         h('span.av__tablero', { lang: lenguaDe(x.tablero), text: titulo }),
         h('span.av__quien', { text: nombre })),
-      h('span.av__cuando', { text: T('esp.med.cuando', { fecha: fecha(x.t) }) }),
+      h('div.av__va', null,
+        x.paso && x.de ? h('div.av__barra', { role: 'img', 'aria-label': T('esp.med.va', { a: x.paso, b: x.de }) },
+          h('span', { style: 'width:' + Math.round(Math.min(1, x.paso / x.de) * 100) + '%' })) : null,
+        h('span.av__cuando', { text: [x.paso && x.de ? T('esp.med.va', { a: x.paso, b: x.de }) : x.paso ? T('esp.med.vaSolo', { a: x.paso }) : null,
+          T('esp.med.cuando', { fecha: fecha(x.t) })].filter(Boolean).join(' · ') })),
       h('div.av__acc', null,
         h('a.btn.btn--primary.btn--sm', { href: x.tablero + '.html?con=' + encodeURIComponent(x.ficha), 'aria-label': T('esp.med.continuar_aria', { tablero: titulo, nombre }), text: T('esp.med.continuar') }),
         boton('btn--ghost btn--sm btn--peligro-t', 'trash-2', T('esp.med.quitar'), { 'aria-label': T('esp.med.quitar_aria', { tablero: titulo, nombre }), onclick: () => quitarMedia(x, titulo, nombre) })));
@@ -354,6 +358,37 @@
     } catch (e) { fallo(e); }
   }
 
-  document.addEventListener('la:idioma', () => { pintar(); pintarAvance(); });
-  P.listo.then(() => cargar().then(recargarAvance).catch(e => { console.warn(e); estado.removeAttribute('data-i18n'); estado.textContent = T('panel.errorCarga'); }));
+  /* ---------- Tareas por estudiante (8 dic. 2026) ----------
+     Quién ha cumplido: cada estudiante con las tareas que se le dejaron y las que entregó.
+     Debajo sigue la lista por tarea (panel.js), donde se abren las entregas. */
+  const te = $('[data-esp-tareas-est]');
+  let porEst = null;
+  async function recargarTareasEst() {
+    try { porEst = await E.tareasPorEstudiante(); } catch (e) { console.warn(e); porEst = null; }
+    pintarTareasEst();
+  }
+  function pintarTareasEst() {
+    if (!te) return;
+    te.textContent = '';
+    if (!porEst) return;
+    te.append(h('h2.esp__h', { text: T('esp.te.titulo') }));
+    if (!porEst.length) { te.append(h('div.pv', null, h('p', { text: T('esp.te.sinAlumnos') }))); return; }
+    te.append(h('ul.te', null, porEst.map(a => {
+      const hechas = a.tareas.filter(x => x.entregada).length;
+      return h('li.te__est', { 'data-te': a.uid },
+        h('div.te__cab', null,
+          h('a.te__nombre', { href: '#e=' + encodeURIComponent(a.uid), text: a.nombre || '—' }),
+          h('span.te__n', { text: a.tareas.length ? T('esp.te.n', { a: hechas, b: a.tareas.length }) : T('esp.te.sin') })),
+        a.tareas.length ? h('ul.te__lista', null, a.tareas.map(x => h('li.te__t' + (x.entregada ? '' : '.te__t--falta'), null,
+          h('span.te__tablero', { lang: lenguaDe(x.tablero), text: tituloDe(x.tablero) }),
+          h('span.te__estado', { text: x.entregada
+            ? T('esp.te.entregada', { fecha: fecha(x.fecha) }) + (x.total ? ' · ' + x.aciertos + '/' + x.total : '')
+            : T('esp.te.falta') })))) : null);
+    })));
+  }
+  const tabTareas = tabs.find(t => t.dataset.tab === 'tareas');
+  if (tabTareas) tabTareas.addEventListener('click', () => { recargarTareasEst(); });
+
+  document.addEventListener('la:idioma', () => { pintar(); pintarAvance(); pintarTareasEst(); });
+  P.listo.then(() => cargar().then(recargarAvance).then(recargarTareasEst).catch(e => { console.warn(e); estado.removeAttribute('data-i18n'); estado.textContent = T('panel.errorCarga'); }));
 })();
