@@ -36,7 +36,9 @@
     /* sin el aviso de guardado («Guardado», «Solo esta sesión»…) en la barra (8 dic. 2026, Arley) */
     '#top #guard,#top .guard{display:none!important}' +
     /* «Next / Siguiente» de los ejercicios, del mismo tamaño que «Done / Hecha» */
-    '#lamina .btn.sig{min-height:44px!important;height:44px;min-width:116px;width:auto!important;max-width:max-content!important;padding:0 20px!important;border-radius:999px!important;font-size:17px!important;font-weight:700!important;justify-content:center;box-sizing:border-box}';
+    '#lamina .btn.sig{min-height:44px!important;height:44px;min-width:116px;width:auto!important;max-width:max-content!important;padding:0 20px!important;border-radius:999px!important;font-size:17px!important;font-weight:700!important;justify-content:center;box-sizing:border-box}' +
+    /* en el celular ningún botón ni enlace largo (p. ej. la dirección de la práctica) se sale de la lámina (9 dic. 2026) */
+    '#lamina .btn,#lamina a{max-width:100%;overflow-wrap:anywhere}#lamina .btn{box-sizing:border-box}';
   D.head.appendChild(st);
 
   /* ---------- 1c · barra de desplazamiento del menú lateral (8 dic. 2026) ----------
@@ -317,6 +319,11 @@
       '#laLengua button:focus-visible{outline:2px solid #F4B51E;outline-offset:1px}' +
       /* en el celular la barra va justa: botones más angostos para que quepa todo */
       '@media (max-width:600px){#laLengua{gap:0;padding:1px}#laLengua button{min-width:24px;padding:0 4px;font-size:11px;letter-spacing:.02em}}' +
+      /* teléfonos angostos (9 dic. 2026): la barra entera cabe sin empujar la página hacia los lados */
+      '@media (max-width:560px){body.laTop .tmenu span{display:none!important}}' +
+      '@media (max-width:400px){#top{gap:3px!important;padding-left:4px!important;padding-right:4px!important}#top .tnav{gap:3px!important}' +
+      '#top #bAnt,#top #bInicio,#top #bSig{min-width:38px!important;width:38px!important;padding:0!important}#top #crono{font-size:12px!important;min-width:0!important;padding:0 6px!important;margin-left:auto}}' +
+      '@media (max-width:370px){#top #crono{display:none!important}}' +
       '@media print{#laLengua{display:none}}';
     D.head.appendChild(cs);
     var caja = D.createElement('div');
