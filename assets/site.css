@@ -47,9 +47,12 @@
   --action-ink: #A04A1C; /* naranja para texto pequeño: 6.0:1 sobre blanco */
 
   --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 18px;
-  --r-btn: 10px;
+  --r-md: 14px;
+  --r-lg: 22px;
+  --r-btn: 999px; /* botones en pastilla (rediseño del 9 dic. 2026) */
+  --sombra-suave: 0 1px 2px rgba(30, 63, 47, .05), 0 6px 20px -12px rgba(30, 63, 47, .18);
+  --sombra-alta: 0 2px 4px rgba(30, 63, 47, .06), 0 16px 36px -18px rgba(30, 63, 47, .32);
+  --ease-apple: cubic-bezier(.32, .72, 0, 1);
 
   --nav: 72px;
   --gut: 80px;
@@ -139,8 +142,10 @@ p { margin: 0; text-wrap: pretty; }
 /* ---------- header ---------- */
 .nav {
   position: fixed; inset: 0 0 auto 0; z-index: 20; height: var(--nav);
-  background: var(--paper); border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, .78); border-bottom: 1px solid var(--line);
+  -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px);
 }
+@media (prefers-reduced-transparency: reduce) { .nav { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .nav .wrap { height: 100%; display: flex; align-items: center; gap: 32px; }
 .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); flex: none; min-height: 44px; }
 .brand img { width: 40px; height: 40px; }
@@ -250,21 +255,22 @@ html.i18n-pendiente [data-i18n], html.i18n-pendiente [data-i18n-html] { visibili
   min-height: var(--bh); padding: 0 18px; border-radius: var(--r-btn);
   font: 500 15.5px/1 var(--f-text); text-decoration: none; cursor: pointer; white-space: nowrap;
   border: 1.5px solid transparent; -webkit-tap-highlight-color: transparent;
-  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-ui) ease, border-color var(--dur-ui) ease, color var(--dur-ui) ease;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-ui) ease, border-color var(--dur-ui) ease, color var(--dur-ui) ease, box-shadow var(--dur-ui) var(--ease-out);
 }
 .btn:active { transform: scale(.97); }
+/* Estilo moderno (9 dic. 2026): pastilla, sombra suave y un leve relieve de luz arriba; sin sombra sólida desplazada */
 .btn--primary {
-  background: var(--action); color: var(--on-action); border-color: var(--ink);
+  background: linear-gradient(180deg, #E07A48, var(--action)); color: var(--on-action); border-color: transparent;
   font-size: 18.66px; font-weight: 700; /* texto grande: verde bosque sobre naranja es 3.4:1 */
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 1px 2px rgba(122, 55, 20, .25), 0 8px 18px -10px rgba(196, 94, 46, .75);
 }
-.btn--primary:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
-.btn--secondary { background: transparent; color: var(--ink); border-color: var(--line-2); }
-.btn--ghost { background: transparent; color: var(--ink-2); padding: 0 10px; }
+.btn--primary:active { transform: scale(.97); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 1px 2px rgba(122, 55, 20, .25); }
+.btn--secondary { background: var(--card); color: var(--ink); border-color: var(--line-2); box-shadow: 0 1px 2px rgba(30, 63, 47, .06); }
+.btn--ghost { background: transparent; color: var(--ink-2); padding: 0 12px; }
 @media (hover: hover) and (pointer: fine) {
-  .btn--primary:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); }
-  .btn--primary:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
-  .btn--secondary:hover { border-color: var(--ink); }
+  .btn--primary:hover { transform: translateY(-1px); background: linear-gradient(180deg, #E5804E, var(--action-dk)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 2px 4px rgba(122, 55, 20, .25), 0 14px 26px -12px rgba(196, 94, 46, .8); }
+  .btn--primary:active { transform: scale(.97); }
+  .btn--secondary:hover { border-color: var(--ink-2); background: #FBFAF6; box-shadow: var(--sombra-suave); }
   .btn--ghost:hover { color: var(--ink); background: var(--paper-2); }
 }
 .btn--sm { --bh: 40px; padding: 0 14px; font-size: 15px; }
@@ -359,7 +365,7 @@ main { display: block; }
 .field label { font-size: 15px; font-weight: 500; color: var(--ink); }
 .field .hint { font-size: 14px; color: var(--muted); }
 .field input, .field select, .field textarea {
-  width: 100%; min-height: 50px; padding: 12px 14px; border-radius: var(--r-sm);
+  width: 100%; min-height: 50px; padding: 12px 14px; border-radius: 12px;
   border: 1.5px solid var(--line-control); background: var(--card); color: var(--ink);
   font: 400 16px/1.4 var(--f-text); transition: border-color .15s, box-shadow .15s;
 }

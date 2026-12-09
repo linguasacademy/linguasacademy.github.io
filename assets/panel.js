@@ -136,6 +136,7 @@
 
   function ponerEstado(texto) {
     const e = $('[data-estado]');
+    if (!e) return;
     e.removeAttribute('data-i18n');
     e.textContent = texto; e.hidden = !texto;
   }
@@ -391,6 +392,8 @@
     try { F = await LA.app(); } catch (e) { console.warn(e); ponerEstado(T('panel.errorCarga')); return; }
     uid = r.usuario.uid;
     listo(r);
+    /* la lista de entregas por tarea salió del panel (9 dic. 2026): sus errores están en la pestaña Tareas */
+    if (!$('[data-grid]')) return;
     ponerEstado(T('panel.cargando'));
     escucharIndice();
   }

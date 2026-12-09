@@ -534,7 +534,12 @@
       }).then(function (c) { return enSala(db, c); });
     }).then(function (c) {
       if (c) { codigo = c; aplicarTodo(); }
-    }, function (err) { console.warn('[tarea] sin tarea del estudiante:', err); });
+      /* abrir.js muestra el enlace en la ventana «Estudiante» en cuanto está listo (9 dic. 2026) */
+      D.dispatchEvent(new CustomEvent('la:tarea', { detail: c ? { codigo: c, url: BASE + '?t=' + encodeURIComponent(NOMBRE) + '&tarea=' + c, para: lista.slice() } : { error: true } }));
+    }, function (err) {
+      console.warn('[tarea] sin tarea del estudiante:', err);
+      D.dispatchEvent(new CustomEvent('la:tarea', { detail: { error: true } }));
+    });
   });
 
   function pedirCodigo() {

@@ -17,9 +17,9 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js">
-<link rel="stylesheet" href="assets/site.css?v=2026120401">
+<link rel="stylesheet" href="assets/site.css?v=2026120902">
 <link rel="stylesheet" href="assets/tareas.css?v=2026113001">
-<link rel="stylesheet" href="assets/espacio.css?v=2026120901">
+<link rel="stylesheet" href="assets/espacio.css?v=2026120902">
 </head>
 <body>
 <header class="nav">
@@ -51,31 +51,31 @@
   <div class="wrap">
     <div class="panel__head">
       <h1 data-i18n="esp.titulo">Tu espacio</h1>
+      <p class="panel__sub" data-i18n="esp.sub">Tus estudiantes, sus tareas y por dónde van en cada tablero.</p>
     </div>
-    <div class="pest" role="tablist" aria-label="Secciones de tu espacio" data-i18n-aria="esp.pestanas_aria" data-pestanas>
-      <button class="pest__tab" type="button" role="tab" id="tab-estudiantes" aria-controls="p-estudiantes" aria-selected="true" data-tab="estudiantes" data-i18n="esp.tab.estudiantes">Estudiantes</button>
-      <button class="pest__tab" type="button" role="tab" id="tab-avance" aria-controls="p-avance" aria-selected="false" tabindex="-1" data-tab="avance" data-i18n="esp.tab.avance">Avance</button>
-      <button class="pest__tab" type="button" role="tab" id="tab-tareas" aria-controls="p-tareas" aria-selected="false" tabindex="-1" data-tab="tareas" data-i18n="esp.tab.tareas">Tareas</button>
-    </div>
-
-    <section class="esp" id="p-estudiantes" role="tabpanel" aria-labelledby="tab-estudiantes" data-panel="estudiantes">
-      <p class="panel__estado" role="status" data-esp-estado data-i18n="cat.comprobando">Comprobando tu acceso…</p>
-      <div class="esp__cuerpo" data-esp-estudiantes hidden></div>
-    </section>
-
-    <section class="esp" id="p-avance" role="tabpanel" aria-labelledby="tab-avance" data-panel="avance" hidden>
-      <div class="esp__cuerpo" data-esp-avance></div>
-    </section>
-
-    <section class="esp" id="p-tareas" role="tabpanel" aria-labelledby="tab-tareas" data-panel="tareas" hidden>
-      <div class="esp__cuerpo" data-esp-tareas-est></div>
-      <h2 class="esp__h" data-i18n="panel.titulo">Lo que entregaron tus estudiantes</h2>
-      <p class="panel__estado" role="status" data-estado data-i18n="cat.comprobando">Comprobando tu acceso…</p>
-      <div class="panel__grid" data-grid data-vista="lista" hidden>
-        <div class="tl-col" data-lista></div>
-        <div class="td-col" data-detalle aria-live="polite"></div>
+    <div class="pest-barra">
+      <div class="pest" role="tablist" aria-label="Secciones de tu espacio" data-i18n-aria="esp.pestanas_aria" data-pestanas>
+        <span class="pest__pista" aria-hidden="true" data-pista></span>
+        <button class="pest__tab" type="button" role="tab" id="tab-estudiantes" aria-controls="p-estudiantes" aria-selected="true" data-tab="estudiantes"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="esp.tab.estudiantes">Estudiantes</span></button>
+        <button class="pest__tab" type="button" role="tab" id="tab-avance" aria-controls="p-avance" aria-selected="false" tabindex="-1" data-tab="avance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg><span data-i18n="esp.tab.avance">Avance</span></button>
+        <button class="pest__tab" type="button" role="tab" id="tab-tareas" aria-controls="p-tareas" aria-selected="false" tabindex="-1" data-tab="tareas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg><span data-i18n="esp.tab.tareas">Tareas</span></button>
       </div>
-    </section>
+    </div>
+
+    <div class="esp-vista">
+      <section class="esp" id="p-estudiantes" role="tabpanel" aria-labelledby="tab-estudiantes" data-panel="estudiantes">
+        <p class="panel__estado" role="status" data-esp-estado data-i18n="cat.comprobando">Comprobando tu acceso…</p>
+        <div class="esp__cuerpo" data-esp-estudiantes hidden></div>
+      </section>
+
+      <section class="esp" id="p-avance" role="tabpanel" aria-labelledby="tab-avance" data-panel="avance" hidden>
+        <div class="esp__cuerpo" data-esp-avance></div>
+      </section>
+
+      <section class="esp" id="p-tareas" role="tabpanel" aria-labelledby="tab-tareas" data-panel="tareas" hidden>
+        <div class="esp__cuerpo" data-esp-tareas-est></div>
+      </section>
+    </div>
   </div>
 </main>
 
@@ -97,9 +97,9 @@
 <script src="assets/fb.js?v=2026111802"></script>
 <script src="assets/auth.js?v=2026120901"></script>
 <script src="assets/tareas.js?v=2026120801"></script>
-<script src="assets/panel.js?v=2026120901"></script>
+<script src="assets/panel.js?v=2026120902"></script>
 <script src="practica/indice.js?v=2026112904"></script>
-<script src="assets/espacio.js?v=2026120901"></script>
-<script src="assets/panel-espacio.js?v=2026120901"></script>
+<script src="assets/espacio.js?v=2026120902"></script>
+<script src="assets/panel-espacio.js?v=2026120902"></script>
 </body>
 </html>

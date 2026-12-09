@@ -75,6 +75,8 @@ def desplegar(page):
 def abrir_ventana(page):
     """Pulsa «Estudiante». Si vivo.js repinta la barra justo en el clic, este se pierde: se pulsa otra vez."""
     desplegar(page)
+    if page.evaluate("!document.getElementById('laEst').hidden"):
+        return
     for _ in range(3):
         page.locator("[data-la-estudiante]").click()
         try:
@@ -99,6 +101,11 @@ def guardar(page, nombre, grupo=False):
         expect(page.get_by_role("button", name="Cambiar de estudiante")).to_be_visible()
         b.click()
     expect(page.locator("[data-la-estudiantes]")).to_contain_text(nombre.split()[0], ignore_case=True)
+    # el enlace de su tarea aparece en la misma ventana en cuanto se escribe el nombre (9 dic. 2026)
+    expect(page.locator("#laEstTareaUrl")).to_contain_text(re.compile(r"estudiantes\.html\?t=[a-z0-9-]+&tarea=[0-9a-z]{10}"))
+    expect(page.get_by_role("button", name="Copiar enlace de la tarea")).to_be_visible()
+    page.locator("#laEst form > .fila > .cerrar").click()
+    expect(page.locator("#laEst")).to_be_hidden()
 
 
 def main() -> int:
@@ -168,12 +175,15 @@ def main() -> int:
             expect(page.get_by_role("button", name="Es otra persona")).to_be_visible()
             es_ella.click()   # ya está en la clase: no pregunta por el grupo
             expect(page.locator("[data-la-estudiantes]")).to_contain_text("Valentina Ríos")
+            expect(page.locator("#laEstTarea")).to_contain_text("Tarea de la clase")
+            expect(page.locator("#laEstTareaUrl")).to_contain_text("&tarea=")
             assert len(tn.api(base, "arbol")["alumnos"]["profe1"]) == 2, "se creó un duplicado"
             abrir_ventana(page)
             campo.fill("Sofía Ruiz")
             campo.press("Enter")
             page.get_by_role("button", name="Clase en grupo").click()
             expect(page.locator("[data-la-estudiantes]")).to_contain_text("Sofía Ruiz")
+            expect(page.locator("#laEstTareaUrl")).to_contain_text("&tarea=")
             abrir_ventana(page)
             campo.fill("julian")
             campo.press("Enter")
@@ -212,8 +222,8 @@ def main() -> int:
             page = ctx.new_page()
             page.goto(base + "/panel.html")
             fila = page.locator("[data-alumno]").filter(has_text="Julián Pérez")
-            expect(fila).to_contain_text("Sin cuenta")
-            expect(page.locator("[data-alumno='est1']")).to_contain_text("Se unió")
+            expect(fila).to_contain_text("Sin registrarse")
+            expect(page.locator("[data-alumno='est1']")).to_contain_text("Registrado")
             page.get_by_role("button", name="Ver la ficha de Julián Pérez").click()
             expect(page.locator("[data-ficha] [data-fi-hechas]")).to_contain_text("Pase, por favor")
             expect(page.locator("[data-ficha]")).to_contain_text("6/8")
