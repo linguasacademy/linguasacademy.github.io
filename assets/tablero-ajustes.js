@@ -593,3 +593,194 @@
   }
   if (D.body) arrancar(); else D.addEventListener('DOMContentLoaded', arrancar);
 })();
+
+/* =====================================================================
+   Rellenar el espacio en blanco (Arley, 9-dic-2026)
+   «En muchos tableros quedan espacios en blanco: llénalos.» Cuando el
+   ejercicio de la pestaña queda más bajo que la lámina, lo que puede
+   crecer crece hasta llenar el panel, sin que el tablero (#escena) llegue
+   a desplazarse:
+     1. las cajas con desplazamiento interno (notas, chats, diálogos,
+        listas): se quedan con su scroll, pero tan altas como el panel;
+     2. los campos de escritura (textarea);
+     3. las fotos (siempre completas, sin recorte);
+     4. si aun así sobra espacio (preguntas cortas, opciones), todo el
+        contenido del panel se agranda un poco, hasta 1,25.
+   Las tarjetas no se estiran: quedaban vacías por dentro.
+   Cada candidato prueba a crecer todo el alto del panel y se recorta lo
+   que se pase, así cada columna se llena por su cuenta. Se rehace cada
+   vez que el tablero vuelve a pintar, al cargar una foto y al cambiar el
+   tamaño de la ventana. En pantallas angostas (donde el tablero ya se
+   desplaza) no hace nada.
+   ===================================================================== */
+(function () {
+  'use strict';
+  var W = window, D = document;
+  if (W.__laRellenar) return;
+  W.__laRellenar = true;
+
+  var tocados = [];           /* [{el, css}] estilo en línea original */
+  var ocupado = false;
+
+  function restaurar() {
+    for (var i = 0; i < tocados.length; i++) {
+      var t = tocados[i];
+      if (t.scroll) t.el.__laAbajo = t.el.scrollHeight - t.el.clientHeight - t.el.scrollTop < 4;
+      t.el.style.cssText = t.css;
+      t.el.removeAttribute('data-la-relleno');
+    }
+    tocados = [];
+  }
+  function guardar(el) {
+    tocados.push({ el: el, css: el.style.cssText });
+    el.setAttribute('data-la-relleno', '');
+  }
+  var limite = 0;   /* borde de abajo del panel antes de crecer nada (el panel se estira si el contenido crece) */
+  function fondoPanel(pan) {
+    var pr = pan.getBoundingClientRect(), ps = getComputedStyle(pan);
+    return pr.bottom - parseFloat(ps.paddingBottom) - parseFloat(ps.borderBottomWidth);
+  }
+  function holgura(pan) {
+    var pr = pan.getBoundingClientRect();
+    var ps = getComputedStyle(pan);
+    var fondo = limite;
+    var abajo = pr.top + parseFloat(ps.paddingTop);
+    for (var i = 0; i < pan.children.length; i++) {
+      var c = pan.children[i], s = getComputedStyle(c);
+      if (s.display === 'none' || s.position === 'absolute' || s.position === 'fixed') continue;
+      var r = c.getBoundingClientRect();
+      if (!r.height && !r.width) continue;
+      var b = r.bottom + (parseFloat(s.marginBottom) || 0);
+      if (b > abajo) abajo = b;
+    }
+    return Math.floor(fondo - abajo - 6);
+  }
+  function candidatos(pan) {
+    var scroll = [], areas = [], fotos = [];
+    var todos = pan.querySelectorAll('*');
+    for (var i = 0; i < todos.length; i++) {
+      var el = todos[i];
+      if (el.closest('[hidden],.popup,#velo')) continue;
+      var s = getComputedStyle(el);
+      if (s.display === 'none' || s.display === 'inline' || s.visibility === 'hidden') continue;
+      if (s.position === 'absolute' || s.position === 'fixed' || s.position === 'sticky') continue;
+      if (s.float !== 'none') continue;
+      var r = el.getBoundingClientRect();
+      if (r.width < 120) continue;
+      var tag = el.tagName;
+      if (tag === 'TEXTAREA') { if (r.height >= 60) areas.push(el); continue; }
+      if (tag === 'IMG') { if (r.height >= 80 && s.maxHeight !== 'none' && el.complete) fotos.push(el); continue; }
+      if (/^(BUTTON|A|INPUT|SELECT|LABEL|LI|P|H1|H2|H3|H4|SPAN|B|I|EM|STRONG|SVG|svg|FIGCAPTION|TABLE|TR|TD)$/.test(tag)) continue;
+      if (/auto|scroll/.test(s.overflowY) && s.maxHeight !== 'none' && r.height >= 24) { scroll.push(el); continue; }
+    }
+    return scroll.concat(areas, fotos);
+  }
+  function crecer(el, pan, maxG) {
+    var h0 = el.getBoundingClientRect().height;
+    var esImg = el.tagName === 'IMG';
+    var esScroll = !esImg && el.tagName !== 'TEXTAREA' && /auto|scroll/.test(getComputedStyle(el).overflowY);
+    var abajo = esScroll && (el.__laAbajo !== undefined ? el.__laAbajo : el.scrollHeight - el.clientHeight - el.scrollTop < 4), top = el.scrollTop;
+    el.__laAbajo = undefined;
+    guardar(el);
+    if (esScroll) tocados[tocados.length - 1].scroll = true;
+    function poner(h) {
+      if (esImg) { el.style.maxHeight = h + 'px'; }
+      else if (esScroll) { el.style.maxHeight = h + 'px'; el.style.height = h + 'px'; }
+      else { el.style.minHeight = h + 'px'; }
+    }
+    poner(h0 + maxG);
+    var sobra = holgura(pan);            /* negativa si se pasó */
+    var hNueva = el.getBoundingClientRect().height;
+    if (W.__laRellenoDebug) console.log('[relleno] crecer', el.className, h0, maxG, hNueva, sobra);
+    if (sobra < 0) { poner(Math.max(h0, hNueva + sobra)); }
+    if (el.getBoundingClientRect().height - h0 < 10) {   /* no valió la pena */
+      var t = tocados.pop(); el.style.cssText = t.css;
+      el.removeAttribute('data-la-relleno');
+    }
+    if (esScroll) el.scrollTop = abajo ? el.scrollHeight : top;
+  }
+  /* el agrandado se elige una vez por pestaña (con 30 px de reserva para
+     los avisos de acierto o error) y no vuelve a subir mientras se trabaja
+     en ella: así los botones no se mueven bajo el dedo */
+  var zoomPor = {};
+  function clavePestana(lam) {
+    var i = lam.querySelector('.instr');
+    var h = lam.querySelector('h1,h2,.lam-tit,.tit');
+    return ((h && h.textContent) || '') + '|' + ((i && i.textContent) || '').slice(0, 160);
+  }
+  function agrandar(pan, esc, lam, S) {
+    var clave = clavePestana(lam);
+    var guardado = zoomPor[clave];
+    if (guardado === undefined && S < 48) { zoomPor[clave] = 1; return; }
+    if (guardado === 1) return;
+    var hs = [];
+    for (var i = 0; i < pan.children.length; i++) {
+      var c = pan.children[i], p = getComputedStyle(c).position;
+      if (p !== 'absolute' && p !== 'fixed') hs.push(c);
+    }
+    if (!hs.length) return;
+    hs.forEach(guardar);
+    var pr = pan.getBoundingClientRect();
+    var reserva = guardado === undefined ? 30 : 0;
+    for (var z = guardado || 1.25; z > 1.04; z -= 0.05) {
+      hs.forEach(function (c) { c.style.zoom = z.toFixed(2); });
+      var ancho = pan.scrollWidth <= pan.clientWidth + 1;
+      for (var j = 0; j < hs.length && ancho; j++) if (hs[j].getBoundingClientRect().right > pr.right + 1) ancho = false;
+      if (W.__laRellenoDebug) console.log('[relleno] zoom', z.toFixed(2), ancho, holgura(pan), esc.scrollHeight - esc.clientHeight);
+      if (ancho && holgura(pan) >= reserva && esc.scrollHeight - esc.clientHeight <= 1) { zoomPor[clave] = +z.toFixed(2); return; }
+    }
+    hs.forEach(function (c) { c.style.zoom = ''; });
+    zoomPor[clave] = 1;
+  }
+  function rellenar() {
+    ocupado = false;
+    var esc = D.getElementById('escena'), lam = D.getElementById('lamina');
+    if (!esc || !lam) return;
+    restaurar();
+    if (W.innerWidth < 760 || W.innerHeight < 480) return;
+    var pan = lam.querySelector('.panel');
+    if (!pan || pan.offsetParent === null) return;
+    if (esc.scrollHeight - esc.clientHeight > 1) return;   /* ya no cabe: nada que llenar */
+    limite = fondoPanel(pan);
+    var S = holgura(pan);
+    if (W.__laRellenoDebug) console.log('[relleno] holgura', S);
+    if (S < 24) { agrandar(pan, esc, lam, 0); return; }
+    var cs = candidatos(pan);
+    if (W.__laRellenoDebug) console.log('[relleno] candidatos', cs.length, cs.map(function (c) { return c.tagName + '.' + c.className; }).join(' '));
+    for (var i = 0; i < cs.length && S >= 16; i++) {
+      crecer(cs[i], pan, pan.getBoundingClientRect().height);
+      S = holgura(pan);
+    }
+    /* 5. si aun así sobra mucho (preguntas cortas, opciones), el contenido
+       se agranda un poco (hasta 1,25), siempre sin desbordar */
+    agrandar(pan, esc, lam, S);
+    /* seguro: si algo hizo desplazar el tablero, se deshace todo */
+    if (esc.scrollHeight - esc.clientHeight > 1) restaurar();
+  }
+  W.__laRellenar = rellenar;
+  function luego() {
+    if (ocupado) return;
+    ocupado = true;
+    setTimeout(function () { (W.requestAnimationFrame || setTimeout)(rellenar); }, 40);
+  }
+  function arrancar() {
+    var lam = D.getElementById('lamina');
+    if (!lam) { setTimeout(arrancar, 300); return; }
+    var st = D.createElement('style');
+    st.textContent = '[data-la-relleno]{box-sizing:border-box}';
+    D.head.appendChild(st);
+    if (W.MutationObserver) new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) {
+        var t = ms[i].target;
+        /* lo que se escribe dentro de una caja que ya creció no cambia el panel */
+        if (ms[i].type === 'characterData' || (t.closest && t.closest('[data-la-relleno]') && ms[i].addedNodes.length === 0 && ms[i].removedNodes.length === 0)) continue;
+        luego(); return;
+      }
+    }).observe(lam, { childList: true, subtree: true });
+    lam.addEventListener('load', luego, true);
+    W.addEventListener('resize', luego);
+    if (D.fonts && D.fonts.ready) D.fonts.ready.then(luego);
+    luego();
+  }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', arrancar); else arrancar();
+})();
