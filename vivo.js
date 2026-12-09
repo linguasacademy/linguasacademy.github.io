@@ -373,6 +373,14 @@
   #vivoChip .ok{background:#157A43}
   #vivoChip .txt{padding:0 6px;opacity:.95;font-weight:600}
   #vivoChip .x{padding:8px 10px}
+  /* la X de cerrar va en la esquina, al final de la barra (8 dic. 2026, Arley) */
+  #vivoChip>.x{order:99;margin-left:auto}
+  /* orden (8 dic. 2026, Arley): Catálogo · Estudiante · lo de la sala en vivo · X */
+  #vivoChip>*{order:3}
+  #vivoChip>.volver{order:0}
+  #vivoChip>.la-est{order:1}
+  #vivoChip>.la-quienes{order:2}
+  #vivoChip>.x{order:99}
   #vivoChip .ico{flex:none}
   #vivoChip button[aria-pressed="true"]{background:#ffffff40}
   /* plegada (8 dic. 2026): solo un botón redondo y discreto en la esquina, para no tapar el tablero
