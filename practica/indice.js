@@ -18,6 +18,7 @@ window.PRACTICA_INDICE = [
   "b1-la-reunion-de-vecinos",
   "b1-quien-sera",
   "b1-si-encontraras-una-billetera",
+  "b1-te-llamo-y-no-contestas",
   "b1-y-que-te-dijo",
   "b1-y-si-llueve"
 ];
@@ -40,6 +41,7 @@ window.PRACTICA_META = {
   "b1-la-reunion-de-vecinos": {"tematica": "casa", "nivel": "B1", "items": 41},
   "b1-quien-sera": {"tematica": "hipotesis", "nivel": "B1", "items": 40},
   "b1-si-encontraras-una-billetera": {"tematica": "hipotesis", "nivel": "B1", "items": 44},
+  "b1-te-llamo-y-no-contestas": {"tematica": "relatos", "nivel": "B1", "items": 40},
   "b1-y-que-te-dijo": {"tematica": "relatos", "nivel": "B1", "items": 42},
   "b1-y-si-llueve": {"tematica": "hipotesis", "nivel": "B1", "items": 42}
 };
