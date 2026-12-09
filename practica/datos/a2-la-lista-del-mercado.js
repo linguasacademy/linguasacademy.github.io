@@ -13,8 +13,7 @@
       t("una docena de huevos · media docena = seis", "a dozen eggs · half a dozen = six", "uma dúzia de ovos · meia dúzia = seis"),
       t("¿A cómo está el kilo de pollo? — A 14.000.", "How much is a kilo of chicken? — 14,000.", "Quanto está o quilo de frango? — 14.000."),
       t("¿Cuánto arroz? ¿Cuánta leche? ¿Cuántos huevos? ¿Cuántas papas?", "How much rice? How much milk? How many eggs? How many potatoes?", "Quanto arroz? Quanto leite? Quantos ovos? Quantas batatas?"),
-      t("¿El arroz? Ya lo tengo. ¿La torta? La compra Juli.", "The rice? I already have it. The cake? Juli is buying it.", "O arroz? Já tenho. O bolo? A Juli compra."),
-      t("Deme dos kilos, por favor.", "Two kilos, please.", "Me dê dois quilos, por favor.")
+      t("¿El arroz? Ya lo tengo. ¿La torta? La compra Juli.", "The rice? I already have it. The cake? Juli is buying it.", "O arroz? Já tenho. O bolo? A Juli compra.")
     ],
     ejercicios: [
       {
