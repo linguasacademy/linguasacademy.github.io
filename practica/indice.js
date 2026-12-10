@@ -22,7 +22,8 @@ window.PRACTICA_INDICE = [
   "b1-y-que-te-dijo",
   "b1-y-si-llueve",
   "b2-que-cada-uno-limpie",
-  "c1-todos-y-todas"
+  "c1-todos-y-todas",
+  "c2-por-mas-que-me-digan"
 ];
 window.PRACTICA_META = {
   "a1-como-se-escribe": {"tematica": "presentaciones", "nivel": "A1", "items": 36},
@@ -47,5 +48,6 @@ window.PRACTICA_META = {
   "b1-y-que-te-dijo": {"tematica": "relatos", "nivel": "B1", "items": 42},
   "b1-y-si-llueve": {"tematica": "hipotesis", "nivel": "B1", "items": 42},
   "b2-que-cada-uno-limpie": {"tematica": "casa", "nivel": "B2", "items": 32},
-  "c1-todos-y-todas": {"tematica": "opiniones", "nivel": "C1", "items": 36}
+  "c1-todos-y-todas": {"tematica": "opiniones", "nivel": "C1", "items": 36},
+  "c2-por-mas-que-me-digan": {"tematica": "ocio", "nivel": "C2", "items": 34}
 };
