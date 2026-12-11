@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "b2-si-el-bosque-hablara",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "PR+X51k3/228NeGsqulGqLVu/qzoBNmStk6RtsFeMK/pKfWphChj8CQYsfgsUDtFwYzd0tRdNSmQlBxXOvpLjGgF1AWE8Tc9W98vHDAwhv45BtrgCdA/t/eyv3W+fnNs9LywITGii626JA5pne3FYQQdGbrwfhGmzx19n4FKIxBxaCyg84DgQPcFQGl+5iH1DglWhud71aFYgxPvHJygBoJtH1PXh5YDHBSnyVi+cjtHL348Zad1LpXbBYybdhvB/hispidx6wvtC0bYhv9ktR2F5DF5AuX9w88l5esG6cJj3XpQN0VmX4Pc6fYOOOCotirT2+7xwUJGXTn5fZ8wP+qdm1MPXS7o4VB3xmKPFNdjrjZ7ZWlzcQ428AQosc79MMzugEXPRXbsqcWqRE7KR+YPov6fbhzps3EClkl1p1rWnBnxjmt/ekOPNKk6bAfV1UHts/OixTuoyVo70QJEuFuBLlLvxoqxf5aHczjS8uWLZv4uMKfshPxKOwjhAjUCOPDYRO38ssMHUSUtUeo5qaU/onqnVfv4b5vLVRgX+9wwkMWAS0wnawIYI23XATCpiF53TZtEn6LXihVVY1EJsIu9onD5KsjKOqA0RCbz3O+0l00Hoz05AFtQ+IlNqxZnb0CSSv/WDuVOpMpPJXRQhe5j2Tv/TeG4U5nB8rNkpIg=",
+ "bin_sha256": "c40df4c1d175bd2b66eeb00c437d6f1df07620d3ed0fc0b97f28382c12f29aa9"
+}
