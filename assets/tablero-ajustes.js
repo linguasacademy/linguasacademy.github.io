@@ -744,13 +744,15 @@
     limite = fondoPanel(pan);
     var S = holgura(pan);
     if (W.__laRellenoDebug) console.log('[relleno] holgura', S);
-    if (S < 24) { agrandar(pan, esc, lam, 0); return; }
+    /* (11-dic) Cada caja prueba a crecer aunque el panel ya esté lleno:
+       en dos columnas, la columna más baja tiene su propio hueco debajo
+       (Arley: «la caja debe ir hasta abajo»). Lo que se pase se recorta. */
     var cs = candidatos(pan);
     if (W.__laRellenoDebug) console.log('[relleno] candidatos', cs.length, cs.map(function (c) { return c.tagName + '.' + c.className; }).join(' '));
-    for (var i = 0; i < cs.length && S >= 16; i++) {
+    for (var i = 0; i < cs.length; i++) {
       crecer(cs[i], pan, pan.getBoundingClientRect().height);
-      S = holgura(pan);
     }
+    S = holgura(pan);
     /* 5. si aun así sobra mucho (preguntas cortas, opciones), el contenido
        se agranda un poco (hasta 1,25), siempre sin desbordar */
     agrandar(pan, esc, lam, S);
