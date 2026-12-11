@@ -13,8 +13,7 @@
       t("el control de seguridad · la puerta de embarque · abordar", "security check · the boarding gate · to board", "o controle de segurança · o portão de embarque · embarcar"),
       t("El vuelo está retrasado. · El vuelo está cancelado.", "The flight is delayed. · The flight is cancelled.", "O voo está atrasado. · O voo está cancelado."),
       t("Acabo de facturar la maleta.", "I have just checked in my suitcase.", "Acabei de despachar a mala."),
-      t("Tengo que correr a la puerta 12.", "I have to run to gate 12.", "Tenho que correr até o portão 12."),
-      t("Voy a tomar el vuelo de las 11:30.", "I am going to take the 11:30 flight.", "Vou pegar o voo das 11h30.")
+      t("Tengo que correr a la puerta 12. · Voy a tomar el vuelo de las 11:30.", "I have to run to gate 12. · I am going to take the 11:30 flight.", "Tenho que correr até o portão 12. · Vou pegar o voo das 11h30.")
     ],
     ejercicios: [
       {
