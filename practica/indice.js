@@ -26,6 +26,7 @@ window.PRACTICA_INDICE = [
   "b1-y-si-llueve",
   "b2-que-cada-uno-limpie",
   "b2-si-el-bosque-hablara",
+  "c1-con-todo-respeto",
   "c1-todos-y-todas",
   "c2-por-mas-que-me-digan"
 ];
@@ -56,6 +57,7 @@ window.PRACTICA_META = {
   "b1-y-si-llueve": {"tematica": "hipotesis", "nivel": "B1", "items": 42},
   "b2-que-cada-uno-limpie": {"tematica": "casa", "nivel": "B2", "items": 32},
   "b2-si-el-bosque-hablara": {"tematica": "hipotesis", "nivel": "B2", "items": 40},
+  "c1-con-todo-respeto": {"tematica": "trabajo", "nivel": "C1", "items": 36},
   "c1-todos-y-todas": {"tematica": "opiniones", "nivel": "C1", "items": 36},
   "c2-por-mas-que-me-digan": {"tematica": "ocio", "nivel": "C2", "items": 34}
 };
