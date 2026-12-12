@@ -269,10 +269,6 @@
             <select id="b-habilidad" name="habilidad"><option value="" data-i18n="cat.f.cualquierHab">Todas las habilidades</option><option value="comprension-oral" data-i18n="hab.comprension-oral">Comprensión oral</option><option value="expresion-oral" data-i18n="hab.expresion-oral">Expresión oral</option><option value="interaccion-oral" data-i18n="hab.interaccion-oral">Interacción oral</option><option value="comprension-lectora" data-i18n="hab.comprension-lectora">Comprensión lectora</option><option value="expresion-escrita" data-i18n="hab.expresion-escrita">Expresión escrita</option></select>
           </div>
           <div class="field">
-            <label for="b-consignas" data-i18n="cat.f.consignas">Consignas en</label>
-            <select id="b-consignas" name="consignas"><option value="" data-i18n="cat.f.cualquiera">Cualquier idioma</option><option value="en" data-i18n="cat.f.ingles">Inglés</option><option value="pt" data-i18n="cat.f.portugues">Portugués</option><option value="es" data-i18n="cat.f.espanol">Español</option></select>
-          </div>
-          <div class="field">
             <label for="b-publico" data-i18n="cat.f.para">Para</label>
             <select id="b-publico" name="publico"><option value="" data-i18n="cat.f.todos">Todos</option><option value="ninos" data-i18n="cat.ninos">Niños</option><option value="adultos" data-i18n="cat.adultos">Adultos</option><option value="prueba" data-i18n="cat.clasePrueba">Clase de prueba</option></select>
           </div>
@@ -425,7 +421,7 @@
   const url = new URLSearchParams(rawSearch);
   let idioma = ['es', 'en', 'pt'].includes(url.get('idioma')) ? url.get('idioma') : 'es';
   const form = $('[data-filtros]');
-  ['nivel', 'habilidad', 'consignas', 'publico', 'texto'].forEach(k => { if (url.get(k)) form.elements[k].value = url.get(k); });
+  ['nivel', 'habilidad', 'publico', 'texto'].forEach(k => { if (url.get(k)) form.elements[k].value = url.get(k); });
   if (url.get('vivo') === '1') form.elements.vivo.checked = true;
 
   /* Rango de cada idioma: siempre A1–C2; los niveles que aún no tienen tableros se marcan «pronto».
@@ -469,7 +465,7 @@
     const p = new URLSearchParams();
     if (idioma !== 'es') p.set('idioma', idioma);
     const ql = new URLSearchParams(location.search).get('lang');
-    for (const k of ['nivel', 'habilidad', 'consignas', 'publico', 'texto']) if (f[k]) p.set(k, f[k]);
+    for (const k of ['nivel', 'habilidad', 'publico', 'texto']) if (f[k]) p.set(k, f[k]);
     if (f.vivo) p.set('vivo', '1');
     if (ql) p.set('lang', ql);
     const qs = p.toString() ? '?' + p : '';
@@ -656,10 +652,6 @@
       hTag.querySelector('span').textContent = tr('hab.' + t.habilidad, NOMBRE_HABILIDAD[t.habilidad]);
       m.appendChild(hTag);
     }
-    const cTag = el('span', 'tag tag--flag');
-    cTag.innerHTML = (FLAGS[t.consignas] || '') + '<span></span>';
-    cTag.querySelector('span').textContent = fmt(tr('cat.consignasEn', 'Consignas en {idioma}'), { idioma: idiomaNombre(t.consignas) });
-    m.appendChild(cTag);
     const pKey = t.publico === 'ninos' ? 'ninos' : 'adultos';
     const pTag = el('span', 'tag tag--ico');
     pTag.innerHTML = ICON_PUBLICO[pKey] + '<span></span>';
@@ -742,7 +734,7 @@
         { idioma: idiomaNombre(idioma) });
       const ir = v.querySelector('[data-a-espanol]');
       ir.textContent = fmt(tr('cat.vacio.boton', 'Ver los de español con consignas en {idioma}'), { idioma: idiomaNombre(idioma) });
-      ir.addEventListener('click', () => { const antes = idioma; idioma = 'es'; form.reset(); form.elements.consignas.value = antes; pintar(); $('#i-es').focus(); });
+      ir.addEventListener('click', () => { idioma = 'es'; form.reset(); pintar(); $('#i-es').focus(); });
       lista.appendChild(v);
       $('[data-resumen]').textContent = fmt(tr('cat.vacio.resumen', 'Todavía no hay tableros de {idioma}.'), { idioma: idiomaNombre(idioma) });
       $('[data-limpiar]').hidden = true;
