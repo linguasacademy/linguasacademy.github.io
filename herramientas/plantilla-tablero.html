@@ -72,9 +72,6 @@ body.laTop #top { position: fixed; top: 0; left: 0; right: 0; }
 #prog span { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--sobre-oscuro); opacity: .55; flex: none; }
 #prog span.hecha { background: var(--lima); border-color: var(--lima); opacity: 1; }
 #prog span.ahora { opacity: 1; transform: scale(1.25); }
-#crono { font: 500 16px/1 var(--f-mono); letter-spacing: var(--tracking-etiqueta); font-variant-numeric: tabular-nums; }
-#crono.corre { background: rgba(198, 216, 107, .22); }
-#crono.pasa { color: var(--lima); }
 #guard { font: 500 var(--t-label)/1 var(--f-mono); letter-spacing: var(--tracking-etiqueta); text-transform: uppercase; opacity: .8; white-space: nowrap; }
 #guard.ok::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--hoja); margin-right: 6px; vertical-align: 1px; }
 
@@ -120,7 +117,6 @@ body.laTop #top { position: fixed; top: 0; left: 0; right: 0; }
 @keyframes entra { from { opacity: 0; transform: translateY(8px); } }
 .cabeza { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-3); margin-bottom: var(--e-2); }
 .cabeza .etiqueta { --c: var(--tc); }
-.cabeza .min { font: 500 var(--t-label)/1 var(--f-mono); color: var(--texto-2); letter-spacing: var(--tracking-etiqueta); }
 .lamina h2 { margin: 0 0 var(--e-4); font: var(--peso-titulo) var(--t-h2)/var(--lh-titulo) var(--f-titulo); letter-spacing: var(--tracking-titulo); }
 .lamina p, .lamina li { max-width: 62ch; }
 .lamina .consigna { font-size: var(--t-lead); }
@@ -171,7 +167,6 @@ body.laTop #top { position: fixed; top: 0; left: 0; right: 0; }
       <button id="bSig" class="tboton" title="Siguiente (→)"><span class="txt">Siguiente</span><span aria-hidden="true">→</span></button>
     </nav>
     <div id="prog" aria-hidden="true"></div>
-    <button id="crono" class="tboton" title="Cronómetro de la sección: clic para iniciar o pausar">0:00</button>
     <span id="guard" role="status">Conectando…</span>
   </header>
 
@@ -206,11 +201,10 @@ body.laTop #top { position: fixed; top: 0; left: 0; right: 0; }
      Una <section> por pantalla, en orden, con:
        data-tipo   intro | obj | act | res | tarea   (da el color y el nombre)
        data-titulo título de la sección
-       data-min    minutos (el cronómetro cuenta hacia atrás)
      Ventanas: un botón con data-ventana="x" abre el <template id="v-x">.
      ===================================================================== -->
 <div id="contenido" hidden>
-  <section data-tipo="intro" data-titulo="¿Cómo te llamas?" data-min="5">
+  <section data-tipo="intro" data-titulo="¿Cómo te llamas?">
     <p class="consigna">Mira a tu compañero y responde en voz alta.</p>
     <ul class="fichas">
       <li><span class="es">Hola, me llamo…</span></li>
@@ -220,7 +214,7 @@ body.laTop #top { position: fixed; top: 0; left: 0; right: 0; }
     <p class="mano">¡Bienvenido a la clase!</p>
   </section>
 
-  <section data-tipo="obj" data-titulo="Hoy vas a poder" data-min="3">
+  <section data-tipo="obj" data-titulo="Hoy vas a poder">
     <ol>
       <li>Saludar y despedirte.</li>
       <li>Decir tu nombre y de dónde eres.</li>
@@ -228,20 +222,20 @@ body.laTop #top { position: fixed; top: 0; left: 0; right: 0; }
     </ol>
   </section>
 
-  <section data-tipo="act" data-titulo="Preséntate" data-min="10">
+  <section data-tipo="act" data-titulo="Preséntate">
     <p class="consigna">Completa en voz alta con tus datos.</p>
     <p><span class="es">Me llamo ___ y soy de ___.</span></p>
     <p class="ayuda">¿Dudas con <span class="es">ser</span>? <button class="btn btn--ghost btn--sm" type="button" data-ventana="ser">Ver el verbo</button></p>
   </section>
 
-  <section data-tipo="res" data-titulo="Lo que aprendiste" data-min="4">
+  <section data-tipo="res" data-titulo="Lo que aprendiste">
     <ul class="fichas">
       <li><span class="es">¿Cómo te llamas?</span> → <span class="es">Me llamo Ana.</span></li>
       <li><span class="es">¿De dónde eres?</span> → <span class="es">Soy de Bogotá.</span></li>
     </ul>
   </section>
 
-  <section data-tipo="tarea" data-titulo="Para la próxima clase" data-min="3">
+  <section data-tipo="tarea" data-titulo="Para la próxima clase">
     <p class="consigna">Graba un audio de 30 segundos presentándote.</p>
   </section>
 
@@ -262,7 +256,7 @@ const CLASE = {
   titulo: 'Primer día',
   idioma: 'Español',
   nivel: 'A1',
-  tema: 'Saludos y presentaciones · 25 min'
+  tema: 'Saludos y presentaciones · Expresión oral'
 };
 
 (() => {
@@ -278,7 +272,7 @@ const CLASE = {
   };
   const SECS = [...document.querySelectorAll('#contenido > section')].map((s, i) => ({
     i, tipo: TIPOS[s.dataset.tipo] ? s.dataset.tipo : 'act',
-    titulo: s.dataset.titulo || '', min: Math.max(0, +s.dataset.min || 0), html: s.innerHTML
+    titulo: s.dataset.titulo || '', html: s.innerHTML
   }));
   const estado = { pantalla: 0, hechas: [] };
   const app = $('#app'), lamina = $('#lamina'), guard = $('#guard');
@@ -296,7 +290,7 @@ const CLASE = {
     lamina.style.setProperty('--tc', t.c);
     lamina.innerHTML =
       '<div class="cabeza"><span class="etiqueta">' + t.nombre + '</span>' +
-      (s.min ? '<span class="min">' + s.min + ' MIN</span>' : '') + '</div>' +
+      '</div>' +
       '<h2 tabindex="-1">' + esc(s.titulo) + '</h2>' + s.html +
       '<div class="lamina-pie"><span class="ayuda">' + (s.i + 1) + ' de ' + SECS.length + '</span>' +
       (s.i < SECS.length - 1 ? '<button class="btn btn--primary" type="button" data-ir="sig">Siguiente</button>' : '') + '</div>';
@@ -306,7 +300,7 @@ const CLASE = {
       (x.i === estado.pantalla ? ' aria-current="step"' : '') +
       (estado.hechas.includes(x.i) ? ' class="hecha"' : '') + '>' +
       '<span class="num">' + (x.i + 1) + '</span>' +
-      '<span class="que"><small>' + TIPOS[x.tipo].nombre + (x.min ? ' · ' + x.min + ' min' : '') + '</small><b>' + esc(x.titulo) + '</b></span></button>'
+      '<span class="que"><small>' + TIPOS[x.tipo].nombre + '</small><b>' + esc(x.titulo) + '</b></span></button>'
     ).join('');
     $('#prog').innerHTML = SECS.map(x =>
       '<span class="' + (estado.hechas.includes(x.i) ? 'hecha' : '') + (x.i === estado.pantalla ? ' ahora' : '') + '"></span>').join('');
@@ -321,7 +315,6 @@ const CLASE = {
     /* pintar() rehace la lámina y el índice: el foco que estaba allí se lleva al título o a la sección actual */
     const a = document.activeElement;
     const enIndice = a && a.closest && a.closest('#indice'), enLamina = a && a.closest && a.closest('#lamina');
-    reiniciaCrono();
     pintar();
     $('#escena').scrollTop = 0;
     if (enIndice && !app.classList.contains('plegado')) $('#indice [aria-current]').focus();
@@ -352,24 +345,6 @@ const CLASE = {
       if (d.pantalla !== estado.pantalla) irA(d.pantalla, true); else pintar();
     });
   }
-
-  /* ---------- cronómetro ---------- */
-  let resta = 0, tic = null;
-  const cr = $('#crono');
-  function pintaCrono() {
-    const a = Math.abs(resta), m = a / 60 | 0, s = String(a % 60).padStart(2, '0');
-    cr.textContent = (resta < 0 ? '+' : '') + m + ':' + s;
-    cr.classList.toggle('pasa', resta < 0);
-  }
-  function reiniciaCrono() {
-    clearInterval(tic); tic = null; cr.classList.remove('corre');
-    resta = SECS[estado.pantalla].min * 60; pintaCrono();
-  }
-  cr.addEventListener('click', () => {
-    if (tic) { clearInterval(tic); tic = null; cr.classList.remove('corre'); return; }
-    cr.classList.add('corre');
-    tic = setInterval(() => { resta--; pintaCrono(); }, 1000);
-  });
 
   /* ---------- menú lateral ---------- */
   function plegar(si) {
@@ -428,7 +403,6 @@ const CLASE = {
     else if (e.key === 's' || e.key === 'S') plegar(!app.classList.contains('plegado'));
   });
 
-  reiniciaCrono();
   pintar();
   conectar();
 })();

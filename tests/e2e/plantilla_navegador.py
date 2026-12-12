@@ -31,7 +31,7 @@ RUTA = "/herramientas/plantilla-tablero.html"
 PLANTILLA = Path(__file__).resolve().parents[2] / "herramientas" / "plantilla-tablero.html"
 TABLERO = "a1-pase-por-favor"  # cualquier cargador publicado sirve
 CLAVE = os.urandom(32)
-ESTRUCTURA = ["app", "top", "bMenu", "lado", "indice", "escena", "lamina", "velo", "popup", "popC", "prog", "crono", "guard"]
+ESTRUCTURA = ["app", "top", "bMenu", "lado", "indice", "escena", "lamina", "velo", "popup", "popC", "prog", "guard"]
 
 # Una sala falsa: window.claude.use('db') con documentos en memoria y oyentes
 SALA_FALSA = """
@@ -95,11 +95,7 @@ def main() -> int:
             page.click("#bMenu")
             assert "plegado" not in (page.get_attribute("#app", "class") or "")
 
-            antes = page.inner_text("#crono")
-            page.click("#crono")
-            page.wait_for_timeout(1300)
-            assert page.inner_text("#crono") != antes, "el cronómetro no corre"
-            page.click("#crono")
+            assert page.locator("#crono").count() == 0, "los tableros ya no llevan cronómetro"
 
             page.locator("#indice button").nth(2).click()
             page.locator("#lamina [data-ventana]").first.click()

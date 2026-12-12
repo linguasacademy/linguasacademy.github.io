@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script src="assets/i18n.js?v=2026120911"></script>
+<script src="assets/i18n.js?v=2026121201"></script>
 <title data-i18n="cat.meta.titulo">Catálogo de tableros · Lingua's Academy</title>
 <meta name="description" data-i18n-content="cat.meta.desc" content="Catálogo de tableros de clase de Lingua's Academy por idioma y nivel. Prueba uno gratis.">
 <meta name="theme-color" content="#FFFFFF">
@@ -54,7 +54,7 @@
 
 /* filtros */
 .filtros {
-  display: grid; grid-template-columns: minmax(220px, 2fr) repeat(2, minmax(160px, 1fr)) auto; gap: 16px; align-items: end; margin-bottom: 16px;
+  display: grid; grid-template-columns: minmax(220px, 2fr) repeat(3, minmax(150px, 1fr)) auto; gap: 16px; align-items: end; margin-bottom: 16px;
   padding: 18px 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md);
   box-shadow: 0 10px 24px -22px rgba(30, 63, 47,.25);
 }
@@ -265,6 +265,10 @@
             <input id="b-texto" name="texto" type="search" autocomplete="off" data-i18n-placeholder="cat.f.buscarEj" placeholder="Ej. restaurante, pasado, familia, subjuntivo…">
           </div>
           <div class="field">
+            <label for="b-habilidad" data-i18n="cat.f.habilidad">Habilidad</label>
+            <select id="b-habilidad" name="habilidad"><option value="" data-i18n="cat.f.cualquierHab">Todas las habilidades</option><option value="comprension-oral" data-i18n="hab.comprension-oral">Comprensión oral</option><option value="expresion-oral" data-i18n="hab.expresion-oral">Expresión oral</option><option value="interaccion-oral" data-i18n="hab.interaccion-oral">Interacción oral</option><option value="comprension-lectora" data-i18n="hab.comprension-lectora">Comprensión lectora</option><option value="expresion-escrita" data-i18n="hab.expresion-escrita">Expresión escrita</option></select>
+          </div>
+          <div class="field">
             <label for="b-consignas" data-i18n="cat.f.consignas">Consignas en</label>
             <select id="b-consignas" name="consignas"><option value="" data-i18n="cat.f.cualquiera">Cualquier idioma</option><option value="en" data-i18n="cat.f.ingles">Inglés</option><option value="pt" data-i18n="cat.f.portugues">Portugués</option><option value="es" data-i18n="cat.f.espanol">Español</option></select>
           </div>
@@ -319,7 +323,7 @@
   </div>
 </template>
 
-<script src="assets/catalogo.js?v=2026112901"></script>
+<script src="assets/catalogo.js?v=2026121201"></script>
 <script src="practica/indice.js?v=2026121203"></script>
 <script src="assets/site.js?v=2026120101"></script>
 <script src="assets/fb.js?v=2026111802"></script>
@@ -421,7 +425,7 @@
   const url = new URLSearchParams(rawSearch);
   let idioma = ['es', 'en', 'pt'].includes(url.get('idioma')) ? url.get('idioma') : 'es';
   const form = $('[data-filtros]');
-  ['nivel', 'consignas', 'publico', 'texto'].forEach(k => { if (url.get(k)) form.elements[k].value = url.get(k); });
+  ['nivel', 'habilidad', 'consignas', 'publico', 'texto'].forEach(k => { if (url.get(k)) form.elements[k].value = url.get(k); });
   if (url.get('vivo') === '1') form.elements.vivo.checked = true;
 
   /* Rango de cada idioma: siempre A1–C2; los niveles que aún no tienen tableros se marcan «pronto».
@@ -465,7 +469,7 @@
     const p = new URLSearchParams();
     if (idioma !== 'es') p.set('idioma', idioma);
     const ql = new URLSearchParams(location.search).get('lang');
-    for (const k of ['nivel', 'consignas', 'publico', 'texto']) if (f[k]) p.set(k, f[k]);
+    for (const k of ['nivel', 'habilidad', 'consignas', 'publico', 'texto']) if (f[k]) p.set(k, f[k]);
     if (f.vivo) p.set('vivo', '1');
     if (ql) p.set('lang', ql);
     const qs = p.toString() ? '?' + p : '';
@@ -478,6 +482,15 @@
     en: '<svg class="flag flag--sm" viewBox="0 0 32 24" aria-hidden="true"><rect width="32" height="24" fill="#012169"></rect><path d="M0 0L32 24M32 0L0 24" stroke="#FFF" stroke-width="4.5"></path><path d="M0 0L32 24M32 0L0 24" stroke="#C8102E" stroke-width="2"></path><path d="M16 0v24M0 12h32" stroke="#FFF" stroke-width="7"></path><path d="M16 0v24M0 12h32" stroke="#C8102E" stroke-width="4"></path></svg>',
     pt: '<svg class="flag flag--sm" viewBox="0 0 32 24" aria-hidden="true"><rect width="32" height="24" fill="#009B3A"></rect><polygon points="16,3 29,12 16,21 3,12" fill="#FEDF00"></polygon><circle cx="16" cy="12" r="4.5" fill="#002776"></circle></svg>'
   };
+  /* Lucide (ISC): headphones, mic, messages-square, book-open, pencil · una por habilidad (12 dic. 2026) */
+  const ICON_HABILIDAD = {
+    'comprension-oral': '<svg class="tag__ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>',
+    'expresion-oral': '<svg class="tag__ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg>',
+    'interaccion-oral': '<svg class="tag__ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/></svg>',
+    'comprension-lectora': '<svg class="tag__ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>',
+    'expresion-escrita': '<svg class="tag__ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>'
+  };
+  const NOMBRE_HABILIDAD = {"comprension-oral": "Comprensión oral", "expresion-oral": "Expresión oral", "interaccion-oral": "Interacción oral", "comprension-lectora": "Comprensión lectora", "expresion-escrita": "Expresión escrita"};
   const ICON_PUBLICO = {
     ninos: '<svg class="tag__ico" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.3l-3.8 2 .7-4.3-3.1-3 4.3-.6z"></path></svg>',
     adultos: '<svg class="tag__ico" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5" r="3"></circle><path d="M2.5 14c.6-2.6 2.8-4 5.5-4s4.9 1.4 5.5 4"></path></svg>'
@@ -637,6 +650,12 @@
 
     /* etiquetas */
     const m = el('div', 't__meta');
+    if (t.habilidad && ICON_HABILIDAD[t.habilidad]) {
+      const hTag = el('span', 'tag tag--ico tag--habilidad');
+      hTag.innerHTML = ICON_HABILIDAD[t.habilidad] + '<span></span>';
+      hTag.querySelector('span').textContent = tr('hab.' + t.habilidad, NOMBRE_HABILIDAD[t.habilidad]);
+      m.appendChild(hTag);
+    }
     const cTag = el('span', 'tag tag--flag');
     cTag.innerHTML = (FLAGS[t.consignas] || '') + '<span></span>';
     cTag.querySelector('span').textContent = fmt(tr('cat.consignasEn', 'Consignas en {idioma}'), { idioma: idiomaNombre(t.consignas) });
@@ -733,18 +752,19 @@
     const txt = sinTildes(f.texto || '').trim();
     const hay = delIdioma.filter(t =>
       (!f.nivel || t.nivel === f.nivel) &&
+      (!f.habilidad || t.habilidad === f.habilidad) &&
       (!f.consignas || t.consignas === f.consignas) &&
       (!f.publico || (f.publico === 'prueba' ? t.prueba : t.publico === f.publico)) &&
       (!f.vivo || t.vivo) &&
       (!txt || sinTildes(t.titulo + ' ' + t.desc + ' ' + notaDe(t)).includes(txt))
     );
-    const filtrando = !!(f.nivel || f.consignas || f.publico || f.vivo || txt);
+    const filtrando = !!(f.nivel || f.habilidad || f.consignas || f.publico || f.vivo || txt);
     $('[data-limpiar]').hidden = !filtrando;
     /* el número solo aparece como resultado de una búsqueda o un filtro */
     $('[data-resumen]').textContent = !filtrando ? '' : hay.length === 1 ? nTableros(1)
       : fmt(tr('cat.nConFiltros', '{n} tableros con estos filtros'), { n: hay.length });
 
-    const soloOtros = !!(f.consignas || f.publico || f.vivo || txt);
+    const soloOtros = !!(f.habilidad || f.consignas || f.publico || f.vivo || txt);
     const nivelVacio = f.nivel && !delIdioma.some(t => t.nivel === f.nivel);
     if (nivelVacio) $('[data-resumen]').textContent = fmt(tr('cat.pronto.resumen', 'Los tableros de {nivel} llegan pronto.'), { nivel: f.nivel });
     if (!hay.length && !nivelVacio) {
