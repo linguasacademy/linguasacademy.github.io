@@ -28,7 +28,8 @@ window.PRACTICA_INDICE = [
   "b2-si-el-bosque-hablara",
   "c1-con-todo-respeto",
   "c1-todos-y-todas",
-  "c2-por-mas-que-me-digan"
+  "c2-por-mas-que-me-digan",
+  "c2-segun-la-ponente"
 ];
 window.PRACTICA_META = {
   "a1-como-se-escribe": {"tematica": "presentaciones", "nivel": "A1", "items": 36},
@@ -59,5 +60,6 @@ window.PRACTICA_META = {
   "b2-si-el-bosque-hablara": {"tematica": "hipotesis", "nivel": "B2", "items": 40},
   "c1-con-todo-respeto": {"tematica": "trabajo", "nivel": "C1", "items": 36},
   "c1-todos-y-todas": {"tematica": "opiniones", "nivel": "C1", "items": 36},
-  "c2-por-mas-que-me-digan": {"tematica": "ocio", "nivel": "C2", "items": 34}
+  "c2-por-mas-que-me-digan": {"tematica": "ocio", "nivel": "C2", "items": 34},
+  "c2-segun-la-ponente": {"tematica": "estudios", "nivel": "C2", "items": 36}
 };
