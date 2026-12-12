@@ -70,7 +70,7 @@ Abre `http://localhost:8000/originales/a1-tema.html` en el computador y con el t
 
 ## 4b. Todo el tablero en español, inglés (y portugués)
 
-Desde el 9 dic. 2026 el selector **ES / EN** (y **PT** si las consignas originales están en portugués) cambia **todo** el tablero, no solo las consignas: menú lateral, etiquetas (ACTIVIDAD / ACTIVITY), botones (Hecha / Done, Comprobar / Check), avisos de acierto y error, pistas y la misión. Lo que el estudiante aprende (diálogos, frases modelo, lecturas en la lengua meta) no cambia. En español, las traducciones paralelas de un diálogo o una frase quedan vacías en vez de repetir la misma frase. Los mandos del profe siguen en español.
+Desde el 12 dic. 2026 todos los tableros traen **ES / EN / PT** (`herramientas/lenguas/lenguas.js` arma siempre las tres; antes PT solo venía en los de consignas en portugués). Desde el 9 dic. 2026 el selector cambia **todo** el tablero, no solo las consignas: menú lateral, etiquetas (ACTIVIDAD / ACTIVITY), botones (Hecha / Done, Comprobar / Check), avisos de acierto y error, pistas y la misión. Lo que el estudiante aprende (diálogos, frases modelo, lecturas en la lengua meta) no cambia. En español, las traducciones paralelas de un diálogo o una frase quedan vacías en vez de repetir la misma frase. Los mandos del profe siguen en español.
 
 Cómo funciona: el tablero lleva dentro de su cifrado una copia de su script principal ya traducida a cada lengua (`<script type="text/plain" id="laMotor-es">`…) y `window.LA_LENGUAS`. Al cambiar de lengua se guarda la elección y la página se recarga; el avance sigue en la sala o en la cuenta, y en la sala en vivo el estudiante recarga con la lengua del profe.
 
