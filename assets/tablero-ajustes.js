@@ -406,6 +406,40 @@
     }
   }
 
+  /* ---------- 1f · sin duración ni subtítulo (12 dic. 2026) ----------
+     Pedido de Arley: los tableros ya no son una clase de 50 minutos sino temáticas
+     para desarrollar una habilidad. Se quitan en todos los tableros publicados:
+     el cronómetro de la barra (#crono), los minutos de cada sección (lámina y
+     mapa lateral), la duración de la ficha y la línea «para qué» (.instr__para)
+     que iba en negrita sobre los pasos de la consigna. Los pasos se quedan. */
+  (function () {
+    var css = D.createElement('style');
+    css.textContent = '#crono,.tagrow .min,.cabeza .min,.instr__para{display:none!important}';
+    (D.head || D.documentElement).appendChild(css);
+    var MIN = /\s*[·•|-]?\s*\d{1,3}\s*(?:MIN|min|minutos|minutes)\b\.?/g;
+    function limpiar(raiz) {
+      if (!raiz) return;
+      var tw = D.createTreeWalker(raiz, 4, null), n, cambia = [];
+      while ((n = tw.nextNode())) { MIN.lastIndex = 0; if (MIN.test(n.nodeValue)) cambia.push(n); }
+      cambia.forEach(function (t) { t.nodeValue = t.nodeValue.replace(MIN, ''); });
+    }
+    function mirar() {
+      var lado = D.getElementById('lado');
+      if (!lado) { setTimeout(mirar, 300); return; }
+      var todo = function () { limpiar(lado); var tr = D.querySelectorAll('.tagrow,.cabeza'); for (var i = 0; i < tr.length; i++) limpiar(tr[i]); };
+      todo();
+      if (W.MutationObserver) {
+        var ob = new MutationObserver(function () { ob.disconnect(); todo(); seguir(); });
+        var seguir = function () {
+          ob.observe(lado, { childList: true, subtree: true, characterData: true });
+          var lam = D.getElementById('lamina'); if (lam) ob.observe(lam, { childList: true, subtree: true });
+        };
+        seguir();
+      }
+    }
+    if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', mirar); else mirar();
+  })();
+
   /* ---------- 2 · enlace de la tarea con entrega ---------- */
   var NOMBRE = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
   var q = new URLSearchParams(location.search);
