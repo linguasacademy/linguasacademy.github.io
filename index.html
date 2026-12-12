@@ -6,7 +6,7 @@
 <script>document.documentElement.classList.add('js');
 /* El título entra palabra por palabra; si algo falla, a los 2,5 s se muestra igual */
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('escribe'); setTimeout(() => document.documentElement.classList.remove('escribe'), 2500); }</script>
-<script src="assets/i18n.js?v=2026120911"></script>
+<script src="assets/i18n.js?v=2026121201"></script>
 <title data-i18n="meta.titulo">Lingua's Academy · La clase de mañana ya está lista</title>
 <meta name="description" content="Tableros interactivos para profes de idiomas: abres uno, compartes un enlace y empieza la clase, con actividades, juego y tarea." data-i18n-content="meta.descripcion">
 <meta name="theme-color" content="#FFFFFF">
@@ -15,7 +15,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="pt_BR">
 <meta property="og:title" content="Lingua's Academy · La clase de mañana ya está lista" data-i18n-content="meta.titulo">
-<meta property="og:description" content="Tableros de clase para profes de idiomas: 50 minutos con actividades, juego y tarea, para proyectar o abrir en sala en vivo." data-i18n-content="meta.og_descripcion">
+<meta property="og:description" content="Tableros interactivos para profes de idiomas, organizados por habilidad: actividades, juego y tarea, para proyectar o abrir en sala en vivo." data-i18n-content="meta.og_descripcion">
 <meta property="og:image" content="https://images.unsplash.com/photo-1730343464372-77500ccd307a?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=70">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -80,14 +80,12 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 .momento h3 { font: 500 28px/1.15 var(--f-display); }
 .momento__desc { color: var(--ink-2); }
 
-/* ruta de la clase, compacta, dentro de «en vivo» */
+/* habilidades, compactas, dentro de «en vivo» */
 .ruta { display: flex; flex-direction: column; gap: 14px; }
 .vivo__text .ruta__suma { font-size: 28px; color: #FFD27A; transform: rotate(-2deg); transform-origin: left center; }
 .ruta__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .ruta__lista li { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(243,239,230,.24); background: rgba(243,239,230,.06); color: var(--on-night); font-size: 15px; font-weight: 500; white-space: nowrap; }
 .ruta__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
-.ruta__min { font: 500 13px/1 var(--f-mono); color: var(--c); }
-.ruta__min::after { content: ' min'; }
 
 /* una clase por dentro */
 .clase { background: var(--card); border-block: 1px solid var(--line); }
@@ -307,12 +305,13 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
         <h2 class="t2" id="h-vivo" data-i18n="vivo.titulo">Tú conduces. Tu estudiante responde.</h2>
         <p data-i18n="vivo.texto">Abres una sala, pegas el enlace en el chat y tu estudiante entra sin crear cuenta. Cuando tú avanzas, su pantalla avanza contigo.</p>
         <div class="ruta">
-          <p class="mano ruta__suma" id="h-ruta" data-i18n="ruta.suma">5 + 42 + 2 + 1 = 50 minutos</p>
+          <p class="mano ruta__suma" id="h-ruta" data-i18n="ruta.suma">una habilidad en cada tablero</p>
           <ol class="ruta__lista" aria-labelledby="h-ruta">
-            <li style="--c: #F4A592"><span class="ruta__dot" aria-hidden="true"></span><span data-i18n="ruta.1">Introducción</span><span class="ruta__min">5</span></li>
-            <li style="--c: #8EC1EE"><span class="ruta__dot" aria-hidden="true"></span><span data-i18n="ruta.3">Contenido</span><span class="ruta__min">42</span></li>
-            <li style="--c: #C9AAF0"><span class="ruta__dot" aria-hidden="true"></span><span data-i18n="ruta.4">Resumen</span><span class="ruta__min">2</span></li>
-            <li style="--c: #7FD3B4"><span class="ruta__dot" aria-hidden="true"></span><span data-i18n="ruta.5">Tarea</span><span class="ruta__min">1</span></li>
+            <li style="--c: #8EC1EE"><span class="ruta__dot" aria-hidden="true"></span><span data-i18n="ruta.1">Comprensión oral</span></li>
+            <li style="--c: #F4A592"><span class="ruta__dot" aria-hidden="true"></span><span data-i18n="ruta.3">Expresión oral</span></li>
+            <li style="--c: #FFD27A"><span class="ruta__dot" aria-hidden="true"></span><span data-i18n="ruta.4">Interacción oral</span></li>
+            <li style="--c: #C9AAF0"><span class="ruta__dot" aria-hidden="true"></span><span data-i18n="ruta.5">Comprensión lectora</span></li>
+            <li style="--c: #7FD3B4"><span class="ruta__dot" aria-hidden="true"></span><span data-i18n="ruta.6">Expresión escrita</span></li>
           </ol>
         </div>
       </div>
@@ -410,9 +409,9 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
             <p class="mano" data-i18n="clase.1.mano">cinco minutos antes</p>
           </div>
           <h3 data-i18n="clase.1.titulo">Eliges el tablero</h3>
-          <p class="momento__desc" data-i18n="clase.1.desc">Buscas por tema, por nivel o por el idioma de tu estudiante. No hay nada que imprimir ni que armar.</p>
+          <p class="momento__desc" data-i18n="clase.1.desc">Buscas por tema, por habilidad, por nivel o por el idioma de tu estudiante. No hay nada que imprimir ni que armar.</p>
           <div class="momento__ui" aria-hidden="true">
-            <div class="ui-row"><span class="ui-pill" data-i18n="clase.1.ui1">A2 · Adultos</span><span class="ui-pill">50 min</span></div>
+            <div class="ui-row"><span class="ui-pill" data-i18n="clase.1.ui1">A2 · Adultos</span><span class="ui-pill" data-i18n="hab.interaccion-oral">Interacción oral</span></div>
             <div class="ui-title">¿A cómo está la piña?</div>
             <div class="ui-row"><span class="muted">«Me da dos libras, por favor»</span><span class="ui-pill ui-pill--cta" data-i18n="clase.1.ui2">Abrir</span></div>
           </div>
@@ -497,7 +496,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
   </div>
 </footer>
 
-<script src="assets/catalogo.js?v=2026112901" defer></script>
+<script src="assets/catalogo.js?v=2026121201" defer></script>
 <script src="assets/site.js?v=2026120101"></script>
 <script src="assets/fb.js?v=2026111802"></script>
 <script src="assets/auth.js?v=2026120901"></script>

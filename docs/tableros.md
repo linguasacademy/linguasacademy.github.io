@@ -16,7 +16,7 @@ cp herramientas/plantilla-tablero.html originales/a1-tema.html
 **La ficha**, al principio del último `<script>`:
 
 ```js
-const CLASE = { titulo: 'Primer día', idioma: 'Español', nivel: 'A1', tema: 'Saludos y presentaciones · 25 min' };
+const CLASE = { titulo: 'Primer día', idioma: 'Español', nivel: 'A1', tema: 'Saludos y presentaciones · Expresión oral' };
 ```
 
 También el `<title>` con el mismo título.
@@ -24,7 +24,7 @@ También el `<title>` con el mismo título.
 **Las secciones**, dentro de `<div id="contenido">`. Una `<section>` por pantalla, en orden:
 
 ```html
-<section data-tipo="act" data-titulo="Preséntate" data-min="10">
+<section data-tipo="act" data-titulo="Preséntate">
   <p class="consigna">Completa en voz alta con tus datos.</p>
   <ul class="fichas"><li><span class="es">Me llamo…</span></li></ul>
 </section>
@@ -38,7 +38,7 @@ También el `<title>` con el mismo título.
 | `res` | Resumen | hoja |
 | `tarea` | Tarea | bosque |
 
-`data-min` son los minutos que cuenta el cronómetro de esa sección.
+Los tableros no llevan minutos ni cronómetro (Arley, 12 dic. 2026: cada tablero desarrolla una habilidad, no es una clase de 50 minutos). La habilidad va en `assets/catalogo.js` (`habilidad`). Un `data-min` que quede en un original viejo se ignora.
 
 ## 3. Piezas que puedes usar dentro de una sección
 
