@@ -6,7 +6,7 @@ let html=fs.readFileSync(ORIG,'utf8');
 const D=JSON.parse(fs.readFileSync(DICT,'utf8'));
 const PH='\u0000';
 const {trozosDe}=require('./trozos-lib.js');
-const LENGUAS=BASE==='pt'?['es','en','pt']:['es','en'];
+const LENGUAS=['es','en','pt']; // 12 dic. 2026: todos los tableros con ES / EN / PT (Arley)
 const otras=LENGUAS.filter(l=>l!==BASE);
 // glosas paralelas: si la traducción repite una frase que ya está en la lengua meta del tablero, se deja vacía
 const tok=t=>new Set((t.toLowerCase().replace(/<[^>]*>/g,' ').match(/[\p{L}]+/gu)||[]));

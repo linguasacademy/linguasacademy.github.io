@@ -69,8 +69,9 @@ DB_URL = "https://linguas-tableros-default-rtdb.firebaseio.com"
 NOMBRE_RE = re.compile(r"^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$")
 NIVELES = ["A1", "A2", "B1", "B2", "C1", "C2"]
 IDIOMAS = ["es", "en", "pt"]
+HABILIDADES = ["comprension-oral", "expresion-oral", "interaccion-oral", "comprension-lectora", "expresion-escrita"]
 PREFIJO = {"es": "", "en": "en-", "pt": "pt-"}
-CAMPOS = ["archivo", "idioma", "nivel", "titulo", "desc", "consignas", "publico", "prueba", "vivo",
+CAMPOS = ["archivo", "idioma", "nivel", "habilidad", "titulo", "desc", "consignas", "publico", "prueba", "vivo",
           "nota", "notaEn", "notaPt", "foto", "fotoAutor", "fotoPagina", "fotoAlt"]
 EN_GHA = os.environ.get("GITHUB_ACTIONS") == "true"
 
@@ -337,11 +338,13 @@ def cmd_agregar(a) -> None:
         entrada["desc"] = a.desc
     elif a.tema or a.gramatica:
         entrada["desc"] = ": ".join(x for x in (a.tema, a.gramatica) if x)
-    for campo, valor in (("consignas", a.consignas), ("publico", a.publico), ("nota", a.nota),
+    for campo, valor in (("habilidad", a.habilidad), ("consignas", a.consignas), ("publico", a.publico), ("nota", a.nota),
                          ("notaEn", a.nota_en), ("notaPt", a.nota_pt), ("foto", a.foto),
                          ("fotoAutor", a.foto_autor), ("fotoPagina", a.foto_pagina), ("fotoAlt", a.foto_alt)):
         if valor is not None:
             entrada[campo] = valor
+    if not entrada.get("habilidad"):
+        raise Fallo("Falta --habilidad: cada tablero desarrolla una habilidad (" + ", ".join(HABILIDADES) + ").")
     if a.prueba is not None:
         entrada["prueba"] = a.prueba
     if a.vivo is not None:
@@ -659,6 +662,8 @@ def main(argv=None) -> int:
     g.add_argument("--tema", help="tema de la clase (va en la descripción del catálogo)")
     g.add_argument("--gramatica", help="gramática (va en la descripción, tras el tema)")
     g.add_argument("--desc", help="descripción completa (sustituye a --tema/--gramatica)")
+    g.add_argument("--habilidad", choices=HABILIDADES,
+                   help="habilidad que desarrolla el tablero (obligatoria en un tablero nuevo)")
     g.add_argument("--consignas", choices=["es", "en", "pt"], help="idioma de las instrucciones")
     g.add_argument("--publico", choices=["adultos", "ninos"])
     g.add_argument("--prueba", type=si_no, metavar="sí|no", help="¿clase de prueba?")
