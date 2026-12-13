@@ -77,7 +77,7 @@
     function calcular() {
       var u = (W.devicePixelRatio || 1) / dpr0;   // zoom del navegador desde que abrió el tablero
       var w = W.innerWidth * u, h = W.innerHeight * u;
-      var z = w < 1024 ? 1 : Math.min(1.3, Math.max(1, Math.min(w / 1366, h / 760)));
+      var z = w < 1024 ? 1 : 0.9 * Math.min(1.3, Math.max(1, Math.min(w / 1366, h / 760)));   /* Arley, 13-dic 17:02: todo como con el navegador al 90 % */
       lamina.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3);
       if (W.__laRellenar) setTimeout(W.__laRellenar, 60);
     }
