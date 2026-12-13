@@ -820,3 +820,19 @@
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', arrancar); else arrancar();
 })();
+
+/* (13-dic-2026) Flechas de las páginas (.pager > .flecha): en algunos tableros
+   la flecha quedaba sin función porque el tablero buscaba «.der» y encontraba
+   antes una burbuja del chat con esa clase. Si la flecha no tiene onclick, se
+   pasa la página con el mando del propio tablero (_pager del nodo). Corre en
+   las dos pantallas: el estudiante recibe el mismo clic y pasa igual. */
+(function () {
+  var D = document;
+  D.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('.pager > .flecha');
+    if (!b || b.onclick || b.disabled) return;
+    var n = b.parentNode;
+    while (n && !n._pager) n = n.parentNode;
+    if (n && n._pager) n._pager.mover(b.classList.contains('izq') ? -1 : 1);
+  }, true);
+})();
