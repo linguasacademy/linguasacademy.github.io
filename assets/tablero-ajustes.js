@@ -57,6 +57,20 @@
     '@supports not selector(::-webkit-scrollbar){#lado,#indice{scrollbar-width:thin;scrollbar-color:rgba(30,63,47,.35) transparent}}';
   D.head.appendChild(sb);
 
+  /* ---------- 0 · todo el tablero al 90 % (13 dic. 2026, Arley) ----------
+     Arley ve mejor los tableros con el navegador al 90 %: se fija ese tamaño
+     para todos en computador (desde 1024 px de ancho). El alto sigue llenando
+     la ventana. En celular y tableta no se toca. */
+  (function noventa() {
+    function aplicar() {
+      var r = D.documentElement;
+      var z = W.innerWidth >= 1024 ? '0.9' : '';
+      if (r.style.zoom !== z) { r.style.zoom = z; }
+    }
+    aplicar();
+    W.addEventListener('resize', aplicar);
+  })();
+
   /* ---------- 1a · ajuste al tamaño de pantalla (fase 6, 8 dic. 2026) ----------
      Solo en los tableros que lo piden con <body data-ajuste="pantalla">
      (los hechos con herramientas/plantilla-tablero.html). Los ya publicados
