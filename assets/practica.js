@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026121404';
+  var VERSION = '2026121405';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -770,8 +770,9 @@
       var frente = r[lengua] != null ? r[lengua] : txt(r, 'es');
       var dorsoL = AP !== lengua && r[AP] != null ? AP : (r.en != null ? 'en' : (r.pt != null ? 'pt' : null));
       var dorso = dorsoL ? r[dorsoL] : '';
+      var larga = Math.max(String(frente).length, String(dorso || '').length + String(frente).length * .6) > 110;
       var b = h('button', {
-        type: 'button', class: 'pr-tarjeta', 'aria-pressed': 'false', 'data-i': i,
+        type: 'button', class: 'pr-tarjeta' + (larga ? ' pr-tarjeta--larga' : ''), 'aria-pressed': 'false', 'data-i': i,
         onclick: function () { var v = b.getAttribute('aria-pressed') === 'true'; b.setAttribute('aria-pressed', v ? 'false' : 'true'); }
       },
         h('span', { class: 'pr-tarjeta__cara' },
