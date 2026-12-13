@@ -514,11 +514,16 @@
   .pr-tarjeta--larga .pr-tarjeta__frente { font-size: 16.5px; line-height: 1.3; }
   .pr-tarjeta--larga .pr-tarjeta__dorso { font-size: 15px; line-height: 1.35; }
   .pr-tarjeta--larga .pr-tarjeta__modelo { font-size: 13.5px; }
-  .pr-video { grid-template-columns: minmax(0, auto) minmax(300px, 1fr); }
-  .pr-video__fig { width: min(100%, calc((100dvh - 330px) * 16 / 9), 640px); }
+  .pr-video { grid-template-columns: auto minmax(300px, 1fr); }
+  .pr-video__fig { width: min(calc((100dvh - 330px) * 16 / 9), 640px); }
   .pr-cla { gap: 10px; }
   .pr-cla__p { font-size: clamp(24px, 1.2vw + 16px, 32px); padding: 4px 18px; }
   .pr-cla__caja { min-height: 96px; padding: 10px 12px; gap: 6px; }
+  .pr-cla__carta { min-height: 48px; }
+  .pr-cla__dentro { gap: 4px; }
+  .pr-cla__chip { font-size: 14.5px; padding: 3px 9px; }
+  .pr-sopa__lista--2 { gap: 5px; }
+  .pr-sopa__lista--2 li { padding: 4px 10px; font-size: 15px; line-height: 1.25; }
   /* reto: el texto a la izquierda, la lista y el botón a la derecha */
   .pr-wrap.pr-col:has(.pr-reto), .pr-wrap.pr-col:has(.pr-fin) { max-width: calc(1100px + 2 * var(--gut)); }
   .pr-reto { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(240px, 1fr); column-gap: 28px; row-gap: 8px; align-items: start; }
@@ -527,7 +532,7 @@
   .pr-reto > .pr-revisa { grid-column: 2; grid-row: 2 / span 3; align-self: start; padding: 12px 16px; }
   .pr-reto .pr-consigna--h { font-size: clamp(19px, .8vw + 13px, 23px); }
   .pr-reto .pr-check li { min-height: 32px; gap: 10px; }
-  .pr-reto .pr-check label { font-size: 15.5px; }
+  .pr-reto .pr-check label { font-size: 15px; line-height: 1.3; }
   .pr-ruta__chips .pr-chip { padding-top: 6px; padding-bottom: 6px; }
   .pr-reto > .pr-acciones { grid-column: 2; grid-row: 5; align-self: center; }
   /* resultado: cifra, barras y envío a la izquierda; lo que salió bien y lo que hay que repasar a la derecha */
