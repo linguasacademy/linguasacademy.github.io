@@ -16,15 +16,17 @@
     ],
     ejercicios: [
       {
-        tipo: "empareja",
-        consigna: t("Une cada problema con su consejo.", "Match each problem with its advice.", "Ligue cada problema ao seu conselho."),
-        pares: [
-          ["Tengo miedo de hablar.", t("No tengas miedo.", "Don’t be afraid.", "Não tenha medo.")],
-          ["Siempre llego tarde.", t("No llegues tarde.", "Don’t arrive late.", "Não chegue atrasado.")],
-          ["Estoy preocupada.", t("No te preocupes.", "Don’t worry.", "Não se preocupe.")],
-          ["Miro el celular en la reunión.", t("No mires el celular.", "Don’t look at your phone.", "Não olhe o celular.")],
-          ["Leo muy rápido.", t("No leas rápido.", "Don’t read fast.", "Não leia rápido.")],
-          ["Estoy triste.", t("Llama a un amigo.", "Call a friend.", "Ligue para um amigo.")]
+        tipo: "sopa",
+        consigna: t("Busca las 8 palabras del mensaje del domingo: toca la primera letra y después la última.", "Find the 8 words from the Sunday message: tap the first letter, then the last.", "Encontre as 8 palavras da mensagem de domingo: toque a primeira letra e depois a última."),
+        items: [
+          { k: "miedo", g: t("Tengo ___ de hablar.", "fear", "medo") },
+          { k: "mensaje", g: t("El ___ del pastor se llama «No tengas miedo».", "the talk (at church)", "a mensagem") },
+          { k: "grupo", g: t("Habla con una persona del ___.", "group", "grupo") },
+          { k: "versículo", g: t("Lee un ___ cada mañana.", "Bible verse", "versículo") },
+          { k: "triste", g: t("No estoy feliz: estoy ___.", "sad", "triste") },
+          { k: "domingo", g: t("Ven otra vez el ___.", "Sunday", "domingo") },
+          { k: "amigo", g: t("Si estás triste, llama a un ___.", "friend", "amigo") },
+          { k: "celular", g: t("No mires el ___ en la reunión.", "mobile phone", "celular") }
         ]
       },
       {
@@ -50,33 +52,18 @@
         ]
       },
       {
-        tipo: "completa",
-        consigna: t("Completa con lo que dice el mensaje del domingo.", "Complete with what the Sunday message says.", "Complete com o que diz a mensagem de domingo."),
+        tipo: "clasifica",
+        consigna: t("¿Cómo es el consejo con «No…»? Pon cada verbo en su caja.", "How does the «No…» advice end? Put each verb in its box.", "Como fica o conselho com «No…»? Coloque cada verbo na sua caixa."),
+        grupos: [t("No …es  (como «no hables»)", "No …es  (like «no hables»)", "No …es  (como «no hables»)"), t("No …as  (como «no comas»)", "No …as  (like «no comas»)", "No …as  (como «no comas»)")],
         items: [
-          { p: "El mensaje se llama «No tengas ___».", g: g("The message is called «Don’t be afraid».", "A mensagem se chama «Não tenha medo»."), k: ["miedo"],
-            e: t("No tengas miedo.", "No tengas miedo.", "No tengas miedo."), h: t("Empieza con m.", "It starts with m.", "Começa com m.") },
-          { p: "Dios dice: «Yo estoy ___».", g: g("God says: «I am with you».", "Deus diz: «Eu estou com você»."), k: ["contigo"],
-            e: t("con + tigo = contigo.", "con + tigo = contigo.", "con + tigo = contigo."), h: t("Con tú → con…", "With you → con…", "Com você → con…") },
-          { p: "No mires solo los ___.", g: g("Don’t look only at the problems.", "Não olhe só os problemas."), k: ["problemas"],
-            e: t("los problemas.", "los problemas.", "los problemas."), h: t("Empieza con p.", "It starts with p.", "Começa com p.") },
-          { p: "Lee un ___ cada mañana.", g: g("Read a verse every morning.", "Leia um versículo toda manhã."), k: ["versículo", "versiculo"],
-            e: t("un versículo, con tilde en la í.", "un versículo, with an accent on the í.", "un versículo, com acento no í."), h: t("Una parte corta de la Biblia.", "A short part of the Bible.", "Uma parte curta da Bíblia.") },
-          { p: "Habla con una persona del ___.", g: g("Talk to a person from the group.", "Fale com uma pessoa do grupo."), k: ["grupo"],
-            e: t("del grupo.", "del grupo.", "del grupo."), h: t("Empieza con g.", "It starts with g.", "Começa com g.") },
-          { p: "El domingo, ven otra ___.", g: g("On Sunday, come again.", "No domingo, venha de novo."), k: ["vez"],
-            e: t("otra vez = de nuevo.", "otra vez = again.", "otra vez = de novo."), h: t("Tres letras.", "Three letters.", "Três letras.") }
-        ]
-      },
-      {
-        tipo: "ordena",
-        consigna: t("Ordena el consejo.", "Put the advice in order.", "Coloque o conselho em ordem."),
-        items: [
-          { k: "No te preocupes por todo.", g: g("Don’t worry about everything.", "Não se preocupe com tudo."), e: t("No + te + verbo.", "No + te + verb.", "No + te + verbo."), h: t("Empieza con No.", "Start with No.", "Comece com No.") },
-          { k: "No tengas miedo de hablar.", g: g("Don’t be afraid of speaking.", "Não tenha medo de falar."), e: t("Tener miedo de + infinitivo.", "Tener miedo de + infinitive.", "Tener miedo de + infinitivo."), h: t("Empieza con No.", "Start with No.", "Comece com No.") },
-          { k: "Lee un versículo cada mañana.", g: g("Read a verse every morning.", "Leia um versículo toda manhã."), e: t("Verbo + qué + cuándo.", "Verb + what + when.", "Verbo + o quê + quando."), h: t("Empieza con Lee.", "Start with Lee.", "Comece com Lee.") },
-          { k: "No mires el celular en la reunión.", g: g("Don’t look at your phone in the meeting.", "Não olhe o celular na reunião."), e: t("No + verbo + qué + dónde.", "No + verb + what + where.", "No + verbo + o quê + onde."), h: t("Empieza con No.", "Start with No.", "Comece com No.") },
-          { k: "Si estás triste, llama a un amigo.", g: g("If you are sad, call a friend.", "Se você está triste, ligue para um amigo."), e: t("Si + problema, consejo.", "Si + problem, advice.", "Si + problema, conselho."), h: t("Empieza con Si.", "Start with Si.", "Comece com Si.") },
-          { k: "Ven otra vez el domingo.", g: g("Come again on Sunday.", "Venha de novo no domingo."), e: t("Ven + otra vez + cuándo.", "Ven + again + when.", "Ven + de novo + quando."), h: t("Empieza con Ven.", "Start with Ven.", "Comece com Ven.") }
+          { p: "mirar", k: 0, e: t("-ar → no mires.", "-ar → no mires.", "-ar → no mires."), h: t("Termina en -ar.", "It ends in -ar.", "Termina em -ar.") },
+          { p: "leer", k: 1, e: t("-er → no leas.", "-er → no leas.", "-er → no leas."), h: t("Termina en -er.", "It ends in -er.", "Termina em -er.") },
+          { p: "llamar", k: 0, e: t("-ar → no llames.", "-ar → no llames.", "-ar → no llames."), h: t("Termina en -ar.", "It ends in -ar.", "Termina em -ar.") },
+          { p: "escribir", k: 1, e: t("-ir → no escribas.", "-ir → no escribas.", "-ir → no escribas."), h: t("-er y -ir van juntos.", "-er and -ir go together.", "-er e -ir vão juntos.") },
+          { p: "llegar", k: 0, e: t("-ar → no llegues (con u).", "-ar → no llegues (with u).", "-ar → no llegues (com u)."), h: t("Termina en -ar.", "It ends in -ar.", "Termina em -ar.") },
+          { p: "tener", k: 1, e: t("De «tengo»: no tengas.", "From «tengo»: no tengas.", "De «tengo»: no tengas."), h: t("Piensa en «yo tengo».", "Think of «yo tengo».", "Pense em «yo tengo».") },
+          { p: "preocuparse", k: 0, e: t("-ar → no te preocupes.", "-ar → no te preocupes.", "-ar → no te preocupes."), h: t("Quita «se»: preocupar.", "Take off «se»: preocupar.", "Tire o «se»: preocupar.") },
+          { p: "venir", k: 1, e: t("De «vengo»: no vengas.", "From «vengo»: no vengas.", "De «vengo»: no vengas."), h: t("Piensa en «yo vengo».", "Think of «yo vengo».", "Pense em «yo vengo».") }
         ]
       },
       {

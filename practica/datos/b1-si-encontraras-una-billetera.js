@@ -14,6 +14,19 @@
   ],
   ejercicios: [
     {
+      tipo: "video",
+      consigna: "Mira la noticia de Noticias Caracol (2 minutos) y responde. Puedes verla las veces que quieras.",
+      video: { id: "_UBVQCZeNoQ", inicio: 0, fin: 121, titulo: "Taxista devolvió billetera con mil dólares", canal: "Noticias Caracol" },
+      items: [
+        { p: "¿En qué ciudad pasó la historia?", o: ["En Cartagena", "En Barranquilla", "En Bogotá"], k: 0, seg: 0, e: "La noticia empieza: «En otras noticias de Cartagena…».", h: "Escucha la primera frase." },
+        { p: "¿Qué olvidó el turista en el taxi?", o: ["Un celular y el pasaporte", "Una billetera con mil dólares y tarjetas de crédito", "Una maleta con ropa"], k: 1, seg: 2, e: "Una billetera con 1.000 dólares, tarjetas de crédito y documentos.", h: "Escucha los primeros 15 segundos." },
+        { p: "¿Cuánto tiempo lleva Osvaldo Terán manejando taxi?", o: ["70 años", "Más de 45 años", "Un año"], k: 1, seg: 14, e: "Tiene 70 años de edad y más de 45 «frente al volante».", h: "Ojo: 70 es su edad." },
+        { p: "¿Desde dónde y hasta dónde llevó al turista?", o: ["Del aeropuerto al barrio Torices", "Del hotel a la playa", "Del centro al aeropuerto"], k: 0, seg: 24, e: "Lo transportó «desde el aeropuerto al barrio Torices».", h: "Escucha después de «turista extranjero»." },
+        { p: "¿Qué quiere el sindicato de taxistas de Cartagena?", o: ["Subir el precio de las carreras", "Cambiar la imagen de los taxistas", "Tener más turistas en la ciudad"], k: 1, seg: 60, e: "Busca «cambiar la imagen del gremio»: mostrar que los taxistas son buenos.", h: "Piensa en «la percepción»." },
+        { p: "¿Qué dijo el turista cuando recibió la billetera?", o: ["Que le faltaban las tarjetas", "Que iba a llamar a la policía", "Que no le faltaba nada y quería darle una recompensa"], k: 2, seg: 88, e: "«No hay absolutamente nada perdido… me gustaría darle una recompensa».", h: "Escucha casi al final." }
+      ]
+    },
+    {
       tipo: "elige",
       consigna: "Tu amiga te pide consejo. Elige la frase que le puedes enviar.",
       items: [
@@ -30,47 +43,19 @@
       ]
     },
     {
-      tipo: "empareja",
-      consigna: "Une cada situación con lo que harías.",
-      pares: [
-        ["Si encontrara una billetera,", "buscaría al dueño."],
-        ["Si el mesero me diera vueltas de más,", "se las devolvería."],
-        ["Si un perro me siguiera a casa,", "le buscaría la familia."],
-        ["Si el cajero me diera el doble,", "llamaría al banco."],
-        ["Si me ganara un viaje,", "saldría mañana mismo."],
-        ["Si la comida de mi suegra estuviera horrible,", "diría que estaba rica."],
-        ["Si le diera un golpe a un carro parqueado,", "dejaría una nota con mi número."],
-        ["Si un amigo me pidiera mentir,", "le diría que no."]
-      ]
-    },
-    {
-      tipo: "completa",
-      consigna: "Escribe la forma del verbo.",
+      tipo: "crucigrama",
+      consigna: "Lee cada definición y escribe la palabra en el crucigrama.",
       items: [
-        { p: "Si ___ (encontrar, yo) una billetera, la devolvería.", k: ["encontrara"], e: "encontraron → encontrara.", h: "Empieza por encontr-" },
-        { p: "Si yo fuera tú, se lo ___ (decir) al mesero.", k: ["diría"], e: "decir → diría.", h: "Empieza por dir-" },
-        { p: "Si ___ (tener, yo) tiempo, iría a la policía.", k: ["tuviera"], e: "tener → tuvieron → tuviera.", h: "Empieza por tuv-" },
-        { p: "¿Qué ___ (hacer, tú) con 40 millones?", k: ["harías"], e: "hacer → harías.", h: "Empieza por har-" },
-        { p: "Si ___ (poder, yo), la llevaría hoy mismo.", k: ["pudiera"], e: "poder → pudieron → pudiera.", h: "Empieza por pud-" },
-        { p: "Si me quedara con la plata, no ___ (poder, yo) dormir.", k: ["podría"], e: "poder → podría.", h: "Empieza por podr-" },
-        { p: "Si ___ (saber, yo) su número, lo llamaría.", k: ["supiera"], e: "saber → supiera.", h: "Empieza por sup-" },
-        { p: "En tu lugar, no ___ (tener, yo) miedo.", k: ["tendría"], e: "tener → tendría.", h: "Empieza por tendr-" },
-        { p: "Si el dueño me ___ (escribir), se la devolvería.", k: ["escribiera"], e: "escribieron → escribiera.", h: "Empieza por escrib-" },
-        { p: "Hoy me ___ (despertarse, yo) a las cinco por el ruido.", k: ["desperté"], e: "Despertarse = acordar (PT). Acordarse = lembrar-se.", h: "Empieza por desp-" }
-      ]
-    },
-    {
-      tipo: "ordena",
-      consigna: "Ordena las palabras y forma la frase.",
-      items: [
-        { k: "Si encontrara una billetera, la devolvería.", g: "lo imaginas", e: "Si + -ra, + -ía.", h: "Empieza por Si." },
-        { k: "Si yo fuera tú, se lo diría.", g: "un consejo", e: "Si yo fuera tú = se eu fosse você.", h: "Empieza por Si." },
-        { k: "Yo, en tu lugar, volvería al restaurante.", g: "en tu lugar = no seu lugar", e: "en tu lugar va entre comas.", h: "Empieza por Yo." },
-        { k: "¿Qué harías si nadie te viera?", g: "una pregunta", e: "Sin coma cuando si va después.", h: "Empieza por ¿Qué." },
-        { k: "Si tuviera tiempo, iría a la policía.", g: "tener → tuviera", e: "Si + -ra, + -ía.", h: "Empieza por Si." },
-        { k: "No podría dormir tranquilo con esa plata.", g: "poder → podría", e: "no va antes del verbo.", h: "Empieza por No." },
-        { k: "Si supiera su número, lo llamaría.", g: "saber → supiera", e: "lo va antes del verbo.", h: "Empieza por Si." },
-        { k: "Le di una buena propina al taxista.", g: "propina = gorjeta", e: "Le di… al taxista.", h: "Empieza por Le." }
+        { k: "billetera", c: "Donde guardas la plata, las tarjetas y la cédula.", e: "En Colombia, la cartera es el bolso." },
+        { k: "devolver", c: "Darle algo otra vez a su dueño.", e: "devolver → devolvería." },
+        { k: "recompensa", c: "Dinero o regalo que recibes por devolver algo perdido.", e: "Una recompensa por ser honesto." },
+        { k: "cédula", c: "Documento de identidad en Colombia.", e: "Con tilde: cédula." },
+        { k: "dueño", c: "La persona a la que pertenece algo.", e: "El dueño de la billetera." },
+        { k: "propina", c: "Dinero extra que le das al mesero o al taxista.", e: "Propina = gorjeta; no es soborno." },
+        { k: "vueltas", c: "El dinero que te devuelven cuando pagas con un billete grande.", e: "Las vueltas = o troco." },
+        { k: "tendría", c: "«Tener» con yo, en la parte de lo que harías.", e: "tener → tendr- + ía." },
+        { k: "pudiera", c: "«Poder» con yo, después de si.", e: "pudieron → pudiera." },
+        { k: "diría", c: "«Decir» con yo, en la parte de lo que harías.", e: "decir → dir- + ía." }
       ]
     },
     {
