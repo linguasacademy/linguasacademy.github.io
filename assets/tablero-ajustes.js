@@ -847,13 +847,21 @@
       var cr = c.getBoundingClientRect();
       if (ir.height < cr.height * 0.55) continue;   /* columna con mucho más que la foto */
       if (c.parentElement.getBoundingClientRect().height - cr.height < 24) continue;   /* ya llena su fila */
+      /* el centro es el de la parte de la columna que se VE (si el tablero
+         baja más que la ventana, la foto no se va debajo del borde) */
+      var esc = D.getElementById('escena'), z = zLam();
+      var fila = c.parentElement.getBoundingClientRect();
+      var visto = Math.min(fila.bottom, esc ? esc.getBoundingClientRect().bottom - 16 : fila.bottom);
+      var kids = c.children, top = Infinity, bot = -Infinity;
+      for (var k = 0; k < kids.length; k++) { var kr = kids[k].getBoundingClientRect(); if (!kr.height) continue; top = Math.min(top, kr.top); bot = Math.max(bot, kr.bottom); }
+      if (!isFinite(top)) continue;
+      var sobra = (visto - cr.top) - (bot - top);
       var cs = getComputedStyle(c);
       guardar(c);
       c.style.alignSelf = 'stretch';
-      if (!/flex/.test(cs.display) || /column/.test(cs.flexDirection)) {
-        c.style.display = 'flex'; c.style.flexDirection = 'column';
-        c.style.justifyContent = 'center'; c.style.alignItems = 'center';
-      } else { c.style.alignItems = 'center'; c.style.justifyContent = 'center'; }
+      c.style.display = 'flex'; c.style.flexDirection = 'column';
+      c.style.justifyContent = 'flex-start'; c.style.alignItems = 'center';
+      if (sobra > 8) c.style.paddingTop = (parseFloat(cs.paddingTop) + sobra / 2 / z) + 'px';
     }
   }
   function rellenar() {
