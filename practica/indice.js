@@ -69,11 +69,11 @@ window.PRACTICA_META = {
   "b1-te-llamo-y-no-contestas": {"tematica": "relatos", "nivel": "B1", "items": 32},
   "b1-y-que-te-dijo": {"tematica": "relatos", "nivel": "B1", "items": 33},
   "b1-y-si-llueve": {"tematica": "hipotesis", "nivel": "B1", "items": 32},
-  "b2-para-que-la-ciudad-respire": {"tematica": "ciudad", "nivel": "B2", "items": 45},
+  "b2-para-que-la-ciudad-respire": {"tematica": "ciudad", "nivel": "B2", "items": 32},
   "b2-que-cada-uno-limpie": {"tematica": "casa", "nivel": "B2", "items": 32},
-  "b2-si-el-bosque-hablara": {"tematica": "hipotesis", "nivel": "B2", "items": 40},
-  "c1-con-todo-respeto": {"tematica": "trabajo", "nivel": "C1", "items": 36},
-  "c1-todos-y-todas": {"tematica": "opiniones", "nivel": "C1", "items": 36},
-  "c2-por-mas-que-me-digan": {"tematica": "ocio", "nivel": "C2", "items": 34},
-  "c2-segun-la-ponente": {"tematica": "estudios", "nivel": "C2", "items": 36}
+  "b2-si-el-bosque-hablara": {"tematica": "hipotesis", "nivel": "B2", "items": 32},
+  "c1-con-todo-respeto": {"tematica": "trabajo", "nivel": "C1", "items": 28},
+  "c1-todos-y-todas": {"tematica": "opiniones", "nivel": "C1", "items": 32},
+  "c2-por-mas-que-me-digan": {"tematica": "ocio", "nivel": "C2", "items": 30},
+  "c2-segun-la-ponente": {"tematica": "estudios", "nivel": "C2", "items": 28}
 };
