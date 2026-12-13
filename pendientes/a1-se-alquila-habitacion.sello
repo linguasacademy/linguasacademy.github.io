@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "a1-se-alquila-habitacion",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "RMJGXFOnTXlnJspHPYdbOT7COQKDV7H04G6xuVKRKRK/lClfPC7uqqdHgEdbEAiG/Y8FaNi/jg/lNZSbt7iRTvkhuNa8TSB1FNmo+EyHQdj6+s1F5qtu5iRDffPT8u7ESkHAB4sB46QNTiPI4Kagxj2x6qg6+bn1gkYDwnre5Ab3kA0vWspdO++9SGlNTd5e0lnn4RcmU9rBPSVrqA45ty5rzVl0WlsY8LqvEOmxmsfimasTd9XpasWmNJKIGgHOxm2hZkPQ7/kvzNKUGfnvsGX2IkXgzua/giV36bVrod7h/yTXM+EEmxSybodrcfx+LRO7FiCsOPIIec+T1TCbfEaxoWxu7EYt6DM6522Y1dDs23szBeK98JrTMtufS/SiTdZaUAwFGvl0IfwUxOUC+w6MDunjbn/JM0PK/PpsYbZrrWx+b7m85fdeMnW3WhfqIBreQHsp1X98v5JpMmfyYQBhDj215N+XLsKqXi1Ef4KVpH6HJPl+g04essq8W8WSf3R7hVmuU7F2irM88ZTBiJLHj072frarntDvExMUyXdl2TvejFZJZpzM+GdZKzY4v/xfwfJVRj4DiEgn/IhKQs2U/FWj2cvFo3q/IEFsAwktms3PSeX5UVTBqDkfLfBVGFAVwxC1vUbpN7rU1tkPyiRoNQoR4LfwBS2XAAziJHk=",
+ "bin_sha256": "10c1537111a42f6025438766bd283d12c3b1f907e71edc9d331dc6fd9ddcff0e"
+}
