@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026121301';
+  var VERSION = '2026121402';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -1234,6 +1234,20 @@
     var ladoS = h('div', { class: 'pr-sopa__pistas pr-lado' }, h('p', { class: 'pr-mini', text: t('sopa.lista') }), lista);
     ctx.tarjeta.appendChild(h('div', { class: 'pr-sopa' }, tablero, ladoS));
     alLado(ctx, ladoS);
+    /* la sopa cabe entera en la ventana: celdas tan grandes como deje el alto (sin bajar) */
+    function ajustarSopa() {
+      if (!tablero.isConnected) { window.removeEventListener('resize', ajustarSopa); return; }
+      tablero.style.removeProperty('--cel'); lista.classList.remove('pr-sopa__lista--2');
+      if (window.innerWidth <= 760) return;
+      var n = G2.n, gap = parseFloat(getComputedStyle(tablero).rowGap) || 4;
+      var arriba = tablero.getBoundingClientRect().top + window.scrollY;
+      var abajo = parseFloat(getComputedStyle(ctx.tarjeta).paddingBottom) + 16;
+      var porAlto = (window.innerHeight - arriba - abajo - gap * (n - 1)) / n;
+      var porAncho = parseFloat(getComputedStyle(tablero.firstChild).gridTemplateColumns) || 72;
+      tablero.style.setProperty('--cel', Math.max(26, Math.floor(Math.min(72, porAlto, porAncho))) + 'px');
+      if (ladoS.getBoundingClientRect().height > tablero.getBoundingClientRect().height + 8) lista.classList.add('pr-sopa__lista--2');
+    }
+    window.addEventListener('resize', ajustarSopa);
     function hallada(clave) {
       for (var i = 0; i < S.hechas.length; i++) if (celdasDe(G2.pos[S.hechas[i]]).indexOf(clave) >= 0) return S.hechas[i];
       return -1;
@@ -1320,6 +1334,7 @@
     if (S.hechas.length === items.length) return listo();
     var pb = boton(t('b.pista'), 'pb--ghost', pista, 'lightbulb'); pb.classList.add('pr-pista-btn');
     ctx.acciones.appendChild(pb);
+    ajustarSopa(); requestAnimationFrame(ajustarSopa);
     setTimeout(function () { var p = S.foco.split(','); enfocar(+p[0], +p[1]); }, 20);
   }
 
