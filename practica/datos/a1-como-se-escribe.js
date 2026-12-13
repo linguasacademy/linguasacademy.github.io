@@ -13,7 +13,10 @@
       t("¿Cómo se escribe su apellido? — Se escribe cu, u, i, ene, te, e, erre, o.", "How do you spell your surname? — Q, U, I, N, T, E, R, O.", "Como se escreve o seu sobrenome? — Q, U, I, N, T, E, R, O."),
       t("Soy de Canadá. Mi mamá es de Colombia.", "I’m from Canada. My mum is from Colombia.", "Sou do Canadá. A minha mãe é da Colômbia."),
       t("Tengo cuarenta y dos años.", "I’m forty-two.", "Tenho quarenta e dois anos."),
-      t("En Colombia: be larga (B) y ve corta (V).", "In Colombia: «be larga» (B) and «ve corta» (V).", "Na Colômbia: be larga (B) e ve corta (V).")
+      t("En Colombia: be larga (B) y ve corta (V).", "In Colombia: «be larga» (B) and «ve corta» (V).", "Na Colômbia: be larga (B) e ve corta (V)."),
+      t("la recepción · la escarapela · la ficha de registro", "reception · name badge · registration card", "a recepção · o crachá · a ficha de cadastro"),
+      t("la habitación · la llave · la puerta", "the room · the key · the door", "o quarto · a chave · a porta"),
+      t("el apellido · se escribe · con tilde", "surname · it’s spelled · with an accent mark", "o sobrenome · se escreve · com acento")
     ],
     ejercicios: [
       {
