@@ -414,7 +414,9 @@
      que iba en negrita sobre los pasos de la consigna. Los pasos se quedan. */
   (function () {
     var css = D.createElement('style');
-    css.textContent = '#crono,.tagrow .min,.cabeza .min,.instr__para{display:none!important}';
+    css.textContent = '#crono,.tagrow .min,.cabeza .min,.instr__para{display:none!important}'
+      /* Arley, 13-dic: la franja de pasos numerados se quita en TODOS los tableros; solo queda la línea corta (instr) de juegos y ejercicios de varias acciones */
+      + '.instr--pasos,.instr:has(ol.pasos){display:none!important}';
     (D.head || D.documentElement).appendChild(css);
     var MIN = /\s*[·•|-]?\s*\d{1,3}\s*(?:MIN|min|minutos|minutes)\b\.?/g;
     function limpiar(raiz) {
