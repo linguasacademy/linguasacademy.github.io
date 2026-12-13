@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "a1-cual-es-mas-rapido",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "YnnOvFBg+IJSHAoNzYg/jeZ2ws6Z1Po+S7u4DcQb3uDSEcO31ElYZa23lXN8i4aPtb+0S7axdg+7tcgpotoEFT1OoT4ZO1shE8Ixr3/4PXquVPCIZ3GPajqZw4bz0cSsQVCQc3PoAyKM8k5upMfd2vGaVaNNAF2LxOs5pNJk0UNqJfMKL7vWicG6U1he8ZZtXHxQoimlUjvTG3qqQ2wKk+caIISWoRa7m3PyFOzejJDjMFUWS0t0kVEYfmEm/WEdkBGWtSsO1NtyWvZZHCt0vPhpDZNcA2zWQRofxLQepcWIm9IK7W2Z1ntoSL6CJdA/ONcPEj+d6hkpezYnH4R2ue+puIEt4aX3pXiKDjI6n6ADjLywOrpLtKlDpZHPsiyXOOEvCDCRD8C+ZHtefFgYIjzYRwVwrk+VpPi4G70Zuhnrmj3o4YkSO/JejoKYdkvxCT6SEHpZnTymetiFOCvz33rfi2yi7l3pUniHCaDw8bd9jIm5B9SutD1TuWwZnDhkzs5F34D3pzzSy5Te2pBD5wp7Lp/ZahtEkNCeGxBhBa0cMiArI71/22DAkYz9NPs2tRiyYrMSx+VjtB10kBBfKBN78Fv0L9eQbvgwJE3/0of5dBBHlDy9aAXQBcMcdvSXdDQjeeE0bvRi3a8n7bn1ti3ww9uEndi4ZgZEisp37w4=",
+ "bin_sha256": "957952c918f9e872cd19e551aa74f6b2ef76ad4358cbeef025730caf4c8a2d9d"
+}
