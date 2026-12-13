@@ -881,10 +881,98 @@
       var over = esc.scrollHeight - esc.clientHeight;
       if (over <= 1) return;
       var z = parseFloat(lam.style.zoom) || 1, alto = lam.getBoundingClientRect().height;
-      var z2 = Math.max(zb * 0.85, z * (alto - over - 6) / alto);
+      var z2 = Math.max(zb * 0.8, z * (alto - over - 6) / alto);
       if (z2 >= z - 0.002) return;
       poner(z2);
     }
+  }
+  /* (13-dic) Estilo libro (Arley: «evitar el scroll y dejar estilo libro»):
+     una misión o un chat de lectura que aún no cabe después de encoger se
+     parte en páginas que se pasan con ‹ ›. No se mueve ningún elemento del
+     tablero (las rutas del espejo en vivo siguen iguales): se ocultan con una
+     clase y la barra se pone al final del contenedor. */
+  var CHEV = function (d) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+  function piezas(c) {
+    var r = c;
+    while (r.children.length === 1 && r.children[0].children.length > 1 && !r.children[0].classList.contains('la-libro')) r = r.children[0];
+    var it = [];
+    for (var j = 0; j < r.children.length; j++) {
+      var h = r.children[j];
+      if (h.classList.contains('la-libro') || h.tagName === 'STYLE' || h.tagName === 'SCRIPT') continue;
+      if (c.classList.contains('mision') ? !h.classList.contains('paso-m') : h.classList.contains('grupo')) continue;
+      it.push(h);
+    }
+    return { r: r, it: it };
+  }
+  function desarmar(c) {
+    var L = c.__laLibro; if (!L) return;
+    for (var i = 0; i < L.it.length; i++) L.it[i].classList.remove('la-oculto');
+    L.nav.remove(); L.r.classList.remove('la-libro-on', 'la-libro-flex'); c.__laLibro = null;
+  }
+  function libro(pan, esc, lam) {
+    if (W.innerWidth < 1024) return;
+    var hechos = pan.querySelectorAll('.la-libro');
+    var ultima = [];
+    for (var h = 0; h < hechos.length; h++) {
+      var c0 = hechos[h].parentNode, o = c0; while (o && !o.__laLibro) o = o.parentElement;
+      if (o && piezas(o).it.length !== o.__laLibro.it.length) { desarmar(o); ultima.push(o); }
+    }
+    /* sin cajitas con scroll (Arley, 13-dic): lo que no cabe en su caja pasa a páginas */
+    var cand = [], todos = pan.getElementsByTagName('*');
+    for (var t = 0; t < todos.length; t++) {
+      var e = todos[t];
+      if (e.__laLibro || /^(TEXTAREA|SELECT|INPUT|IMG|SVG|BUTTON)$/i.test(e.tagName) || e.closest('.la-libro')) continue;
+      if (e.classList.contains('la-sin-scroll')) { cand.push(e); continue; }
+      if (e.scrollHeight - e.clientHeight <= 4 || e.clientHeight < 40) continue;
+      var oy = getComputedStyle(e).overflowY;
+      if (oy !== 'auto' && oy !== 'scroll') continue;
+      e.classList.add('la-sin-scroll'); cand.push(e);
+    }
+    if (cand.length && lam) encajar(lam, esc);   /* primero encoger un poco; solo si no basta, páginas */
+    if (esc.scrollHeight - esc.clientHeight <= 1) return;
+    var ex = pan.querySelectorAll('.mision, .chat');
+    for (var x = 0; x < ex.length; x++) {
+      if (cand.indexOf(ex[x]) >= 0) continue;
+      if (ex[x].classList.contains('chat') && pan.querySelector('textarea, input[type="text"]')) continue;
+      cand.push(ex[x]);
+    }
+    for (var i = 0; i < cand.length; i++) {
+      var c = cand[i];
+      if (c.__laLibro) continue;
+      var P = piezas(c), it = P.it;
+      if (it.length < 2) continue;
+      var nav = D.createElement('div');
+      nav.className = 'la-libro';
+      nav.innerHTML = '<button type="button" class="la-lib-a" aria-label="&lsaquo;">' + CHEV('m15 18-6-6 6-6') + '</button><span></span><button type="button" class="la-lib-s" aria-label="&rsaquo;">' + CHEV('m9 18 6-6-6-6') + '</button>';
+      c.__laLibro = { it: it, k: it.length, p: 0, nav: nav, r: P.r };
+      P.r.appendChild(nav);
+      P.r.classList.add('la-libro-on');
+      var dsp = getComputedStyle(P.r).display;
+      if (dsp !== 'grid' && dsp !== 'flex' && dsp !== 'inline-grid' && dsp !== 'inline-flex') P.r.classList.add('la-libro-flex');
+      var k = it.length;
+      while (k > 1 && esc.scrollHeight - esc.clientHeight > 1) { k--; hoja(c, k, 0); }
+      if (k === it.length) { desarmar(c); continue; }
+      if (ultima.indexOf(c) >= 0) hoja(c, k, Math.ceil(it.length / k) - 1);
+      (function (c) {
+        c.__laLibro.nav.addEventListener('click', function (ev) {
+          var b = ev.target.closest('button'); if (!b || !c.__laLibro) return;
+          var L = c.__laLibro, n = Math.ceil(L.it.length / L.k);
+          var p = Math.max(0, Math.min(n - 1, L.p + (b.classList.contains('la-lib-s') ? 1 : -1)));
+          if (p !== L.p) { hoja(c, L.k, p); luego(); }
+        });
+      })(c);
+      if (esc.scrollHeight - esc.clientHeight <= 1) return;
+    }
+  }
+  function hoja(c, k, p, todo) {
+    var L = c.__laLibro, it = L ? L.it : [];
+    if (!L) return;
+    L.k = k; L.p = p;
+    for (var i = 0; i < it.length; i++) it[i].classList.toggle('la-oculto', !todo && (i < p * k || i >= (p + 1) * k));
+    var n = Math.ceil(it.length / k);
+    L.nav.querySelector('span').textContent = (p + 1) + ' / ' + n;
+    L.nav.querySelector('.la-lib-a').disabled = p === 0;
+    L.nav.querySelector('.la-lib-s').disabled = p >= n - 1;
   }
   function rellenar() {
     ocupado = false;
@@ -896,6 +984,7 @@
     if (!pan || pan.offsetParent === null) return;
     encajar(lam, esc);
     try { centrarFotos(pan); } catch (e) {}
+    try { libro(pan, esc, lam); } catch (e) {}
     if (esc.scrollHeight - esc.clientHeight > 1) return;   /* ya no cabe: nada que llenar */
     limite = fondoPanel(pan);
     var S = holgura(pan);
@@ -979,7 +1068,26 @@
       /* tarjetas de pares (interruptor tú/usted, antes/ahora…): dos columnas */
       'body:not(.v11) #lamina .pares{grid-template-columns:repeat(2,minmax(0,1fr))}' +
       /* foto con baldosas o con puntos: alto según la ventana, sin recortar */
-      'body:not(.v11) #lamina .foto img{max-height:' + H(320) + '}' +
+      'body:not(.v11) #lamina .foto img{max-height:' + H(340) + '}' +
+      /* estilo libro: lo que no cabe se ve por páginas */
+      '.la-oculto{display:none!important}' +
+      '.la-sin-scroll{overflow:visible!important;max-height:none!important}' +
+      '.la-libro-flex{display:flex!important;flex-direction:column}' +
+      '.la-libro{order:9999}' +
+      '.la-libro{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;font:700 14px var(--texto,sans-serif);color:var(--tinta,#1E3F2F);padding:2px 0}' +
+      '.la-libro button{width:36px;height:36px;border-radius:50%;border:2px solid var(--tinta,#1E3F2F);background:var(--hoja,#fff);box-shadow:2px 2px 0 var(--tinta,#1E3F2F);display:grid;place-items:center;color:inherit;cursor:pointer;padding:0}' +
+      '.la-libro button:disabled{opacity:.3;cursor:default}' +
+      'body:not(.v11) #lamina .mision.la-libro-on{grid-template-columns:minmax(0,1fr)}' +
+      'body:not(.v11) #lamina .llevas{grid-template-columns:repeat(2,minmax(0,1fr))}' +
+      'body:not(.v11) #lamina .busca>:first-child img,body:not(.v11) #lamina .det img{max-height:' + H(330) + ';width:auto;max-width:100%;object-fit:contain}' +
+      /* bloque «Responde»: las preguntas para hablar en una fila, la escritura debajo */
+      'body:not(.v11) #lamina .panel div:has(+ div .escr)>.cajas{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}' +
+      /* foto con puntos para buscar: la foto y su pie a la izquierda, la búsqueda a la derecha */
+      'body:not(.v11) #lamina .busca>.pie-foto,body:not(.v11) #lamina .cena>.pie-foto{grid-column:1}' +
+      'body:not(.v11) #lamina .busca>.busca-lado,body:not(.v11) #lamina .cena>.cena-lado{grid-column:2;grid-row:1/span 2}' +
+      /* lectura por páginas y escritura con foto: la foto no empuja la página hacia abajo */
+      'body:not(.v11) #lamina .pager .pg img{max-height:' + H(400) + ';width:auto;max-width:100%;object-fit:contain}' +
+      'body:not(.v11) #lamina .escr .foto img{max-height:' + H(470) + '}' +
       'body:not(.v11) #lamina .puntos{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}' +
       'body:not(.v11) #lamina .puntos img{width:auto;max-width:100%;max-height:' + H(290) + '}' +
       'body:not(.v11) #lamina .marco img{max-height:' + H(290) + '}' +
