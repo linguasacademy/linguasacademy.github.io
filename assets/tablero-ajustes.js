@@ -68,14 +68,37 @@
      Por debajo de 1024 px de ancho (celular, tableta) no se toca. */
   (function ajuste() {
     var lamina = D.getElementById('lamina');
-    if (!lamina || !D.body || D.body.getAttribute('data-ajuste') !== 'pantalla') return;
+    /* (13-dic-2026, Arley: «que todo tenga un mismo tamaño de letra; en algunos tableros todo es enorme»)
+       Ahora vale para TODOS los tableros y ya no se agranda pestaña por pestaña: la lámina entera se ve
+       como una diapositiva pensada a 1366 × 760 y crece igual en todo (hasta 1,3) si la ventana es más
+       grande. Así la letra es la misma en todas las pestañas y en todos los tableros. */
+    if (!lamina || !D.body) return;
     var dpr0 = W.devicePixelRatio || 1;
     function calcular() {
       var u = (W.devicePixelRatio || 1) / dpr0;   // zoom del navegador desde que abrió el tablero
       var w = W.innerWidth * u, h = W.innerHeight * u;
-      var z = w < 1024 ? 1 : Math.min(1.6, Math.max(1, Math.min(w / 1366, h / 660)));
+      var z = w < 1024 ? 1 : Math.min(1.3, Math.max(1, Math.min(w / 1366, h / 760)));
       lamina.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3);
+      if (W.__laRellenar) setTimeout(W.__laRellenar, 60);
     }
+    /* con zoom en la lámina, «100vh» dentro de ella mediría z veces la ventana: las alturas con vh
+       (cajas con scroll, fotos) se dividen por el zoom con la variable --laZ */
+    function corregirVh(rules) {
+      for (var i = 0; rules && i < rules.length; i++) {
+        var r = rules[i];
+        if (r.cssRules && !r.style) { corregirVh(r.cssRules); continue; }
+        if (!r.style || (r.selectorText || '').split(',').some(function (x) { return /^\s*(html|body|:root|#app|#lado|#top|#escena|#indice)\s*$/.test(x); })) continue;
+        for (var j = 0; j < r.style.length; j++) {
+          var pr = r.style[j], v = r.style.getPropertyValue(pr);
+          if (!/[\d.]d?vh\b/.test(v) || /--laZ/.test(v)) continue;
+          r.style.setProperty(pr, v.replace(/(-?[\d.]+)(d?vh)\b/g, 'calc($1$2 / var(--laZ, 1))'), r.style.getPropertyPriority(pr));
+        }
+      }
+    }
+    function arreglarVh() { for (var i = 0; i < D.styleSheets.length; i++) { try { corregirVh(D.styleSheets[i].cssRules); } catch (e) {} } }
+    var calc0 = calcular;
+    calcular = function () { calc0(); lamina.style.setProperty('--laZ', parseFloat(lamina.style.zoom) || 1); };
+    arreglarVh();
     calcular();
     W.addEventListener('resize', calcular);
   })();
@@ -640,8 +663,8 @@
         listas): se quedan con su scroll, pero tan altas como el panel;
      2. los campos de escritura (textarea);
      3. las fotos (siempre completas, sin recorte);
-     4. si aun así sobra espacio (preguntas cortas, opciones), todo el
-        contenido del panel se agranda un poco, hasta 1,25.
+     4. si aun así sobra espacio, el bloque toma todo el alto, sus columnas
+        llegan hasta abajo y lo corto queda centrado (sin agrandar la letra).
    Las tarjetas no se estiran: quedaban vacías por dentro.
    Cada candidato prueba a crecer todo el alto del panel y se recorta lo
    que se pase, así cada columna se llena por su cuenta. Se rehace cada
@@ -720,6 +743,7 @@
     guardar(el);
     if (esScroll) tocados[tocados.length - 1].scroll = true;
     function poner(h) {
+      h = h / zLam();
       if (esImg) { el.style.maxHeight = h + 'px'; }
       else if (esScroll) { el.style.maxHeight = h + 'px'; el.style.height = h + 'px'; }
       else { el.style.minHeight = h + 'px'; }
@@ -735,64 +759,66 @@
     }
     if (esScroll) el.scrollTop = abajo ? el.scrollHeight : top;
   }
-  /* el agrandado se elige una vez por pestaña (con 30 px de reserva para
-     los avisos de acierto o error) y no vuelve a subir mientras se trabaja
-     en ella: así los botones no se mueven bajo el dedo */
-  var zoomPor = {}, reintentos = {};
-  function clavePestana(lam) {
-    var i = lam.querySelector('.instr');
-    var h = lam.querySelector('h1,h2,.lam-tit,.tit');
-    var t = lam.querySelector('[role=tab][aria-selected=true]');
-    var e = lam.querySelector('.etq,.lam-etq,.chip-mom');
-    /* (13-dic) con pestañas sin instrucción, dos pestañas de la misma sección compartían clave */
-    return ((h && h.textContent) || '') + '|' + ((t && t.textContent) || '') + '|' + ((e && e.textContent) || '') + '|' + ((i && i.textContent) || '').slice(0, 160);
+  function zLam() { var l = D.getElementById('lamina'); return (l && parseFloat(l.style.zoom)) || 1; }
+  /* (13-dic-2026, Arley: «todo con un mismo tamaño de letra») ya no se agranda
+     el contenido. Lo que sobra abajo se reparte: el bloque del panel toma todo
+     el alto; si tiene columnas, cada columna llega hasta abajo (su fondo y su
+     borde también) y, si a una columna le sobra alto, su contenido queda
+     centrado en ella en vez de dejar un hueco abajo. */
+  function alto(c) {
+    var top = Infinity, bot = -Infinity;
+    for (var i = 0; i < c.children.length; i++) {
+      var s = getComputedStyle(c.children[i]);
+      if (s.display === 'none' || s.position === 'absolute' || s.position === 'fixed') continue;
+      var r = c.children[i].getBoundingClientRect();
+      if (!r.height) continue;
+      top = Math.min(top, r.top - (parseFloat(s.marginTop) || 0));
+      bot = Math.max(bot, r.bottom + (parseFloat(s.marginBottom) || 0));
+    }
+    return bot > top ? bot - top : 0;
   }
-  /* (13-dic) lo que aún sobra abajo se reparte: si el panel tiene un solo
-     bloque, ese bloque toma todo el alto y sus columnas llegan hasta abajo */
-  function estirar(pan, hs, z) {
-    if (hs.length !== 1) return;
-    var c = hs[0], d = getComputedStyle(c).display, S = holgura(pan) - (z === 1 ? 0 : 30);
-    for (var k = 0; k < 3 && d === 'block' && c.children.length === 1; k++) { c = c.children[0]; d = getComputedStyle(c).display; }
-    if (c !== hs[0]) guardar(c);
-    if (S < 24 || !/grid|flex/.test(d)) return;
-    c.style.minHeight = (c.getBoundingClientRect().height + S) / (z || 1) + 'px';
-    if (d === 'grid') c.style.alignItems = 'stretch';
+  function centrar(c, z) {
+    var s = getComputedStyle(c), r = c.getBoundingClientRect();
+    if (/flex/.test(s.display) && /column/.test(s.flexDirection) && /center|space/.test(s.justifyContent)) return;
+    var util = r.height - (parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) + parseFloat(s.borderTopWidth) + parseFloat(s.borderBottomWidth)) * z;
+    var sobra = util - alto(c);
+    if (sobra < 40) return;
+    guardar(c);
+    c.style.paddingTop = (parseFloat(s.paddingTop) + sobra / 2 / z) + 'px';
   }
-  function agrandar(pan, esc, lam, S) {
-    var clave = clavePestana(lam);
-    var guardado = zoomPor[clave];
-    if (guardado === undefined && S < 48) {   /* (13-dic) sin fijarlo: la pestaña puede no haber terminado de pintar (entrada suave) */
-      var n = (reintentos[clave] || 0) + 1; reintentos[clave] = n;
-      if (n <= 4) setTimeout(function () { (W.__laRellenar || function () {})(); }, 260 * n);
+  function repartir(pan) {
+    var z = zLam(), hs = [];
+    for (var i = 0; i < pan.children.length; i++) {
+      var c = pan.children[i], p = getComputedStyle(c);
+      if (p.position !== 'absolute' && p.position !== 'fixed' && p.display !== 'none' && c.getBoundingClientRect().height) hs.push(c);
+    }
+    var S = holgura(pan);
+    if (!hs.length || S < 24) return;
+    if (hs.length !== 1) {   /* varios bloques sueltos: el grupo queda centrado en el alto */
+      guardar(hs[0]);
+      hs[0].style.marginTop = ((parseFloat(getComputedStyle(hs[0]).marginTop) || 0) + S / 2 / z) + 'px';
       return;
     }
-    if (guardado === 1) return;
-    var hs = [];
-    for (var i = 0; i < pan.children.length; i++) {
-      var c = pan.children[i], p = getComputedStyle(c).position;
-      if (p !== 'absolute' && p !== 'fixed') hs.push(c);
+    var c = hs[0], d = getComputedStyle(c).display;
+    for (var k = 0; k < 4 && d === 'block' && c.children.length === 1; k++) { c = c.children[0]; d = getComputedStyle(c).display; }
+    guardar(c);
+    c.style.minHeight = (c.getBoundingClientRect().height + S) / z + 'px';
+    var fila = /grid/.test(d) || (/flex/.test(d) && !/column/.test(getComputedStyle(c).flexDirection));
+    var cols = [];
+    if (fila) {
+      c.style.alignItems = 'stretch';
+      if (d === 'grid' || d === 'inline-grid') c.style.alignContent = 'stretch';
+      for (var j = 0; j < c.children.length; j++) {
+        var h = c.children[j], hsS = getComputedStyle(h);
+        if (hsS.display === 'none' || hsS.position === 'absolute') continue;
+        cols.push(h);
+      }
+      /* si todas las columnas quedaron una debajo de otra, no hay columnas */
+      var lados = {}; cols.forEach(function (h) { lados[Math.round(h.getBoundingClientRect().left)] = 1; });
+      if (Object.keys(lados).length < 2) { cols = []; fila = false; }
     }
-    if (!hs.length) return;
-    hs.forEach(guardar);
-    var pr = pan.getBoundingClientRect(), pst = getComputedStyle(pan);
-    var anchoUtil = pan.clientWidth - parseFloat(pst.paddingLeft) - parseFloat(pst.paddingRight);
-    var reserva = guardado === undefined ? 30 : 0;
-    /* (13-dic, Arley: «que quede lleno») el contenido crece hasta 1,25 (Arley, 13-dic: le gusta ese tamaño de letra; sin el 90 %) y,
-       para no salirse a lo ancho, se le da el ancho del panel dividido por
-       el agrandado: así llena el panel a lo alto y a lo ancho a la vez */
-    for (var z = guardado || 1.25; z > 1.04; z -= 0.05) {
-      hs.forEach(function (c) {
-        c.style.zoom = z.toFixed(2);
-        var d = getComputedStyle(c).display;
-        if (d === 'block' || d === 'grid' || d === 'flex') c.style.width = (anchoUtil / z) + 'px';
-      });
-      var ancho = pan.scrollWidth <= pan.clientWidth + 1;
-      for (var j = 0; j < hs.length && ancho; j++) if (hs[j].getBoundingClientRect().right > pr.right + 1) ancho = false;
-      if (W.__laRellenoDebug) console.log('[relleno] zoom', z.toFixed(2), ancho, holgura(pan), esc.scrollHeight - esc.clientHeight);
-      if (ancho && holgura(pan) >= reserva && esc.scrollHeight - esc.clientHeight <= 1) { zoomPor[clave] = +z.toFixed(2); estirar(pan, hs, z); return; }
-    }
-    hs.forEach(function (c) { c.style.zoom = ''; });
-    zoomPor[clave] = 1;
+    if (fila) cols.forEach(function (h) { if (!h.querySelector('[data-la-relleno]')) centrar(h, z); });
+    else centrar(c, z);
   }
   function rellenar() {
     ocupado = false;
@@ -814,10 +840,8 @@
     for (var i = 0; i < cs.length; i++) {
       crecer(cs[i], pan, pan.getBoundingClientRect().height);
     }
-    S = holgura(pan);
-    /* 5. si aun así sobra mucho (preguntas cortas, opciones), el contenido
-       se agranda un poco (hasta 1,25), siempre sin desbordar */
-    agrandar(pan, esc, lam, S);
+    /* 5. lo que aún sobra se reparte (columnas hasta abajo, contenido centrado) */
+    repartir(pan);
     /* seguro: si algo hizo desplazar el tablero, se deshace todo */
     if (esc.scrollHeight - esc.clientHeight > 1) restaurar();
   }
