@@ -30,7 +30,7 @@
   var st = D.createElement('style');
   st.id = 'laAjustes';
   st.textContent =
-    '#escena>#lamina{width:100%;max-width:min(1040px,100%)!important;margin-left:auto!important;margin-right:auto!important}' +
+    '#escena>#lamina{width:100%;max-width:min(2400px,100%)!important;margin-left:auto!important;margin-right:auto!important}' +
     /* sin los circulitos de avance en la barra (8 dic. 2026, Arley: no hacen falta); queda su espacio flexible */
     '#top #prog,#top .tprog{visibility:hidden!important;pointer-events:none!important}' +
     /* sin el aviso de guardado («Guardado», «Solo esta sesión»…) en la barra (8 dic. 2026, Arley) */
@@ -750,16 +750,34 @@
   /* el agrandado se elige una vez por pestaña (con 30 px de reserva para
      los avisos de acierto o error) y no vuelve a subir mientras se trabaja
      en ella: así los botones no se mueven bajo el dedo */
-  var zoomPor = {};
+  var zoomPor = {}, reintentos = {};
   function clavePestana(lam) {
     var i = lam.querySelector('.instr');
     var h = lam.querySelector('h1,h2,.lam-tit,.tit');
-    return ((h && h.textContent) || '') + '|' + ((i && i.textContent) || '').slice(0, 160);
+    var t = lam.querySelector('[role=tab][aria-selected=true]');
+    var e = lam.querySelector('.etq,.lam-etq,.chip-mom');
+    /* (13-dic) con pestañas sin instrucción, dos pestañas de la misma sección compartían clave */
+    return ((h && h.textContent) || '') + '|' + ((t && t.textContent) || '') + '|' + ((e && e.textContent) || '') + '|' + ((i && i.textContent) || '').slice(0, 160);
+  }
+  /* (13-dic) lo que aún sobra abajo se reparte: si el panel tiene un solo
+     bloque, ese bloque toma todo el alto y sus columnas llegan hasta abajo */
+  function estirar(pan, hs, z) {
+    if (hs.length !== 1) return;
+    var c = hs[0], d = getComputedStyle(c).display, S = holgura(pan) - (z === 1 ? 0 : 30);
+    for (var k = 0; k < 3 && d === 'block' && c.children.length === 1; k++) { c = c.children[0]; d = getComputedStyle(c).display; }
+    if (c !== hs[0]) guardar(c);
+    if (S < 24 || !/grid|flex/.test(d)) return;
+    c.style.minHeight = (c.getBoundingClientRect().height + S) / (z || 1) + 'px';
+    if (d === 'grid') c.style.alignItems = 'stretch';
   }
   function agrandar(pan, esc, lam, S) {
     var clave = clavePestana(lam);
     var guardado = zoomPor[clave];
-    if (guardado === undefined && S < 48) { zoomPor[clave] = 1; return; }
+    if (guardado === undefined && S < 48) {   /* (13-dic) sin fijarlo: la pestaña puede no haber terminado de pintar (entrada suave) */
+      var n = (reintentos[clave] || 0) + 1; reintentos[clave] = n;
+      if (n <= 4) setTimeout(function () { (W.__laRellenar || function () {})(); }, 260 * n);
+      return;
+    }
     if (guardado === 1) return;
     var hs = [];
     for (var i = 0; i < pan.children.length; i++) {
@@ -768,14 +786,22 @@
     }
     if (!hs.length) return;
     hs.forEach(guardar);
-    var pr = pan.getBoundingClientRect();
+    var pr = pan.getBoundingClientRect(), pst = getComputedStyle(pan);
+    var anchoUtil = pan.clientWidth - parseFloat(pst.paddingLeft) - parseFloat(pst.paddingRight);
     var reserva = guardado === undefined ? 30 : 0;
-    for (var z = guardado || 1.25; z > 1.04; z -= 0.05) {
-      hs.forEach(function (c) { c.style.zoom = z.toFixed(2); });
+    /* (13-dic, Arley: «que quede lleno») el contenido crece hasta 1,6 y,
+       para no salirse a lo ancho, se le da el ancho del panel dividido por
+       el agrandado: así llena el panel a lo alto y a lo ancho a la vez */
+    for (var z = guardado || 1.6; z > 1.04; z -= 0.05) {
+      hs.forEach(function (c) {
+        c.style.zoom = z.toFixed(2);
+        var d = getComputedStyle(c).display;
+        if (d === 'block' || d === 'grid' || d === 'flex') c.style.width = (anchoUtil / z) + 'px';
+      });
       var ancho = pan.scrollWidth <= pan.clientWidth + 1;
       for (var j = 0; j < hs.length && ancho; j++) if (hs[j].getBoundingClientRect().right > pr.right + 1) ancho = false;
       if (W.__laRellenoDebug) console.log('[relleno] zoom', z.toFixed(2), ancho, holgura(pan), esc.scrollHeight - esc.clientHeight);
-      if (ancho && holgura(pan) >= reserva && esc.scrollHeight - esc.clientHeight <= 1) { zoomPor[clave] = +z.toFixed(2); return; }
+      if (ancho && holgura(pan) >= reserva && esc.scrollHeight - esc.clientHeight <= 1) { zoomPor[clave] = +z.toFixed(2); estirar(pan, hs, z); return; }
     }
     hs.forEach(function (c) { c.style.zoom = ''; });
     zoomPor[clave] = 1;
