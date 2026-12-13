@@ -208,7 +208,12 @@
     var lam = D.getElementById('lamina');
     if (!lam || !W.MutationObserver || !lam.animate) return;
     function firma() {
-      var h = lam.querySelector('h2'), t = lam.querySelector('.tabs [aria-selected="true"], .tabs .on, .tabs .activa');
+      /* (13-dic) Solo cuenta lo que está FUERA del panel: un h2 o unas pestañas
+         que pinta un ejercicio (p. ej. la pantalla de resultados) hacían creer
+         que cambió la sección y la lámina entera volvía a entrar con cada clic. */
+      function fuera(sel) { var l = lam.querySelectorAll(sel); for (var i = 0; i < l.length; i++) if (!l[i].closest('.panel')) return l[i]; return null; }
+      var ix = D.querySelector('#indice .it.on, #indice .it[aria-current], #indice .it.activa, #indice .actual');
+      var h = fuera('h2') || ix, t = fuera('.tabs [aria-selected="true"], .tabs .on, .tabs .activa');
       var pag = lam.querySelector('.libro .nav [aria-current], .paginas .on, [data-pagina].on');
       return [(h && h.textContent) || '', (t && t.textContent) || '', (pag && pag.textContent) || ''].join('|');
     }
@@ -862,7 +867,11 @@
         var t = ms[i].target;
         /* lo que se escribe dentro de una caja que ya creció no cambia el panel */
         if (ms[i].type === 'characterData' || (t.closest && t.closest('[data-la-relleno]') && ms[i].addedNodes.length === 0 && ms[i].removedNodes.length === 0)) continue;
-        luego(); return;
+        /* (13-dic) Se recalcula ANTES de pintar (el observador corre antes del
+           cuadro siguiente): con el retraso de antes, el panel se veía un
+           instante sin centrar y luego saltaba, como si se recargara. */
+        try { rellenar(); } catch (e) { luego(); }
+        return;
       }
     }).observe(lam, { childList: true, subtree: true });
     lam.addEventListener('load', luego, true);
