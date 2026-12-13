@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "a2-antes-habia-fabricas",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "pUpi2blHA7oaDeZZ1Yi5fYfSmYm41yBZrDnb98SPO8ElIU5Mr4XKxssqY+4j9qlGmIfXYSWDqczNnp5GBTzK+tzFhOLh995fcwTgMa2u6S1JMdGpJ0jq/5s+cFy0GWjMSV4cgZfEitpwuShvNoCjgWf4c8E+EhYyTfVw3MPl30C4Gt3pkyqHjqiuV1uvI7SVM5AUZfMcImCiAZONmGllRPhSKMCDJn2wTOpY3gIgkQ+Rr4u/xj0FSDTnS/NtPt/MAzhgS3DbzCktwQzut9FFw+xN2i2TNo0rniMn+cmBuD3V6FOObQjokVGjz5II+bjYu3f9wwlNi+QVE4vxd+u/lmprTRj9t7P5bR6NEC98pJQZSm/6PufOnwociakTqwTGmO7wcQuWhSn1hj8cmdoBHvhwxaSgptUBYaIycmM5c6zgEnNJVCpJ0NNHTiJV4qEVF7qcCFcqa1G5XTzL4p7AoXOeWelngxIR+su0nL6eKBWkPIFYIBxtLwzbz4fR2yTW/mz3c+LlhrI21+F6VLVaMK6Ti7XneeIWHqV5IUR8QikrgxzgO//fDrcKiVivf14dRUvJPB6S5MyCGLx7YCyf4aEwmBgcdTyijpKrShErscWDKIxxDJKrNLMDy78NLJEOhO3IblFbGqGAV6IRBU2KhihDNGJEMjOWIk2vmxr28cI=",
+ "bin_sha256": "fca48d98fc4eb44e15649fe979ed399702152ab08e461a77689e47d2f431ead1"
+}
