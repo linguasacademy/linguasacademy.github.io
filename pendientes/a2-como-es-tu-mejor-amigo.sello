@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "a2-como-es-tu-mejor-amigo",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "bqBs0QtRdhvmuE0l8YzNfMqJ84TZ/BeM7PSjAiRHmpJWHJsq6q3eLMwaQh0PDvsbnhkxAxZ4v1Ic43ygz/z4FUPHtAYHVgJPgP1Oe8tcuCwkLIF4Q+cUgbVnOinNwnLS6XPONatQUqMKh2KPQ9w3Ms85nPFDzCnfoyMdddlLD9+ep4I3fZDrfM/Dn50NJXO/flgdZ0fGLiwoTvZWaabaw3fggmoK5xx6eJHC2Sx+n34ONy1nnbClEvpRY3OdmcB0EnLILZalshco1PLKT4Oi9rBnmI+HNaHIQJouaPPPgFvcHUeoP3lf+E5TfS6cVIvWkhZPpUL80iGgcQ5ph5YbZt04scUsj5EhUONyZZVzCkEHtrYQx7fYDoF2z8EIXqEjnSdZjUvHi8RRa78q7wMyx79l3Wm1OiCUmbSBq7UZB+dcrqyQXUHe7oFbTrzO846o5dP4SNlDgdB2r2wc36dmR9NedLqz9GlIZ3UvnhJBvLV8FjFhoclTDFY/y8zDKQT9vkMuC4nYqhJTDbLnHeMrsi6kqmM/ZfFs4ykEy3lRLKUeni1NJIRpDwT4GIjSiDD8n/OdS7NPo7IGwbjKhfwxNeBHhsdOmuC3mFh5lH5ZP8W5qU6T1/MBgcts+drCl+ctOPPbum9HBC2iw4wpyPfnaqEWxrRwoSFXVfxVd0QV4wQ=",
+ "bin_sha256": "9a02f02fec9048fe8aadba1d0b7b8612c8448f56d6ab6495642a40db856d7f3b"
+}
