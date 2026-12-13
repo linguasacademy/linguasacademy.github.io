@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "a1-que-llevo-en-la-maleta",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "dDzsBz/czc/eXUFLCV3FeukcF6i4bgse2fvzYYuYjArLI6wHliPc5SC7tnKusEqiLS/+jJuFp2ozt15DntdH71JT1lZThn00XHQ7fYQdF1CHdihy6yu+/TEgfqyYtddy2Rmk4XAPNX8+iFaw1I2jAq6vPkZ6Qq8mLb/yXTfhBe5rd7T63AjdTO2cXtGUInytWyV2cu27YCYADkBd8zHVfHoyPkThXE7G/OQ1o+f7Hoa2VViDb7h8R4MENhrZJV4GGOxvqt8MLVZpLcrxIuFpn1kqzZAogPj2sJxRG8uLPjVLaufbX+OKX7DKwSmOn39yUrSemzthZD9qTEknTk6rQFCwStSDmg0IPcG+d/HeYbpsTNAzGcEh1o/Yz/nBWLDwSgp3EhI7kKvpfWweL5e3eJWrOs0Uw2+DlRuhhnxD46gJLkTNVgYExWofx2u/sg3oMHFia+bVNfrsAYYKVe8miBKse2QAYou6YLaOgQolPOuJ7P+x6rWLc27yERfXVhP0HSqOijixTJbEtbTTl/vKo7Z5Mbl+SqBMcOvEONBxHrlo8AVuxrv6irPCcoisTvPdb23H1iOW0q6ol4o94gCbap0gulSCqa/Fp4dqQ2cPGHm63+qQto9+MLuVJRfwaG9+bdxHtJNqW/NNnZVnvuj4szuln//0BDNR5fIHijTcw78=",
+ "bin_sha256": "a1bbba758850dd32276176ef8cfd6d576f78ad40a0579f9f1a94a7a6b3fa4fd2"
+}
