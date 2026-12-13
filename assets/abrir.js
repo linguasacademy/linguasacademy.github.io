@@ -34,10 +34,15 @@
   const binP = fetch('t/' + NOMBRE + '.bin').then(r => { if (!r.ok) throw new Error('sin-archivo'); return r.arrayBuffer(); });
   binP.catch(() => {});
   async function descifrar(clave) {
-    const buf = new Uint8Array(await binP);
     const k = await crypto.subtle.importKey('raw', unb64u(clave), 'AES-GCM', false, ['decrypt']);
-    const plano = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, k, buf.slice(12));
-    return new TextDecoder().decode(plano);
+    const abre = async ab => { const buf = new Uint8Array(ab); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, k, buf.slice(12))); };
+    try { return await abre(await binP); }
+    catch (e) {
+      /* Tras republicar con clave nueva, el navegador puede tener el .bin viejo en caché: se pide de nuevo sin caché y se reintenta una vez */
+      const r = await fetch('t/' + NOMBRE + '.bin', { cache: 'reload' });
+      if (!r.ok) throw e;
+      return abre(await r.arrayBuffer());
+    }
   }
   const CK = 'la-clave:' + NOMBRE;
   function pintar(html, clave, esProfe) {
