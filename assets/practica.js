@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026113002';
+  var VERSION = '2026121301';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -78,6 +78,10 @@
       'tilde': 'Ojo con la tilde:',
       'vacio.escribe': 'Escribe tu respuesta primero.',
       'vacio.ordena': 'Toca las palabras en orden.',
+      'sopa.lista': 'Palabras que buscas', 'sopa.letras': ['{n} letra', '{n} letras'], 'sopa.no': 'Esas letras no forman ninguna palabra de la lista.', 'sopa.inicio': 'Ahora toca la última letra de la palabra.', 'sopa.pista': 'Empieza en la letra marcada: {c}', 'sopa.con_pista': '(con pista)', 'sopa.listo': 'Encontraste todas las palabras.', 'sopa.tablero': 'Sopa de letras',
+      'cru.h': 'Horizontales', 'cru.v': 'Verticales', 'cru.h1': 'horizontal', 'cru.v1': 'vertical', 'cru.listo': 'Crucigrama completo.', 'cru.pista_auto': 'Empieza por {l} y tiene {n} letras.',
+      'video.abrir': 'Abrir en YouTube', 'video.ir': 'Escuchar otra vez desde {t}', 'video.listo': 'Respondiste todas las preguntas del video.',
+      'clas.listo': 'Todo está en su grupo.',
       'empareja.no': 'No: «{r}» es «{l}».',
       'empareja.listo': 'Todas las parejas, listas.',
       'tu_respuesta': 'Tu respuesta',
@@ -142,6 +146,10 @@
       'tilde': 'Watch the accent:',
       'vacio.escribe': 'Type your answer first.',
       'vacio.ordena': 'Tap the words in order.',
+      'sopa.lista': 'Words to find', 'sopa.letras': ['{n} letter', '{n} letters'], 'sopa.no': 'Those letters don’t make a word from the list.', 'sopa.inicio': 'Now tap the last letter of the word.', 'sopa.pista': 'It starts at the marked letter: {c}', 'sopa.con_pista': '(with a hint)', 'sopa.listo': 'You found all the words.', 'sopa.tablero': 'Word search',
+      'cru.h': 'Across', 'cru.v': 'Down', 'cru.h1': 'across', 'cru.v1': 'down', 'cru.listo': 'Crossword complete.', 'cru.pista_auto': 'It starts with {l} and has {n} letters.',
+      'video.abrir': 'Open on YouTube', 'video.ir': 'Listen again from {t}', 'video.listo': 'You answered all the video questions.',
+      'clas.listo': 'Everything is in its group.',
       'empareja.no': 'Not that one: «{r}» is «{l}».',
       'empareja.listo': 'All pairs matched.',
       'tu_respuesta': 'Your answer',
@@ -206,6 +214,10 @@
       'tilde': 'Atenção ao acento:',
       'vacio.escribe': 'Escreva sua resposta primeiro.',
       'vacio.ordena': 'Toque nas palavras na ordem.',
+      'sopa.lista': 'Palavras para encontrar', 'sopa.letras': ['{n} letra', '{n} letras'], 'sopa.no': 'Essas letras não formam nenhuma palavra da lista.', 'sopa.inicio': 'Agora toque a última letra da palavra.', 'sopa.pista': 'Começa na letra marcada: {c}', 'sopa.con_pista': '(com dica)', 'sopa.listo': 'Você encontrou todas as palavras.', 'sopa.tablero': 'Caça-palavras',
+      'cru.h': 'Horizontais', 'cru.v': 'Verticais', 'cru.h1': 'horizontal', 'cru.v1': 'vertical', 'cru.listo': 'Palavras cruzadas completas.', 'cru.pista_auto': 'Começa com {l} e tem {n} letras.',
+      'video.abrir': 'Abrir no YouTube', 'video.ir': 'Ouvir de novo a partir de {t}', 'video.listo': 'Você respondeu todas as perguntas do vídeo.',
+      'clas.listo': 'Tudo está no seu grupo.',
       'empareja.no': 'Não: «{r}» é «{l}».',
       'empareja.listo': 'Todos os pares prontos.',
       'tu_respuesta': 'Sua resposta',
@@ -247,7 +259,11 @@
     completa: { es: 'Escribe lo que falta.', en: 'Write what is missing.', pt: 'Escreva o que falta.' },
     ordena: { es: 'Ordena la frase.', en: 'Put the sentence in order.', pt: 'Coloque a frase em ordem.' },
     empareja: { es: 'Une cada expresión con su significado.', en: 'Match each expression with its meaning.', pt: 'Ligue cada expressão ao seu significado.' },
-    transforma: { es: 'Escribe la frase transformada.', en: 'Rewrite the sentence.', pt: 'Reescreva a frase.' }
+    transforma: { es: 'Escribe la frase transformada.', en: 'Rewrite the sentence.', pt: 'Reescreva a frase.' },
+    sopa: { es: 'Busca las palabras: toca la primera letra y después la última.', en: 'Find the words: tap the first letter, then the last.', pt: 'Encontre as palavras: toque a primeira letra e depois a última.' },
+    crucigrama: { es: 'Lee la pista y escribe la palabra.', en: 'Read the clue and write the word.', pt: 'Leia a pista e escreva a palavra.' },
+    video: { es: 'Mira el video y responde.', en: 'Watch the video and answer.', pt: 'Assista ao vídeo e responda.' },
+    clasifica: { es: 'Pon cada palabra en su grupo.', en: 'Put each word in its group.', pt: 'Coloque cada palavra no seu grupo.' }
   };
 
   function adivinarApoyo() {
@@ -413,7 +429,7 @@
       if (W.PRACTICA && W.PRACTICA[nombre]) return ok(W.PRACTICA[nombre]);
       if (!NOMBRE_RE.test(nombre)) return mal(new Error('nombre'));
       var s = D.createElement('script');
-      s.src = 'practica/datos/' + nombre + '.js';
+      s.src = 'practica/datos/' + nombre + '.js?v=' + VERSION;
       s.async = true;
       s.onload = function () { (W.PRACTICA && W.PRACTICA[nombre]) ? ok(W.PRACTICA[nombre]) : mal(new Error('vacío')); };
       s.onerror = function () { s.remove(); mal(new Error('red')); };
@@ -663,9 +679,14 @@
     });
   }
 
+  /* ejercicios que ocupan una sola pantalla con todos sus ítems */
+  var PANTALLA = { empareja: 1, sopa: 1, crucigrama: 1, video: 1, clasifica: 1 };
+  function esPantalla(e) { return !!PANTALLA[e.tipo]; }
+  function nItems(e) { return e.tipo === 'empareja' ? (e.pares || []).length : (e.items || []).length; }
+
   function nuevaPractica(nombre, datos, volverP) {
     var ejs = (datos.ejercicios || []).map(function (e) {
-      var n = e.tipo === 'empareja' ? (e.pares || []).length : (e.items || []).length;
+      var n = nItems(e);
       var r = []; for (var i = 0; i < n; i++) r.push(null);
       return r;
     });
@@ -767,14 +788,14 @@
 
   /* ---------- ejercicios ---------- */
   function irEjercicio(ej, item) {
-    P.fase = 'ej'; P.ej = ej; P.item = item; P.intento = 0; P.cerrado = false; P.orden = null; P.emp = null;
+    P.fase = 'ej'; P.ej = ej; P.item = item; P.intento = 0; P.cerrado = false; P.orden = null; P.emp = null; P.sopa = null; P.cru = null; P.vid = null; P.cla = null;
     pintarFase();
   }
-  function totalItems(e) { return e.tipo === 'empareja' ? 1 : (e.items || []).length; }
+  function totalItems(e) { return esPantalla(e) ? 1 : (e.items || []).length; }
   /* lista de ítems del ejercicio actual (en modo repetir, solo los fallados) */
   function itemsActivos(ejIdx) {
     var e = P.datos.ejercicios[ejIdx];
-    var n = e.tipo === 'empareja' ? (e.pares || []).length : (e.items || []).length;
+    var n = nItems(e);
     var todos = []; for (var i = 0; i < n; i++) todos.push(i);
     if (!P.cola) return todos;
     return P.cola.filter(function (c) { return c.ej === ejIdx; }).map(function (c) { return c.item; });
@@ -790,7 +811,7 @@
   function siguiente() {
     var e = P.datos.ejercicios[P.ej];
     var activos = itemsActivos(P.ej);
-    if (e.tipo !== 'empareja' && P.item + 1 < activos.length) {
+    if (!esPantalla(e) && P.item + 1 < activos.length) {
       P.item++; P.intento = 0; P.cerrado = false; P.orden = null;
       pintarFase();
       return;
@@ -809,7 +830,7 @@
     var e = P.datos.ejercicios[P.ej];
     var activos = itemsActivos(P.ej);
     var sec = h('section', { class: 'pr-fase', 'data-tipo': e.tipo, 'data-ej': P.ej });
-    var cuenta = e.tipo === 'empareja' ? null :
+    var cuenta = esPantalla(e) ? null :
       h('span', { class: 'pr-contador', 'aria-label': (P.item + 1) + ' / ' + activos.length, text: (P.item + 1) + ' / ' + activos.length });
     sec.appendChild(h('div', { class: 'pr-fase__cab' },
       h('h1', { class: 'pr-consigna pr-consigna--h', text: txt(e.consigna) || txt(CONSIGNA_DEF[e.tipo]) }),
@@ -823,6 +844,10 @@
     cont.appendChild(sec);
     var ctx = { e: e, idx: activos[P.item], tarjeta: tarjeta, fb: fb, acciones: acciones };
     if (e.tipo === 'empareja') return pintarEmpareja(ctx);
+    if (e.tipo === 'sopa') return pintarSopa(ctx);
+    if (e.tipo === 'crucigrama') return pintarCrucigrama(ctx);
+    if (e.tipo === 'video') return pintarVideo(ctx);
+    if (e.tipo === 'clasifica') return pintarClasifica(ctx);
     var it = e.items[ctx.idx];
     ctx.it = it;
     if (e.tipo === 'elige') pintarElige(ctx);
@@ -1117,6 +1142,558 @@
     setTimeout(function () { var b = izq.querySelector('button:not([disabled])'); if (b) b.focus({ preventScroll: true }); }, 20);
   }
 
+  /* =====================================================================
+     Ejercicios de pantalla completa (diciembre 2026): sopa de letras,
+     crucigrama, video con preguntas y clasificar. Como «empareja», cada uno
+     es una sola pantalla con sus ítems dentro; registran cada ítem con registrar().
+     ===================================================================== */
+  function azar(semilla) {
+    var s = semilla % 2147483647; if (s <= 0) s += 2147483646;
+    return function () { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; };
+  }
+  /* letras de la cuadrícula: mayúsculas sin tildes, con Ñ */
+  function letras(w) {
+    return String(w || '').toUpperCase().replace(/Ñ/g, '\u0001').normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/\u0001/g, 'Ñ').replace(/[^A-ZÑ]/g, '');
+  }
+  /* letras visibles de una palabra resuelta: mayúsculas con tildes */
+  function letrasVisibles(w) {
+    var out = [];
+    String(w || '').toUpperCase().split('').forEach(function (ch) { if (letras(ch)) out.push(ch); });
+    return out;
+  }
+  function mmss(s) { s = Math.max(0, Math.round(+s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  /* la retroalimentación y los botones van en la columna derecha del ejercicio */
+  function alLado(ctx, col) { col.appendChild(ctx.fb); col.appendChild(ctx.acciones); ctx.acciones.classList.add('pr-acciones--lado'); }
+  function cerrarPantalla(ctx, msg) {
+    P.cerrado = true;
+    ctx.it = {};
+    mostrarFb(ctx, 'ok', null);
+    var caja = ctx.fb.querySelector('.pr-fb__txt');
+    caja.innerHTML = '';
+    caja.appendChild(h('p', null, h('strong', { text: msg })));
+    ctx.acciones.innerHTML = '';
+    var sig = boton(t('b.siguiente'), 'pb--pri pb--main', siguiente, 'arrow-right', true);
+    sig.setAttribute('data-accion', 'siguiente');
+    ctx.acciones.appendChild(sig);
+    setTimeout(function () { sig.focus({ preventScroll: true }); }, 20);
+  }
+
+  /* ---------- sopa de letras ---------- */
+  function armarSopa(pals, semilla, diag) {
+    var dirs = [[0, 1], [1, 0]]; if (diag) dirs.push([1, 1], [-1, 1]);
+    var largo = Math.max.apply(null, pals.map(function (p) { return p.length; }));
+    var total = pals.reduce(function (a, p) { return a + p.length; }, 0);
+    var n = Math.min(Math.max(largo, Math.ceil(Math.sqrt(total * 1.9)), 8), 14);
+    var relleno = 'AAAAEEEEIIIOOOUUSSSRRRNNNLLLTTCCDDMMPPBGVHYFJZÑQ';
+    var orden = pals.map(function (_, i) { return i; }).sort(function (a, b) { return pals[b].length - pals[a].length; });
+    for (var intento = 0; intento < 80; intento++) {
+      if (intento && intento % 12 === 0 && n < 15) n++;
+      var r = azar(semilla + intento * 7919), m = [], pos = [], ok = true, f, c;
+      for (f = 0; f < n; f++) { m.push([]); for (c = 0; c < n; c++) m[f].push(''); }
+      for (var o = 0; o < orden.length && ok; o++) {
+        var w = pals[orden[o]], puesta = false;
+        for (var tr = 0; tr < 400 && !puesta; tr++) {
+          var d = dirs[Math.floor(r() * dirs.length)];
+          var f0 = Math.floor(r() * n), c0 = Math.floor(r() * n);
+          var f1 = f0 + d[0] * (w.length - 1), c1 = c0 + d[1] * (w.length - 1);
+          if (f1 < 0 || f1 >= n || c1 < 0 || c1 >= n) continue;
+          var cabe = true;
+          for (var k = 0; k < w.length && cabe; k++) { var x = m[f0 + d[0] * k][c0 + d[1] * k]; if (x && x !== w[k]) cabe = false; }
+          if (!cabe) continue;
+          for (k = 0; k < w.length; k++) m[f0 + d[0] * k][c0 + d[1] * k] = w[k];
+          pos[orden[o]] = { f: f0, c: c0, df: d[0], dc: d[1], len: w.length };
+          puesta = true;
+        }
+        if (!puesta) ok = false;
+      }
+      if (!ok) continue;
+      for (f = 0; f < n; f++) for (c = 0; c < n; c++) if (!m[f][c]) m[f][c] = relleno[Math.floor(r() * relleno.length)];
+      return { n: n, m: m, pos: pos };
+    }
+    return null;
+  }
+  function celdasDe(p) { var out = []; for (var k = 0; k < p.len; k++) out.push((p.f + p.df * k) + ',' + (p.c + p.dc * k)); return out; }
+
+  function pintarSopa(ctx) {
+    var e = ctx.e, items = e.items || [], lengua = idiomaDe(P.nombre);
+    var activos = itemsActivos(P.ej);
+    if (!P.sopa) {
+      var G = armarSopa(items.map(function (it) { return letras(it.k); }), semillaDe(P.nombre + 's' + P.ej), !!e.diagonal);
+      var hechas = [];
+      if (P.cola) items.forEach(function (_, i) { if (activos.indexOf(i) < 0) hechas.push(i); });
+      P.sopa = { g: G, hechas: hechas, pistas: {}, sel: null, foco: '0,0', cuentan: activos.slice() };
+    }
+    var S = P.sopa, G2 = S.g;
+    if (!G2) { ctx.tarjeta.appendChild(h('p', { text: '—' })); return cerrarPantalla(ctx, t('sopa.listo')); }
+    var cuenta = h('span', { class: 'pr-contador' });
+    ctx.tarjeta.parentNode.querySelector('.pr-fase__cab').appendChild(cuenta);
+    var tablero = h('div', { class: 'pr-sopa__tablero', role: 'grid', 'aria-label': t('sopa.tablero'), style: '--n:' + G2.n });
+    var lista = h('ol', { class: 'pr-sopa__lista', role: 'list' });
+    ctx.tarjeta.classList.add('pr-item--pantalla');
+    var ladoS = h('div', { class: 'pr-sopa__pistas pr-lado' }, h('p', { class: 'pr-mini', text: t('sopa.lista') }), lista);
+    ctx.tarjeta.appendChild(h('div', { class: 'pr-sopa' }, tablero, ladoS));
+    alLado(ctx, ladoS);
+    function hallada(clave) {
+      for (var i = 0; i < S.hechas.length; i++) if (celdasDe(G2.pos[S.hechas[i]]).indexOf(clave) >= 0) return S.hechas[i];
+      return -1;
+    }
+    function pintarTodo() {
+      cuenta.textContent = S.hechas.length + ' / ' + items.length;
+      tablero.innerHTML = '';
+      var pistaCelda = null;
+      Object.keys(S.pistas).forEach(function (i) { if (S.hechas.indexOf(+i) < 0) pistaCelda = celdasDe(G2.pos[i])[0]; });
+      for (var f = 0; f < G2.n; f++) {
+        var fila = h('div', { role: 'row', class: 'pr-sopa__fila' });
+        for (var c = 0; c < G2.n; c++) {
+          (function (f, c) {
+            var clave = f + ',' + c, hi = hallada(clave);
+            var b = h('button', {
+              type: 'button', role: 'gridcell', class: 'pr-celda' + (hi >= 0 ? ' es-hallada pr-celda--c' + (hi % 6) : '') + (pistaCelda === clave ? ' es-pista' : ''),
+              'aria-pressed': S.sel === clave ? 'true' : 'false', tabindex: S.foco === clave ? '0' : '-1', 'data-f': f, 'data-c': c,
+              text: G2.m[f][c], onclick: function () { tocar(f, c); }
+            });
+            b.addEventListener('keydown', function (ev) {
+              var mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[ev.key];
+              if (!mv) return;
+              ev.preventDefault();
+              var nf = Math.min(G2.n - 1, Math.max(0, f + mv[0])), nc = Math.min(G2.n - 1, Math.max(0, c + mv[1]));
+              S.foco = nf + ',' + nc;
+              tablero.querySelectorAll('.pr-celda').forEach(function (x) { x.tabIndex = -1; });
+              var dest = tablero.querySelector('[data-f="' + nf + '"][data-c="' + nc + '"]'); dest.tabIndex = 0; dest.focus({ preventScroll: true });
+            });
+            fila.appendChild(b);
+          })(f, c);
+        }
+        tablero.appendChild(fila);
+      }
+      lista.innerHTML = '';
+      items.forEach(function (it, i) {
+        var ya = S.hechas.indexOf(i) >= 0;
+        lista.appendChild(h('li', { class: ya ? 'es-hallada pr-celda--c' + (i % 6) : '' },
+          ya ? icono('check') : h('span', { class: 'pr-sopa__n', text: String(letras(it.k).length) }),
+          h('span', { class: 'pr-sopa__pista' }, ya && /___/.test(txt(it.g)) ? txt(it.g).split('___').reduce(function (acc, parte, k) {
+            if (k) acc.push(h('strong', { lang: lengua, text: it.k })); acc.push(parte); return acc; }, [])
+            : [txt(it.g) || '', ya ? h('strong', { lang: lengua, text: ' · ' + it.k }) : null])));
+      });
+    }
+    function enfocar(f, c) { var b = tablero.querySelector('[data-f="' + f + '"][data-c="' + c + '"]'); if (b) b.focus({ preventScroll: true }); }
+    function tocar(f, c) {
+      if (P.cerrado) return;
+      var clave = f + ',' + c;
+      S.foco = clave;
+      if (S.sel == null) { S.sel = clave; pintarTodo(); enfocar(f, c); ctx.fb.innerHTML = ''; return; }
+      if (S.sel === clave) { S.sel = null; pintarTodo(); enfocar(f, c); ctx.fb.innerHTML = ''; return; }
+      var a = S.sel.split(',').map(Number);
+      S.sel = null;
+      var encontrada = -1;
+      items.forEach(function (_, i) {
+        if (encontrada >= 0 || S.hechas.indexOf(i) >= 0) return;
+        var p = G2.pos[i], fin = [p.f + p.df * (p.len - 1), p.c + p.dc * (p.len - 1)];
+        if ((p.f === a[0] && p.c === a[1] && fin[0] === f && fin[1] === c) || (fin[0] === a[0] && fin[1] === a[1] && p.f === f && p.c === c)) encontrada = i;
+      });
+      if (encontrada < 0) {
+        pintarTodo(); enfocar(f, c);
+        mostrarFb(ctx, 'aviso', t('sopa.no'));
+        ctx.fb.querySelector('.pr-fb__caja').classList.add('pr-fb--casi');
+        return;
+      }
+      S.hechas.push(encontrada);
+      if (S.cuentan.indexOf(encontrada) >= 0) registrar(P.ej, encontrada, !S.pistas[encontrada], items[encontrada].k, items[encontrada].k, true);
+      pintarTodo(); enfocar(f, c);
+      if (S.hechas.length === items.length) return listo();
+      ctx.fb.innerHTML = '';
+      anunciar(items[encontrada].k);
+    }
+    function pista() {
+      var i = -1;
+      items.forEach(function (_, j) { if (i < 0 && S.hechas.indexOf(j) < 0 && !S.pistas[j]) i = j; });
+      if (i < 0) return;
+      S.pistas[i] = true;
+      if (S.cuentan.indexOf(i) >= 0) registrar(P.ej, i, false, t('sopa.con_pista'), items[i].k, false);
+      pintarTodo();
+      ctx.it = { h: t('sopa.pista', { c: txt(items[i].g) }) };
+      mostrarFb(ctx, 'pista', null);
+    }
+    function listo() { ctx.acciones.innerHTML = ''; cerrarPantalla(ctx, t('sopa.listo')); }
+    pintarTodo();
+    if (S.hechas.length === items.length) return listo();
+    var pb = boton(t('b.pista'), 'pb--ghost', pista, 'lightbulb'); pb.classList.add('pr-pista-btn');
+    ctx.acciones.appendChild(pb);
+    setTimeout(function () { var p = S.foco.split(','); enfocar(+p[0], +p[1]); }, 20);
+  }
+
+  /* ---------- crucigrama ---------- */
+  function armarCruci(pals, semilla) {
+    var mejor = null;
+    for (var intento = 0; intento < 60; intento++) {
+      var r = azar(semilla + intento * 104729);
+      var orden = pals.map(function (_, i) { return i; }).sort(function (a, b) { return pals[b].length - pals[a].length || (r() - .5); });
+      if (intento) { for (var s = 1; s < orden.length; s++) if (r() < .35) { var j = 1 + Math.floor(r() * (orden.length - 1)); var x = orden[s]; orden[s] = orden[j]; orden[j] = x; } }
+      var m = {}, pos = [], puestas = 0;
+      var get = function (f, c) { return m[f + ',' + c] || ''; };
+      var poner = function (i, f, c, df, dc) {
+        var w = pals[i]; for (var k = 0; k < w.length; k++) m[(f + df * k) + ',' + (c + dc * k)] = w[k];
+        pos[i] = { f: f, c: c, df: df, dc: dc, len: w.length }; puestas++;
+      };
+      poner(orden[0], 0, 0, 0, 1);
+      var avance = true;
+      while (avance) {
+        avance = false;
+        for (var o = 1; o < orden.length; o++) {
+          var i = orden[o]; if (pos[i]) continue;
+          var w = pals[i], cand = null;
+          Object.keys(m).forEach(function (clave) {
+            var fc = clave.split(',').map(Number), letra = m[clave];
+            for (var jj = 0; jj < w.length; jj++) {
+              if (w[jj] !== letra) continue;
+              [[0, 1], [1, 0]].forEach(function (d) {
+                var f0 = fc[0] - d[0] * jj, c0 = fc[1] - d[1] * jj;
+                if (get(f0 - d[0], c0 - d[1]) || get(f0 + d[0] * w.length, c0 + d[1] * w.length)) return;
+                var cruces = 0;
+                for (var k = 0; k < w.length; k++) {
+                  var ff = f0 + d[0] * k, cc = c0 + d[1] * k, ya = get(ff, cc);
+                  if (ya) { if (ya !== w[k]) return; cruces++; continue; }
+                  if (get(ff + d[1], cc + d[0]) || get(ff - d[1], cc - d[0])) return;
+                }
+                if (!cruces || cruces === w.length) return;
+                var nota = cruces * 10 + r();
+                if (!cand || nota > cand.nota) cand = { nota: nota, f: f0, c: c0, df: d[0], dc: d[1] };
+              });
+            }
+          });
+          if (cand) { poner(i, cand.f, cand.c, cand.df, cand.dc); avance = true; }
+        }
+      }
+      var fmin = 1e9, fmax = -1e9, cmin = 1e9, cmax = -1e9;
+      Object.keys(m).forEach(function (clave) { var fc = clave.split(',').map(Number); fmin = Math.min(fmin, fc[0]); fmax = Math.max(fmax, fc[0]); cmin = Math.min(cmin, fc[1]); cmax = Math.max(cmax, fc[1]); });
+      var filas = fmax - fmin + 1, cols = cmax - cmin + 1;
+      var nota2 = puestas * 1000 - Math.max(filas, cols) * 10 - filas * cols / 10;
+      if (!mejor || nota2 > mejor.nota) mejor = { nota: nota2, puestas: puestas, fmin: fmin, cmin: cmin, filas: filas, cols: cols, pos: pos };
+      if (puestas === pals.length && Math.max(filas, cols) <= 13 && intento > 8) break;
+    }
+    var P2 = mejor.pos.map(function (p) { return p ? { f: p.f - mejor.fmin, c: p.c - mejor.cmin, df: p.df, dc: p.dc, len: p.len } : null; });
+    var inicios = [];
+    P2.forEach(function (p) { if (p && inicios.indexOf(p.f * 100 + p.c) < 0) inicios.push(p.f * 100 + p.c); });
+    inicios.sort(function (a, b) { return a - b; });
+    P2.forEach(function (p) { if (p) p.num = inicios.indexOf(p.f * 100 + p.c) + 1; });
+    return { filas: mejor.filas, cols: mejor.cols, pos: P2 };
+  }
+
+  function pintarCrucigrama(ctx) {
+    var e = ctx.e, items = e.items || [], lengua = idiomaDe(P.nombre);
+    var activos = itemsActivos(P.ej);
+    if (!P.cru) {
+      var G = armarCruci(items.map(function (it) { return letras(it.k); }), semillaDe(P.nombre + 'c' + P.ej));
+      var est = items.map(function (_, i) { return { hecho: !G.pos[i] || (!!P.cola && activos.indexOf(i) < 0), ok: (P.cola && activos.indexOf(i) < 0) ? true : null, intento: 0, pista: false }; });
+      var orden = items.map(function (_, i) { return i; }).filter(function (i) { return G.pos[i]; })
+        .sort(function (a, b) { var A = G.pos[a], B = G.pos[b]; return (A.dc ? 0 : 1) - (B.dc ? 0 : 1) || A.num - B.num; });
+      P.cru = { g: G, est: est, orden: orden, act: null, cuentan: activos.slice() };
+      P.cru.act = siguientePendiente(-1);
+    }
+    var C = P.cru, G2 = C.g;
+    function siguientePendiente(desde) {
+      var X = P.cru, o = X.orden;
+      var k = o.indexOf(desde);
+      for (var s = 1; s <= o.length; s++) { var i = o[(k + s + o.length) % o.length]; if (!X.est[i].hecho) return i; }
+      return null;
+    }
+    var cuenta = h('span', { class: 'pr-contador' });
+    ctx.tarjeta.parentNode.querySelector('.pr-fase__cab').appendChild(cuenta);
+    ctx.tarjeta.classList.add('pr-item--pantalla');
+    var tablero = h('div', { class: 'pr-cru__tablero', style: '--f:' + G2.filas + ';--c:' + G2.cols, 'aria-hidden': 'true' });
+    var activa = h('div', { class: 'pr-cru__activa' });
+    var lista = h('div', { class: 'pr-cru__lista' });
+    var ladoC = h('div', { class: 'pr-cru__lado pr-lado' }, activa);
+    ctx.tarjeta.appendChild(h('div', { class: 'pr-cru' }, tablero, ladoC));
+    alLado(ctx, ladoC);
+    ladoC.appendChild(lista);
+    var input = null;
+    function celdas() {
+      var m = {};
+      items.forEach(function (it, i) {
+        var p = G2.pos[i]; if (!p) return;
+        var vis = letrasVisibles(it.k), st = C.est[i];
+        for (var k = 0; k < p.len; k++) {
+          var clave = (p.f + p.df * k) + ',' + (p.c + p.dc * k);
+          var x = m[clave] || (m[clave] = { letra: '', palabras: [], num: null, estado: '' });
+          x.palabras.push(i);
+          if (st.hecho && st.ok != null) { x.letra = vis[k] || ''; x.estado = x.estado === 'ok' || st.ok ? 'ok' : 'sol'; }
+          else if (st.pista && k === 0 && !x.letra) { x.letra = vis[0]; x.estado = x.estado || 'pista'; }
+          if (k === 0) x.num = p.num;
+        }
+      });
+      return m;
+    }
+    function pintarTodo() {
+      var hechas = C.orden.filter(function (i) { return C.est[i].hecho; }).length;
+      cuenta.textContent = hechas + ' / ' + C.orden.length;
+      var m = celdas(), act = C.act;
+      var deAct = act != null ? celdasDe(G2.pos[act]) : [];
+      tablero.innerHTML = '';
+      for (var f = 0; f < G2.filas; f++) for (var c = 0; c < G2.cols; c++) {
+        var clave = f + ',' + c, x = m[clave];
+        if (!x) { tablero.appendChild(h('span', { class: 'pr-cru__vacia' })); continue; }
+        (function (x) {
+          tablero.appendChild(h('span', {
+            class: 'pr-cru__celda' + (deAct.indexOf(clave) >= 0 ? ' es-activa' : '') + (x.estado ? ' es-' + x.estado : ''),
+            onclick: function () {
+              var pend = x.palabras.filter(function (i) { return !C.est[i].hecho; });
+              if (!pend.length || P.cerrado) return;
+              C.act = pend.indexOf(C.act) >= 0 && pend.length > 1 ? pend[(pend.indexOf(C.act) + 1) % pend.length] : pend[0];
+              ctx.fb.innerHTML = '';
+              pintarTodo(); if (input) input.focus({ preventScroll: true });
+            }
+          }, x.num ? h('small', { text: String(x.num) }) : null, h('b', { text: x.letra })));
+        })(x);
+      }
+      lista.innerHTML = '';
+      [['h', 1], ['v', 0]].forEach(function (par) {
+        var grupo = C.orden.filter(function (i) { return (G2.pos[i].dc === 1) === (par[1] === 1); });
+        if (!grupo.length) return;
+        lista.appendChild(h('div', { class: 'pr-cru__grupo' }, h('span', { class: 'pr-mini', text: t('cru.' + par[0]) }),
+          h('span', { class: 'pr-cru__fichas', role: 'group', 'aria-label': t('cru.' + par[0]) }, grupo.map(function (i) {
+            var st = C.est[i];
+            return h('button', {
+              type: 'button', class: 'pr-cru__ficha' + (i === C.act ? ' es-activa' : '') + (st.hecho ? (st.ok ? ' es-ok' : ' es-sol') : ''),
+              disabled: st.hecho || P.cerrado || null, 'aria-current': i === C.act ? 'true' : null,
+              'aria-label': G2.pos[i].num + ' ' + t('cru.' + par[0] + '1') + (st.hecho ? ': ' + items[i].k : ''), text: String(G2.pos[i].num),
+              onclick: function () { C.act = i; ctx.fb.innerHTML = ''; pintarTodo(); if (input) input.focus({ preventScroll: true }); }
+            });
+          }))));
+      });
+      pintarActiva();
+    }
+    function pintarActiva() {
+      activa.innerHTML = '';
+      ctx.acciones.innerHTML = '';
+      input = null;
+      if (C.act == null) return;
+      var it = items[C.act], p = G2.pos[C.act];
+      activa.appendChild(h('p', { class: 'pr-cru__rotulo' }, h('span', { class: 'pr-cru__num', text: String(p.num) }), ' ' + t(p.dc ? 'cru.h1' : 'cru.v1') + ' · ' + t('sopa.letras', { n: p.len })));
+      activa.appendChild(h('p', { class: 'pr-cru__def', text: txt(it.c) }));
+      input = h('input', { type: 'text', class: 'pr-campo pr-campo--bloque', lang: lengua, autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off',
+        spellcheck: 'false', 'aria-label': t('tu_respuesta') + ' · ' + p.num + ' ' + t(p.dc ? 'cru.h' : 'cru.v'), maxlength: p.len + 6, enterkeyhint: 'done' });
+      input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); comprobar(); } });
+      activa.appendChild(input);
+      var pb = boton(t('b.pista'), 'pb--ghost', function () {
+        var st = C.est[C.act]; st.pista = true;
+        var itA = items[C.act], pA = G2.pos[C.act];
+        pintarTodo();
+        ctx.it = itA;
+        mostrarFb(ctx, 'pista', null);
+        if (!txt(itA.h)) { var tx = ctx.fb.querySelector('.pr-fb__txt'); tx.innerHTML = ''; tx.appendChild(h('p', { text: t('cru.pista_auto', { l: letrasVisibles(itA.k)[0], n: pA.len }) })); }
+        if (input) input.focus({ preventScroll: true });
+      }, 'lightbulb');
+      pb.classList.add('pr-pista-btn');
+      if (C.est[C.act].pista || C.est[C.act].intento) pb.hidden = true;
+      ctx.acciones.appendChild(pb);
+      ctx.acciones.appendChild(boton(t('b.comprobar'), 'pb--pri pb--main', comprobar, 'check'));
+    }
+    function comprobar() {
+      if (P.cerrado || C.act == null || !input) return;
+      var i = C.act, it = items[i], st = C.est[i], cuenta1 = C.cuentan.indexOf(i) >= 0;
+      var res = comparar(input.value, [it.k]);
+      ctx.it = it;
+      if (res.vacio) { mostrarFb(ctx, 'aviso', t('vacio.escribe')); input.focus(); return; }
+      var resp = input.value.trim();
+      if (res.ok) {
+        st.hecho = true; st.ok = true;
+        if (cuenta1) registrar(P.ej, i, st.intento === 0 && !st.pista, resp, it.k, true);
+        avanzar(); ctx.it = it; mostrarFb(ctx, 'ok', res); finSiHace();
+        return;
+      }
+      if (st.intento === 0) {
+        st.intento = 1; st.pista = true;
+        if (cuenta1) registrar(P.ej, i, false, resp, it.k, false);
+        pintarTodo();
+        ctx.it = it;
+        mostrarFb(ctx, 'casi', null);
+        if (!txt(it.h)) ctx.fb.querySelector('.pr-fb__txt').appendChild(h('p', { text: t('cru.pista_auto', { l: letrasVisibles(it.k)[0], n: G2.pos[i].len }) }));
+        input.value = resp; input.focus(); input.select();
+        return;
+      }
+      st.hecho = true; st.ok = false;
+      if (cuenta1) registrar(P.ej, i, false, resp, it.k, true);
+      avanzar(); ctx.it = it; mostrarFb(ctx, 'mal', { correcta: it.k }); finSiHace();
+    }
+    function finSiHace() {
+      if (C.act != null) return;
+      var sig = boton(t('b.siguiente'), 'pb--pri pb--main', siguiente, 'arrow-right', true);
+      sig.setAttribute('data-accion', 'siguiente');
+      ctx.acciones.innerHTML = ''; ctx.acciones.appendChild(sig);
+      var tx = ctx.fb.querySelector('.pr-fb__txt'); if (tx) tx.appendChild(h('p', null, h('strong', { text: t('cru.listo') })));
+      setTimeout(function () { sig.focus({ preventScroll: true }); }, 20);
+    }
+    function avanzar() {
+      C.act = siguientePendiente(C.act);
+      pintarTodo();
+      if (C.act == null) { P.cerrado = true; pintarTodo(); return; }
+      setTimeout(function () { if (input) input.focus({ preventScroll: true }); }, 20);
+    }
+    pintarTodo();
+    if (C.act == null) return cerrarPantalla(ctx, t('cru.listo'));
+    setTimeout(function () { if (input) input.focus({ preventScroll: true }); }, 20);
+  }
+
+  /* ---------- video con preguntas ---------- */
+  function urlVideo(v, desde, auto) {
+    var q = 'rel=0&modestbranding=1&playsinline=1&hl=es&start=' + Math.max(0, Math.floor(desde != null ? desde : (+v.inicio || 0)));
+    if (+v.fin) q += '&end=' + Math.floor(+v.fin);
+    if (auto) q += '&autoplay=1';
+    return 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id) + '?' + q;
+  }
+  function pintarVideo(ctx) {
+    var e = ctx.e, v = e.video || {}, items = e.items || [], lengua = idiomaDe(P.nombre);
+    var activos = itemsActivos(P.ej);
+    if (!P.vid) P.vid = { pos: 0, intento: 0, cerrado: false };
+    var V = P.vid;
+    ctx.tarjeta.classList.add('pr-item--pantalla');
+    var marco = h('iframe', { class: 'pr-video__marco', src: urlVideo(v), title: v.titulo || 'YouTube',
+      allow: 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' });
+    var ver = 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id) + (+v.inicio ? '&t=' + Math.floor(+v.inicio) + 's' : '');
+    var qbox = h('div', { class: 'pr-video__q' });
+    var preg = h('div', { class: 'pr-video__preg pr-lado' }, qbox);
+    var cuenta = h('span', { class: 'pr-contador' });
+    ctx.tarjeta.parentNode.querySelector('.pr-fase__cab').appendChild(cuenta);
+    ctx.tarjeta.appendChild(h('div', { class: 'pr-video' },
+      h('figure', { class: 'pr-video__fig' },
+        h('div', { class: 'pr-video__caja' }, marco),
+        h('figcaption', { class: 'pr-video__pie' },
+          h('span', { text: [v.titulo, v.canal].filter(Boolean).join(' · ') }),
+          h('a', { href: ver, target: '_blank', rel: 'noopener', class: 'pr-video__abrir', text: t('video.abrir') }))),
+      preg));
+    alLado(ctx, preg);
+    function irA(seg) { marco.src = urlVideo(v, seg, true); }
+    function pintarPreg() {
+      qbox.innerHTML = ''; ctx.fb.innerHTML = ''; ctx.acciones.innerHTML = '';
+      if (V.pos >= activos.length) { cuenta.textContent = activos.length + ' / ' + activos.length; return cerrarPantalla(ctx, t('video.listo')); }
+      var idx = activos[V.pos], it = items[idx];
+      ctx.it = it; ctx.idx = idx;
+      cuenta.textContent = (V.pos + 1) + ' / ' + activos.length;
+      var ops = h('div', { class: 'pr-ops pr-ops--col', role: 'group' });
+      qbox.appendChild(h('p', { class: 'pr-video__p', lang: typeof it.p === 'string' ? lengua : null, text: txt(it.p) }));
+      qbox.appendChild(ops);
+      (it.o || []).forEach(function (o, i) {
+        var b = h('button', { type: 'button', class: 'pr-op', lang: typeof o === 'string' ? lengua : null, text: txt(o) });
+        b.addEventListener('click', function () {
+          if (V.cerrado || b.disabled) return;
+          var correcta = txt(it.o[it.k]);
+          ctx.it = it;
+          if (i === it.k) {
+            b.classList.add('es-ok');
+            ops.querySelectorAll('.pr-op').forEach(function (x) { x.disabled = true; });
+            registrar(P.ej, idx, V.intento === 0, txt(o), correcta, true);
+            terminarPreg(true, correcta);
+          } else {
+            b.classList.add('es-mal'); b.disabled = true;
+            if (V.intento === 0) {
+              V.intento = 1;
+              registrar(P.ej, idx, false, txt(o), correcta, false);
+              mostrarFb(ctx, 'casi', null);
+              var pb0 = ctx.acciones.querySelector('.pr-pista-btn'); if (pb0) pb0.remove();
+              if (it.seg != null) ctx.fb.querySelector('.pr-fb__txt').appendChild(h('p', null, boton(t('video.ir', { t: mmss(it.seg) }), 'pb--ghost', function () { irA(it.seg); }, 'rotate-ccw')));
+            } else {
+              ops.querySelectorAll('.pr-op').forEach(function (x, j) { x.disabled = true; if (j === it.k) x.classList.add('es-sol'); });
+              registrar(P.ej, idx, false, txt(o), correcta, true);
+              terminarPreg(false, correcta);
+            }
+          }
+        });
+        ops.appendChild(b);
+      });
+      if (txt(it.h)) {
+        var pb = boton(t('b.pista'), 'pb--ghost', function () { ctx.it = it; mostrarFb(ctx, 'pista', null); pb.remove(); }, 'lightbulb');
+        pb.classList.add('pr-pista-btn'); ctx.acciones.appendChild(pb);
+      }
+    }
+    function terminarPreg(ok, correcta) {
+      V.cerrado = true;
+      mostrarFb(ctx, ok ? 'ok' : 'mal', { correcta: correcta });
+      ctx.acciones.innerHTML = '';
+      var sig = boton(t('b.siguiente'), 'pb--pri pb--main', function () { V.pos++; V.intento = 0; V.cerrado = false; pintarPreg(); }, 'arrow-right', true);
+      ctx.acciones.appendChild(sig);
+      setTimeout(function () { sig.focus({ preventScroll: true }); }, 20);
+    }
+    pintarPreg();
+  }
+
+  /* ---------- clasificar ---------- */
+  function pintarClasifica(ctx) {
+    var e = ctx.e, items = e.items || [], grupos = e.grupos || [], lengua = idiomaDe(P.nombre);
+    var activos = itemsActivos(P.ej);
+    if (!P.cla) P.cla = { pos: 0, intento: 0, puestos: [], cerrado: false };
+    var K = P.cla;
+    ctx.tarjeta.classList.add('pr-item--pantalla');
+    var cuenta = h('span', { class: 'pr-contador' });
+    ctx.tarjeta.parentNode.querySelector('.pr-fase__cab').appendChild(cuenta);
+    var carta = h('div', { class: 'pr-cla__carta' });
+    var cajas = h('div', { class: 'pr-cla__cajas', role: 'group', style: '--g:' + grupos.length });
+    ctx.tarjeta.appendChild(h('div', { class: 'pr-cla' }, carta, cajas));
+    function pintarTodo() {
+      cuenta.textContent = Math.min(K.pos + 1, activos.length) + ' / ' + activos.length;
+      carta.innerHTML = '';
+      var idx = activos[K.pos], it = items[idx];
+      if (it && !K.cerrado) {
+        carta.appendChild(h('p', { class: 'pr-cla__p', lang: typeof it.p === 'string' ? lengua : null, text: txt(it.p) }));
+        if (txt(it.g)) carta.appendChild(h('p', { class: 'pr-glosa', text: txt(it.g) }));
+      } else if (it) {
+        carta.appendChild(h('p', { class: 'pr-cla__p pr-cla__p--hecha', lang: typeof it.p === 'string' ? lengua : null, text: txt(it.p) }));
+      }
+      cajas.innerHTML = '';
+      grupos.forEach(function (gr, gi) {
+        var dentro = K.puestos.filter(function (x) { return x.g === gi; });
+        cajas.appendChild(h('button', {
+          type: 'button', class: 'pr-cla__caja', disabled: !it || K.cerrado || null, 'data-g': gi,
+          onclick: function () { elegir(gi); }
+        }, h('span', { class: 'pr-cla__titulo', text: txt(gr) }),
+          h('span', { class: 'pr-cla__dentro', lang: lengua }, dentro.map(function (x) {
+            return h('span', { class: 'pr-cla__chip' + (x.ok ? '' : ' es-sol'), text: txt(items[x.i].p) });
+          }))));
+      });
+    }
+    function elegir(gi) {
+      if (K.cerrado) return;
+      var idx = activos[K.pos], it = items[idx], correcta = txt(grupos[it.k]);
+      ctx.it = it; ctx.idx = idx;
+      if (gi === it.k) {
+        registrar(P.ej, idx, K.intento === 0, txt(grupos[gi]), correcta, true);
+        K.puestos.push({ i: idx, g: gi, ok: K.intento === 0 });
+        avanzar();
+        mostrarFb(ctx, 'ok', null);
+        return;
+      }
+      if (K.intento === 0) {
+        K.intento = 1;
+        registrar(P.ej, idx, false, txt(grupos[gi]), correcta, false);
+        var b = cajas.querySelector('[data-g="' + gi + '"]'); if (b) { b.classList.add('es-mal'); setTimeout(function () { b.classList.remove('es-mal'); }, 650); }
+        mostrarFb(ctx, 'casi', null);
+        return;
+      }
+      registrar(P.ej, idx, false, txt(grupos[gi]), correcta, true);
+      K.puestos.push({ i: idx, g: it.k, ok: false });
+      avanzar();
+      mostrarFb(ctx, 'mal', { correcta: correcta });
+    }
+    function avanzar() {
+      K.cerrado = true;
+      pintarTodo();
+      ctx.acciones.innerHTML = '';
+      var ultimo = K.pos + 1 >= activos.length;
+      var sig = boton(t('b.siguiente'), 'pb--pri pb--main', function () {
+        if (ultimo) { P.cla.pos = activos.length; return siguiente(); }
+        K.pos++; K.intento = 0; K.cerrado = false; ctx.fb.innerHTML = ''; ctx.acciones.innerHTML = '';
+        pintarTodo(); var c0 = cajas.querySelector('button'); if (c0) c0.focus({ preventScroll: true });
+      }, 'arrow-right', true);
+      if (ultimo) { P.cerrado = true; sig.setAttribute('data-accion', 'siguiente'); }
+      ctx.acciones.appendChild(sig);
+      setTimeout(function () { sig.focus({ preventScroll: true }); }, 20);
+    }
+    if (K.pos >= activos.length) { K.cerrado = true; pintarTodo(); return cerrarPantalla(ctx, t('clas.listo')); }
+    pintarTodo();
+    setTimeout(function () { var c0 = cajas.querySelector('button'); if (c0) c0.focus({ preventScroll: true }); }, 20);
+  }
+
   /* ---------- reto de escritura ---------- */
   function faseReto(cont) {
     var r = P.datos.reto || {};
@@ -1192,6 +1769,9 @@
     var e = P.datos.ejercicios[ej];
     if (e.tipo === 'empareja') return (e.pares[i] || [''])[0];
     var it = e.items[i] || {};
+    if (e.tipo === 'sopa') return txt(it.g);
+    if (e.tipo === 'crucigrama') return txt(it.c);
+    if (e.tipo === 'video' || e.tipo === 'clasifica') return txt(it.p);
     if (e.tipo === 'ordena') return it.g && typeof it.g === 'object' && it.g[AP] ? it.g[AP] : '';
     return it.p || '';
   }

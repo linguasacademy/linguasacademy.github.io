@@ -23,7 +23,10 @@ INDICE = ROOT / "practica" / "indice.js"
 TEMAS = ROOT / "practica" / "temas.js"
 CATALOGO = ROOT / "assets" / "catalogo.js"
 NOMBRE_RE = re.compile(r"^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$")
-TIPOS = {"elige", "completa", "ordena", "empareja", "transforma"}
+TIPOS = {"elige", "completa", "ordena", "empareja", "transforma", "sopa", "crucigrama", "video", "clasifica"}
+# tipos de pantalla completa (dic. 2026): sus ítems no siguen el rango por nivel
+PANTALLA = {"sopa", "crucigrama", "video", "clasifica"}
+LETRAS_RE = re.compile(r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+$")
 LENGUAS = {"es", "en", "pt"}
 EMOJI_RE = re.compile("[\U0001F300-\U0001FAFF☀-➿⭐⬆↔-⇿✅❌]")
 ITEMS_POR_NIVEL = {"A1": (6, 8), "A2": (8, 10), "B1": (8, 12), "B2": (8, 12), "C1": (6, 10), "C2": (6, 10)}
@@ -133,6 +136,9 @@ def validar(nombre: str, d, temas: set[str], nivel: str) -> tuple[list[str], lis
         if not isinstance(items, list) or not items:
             err.append(f"{donde}: items debe ser una lista no vacía")
             continue
+        if tipo in PANTALLA:
+            err.extend(validar_pantalla(tipo, e, items, donde))
+            continue
         if rango and not rango[0] <= len(items) <= rango[1]:
             avisos.append(f"{donde}: {len(items)} ítems (en {nivel} se esperan {rango[0]}–{rango[1]})")
         for i, it in enumerate(items):
@@ -199,6 +205,56 @@ def validar(nombre: str, d, temas: set[str], nivel: str) -> tuple[list[str], lis
     for t in malos[:3]:
         err.append(f"emoticón o símbolo decorativo en {t[:60]!r}")
     return err, avisos
+
+
+def validar_pantalla(tipo, e, items, donde):
+    err = []
+    for i, it in enumerate(items):
+        di = f"{donde} items[{i}]"
+        if not isinstance(it, dict):
+            err.append(f"{di}: no es un objeto"); continue
+        if tipo in ("sopa", "crucigrama"):
+            k = it.get("k")
+            if not isinstance(k, str) or not LETRAS_RE.match(k) or not 3 <= len(k) <= 13:
+                err.append(f"{di}: «k» debe ser UNA palabra de 3 a 13 letras (sin espacios)")
+            pista = it.get("g") if tipo == "sopa" else it.get("c")
+            if not es_texto(pista):
+                err.append(f"{di}: falta la pista «{'g' if tipo == 'sopa' else 'c'}»")
+        elif tipo == "video":
+            o, k = it.get("o"), it.get("k")
+            if not es_texto(it.get("p")):
+                err.append(f"{di}: falta la pregunta «p»")
+            if not isinstance(o, list) or len(o) < 2 or not all(es_texto(x) for x in o):
+                err.append(f"{di}: «o» debe tener al menos 2 opciones")
+            elif not isinstance(k, int) or isinstance(k, bool) or not 0 <= k < len(o):
+                err.append(f"{di}: «k» fuera de rango")
+            if not es_texto(it.get("e")):
+                err.append(f"{di}: falta la explicación «e»")
+        elif tipo == "clasifica":
+            k = it.get("k")
+            if not es_texto(it.get("p")):
+                err.append(f"{di}: falta «p»")
+            if not isinstance(k, int) or isinstance(k, bool) or not 0 <= k < len(e.get("grupos") or []):
+                err.append(f"{di}: «k» debe ser el número del grupo")
+            if not es_texto(it.get("e")):
+                err.append(f"{di}: falta la explicación «e»")
+    if tipo in ("sopa", "crucigrama"):
+        claves = [str(it.get("k", "")).lower() for it in items if isinstance(it, dict)]
+        if len(set(claves)) != len(claves):
+            err.append(f"{donde}: palabras repetidas")
+        if not 5 <= len(items) <= 12:
+            err.append(f"{donde}: {len(items)} palabras (se esperan 5–12)")
+    if tipo == "video":
+        v = e.get("video")
+        if not isinstance(v, dict) or not re.match(r"^[A-Za-z0-9_-]{11}$", str(v.get("id", ""))):
+            err.append(f"{donde}: «video» necesita un id de YouTube de 11 caracteres")
+        elif not isinstance(v.get("fin"), int) or not 30 <= v["fin"] - int(v.get("inicio") or 0) <= 240:
+            err.append(f"{donde}: el tramo del video (inicio–fin) debe durar entre 30 s y 4 min")
+    if tipo == "clasifica":
+        g = e.get("grupos")
+        if not isinstance(g, list) or not 2 <= len(g) <= 4 or not all(es_texto(x) for x in g):
+            err.append(f"{donde}: «grupos» debe tener de 2 a 4 textos")
+    return err
 
 
 def contar_items(d) -> int:
