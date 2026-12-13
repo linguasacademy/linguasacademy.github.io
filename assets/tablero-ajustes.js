@@ -79,6 +79,7 @@
       var w = W.innerWidth * u, h = W.innerHeight * u;
       var z = w < 1024 ? 1 : 0.9 * Math.min(1.3, Math.max(1, Math.min(w / 1366, h / 760)));   /* Arley, 13-dic 17:02: todo como con el navegador al 90 % */
       lamina.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3);
+      lamina.__laBase = z;
       if (W.__laRellenar) setTimeout(W.__laRellenar, 60);
     }
     /* con zoom en la lámina, «100vh» dentro de ella mediría z veces la ventana: las alturas con vh
@@ -857,11 +858,32 @@
       if (!isFinite(top)) continue;
       var sobra = (visto - cr.top) - (bot - top);
       var cs = getComputedStyle(c);
+      if (/flex/.test(cs.display) && /column/.test(cs.flexDirection) && /center|space/.test(cs.justifyContent)) continue;   /* ya se centra sola */
+      var filaAntes = fila.height;
       guardar(c);
       c.style.alignSelf = 'stretch';
       c.style.display = 'flex'; c.style.flexDirection = 'column';
       c.style.justifyContent = 'flex-start'; c.style.alignItems = 'center';
       if (sobra > 8) c.style.paddingTop = (parseFloat(cs.paddingTop) + sobra / 2 / z) + 'px';
+      if (c.parentElement.getBoundingClientRect().height > filaAntes + 1) c.style.paddingTop = '';   /* nunca alarga la fila */
+    }
+  }
+  /* (13-dic-2026, Arley: «que no tenga que hacer scroll») Si una pestaña no
+     cabe en la ventana, la lámina se encoge solo lo necesario, como mucho un
+     15 % menos que las demás; al volver a una pestaña que cabe, recupera su
+     tamaño. W.__laSinEncajar = true lo apaga. */
+  function encajar(lam, esc) {
+    var zb = lam.__laBase;
+    if (!zb || W.__laSinEncajar || W.innerWidth < 1024) return;
+    function poner(z) { lam.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3); lam.style.setProperty('--laZ', z); }
+    if (Math.abs((parseFloat(lam.style.zoom) || 1) - zb) > 0.001) poner(zb);
+    for (var k = 0; k < 3; k++) {
+      var over = esc.scrollHeight - esc.clientHeight;
+      if (over <= 1) return;
+      var z = parseFloat(lam.style.zoom) || 1, alto = lam.getBoundingClientRect().height;
+      var z2 = Math.max(zb * 0.85, z * (alto - over - 2) / alto);
+      if (z2 >= z - 0.002) return;
+      poner(z2);
     }
   }
   function rellenar() {
@@ -872,6 +894,7 @@
     if (W.innerWidth < 760 || W.innerHeight < 480) return;
     var pan = lam.querySelector('.panel');
     if (!pan || pan.offsetParent === null) return;
+    encajar(lam, esc);
     try { centrarFotos(pan); } catch (e) {}
     if (esc.scrollHeight - esc.clientHeight > 1) return;   /* ya no cabe: nada que llenar */
     limite = fondoPanel(pan);
@@ -936,4 +959,32 @@
     while (n && !n._pager) n = n.parentNode;
     if (n && n._pager) n._pager.mover(b.classList.contains('izq') ? -1 : 1);
   }, true);
+})();
+
+/* (13-dic-2026, Arley: «todo a la vista sin bajar», portátil 1366×768 con el
+   menú cerrado) Piezas que se repiten en los tableros hechos con la plantilla
+   v10: se acomodan para que quepan sin bajar. Las alturas con vh se dividen
+   por el zoom de la lámina (--laZ), como hace el motor con las hojas del tablero. */
+(function () {
+  var D = document;
+  function poner() {
+    if (D.getElementById('la-piezas')) return;
+    var st = D.createElement('style');
+    st.id = 'la-piezas';
+    var H = function (px) { return 'calc(100vh / var(--laZ, 1) - ' + px + 'px)'; };
+    st.textContent = '@media (min-width:1024px){' +
+      /* misión de la Tarea: los pasos en dos columnas */
+      'body:not(.v11) #lamina .mision{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}' +
+      'body:not(.v11) #lamina .mision>.paso-m:last-child:nth-child(odd){grid-column:1/-1}' +
+      /* tarjetas de pares (interruptor tú/usted, antes/ahora…): dos columnas */
+      'body:not(.v11) #lamina .pares{grid-template-columns:repeat(2,minmax(0,1fr))}' +
+      /* foto con baldosas o con puntos: alto según la ventana, sin recortar */
+      'body:not(.v11) #lamina .foto img{max-height:' + H(320) + '}' +
+      'body:not(.v11) #lamina .puntos{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}' +
+      'body:not(.v11) #lamina .puntos img{width:auto;max-width:100%;max-height:' + H(290) + '}' +
+      'body:not(.v11) #lamina .marco img{max-height:' + H(290) + '}' +
+      '}';
+    D.head.appendChild(st);
+  }
+  if (D.head) poner(); else D.addEventListener('DOMContentLoaded', poner);
 })();
