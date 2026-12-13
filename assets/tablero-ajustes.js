@@ -875,13 +875,13 @@
   function encajar(lam, esc) {
     var zb = lam.__laBase;
     if (!zb || W.__laSinEncajar || W.innerWidth < 1024) return;
-    function poner(z) { lam.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3); lam.style.setProperty('--laZ', z); }
+    function poner(z) { lam.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3); lam.style.setProperty('--laZ', zb); }   /* --laZ se queda: así lo medido en vh también encoge */
     if (Math.abs((parseFloat(lam.style.zoom) || 1) - zb) > 0.001) poner(zb);
-    for (var k = 0; k < 3; k++) {
+    for (var k = 0; k < 5; k++) {
       var over = esc.scrollHeight - esc.clientHeight;
       if (over <= 1) return;
       var z = parseFloat(lam.style.zoom) || 1, alto = lam.getBoundingClientRect().height;
-      var z2 = Math.max(zb * 0.85, z * (alto - over - 2) / alto);
+      var z2 = Math.max(zb * 0.85, z * (alto - over - 6) / alto);
       if (z2 >= z - 0.002) return;
       poner(z2);
     }
