@@ -825,6 +825,37 @@
     if (fila) cols.forEach(function (h) { if (!h.querySelector('[data-la-relleno]')) centrar(h, z); });
     else centrar(c, z);
   }
+  /* (13-dic-2026, Arley: «céntralas, eso le da más estética») Una foto que va
+     en su propia columna, junto a otra más alta, queda en el centro de su
+     columna (vertical y horizontal) en vez de pegada arriba con vacío debajo. */
+  function centrarFotos(pan) {
+    var ims = pan.querySelectorAll('img');
+    for (var i = 0; i < ims.length; i++) {
+      var im = ims[i], ir = im.getBoundingClientRect();
+      if (!im.offsetParent || ir.width < 160 || im.closest('button, .tarjeta, .cara, [data-la-relleno]')) continue;
+      var c = im.parentElement;
+      while (c && c !== pan) {
+        var P = c.parentElement, ps = P && getComputedStyle(P);
+        if (ps && (/grid/.test(ps.display) || (/flex/.test(ps.display) && !/column/.test(ps.flexDirection)))) {
+          var lados = 0;
+          for (var j = 0; j < P.children.length; j++) { var h = P.children[j]; if (h !== c && h.offsetParent && Math.abs(h.getBoundingClientRect().top - c.getBoundingClientRect().top) < 40 && h.getBoundingClientRect().width > 80) lados++; }
+          if (lados) break;
+        }
+        c = P;
+      }
+      if (!c || c === pan) continue;
+      var cr = c.getBoundingClientRect();
+      if (ir.height < cr.height * 0.55) continue;   /* columna con mucho más que la foto */
+      if (c.parentElement.getBoundingClientRect().height - cr.height < 24) continue;   /* ya llena su fila */
+      var cs = getComputedStyle(c);
+      guardar(c);
+      c.style.alignSelf = 'stretch';
+      if (!/flex/.test(cs.display) || /column/.test(cs.flexDirection)) {
+        c.style.display = 'flex'; c.style.flexDirection = 'column';
+        c.style.justifyContent = 'center'; c.style.alignItems = 'center';
+      } else { c.style.alignItems = 'center'; c.style.justifyContent = 'center'; }
+    }
+  }
   function rellenar() {
     ocupado = false;
     var esc = D.getElementById('escena'), lam = D.getElementById('lamina');
@@ -833,6 +864,7 @@
     if (W.innerWidth < 760 || W.innerHeight < 480) return;
     var pan = lam.querySelector('.panel');
     if (!pan || pan.offsetParent === null) return;
+    try { centrarFotos(pan); } catch (e) {}
     if (esc.scrollHeight - esc.clientHeight > 1) return;   /* ya no cabe: nada que llenar */
     limite = fondoPanel(pan);
     var S = holgura(pan);
