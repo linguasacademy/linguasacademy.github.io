@@ -8,10 +8,12 @@
     tematica: "ropa-y-tiempo",
     objetivo: t("Decir qué tiempo hace en un lugar y qué llevas en la maleta", "Say what the weather is like in a place and what you pack", "Dizer como está o tempo num lugar e o que você leva na mala"),
     repaso: [
-      t("hace calor · hace frío · hace sol · hace viento", "it’s hot · it’s cold · it’s sunny · it’s windy", "está calor · está frio · está sol · está ventando"),
+      t("hace calor · hace frío · hace sol · hace viento", "it’s hot · it’s cold · it’s sunny · it’s windy", "faz calor · faz frio · faz sol · está ventando (em espanhol: hace, nunca «está calor»)"),
       t("está nublado · está lloviendo", "it’s cloudy · it’s raining", "está nublado · está chovendo"),
-      t("hay niebla · hay nubes · hay tormenta", "there’s fog · there are clouds · there’s a storm", "há neblina · há nuvens · há tempestade"),
+      t("hay niebla · hay nubes · hay tormenta", "there’s fog · there are clouds · there’s a storm", "tem neblina · tem nuvens · tem tempestade (em espanhol: hay, nunca «tiene»)"),
       t("la chaqueta · la bufanda · las botas · la sombrilla", "the jacket · the scarf · the boots · the umbrella", "a jaqueta · o cachecol · as botas · o guarda-chuva"),
+      t("el sombrero · las gafas de sol · el vestido de baño · la camiseta", "the hat · the sunglasses · the swimsuit · the T-shirt", "o chapéu · os óculos de sol · o maiô ou biquíni · a camiseta"),
+      t("el granizo · la tormenta · las calles están blancas", "hail · the storm · the streets are white", "o granizo · a tempestade · as ruas estão brancas"),
       t("yo llevo · tú llevas · ella lleva", "I pack/wear · you pack/wear · she packs/wears", "eu levo · você leva · ela leva")
     ],
     ejercicios: [
