@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026121402';
+  var VERSION = '2026121404';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -99,7 +99,7 @@
       'fin.bien': 'Lo que salió bien',
       'fin.bien.nada': 'Ningún ejercicio salió completo todavía. Con «Repetir lo que fallé» vuelves solo a esos ítems.',
       'fin.repasar': 'Para repasar',
-      'fin.repasar.nada': 'Nada pendiente.',
+      'fin.repasar.nada': 'Nada pendiente.', 'fin.ver_todo': 'Ver los {n}',
       'fin.escribiste': 'Escribiste', 'fin.correcto': 'Correcto',
       'fin.reto': 'Tu texto',
       'fin.reto.corto': 'Quedó corto: {a} de {min}.',
@@ -167,7 +167,7 @@
       'fin.bien': 'What went well',
       'fin.bien.nada': 'No exercise was fully right yet. «Redo what I missed» takes you back to just those items.',
       'fin.repasar': 'To review',
-      'fin.repasar.nada': 'Nothing pending.',
+      'fin.repasar.nada': 'Nothing pending.', 'fin.ver_todo': 'See all {n}',
       'fin.escribiste': 'You wrote', 'fin.correcto': 'Correct',
       'fin.reto': 'Your text',
       'fin.reto.corto': 'A bit short: {a} of {min}.',
@@ -235,7 +235,7 @@
       'fin.bien': 'O que deu certo',
       'fin.bien.nada': 'Nenhum exercício saiu completo ainda. Com «Refazer o que errei» você volta só a esses itens.',
       'fin.repasar': 'Para revisar',
-      'fin.repasar.nada': 'Nada pendente.',
+      'fin.repasar.nada': 'Nada pendente.', 'fin.ver_todo': 'Ver os {n}',
       'fin.escribiste': 'Você escreveu', 'fin.correcto': 'Correto',
       'fin.reto': 'Seu texto',
       'fin.reto.corto': 'Ficou curto: {a} de {min}.',
@@ -1758,6 +1758,16 @@
       (r.lista || []).length ? h('div', { class: 'pr-revisa' }, h('p', { class: 'pr-mini', text: t('reto.revisa') }), lista) : null,
       h('div', { class: 'pr-acciones' }, boton(t('b.terminar'), 'pb--pri pb--main', terminar, 'check'))));
     actualizar();
+    /* el cuadro de texto llena lo que queda de la ventana, sin que haga falta bajar */
+    function altoTexto() {
+      if (!area.isConnected) { window.removeEventListener('resize', altoTexto); return; }
+      area.style.height = '';
+      if (window.innerWidth <= 760 || window.innerHeight > 820) return;
+      var libre = window.innerHeight - (area.getBoundingClientRect().top + window.scrollY) - contador.getBoundingClientRect().height - 28;
+      area.style.height = Math.max(96, Math.floor(libre)) + 'px';
+    }
+    window.addEventListener('resize', altoTexto);
+    requestAnimationFrame(altoTexto);
     setTimeout(function () { area.focus({ preventScroll: true }); }, 20);
   }
 
@@ -2015,7 +2025,12 @@
             : h('p', { class: 'pr-muted', text: t('fin.bien.nada') })),
         h('div', { class: 'pr-fin__bloque' },
           h('h2', { class: 'pr-h3', text: t('fin.repasar') }),
-          c.errores.length ? errores : h('p', { class: 'pr-muted', text: t('fin.repasar.nada') }))),
+          c.errores.length ? errores : h('p', { class: 'pr-muted', text: t('fin.repasar.nada') }),
+          errores.children.length > 3 ? (function () {
+            errores.classList.add('pr-errores--corto');
+            var vb = boton(t('fin.ver_todo', { n: errores.children.length }), 'pb--ghost', function () { errores.classList.remove('pr-errores--corto'); vb.remove(); }, 'chevron-down');
+            return vb;
+          })() : null)),
       String(P.reto || '').trim() ? h('div', { class: 'pr-fin__bloque pr-fin__reto' },
         h('h2', { class: 'pr-h3', text: t('fin.reto') }),
         h('p', { class: 'pr-fin__texto', lang: lengua, text: String(P.reto).trim() }),

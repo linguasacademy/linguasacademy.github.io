@@ -1,149 +1,70 @@
-/* Práctica autónoma · A1 · ¿Qué haces por la mañana? (niños, apoyo en inglés)
-   Tema y gramática del catálogo: la rutina del día; yo (-o) y él / ella (-a / -e); me → se; tener para la edad y el sueño */
-(function () {
-  var t = function (es, en, pt) { return { es: es, en: en, pt: pt }; };
-  var g = function (en, pt) { return { en: en, pt: pt }; };
-
-  (window.PRACTICA = window.PRACTICA || {})["a1-que-haces-por-la-manana"] = {
-    tematica: "familia",
-    objetivo: t("Contar mi día y el de otra persona: desayuno, desayuna", "Tell about my day and someone else's: desayuno, desayuna", "Contar o meu dia e o de outra pessoa: desayuno, desayuna"),
-    repaso: [
-      t("Por la mañana me levanto.", "In the morning I get up.", "De manhã eu me levanto."),
-      t("Desayuno pan con huevo.", "I have bread and an egg for breakfast.", "Tomo café da manhã com pão e ovo."),
-      t("Me cepillo los dientes.", "I brush my teeth.", "Escovo os dentes."),
-      t("Voy al colegio en bus.", "I go to school by bus.", "Vou para a escola de ônibus."),
-      t("Por la tarde juego al fútbol.", "In the afternoon I play football.", "À tarde eu jogo futebol."),
-      t("Hago la tarea.", "I do my homework.", "Faço a lição de casa."),
-      t("Por la noche ceno con mi familia.", "At night I have dinner with my family.", "À noite eu janto com a minha família."),
-      t("Duermo mucho.", "I sleep a lot.", "Durmo muito.")
-    ],
-    ejercicios: [
-      {
-        tipo: "empareja",
-        consigna: t("Une cada frase con su significado.", "Match each phrase with its meaning.", "Ligue cada frase ao seu significado."),
-        pares: [
-          ["me levanto", t("me levanto", "I get up", "eu me levanto")],
-          ["desayuno", t("desayuno", "I have breakfast", "tomo café da manhã")],
-          ["me cepillo los dientes", t("me cepillo los dientes", "I brush my teeth", "escovo os dentes")],
-          ["voy al colegio", t("voy al colegio", "I go to school", "vou para a escola")],
-          ["hago la tarea", t("hago la tarea", "I do my homework", "faço a lição de casa")],
-          ["ceno", t("ceno", "I have dinner", "janto")],
-          ["duermo", t("duermo", "I sleep", "durmo")],
-          ["por la noche", t("por la noche", "at night", "à noite")]
-        ]
-      },
-      {
-        tipo: "elige",
-        consigna: t("Toca la palabra que va.", "Tap the word that fits.", "Toque a palavra certa."),
-        items: [
-          { p: "Yo ___ pan con huevo.", g: g("I have bread and an egg for breakfast.", "Eu tomo café da manhã com pão e ovo."), o: ["desayuno", "desayuna"], k: 0,
-            e: t("Con yo, el verbo termina en -o.", "With yo, the verb ends in -o.", "Com yo, o verbo termina em -o."),
-            h: t("yo → -o", "yo → -o", "yo → -o") },
-          { p: "Sami ___ al colegio en bus.", g: g("Sami goes to school by bus.", "O Sami vai para a escola de ônibus."), o: ["voy", "va"], k: 1,
-            e: t("Para Sami: va. Con yo: voy.", "For Sami: va. With yo: voy.", "Para o Sami: va. Com yo: voy."),
-            h: t("Sami → va", "Sami → va", "Sami → va") },
-          { p: "Por la mañana, Sami ___ levanta.", g: g("In the morning, Sami gets up.", "De manhã, o Sami se levanta."), o: ["me", "se"], k: 1,
-            e: t("Para Sami: se levanta.", "For Sami: se levanta.", "Para o Sami: se levanta."),
-            h: t("me → se", "me → se", "me → se") },
-          { p: "Yo ___ los dientes.", g: g("I brush my teeth.", "Eu escovo os dentes."), o: ["me cepillo", "cepillo"], k: 0,
-            e: t("Falta me: me cepillo.", "Add me: me cepillo.", "Falta o me: me cepillo."),
-            h: t("me + -o", "me + -o", "me + -o") },
-          { p: "Sami ___ mucho.", g: g("Sami sleeps a lot.", "O Sami dorme muito."), o: ["duermo", "duerme"], k: 1,
-            e: t("Para Sami: -e, duerme.", "For Sami: -e, duerme.", "Para o Sami: -e, duerme."),
-            h: t("Sami → -e", "Sami → -e", "Sami → -e") },
-          { p: "Yo ___ diez años.", g: g("I am ten years old.", "Eu tenho dez anos."), o: ["soy", "tengo"], k: 1,
-            e: t("La edad va con tener: tengo diez años.", "Age goes with tener: tengo diez años (not «soy»).", "A idade vai com tener, como em português: tengo diez años."),
-            h: t("tener", "tener", "tener") },
-          { p: "Por la noche ___ sueño.", g: g("At night I am sleepy.", "À noite eu estou com sono."), o: ["soy", "tengo"], k: 1,
-            e: t("El sueño va con tener: tengo sueño.", "Sleepy = tengo sueño, with tener.", "«Estou com sono» = tengo sueño, com tener."),
-            h: t("tener", "tener", "tener") },
-          { p: "El bus ___ amarillo.", g: g("The bus is yellow.", "O ônibus é amarelo."), o: ["tiene", "es"], k: 1,
-            e: t("El color va con ser: es amarillo.", "Colour goes with ser: es amarillo.", "A cor vai com ser: es amarillo."),
-            h: t("color → es", "colour → es", "cor → es") }
-        ]
-      },
-      {
-        tipo: "completa",
-        consigna: t("Escribe el verbo para Sami.", "Write the verb for Sami.", "Escreva o verbo para o Sami."),
-        items: [
-          { p: "Sami ___ pan con huevo. (desayunar)", g: g("Sami has bread and an egg for breakfast.", "O Sami toma café da manhã com pão e ovo."), k: ["desayuna"],
-            e: t("Para Sami: -a, desayuna.", "For Sami: -a, desayuna.", "Para o Sami: -a, desayuna."),
-            h: t("d _ _ _ _ _ n a", "d _ _ _ _ _ n a", "d _ _ _ _ _ n a") },
-          { p: "Por la tarde, Sami ___ al fútbol. (jugar)", g: g("In the afternoon, Sami plays football.", "À tarde, o Sami joga futebol."), k: ["juega"],
-            e: t("Jugar cambia u → ue: juega.", "Jugar changes u → ue: juega.", "Jugar muda u → ue: juega."),
-            h: t("j _ _ g a", "j _ _ g a", "j _ _ g a") },
-          { p: "Después, Sami ___ la tarea. (hacer)", g: g("Then Sami does his homework.", "Depois, o Sami faz a lição de casa."), k: ["hace"],
-            e: t("Hacer: hago → hace.", "Hacer: hago → hace.", "Hacer: hago → hace."),
-            h: t("h _ _ e", "h _ _ e", "h _ _ e") },
-          { p: "Por la noche, Sami ___ con su familia. (cenar)", g: g("At night, Sami has dinner with his family.", "À noite, o Sami janta com a família."), k: ["cena"],
-            e: t("Para Sami: cena.", "For Sami: cena.", "Para o Sami: cena («cena» é o jantar)."),
-            h: t("c _ n a", "c _ n a", "c _ n a") },
-          { p: "Sami ___ al colegio en bus. (ir)", g: g("Sami goes to school by bus.", "O Sami vai para a escola de ônibus."), k: ["va"],
-            e: t("Ir: voy → va.", "Ir: voy → va.", "Ir: voy → va."),
-            h: t("v _", "v _", "v _") },
-          { p: "Sami ___ mucho. (dormir)", g: g("Sami sleeps a lot.", "O Sami dorme muito."), k: ["duerme"],
-            e: t("Dormir cambia o → ue: duerme.", "Dormir changes o → ue: duerme.", "Dormir muda o → ue: duerme."),
-            h: t("d _ _ r m e", "d _ _ r m e", "d _ _ r m e") }
-        ]
-      },
-      {
-        tipo: "ordena",
-        consigna: t("Ordena la frase.", "Put the words in order.", "Coloque as palavras em ordem."),
-        items: [
-          { k: "Por la mañana me levanto.", g: g("In the morning I get up.", "De manhã eu me levanto."),
-            e: t("Por la mañana + me levanto.", "Por la mañana + me levanto.", "Por la mañana + me levanto."),
-            h: t("Empieza con Por la mañana.", "Start with Por la mañana.", "Comece com Por la mañana.") },
-          { k: "Voy al colegio en bus.", g: g("I go to school by bus.", "Vou para a escola de ônibus."),
-            e: t("Voy al colegio + en + bus.", "Voy al colegio + en + bus.", "Voy al colegio + en + bus."),
-            h: t("Empieza con Voy.", "Start with Voy.", "Comece com Voy.") },
-          { k: "Sami se cepilla los dientes.", g: g("Sami brushes his teeth.", "O Sami escova os dentes."),
-            e: t("Sami + se cepilla + los dientes.", "Sami + se cepilla + los dientes.", "Sami + se cepilla + los dientes."),
-            h: t("Termina con dientes.", "It ends with dientes.", "Termina com dientes.") },
-          { k: "Por la noche ceno con mi familia.", g: g("At night I have dinner with my family.", "À noite eu janto com a minha família."),
-            e: t("Por la noche + ceno + con mi familia.", "Por la noche + ceno + con mi familia.", "Por la noche + ceno + con mi familia."),
-            h: t("Termina con familia.", "It ends with familia.", "Termina com familia.") },
-          { k: "Valentina cruza el río a pie.", g: g("Valentina crosses the river on foot.", "A Valentina atravessa o rio a pé."),
-            e: t("Valentina + cruza + el río + a pie.", "Valentina + cruza + el río + a pie.", "Valentina + cruza + el río + a pie."),
-            h: t("Empieza con Valentina.", "Start with Valentina.", "Comece com Valentina.") },
-          { k: "Tengo diez años y tengo sueño.", g: g("I am ten and I am sleepy.", "Tenho dez anos e estou com sono."),
-            e: t("La edad y el sueño van con tener.", "Age and being sleepy go with tener.", "Idade e sono vão com tener."),
-            h: t("Empieza con Tengo diez.", "Start with Tengo diez.", "Comece com Tengo diez.") }
-        ]
-      },
-      {
-        tipo: "transforma",
-        consigna: t("Cambia la frase de yo a Sami.", "Change the sentence from yo to Sami.", "Mude a frase de yo para Sami."),
-        items: [
-          { p: "Me levanto. → Sami…", k: ["Sami se levanta.", "Se levanta."],
-            e: t("me → se, -o → -a: Sami se levanta.", "me → se, -o → -a: Sami se levanta.", "me → se, -o → -a: Sami se levanta."),
-            h: t("Sami se…", "Sami se…", "Sami se…") },
-          { p: "Desayuno. → Sami…", k: ["Sami desayuna.", "Desayuna."],
-            e: t("Sami desayuna.", "Sami desayuna.", "Sami desayuna."),
-            h: t("-o → -a", "-o → -a", "-o → -a") },
-          { p: "Voy al colegio. → Sami…", k: ["Sami va al colegio.", "Va al colegio."],
-            e: t("voy → va: Sami va al colegio.", "voy → va: Sami va al colegio.", "voy → va: Sami va al colegio."),
-            h: t("Sami va…", "Sami va…", "Sami va…") },
-          { p: "Hago la tarea. → Sami…", k: ["Sami hace la tarea.", "Hace la tarea."],
-            e: t("hago → hace.", "hago → hace.", "hago → hace."),
-            h: t("Sami hace…", "Sami hace…", "Sami hace…") },
-          { p: "Duermo mucho. → Sami…", k: ["Sami duerme mucho.", "Duerme mucho."],
-            e: t("duermo → duerme.", "duermo → duerme.", "duermo → duerme."),
-            h: t("-o → -e", "-o → -e", "-o → -e") },
-          { p: "Juego al fútbol. → Sami…", k: ["Sami juega al fútbol.", "Juega al fútbol."],
-            e: t("juego → juega.", "juego → juega.", "juego → juega."),
-            h: t("Sami juega…", "Sami juega…", "Sami juega…") }
-        ]
-      }
-    ],
-    reto: {
-      consigna: t("Escribe tu día: qué haces por la mañana, por la tarde y por la noche.", "Write about your day: what you do in the morning, in the afternoon and at night.", "Escreva sobre o seu dia: o que você faz de manhã, à tarde e à noite."),
-      ruta: ["Por la mañana me levanto y…", "Voy al colegio en…", "Por la tarde…", "Por la noche ceno y…"],
-      lista: [
-        t("Tiene por la mañana, por la tarde y por la noche.", "It has por la mañana, por la tarde and por la noche.", "Tem por la mañana, por la tarde e por la noche."),
-        t("Los verbos de yo terminan en -o: desayuno, voy, duermo.", "The yo verbs end in -o: desayuno, voy, duermo.", "Os verbos com yo terminam em -o: desayuno, voy, duermo."),
-        t("Tiene me levanto o me cepillo, con me.", "It has me levanto or me cepillo, with me.", "Tem me levanto ou me cepillo, com me.")
-      ],
-      min: 3, max: 5, unidad: "frases"
+(window.PRACTICA = window.PRACTICA || {})["a1-que-haces-por-la-manana"] = {
+  tematica: "familia",
+  objetivo: {"es":"Contar mi día y el de otra persona: desayuno, desayuna","en":"Tell about my day and someone else's: desayuno, desayuna","pt":"Contar o meu dia e o de outra pessoa: desayuno, desayuna"},
+  repaso: [
+    {"es":"Por la mañana me levanto.","en":"In the morning I get up.","pt":"De manhã eu me levanto."},
+    {"es":"Desayuno pan con huevo.","en":"I have bread and an egg for breakfast.","pt":"Tomo café da manhã com pão e ovo."},
+    {"es":"Me cepillo los dientes.","en":"I brush my teeth.","pt":"Escovo os dentes."},
+    {"es":"Voy al colegio en bus.","en":"I go to school by bus.","pt":"Vou para a escola de ônibus."},
+    {"es":"Por la tarde juego al fútbol.","en":"In the afternoon I play football.","pt":"À tarde eu jogo futebol."},
+    {"es":"Hago la tarea.","en":"I do my homework.","pt":"Faço a lição de casa."},
+    {"es":"Por la noche ceno con mi familia.","en":"At night I have dinner with my family.","pt":"À noite eu janto com a minha família."},
+    {"es":"Duermo mucho.","en":"I sleep a lot.","pt":"Durmo muito."}
+  ],
+  ejercicios: [
+    {
+      tipo: "clasifica",
+      consigna: {"es":"¿Quién lo hace? Pon cada frase en su caja.","en":"Who does it? Put each phrase in its box.","pt":"Quem faz? Coloque cada frase na sua caixa."},
+      grupos: [{"es":"Yo","en":"Yo (I)","pt":"Yo (eu)"},{"es":"Sami","en":"Sami (he)","pt":"Sami (ele)"}],
+      items: [
+        {"p":"me levanto","k":0,"e":{"es":"me + -o → yo.","en":"me + -o → yo (I).","pt":"me + -o → yo (eu)."},"h":{"es":"¿me o se?","en":"me or se?","pt":"me ou se?"}},
+        {"p":"se levanta","k":1,"e":{"es":"se + -a → Sami.","en":"se + -a → Sami (he).","pt":"se + -a → Sami (ele)."},"h":{"es":"¿me o se?","en":"me or se?","pt":"me ou se?"}},
+        {"p":"desayuno","k":0,"e":{"es":"Termina en -o → yo.","en":"Ends in -o → yo.","pt":"Termina em -o → yo."},"h":{"es":"Mira la última letra.","en":"Look at the last letter.","pt":"Olhe a última letra."}},
+        {"p":"desayuna","k":1,"e":{"es":"Termina en -a → Sami.","en":"Ends in -a → Sami.","pt":"Termina em -a → Sami."},"h":{"es":"Mira la última letra.","en":"Look at the last letter.","pt":"Olhe a última letra."}},
+        {"p":"voy al colegio","k":0,"e":{"es":"voy → yo.","en":"voy → yo (I go).","pt":"voy → yo (eu vou)."},"h":{"es":"voy o va","en":"voy or va","pt":"voy ou va"}},
+        {"p":"va al colegio","k":1,"e":{"es":"va → Sami.","en":"va → Sami (he goes).","pt":"va → Sami (ele vai)."},"h":{"es":"voy o va","en":"voy or va","pt":"voy ou va"}},
+        {"p":"hace la tarea","k":1,"e":{"es":"hace → Sami.","en":"hace → Sami (he does).","pt":"hace → Sami (ele faz)."},"h":{"es":"hago o hace","en":"hago or hace","pt":"hago ou hace"}},
+        {"p":"duermo mucho","k":0,"e":{"es":"duermo → yo.","en":"duermo → yo (I sleep).","pt":"duermo → yo (eu durmo)."},"h":{"es":"Mira la última letra.","en":"Look at the last letter.","pt":"Olhe a última letra."}}
+      ]
+    },
+    {
+      tipo: "elige",
+      consigna: {"es":"Toca la palabra que va.","en":"Tap the word that fits.","pt":"Toque a palavra certa."},
+      items: [
+        {"p":"Yo ___ pan con huevo.","g":{"en":"I have bread and an egg for breakfast.","pt":"Eu tomo café da manhã com pão e ovo."},"o":["desayuno","desayuna"],"k":0,"e":{"es":"Con yo, el verbo termina en -o.","en":"With yo, the verb ends in -o.","pt":"Com yo, o verbo termina em -o."},"h":{"es":"yo → -o","en":"yo → -o","pt":"yo → -o"}},
+        {"p":"Sami ___ al colegio en bus.","g":{"en":"Sami goes to school by bus.","pt":"O Sami vai para a escola de ônibus."},"o":["voy","va"],"k":1,"e":{"es":"Para Sami: va. Con yo: voy.","en":"For Sami: va. With yo: voy.","pt":"Para o Sami: va. Com yo: voy."},"h":{"es":"Sami → va","en":"Sami → va","pt":"Sami → va"}},
+        {"p":"Por la mañana, Sami ___ levanta.","g":{"en":"In the morning, Sami gets up.","pt":"De manhã, o Sami se levanta."},"o":["me","se"],"k":1,"e":{"es":"Para Sami: se levanta.","en":"For Sami: se levanta.","pt":"Para o Sami: se levanta."},"h":{"es":"me → se","en":"me → se","pt":"me → se"}},
+        {"p":"Yo ___ los dientes.","g":{"en":"I brush my teeth.","pt":"Eu escovo os dentes."},"o":["me cepillo","cepillo"],"k":0,"e":{"es":"Falta me: me cepillo.","en":"Add me: me cepillo.","pt":"Falta o me: me cepillo."},"h":{"es":"me + -o","en":"me + -o","pt":"me + -o"}},
+        {"p":"Sami ___ mucho.","g":{"en":"Sami sleeps a lot.","pt":"O Sami dorme muito."},"o":["duermo","duerme"],"k":1,"e":{"es":"Para Sami: -e, duerme.","en":"For Sami: -e, duerme.","pt":"Para o Sami: -e, duerme."},"h":{"es":"Sami → -e","en":"Sami → -e","pt":"Sami → -e"}},
+        {"p":"Yo ___ diez años.","g":{"en":"I am ten years old.","pt":"Eu tenho dez anos."},"o":["soy","tengo"],"k":1,"e":{"es":"La edad va con tener: tengo diez años.","en":"Age goes with tener: tengo diez años (not «soy»).","pt":"A idade vai com tener, como em português: tengo diez años."},"h":{"es":"tener","en":"tener","pt":"tener"}},
+        {"p":"Por la noche ___ sueño.","g":{"en":"At night I am sleepy.","pt":"À noite eu estou com sono."},"o":["soy","tengo"],"k":1,"e":{"es":"El sueño va con tener: tengo sueño.","en":"Sleepy = tengo sueño, with tener.","pt":"«Estou com sono» = tengo sueño, com tener."},"h":{"es":"tener","en":"tener","pt":"tener"}},
+        {"p":"El bus ___ amarillo.","g":{"en":"The bus is yellow.","pt":"O ônibus é amarelo."},"o":["tiene","es"],"k":1,"e":{"es":"El color va con ser: es amarillo.","en":"Colour goes with ser: es amarillo.","pt":"A cor vai com ser: es amarillo."},"h":{"es":"color → es","en":"colour → es","pt":"cor → es"}}
+      ]
+    },
+    {
+      tipo: "completa",
+      consigna: {"es":"Escribe el verbo para Sami.","en":"Write the verb for Sami.","pt":"Escreva o verbo para o Sami."},
+      items: [
+        {"p":"Sami ___ pan con huevo. (desayunar)","g":{"en":"Sami has bread and an egg for breakfast.","pt":"O Sami toma café da manhã com pão e ovo."},"k":["desayuna"],"e":{"es":"Para Sami: -a, desayuna.","en":"For Sami: -a, desayuna.","pt":"Para o Sami: -a, desayuna."},"h":{"es":"d _ _ _ _ _ n a","en":"d _ _ _ _ _ n a","pt":"d _ _ _ _ _ n a"}},
+        {"p":"Por la tarde, Sami ___ al fútbol. (jugar)","g":{"en":"In the afternoon, Sami plays football.","pt":"À tarde, o Sami joga futebol."},"k":["juega"],"e":{"es":"Jugar cambia u → ue: juega.","en":"Jugar changes u → ue: juega.","pt":"Jugar muda u → ue: juega."},"h":{"es":"j _ _ g a","en":"j _ _ g a","pt":"j _ _ g a"}},
+        {"p":"Después, Sami ___ la tarea. (hacer)","g":{"en":"Then Sami does his homework.","pt":"Depois, o Sami faz a lição de casa."},"k":["hace"],"e":{"es":"Hacer: hago → hace.","en":"Hacer: hago → hace.","pt":"Hacer: hago → hace."},"h":{"es":"h _ _ e","en":"h _ _ e","pt":"h _ _ e"}},
+        {"p":"Por la noche, Sami ___ con su familia. (cenar)","g":{"en":"At night, Sami has dinner with his family.","pt":"À noite, o Sami janta com a família."},"k":["cena"],"e":{"es":"Para Sami: cena.","en":"For Sami: cena.","pt":"Para o Sami: cena («cena» é o jantar)."},"h":{"es":"c _ n a","en":"c _ n a","pt":"c _ n a"}},
+        {"p":"Sami ___ al colegio en bus. (ir)","g":{"en":"Sami goes to school by bus.","pt":"O Sami vai para a escola de ônibus."},"k":["va"],"e":{"es":"Ir: voy → va.","en":"Ir: voy → va.","pt":"Ir: voy → va."},"h":{"es":"v _","en":"v _","pt":"v _"}},
+        {"p":"Sami ___ mucho. (dormir)","g":{"en":"Sami sleeps a lot.","pt":"O Sami dorme muito."},"k":["duerme"],"e":{"es":"Dormir cambia o → ue: duerme.","en":"Dormir changes o → ue: duerme.","pt":"Dormir muda o → ue: duerme."},"h":{"es":"d _ _ r m e","en":"d _ _ r m e","pt":"d _ _ r m e"}}
+      ]
+    },
+    {
+      tipo: "transforma",
+      consigna: {"es":"Cambia la frase de yo a Sami.","en":"Change the sentence from yo to Sami.","pt":"Mude a frase de yo para Sami."},
+      items: [
+        {"p":"Me levanto. → Sami…","k":["Sami se levanta.","Se levanta."],"e":{"es":"me → se, -o → -a: Sami se levanta.","en":"me → se, -o → -a: Sami se levanta.","pt":"me → se, -o → -a: Sami se levanta."},"h":{"es":"Sami se…","en":"Sami se…","pt":"Sami se…"}},
+        {"p":"Desayuno. → Sami…","k":["Sami desayuna.","Desayuna."],"e":{"es":"Sami desayuna.","en":"Sami desayuna.","pt":"Sami desayuna."},"h":{"es":"-o → -a","en":"-o → -a","pt":"-o → -a"}},
+        {"p":"Voy al colegio. → Sami…","k":["Sami va al colegio.","Va al colegio."],"e":{"es":"voy → va: Sami va al colegio.","en":"voy → va: Sami va al colegio.","pt":"voy → va: Sami va al colegio."},"h":{"es":"Sami va…","en":"Sami va…","pt":"Sami va…"}},
+        {"p":"Hago la tarea. → Sami…","k":["Sami hace la tarea.","Hace la tarea."],"e":{"es":"hago → hace.","en":"hago → hace.","pt":"hago → hace."},"h":{"es":"Sami hace…","en":"Sami hace…","pt":"Sami hace…"}},
+        {"p":"Duermo mucho. → Sami…","k":["Sami duerme mucho.","Duerme mucho."],"e":{"es":"duermo → duerme.","en":"duermo → duerme.","pt":"duermo → duerme."},"h":{"es":"-o → -e","en":"-o → -e","pt":"-o → -e"}},
+        {"p":"Juego al fútbol. → Sami…","k":["Sami juega al fútbol.","Juega al fútbol."],"e":{"es":"juego → juega.","en":"juego → juega.","pt":"juego → juega."},"h":{"es":"Sami juega…","en":"Sami juega…","pt":"Sami juega…"}}
+      ]
     }
-  };
-})();
+  ],
+  reto: {"consigna":{"es":"Escribe tu día: qué haces por la mañana, por la tarde y por la noche.","en":"Write about your day: what you do in the morning, in the afternoon and at night.","pt":"Escreva sobre o seu dia: o que você faz de manhã, à tarde e à noite."},"ruta":["Por la mañana me levanto y…","Voy al colegio en…","Por la tarde…","Por la noche ceno y…"],"lista":[{"es":"Tiene por la mañana, por la tarde y por la noche.","en":"It has por la mañana, por la tarde and por la noche.","pt":"Tem por la mañana, por la tarde e por la noche."},{"es":"Los verbos de yo terminan en -o: desayuno, voy, duermo.","en":"The yo verbs end in -o: desayuno, voy, duermo.","pt":"Os verbos com yo terminam em -o: desayuno, voy, duermo."},{"es":"Tiene me levanto o me cepillo, con me.","en":"It has me levanto or me cepillo, with me.","pt":"Tem me levanto ou me cepillo, com me."}],"min":3,"max":5,"unidad":"frases"}
+};
