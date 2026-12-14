@@ -548,17 +548,17 @@
 }
 .pr-errores--corto li:nth-child(n+4) { display: none; }
 
-/* Crucigrama (14-dic, pedido de Arley): la columna derecha llena el alto; pista, campo y números más grandes */
+/* Crucigrama (14-dic, pedido de Arley): el crucigrama crece y el cajón de la pista queda proporcionado */
 @media (min-width: 761px) {
-  .pr-cru { align-items: stretch; }
-  .pr-cru__tablero { --cel: min(56px, calc(min(720px, 55vw) / var(--c)), calc((100dvh - 300px) / var(--f))); align-self: center; }
-  .pr-cru__lado { align-content: center; gap: 22px; }
-  .pr-cru__activa { padding: 24px 26px; gap: 16px; }
-  .pr-cru__rotulo { font-size: 16px; }
-  .pr-cru__num { min-width: 30px; height: 30px; font-size: 14px; }
-  .pr-cru__def { font-size: clamp(23px, .8vw + 18px, 30px); }
-  .pr-cru__activa .pr-campo { min-height: 64px; font-size: 24px; }
-  .pr-cru__lista { display: grid; gap: 14px; }
-  .pr-cru__grupo { gap: 10px 14px; }
-  .pr-cru__ficha { min-width: 46px; height: 46px; font-size: 16px; }
+  .pr-cru { grid-template-columns: minmax(0, 1fr) minmax(300px, 430px); align-items: center; }
+  .pr-cru__tablero { --cel: min(52px, calc((min(1040px, 100vw - 2 * var(--gut)) - 560px) / var(--c)), calc((100dvh - 290px) / var(--f))); justify-self: center; }
+  .pr-cru__lado { align-content: center; gap: 16px; }
+  .pr-cru__activa { padding: 18px 20px; gap: 12px; }
+  .pr-cru__rotulo { font-size: 15px; }
+  .pr-cru__num { min-width: 26px; height: 26px; font-size: 13px; }
+  .pr-cru__def { font-size: clamp(20px, .4vw + 17px, 24px); }
+  .pr-cru__activa .pr-campo { min-height: 50px; font-size: 20px; }
+  .pr-cru__lista { display: grid; gap: 10px; }
+  .pr-cru__grupo { gap: 8px 10px; }
+  .pr-cru__ficha { min-width: 40px; height: 40px; font-size: 15px; }
 }
