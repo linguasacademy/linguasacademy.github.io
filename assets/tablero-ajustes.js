@@ -725,7 +725,7 @@
     var todos = pan.querySelectorAll('*');
     for (var i = 0; i < todos.length; i++) {
       var el = todos[i];
-      if (el.closest('[hidden],.popup,#velo')) continue;
+      if (el.closest('[hidden],.popup,#velo,.av-host')) continue;
       var s = getComputedStyle(el);
       if (s.display === 'none' || s.display === 'inline' || s.visibility === 'hidden') continue;
       if (s.position === 'absolute' || s.position === 'fixed' || s.position === 'sticky') continue;
@@ -924,7 +924,7 @@
     var cand = [], todos = pan.getElementsByTagName('*');
     for (var t = 0; t < todos.length; t++) {
       var e = todos[t];
-      if (e.__laLibro || /^(TEXTAREA|SELECT|INPUT|IMG|SVG|BUTTON)$/i.test(e.tagName) || e.closest('.la-libro')) continue;
+      if (e.__laLibro || /^(TEXTAREA|SELECT|INPUT|IMG|SVG|BUTTON)$/i.test(e.tagName) || e.closest('.la-libro,.av-host')) continue;
       if (e.classList.contains('la-sin-scroll')) { cand.push(e); continue; }
       if (e.scrollHeight - e.clientHeight <= 4 || e.clientHeight < 40) continue;
       var oy = getComputedStyle(e).overflowY;
@@ -981,7 +981,7 @@
     var n = 0, l = pan.getElementsByTagName('*');
     for (var i = 0; i < l.length; i++) {
       var e = l[i];
-      if (e.tagName === 'TEXTAREA' || e.scrollHeight - e.clientHeight <= 4 || e.clientHeight < 40) continue;
+      if (e.tagName === 'TEXTAREA' || e.scrollHeight - e.clientHeight <= 4 || e.clientHeight < 40 || e.closest('.av-host')) continue;
       var oy = getComputedStyle(e).overflowY;
       if (oy === 'auto' || oy === 'scroll') n++;
     }
