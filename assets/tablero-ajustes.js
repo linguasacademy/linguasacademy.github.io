@@ -1003,6 +1003,7 @@
      abrir varias no empuje «Hecha» por debajo del borde. Corre igual en las
      dos pantallas (el clic del profe llega al estudiante). */
   D.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('.fila .sig, .fila .todo, .fila .re')) { setTimeout(luego, 0); return; }
     var b = e.target && e.target.closest && e.target.closest('.cajas > .caja > button');
     if (!b || W.innerWidth < 1024) return;
     setTimeout(function () {
@@ -1019,6 +1020,17 @@
     for (var i = 0; i < l.length; i++) {
       var c = l[i];
       c.classList.toggle('la-cajas2', c.children.length >= 4 && c.offsetWidth >= 640);
+    }
+    /* (v48) diálogo línea a línea: con muchas líneas a la vista, dos columnas (se lee de arriba abajo y luego a la derecha) */
+    var ds = pan.querySelectorAll('.dialogo');
+    for (var k = 0; k < ds.length; k++) {
+      var d = ds[k], n = 0;
+      for (var m = 0; m < d.children.length; m++) if (d.children[m].offsetParent) n++;
+      var dos = n > 6 && (d.offsetWidth >= 640 || d.classList.contains('la-dial2'));
+      d.classList.toggle('la-dial2', dos);
+      var col = n > 12 ? 3 : 2;
+      d.style.setProperty('--la-filas', dos ? Math.ceil(n / col) : '');
+      d.style.setProperty('--la-cols', dos ? col : '');
     }
   }
   function rellenar() {
@@ -1132,7 +1144,7 @@
       '.la-oculto{display:none!important}' +
       '.la-sin-scroll{overflow:visible!important;max-height:none!important}' +
       '.la-libro-flex{display:flex!important;flex-direction:column}' +
-      '.la-libro{order:9999}' + '@media (min-width:1024px){.cajas.la-cajas2{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}' + '.bg-mid{align-content:center}' + '.av-host .av-reto{top:10px;bottom:10px;align-items:flex-end}.av-host .av-card{max-height:100%}' +
+      '.la-libro{order:9999}' + '@media (min-width:1024px){.cajas.la-cajas2{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.dialogo.la-dial2{display:block!important;columns:var(--la-cols,2);column-gap:16px;max-width:none!important}.dialogo.la-dial2>*{break-inside:avoid;margin:0 0 8px!important}}' + '.bg-mid{align-content:center}' + '.av-host .av-reto{top:10px;bottom:10px;align-items:flex-end}.av-host .av-card{max-height:100%}' +
       '.la-libro{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;font:700 14px var(--texto,sans-serif);color:var(--tinta,#1E3F2F);padding:2px 0}' +
       '.la-libro button{width:36px;height:36px;border-radius:50%;border:2px solid var(--tinta,#1E3F2F);background:var(--hoja,#fff);box-shadow:2px 2px 0 var(--tinta,#1E3F2F);display:grid;place-items:center;color:inherit;cursor:pointer;padding:0}' +
       '.la-libro button:disabled{opacity:.3;cursor:default}' +
