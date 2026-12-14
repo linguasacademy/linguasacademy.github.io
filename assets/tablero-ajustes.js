@@ -813,7 +813,7 @@
     if (fila) {   /* (14-dic) una sola columna: no se estiran sus filas (botones y tarjetas deformes); se centra */
       var lx = {};
       for (var q = 0; q < c.children.length; q++) { var hq = c.children[q], sq = getComputedStyle(hq); if (sq.display !== 'none' && sq.position !== 'absolute') lx[Math.round(hq.getBoundingClientRect().left)] = 1; }
-      if (Object.keys(lx).length < 2) { guardar(hs[0]); hs[0].style.marginTop = ((parseFloat(getComputedStyle(hs[0]).marginTop) || 0) + S / 2 / z) + 'px'; return; }
+      if (Object.keys(lx).length < 2) return;
     }
     guardar(c);
     c.style.minHeight = (c.getBoundingClientRect().height + S) / z + 'px';
@@ -891,7 +891,7 @@
       var over = esc.scrollHeight - esc.clientHeight;
       if (over <= 1) return;
       var z = parseFloat(lam.style.zoom) || 1, alto = lam.getBoundingClientRect().height;
-      var z2 = Math.max(zb * 0.8, z * (alto - over - 6) / alto);
+      var z2 = Math.max(Math.min(zb * 0.8, 0.72), z * (alto - over - 6) / alto);
       if (z2 >= z - 0.002) return;
       poner(z2);
     }
