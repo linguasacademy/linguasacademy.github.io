@@ -562,3 +562,53 @@
   .pr-cru__grupo { gap: 8px 10px; }
   .pr-cru__ficha { min-width: 40px; height: 40px; font-size: 15px; }
 }
+
+/* Letra fija en todas las prácticas (14-dic, pedido de Arley): como el tablero aprobado.
+   Títulos en Newsreader; todo lo demás en Schibsted Grotesk con tres tamaños fijos:
+   22 px lo que se lee y responde, 19 px el apoyo, 16 px los rótulos. No cambia de un ejercicio a otro. */
+.pr-practica { --pl-item: 22px; --pl-apoyo: 19px; --pl-rotulo: 16px; }
+.pr-practica .pr-h2 { font: 400 28px/1.2 var(--f-display); letter-spacing: -.01em; }
+.pr-practica .pr-frase,
+.pr-practica .pr-cru__def,
+.pr-practica .pr-video__p,
+.pr-practica .pr-cla__p,
+.pr-practica .pr-tarjeta__frente,
+.pr-practica .pr-fin__texto { font: 500 var(--pl-item)/1.4 var(--f-text); letter-spacing: 0; }
+.pr-practica .pr-campo,
+.pr-practica .pr-campo--linea,
+.pr-practica .pr-cru__activa .pr-campo,
+.pr-practica textarea { font: 400 var(--pl-item)/1.4 var(--f-text); }
+.pr-practica .pr-consigna,
+.pr-practica .pr-op, .pr-practica .pr-ficha,
+.pr-practica .pr-par, .pr-practica .pr-par--der,
+.pr-practica .pr-chip,
+.pr-practica .pr-fb__txt, .pr-practica .pr-lado .pr-fb__txt,
+.pr-practica .pr-fb__correcta,
+.pr-practica .pr-glosa,
+.pr-practica .pr-tarjeta__dorso, .pr-practica .pr-tarjeta__modelo,
+.pr-practica .pr-check label, .pr-practica .pr-reto .pr-check label,
+.pr-practica .pr-sopa__lista li, .pr-practica .pr-sopa__lista--2 li,
+.pr-practica .pr-cru__pista,
+.pr-practica .pr-cla__chip,
+.pr-practica .pr-errores__p, .pr-practica .pr-errores__fila,
+.pr-practica .pr-bien li, .pr-practica .pr-res li,
+.pr-practica .pr-lead, .pr-practica .pr-muted { font-family: var(--f-text); font-size: var(--pl-apoyo); line-height: 1.4; }
+.pr-practica .pb { font-size: 17px; }
+.pr-practica .pr-mini,
+.pr-practica .pr-h3,
+.pr-practica .pr-contador,
+.pr-practica .pr-cru__rotulo,
+.pr-practica .pr-cla__titulo,
+.pr-practica .pr-conteo,
+.pr-practica .pr-video__pie { font: 500 var(--pl-rotulo)/1.3 var(--f-text); letter-spacing: 0; text-transform: none; }
+.pr-practica .pr-consigna.pr-consigna--h { font: 400 24px/1.25 var(--f-display); letter-spacing: -.005em; color: var(--ink); }
+.pr-practica .pr-volver { font-size: 16px; }
+.pr-practica .pr-cru__ficha, .pr-practica .pr-cru__num, .pr-practica .pr-sopa__n { font-family: var(--f-text); }
+@media (min-width: 761px) {
+  .pr-wrap.pr-col:has(.pr-reto) { max-width: calc(1100px + 2 * var(--gut)); }
+  .pr-reto { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(240px, 1fr); column-gap: 28px; row-gap: 8px; align-items: start; }
+  .pr-reto > * { grid-column: 1; margin-top: 0; margin-bottom: 0; }
+  .pr-reto > .pr-fase__cab { grid-column: 1 / -1; }
+  .pr-reto > .pr-revisa { grid-column: 2; grid-row: 2 / span 3; align-self: start; padding: 14px 18px; }
+  .pr-reto > .pr-acciones { grid-column: 2; grid-row: 5; align-self: center; }
+}
