@@ -952,6 +952,39 @@
     }
     function poner(z) { lam.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3); lam.style.setProperty('--laZ', zb); }   /* --laZ se queda: así lo medido en vh también encoge */
     if (Math.abs((parseFloat(lam.style.zoom) || 1) - zb) > 0.001) poner(zb);
+    /* (v54, Arley 14-dic: «deja el mismo tamaño de letra; cuando vas cambiando el tamaño se ve extraño»)
+       la letra ya no cambia de una pestaña a otra: si algo no cabe, ceden primero las fotos */
+    cederFotos(lam, esc);
+  }
+  var cedidas = [];
+  function cederFotos(lam, esc) {
+    for (var i = 0; i < cedidas.length; i++) { cedidas[i].e.style.maxHeight = cedidas[i].mh; cedidas[i].e.style.objectFit = cedidas[i].of; }
+    cedidas = [];
+    var pan = lam.querySelector('.panel');
+    if (!pan || esc.scrollHeight - esc.clientHeight <= 1) return;
+    var z = zLam(), ims = [].slice.call(pan.querySelectorAll('img')).filter(function (im) {
+      var r = im.getBoundingClientRect();
+      return im.offsetParent && r.height / z > 120 && !im.closest('.av-host,.tj,.la-oculto');
+    }).sort(function (a, b) { return b.getBoundingClientRect().height - a.getBoundingClientRect().height; });
+    for (var k = 0; k < 4 && ims.length; k++) {
+      var over = (esc.scrollHeight - esc.clientHeight) / z;
+      if (over <= 1) return;
+      for (var j = 0; j < ims.length && over > 1; j++) {
+        var im = ims[j], h = im.getBoundingClientRect().height / z, quita = Math.min(over + 4, h - 110);
+        if (quita <= 1) continue;
+        if (!im.__laCede) { cedidas.push({ e: im, mh: im.style.maxHeight, of: im.style.objectFit }); im.__laCede = 1; }
+        im.style.maxHeight = Math.floor(h - quita) + 'px'; im.style.objectFit = 'contain';
+        over -= quita;
+      }
+    }
+    for (var q = 0; q < cedidas.length; q++) cedidas[q].e.__laCede = 0;
+  }
+  /* último recurso (pestañas aún por rehacer): encoger un poco */
+  function encoger(lam, esc) {
+    var zb = lam.__laBase;
+    if (!zb || W.__laSinEncajar || W.__laSinEncoger || W.innerWidth < 1024 || M2) return;
+    function poner(z) { lam.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3); lam.style.setProperty('--laZ', zb); }
+    if (esc.scrollHeight - esc.clientHeight > 1 && W.console) console.warn('[tablero] esta pestaña no cabe con la letra fija');
     for (var k = 0; k < 5; k++) {
       var over = esc.scrollHeight - esc.clientHeight;
       if (over <= 1) return;
@@ -1143,14 +1176,14 @@
     if (W.ResizeObserver && pan !== panVigilado) {
       if (!roPan) roPan = new ResizeObserver(function () {
         var e2 = D.getElementById('escena'), l2 = D.getElementById('lamina');
-        if (e2 && l2 && e2.scrollHeight - e2.clientHeight > 1) encajar(l2, e2);
+        if (e2 && l2 && e2.scrollHeight - e2.clientHeight > 1) { encajar(l2, e2); encoger(l2, e2); }
       });
       if (panVigilado) roPan.unobserve(panVigilado);
       roPan.observe(pan); panVigilado = pan;
     }
     try { centrarFotos(pan); } catch (e) {}
     try { libro(pan, esc, lam); } catch (e) {}
-    if (esc.scrollHeight - esc.clientHeight > 1) return;   /* ya no cabe: nada que llenar */
+    if (esc.scrollHeight - esc.clientHeight > 1) { encoger(lam, esc); return; }   /* ya no cabe: nada que llenar */
     var scr0 = conScroll(pan);
     limite = fondoPanel(pan);
     var S = holgura(pan);
