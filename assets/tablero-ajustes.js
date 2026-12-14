@@ -77,7 +77,9 @@
     function calcular() {
       var u = (W.devicePixelRatio || 1) / dpr0;   // zoom del navegador desde que abrió el tablero
       var w = W.innerWidth * u, h = W.innerHeight * u;
-      var z = w < 1024 ? 1 : 0.9 * Math.min(1.3, Math.max(1, Math.min(w / 1366, h / 760)));   /* Arley, 13-dic 17:02: todo como con el navegador al 90 % */
+      /* tableros de niños: sin el 90 % (Arley, 14-dic: «está todo chiquito») */
+      var lado = D.getElementById('lado'), nino = !!lado && /\b(niños|children|kids|crianças)\b/i.test(lado.textContent || '');
+      var z = w < 1024 ? 1 : (nino ? 1.15 : 0.9) * Math.min(1.3, Math.max(1, Math.min(w / 1366, h / 760)));   /* Arley, 13-dic 17:02: todo como con el navegador al 90 % */
       lamina.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3);
       lamina.__laBase = z;
       if (W.__laRellenar) setTimeout(W.__laRellenar, 60);
