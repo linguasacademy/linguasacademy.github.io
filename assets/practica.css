@@ -547,3 +547,18 @@
   .pr-res { margin-bottom: 0; gap: 6px; }
 }
 .pr-errores--corto li:nth-child(n+4) { display: none; }
+
+/* Crucigrama (14-dic, pedido de Arley): la columna derecha llena el alto; pista, campo y números más grandes */
+@media (min-width: 761px) {
+  .pr-cru { align-items: stretch; }
+  .pr-cru__tablero { --cel: min(56px, calc(min(720px, 55vw) / var(--c)), calc((100dvh - 300px) / var(--f))); align-self: center; }
+  .pr-cru__lado { align-content: center; gap: 22px; }
+  .pr-cru__activa { padding: 24px 26px; gap: 16px; }
+  .pr-cru__rotulo { font-size: 16px; }
+  .pr-cru__num { min-width: 30px; height: 30px; font-size: 14px; }
+  .pr-cru__def { font-size: clamp(23px, .8vw + 18px, 30px); }
+  .pr-cru__activa .pr-campo { min-height: 64px; font-size: 24px; }
+  .pr-cru__lista { display: grid; gap: 14px; }
+  .pr-cru__grupo { gap: 10px 14px; }
+  .pr-cru__ficha { min-width: 46px; height: 46px; font-size: 16px; }
+}
