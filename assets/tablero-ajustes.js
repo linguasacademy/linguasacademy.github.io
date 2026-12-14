@@ -994,6 +994,7 @@
     }
     return n;
   }
+  var roPan = null, panVigilado = null;
   function rellenar() {
     ocupado = false;
     var esc = D.getElementById('escena'), lam = D.getElementById('lamina');
@@ -1003,6 +1004,16 @@
     var pan = lam.querySelector('.panel');
     if (!pan || pan.offsetParent === null) return;
     encajar(lam, esc);
+    /* (14-dic, v47) si la pestaña crece después (el juego de Lino se arma
+       tarde), se vuelve a encoger para que nada quede fuera del alto */
+    if (W.ResizeObserver && pan !== panVigilado) {
+      if (!roPan) roPan = new ResizeObserver(function () {
+        var e2 = D.getElementById('escena'), l2 = D.getElementById('lamina');
+        if (e2 && l2 && e2.scrollHeight - e2.clientHeight > 1) encajar(l2, e2);
+      });
+      if (panVigilado) roPan.unobserve(panVigilado);
+      roPan.observe(pan); panVigilado = pan;
+    }
     try { centrarFotos(pan); } catch (e) {}
     try { libro(pan, esc, lam); } catch (e) {}
     if (esc.scrollHeight - esc.clientHeight > 1) return;   /* ya no cabe: nada que llenar */
