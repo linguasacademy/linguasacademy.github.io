@@ -118,6 +118,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 
 /* tableros de muestra: cada uno es un lugar */
 .muestras { background: var(--card); border-block: 1px solid var(--line); }
+.muestras { display: none; } /* 14-dic-2026: tableros retirados hasta aprobar los modelos nuevos */
 .muestras .wrap { display: flex; flex-direction: column; gap: 40px; }
 .muestras .sec-head .mano { font-size: 28px; color: var(--es); transform: rotate(-2deg); transform-origin: left center; margin-bottom: 10px; }
 .muestras__lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
