@@ -891,7 +891,10 @@
       var over = esc.scrollHeight - esc.clientHeight;
       if (over <= 1) return;
       var z = parseFloat(lam.style.zoom) || 1, alto = lam.getBoundingClientRect().height;
-      var z2 = Math.max(Math.min(zb * 0.8, 0.72), z * (alto - over - 6) / alto);
+      var piso = Math.min(zb * 0.8, 0.72);
+      /* (v48) si al mínimo solo faltan unos pocos píxeles, se cede un poco más antes que dejar «Hecha» fuera */
+      if (z <= piso + 0.002 && over < alto * 0.06) piso = Math.min(piso, 0.68);
+      var z2 = Math.max(piso, z * (alto - over - 6) / alto);
       if (z2 >= z - 0.002) return;
       poner(z2);
     }
@@ -995,6 +998,29 @@
     return n;
   }
   var roPan = null, panVigilado = null;
+  /* (14-dic, v48) Preguntas que se abren (.cajas > .caja): en pantalla
+     ancha van en dos columnas y solo una queda abierta a la vez, para que
+     abrir varias no empuje «Hecha» por debajo del borde. Corre igual en las
+     dos pantallas (el clic del profe llega al estudiante). */
+  D.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('.cajas > .caja > button');
+    if (!b || W.innerWidth < 1024) return;
+    setTimeout(function () {
+      var c = b.parentNode;
+      if (c.classList.contains('abierta')) {
+        var hs = c.parentNode.children;
+        for (var i = 0; i < hs.length; i++) if (hs[i] !== c) hs[i].classList.remove('abierta');
+      }
+      luego();   /* abrir o cerrar cambia el alto: se vuelve a medir todo */
+    }, 0);
+  });
+  function cajas2(pan) {
+    var l = pan.querySelectorAll('.cajas');
+    for (var i = 0; i < l.length; i++) {
+      var c = l[i];
+      c.classList.toggle('la-cajas2', c.children.length >= 4 && c.offsetWidth >= 640);
+    }
+  }
   function rellenar() {
     ocupado = false;
     var esc = D.getElementById('escena'), lam = D.getElementById('lamina');
@@ -1003,6 +1029,7 @@
     if (W.innerWidth < 760 || W.innerHeight < 480) return;
     var pan = lam.querySelector('.panel');
     if (!pan || pan.offsetParent === null) return;
+    try { cajas2(pan); } catch (e) {}
     encajar(lam, esc);
     /* (14-dic, v47) si la pestaña crece después (el juego de Lino se arma
        tarde), se vuelve a encoger para que nada quede fuera del alto */
@@ -1105,7 +1132,7 @@
       '.la-oculto{display:none!important}' +
       '.la-sin-scroll{overflow:visible!important;max-height:none!important}' +
       '.la-libro-flex{display:flex!important;flex-direction:column}' +
-      '.la-libro{order:9999}' + '.bg-mid{align-content:center}' + '.av-host .av-reto{top:10px;bottom:10px;align-items:flex-end}.av-host .av-card{max-height:100%}' +
+      '.la-libro{order:9999}' + '@media (min-width:1024px){.cajas.la-cajas2{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}' + '.bg-mid{align-content:center}' + '.av-host .av-reto{top:10px;bottom:10px;align-items:flex-end}.av-host .av-card{max-height:100%}' +
       '.la-libro{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;font:700 14px var(--texto,sans-serif);color:var(--tinta,#1E3F2F);padding:2px 0}' +
       '.la-libro button{width:36px;height:36px;border-radius:50%;border:2px solid var(--tinta,#1E3F2F);background:var(--hoja,#fff);box-shadow:2px 2px 0 var(--tinta,#1E3F2F);display:grid;place-items:center;color:inherit;cursor:pointer;padding:0}' +
       '.la-libro button:disabled{opacity:.3;cursor:default}' +
