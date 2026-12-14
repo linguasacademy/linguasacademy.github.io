@@ -1262,3 +1262,151 @@
   }
   if (D.head) poner(); else D.addEventListener('DOMContentLoaded', poner);
 })();
+
+/* =====================================================================
+   Juego por turnos (Arley, 14-dic-2026): «los juegos deben dejar manejar
+   al profesor y mostrar cosas solo al profesor y solo al estudiante».
+   W.rTurnos(el, cfg) pinta un juego de adivinar en el que quien tiene el
+   turno ve la foto o la palabra y la explica; el otro ve «¿Qué es?» y
+   responde. Solo el profe tiene Siguiente, Revelar, Lo adivinó y Cambiar
+   turno. El árbol de nodos es idéntico en las dos pantallas (la sala
+   reproduce clics por ruta); lo secreto solo se llena del lado que lo ve,
+   sin alt ni src del otro lado. Todo el estado sale de los clics
+   reproducidos, así que al recargar la sala lo rehace igual.
+   cfg = { modo:'imagen'|'palabra'|'explica', items:[{palabra, img?, pista?,
+           prohibidas?:[], acepta?:[]}], empieza:'profe'|'alumno',
+           rutas?:[comienzos de frase para quien explica] }
+   ===================================================================== */
+(function () {
+  'use strict';
+  var W = window, D = document;
+  if (W.rTurnos) return;
+  var TX = {
+    es: { sig: 'Siguiente', rev: 'Revelar', bien: 'Lo adivinó', turno: 'Cambiar turno', que: '¿Qué es?', comp: 'Comprobar',
+      est: 'Estudiante', prof: 'Profe', exp: { imagen: 'Descríbela sin decir la palabra.', palabra: 'Explícala sin decirla.', explica: 'Explícala con tus palabras.' },
+      sin: 'Sin decir:', ok: '¡Sí!', casi: 'Todavía no. Escucha otra pista.', tilde: 'Casi: revisa la tilde.', fin: 'Fin de la partida', nueva: 'Partida nueva',
+      hab: '¿Cuál fue la más difícil de explicar? ¿Por qué?' },
+    en: { sig: 'Next', rev: 'Reveal', bien: 'Got it', turno: 'Switch turns', que: 'What is it?', comp: 'Check',
+      est: 'Student', prof: 'Teacher', exp: { imagen: 'Describe it without saying the word.', palabra: 'Explain it without saying it.', explica: 'Explain it in your own words.' },
+      sin: "Don't say:", ok: 'Yes!', casi: 'Not yet. Listen to another clue.', tilde: 'Almost: check the accent.', fin: 'Game over', nueva: 'New game',
+      hab: 'Which one was the hardest to explain? Why?' },
+    pt: { sig: 'Próximo', rev: 'Revelar', bien: 'Acertou', turno: 'Trocar a vez', que: 'O que é?', comp: 'Verificar',
+      est: 'Estudante', prof: 'Prof.', exp: { imagen: 'Descreva sem dizer a palavra.', palabra: 'Explique sem dizer a palavra.', explica: 'Explique com suas palavras.' },
+      sin: 'Sem dizer:', ok: 'Isso!', casi: 'Ainda não. Ouça outra pista.', tilde: 'Quase: confira o acento.', fin: 'Fim da partida', nueva: 'Nova partida',
+      hab: 'Qual foi a mais difícil de explicar? Por quê?' }
+  };
+  function soyProfe() {
+    return W.LA_PROFE === true && !/[?&]como=estudiante/.test(location.search) && !(D.body && D.body.classList.contains('alumno'));
+  }
+  function limpia(s, tildes) {
+    s = String(s || '').toLowerCase().trim();
+    if (!tildes) s = s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    return s.replace(/[¿?¡!.,;:"']/g, '').replace(/^(el|la|los|las|un|una|unos|unas|the|a|an|o|os|as|um|uma)\s+/, '').replace(/\s+/g, ' ');
+  }
+  function css() {
+    if (D.getElementById('la-turnos-css')) return;
+    var st = D.createElement('style'); st.id = 'la-turnos-css';
+    st.textContent =
+      '.tn{display:flex;flex-direction:column;gap:14px;height:100%;min-height:0}' +
+      '.tn-cab{display:flex;align-items:center;gap:18px;font-weight:600}.tn-cab .tn-mandos{margin-left:auto}' +
+      '.tn-marc{display:flex;gap:18px}.tn-marc b{font-size:1.25em;margin-left:6px}.tn-marc .tn-yo{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:3px}' +
+      '.tn-cuenta{opacity:.75}' +
+      '.tn-centro{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}' +
+      '.tn-foto{display:block;max-width:100%;height:calc(100vh / var(--laZ,1) - 440px);min-height:180px;width:auto;object-fit:contain;border-radius:6px}' +
+      '.tn-rev .tn-foto{height:calc(100vh / var(--laZ,1) - 530px)}.tn-foto:not([src]){display:none}' +
+      '.tn-pal{font-family:Newsreader,Georgia,serif;font-size:clamp(34px,5vw,64px);line-height:1.1;font-weight:600}.tn-pal:empty{display:none}' +
+      '.tn-pista{font-size:1.1em;max-width:60ch}.tn-pista:empty{display:none}' +
+      '.tn-proh{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;list-style:none;margin:0;padding:0}.tn-proh:empty{display:none}' +
+      '.tn-proh li{padding:4px 12px;border-radius:999px;background:#F6E3D8;color:#8a3a14;text-decoration:line-through}' +
+      '.tn-nota{font-size:1.05em;opacity:.85}.tn-nota:empty{display:none}' +
+      '.tn-q{font-family:Newsreader,Georgia,serif;font-size:clamp(40px,6vw,76px);font-weight:600}' +
+      '.tn-resp{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.tn-resp input{font-size:20px;padding:10px 14px;min-width:260px;border-radius:10px;border:2px solid #cfd8cf}' +
+      '.tn-fb{min-height:1.4em;font-weight:600}.tn-fb.bien{color:#1f6b3a}.tn-fb.mal{color:#a33b1c}' +
+      '.tn-oculto{display:none!important}' +
+      '.tn-mandos{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.tn-mandos button{min-width:0}' +
+      '.tn-fin{font-family:Newsreader,Georgia,serif;font-size:clamp(30px,4vw,52px);font-weight:600}';
+    D.head.appendChild(st);
+  }
+  function mk(tag, cls, txt) { var e = D.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+  W.rTurnos = function (el, cfg) {
+    css();
+    var L = TX[W.LA_LENGUA] || TX.es, modo = cfg.modo || 'imagen', items = cfg.items || [];
+    var profe = soyProfe();
+    var S = { i: 0, turno: cfg.empieza || 'profe', rev: false, pts: { profe: 0, alumno: 0 }, fb: '', fbc: '' };
+
+    /* esqueleto fijo: mismo número de hijos en cada nodo en las dos pantallas */
+    var raiz = mk('div', 'tn');
+    var cab = mk('div', 'tn-cab'), marc = mk('div', 'tn-marc'), cuenta = mk('div', 'tn-cuenta');
+    var mE = mk('span', '', L.est + ' '), bE = mk('b', '', '0'); mE.appendChild(bE);
+    var mP = mk('span', '', L.prof + ' '), bP = mk('b', '', '0'); mP.appendChild(bP);
+    marc.appendChild(mE); marc.appendChild(mP); cab.appendChild(marc); cab.appendChild(cuenta);
+    var centro = mk('div', 'tn-centro');
+    var sec = mk('div', 'tn-centro tn-sec');
+    var foto = mk('img', 'tn-foto'); foto.alt = '';
+    var pal = mk('div', 'tn-pal'), pista = mk('div', 'tn-pista'), proh = mk('ul', 'tn-proh'), nota = mk('div', 'tn-nota');
+    sec.appendChild(foto); sec.appendChild(pal); sec.appendChild(pista); sec.appendChild(proh); sec.appendChild(nota);
+    var adi = mk('div', 'tn-centro tn-adi');
+    var q = mk('div', 'tn-q', L.que), resp = mk('div', 'tn-resp');
+    var inp = mk('input'); inp.type = 'text'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('aria-label', L.que);
+    var bC = mk('button', 'btn', L.comp); bC.type = 'button';
+    resp.appendChild(inp); resp.appendChild(bC);
+    adi.appendChild(q); adi.appendChild(resp);
+    var fin = mk('div', 'tn-centro tn-final');
+    var finT = mk('div', 'tn-fin', L.fin), finH = mk('div', 'tn-nota', L.hab);
+    fin.appendChild(finT); fin.appendChild(finH);
+    var fb = mk('div', 'tn-fb');
+    centro.appendChild(sec); centro.appendChild(adi); centro.appendChild(fin); centro.appendChild(fb);
+    var mandos = mk('div', 'tn-mandos' + (profe ? '' : ' tn-oculto'));
+    var bBien = mk('button', 'btn', L.bien), bRev = mk('button', 'btn', L.rev), bTur = mk('button', 'btn', L.turno), bSig = mk('button', 'btn btn--prim', L.sig);
+    [bBien, bRev, bTur, bSig].forEach(function (b) { b.type = 'button'; mandos.appendChild(b); });
+    cab.appendChild(mandos); raiz.appendChild(cab); raiz.appendChild(centro);
+    el.innerHTML = ''; el.appendChild(raiz);
+
+    function acierto(quien) { if (!S.rev) { S.pts[quien]++; } S.rev = true; }
+    bC.onclick = function () {
+      var it = items[S.i]; if (!it || S.rev || !inp.value.trim()) return;
+      var ok = [it.palabra].concat(it.acepta || []);
+      var v = limpia(inp.value, true), v2 = limpia(inp.value, false);
+      if (ok.some(function (a) { return limpia(a, true) === v; })) { acierto(S.turno === 'profe' ? 'alumno' : 'profe'); S.fb = L.ok; S.fbc = 'bien'; }
+      else if (ok.some(function (a) { return limpia(a, false) === v2; })) { S.fb = L.tilde; S.fbc = 'mal'; }
+      else { S.fb = L.casi; S.fbc = 'mal'; }
+      pinta();
+    };
+    bBien.onclick = function () { if (items[S.i] && !S.rev) { acierto(S.turno === 'profe' ? 'alumno' : 'profe'); S.fb = L.ok; S.fbc = 'bien'; pinta(); } };
+    bRev.onclick = function () { if (items[S.i]) { S.rev = true; S.fb = ''; pinta(); } };
+    bTur.onclick = function () { S.turno = S.turno === 'profe' ? 'alumno' : 'profe'; pinta(); };
+    bSig.onclick = function () {
+      if (S.i >= items.length) { S.i = 0; S.pts = { profe: 0, alumno: 0 }; S.turno = cfg.empieza || 'profe'; }
+      else { S.i++; S.turno = S.turno === 'profe' ? 'alumno' : 'profe'; }
+      S.rev = false; S.fb = ''; S.fbc = ''; inp.value = ''; pinta();
+    };
+
+    function pinta() {
+      var it = items[S.i], acabo = !it;
+      bE.textContent = S.pts.alumno; bP.textContent = S.pts.profe;
+      mE.className = !acabo && S.turno === 'alumno' ? 'tn-yo' : ''; mP.className = !acabo && S.turno === 'profe' ? 'tn-yo' : '';
+      cuenta.textContent = acabo ? '' : (S.i + 1) + ' / ' + items.length;
+      var veo = !acabo && (S.rev || (S.turno === 'profe') === profe);   /* quien explica, o ya revelado */
+      sec.classList.toggle('tn-oculto', !veo);
+      adi.classList.toggle('tn-oculto', acabo || veo);
+      fin.classList.toggle('tn-oculto', !acabo);
+      if (veo) {
+        if (it.img && (modo === 'imagen' || S.rev)) { foto.src = it.img; foto.alt = S.rev ? it.palabra : ''; } else { foto.removeAttribute('src'); foto.alt = ''; }
+        pal.textContent = (modo !== 'imagen' || S.rev) ? it.palabra : '';
+        pista.textContent = S.rev ? '' : (modo === 'explica' && it.pista) ? it.pista : (cfg.rutas || []).join('  ·  ');
+        proh.innerHTML = '';
+        if (!S.rev && it.prohibidas && it.prohibidas.length) {
+          proh.appendChild(mk('li', 'tn-sinl', L.sin)); proh.firstChild.style.cssText = 'background:none;text-decoration:none;color:inherit';
+          it.prohibidas.forEach(function (p) { proh.appendChild(mk('li', '', p)); });
+        }
+        nota.textContent = '';
+      } else { foto.removeAttribute('src'); foto.alt = ''; pal.textContent = ''; pista.textContent = ''; proh.innerHTML = ''; nota.textContent = ''; }
+      fb.textContent = S.fb; fb.className = 'tn-fb ' + S.fbc; raiz.classList.toggle('tn-rev', !!S.rev);
+      bBien.disabled = acabo || S.rev; bRev.disabled = acabo || S.rev; bTur.disabled = acabo;
+      bSig.textContent = acabo ? L.nueva : L.sig;
+    }
+    pinta();
+    return { estado: function () { return JSON.parse(JSON.stringify(S)); } };
+  };
+})();
