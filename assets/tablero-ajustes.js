@@ -809,9 +809,14 @@
     }
     var c = hs[0], d = getComputedStyle(c).display;
     for (var k = 0; k < 4 && d === 'block' && c.children.length === 1; k++) { c = c.children[0]; d = getComputedStyle(c).display; }
+    var fila = /grid/.test(d) || (/flex/.test(d) && !/column/.test(getComputedStyle(c).flexDirection));
+    if (fila) {   /* (14-dic) una sola columna: no se estiran sus filas (botones y tarjetas deformes); se centra */
+      var lx = {};
+      for (var q = 0; q < c.children.length; q++) { var hq = c.children[q], sq = getComputedStyle(hq); if (sq.display !== 'none' && sq.position !== 'absolute') lx[Math.round(hq.getBoundingClientRect().left)] = 1; }
+      if (Object.keys(lx).length < 2) { guardar(hs[0]); hs[0].style.marginTop = ((parseFloat(getComputedStyle(hs[0]).marginTop) || 0) + S / 2 / z) + 'px'; return; }
+    }
     guardar(c);
     c.style.minHeight = (c.getBoundingClientRect().height + S) / z + 'px';
-    var fila = /grid/.test(d) || (/flex/.test(d) && !/column/.test(getComputedStyle(c).flexDirection));
     var cols = [];
     if (fila) {
       c.style.alignItems = 'stretch';
