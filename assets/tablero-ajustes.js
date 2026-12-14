@@ -834,6 +834,9 @@
     for (var i = 0; i < ims.length; i++) {
       var im = ims[i], ir = im.getBoundingClientRect();
       if (!im.offsetParent || ir.width < 160 || im.closest('button, .tarjeta, .cara, [data-la-relleno]')) continue;
+      /* tarjetas que giran (caras con position:absolute): centrar su columna las deja sin ancho */
+      for (var ab = im.parentElement, abs = false; ab && ab !== pan; ab = ab.parentElement) if (getComputedStyle(ab).position === 'absolute' || /(^|\s)tj-/.test(ab.className)) { abs = true; break; }
+      if (abs) continue;
       var c = im.parentElement;
       while (c && c !== pan) {
         var P = c.parentElement, ps = P && getComputedStyle(P);
