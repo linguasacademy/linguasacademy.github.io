@@ -974,6 +974,16 @@
     L.nav.querySelector('.la-lib-a').disabled = p === 0;
     L.nav.querySelector('.la-lib-s').disabled = p >= n - 1;
   }
+  function conScroll(pan) {
+    var n = 0, l = pan.getElementsByTagName('*');
+    for (var i = 0; i < l.length; i++) {
+      var e = l[i];
+      if (e.tagName === 'TEXTAREA' || e.scrollHeight - e.clientHeight <= 4 || e.clientHeight < 40) continue;
+      var oy = getComputedStyle(e).overflowY;
+      if (oy === 'auto' || oy === 'scroll') n++;
+    }
+    return n;
+  }
   function rellenar() {
     ocupado = false;
     var esc = D.getElementById('escena'), lam = D.getElementById('lamina');
@@ -986,6 +996,7 @@
     try { centrarFotos(pan); } catch (e) {}
     try { libro(pan, esc, lam); } catch (e) {}
     if (esc.scrollHeight - esc.clientHeight > 1) return;   /* ya no cabe: nada que llenar */
+    var scr0 = conScroll(pan);
     limite = fondoPanel(pan);
     var S = holgura(pan);
     if (W.__laRellenoDebug) console.log('[relleno] holgura', S);
@@ -999,8 +1010,8 @@
     }
     /* 5. lo que aún sobra se reparte (columnas hasta abajo, contenido centrado) */
     repartir(pan);
-    /* seguro: si algo hizo desplazar el tablero, se deshace todo */
-    if (esc.scrollHeight - esc.clientHeight > 1) restaurar();
+    /* seguro: si algo hizo desplazar el tablero o abrió una barra de scroll dentro, se deshace todo */
+    if (esc.scrollHeight - esc.clientHeight > 1 || conScroll(pan) > scr0) restaurar();
   }
   W.__laRellenar = rellenar;
   function luego() {
