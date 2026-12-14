@@ -21,4 +21,5 @@
    fotoAlt    texto alternativo en español: qué se ve en la foto
    Si falta la foto o no carga, la tarjeta muestra el color suave del nivel con el título. */
 window.CATALOGO = [
+  {"archivo":"a2-duermes-bien.html","idioma":"es","nivel":"A2","habilidad":"comprension-lectora","titulo":"¿Duermes bien?","desc":"Dormir bien: una noticia real sobre el sueño en Colombia: tener que y hay que + infinitivo","consignas":"es","publico":"adultos","prueba":false,"vivo":true,"nota":"Tablero de prueba v12: lectura de una noticia real, consejos con tener que y hay que.","notaEn":"Test board v12: real news reading, advice with tener que and hay que.","notaPt":"Quadro de teste v12: leitura de notícia real, conselhos com tener que e hay que.","foto":"https://images.unsplash.com/photo-1585577529540-a8095ea25427","fotoAutor":"Shane","fotoPagina":"https://unsplash.com/photos/a8095ea25427","fotoAlt":"Un hombre duerme en la cama"}
 ];
