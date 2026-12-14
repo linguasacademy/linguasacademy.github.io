@@ -1275,7 +1275,7 @@
    reproducidos, así que al recargar la sala lo rehace igual.
    cfg = { modo:'imagen'|'palabra'|'explica', items:[{palabra, img?, pista?,
            prohibidas?:[], acepta?:[]}], empieza:'profe'|'alumno',
-           rutas?:[comienzos de frase para quien explica] }
+           rutas?:[comienzos de frase para quien explica], que?:'pregunta de quien adivina' }
    ===================================================================== */
 (function () {
   'use strict';
@@ -1347,7 +1347,7 @@
     var pal = mk('div', 'tn-pal'), pista = mk('div', 'tn-pista'), proh = mk('ul', 'tn-proh'), nota = mk('div', 'tn-nota');
     sec.appendChild(foto); sec.appendChild(pal); sec.appendChild(pista); sec.appendChild(proh); sec.appendChild(nota);
     var adi = mk('div', 'tn-centro tn-adi');
-    var q = mk('div', 'tn-q', L.que), resp = mk('div', 'tn-resp');
+    var q = mk('div', 'tn-q', cfg.que || L.que), resp = mk('div', 'tn-resp');
     var inp = mk('input'); inp.type = 'text'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('aria-label', L.que);
     var bC = mk('button', 'btn', L.comp); bC.type = 'button';
     resp.appendChild(inp); resp.appendChild(bC);
