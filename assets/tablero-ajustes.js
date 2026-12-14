@@ -767,7 +767,7 @@
     }
     if (esScroll) el.scrollTop = abajo ? el.scrollHeight : top;
   }
-  function zLam() { var l = D.getElementById('lamina'); return (l && parseFloat(l.style.zoom)) || 1; }
+  function zLam() { var l = D.getElementById('lamina'), z = (l && parseFloat(l.style.zoom)) || 1; if (M2 && l) { var pp = l.querySelector('.panel'); if (pp) z *= parseFloat(pp.style.zoom) || 1; } return z; }
   /* (13-dic-2026, Arley: «todo con un mismo tamaño de letra») ya no se agranda
      el contenido. Lo que sobra abajo se reparte: el bloque del panel toma todo
      el alto; si tiene columnas, cada columna llega hasta abajo (su fondo y su
@@ -882,9 +882,74 @@
      cabe en la ventana, la lámina se encoge solo lo necesario, como mucho un
      15 % menos que las demás; al volver a una pestaña que cabe, recupera su
      tamaño. W.__laSinEncajar = true lo apaga. */
+  /* (14-dic, motor 2: Arley, «el tamaño de la letra debe quedar en todos los tableros igual»)
+     En los tableros del motor 2 la letra del texto principal de cada pestaña mide siempre lo mismo
+     en pantalla (17 px a 1366, 20 px en tableros de niños) y NUNCA se encoge: lo que no cabe pasa
+     de página (libro). Fotos sin marco ni caja alrededor. */
+  var M2_TABLEROS = [];   /* piloto: se prueba con ?motor=2 (y ?motor=1 lo apaga) */
+  var M2 = (function () {
+    try {
+      var q = /[?&]motor=(\d)/.exec(location.search);
+      if (q) sessionStorage.setItem('la-motor', q[1]);
+      var v = sessionStorage.getItem('la-motor');
+      if (v) return v === '2';
+    } catch (e) {}
+    var n = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
+    return M2_TABLEROS.indexOf(n) >= 0;
+  })();
+  W.__laMotor2 = M2;
+  if (M2) {
+    D.documentElement.classList.add('la-m2');
+    D.documentElement.setAttribute('data-tablero', (location.pathname.split('/').pop() || '').replace(/(-v)?\.html$/, ''));
+    /* ajustes de composición por tablero del motor 2 (sin tocar el tablero cifrado) */
+    var M2_CSS = {
+      'a1-que-llevo-en-la-maleta':
+        '.ropa-g{align-content:center}.ropa-g .tarjeta{height:clamp(110px,calc((100vh / var(--laZ,1) - 330px) / 2),200px)!important;min-height:0!important;max-height:clamp(110px,calc((100vh / var(--laZ,1) - 330px) / 2),200px)!important}' +
+        '.pal-g .pal-t{padding-top:8px!important;padding-bottom:8px!important;min-height:0!important}.tareas3 .pasos-m{gap:2px}.ropa-lado{gap:6px!important;padding-top:12px!important;padding-bottom:12px!important}.ropa-lado .vent-tab td{padding-top:3px!important;padding-bottom:3px!important}.ropa-lado .puente{line-height:1.3!important;margin-top:6px!important}.ficha-esc .campo-t{min-height:0!important}'
+    };
+    var nm = D.documentElement.getAttribute('data-tablero');
+    if (M2_CSS[nm]) { var st2 = D.createElement('style'); st2.textContent = '@media (min-width:1024px){' + M2_CSS[nm].replace(/(^|})([^{]+){/g, function (a, b, sel) { return b + sel.split(',').map(function (x) { return 'html.la-m2 ' + x.trim(); }).join(',') + '{'; }) + '}'; D.head.appendChild(st2); }
+  }
+  function letraDominante(pan) {
+    var m = {}, best = 0, bf = 0, w = D.createTreeWalker(pan, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) {
+      var tx = n.textContent.trim(); if (tx.length < 3) continue;
+      var e = n.parentElement; if (!e || !e.offsetParent || /^(H1|H2|H3|H4|BUTTON)$/.test(e.tagName) || e.closest('.solo-profe,.la-libro,.av-host,button,.la-oculto')) continue;
+      var f = Math.round(parseFloat(getComputedStyle(e).fontSize)); m[f] = (m[f] || 0) + tx.length;
+    }
+    for (var k in m) if (m[k] > best) { best = m[k]; bf = +k; }
+    return bf;
+  }
   function encajar(lam, esc) {
     var zb = lam.__laBase;
     if (!zb || W.__laSinEncajar || W.innerWidth < 1024) return;
+    if (M2) {
+      var pan2 = lam.querySelector('.panel');
+      if (!pan2) return;
+      var fd = letraDominante(pan2);
+      if (!fd) return;
+      var lado = D.getElementById('lado'), nino = !!lado && /\b(niños|children|kids|crianças)\b/i.test(lado.textContent || '');
+      var esc0 = zb / (nino ? 1.15 : 0.9), meta = (nino ? 19 : 16) * esc0;
+      var zm = Math.max(zb * 0.8, Math.min(zb * 1.3, meta / fd));
+      /* la lámina (cabecera, pestañas, «Hecha») queda igual en todas las pestañas; solo el contenido se ajusta */
+      if (Math.abs((parseFloat(lam.style.zoom) || 1) - zb) > 0.004) lam.style.zoom = Math.abs(zb - 1) < 0.005 ? '' : zb.toFixed(3);
+      lam.style.setProperty('--laZ', zb);
+      var zp = zm / zb;
+      pan2.style.zoom = Math.abs(zp - 1) < 0.005 ? '' : zp.toFixed(3);
+      pan2.style.setProperty('--laZ', zm);
+      /* si aún no cabe, cede como mucho 1,5 px de letra (casi imperceptible); lo demás, páginas */
+      var piso2 = Math.max(zb * 0.8, (meta - 1.5) / fd);
+      for (var k2 = 0; k2 < 4; k2++) {
+        var ov2 = esc.scrollHeight - esc.clientHeight;
+        if (ov2 <= 1) break;
+        var alto2 = pan2.getBoundingClientRect().height, zt = zm * (alto2 - ov2 - 4) / alto2;
+        zt = Math.max(piso2, zt);
+        if (zt >= zm - 0.002) break;
+        zm = zt; zp = zm / zb;
+        pan2.style.zoom = zp.toFixed(3); pan2.style.setProperty('--laZ', zm);
+      }
+      return;   /* nunca se encoge: lo que no cabe, pasa de página */
+    }
     function poner(z) { lam.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3); lam.style.setProperty('--laZ', zb); }   /* --laZ se queda: así lo medido en vh también encoge */
     if (Math.abs((parseFloat(lam.style.zoom) || 1) - zb) > 0.001) poner(zb);
     for (var k = 0; k < 5; k++) {
@@ -948,6 +1013,19 @@
       if (cand.indexOf(ex[x]) >= 0) continue;
       if (ex[x].classList.contains('chat') && pan.querySelector('textarea, input[type="text"]')) continue;
       cand.push(ex[x]);
+    }
+    if (M2 && !cand.length) {   /* motor 2: si aún no cabe, la lista más grande que se sale pasa a páginas (solo una) */
+      var gen = [], EB = esc.getBoundingClientRect().bottom;
+      for (var g = 0; g < todos.length; g++) {
+        var eg = todos[g];
+        if (eg.__laLibro || eg.closest('.la-libro,.av-host,.tj,.solo-profe,svg,button') || /^(TEXTAREA|SELECT|INPUT|IMG|BUTTON|P|LABEL|SPAN|B|I|A)$/i.test(eg.tagName)) continue;
+        var rg = eg.getBoundingClientRect(); if (rg.bottom <= EB + 1 || rg.height < 160) continue;
+        var vis = 0, chicos = 0;
+        for (var gc = 0; gc < eg.children.length; gc++) { var ch = eg.children[gc]; if (ch.offsetParent && !ch.classList.contains('la-libro') && ch.tagName !== 'STYLE') { vis++; if (ch.getBoundingClientRect().height < 30) chicos++; } }
+        if (vis >= 3 && chicos * 2 < vis) gen.push(eg);
+      }
+      gen.sort(function (a, b) { return b.getBoundingClientRect().height - a.getBoundingClientRect().height; });
+      if (gen.length) cand.push(gen[0]);
     }
     for (var i = 0; i < cand.length; i++) {
       var c = cand[i];
@@ -1015,6 +1093,22 @@
       luego();   /* abrir o cerrar cambia el alto: se vuelve a medir todo */
     }, 0);
   });
+  /* motor 2: la foto sale de su caja (Arley, 14-dic: «saca las imágenes de los contenedores»):
+     sin borde, fondo, sombra ni relleno alrededor; la foto va suelta sobre el papel */
+  function sinMarco(pan) {
+    var ims = pan.querySelectorAll('img');
+    for (var i = 0; i < ims.length; i++) {
+      var im = ims[i]; if (im.closest('.tj,.av-host,.la-libro')) continue;
+      var r = im.getBoundingClientRect(); if (r.height < 100 || r.width < 140) continue;
+      im.classList.add('la-suelta');
+      var a = im.parentElement;
+      for (var k = 0; k < 3 && a && a !== pan; k++, a = a.parentElement) {
+        var ar = a.getBoundingClientRect();
+        if (ar.width * ar.height > r.width * r.height * 2.2) break;   /* ya no es la caja de la foto */
+        a.classList.add('la-sin-caja');
+      }
+    }
+  }
   function cajas2(pan) {
     var l = pan.querySelectorAll('.cajas');
     for (var i = 0; i < l.length; i++) {
@@ -1042,6 +1136,7 @@
     var pan = lam.querySelector('.panel');
     if (!pan || pan.offsetParent === null) return;
     try { cajas2(pan); } catch (e) {}
+    if (M2) try { sinMarco(pan); } catch (e) {}
     encajar(lam, esc);
     /* (14-dic, v47) si la pestaña crece después (el juego de Lino se arma
        tarde), se vuelve a encoger para que nada quede fuera del alto */
@@ -1144,7 +1239,7 @@
       '.la-oculto{display:none!important}' +
       '.la-sin-scroll{overflow:visible!important;max-height:none!important}' +
       '.la-libro-flex{display:flex!important;flex-direction:column}' +
-      '.la-libro{order:9999}' + '@media (min-width:1024px){.cajas.la-cajas2{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.dialogo.la-dial2{display:block!important;columns:var(--la-cols,2);column-gap:16px;max-width:none!important}.dialogo.la-dial2>*{break-inside:avoid;margin:0 0 8px!important}}' + '.bg-mid{align-content:center}' + '.av-host .av-reto{top:10px;bottom:10px;align-items:flex-end}.av-host .av-card{max-height:100%}' +
+      '.la-libro{order:9999}' + '.la-m2 .la-sin-caja{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;outline:0!important}.la-m2 img.la-suelta{border:0!important;box-shadow:none!important;outline:0!important;background:transparent!important;padding:0!important;border-radius:6px}' + '@media (min-width:1024px){.cajas.la-cajas2{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.dialogo.la-dial2{display:block!important;columns:var(--la-cols,2);column-gap:16px;max-width:none!important}.dialogo.la-dial2>*{break-inside:avoid;margin:0 0 8px!important}}' + '.bg-mid{align-content:center}' + '.av-host .av-reto{top:10px;bottom:10px;align-items:flex-end}.av-host .av-card{max-height:100%}' +
       '.la-libro{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;font:700 14px var(--texto,sans-serif);color:var(--tinta,#1E3F2F);padding:2px 0}' +
       '.la-libro button{width:36px;height:36px;border-radius:50%;border:2px solid var(--tinta,#1E3F2F);background:var(--hoja,#fff);box-shadow:2px 2px 0 var(--tinta,#1E3F2F);display:grid;place-items:center;color:inherit;cursor:pointer;padding:0}' +
       '.la-libro button:disabled{opacity:.3;cursor:default}' +
