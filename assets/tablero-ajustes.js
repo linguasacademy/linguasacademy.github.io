@@ -1087,7 +1087,7 @@
       '.la-oculto{display:none!important}' +
       '.la-sin-scroll{overflow:visible!important;max-height:none!important}' +
       '.la-libro-flex{display:flex!important;flex-direction:column}' +
-      '.la-libro{order:9999}' +
+      '.la-libro{order:9999}' + '.bg-mid{align-content:center}' +
       '.la-libro{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;font:700 14px var(--texto,sans-serif);color:var(--tinta,#1E3F2F);padding:2px 0}' +
       '.la-libro button{width:36px;height:36px;border-radius:50%;border:2px solid var(--tinta,#1E3F2F);background:var(--hoja,#fff);box-shadow:2px 2px 0 var(--tinta,#1E3F2F);display:grid;place-items:center;color:inherit;cursor:pointer;padding:0}' +
       '.la-libro button:disabled{opacity:.3;cursor:default}' +
