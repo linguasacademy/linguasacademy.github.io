@@ -1189,10 +1189,10 @@
   /* (15-dic, Arley: «que no queden unos ejercicios con la letra más grande y otros más pequeña»)
      UNA sola letra de lectura (sans) en todo el tablero: todo texto sans de entre 16 y 26 px se lleva a LA_LETRA.
      Lo más pequeño (créditos, botones mini, contadores) y los títulos display (serif) no se tocan. Sin zoom por pestaña. */
-  var LA_LETRA = 22;
+  var LA_LETRA = 16;   /* Arial 12 pt = 16 px (Arley, 15-dic) */
   (function () {
     var st = D.createElement('style');
-    st.textContent = '.la-u{font-size:' + LA_LETRA + 'px!important}';
+    st.textContent = '#lamina,#lamina *,#lado,#lado *,#indice,#indice *{font-family:Arial,Helvetica,sans-serif!important}.la-u{font-size:' + LA_LETRA + 'px!important}';
     D.head.appendChild(st);
   })();
   function unificarLetra(pan) {
@@ -1202,18 +1202,17 @@
     while ((n = w.nextNode())) {
       if (n.textContent.trim().length < 2) continue;
       var e = n.parentElement;
-      if (!e || vistos.indexOf(e) >= 0 || !e.offsetParent || /^(SCRIPT|STYLE|H1|H2|H3|H4|BUTTON|OPTION)$/.test(e.tagName) || e.closest('button,.av-host,.la-libro-nav,.pager')) continue;
+      if (!e || vistos.indexOf(e) >= 0 || !e.offsetParent || /^(SCRIPT|STYLE|H1|H2|H3|H4|OPTION)$/.test(e.tagName) || e.closest('.av-host,.la-libro-nav,.pager')) continue;
       vistos.push(e);
     }
     var cand = [];
     vistos.forEach(function (e) {
       var cs = getComputedStyle(e), f = parseFloat(cs.fontSize);
-      if (/Newsreader|Georgia|serif|Mono|monospace/i.test(cs.fontFamily.replace(/sans-serif/ig, ''))) return;
-      if (f >= 16 && f <= 26 && Math.abs(f - LA_LETRA) > 0.4) cand.push(e);
+      if (f >= 12.4 && f <= 26 && Math.abs(f - LA_LETRA) > 0.4) cand.push(e);
     });
     [].slice.call(pan.querySelectorAll('textarea,input[type="text"],input:not([type])')).forEach(function (e) {
       var cs = getComputedStyle(e), f = parseFloat(cs.fontSize);
-      if (e.offsetParent && f >= 16 && f <= 26 && !/Newsreader|Mono/i.test(cs.fontFamily) && Math.abs(f - LA_LETRA) > 0.4) cand.push(e);
+      if (e.offsetParent && f >= 12.4 && f <= 26 && Math.abs(f - LA_LETRA) > 0.4) cand.push(e);
     });
     cand.forEach(function (e) { e.classList.add('la-u'); });
   }
