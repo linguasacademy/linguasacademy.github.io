@@ -1463,6 +1463,7 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
     var k = claveVista();
     if (k === vista && memo) {
       var parecido = reponer(pan);
+      W.__laRepos = (W.__laRepos || 0) + 1; W.__laParecido = parecido;
       if (parecido >= 0.6) {
         if (!cabe(esc)) { try { libro(pan, esc, lam); } catch (e) {} }
         return;
@@ -1477,6 +1478,7 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
       pan.style.visibility = '';
       try { rellenar(); } catch (e) { if (W.console) console.warn('[tablero] medir', e); }
       memo = tomarMemo(pan);
+      W.__laMedidas = (W.__laMedidas || 0) + 1; W.__laUltima = { k: k, n: memo.n };
     }
     if (!faltan.length) { medir(); return; }
     pan.style.visibility = 'hidden';
