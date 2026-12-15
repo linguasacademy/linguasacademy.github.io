@@ -1361,7 +1361,7 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
     try { libro(pan, esc, lam); } catch (e) {}
     if (esc.scrollHeight - esc.clientHeight > 1) { try { recortarMin(pan, esc); } catch (e) {} }
     if (esc.scrollHeight - esc.clientHeight > 1) { encoger(lam, esc); return; }   /* ya no cabe: nada que llenar */
-    var scr0 = conScroll(pan);
+    var scr0 = conScroll(pan), marca = tocados.length;   /* (v76) lo de antes (recortes para caber) no se deshace */
     limite = fondoPanel(pan);
     var S = holgura(pan);
     if (W.__laRellenoDebug) console.log('[relleno] holgura', S);
@@ -1378,7 +1378,10 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
     repartir(pan);
     try { centrarVertical(pan); } catch (e) {}
     /* seguro: si algo hizo desplazar el tablero o abrió una barra de scroll dentro, se deshace todo */
-    if (esc.scrollHeight - esc.clientHeight > 1 || conScroll(pan) > scr0) restaurar();
+    if (esc.scrollHeight - esc.clientHeight > 1 || conScroll(pan) > scr0) {
+      while (tocados.length > marca) { var t = tocados.pop(); t.el.style.cssText = t.css; t.el.removeAttribute('data-la-relleno'); }
+      var hu = pan.querySelectorAll('.la-hueco'); for (var q = 0; q < hu.length; q++) hu[q].remove();
+    }
   }
   /* =================================================================
      (15-dic noche, motor v76 · Arley: «di clic y todo el tablero empezó a moverse,
