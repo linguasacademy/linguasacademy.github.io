@@ -1424,7 +1424,7 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
     var ok = 0;
     memo.st.forEach(function (x) {
       var e = seguir(pan, x.r);
-      if (!e || e.tagName !== x.tag || e.className.replace(/\bla-\S+/g, '').trim() !== String(x.cls).replace(/\bla-\S+/g, '').trim()) return;
+      if (!e || e.tagName !== x.tag || clase1(e.className) !== clase1(x.cls)) return;
       guardar(e); ok++;
       for (var k in x.d) e.style.setProperty(k, x.d[k][0], x.d[k][1]);
     });
@@ -1444,6 +1444,7 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
     });
     return memo.n ? ok / memo.n : 1;
   }
+  function clase1(c) { return (String(c || '').replace(/\bla-\S+/g, '').trim().split(/\s+/)[0]) || ''; }
   function restaurarSueltos() { tocados = tocados.filter(function (t) { return D.contains(t.el); }); }
   function cabe(esc) { return esc.scrollHeight - esc.clientHeight <= 1; }
   /* disponer(): punto único de entrada. Vista nueva → medir una vez (tras cargar fotos). Misma vista → reponer. */
