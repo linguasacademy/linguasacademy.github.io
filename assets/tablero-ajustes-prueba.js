@@ -1497,7 +1497,11 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
   function restaurarSueltos() { tocados = tocados.filter(function (t) { return D.contains(t.el); }); }
   function cabe(esc) { return esc.scrollHeight - esc.clientHeight <= 1; }
   /* disponer(): punto único de entrada. Vista nueva → medir una vez (tras cargar fotos). Misma vista → reponer. */
+  var vueltas = 0, vueltasT = 0;
   function disponer() {
+    /* seguro contra bucles: como mucho 6 veces por cuadro */
+    var ahora = Date.now(); if (ahora - vueltasT > 50) { vueltasT = ahora; vueltas = 0; }
+    if (++vueltas > 6) return;
     var esc = D.getElementById('escena'), lam = D.getElementById('lamina');
     if (!esc || !lam) return;
     var pan = lam.querySelector('.panel');
@@ -1551,6 +1555,7 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
         var solo = function (ln) { for (var q = 0; q < ln.length; q++) { var x = ln[q]; if (!(x.classList && (x.classList.contains('la-hueco') || x.classList.contains('la-libro')))) return false; } return true; };
         if ((ms[i].addedNodes.length || ms[i].removedNodes.length) && solo(ms[i].addedNodes) && solo(ms[i].removedNodes)) continue;
         if (ms[i].type === 'characterData') continue;
+        if (t.closest && t.closest('.la-libro')) continue;   /* el número de página del libro */
         /* se corre ANTES de pintar (el observador va antes del cuadro siguiente): el repintado ya sale con sus medidas */
         try { disponer(); } catch (e) {}
         return;
