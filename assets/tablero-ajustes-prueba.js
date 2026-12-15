@@ -788,7 +788,10 @@
     }
     return bot > top ? bot - top : 0;
   }
+  /* (v76) una caja que contiene una foto que se ajusta a su contenedor (container-type:size) no se rellena arriba: la foto se achicaba */
+  function tieneCv(el) { if (getComputedStyle(el).containerType === 'size') return true; var l = el.querySelectorAll('div,figure,section'); for (var i = 0; i < l.length; i++) if (getComputedStyle(l[i]).containerType === 'size') return true; return false; }
   function centrar(c, z) {
+    if (tieneCv(c)) return;
     var s = getComputedStyle(c), r = c.getBoundingClientRect();
     if (/flex/.test(s.display) && /column/.test(s.flexDirection) && /center|space/.test(s.justifyContent)) return;
     var util = r.height - (parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) + parseFloat(s.borderTopWidth) + parseFloat(s.borderBottomWidth)) * z;
@@ -806,6 +809,7 @@
     var S = holgura(pan);
     if (!hs.length || S < 24) return;
     if (hs.length !== 1) {   /* varios bloques sueltos: el grupo queda centrado en el alto */
+      if (tieneCv(pan)) return;
       guardar(hs[0]);
       hs[0].style.marginTop = ((parseFloat(getComputedStyle(hs[0]).marginTop) || 0) + S / 2 / z) + 'px';
       return;
@@ -872,6 +876,7 @@
       var sobra = (visto - cr.top) - (bot - top);
       var cs = getComputedStyle(c);
       if (/flex/.test(cs.display) && /column/.test(cs.flexDirection) && /center|space/.test(cs.justifyContent)) continue;   /* ya se centra sola */
+      if (tieneCv(c)) continue;
       var filaAntes = fila.height;
       guardar(c);
       c.style.alignSelf = 'stretch';
@@ -1320,6 +1325,7 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
       hecho.push(hit.c);
       if (hit.cols) {
         var zz = zLam();
+        if (hit.cols.some(tieneCv)) continue;
         hit.cols.forEach(function (h) { guardar(h); h.style.paddingTop = (parseFloat(getComputedStyle(h).paddingTop) + hit.sobra / 2 / zz) + 'px'; h.style.justifyContent = 'flex-start'; h.style.alignContent = 'start'; });
         continue;
       }
