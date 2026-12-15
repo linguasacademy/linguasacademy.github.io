@@ -920,6 +920,14 @@
     for (var k in m) if (m[k] > best) { best = m[k]; bf = +k; }
     return bf;
   }
+  /* (15-dic) memoria por pestaña: lo que se cedió (foto o zoom) no se deshace al avanzar de ítem */
+  function memoria(lam) {
+    var vk = W.innerWidth + 'x' + W.innerHeight;
+    if (!W.__laCedeMem || W.__laCedeMem.v !== vk) W.__laCedeMem = { v: vk };
+    var pan = lam && lam.querySelector('.panel');
+    var on = D.querySelector('#indice .it.on'), dk = pan ? ((on && on.textContent) || '') + '|' + ((pan.querySelector('.du,.entra>*') || {}).className || '') + '|' + pan.querySelectorAll('img').length : '';
+    return { m: W.__laCedeMem, dk: dk };
+  }
   function encajar(lam, esc) {
     var zb = lam.__laBase;
     if (!zb || W.__laSinEncajar || W.innerWidth < 1024) return;
@@ -951,7 +959,8 @@
       return;   /* nunca se encoge: lo que no cabe, pasa de página */
     }
     function poner(z) { lam.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3); lam.style.setProperty('--laZ', zb); }   /* --laZ se queda: así lo medido en vh también encoge */
-    if (Math.abs((parseFloat(lam.style.zoom) || 1) - zb) > 0.001) poner(zb);
+    var mz = memoria(lam), zr = mz.m['z|' + mz.dk] || zb;
+    if (Math.abs((parseFloat(lam.style.zoom) || 1) - zr) > 0.001) poner(zr);
     /* (v54, Arley 14-dic: «deja el mismo tamaño de letra; cuando vas cambiando el tamaño se ve extraño»)
        la letra ya no cambia de una pestaña a otra: si algo no cabe, ceden primero las fotos */
     cederFotos(lam, esc);
@@ -961,7 +970,17 @@
     for (var i = 0; i < cedidas.length; i++) { cedidas[i].e.style.maxHeight = cedidas[i].mh; cedidas[i].e.style.objectFit = cedidas[i].of; }
     cedidas = [];
     var pan = lam.querySelector('.panel');
-    if (!pan || esc.scrollHeight - esc.clientHeight <= 1) return;
+    /* (15-dic, Arley: «no me gusta que se agrande y luego se achique») lo que una foto cedió se recuerda:
+       al avanzar de ítem o aparecer la retroalimentación la foto no vuelve a crecer; se olvida solo al cambiar la ventana */
+    var mm = memoria(lam), mem = mm.m, dk = mm.dk;
+    if (pan) [].slice.call(pan.querySelectorAll('img')).forEach(function (im) {
+      var h = mem[dk + '|' + im.getAttribute('src')];
+      if (h && im.offsetParent && !im.closest('.av-host,.tj,.la-oculto')) {
+        if (!im.__laCede) { cedidas.push({ e: im, mh: im.style.maxHeight, of: im.style.objectFit }); im.__laCede = 1; }
+        im.style.maxHeight = h + 'px'; im.style.objectFit = 'contain';
+      }
+    });
+    if (!pan || esc.scrollHeight - esc.clientHeight <= 1) { cedidas.forEach(function (c) { c.e.__laCede = 0; }); return; }
     var z = zLam(), ims = [].slice.call(pan.querySelectorAll('img')).filter(function (im) {
       var r = im.getBoundingClientRect();
       return im.offsetParent && r.height / z > 120 && !im.closest('.av-host,.tj,.la-oculto');
@@ -974,6 +993,7 @@
         if (quita <= 1) continue;
         if (!im.__laCede) { cedidas.push({ e: im, mh: im.style.maxHeight, of: im.style.objectFit }); im.__laCede = 1; }
         im.style.maxHeight = Math.floor(h - quita) + 'px'; im.style.objectFit = 'contain';
+        mem[dk + '|' + im.getAttribute('src')] = Math.floor(h - quita);
         over -= quita;
       }
     }
@@ -983,7 +1003,8 @@
   function encoger(lam, esc) {
     var zb = lam.__laBase;
     if (!zb || W.__laSinEncajar || W.__laSinEncoger || W.innerWidth < 1024 || M2) return;
-    function poner(z) { lam.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3); lam.style.setProperty('--laZ', zb); }
+    var mz = memoria(lam);
+    function poner(z) { lam.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3); lam.style.setProperty('--laZ', zb); mz.m['z|' + mz.dk] = z; }
     if (esc.scrollHeight - esc.clientHeight > 1 && W.console) console.warn('[tablero] esta pestaña no cabe con la letra fija');
     for (var k = 0; k < 5; k++) {
       var over = esc.scrollHeight - esc.clientHeight;
