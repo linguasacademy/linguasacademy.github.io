@@ -1195,7 +1195,7 @@
     var st = D.createElement('style');
     /* (v76) Arial 13 pt en TODO el texto, por CSS (vale también para lo que el ejercicio pinta después de un clic):
        lectura, ejercicios, botones, ventanas y menú. Solo los títulos (h1–h4) van más grandes, también en Arial. */
-    var NO = 'h1,h2,h3,h4,h1 *,h2 *,h3 *,h4 *,.av-host,.av-host *,svg,svg *';
+    var NO = 'h1,h2,h3,h4,h1 *,h2 *,h3 *,h4 *,.av-host,.av-host *,svg,svg *,.tn-pal,.tn-pal *,.tn-q,.tn-q *,.tn-fin,.tn-fin *';
     st.textContent = '#lamina,#lamina *,#lado,#lado *,#indice,#indice *,#velo,#velo *{font-family:Arial,Helvetica,sans-serif!important}' +
       '#lamina .panel :not(' + NO + '),#velo :not(' + NO + '),#lamina .pie :not(svg,svg *),#indice :not(svg,svg *){font-size:' + LA_LETRA + 'px!important;line-height:1.4}' +
       '#lamina .panel :is(h1,h2,h3,h4){font-size:max(1.35em,22px)!important;line-height:1.2}' +
@@ -1464,7 +1464,7 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
     }
     vista = k;
     /* fotos que aún no llegan: el panel espera (invisible) a que lleguen, como mucho 900 ms */
-    var faltan = [].slice.call(pan.querySelectorAll('img')).filter(function (im) { return !im.complete && !im.closest('.av-host'); });
+    var faltan = [].slice.call(pan.querySelectorAll('img')).filter(function (im) { return !im.complete && im.offsetParent && im.loading !== 'lazy' && !im.closest('.av-host'); });
     var token = ++esperando;
     function medir() {
       if (token !== esperando) return;
@@ -1477,7 +1477,7 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
     var n = faltan.length, listo = false;
     function uno() { if (--n <= 0 && !listo) { listo = true; medir(); } }
     faltan.forEach(function (im) { im.addEventListener('load', uno, { once: true }); im.addEventListener('error', uno, { once: true }); });
-    setTimeout(function () { if (!listo) { listo = true; medir(); } }, 900);
+    setTimeout(function () { if (!listo) { listo = true; medir(); } }, 700);
   }
   function luego() {   /* algo cambió de alto dentro de la vista (abrir una caja, pasar página): solo se comprueba que quepa */
     setTimeout(function () {
