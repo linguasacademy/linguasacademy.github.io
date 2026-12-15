@@ -1211,7 +1211,9 @@
       '#lamina .panel .du-nav[data-d="1"],#lamina .panel .du-sig,#lamina .panel .du-go{position:absolute!important;top:calc(100% + 13px);left:50%;transform:translateX(6px);margin:0!important;z-index:3;height:40px}' +
       '#lamina .panel .du-nav[data-d="-1"]{position:absolute!important;top:calc(100% + 13px);left:50%;transform:translateX(calc(-100% - 6px));margin:0!important;z-index:3;height:40px}' +
       '#lamina .fila{justify-content:center!important;align-items:center}' +
-      '#lamina .fila:has(> :not(.du-nav,.du-sig,.du-go,.fb)){min-height:44px}';
+      '#lamina .fila:has(> :not(.du-nav,.du-sig,.du-go,.fb)){min-height:44px}' +
+      /* una fila que solo lleva «Anterior/Siguiente» (que ahora flotan abajo) no ocupa lugar */
+      '#lamina .panel .fila:not(:has(> :not(.du-nav,.du-sig,.du-go,.fb))){min-height:0!important;height:0!important;margin:0!important;padding:0!important;border:0!important}';
     D.head.appendChild(st);
   })();
   function unificarLetra(pan) { /* (v76) la letra la pone el CSS de arriba, sin medir */ }
