@@ -1026,6 +1026,8 @@
       var h = r.children[j];
       if (h.classList.contains('la-libro') || h.tagName === 'STYLE' || h.tagName === 'SCRIPT') continue;
       if (c.classList.contains('mision') ? !h.classList.contains('paso-m') : h.classList.contains('grupo')) continue;
+      if (!h.classList.contains('la-oculto') && getComputedStyle(h).display === 'none') continue;   /* (v76) lo invisible (p. ej. .fb) no es una página */
+      if (/^(B|STRONG|SPAN|I|EM|SMALL|BR)$/.test(h.tagName) || h.classList.contains('fila') || h.classList.contains('du-fin') || h.classList.contains('fb')) continue;   /* rótulos y botones: siempre a la vista */
       if (/^H[1-6]$/.test(h.tagName) || /(^|\s)[\w-]*(-t|-tit|titulo|tit)(\s|$)/.test(h.className) || h.classList.contains('cuenta')) continue;   /* (v76) el título de la caja no se pagina: siempre a la vista */
       it.push(h);
     }
@@ -1063,18 +1065,17 @@
       if (ex[x].classList.contains('chat') && pan.querySelector('textarea, input[type="text"]')) continue;
       cand.push(ex[x]);
     }
-    function generico() {   /* si aún no cabe, la lista más grande que se sale pasa a páginas (solo una) */
-      var gen = [], EB = esc.getBoundingClientRect().bottom;
+    function generico() {   /* (v76) la lista con MÁS piezas de verdad (≥3 de 28 px o más); a igualdad, la más baja. Nunca dentro de otra ya paginada. */
+      var mejor = null, mn = 0, mh = 0;
       for (var g = 0; g < todos.length; g++) {
         var eg = todos[g];
-        if (eg.__laLibro || eg.closest('.la-libro,.av-host,.tj,.solo-profe,svg,button') || /^(TEXTAREA|SELECT|INPUT|IMG|BUTTON|P|LABEL|SPAN|B|I|A)$/i.test(eg.tagName)) continue;
-        var rg = eg.getBoundingClientRect(); if (rg.height < 100 || eg.classList.contains('la-libro-on')) continue;
-        var vis = 0, chicos = 0;
-        for (var gc = 0; gc < eg.children.length; gc++) { var ch = eg.children[gc]; if (ch.offsetParent && !ch.classList.contains('la-libro') && ch.tagName !== 'STYLE') { vis++; if (ch.getBoundingClientRect().height < 22) chicos++; } }
-        if (vis >= 3 && chicos * 2 < vis) gen.push(eg);
+        if (eg.__laLibro || eg.closest('.la-libro,.av-host,.tj,.solo-profe,svg,button,.la-libro-on') || /^(TEXTAREA|SELECT|INPUT|IMG|BUTTON|P|LABEL|SPAN|B|I|A)$/i.test(eg.tagName)) continue;
+        var rg = eg.getBoundingClientRect(); if (rg.height < 150 || !eg.offsetParent) continue;
+        var n = piezas(eg).it.filter(function (x) { return x.getBoundingClientRect().height >= 28; }).length;
+        if (n < 3) continue;
+        if (n > mn || (n === mn && rg.height < mh)) { mejor = eg; mn = n; mh = rg.height; }
       }
-      gen.sort(function (a, b) { return b.getBoundingClientRect().height - a.getBoundingClientRect().height; });
-      return gen.length ? gen[0] : null;
+      return mejor;
     }
     function correr(lista) {
     for (var i = 0; i < lista.length; i++) {
