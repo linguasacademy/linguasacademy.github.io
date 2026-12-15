@@ -2,6 +2,7 @@
 window.PRACTICA_INDICE = [
   "a1-adonde-vas",
   "a1-como-es-el-animal",
+  "a1-en-el-cafe",
   "a2-duermes-bien",
   "a2-has-probado",
   "a2-que-paso-el-domingo",
@@ -10,6 +11,7 @@ window.PRACTICA_INDICE = [
 window.PRACTICA_META = {
   "a1-adonde-vas": {"tematica": "ciudad", "nivel": "A1", "items": 33},
   "a1-como-es-el-animal": {"tematica": "animales", "nivel": "A1", "items": 33},
+  "a1-en-el-cafe": {"tematica": "comida", "nivel": "A1", "items": 28},
   "a2-duermes-bien": {"tematica": "rutina", "nivel": "A2", "items": 32},
   "a2-has-probado": {"tematica": "comida", "nivel": "A2", "items": 33},
   "a2-que-paso-el-domingo": {"tematica": "comida", "nivel": "A2", "items": 34},
