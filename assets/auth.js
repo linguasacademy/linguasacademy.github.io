@@ -78,6 +78,8 @@
 
   /* Estado completo para una página: { usuario, perfil } */
   async function estado() {
+    /* Si volvió de la redirección de Google (ventana bloqueada), se completa aquí */
+    try { const F = await app(); await F.auth.getRedirectResult(); } catch (e) { console.warn(e); }
     const u = await usuario();
     marcarSesion(!!u && !u.isAnonymous);
     return { usuario: u && !u.isAnonymous ? u : null, perfil: await perfil(u) };
@@ -120,7 +122,7 @@
       const r = await F.auth.signInWithPopup(p);
       return perfil(r.user, true);
     } catch (e) {
-      if (/popup-blocked|operation-not-supported-in-this-environment/.test(e.code || '')) {
+      if (/popup-blocked|operation-not-supported-in-this-environment|web-storage-unsupported/.test(e.code || '')) {
         await F.auth.signInWithRedirect(p);
         return null;
       }
@@ -167,6 +169,9 @@
     if (/too-many-requests/.test(c)) return 'Demasiados intentos seguidos. Espera unos minutos e inténtalo otra vez.';
     if (/popup-closed-by-user|cancelled-popup-request|user-cancelled/.test(c)) return 'Cerraste la ventana de Google antes de terminar. Inténtalo otra vez.';
     if (/account-exists-with-different-credential/.test(c)) return 'Ese correo ya tiene cuenta con contraseña. Entra con tu correo y tu contraseña.';
+    if (/popup-blocked/.test(c)) return 'Tu navegador bloqueó la ventana de Google. Permite las ventanas emergentes para esta página o abre el enlace en Chrome o Safari.';
+    if (/web-storage-unsupported|disallowed_useragent|operation-not-supported/.test(c)) return 'Este navegador no deja entrar con Google (suele pasar dentro de WhatsApp, Instagram o en modo privado). Abre el enlace en Chrome o Safari.';
+    if (/network-request-failed/.test(c)) return 'No hay conexión con Google. Revisa tu internet o desactiva el bloqueador de anuncios e inténtalo otra vez.';
     if (/unauthorized-domain/.test(c)) return 'El acceso con Google aún no está activado para esta página. Avísale a la administración.';
     if (/operation-not-allowed/.test(c)) return 'Ese tipo de acceso todavía no está activado. Avísale a la administración.';
     if (/permission[_-]denied|PERMISSION_DENIED/i.test(c)) return 'No tienes permiso para esta acción.';
