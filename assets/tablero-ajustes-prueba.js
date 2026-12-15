@@ -1212,8 +1212,18 @@
       /* (v76) «Siguiente» siempre en el mismo sitio: abajo, en el centro de la barra de «Reiniciar» y «Hecha».
          Flota (no ocupa lugar), así que al aparecer no empuja ni corre nada. «Anterior» queda a su izquierda. */
       '#lamina .panel :has(.du-nav,.du-sig,.du-go):not(.panel){position:static!important}' +
-      '#lamina .panel .du-nav[data-d="1"],#lamina .panel .du-sig,#lamina .panel .du-go{position:absolute!important;top:calc(100% + 13px);left:50%;transform:translateX(6px);margin:0!important;z-index:3;height:40px}' +
-      '#lamina .panel .du-nav[data-d="-1"]{position:absolute!important;top:calc(100% + 13px);left:50%;transform:translateX(calc(-100% - 6px));margin:0!important;z-index:3;height:40px}' +
+      /* (v76, Arley: «estilo libro») «Siguiente» en el borde derecho y «Anterior» en el izquierdo, a media altura,
+         siempre en el mismo sitio; botón redondo con flecha (el texto queda para lectores de pantalla). */
+      '#lamina .panel :is(.du-nav,.du-sig,.du-go){position:absolute!important;top:50%;width:52px!important;min-width:0!important;height:52px!important;padding:0!important;margin:0!important;border-radius:50%!important;display:grid!important;place-items:center;font-size:0!important;color:transparent;z-index:4;background:var(--naranja,#D96C38)!important;border:3px solid #fff!important;box-shadow:0 4px 14px #0004!important}' +
+      '#lamina .panel :is(.du-nav,.du-sig,.du-go) svg{width:28px!important;height:28px!important;color:#fff;stroke:#fff}' +
+      '#lamina .panel :is(.du-nav[data-d="1"],.du-sig,.du-go){right:-20px;transform:translateY(-50%)}' +
+      '#lamina .panel .du-nav[data-d="-1"]{left:-20px;transform:translateY(-50%)}' +
+      '#lamina .panel :is(.du-nav,.du-sig,.du-go):hover{filter:brightness(1.08)}' +
+      /* foto con su pie: el nombre arriba y el botón abajo, centrados con la foto */
+      '#lamina .panel .du-figpie{display:contents!important}' +
+      '#lamina .panel .du-fig{align-items:center!important}' +
+      '#lamina .panel .du-fig > .du-figpie > :not(button):not(.du-cred){order:-1;align-self:center;text-align:center;font-weight:700}' +
+      '#lamina .panel .du-fig > .du-figpie > button{order:2;align-self:center}' +
       '#lamina .fila{justify-content:center!important;align-items:center;min-height:44px}' +
       /* la fila de «Comprobar» guarda siempre su alto (44 px), aparezca o no un botón: nada se corre.
          Si lleva un solo botón principal, este queda fijo en el centro y «Deshacer/Mostrar» aparecen a su derecha sin moverlo. */
