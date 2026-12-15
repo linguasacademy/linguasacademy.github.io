@@ -1003,6 +1003,7 @@
   function encoger(lam, esc) {
     var zb = lam.__laBase;
     if (!zb || W.__laSinEncajar || W.__laSinEncoger || W.innerWidth < 1024 || M2) return;
+    if (lam.querySelector('.panel .av-host')) return;   /* (15-dic) Lino se mide solo: la letra no cambia en su pestaña */
     var mz = memoria(lam);
     function poner(z) { lam.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3); lam.style.setProperty('--laZ', zb); mz.m['z|' + mz.dk] = z; }
     if (esc.scrollHeight - esc.clientHeight > 1 && W.console) console.warn('[tablero] esta pestaña no cabe con la letra fija');
