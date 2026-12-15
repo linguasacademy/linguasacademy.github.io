@@ -1222,8 +1222,8 @@
       /* foto con su pie: el nombre arriba y el botón abajo, centrados con la foto */
       '#lamina .panel .du-figpie{display:contents!important}' +
       '#lamina .panel .du-fig{align-items:center!important}' +
-      '#lamina .panel .du-fig > .du-figpie > :not(button):not(.du-cred){order:-1;align-self:center;text-align:center;font-weight:700}' +
-      '#lamina .panel .du-fig > .du-figpie > button{order:2;align-self:center}' +
+      '#lamina .panel .du-fig > .du-figpie > :not(button):not(.du-cred){order:-1;align-self:center!important;text-align:center!important;font-weight:700}' +
+      '#lamina .panel .du-fig > .du-figpie > button{order:2;align-self:center!important}' +
       '#lamina .fila{justify-content:center!important;align-items:center;min-height:44px}' +
       /* la fila de «Comprobar» guarda siempre su alto (44 px), aparezca o no un botón: nada se corre.
          Si lleva un solo botón principal, este queda fijo en el centro y «Deshacer/Mostrar» aparecen a su derecha sin moverlo. */
