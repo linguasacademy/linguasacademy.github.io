@@ -1083,32 +1083,34 @@
       if (c.__laLibro) continue;
       var P = piezas(c), it = P.it;
       if (it.length < 2) continue;
-      var nav = D.createElement('div');
-      nav.className = 'la-libro';
-      nav.innerHTML = '<button type="button" class="la-lib-a" aria-label="&lsaquo;">' + CHEV('m15 18-6-6 6-6') + '</button><span></span><button type="button" class="la-lib-s" aria-label="&rsaquo;">' + CHEV('m9 18 6-6-6-6') + '</button>';
-      c.__laLibro = { it: it, k: it.length, p: 0, nav: nav, r: P.r };
-      P.r.appendChild(nav);
-      P.r.classList.add('la-libro-on');
-      var dsp = getComputedStyle(P.r).display;
-      if (dsp !== 'grid' && dsp !== 'flex' && dsp !== 'inline-grid' && dsp !== 'inline-flex') P.r.classList.add('la-libro-flex');
+      montarLibro(c, P);
       var k = it.length;
       while (k > 1 && esc.scrollHeight - esc.clientHeight > 1) { k--; hoja(c, k, 0); }
       if (k === it.length) { desarmar(c); continue; }
       if (ultima.indexOf(c) >= 0) hoja(c, k, Math.ceil(it.length / k) - 1);
-      (function (c) {
-        c.__laLibro.nav.addEventListener('click', function (ev) {
-          var b = ev.target.closest('button'); if (!b || !c.__laLibro) return;
-          var L = c.__laLibro, n = Math.ceil(L.it.length / L.k);
-          var p = Math.max(0, Math.min(n - 1, L.p + (b.classList.contains('la-lib-s') ? 1 : -1)));
-          if (p !== L.p) { hoja(c, L.k, p); luego(); }
-        });
-      })(c);
       if (esc.scrollHeight - esc.clientHeight <= 1) return true;
     }
     return false;
     }
     if (correr(cand)) return;
     for (var tr = 0; tr < 4 && esc.scrollHeight - esc.clientHeight > 1; tr++) { var g1 = generico(); if (!g1) break; if (correr([g1])) break; }
+  }
+  function montarLibro(c, P) {
+    var it = P.it;
+    var nav = D.createElement('div');
+    nav.className = 'la-libro';
+    nav.innerHTML = '<button type="button" class="la-lib-a" aria-label="&lsaquo;">' + CHEV('m15 18-6-6 6-6') + '</button><span></span><button type="button" class="la-lib-s" aria-label="&rsaquo;">' + CHEV('m9 18 6-6-6-6') + '</button>';
+    c.__laLibro = { it: it, k: it.length, p: 0, nav: nav, r: P.r };
+    P.r.appendChild(nav);
+    P.r.classList.add('la-libro-on');
+    var dsp = getComputedStyle(P.r).display;
+    if (dsp !== 'grid' && dsp !== 'flex' && dsp !== 'inline-grid' && dsp !== 'inline-flex') P.r.classList.add('la-libro-flex');
+    nav.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b || !c.__laLibro) return;
+      var L = c.__laLibro, n = Math.ceil(L.it.length / L.k);
+      var p = Math.max(0, Math.min(n - 1, L.p + (b.classList.contains('la-lib-s') ? 1 : -1)));
+      if (p !== L.p) { hoja(c, L.k, p); luego(); }
+    });
   }
   function hoja(c, k, p, todo) {
     var L = c.__laLibro, it = L ? L.it : [];
@@ -1436,6 +1438,11 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
       m.im.push({ r: ruta(im, pan), w: r.width / z, h: r.height / z });
     });
     [].slice.call(pan.querySelectorAll('.la-hueco')).forEach(function (f) { m.hu.push({ r: ruta(f.parentElement, pan), html: f.outerHTML }); });
+    m.lb = [];
+    [].slice.call(pan.querySelectorAll('.la-libro')).forEach(function (nv) {
+      var c = nv.parentNode, o = c; while (o && !o.__laLibro) o = o.parentElement;
+      if (o && pan.contains(o)) m.lb.push({ r: ruta(o, pan), cls: o.className, vivo: o });
+    });
     m.n = m.st.length + m.im.length;
     return m;
   }
@@ -1458,6 +1465,15 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
       e.style.setProperty('max-width', 'none', 'important');
       e.style.setProperty('max-height', 'none', 'important');
       e.style.setProperty('object-fit', 'contain', 'important');
+    });
+    (memo.lb || []).forEach(function (x) {   /* las páginas siguen igual: mismas piezas por página y la página donde estaba */
+      var c = seguir(pan, x.r), L0 = x.vivo && x.vivo.__laLibro;
+      if (!c || c.__laLibro || !L0 || clase1(c.className) !== clase1(x.cls)) return;
+      var P = piezas(c); if (P.it.length < 2) return;
+      montarLibro(c, P);
+      var n = Math.ceil(P.it.length / L0.k);
+      hoja(c, L0.k, Math.min(L0.p, n - 1));
+      x.vivo = c;
     });
     memo.hu.forEach(function (x) {
       var p = seguir(pan, x.r);
