@@ -79,7 +79,7 @@
       var w = W.innerWidth * u, h = W.innerHeight * u;
       /* tableros de niños: sin el 90 % (Arley, 14-dic: «está todo chiquito») */
       var lado = D.getElementById('lado'), nino = !!lado && /\b(niños|children|kids|crianças)\b/i.test(lado.textContent || '');
-      var z = w < 1024 ? 1 : (nino ? 1.15 : 0.9) * Math.min(1.3, Math.max(1, Math.min(w / 1366, h / 760)));   /* Arley, 13-dic 17:02: todo como con el navegador al 90 % */
+      var z = w < 1024 ? 1 : (nino ? 1.15 : 1) * Math.min(1.45, Math.max(1, Math.min(w / 1366, h / 760)));   /* 15-dic: sin el 0,9 (Arley: la letra se veía pequeña) */   /* Arley, 13-dic 17:02: todo como con el navegador al 90 % */
       var fk = 'la-f:' + location.pathname + ':' + Math.round(w) + 'x' + Math.round(h);
       if (W.__laFactorK !== fk) { W.__laFactorK = fk; var fs = 1; try { fs = parseFloat(sessionStorage.getItem(fk)) || 1; } catch (e) {} W.__laFactor = Math.min(1, Math.max(0.8, fs)); }
       if (w >= 1024) z *= W.__laFactor || 1;   /* escala única del tablero: igual en todas las pestañas */
@@ -1187,7 +1187,7 @@
   /* (15-dic, Arley: «que no queden unos ejercicios con la letra más grande y otros más pequeña»)
      UNA sola letra de lectura (sans) en todo el tablero: todo texto sans de entre 16 y 26 px se lleva a LA_LETRA.
      Lo más pequeño (créditos, botones mini, contadores) y los títulos display (serif) no se tocan. Sin zoom por pestaña. */
-  var LA_LETRA = 20;
+  var LA_LETRA = 21;
   (function () {
     var st = D.createElement('style');
     st.textContent = '.la-u{font-size:' + LA_LETRA + 'px!important}';
@@ -1214,6 +1214,37 @@
       if (e.offsetParent && f >= 16 && f <= 26 && !/Newsreader|Mono/i.test(cs.fontFamily) && Math.abs(f - LA_LETRA) > 0.4) cand.push(e);
     });
     cand.forEach(function (e) { e.classList.add('la-u'); });
+  }
+  /* (15-dic, Arley: «si no puedes llenar, centra los ejercicios para que se vean bien»)
+     Si el contenido de un contenedor alto deja más de 48 px libres, se centra en vertical:
+     el contenedor más externo que cumple; luego, ya medido de nuevo, los de adentro. */
+  function centrarVertical(pan) {
+    var hecho = [];
+    for (var ronda = 0; ronda < 4; ronda++) {
+      var panH = pan.getBoundingClientRect().height, hit = null, todos = pan.getElementsByTagName('*');
+      for (var i = 0; i < todos.length && !hit; i++) {
+        var c = todos[i];
+        if (hecho.indexOf(c) >= 0 || !c.offsetParent || /^(IMG|SVG|TEXTAREA|INPUT|SELECT|BUTTON|UL|OL|TABLE|P|SPAN|A|LI|H1|H2|H3|H4)$/i.test(c.tagName) || c.closest('.av-host,.la-libro,.tarjeta,.cara,svg')) continue;
+        var s = getComputedStyle(c), r = c.getBoundingClientRect();
+        if (r.height < panH * 0.45 || s.position === 'absolute' || s.overflowY === 'auto' || s.overflowY === 'scroll') continue;
+        var fl = /flex/.test(s.display) && /column/.test(s.flexDirection), gr = /grid/.test(s.display);
+        if (!fl && !gr) continue;
+        var top = 1e9, bot = -1e9;
+        for (var j = 0; j < c.children.length; j++) {
+          var h = c.children[j], hs = getComputedStyle(h);
+          if (hs.display === 'none' || hs.position === 'absolute' || hs.position === 'fixed' || !h.getBoundingClientRect().height) continue;
+          var hr = h.getBoundingClientRect(); top = Math.min(top, hr.top); bot = Math.max(bot, hr.bottom);
+        }
+        if (top > bot) continue;
+        var util = r.height - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom);
+        if (util - (bot - top) < 48) continue;
+        hit = { c: c, fl: fl };
+      }
+      if (!hit) return;
+      hecho.push(hit.c);
+      guardar(hit.c);
+      if (hit.fl) hit.c.style.justifyContent = 'center'; else { hit.c.style.alignContent = 'center'; }
+    }
   }
   function rellenar() {
     ocupado = false;
@@ -1254,6 +1285,7 @@
     }
     /* 5. lo que aún sobra se reparte (columnas hasta abajo, contenido centrado) */
     repartir(pan);
+    try { centrarVertical(pan); } catch (e) {}
     /* seguro: si algo hizo desplazar el tablero o abrió una barra de scroll dentro, se deshace todo */
     if (esc.scrollHeight - esc.clientHeight > 1 || conScroll(pan) > scr0) restaurar();
   }
