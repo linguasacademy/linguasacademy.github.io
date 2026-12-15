@@ -959,7 +959,7 @@
       return;   /* nunca se encoge: lo que no cabe, pasa de página */
     }
     function poner(z) { lam.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3); lam.style.setProperty('--laZ', zb); }   /* --laZ se queda: así lo medido en vh también encoge */
-    var mz = memoria(lam), zr = mz.m['z|' + mz.dk] || zb;
+    var zr = zb;
     if (Math.abs((parseFloat(lam.style.zoom) || 1) - zr) > 0.001) poner(zr);
     /* (v54, Arley 14-dic: «deja el mismo tamaño de letra; cuando vas cambiando el tamaño se ve extraño»)
        la letra ya no cambia de una pestaña a otra: si algo no cabe, ceden primero las fotos */
@@ -999,25 +999,13 @@
     }
     for (var q = 0; q < cedidas.length; q++) cedidas[q].e.__laCede = 0;
   }
-  /* último recurso (pestañas aún por rehacer): encoger un poco */
+  /* (15-dic, Arley: «un solo tamaño de letra en todo el tablero») ya no se encoge nada por pestaña:
+     la lámina conserva siempre su escala base; si algo no cabe ceden las fotos (cederFotos) y lo demás pasa de página (libro). */
   function encoger(lam, esc) {
     var zb = lam.__laBase;
-    if (!zb || W.__laSinEncajar || W.__laSinEncoger || W.innerWidth < 1024 || M2) return;
-    if (lam.querySelector('.panel .av-host')) return;   /* (15-dic) Lino se mide solo: la letra no cambia en su pestaña */
-    var mz = memoria(lam);
-    function poner(z) { lam.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3); lam.style.setProperty('--laZ', zb); mz.m['z|' + mz.dk] = z; }
+    if (!zb || W.innerWidth < 1024) return;
+    if (Math.abs((parseFloat(lam.style.zoom) || 1) - zb) > 0.004) { lam.style.zoom = Math.abs(zb - 1) < 0.005 ? '' : zb.toFixed(3); lam.style.setProperty('--laZ', zb); }
     if (esc.scrollHeight - esc.clientHeight > 1 && W.console) console.warn('[tablero] esta pestaña no cabe con la letra fija');
-    for (var k = 0; k < 5; k++) {
-      var over = esc.scrollHeight - esc.clientHeight;
-      if (over <= 1) return;
-      var z = parseFloat(lam.style.zoom) || 1, alto = lam.getBoundingClientRect().height;
-      var piso = Math.min(zb * 0.8, 0.72);
-      /* (v48) si al mínimo solo faltan unos pocos píxeles, se cede un poco más antes que dejar «Hecha» fuera */
-      if (z <= piso + 0.002 && over < alto * 0.06) piso = Math.min(piso, 0.68);
-      var z2 = Math.max(piso, z * (alto - over - 6) / alto);
-      if (z2 >= z - 0.002) return;
-      poner(z2);
-    }
   }
   /* (13-dic) Estilo libro (Arley: «evitar el scroll y dejar estilo libro»):
      una misión o un chat de lectura que aún no cabe después de encoger se
