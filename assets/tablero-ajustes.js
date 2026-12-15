@@ -80,6 +80,9 @@
       /* tableros de niños: sin el 90 % (Arley, 14-dic: «está todo chiquito») */
       var lado = D.getElementById('lado'), nino = !!lado && /\b(niños|children|kids|crianças)\b/i.test(lado.textContent || '');
       var z = w < 1024 ? 1 : (nino ? 1.15 : 0.9) * Math.min(1.3, Math.max(1, Math.min(w / 1366, h / 760)));   /* Arley, 13-dic 17:02: todo como con el navegador al 90 % */
+      var fk = 'la-f:' + location.pathname + ':' + Math.round(w) + 'x' + Math.round(h);
+      if (W.__laFactorK !== fk) { W.__laFactorK = fk; var fs = 1; try { fs = parseFloat(sessionStorage.getItem(fk)) || 1; } catch (e) {} W.__laFactor = Math.min(1, Math.max(0.8, fs)); }
+      if (w >= 1024) z *= W.__laFactor || 1;   /* escala única del tablero: igual en todas las pestañas */
       lamina.style.zoom = Math.abs(z - 1) < 0.005 ? '' : z.toFixed(3);
       lamina.__laBase = z;
       if (W.__laRellenar) setTimeout(W.__laRellenar, 60);
@@ -1004,8 +1007,19 @@
   function encoger(lam, esc) {
     var zb = lam.__laBase;
     if (!zb || W.innerWidth < 1024) return;
-    if (Math.abs((parseFloat(lam.style.zoom) || 1) - zb) > 0.004) { lam.style.zoom = Math.abs(zb - 1) < 0.005 ? '' : zb.toFixed(3); lam.style.setProperty('--laZ', zb); }
-    if (esc.scrollHeight - esc.clientHeight > 1 && W.console) console.warn('[tablero] esta pestaña no cabe con la letra fija');
+    var over = esc.scrollHeight - esc.clientHeight;
+    if (over <= 1) return;
+    /* si algo no cabe aun cediendo fotos y paginando, baja la escala de TODO el tablero (no de la pestaña):
+       el factor solo baja, se recuerda y vale para todas las pestañas; piso 0,8 */
+    var f0 = W.__laFactor || 1, alto = lam.getBoundingClientRect().height;
+    var f1 = Math.max(0.8, f0 * (alto - over - 6) / alto);
+    if (f1 >= f0 - 0.002) { if (W.console) console.warn('[tablero] no cabe con la escala mínima'); return; }
+    W.__laFactor = f1;
+    try { sessionStorage.setItem(W.__laFactorK, String(f1)); } catch (e) {}
+    var z2 = zb * f1 / f0;
+    lam.__laBase = z2;
+    lam.style.zoom = Math.abs(z2 - 1) < 0.005 ? '' : z2.toFixed(3); lam.style.setProperty('--laZ', z2);
+    setTimeout(W.__laRellenar, 60);
   }
   /* (13-dic) Estilo libro (Arley: «evitar el scroll y dejar estilo libro»):
      una misión o un chat de lectura que aún no cabe después de encoger se
