@@ -1021,6 +1021,7 @@
       var h = r.children[j];
       if (h.classList.contains('la-libro') || h.tagName === 'STYLE' || h.tagName === 'SCRIPT') continue;
       if (c.classList.contains('mision') ? !h.classList.contains('paso-m') : h.classList.contains('grupo')) continue;
+      if (/^H[1-6]$/.test(h.tagName) || /(^|\s)[\w-]*(-t|-tit|titulo|tit)(\s|$)/.test(h.className) || h.classList.contains('cuenta')) continue;   /* (v76) el título de la caja no se pagina: siempre a la vista */
       it.push(h);
     }
     return { r: r, it: it };
@@ -1194,7 +1195,7 @@
     var st = D.createElement('style');
     /* (v76) Arial 13 pt en TODO el texto, por CSS (vale también para lo que el ejercicio pinta después de un clic):
        lectura, ejercicios, botones, ventanas y menú. Solo los títulos (h1–h4) van más grandes, también en Arial. */
-    var NO = 'h1,h2,h3,h4,h1 *,h2 *,h3 *,h4 *,.av-host,.av-host *,svg,svg *,.la-libro,.la-libro *';
+    var NO = 'h1,h2,h3,h4,h1 *,h2 *,h3 *,h4 *,.av-host,.av-host *,svg,svg *';
     st.textContent = '#lamina,#lamina *,#lado,#lado *,#indice,#indice *,#velo,#velo *{font-family:Arial,Helvetica,sans-serif!important}' +
       '#lamina .panel :not(' + NO + '),#velo :not(' + NO + '),#lamina .pie :not(svg,svg *),#indice :not(svg,svg *){font-size:' + LA_LETRA + 'px!important;line-height:1.4}' +
       '#lamina .panel :is(h1,h2,h3,h4){font-size:max(1.35em,22px)!important;line-height:1.2}' +
