@@ -1200,7 +1200,7 @@
   /* (15-dic, Arley: «que no queden unos ejercicios con la letra más grande y otros más pequeña»)
      UNA sola letra de lectura (sans) en todo el tablero: todo texto sans de entre 16 y 26 px se lleva a LA_LETRA.
      Lo más pequeño (créditos, botones mini, contadores) y los títulos display (serif) no se tocan. Sin zoom por pestaña. */
-  var LA_LETRA = 17.33;   /* Arial 13 pt = 17,33 px (Arley, 15-dic) */
+  var LA_LETRA = 16;   /* Arial 12 pt = 16 px (Arley, 15-dic 23:32: «Arial 13 quedó muy grande»)*/
   (function () {
     var st = D.createElement('style');
     /* (v76) Arial 13 pt en TODO el texto, por CSS (vale también para lo que el ejercicio pinta después de un clic):
