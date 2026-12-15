@@ -1210,10 +1210,12 @@
       '#lamina .panel :has(.du-nav,.du-sig,.du-go):not(.panel){position:static!important}' +
       '#lamina .panel .du-nav[data-d="1"],#lamina .panel .du-sig,#lamina .panel .du-go{position:absolute!important;top:calc(100% + 13px);left:50%;transform:translateX(6px);margin:0!important;z-index:3;height:40px}' +
       '#lamina .panel .du-nav[data-d="-1"]{position:absolute!important;top:calc(100% + 13px);left:50%;transform:translateX(calc(-100% - 6px));margin:0!important;z-index:3;height:40px}' +
-      '#lamina .fila{justify-content:center!important;align-items:center}' +
-      '#lamina .fila:has(> :not(.du-nav,.du-sig,.du-go,.fb)){min-height:44px}' +
-      /* una fila que solo lleva «Anterior/Siguiente» (que ahora flotan abajo) no ocupa lugar */
-      '#lamina .panel .fila:not(:has(> :not(.du-nav,.du-sig,.du-go,.fb))){display:contents!important}';
+      '#lamina .fila{justify-content:center!important;align-items:center;min-height:44px}' +
+      /* la fila de «Comprobar» guarda siempre su alto (44 px), aparezca o no un botón: nada se corre.
+         Si lleva un solo botón principal, este queda fijo en el centro y «Deshacer/Mostrar» aparecen a su derecha sin moverlo. */
+      '#lamina .panel .fila:not(:has(> :not(.du-und,.du-ver,.du-nav,.du-sig,.du-go,.fb) ~ :not(.du-und,.du-ver,.du-nav,.du-sig,.du-go,.fb))){display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:12px}' +
+      '#lamina .panel .fila:not(:has(> :not(.du-und,.du-ver,.du-nav,.du-sig,.du-go,.fb) ~ :not(.du-und,.du-ver,.du-nav,.du-sig,.du-go,.fb))) > *{grid-row:1;grid-column:2}' +
+      '#lamina .panel .fila:not(:has(> :not(.du-und,.du-ver,.du-nav,.du-sig,.du-go,.fb) ~ :not(.du-und,.du-ver,.du-nav,.du-sig,.du-go,.fb))) > :is(.du-und,.du-ver){grid-column:3;justify-self:start}';
     D.head.appendChild(st);
   })();
   function unificarLetra(pan) { /* (v76) la letra la pone el CSS de arriba, sin medir */ }
