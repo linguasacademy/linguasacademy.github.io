@@ -1175,6 +1175,17 @@
       d.style.setProperty('--la-cols', dos ? col : '');
     }
   }
+  /* (15-dic, Arley: «al dar check no debe aparecer nada debajo ni mover el tablero; solo cambia de color; la explicación la da el profe»)
+     Se oculta todo texto de retroalimentación (.fb). La opción, la caja o el botón solo se pintan: verde acierto, rojo error. Botones centrados. */
+  (function () {
+    var st = D.createElement('style');
+    st.textContent =
+      '#lamina .fb,#lamina .fb.ok,#lamina .fb.mal{display:none!important}' +
+      '#lamina :has(> .fb.ok) textarea,#lamina :has(> .fb.ok) input[type="text"],#lamina :has(> .fb.ok) input:not([type]){border-color:#2f7d4f!important;box-shadow:0 0 0 3px rgba(47,125,79,.25)!important;background:#eaf6ee!important}' +
+      '#lamina :has(> .fb.mal) textarea,#lamina :has(> .fb.mal) input[type="text"],#lamina :has(> .fb.mal) input:not([type]){border-color:#b3392f!important;box-shadow:0 0 0 3px rgba(179,57,47,.22)!important;background:#fbecea!important}' +
+      '#lamina .fila,#lamina .du-fin{justify-content:center!important}';
+    D.head.appendChild(st);
+  })();
   /* (15-dic, Arley: «que no queden unos ejercicios con la letra más grande y otros más pequeña»)
      UNA sola letra de lectura (sans) en todo el tablero: todo texto sans de entre 16 y 26 px se lleva a LA_LETRA.
      Lo más pequeño (créditos, botones mini, contadores) y los títulos display (serif) no se tocan. Sin zoom por pestaña. */
