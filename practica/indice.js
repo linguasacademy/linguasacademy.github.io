@@ -6,6 +6,7 @@ window.PRACTICA_INDICE = [
   "a2-duermes-bien",
   "a2-has-probado",
   "a2-que-paso-el-domingo",
+  "b2-si-lo-hubiera-sabido",
   "c2-dicho-con-tacto"
 ];
 window.PRACTICA_META = {
@@ -15,5 +16,6 @@ window.PRACTICA_META = {
   "a2-duermes-bien": {"tematica": "rutina", "nivel": "A2", "items": 32},
   "a2-has-probado": {"tematica": "comida", "nivel": "A2", "items": 33},
   "a2-que-paso-el-domingo": {"tematica": "comida", "nivel": "A2", "items": 34},
+  "b2-si-lo-hubiera-sabido": {"tematica": "hipotesis", "nivel": "B2", "items": 32},
   "c2-dicho-con-tacto": {"tematica": "trabajo", "nivel": "C2", "items": 32}
 };
