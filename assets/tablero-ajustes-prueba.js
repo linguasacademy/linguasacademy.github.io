@@ -1470,6 +1470,7 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
       if (parecido >= 0.6) {
         if (!cabe(esc)) {   /* lo nuevo ya no cabe: primero se quitan los rellenos (las fotos se quedan como estaban); si aún no, páginas */
           tocados = tocados.filter(function (t) { if (t.el.tagName === 'IMG') return true; t.el.style.cssText = t.css; t.el.removeAttribute('data-la-relleno'); return false; });
+          if (!cabe(esc)) { try { recortarMin(pan, esc); } catch (e) {} }
           if (!cabe(esc)) { try { libro(pan, esc, lam); } catch (e) {} }
         }
         return;
