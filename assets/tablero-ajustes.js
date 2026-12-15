@@ -788,7 +788,10 @@
     }
     return bot > top ? bot - top : 0;
   }
+  /* (v76) una caja que contiene una foto que se ajusta a su contenedor (container-type:size) no se rellena arriba: la foto se achicaba */
+  function tieneCv(el) { if (getComputedStyle(el).containerType === 'size') return true; var l = el.querySelectorAll('div,figure,section'); for (var i = 0; i < l.length; i++) if (getComputedStyle(l[i]).containerType === 'size') return true; return false; }
   function centrar(c, z) {
+    if (tieneCv(c)) return;
     var s = getComputedStyle(c), r = c.getBoundingClientRect();
     if (/flex/.test(s.display) && /column/.test(s.flexDirection) && /center|space/.test(s.justifyContent)) return;
     var util = r.height - (parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) + parseFloat(s.borderTopWidth) + parseFloat(s.borderBottomWidth)) * z;
@@ -806,6 +809,7 @@
     var S = holgura(pan);
     if (!hs.length || S < 24) return;
     if (hs.length !== 1) {   /* varios bloques sueltos: el grupo queda centrado en el alto */
+      if (tieneCv(pan)) return;
       guardar(hs[0]);
       hs[0].style.marginTop = ((parseFloat(getComputedStyle(hs[0]).marginTop) || 0) + S / 2 / z) + 'px';
       return;
@@ -872,6 +876,7 @@
       var sobra = (visto - cr.top) - (bot - top);
       var cs = getComputedStyle(c);
       if (/flex/.test(cs.display) && /column/.test(cs.flexDirection) && /center|space/.test(cs.justifyContent)) continue;   /* ya se centra sola */
+      if (tieneCv(c)) continue;
       var filaAntes = fila.height;
       guardar(c);
       c.style.alignSelf = 'stretch';
@@ -1021,6 +1026,9 @@
       var h = r.children[j];
       if (h.classList.contains('la-libro') || h.tagName === 'STYLE' || h.tagName === 'SCRIPT') continue;
       if (c.classList.contains('mision') ? !h.classList.contains('paso-m') : h.classList.contains('grupo')) continue;
+      if (!h.classList.contains('la-oculto') && getComputedStyle(h).display === 'none') continue;   /* (v76) lo invisible (p. ej. .fb) no es una página */
+      if (/^(B|STRONG|SPAN|I|EM|SMALL|BR)$/.test(h.tagName) || h.classList.contains('fila') || h.classList.contains('du-fin') || h.classList.contains('fb')) continue;   /* rótulos y botones: siempre a la vista */
+      if (/^H[1-6]$/.test(h.tagName) || /(^|\s)[\w-]*(-t|-tit|titulo|tit)(\s|$)/.test(h.className) || h.classList.contains('cuenta')) continue;   /* (v76) el título de la caja no se pagina: siempre a la vista */
       it.push(h);
     }
     return { r: r, it: it };
@@ -1057,18 +1065,17 @@
       if (ex[x].classList.contains('chat') && pan.querySelector('textarea, input[type="text"]')) continue;
       cand.push(ex[x]);
     }
-    function generico() {   /* si aún no cabe, la lista más grande que se sale pasa a páginas (solo una) */
-      var gen = [], EB = esc.getBoundingClientRect().bottom;
+    function generico() {   /* (v76) la lista con MÁS piezas de verdad (≥3 de 28 px o más); a igualdad, la más baja. Nunca dentro de otra ya paginada. */
+      var mejor = null, mn = 0, mh = 0;
       for (var g = 0; g < todos.length; g++) {
         var eg = todos[g];
-        if (eg.__laLibro || eg.closest('.la-libro,.av-host,.tj,.solo-profe,svg,button') || /^(TEXTAREA|SELECT|INPUT|IMG|BUTTON|P|LABEL|SPAN|B|I|A)$/i.test(eg.tagName)) continue;
-        var rg = eg.getBoundingClientRect(); if (rg.height < 100 || eg.classList.contains('la-libro-on')) continue;
-        var vis = 0, chicos = 0;
-        for (var gc = 0; gc < eg.children.length; gc++) { var ch = eg.children[gc]; if (ch.offsetParent && !ch.classList.contains('la-libro') && ch.tagName !== 'STYLE') { vis++; if (ch.getBoundingClientRect().height < 22) chicos++; } }
-        if (vis >= 3 && chicos * 2 < vis) gen.push(eg);
+        if (eg.__laLibro || eg.closest('.la-libro,.av-host,.tj,.solo-profe,svg,button,.la-libro-on') || /^(TEXTAREA|SELECT|INPUT|IMG|BUTTON|P|LABEL|SPAN|B|I|A)$/i.test(eg.tagName)) continue;
+        var rg = eg.getBoundingClientRect(); if (rg.height < 150 || !eg.offsetParent) continue;
+        var n = piezas(eg).it.filter(function (x) { return x.getBoundingClientRect().height >= 28; }).length;
+        if (n < 3) continue;
+        if (n > mn || (n === mn && rg.height < mh)) { mejor = eg; mn = n; mh = rg.height; }
       }
-      gen.sort(function (a, b) { return b.getBoundingClientRect().height - a.getBoundingClientRect().height; });
-      return gen.length ? gen[0] : null;
+      return mejor;
     }
     function correr(lista) {
     for (var i = 0; i < lista.length; i++) {
@@ -1076,32 +1083,36 @@
       if (c.__laLibro) continue;
       var P = piezas(c), it = P.it;
       if (it.length < 2) continue;
-      var nav = D.createElement('div');
-      nav.className = 'la-libro';
-      nav.innerHTML = '<button type="button" class="la-lib-a" aria-label="&lsaquo;">' + CHEV('m15 18-6-6 6-6') + '</button><span></span><button type="button" class="la-lib-s" aria-label="&rsaquo;">' + CHEV('m9 18 6-6-6-6') + '</button>';
-      c.__laLibro = { it: it, k: it.length, p: 0, nav: nav, r: P.r };
-      P.r.appendChild(nav);
-      P.r.classList.add('la-libro-on');
-      var dsp = getComputedStyle(P.r).display;
-      if (dsp !== 'grid' && dsp !== 'flex' && dsp !== 'inline-grid' && dsp !== 'inline-flex') P.r.classList.add('la-libro-flex');
+      var o0 = esc.scrollHeight - esc.clientHeight;
+      montarLibro(c, P);
       var k = it.length;
       while (k > 1 && esc.scrollHeight - esc.clientHeight > 1) { k--; hoja(c, k, 0); }
+      if (esc.scrollHeight - esc.clientHeight >= o0 - 2) { desarmar(c); continue; }   /* (v76) esta lista no era la que se salía */
       if (k === it.length) { desarmar(c); continue; }
       if (ultima.indexOf(c) >= 0) hoja(c, k, Math.ceil(it.length / k) - 1);
-      (function (c) {
-        c.__laLibro.nav.addEventListener('click', function (ev) {
-          var b = ev.target.closest('button'); if (!b || !c.__laLibro) return;
-          var L = c.__laLibro, n = Math.ceil(L.it.length / L.k);
-          var p = Math.max(0, Math.min(n - 1, L.p + (b.classList.contains('la-lib-s') ? 1 : -1)));
-          if (p !== L.p) { hoja(c, L.k, p); luego(); }
-        });
-      })(c);
       if (esc.scrollHeight - esc.clientHeight <= 1) return true;
     }
     return false;
     }
     if (correr(cand)) return;
     for (var tr = 0; tr < 4 && esc.scrollHeight - esc.clientHeight > 1; tr++) { var g1 = generico(); if (!g1) break; if (correr([g1])) break; }
+  }
+  function montarLibro(c, P) {
+    var it = P.it;
+    var nav = D.createElement('div');
+    nav.className = 'la-libro';
+    nav.innerHTML = '<button type="button" class="la-lib-a" aria-label="&lsaquo;">' + CHEV('m15 18-6-6 6-6') + '</button><span></span><button type="button" class="la-lib-s" aria-label="&rsaquo;">' + CHEV('m9 18 6-6-6-6') + '</button>';
+    c.__laLibro = { it: it, k: it.length, p: 0, nav: nav, r: P.r };
+    P.r.appendChild(nav);
+    P.r.classList.add('la-libro-on');
+    var dsp = getComputedStyle(P.r).display;
+    if (dsp !== 'grid' && dsp !== 'flex' && dsp !== 'inline-grid' && dsp !== 'inline-flex') P.r.classList.add('la-libro-flex');
+    nav.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b || !c.__laLibro) return;
+      var L = c.__laLibro, n = Math.ceil(L.it.length / L.k);
+      var p = Math.max(0, Math.min(n - 1, L.p + (b.classList.contains('la-lib-s') ? 1 : -1)));
+      if (p !== L.p) { hoja(c, L.k, p); luego(); }
+    });
   }
   function hoja(c, k, p, todo) {
     var L = c.__laLibro, it = L ? L.it : [];
@@ -1189,33 +1200,39 @@
   /* (15-dic, Arley: «que no queden unos ejercicios con la letra más grande y otros más pequeña»)
      UNA sola letra de lectura (sans) en todo el tablero: todo texto sans de entre 16 y 26 px se lleva a LA_LETRA.
      Lo más pequeño (créditos, botones mini, contadores) y los títulos display (serif) no se tocan. Sin zoom por pestaña. */
-  var LA_LETRA = 17.33;   /* Arial 13 pt = 17,33 px (Arley, 15-dic) */
+  var LA_LETRA = 16;   /* Arial 12 pt = 16 px (Arley, 15-dic 23:32: «Arial 13 quedó muy grande»)*/
   (function () {
     var st = D.createElement('style');
-    st.textContent = '#lamina,#lamina *,#lado,#lado *,#indice,#indice *{font-family:Arial,Helvetica,sans-serif!important}.la-u{font-size:' + LA_LETRA + 'px!important}';
+    /* (v76) Arial 13 pt en TODO el texto, por CSS (vale también para lo que el ejercicio pinta después de un clic):
+       lectura, ejercicios, botones, ventanas y menú. Solo los títulos (h1–h4) van más grandes, también en Arial. */
+    var NO = 'h1,h2,h3,h4,h1 *,h2 *,h3 *,h4 *,.av-host,.av-host *,svg,svg *,.tn-pal,.tn-pal *,.tn-q,.tn-q *,.tn-fin,.tn-fin *';
+    st.textContent = '#lamina,#lamina *,#lado,#lado *,#indice,#indice *,#velo,#velo *{font-family:Arial,Helvetica,sans-serif!important}' +
+      '#lamina .panel :not(' + NO + '),#velo :not(' + NO + '),#lamina .pie :not(svg,svg *),#indice :not(svg,svg *){font-size:' + LA_LETRA + 'px!important;line-height:1.4}' +
+      '#lamina .panel :is(h1,h2,h3,h4){font-size:max(1.35em,22px)!important;line-height:1.2}' +
+      /* (v76) «Siguiente» siempre en el mismo sitio: abajo, en el centro de la barra de «Reiniciar» y «Hecha».
+         Flota (no ocupa lugar), así que al aparecer no empuja ni corre nada. «Anterior» queda a su izquierda. */
+      '#lamina .panel :has(.du-nav,.du-sig,.du-go):not(.panel){position:static!important}' +
+      /* (v76, Arley: «estilo libro») «Siguiente» en el borde derecho y «Anterior» en el izquierdo, a media altura,
+         siempre en el mismo sitio; botón redondo con flecha (el texto queda para lectores de pantalla). */
+      '#lamina .panel :is(.du-nav,.du-sig,.du-go){position:absolute!important;top:50%;width:52px!important;min-width:0!important;height:52px!important;padding:0!important;margin:0!important;border-radius:50%!important;display:grid!important;place-items:center;font-size:0!important;color:transparent;z-index:4;background:var(--naranja,#D96C38)!important;border:3px solid #fff!important;box-shadow:0 4px 14px #0004!important}' +
+      '#lamina .panel :is(.du-nav,.du-sig,.du-go) svg{width:28px!important;height:28px!important;color:#fff;stroke:#fff}' +
+      '#lamina .panel :is(.du-nav[data-d="1"],.du-sig,.du-go){right:-20px;transform:translateY(-50%)}' +
+      '#lamina .panel .du-nav[data-d="-1"]{left:-20px;transform:translateY(-50%)}' +
+      '#lamina .panel :is(.du-nav,.du-sig,.du-go):hover{filter:brightness(1.08)}' +
+      /* foto con su pie: el nombre arriba y el botón abajo, centrados con la foto */
+      '#lamina .panel .du-figpie{display:contents!important}' +
+      '#lamina .panel .du-fig{align-items:center!important}' +
+      '#lamina .panel .du-fig > .du-figpie > :not(button):not(.du-cred){order:-1;align-self:center!important;text-align:center!important;font-weight:700}' +
+      '#lamina .panel .du-fig > .du-figpie > button{order:2;align-self:center!important}' +
+      '#lamina .fila{justify-content:center!important;align-items:center;min-height:44px}' +
+      /* la fila de «Comprobar» guarda siempre su alto (44 px), aparezca o no un botón: nada se corre.
+         Si lleva un solo botón principal, este queda fijo en el centro y «Deshacer/Mostrar» aparecen a su derecha sin moverlo. */
+      '#lamina .panel .fila:not(:has(> :not(.du-und,.du-ver,.du-nav,.du-sig,.du-go,.fb) ~ :not(.du-und,.du-ver,.du-nav,.du-sig,.du-go,.fb))){display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:12px}' +
+      '#lamina .panel .fila:not(:has(> :not(.du-und,.du-ver,.du-nav,.du-sig,.du-go,.fb) ~ :not(.du-und,.du-ver,.du-nav,.du-sig,.du-go,.fb))) > *{grid-row:1;grid-column:2}' +
+      '#lamina .panel .fila:not(:has(> :not(.du-und,.du-ver,.du-nav,.du-sig,.du-go,.fb) ~ :not(.du-und,.du-ver,.du-nav,.du-sig,.du-go,.fb))) > :is(.du-und,.du-ver){grid-column:3;justify-self:start}';
     D.head.appendChild(st);
   })();
-  function unificarLetra(pan) {
-    var vie = pan.querySelectorAll('.la-u');
-    for (var i = 0; i < vie.length; i++) vie[i].classList.remove('la-u');
-    var w = D.createTreeWalker(pan, NodeFilter.SHOW_TEXT), n, vistos = [];
-    while ((n = w.nextNode())) {
-      if (n.textContent.trim().length < 2) continue;
-      var e = n.parentElement;
-      if (!e || vistos.indexOf(e) >= 0 || !e.offsetParent || /^(SCRIPT|STYLE|H1|H2|H3|H4|OPTION)$/.test(e.tagName) || e.closest('.av-host,.la-libro-nav,.pager')) continue;
-      vistos.push(e);
-    }
-    var cand = [];
-    vistos.forEach(function (e) {
-      var cs = getComputedStyle(e), f = parseFloat(cs.fontSize);
-      if (f >= 12.4 && f <= 26 && Math.abs(f - LA_LETRA) > 0.4) cand.push(e);
-    });
-    [].slice.call(pan.querySelectorAll('textarea,input[type="text"],input:not([type])')).forEach(function (e) {
-      var cs = getComputedStyle(e), f = parseFloat(cs.fontSize);
-      if (e.offsetParent && f >= 12.4 && f <= 26 && Math.abs(f - LA_LETRA) > 0.4) cand.push(e);
-    });
-    cand.forEach(function (e) { e.classList.add('la-u'); });
-  }
+  function unificarLetra(pan) { /* (v76) la letra la pone el CSS de arriba, sin medir */ }
   /* (15-dic, Arley: «donde hay espacios grandes, agrega una imagen») Si tras llenar y antes de centrar sobra
      mucho alto en una columna, se agrega una foto real del tema (lista LA_FOTOS por tablero, Unsplash, con crédito). */
 var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker", ["Una persona sirve café de un termo", "Someone pouring coffee from a large flask", "Uma pessoa serve café de uma garrafa térmica"]], ["1545184180-25d471fe75eb", "Kyle Loftus", ["Un hombre con portátil y una taza de café", "A man with a laptop and a cup of coffee", "Um homem com notebook e uma xícara de café"]], ["1760623681430-9224e69d9683", "Julio Lopez", ["Dos amigas conversan en un café", "Two friends talking in a café", "Duas amigas conversam em um café"]]], "a2-que-paso-el-domingo": [["1783119548884-62ac580ceba6", "Ian Shoemaker", ["Un asado al aire libre un domingo", "A weekend barbecue outdoors", "Um churrasco ao ar livre no domingo"]], ["1592753054398-9fa298d40e85", "Mason Dahl", ["Amigos hacen picnic en el parque", "Friends having a picnic in the park", "Amigos fazem piquenique no parque"]], ["1528605248644-14dd04022da1", "Priscilla Du Preez", ["Amigos cenan en una mesa larga", "Friends having dinner at a long table", "Amigos jantam em uma mesa longa"]]], "b1-quisiera-reclamar": [["1758523670564-d1d6a734dc0b", "Vitaly Gariev", ["Una pareja recibe un paquete en la puerta", "A couple receiving a package at the door", "Um casal recebe uma encomenda na porta"]], ["1759038085950-1234ca8f5fed", "Neon Wang", ["Mostrador de recepción de un hotel", "A hotel reception desk", "Balcão de recepção de um hotel"]], ["1558959357-685f9c7ace7b", "Proxyclick Visitor Management System", ["Una persona usa una tableta en una recepción", "A person using a tablet at a reception desk", "Uma pessoa usa um tablet em uma recepção"]]], "b2-si-lo-hubiera-sabido": [["1614330315526-166f2d71e544", "Emil Kalibradov", ["Una billetera de cuero sobre el piso", "A leather wallet on the ground", "Uma carteira de couro no chão"]], ["1528569937393-ee892b976859", "Laura Fuhrman", ["Unas manos abren un álbum de fotos viejas", "Hands opening an album of old photos", "Mãos abrem um álbum de fotos antigas"]], ["1586769852836-bc069f19e1b6", "Markus Winkler", ["Una lupa sobre una mesa", "A magnifying glass on a table", "Uma lupa sobre uma mesa"]]], "c1-entre-los-dos": [["1573878587306-c6723c815090", "AllGo", ["Cuatro personas conversan junto a una ventana", "Four people talking by a window", "Quatro pessoas conversam perto de uma janela"]], ["1517048676732-d65bc937f952", "Dylan Gillis", ["Personas en una mesa de reunión", "People around a meeting table", "Pessoas em torno de uma mesa de reunião"]]], "c2-dicho-con-tacto": [["1625463006115-09f08489f591", "Karthik Balakrishnan", ["Dos personas se ríen mirando un celular", "Two people laughing at a phone", "Duas pessoas riem olhando um celular"]], ["1758876201450-cf77ab8b95bc", "Vitaly Gariev", ["Una mujer sonríe hablando por celular", "A woman smiling on a phone call", "Uma mulher sorri falando ao celular"]]], "a2-duermes-bien": [["1552650272-b8a34e21bc4b", "bruce mars", ["Una persona se estira junto a la ventana", "A person stretching by the window", "Uma pessoa se espreguiça junto à janela"]], ["1530455623052-e8441ae826f7", "Annie Spratt", ["Una persona descansa en una cama", "A person resting on a bed", "Uma pessoa descansa em uma cama"]]], "a1-adonde-vas": [["1760726327876-b19771db838d", "Darya Luganskaya", ["Taxis amarillos en una calle con murales", "Yellow taxis on a street with murals", "Táxis amarelos em uma rua com murais"]], ["1715503234327-b57d32e5da0f", "Jimmy Hu", ["Vista de Medellín con montañas", "View of Medellín with mountains", "Vista de Medellín com montanhas"]], ["1714686495394-73e2bb1bbd39", "Ricky Beron", ["Una calle con casas de colores", "A street with colorful houses", "Uma rua com casas coloridas"]]], "a2-has-probado": [["1654508590628-21c717998f6b", "Nadine Marfurt", ["Frutas y verduras en un puesto de mercado", "Fruit and vegetables at a market stall", "Frutas e verduras em uma banca de mercado"]], ["1772629735150-09e13df90567", "Andrea Huls Pareja", ["Una mujer en su puesto de la plaza de mercado", "A woman at her market stall", "Uma mulher em sua banca no mercado"]], ["1619683909099-03814b162136", "Frederick Medina", ["Dos personas sostienen comida callejera", "Two people holding street food", "Duas pessoas seguram comida de rua"]]], "a1-como-es-el-animal": [["1530281700549-e82e7bf110d6", "Oscar Sutton", ["Un perro café junto al mar", "A brown dog by the sea", "Um cachorro marrom perto do mar"]], ["1514373941175-0a141072bbc8", "Ron Fung", ["Un perro salta en el pasto", "A dog jumping on the grass", "Um cachorro pula na grama"]]]};
@@ -1257,6 +1274,12 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
      altas cajas con poco contenido (p. ej. un chat de 300 px con una sola burbuja). Sin zoom: solo se quita el hueco. */
   function recortarMin(pan, esc) {
     var z = zLam();
+    /* (v76) si no cabe, una fila vacía o que solo lleva «Anterior/Siguiente» (flotan abajo) deja de reservar su alto */
+    [].slice.call(pan.querySelectorAll('.fila')).forEach(function (f) {
+      if (esc.scrollHeight - esc.clientHeight <= 1) return;
+      for (var i = 0; i < f.children.length; i++) { var c = f.children[i]; if (!/(^|\s)(du-nav|du-sig|du-go|fb)(\s|$)/.test(c.className)) return; }
+      guardar(f); f.style.setProperty('display', 'contents', 'important');
+    });
     for (var it = 0; it < 8; it++) {
       var over = esc.scrollHeight - esc.clientHeight;
       if (over <= 1) return;
@@ -1327,6 +1350,7 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
       hecho.push(hit.c);
       if (hit.cols) {
         var zz = zLam();
+        if (hit.cols.some(tieneCv)) continue;
         hit.cols.forEach(function (h) { guardar(h); h.style.paddingTop = (parseFloat(getComputedStyle(h).paddingTop) + hit.sobra / 2 / zz) + 'px'; h.style.justifyContent = 'flex-start'; h.style.alignContent = 'start'; });
         continue;
       }
@@ -1346,21 +1370,12 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
     try { cajas2(pan); } catch (e) {}
     if (M2) try { sinMarco(pan); } catch (e) {}
     encajar(lam, esc);
-    /* (14-dic, v47) si la pestaña crece después (el juego de Lino se arma
-       tarde), se vuelve a encoger para que nada quede fuera del alto */
-    if (W.ResizeObserver && pan !== panVigilado) {
-      if (!roPan) roPan = new ResizeObserver(function () {
-        var e2 = D.getElementById('escena'), l2 = D.getElementById('lamina');
-        if (e2 && l2 && e2.scrollHeight - e2.clientHeight > 1) { encajar(l2, e2); encoger(l2, e2); }
-      });
-      if (panVigilado) roPan.unobserve(panVigilado);
-      roPan.observe(pan); panVigilado = pan;
-    }
+    /* (v76) sin ResizeObserver: medía y volvía a medir en bucle (las fotos crecían y se achicaban) */
     try { centrarFotos(pan); } catch (e) {}
     try { libro(pan, esc, lam); } catch (e) {}
     if (esc.scrollHeight - esc.clientHeight > 1) { try { recortarMin(pan, esc); } catch (e) {} }
     if (esc.scrollHeight - esc.clientHeight > 1) { encoger(lam, esc); return; }   /* ya no cabe: nada que llenar */
-    var scr0 = conScroll(pan);
+    var scr0 = conScroll(pan), marca = tocados.length;   /* (v76) lo de antes (recortes para caber) no se deshace */
     limite = fondoPanel(pan);
     var S = holgura(pan);
     if (W.__laRellenoDebug) console.log('[relleno] holgura', S);
@@ -1377,13 +1392,156 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
     repartir(pan);
     try { centrarVertical(pan); } catch (e) {}
     /* seguro: si algo hizo desplazar el tablero o abrió una barra de scroll dentro, se deshace todo */
-    if (esc.scrollHeight - esc.clientHeight > 1 || conScroll(pan) > scr0) restaurar();
+    if (esc.scrollHeight - esc.clientHeight > 1 || conScroll(pan) > scr0) {
+      while (tocados.length > marca) { var t = tocados.pop(); t.el.style.cssText = t.css; t.el.removeAttribute('data-la-relleno'); }
+      var hu = pan.querySelectorAll('.la-hueco'); for (var q = 0; q < hu.length; q++) hu[q].remove();
+    }
   }
-  W.__laRellenar = rellenar;
-  function luego() {
-    if (ocupado) return;
-    ocupado = true;
-    setTimeout(function () { (W.requestAnimationFrame || setTimeout)(rellenar); }, 40);
+  /* =================================================================
+     (15-dic noche, motor v76 · Arley: «di clic y todo el tablero empezó a moverse,
+     las imágenes se agrandaban y luego se achicaban; Next apareció por allá arriba»)
+     MOTOR ESTABLE. Antes, cada clic que repintaba el ejercicio deshacía y rehacía
+     todas las medidas (fotos, rellenos, centrados) y además volvía a medir cuando
+     llegaba una foto o cambiaba el alto. Ahora:
+     · Las medidas se calculan UNA vez por vista (sección + pestaña + lengua + ventana),
+       cuando ya cargaron sus fotos; mientras tanto el panel espera invisible.
+     · Dentro de la misma vista, un repintado del ejercicio (comprobar, siguiente,
+       elegir) recibe EXACTAMENTE las mismas medidas, antes de pintarse: nada crece,
+       nada se encoge, nada se corre. Las fotos guardan su caja (ancho y alto fijos).
+     · Solo si algo nuevo ya no cabe, pasa de página (libro). Nunca zoom.
+     ================================================================= */
+  W.__laRellenar = function () { vista = null; disponer(); };
+  var vista = null, memo = null, esperando = 0;
+  function claveVista() {
+    var lam = D.getElementById('lamina'); if (!lam) return '';
+    var ix = D.querySelector('#indice .it.on, #indice .it[aria-current], #indice .it.activa');
+    var t = null, ts = lam.querySelectorAll('.tabs [aria-selected="true"], .tabs .on, .tabs .activa');
+    for (var i = 0; i < ts.length; i++) if (!ts[i].closest('.panel')) { t = ts[i]; break; }
+    return [(ix && ix.textContent) || '', (t && t.textContent) || '', D.documentElement.lang || '', W.LA_LENGUA || '', W.innerWidth + 'x' + W.innerHeight].join('|');
+  }
+  function ruta(el, pan) {
+    var r = [];
+    for (var e = el; e && e !== pan; e = e.parentElement) { var i = 0, h = e; while ((h = h.previousElementSibling)) i++; r.unshift(i); }
+    return r;
+  }
+  function seguir(pan, r) {
+    var e = pan;
+    for (var i = 0; i < r.length && e; i++) e = e.children[r[i]];
+    return e || null;
+  }
+  function estilos(css) {
+    var o = {}, x = D.createElement('div'); x.style.cssText = css;
+    for (var i = 0; i < x.style.length; i++) { var k = x.style[i]; o[k] = [x.style.getPropertyValue(k), x.style.getPropertyPriority(k)]; }
+    return o;
+  }
+  function fotoFija(im) { return im.offsetParent && !im.closest('.av-host,.tj,.tarjeta,.cara,.la-oculto,button') && im.getBoundingClientRect().height > 60; }
+  /* lo que el motor dejó en esta vista, para volver a ponerlo igual tras un repintado */
+  function tomarMemo(pan) {
+    var z = zLam(), m = { st: [], im: [], hu: [] };
+    tocados.forEach(function (t) {
+      if (!pan.contains(t.el)) return;
+      var a = estilos(t.css), d = estilos(t.el.style.cssText), dif = {}, n = 0;
+      for (var k in d) if (!a[k] || a[k][0] !== d[k][0]) { dif[k] = d[k]; n++; }
+      if (n) m.st.push({ r: ruta(t.el, pan), tag: t.el.tagName, cls: t.el.className, d: dif });
+    });
+    [].slice.call(pan.querySelectorAll('img')).forEach(function (im) {
+      if (!fotoFija(im) || im.closest('.la-hueco')) return;
+      var r = im.getBoundingClientRect();
+      m.im.push({ r: ruta(im, pan), w: r.width / z, h: r.height / z });
+    });
+    [].slice.call(pan.querySelectorAll('.la-hueco')).forEach(function (f) { m.hu.push({ r: ruta(f.parentElement, pan), html: f.outerHTML }); });
+    m.lb = [];
+    [].slice.call(pan.querySelectorAll('.la-libro')).forEach(function (nv) {
+      var c = nv.parentNode, o = c; while (o && !o.__laLibro) o = o.parentElement;
+      if (o && pan.contains(o)) m.lb.push({ r: ruta(o, pan), cls: o.className, vivo: o });
+    });
+    m.n = m.st.length + m.im.length;
+    return m;
+  }
+  /* repintado dentro de la misma vista: mismas medidas, antes de que se vea */
+  function reponer(pan) {
+    restaurarSueltos();
+    var ok = 0;
+    memo.st.forEach(function (x) {
+      var e = seguir(pan, x.r);
+      if (!e || e.tagName !== x.tag || clase1(e.className) !== clase1(x.cls)) return;
+      guardar(e); ok++;
+      for (var k in x.d) e.style.setProperty(k, x.d[k][0], x.d[k][1]);
+    });
+    memo.im.forEach(function (x) {
+      var e = seguir(pan, x.r);
+      if (!e || e.tagName !== 'IMG') return;
+      guardar(e); ok++;
+      e.style.setProperty('width', x.w + 'px', 'important');
+      e.style.setProperty('height', x.h + 'px', 'important');
+      e.style.setProperty('max-width', 'none', 'important');
+      e.style.setProperty('max-height', 'none', 'important');
+      e.style.setProperty('object-fit', 'contain', 'important');
+    });
+    (memo.lb || []).forEach(function (x) {   /* las páginas siguen igual: mismas piezas por página y la página donde estaba */
+      var c = seguir(pan, x.r), L0 = x.vivo && x.vivo.__laLibro;
+      if (!c || c.__laLibro || !L0 || clase1(c.className) !== clase1(x.cls)) return;
+      var P = piezas(c); if (P.it.length < 2) return;
+      montarLibro(c, P);
+      var n = Math.ceil(P.it.length / L0.k);
+      hoja(c, L0.k, Math.min(L0.p, n - 1));
+      x.vivo = c;
+    });
+    memo.hu.forEach(function (x) {
+      var p = seguir(pan, x.r);
+      if (p && !p.querySelector(':scope > .la-hueco')) { var t = D.createElement('div'); t.innerHTML = x.html; p.appendChild(t.firstChild); }
+    });
+    return memo.n ? ok / memo.n : 1;
+  }
+  function clase1(c) { return (String(c || '').replace(/\bla-\S+/g, '').trim().split(/\s+/)[0]) || ''; }
+  function restaurarSueltos() { tocados = tocados.filter(function (t) { return D.contains(t.el); }); }
+  function cabe(esc) { return esc.scrollHeight - esc.clientHeight <= 1; }
+  /* disponer(): punto único de entrada. Vista nueva → medir una vez (tras cargar fotos). Misma vista → reponer. */
+  var vueltas = 0, vueltasT = 0;
+  function disponer() {
+    /* seguro contra bucles: como mucho 6 veces por cuadro */
+    var ahora = Date.now(); if (ahora - vueltasT > 50) { vueltasT = ahora; vueltas = 0; }
+    if (++vueltas > 6) return;
+    var esc = D.getElementById('escena'), lam = D.getElementById('lamina');
+    if (!esc || !lam) return;
+    var pan = lam.querySelector('.panel');
+    if (!pan || pan.offsetParent === null) return;
+    var k = claveVista();
+    if (k === vista && memo) {
+      var parecido = reponer(pan);
+      W.__laRepos = (W.__laRepos || 0) + 1; W.__laParecido = parecido;
+      if (parecido >= 0.6) {
+        if (!cabe(esc)) {   /* lo nuevo ya no cabe: primero se quitan los rellenos (las fotos se quedan como estaban); si aún no, páginas */
+          tocados = tocados.filter(function (t) { if (t.el.tagName === 'IMG') return true; t.el.style.cssText = t.css; t.el.removeAttribute('data-la-relleno'); return false; });
+          if (!cabe(esc)) { try { recortarMin(pan, esc); } catch (e) {} }
+          if (!cabe(esc)) { try { libro(pan, esc, lam); } catch (e) {} }
+        }
+        return;
+      }
+    }
+    vista = k;
+    /* fotos que aún no llegan: el panel espera (invisible) a que lleguen, como mucho 900 ms */
+    var faltan = [].slice.call(pan.querySelectorAll('img')).filter(function (im) { return !im.complete && im.offsetParent && im.loading !== 'lazy' && !im.closest('.av-host'); });
+    var token = ++esperando;
+    function medir() {
+      if (token !== esperando) return;
+      pan.style.visibility = '';
+      try { rellenar(); } catch (e) { if (W.console) console.warn('[tablero] medir', e); }
+      memo = tomarMemo(pan);
+      W.__laMedidas = (W.__laMedidas || 0) + 1; W.__laUltima = { k: k, n: memo.n };
+    }
+    if (!faltan.length) { medir(); return; }
+    pan.style.visibility = 'hidden';
+    var n = faltan.length, listo = false;
+    function uno() { if (--n <= 0 && !listo) { listo = true; medir(); } }
+    faltan.forEach(function (im) { im.addEventListener('load', uno, { once: true }); im.addEventListener('error', uno, { once: true }); });
+    setTimeout(function () { if (!listo) { listo = true; medir(); } }, 700);
+  }
+  function luego() {   /* algo cambió de alto dentro de la vista (abrir una caja, pasar página): solo se comprueba que quepa */
+    setTimeout(function () {
+      var esc = D.getElementById('escena'), lam = D.getElementById('lamina'), pan = lam && lam.querySelector('.panel');
+      if (esc && pan && !cabe(esc)) { try { libro(pan, esc, lam); } catch (e) {} }
+    }, 0);
   }
   function arrancar() {
     var lam = D.getElementById('lamina');
@@ -1394,21 +1552,19 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
     if (W.MutationObserver) new MutationObserver(function (ms) {
       for (var i = 0; i < ms.length; i++) {
         var t = ms[i].target;
-        var solo = function (ln) { for (var q = 0; q < ln.length; q++) if (!(ln[q].classList && ln[q].classList.contains('la-hueco'))) return false; return true; };
+        var solo = function (ln) { for (var q = 0; q < ln.length; q++) { var x = ln[q]; if (!(x.classList && (x.classList.contains('la-hueco') || x.classList.contains('la-libro')))) return false; } return true; };
         if ((ms[i].addedNodes.length || ms[i].removedNodes.length) && solo(ms[i].addedNodes) && solo(ms[i].removedNodes)) continue;
-        /* lo que se escribe dentro de una caja que ya creció no cambia el panel */
-        if (ms[i].type === 'characterData' || (t.closest && t.closest('[data-la-relleno]') && ms[i].addedNodes.length === 0 && ms[i].removedNodes.length === 0)) continue;
-        /* (13-dic) Se recalcula ANTES de pintar (el observador corre antes del
-           cuadro siguiente): con el retraso de antes, el panel se veía un
-           instante sin centrar y luego saltaba, como si se recargara. */
-        try { rellenar(); } catch (e) { luego(); }
+        if (ms[i].type === 'characterData') continue;
+        if (t.closest && t.closest('.la-libro')) continue;   /* el número de página del libro */
+        /* se corre ANTES de pintar (el observador va antes del cuadro siguiente): el repintado ya sale con sus medidas */
+        try { disponer(); } catch (e) {}
         return;
       }
     }).observe(lam, { childList: true, subtree: true });
-    lam.addEventListener('load', luego, true);
-    W.addEventListener('resize', luego);
-    if (D.fonts && D.fonts.ready) D.fonts.ready.then(luego);
-    luego();
+    var tRes = null;
+    W.addEventListener('resize', function () { clearTimeout(tRes); tRes = setTimeout(function () { vista = null; memo = null; disponer(); }, 150); });
+    if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { if (!memo) disponer(); });
+    disponer();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', arrancar); else arrancar();
 })();
@@ -1534,7 +1690,7 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
       '.tn-nota{font-size:1.05em;opacity:.85}.tn-nota:empty{display:none}' +
       '.tn-q{font-family:Newsreader,Georgia,serif;font-size:clamp(40px,6vw,76px);font-weight:600}' +
       '.tn-resp{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.tn-resp input{font-size:20px;padding:10px 14px;min-width:260px;border-radius:10px;border:2px solid #cfd8cf}' +
-      '.tn-fb{font-weight:600}.tn-fb:empty{display:none}.tn-fb.bien{color:#1f6b3a}.tn-fb.mal{color:#a33b1c}' +
+      '.tn-fb{font-weight:600;min-height:1.5em;line-height:1.5em}.tn-fb:empty{display:block;visibility:hidden}.tn-fb.bien{color:#1f6b3a}.tn-fb.mal{color:#a33b1c}' +
       '.tn-oculto{display:none!important}' +
       '.tn-mandos{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.tn-mandos button{min-width:0}' +
       '.tn-fin{font-family:Newsreader,Georgia,serif;font-size:clamp(30px,4vw,52px);font-weight:600}';
