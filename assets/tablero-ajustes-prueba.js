@@ -1260,6 +1260,12 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
      altas cajas con poco contenido (p. ej. un chat de 300 px con una sola burbuja). Sin zoom: solo se quita el hueco. */
   function recortarMin(pan, esc) {
     var z = zLam();
+    /* (v76) si no cabe, una fila vacía o que solo lleva «Anterior/Siguiente» (flotan abajo) deja de reservar su alto */
+    [].slice.call(pan.querySelectorAll('.fila')).forEach(function (f) {
+      if (esc.scrollHeight - esc.clientHeight <= 1) return;
+      for (var i = 0; i < f.children.length; i++) { var c = f.children[i]; if (!/(^|\s)(du-nav|du-sig|du-go|fb)(\s|$)/.test(c.className)) return; }
+      guardar(f); f.style.setProperty('display', 'contents', 'important');
+    });
     for (var it = 0; it < 8; it++) {
       var over = esc.scrollHeight - esc.clientHeight;
       if (over <= 1) return;
