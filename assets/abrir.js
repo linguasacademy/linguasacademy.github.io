@@ -98,7 +98,9 @@
 
     /* Tablero centrado y enlace de la tarea con código de entrega (28 nov. 2026) */
     const aj = document.createElement('script');
-    aj.src = 'assets/tablero-ajustes.js?v=75';
+    /* banco de pruebas del motor: solo si este navegador lo pidió (sessionStorage la-motor-prueba) */
+    let prueba = null; try { prueba = sessionStorage.getItem('la-motor-prueba'); } catch (e) {}
+    aj.src = prueba ? 'assets/tablero-ajustes-prueba.js?v=' + Date.now() : 'assets/tablero-ajustes.js?v=75';
     document.head.appendChild(aj);
 
     if (esProfe) {
