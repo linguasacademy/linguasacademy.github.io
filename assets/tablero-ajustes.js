@@ -1216,6 +1216,43 @@
     });
     cand.forEach(function (e) { e.classList.add('la-u'); });
   }
+  /* (15-dic, Arley: «donde hay espacios grandes, agrega una imagen») Si tras llenar y antes de centrar sobra
+     mucho alto en una columna, se agrega una foto real del tema (lista LA_FOTOS por tablero, Unsplash, con crédito). */
+var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker", ["Una persona sirve café de un termo", "Someone pouring coffee from a large flask", "Uma pessoa serve café de uma garrafa térmica"]], ["1545184180-25d471fe75eb", "Kyle Loftus", ["Un hombre con portátil y una taza de café", "A man with a laptop and a cup of coffee", "Um homem com notebook e uma xícara de café"]], ["1760623681430-9224e69d9683", "Julio Lopez", ["Dos amigas conversan en un café", "Two friends talking in a café", "Duas amigas conversam em um café"]]], "a2-que-paso-el-domingo": [["1783119548884-62ac580ceba6", "Ian Shoemaker", ["Un asado al aire libre un domingo", "A weekend barbecue outdoors", "Um churrasco ao ar livre no domingo"]], ["1592753054398-9fa298d40e85", "Mason Dahl", ["Amigos hacen picnic en el parque", "Friends having a picnic in the park", "Amigos fazem piquenique no parque"]], ["1528605248644-14dd04022da1", "Priscilla Du Preez", ["Amigos cenan en una mesa larga", "Friends having dinner at a long table", "Amigos jantam em uma mesa longa"]]], "b1-quisiera-reclamar": [["1758523670564-d1d6a734dc0b", "Vitaly Gariev", ["Una pareja recibe un paquete en la puerta", "A couple receiving a package at the door", "Um casal recebe uma encomenda na porta"]], ["1759038085950-1234ca8f5fed", "Neon Wang", ["Mostrador de recepción de un hotel", "A hotel reception desk", "Balcão de recepção de um hotel"]], ["1558959357-685f9c7ace7b", "Proxyclick Visitor Management System", ["Una persona usa una tableta en una recepción", "A person using a tablet at a reception desk", "Uma pessoa usa um tablet em uma recepção"]]], "b2-si-lo-hubiera-sabido": [["1614330315526-166f2d71e544", "Emil Kalibradov", ["Una billetera de cuero sobre el piso", "A leather wallet on the ground", "Uma carteira de couro no chão"]], ["1528569937393-ee892b976859", "Laura Fuhrman", ["Unas manos abren un álbum de fotos viejas", "Hands opening an album of old photos", "Mãos abrem um álbum de fotos antigas"]], ["1586769852836-bc069f19e1b6", "Markus Winkler", ["Una lupa sobre una mesa", "A magnifying glass on a table", "Uma lupa sobre uma mesa"]]], "c1-entre-los-dos": [["1573878587306-c6723c815090", "AllGo", ["Cuatro personas conversan junto a una ventana", "Four people talking by a window", "Quatro pessoas conversam perto de uma janela"]], ["1517048676732-d65bc937f952", "Dylan Gillis", ["Personas en una mesa de reunión", "People around a meeting table", "Pessoas em torno de uma mesa de reunião"]]], "c2-dicho-con-tacto": [["1625463006115-09f08489f591", "Karthik Balakrishnan", ["Dos personas se ríen mirando un celular", "Two people laughing at a phone", "Duas pessoas riem olhando um celular"]], ["1758876201450-cf77ab8b95bc", "Vitaly Gariev", ["Una mujer sonríe hablando por celular", "A woman smiling on a phone call", "Uma mulher sorri falando ao celular"]]], "a2-duermes-bien": [["1552650272-b8a34e21bc4b", "bruce mars", ["Una persona se estira junto a la ventana", "A person stretching by the window", "Uma pessoa se espreguiça junto à janela"]], ["1530455623052-e8441ae826f7", "Annie Spratt", ["Una persona descansa en una cama", "A person resting on a bed", "Uma pessoa descansa em uma cama"]]], "a1-adonde-vas": [["1760726327876-b19771db838d", "Darya Luganskaya", ["Taxis amarillos en una calle con murales", "Yellow taxis on a street with murals", "Táxis amarelos em uma rua com murais"]], ["1715503234327-b57d32e5da0f", "Jimmy Hu", ["Vista de Medellín con montañas", "View of Medellín with mountains", "Vista de Medellín com montanhas"]], ["1714686495394-73e2bb1bbd39", "Ricky Beron", ["Una calle con casas de colores", "A street with colorful houses", "Uma rua com casas coloridas"]]], "a2-has-probado": [["1654508590628-21c717998f6b", "Nadine Marfurt", ["Frutas y verduras en un puesto de mercado", "Fruit and vegetables at a market stall", "Frutas e verduras em uma banca de mercado"]], ["1772629735150-09e13df90567", "Andrea Huls Pareja", ["Una mujer en su puesto de la plaza de mercado", "A woman at her market stall", "Uma mulher em sua banca no mercado"]], ["1619683909099-03814b162136", "Frederick Medina", ["Dos personas sostienen comida callejera", "Two people holding street food", "Duas pessoas seguram comida de rua"]]], "a1-como-es-el-animal": [["1530281700549-e82e7bf110d6", "Oscar Sutton", ["Un perro café junto al mar", "A brown dog by the sea", "Um cachorro marrom perto do mar"]], ["1514373941175-0a141072bbc8", "Ron Fung", ["Un perro salta en el pasto", "A dog jumping on the grass", "Um cachorro pula na grama"]]]};
+  function fotoHueco(pan, esc, lam) {
+    var old = pan.querySelectorAll('.la-hueco');
+    for (var o = 0; o < old.length; o++) old[o].remove();
+    var nombre = (location.pathname.split('/').pop() || '').replace(/\.html$/, ''), L = LA_FOTOS[nombre];
+    if (!L || W.innerWidth < 1024 || pan.querySelector('.av-host')) return;
+    var grandes = [].slice.call(pan.querySelectorAll('img')).filter(function (im) { return im.offsetParent && im.getBoundingClientRect().height > 140; });
+    if (grandes.length) return;
+    var z = zLam(), fondo = pan.getBoundingClientRect().bottom - 8;
+    var r = pan; for (var k = 0; k < 4; k++) { var vis = [].slice.call(r.children).filter(function (h) { var q = getComputedStyle(h); return q.display !== 'none' && q.position !== 'absolute' && q.position !== 'fixed' && h.getBoundingClientRect().height; }); if (vis.length === 1 && vis[0].children.length) r = vis[0]; else break; }
+    var kids = [].slice.call(r.children).filter(function (h) { var q = getComputedStyle(h); return q.display !== 'none' && q.position !== 'absolute' && q.position !== 'fixed' && h.getBoundingClientRect().height; });
+    var lefts = {}; kids.forEach(function (h) { lefts[Math.round(h.getBoundingClientRect().left / 8)] = 1; });
+    var targets = (kids.length >= 2 && Object.keys(lefts).length >= 2) ? kids : [r];
+    var mejor = null, libre = 0;
+    targets.forEach(function (t) {
+      if (t.getBoundingClientRect().width < 260 || t.closest('.la-libro')) return;
+      var b = 0; for (var q = 0; q < t.children.length; q++) { var h = t.children[q], hs = getComputedStyle(h); if (hs.display === 'none' || hs.position === 'absolute' || hs.position === 'fixed') continue; b = Math.max(b, h.getBoundingClientRect().bottom); }
+      if (!b) b = t.getBoundingClientRect().top;
+      var lib = fondo - b; if (lib > libre) { libre = lib; mejor = t; }
+    });
+    if (!mejor || libre / z < 230) return;
+    var mem = W.__laFotoMem = W.__laFotoMem || { n: 0, m: {} }, dk = memoria(lam).dk;
+    var idx = mem.m[dk]; if (idx == null) { idx = mem.m[dk] = mem.n++; }
+    var f = null; for (var t2 = 0; t2 < L.length; t2++) { var c = L[(idx + t2) % L.length]; if (!pan.querySelector('img[src*="' + c[0] + '"]')) { f = c; break; } }
+    if (!f) return;
+    var H = Math.min(360, Math.floor((libre / z) - 70)), len = (W.LA_LENGUA || D.documentElement.lang || 'es').slice(0, 2), li = len === 'en' ? 1 : len === 'pt' ? 2 : 0;
+    var fig = D.createElement('figure');
+    fig.className = 'la-hueco';
+    fig.style.cssText = 'margin:14px auto 0;text-align:center;max-width:100%';
+    fig.innerHTML = '<img src="https://images.unsplash.com/photo-' + f[0] + '?auto=format&fit=crop&w=1200&q=70" alt="" style="display:block;margin:0 auto;height:' + H + 'px;width:min(100%,' + Math.round(H * 1.7) + 'px);object-fit:cover;border-radius:12px"><figcaption style="font-size:12px;opacity:.7;margin-top:4px"></figcaption>';
+    fig.querySelector('img').alt = f[2][li] || f[2][0];
+    fig.querySelector('figcaption').textContent = (li === 1 ? 'Photo: ' : li === 2 ? 'Foto: ' : 'Foto: ') + f[1] + ' · Unsplash';
+    mejor.appendChild(fig);
+    if (esc.scrollHeight - esc.clientHeight > 1) fig.remove();
+  }
   /* (15-dic, Arley: «si no puedes llenar, centra los ejercicios para que se vean bien»)
      Si el contenido de un contenedor alto deja más de 48 px libres, se centra en vertical:
      el contenedor más externo que cumple; luego, ya medido de nuevo, los de adentro. */
@@ -1307,6 +1344,7 @@
       crecer(cs[i], pan, pan.getBoundingClientRect().height);
     }
     /* 5. lo que aún sobra se reparte (columnas hasta abajo, contenido centrado) */
+    try { fotoHueco(pan, esc, lam); } catch (e) {}
     repartir(pan);
     try { centrarVertical(pan); } catch (e) {}
     /* seguro: si algo hizo desplazar el tablero o abrió una barra de scroll dentro, se deshace todo */
@@ -1327,6 +1365,8 @@
     if (W.MutationObserver) new MutationObserver(function (ms) {
       for (var i = 0; i < ms.length; i++) {
         var t = ms[i].target;
+        var solo = function (ln) { for (var q = 0; q < ln.length; q++) if (!(ln[q].classList && ln[q].classList.contains('la-hueco'))) return false; return true; };
+        if ((ms[i].addedNodes.length || ms[i].removedNodes.length) && solo(ms[i].addedNodes) && solo(ms[i].removedNodes)) continue;
         /* lo que se escribe dentro de una caja que ya creció no cambia el panel */
         if (ms[i].type === 'characterData' || (t.closest && t.closest('[data-la-relleno]') && ms[i].addedNodes.length === 0 && ms[i].removedNodes.length === 0)) continue;
         /* (13-dic) Se recalcula ANTES de pintar (el observador corre antes del
