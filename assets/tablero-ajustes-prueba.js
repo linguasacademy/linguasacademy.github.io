@@ -1690,7 +1690,7 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
       '.tn-nota{font-size:1.05em;opacity:.85}.tn-nota:empty{display:none}' +
       '.tn-q{font-family:Newsreader,Georgia,serif;font-size:clamp(40px,6vw,76px);font-weight:600}' +
       '.tn-resp{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.tn-resp input{font-size:20px;padding:10px 14px;min-width:260px;border-radius:10px;border:2px solid #cfd8cf}' +
-      '.tn-fb{font-weight:600}.tn-fb:empty{display:none}.tn-fb.bien{color:#1f6b3a}.tn-fb.mal{color:#a33b1c}' +
+      '.tn-fb{font-weight:600;min-height:1.5em;line-height:1.5em}.tn-fb:empty{display:block;visibility:hidden}.tn-fb.bien{color:#1f6b3a}.tn-fb.mal{color:#a33b1c}' +
       '.tn-oculto{display:none!important}' +
       '.tn-mandos{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.tn-mandos button{min-width:0}' +
       '.tn-fin{font-family:Newsreader,Georgia,serif;font-size:clamp(30px,4vw,52px);font-weight:600}';
