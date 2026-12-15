@@ -1057,7 +1057,7 @@
       if (ex[x].classList.contains('chat') && pan.querySelector('textarea, input[type="text"]')) continue;
       cand.push(ex[x]);
     }
-    if (M2 && !cand.length) {   /* motor 2: si aún no cabe, la lista más grande que se sale pasa a páginas (solo una) */
+    function generico() {   /* si aún no cabe, la lista más grande que se sale pasa a páginas (solo una) */
       var gen = [], EB = esc.getBoundingClientRect().bottom;
       for (var g = 0; g < todos.length; g++) {
         var eg = todos[g];
@@ -1068,10 +1068,11 @@
         if (vis >= 3 && chicos * 2 < vis) gen.push(eg);
       }
       gen.sort(function (a, b) { return b.getBoundingClientRect().height - a.getBoundingClientRect().height; });
-      if (gen.length) cand.push(gen[0]);
+      return gen.length ? gen[0] : null;
     }
-    for (var i = 0; i < cand.length; i++) {
-      var c = cand[i];
+    function correr(lista) {
+    for (var i = 0; i < lista.length; i++) {
+      var c = lista[i];
       if (c.__laLibro) continue;
       var P = piezas(c), it = P.it;
       if (it.length < 2) continue;
@@ -1095,8 +1096,12 @@
           if (p !== L.p) { hoja(c, L.k, p); luego(); }
         });
       })(c);
-      if (esc.scrollHeight - esc.clientHeight <= 1) return;
+      if (esc.scrollHeight - esc.clientHeight <= 1) return true;
     }
+    return false;
+    }
+    if (correr(cand)) return;
+    if (esc.scrollHeight - esc.clientHeight > 1) { var g1 = generico(); if (g1) correr([g1]); }
   }
   function hoja(c, k, p, todo) {
     var L = c.__laLibro, it = L ? L.it : [];
