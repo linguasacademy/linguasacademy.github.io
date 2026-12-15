@@ -1083,9 +1083,11 @@
       if (c.__laLibro) continue;
       var P = piezas(c), it = P.it;
       if (it.length < 2) continue;
+      var o0 = esc.scrollHeight - esc.clientHeight;
       montarLibro(c, P);
       var k = it.length;
       while (k > 1 && esc.scrollHeight - esc.clientHeight > 1) { k--; hoja(c, k, 0); }
+      if (esc.scrollHeight - esc.clientHeight >= o0 - 2) { desarmar(c); continue; }   /* (v76) esta lista no era la que se salía */
       if (k === it.length) { desarmar(c); continue; }
       if (ultima.indexOf(c) >= 0) hoja(c, k, Math.ceil(it.length / k) - 1);
       if (esc.scrollHeight - esc.clientHeight <= 1) return true;
