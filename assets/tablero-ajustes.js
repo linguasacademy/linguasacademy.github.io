@@ -1170,6 +1170,37 @@
       d.style.setProperty('--la-cols', dos ? col : '');
     }
   }
+  /* (15-dic, Arley: «que no queden unos ejercicios con la letra más grande y otros más pequeña»)
+     UNA sola letra de lectura (sans) en todo el tablero: todo texto sans de entre 16 y 26 px se lleva a LA_LETRA.
+     Lo más pequeño (créditos, botones mini, contadores) y los títulos display (serif) no se tocan. Sin zoom por pestaña. */
+  var LA_LETRA = 20;
+  (function () {
+    var st = D.createElement('style');
+    st.textContent = '.la-u{font-size:' + LA_LETRA + 'px!important}';
+    D.head.appendChild(st);
+  })();
+  function unificarLetra(pan) {
+    var vie = pan.querySelectorAll('.la-u');
+    for (var i = 0; i < vie.length; i++) vie[i].classList.remove('la-u');
+    var w = D.createTreeWalker(pan, NodeFilter.SHOW_TEXT), n, vistos = [];
+    while ((n = w.nextNode())) {
+      if (n.textContent.trim().length < 2) continue;
+      var e = n.parentElement;
+      if (!e || vistos.indexOf(e) >= 0 || !e.offsetParent || /^(SCRIPT|STYLE|H1|H2|H3|H4|BUTTON|OPTION)$/.test(e.tagName) || e.closest('button,.av-host,.la-libro-nav,.pager')) continue;
+      vistos.push(e);
+    }
+    var cand = [];
+    vistos.forEach(function (e) {
+      var cs = getComputedStyle(e), f = parseFloat(cs.fontSize);
+      if (/Newsreader|Georgia|serif|Mono|monospace/i.test(cs.fontFamily.replace(/sans-serif/ig, ''))) return;
+      if (f >= 16 && f <= 26 && Math.abs(f - LA_LETRA) > 0.4) cand.push(e);
+    });
+    [].slice.call(pan.querySelectorAll('textarea,input[type="text"],input:not([type])')).forEach(function (e) {
+      var cs = getComputedStyle(e), f = parseFloat(cs.fontSize);
+      if (e.offsetParent && f >= 16 && f <= 26 && !/Newsreader|Mono/i.test(cs.fontFamily) && Math.abs(f - LA_LETRA) > 0.4) cand.push(e);
+    });
+    cand.forEach(function (e) { e.classList.add('la-u'); });
+  }
   function rellenar() {
     ocupado = false;
     var esc = D.getElementById('escena'), lam = D.getElementById('lamina');
@@ -1178,6 +1209,7 @@
     if (W.innerWidth < 760 || W.innerHeight < 480) return;
     var pan = lam.querySelector('.panel');
     if (!pan || pan.offsetParent === null) return;
+    try { unificarLetra(pan); } catch (e) {}
     try { cajas2(pan); } catch (e) {}
     if (M2) try { sinMarco(pan); } catch (e) {}
     encajar(lam, esc);
