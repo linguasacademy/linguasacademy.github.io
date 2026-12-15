@@ -1064,7 +1064,7 @@
         if (eg.__laLibro || eg.closest('.la-libro,.av-host,.tj,.solo-profe,svg,button') || /^(TEXTAREA|SELECT|INPUT|IMG|BUTTON|P|LABEL|SPAN|B|I|A)$/i.test(eg.tagName)) continue;
         var rg = eg.getBoundingClientRect(); if (rg.height < 100 || eg.classList.contains('la-libro-on')) continue;
         var vis = 0, chicos = 0;
-        for (var gc = 0; gc < eg.children.length; gc++) { var ch = eg.children[gc]; if (ch.offsetParent && !ch.classList.contains('la-libro') && ch.tagName !== 'STYLE') { vis++; if (ch.getBoundingClientRect().height < 30) chicos++; } }
+        for (var gc = 0; gc < eg.children.length; gc++) { var ch = eg.children[gc]; if (ch.offsetParent && !ch.classList.contains('la-libro') && ch.tagName !== 'STYLE') { vis++; if (ch.getBoundingClientRect().height < 22) chicos++; } }
         if (vis >= 3 && chicos * 2 < vis) gen.push(eg);
       }
       gen.sort(function (a, b) { return b.getBoundingClientRect().height - a.getBoundingClientRect().height; });
