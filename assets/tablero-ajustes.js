@@ -1236,7 +1236,7 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
       if (t.getBoundingClientRect().width < 260 || t.closest('.la-libro')) return;
       var b = 0; for (var q = 0; q < t.children.length; q++) { var h = t.children[q], hs = getComputedStyle(h); if (hs.display === 'none' || hs.position === 'absolute' || hs.position === 'fixed') continue; b = Math.max(b, h.getBoundingClientRect().bottom); }
       if (!b) b = t.getBoundingClientRect().top;
-      var lib = fondo - b; if (lib > libre) { libre = lib; mejor = t; }
+      var lib = fondo - b, pt = lib * Math.min(t.getBoundingClientRect().width, 620); if (lib > 0 && pt > (mejor ? mejor.__pt : 0)) { libre = lib; mejor = t; t.__pt = pt; }
     });
     if (!mejor || libre / z < 230) return;
     var mem = W.__laFotoMem = W.__laFotoMem || { n: 0, m: {} }, dk = memoria(lam).dk;
@@ -1246,7 +1246,7 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
     var H = Math.min(360, Math.floor((libre / z) - 70)), len = (W.LA_LENGUA || D.documentElement.lang || 'es').slice(0, 2), li = len === 'en' ? 1 : len === 'pt' ? 2 : 0;
     var fig = D.createElement('figure');
     fig.className = 'la-hueco';
-    fig.style.cssText = 'margin:14px auto 0;text-align:center;max-width:100%';
+    fig.style.cssText = 'margin:14px auto 0;text-align:center;max-width:100%;grid-column:1/-1;align-self:center;justify-self:center';
     fig.innerHTML = '<img src="https://images.unsplash.com/photo-' + f[0] + '?auto=format&fit=crop&w=1200&q=70" alt="" style="display:block;margin:0 auto;height:' + H + 'px;width:min(100%,' + Math.round(H * 1.7) + 'px);object-fit:cover;border-radius:12px"><figcaption style="font-size:12px;opacity:.7;margin-top:4px"></figcaption>';
     fig.querySelector('img').alt = f[2][li] || f[2][0];
     fig.querySelector('figcaption').textContent = (li === 1 ? 'Photo: ' : li === 2 ? 'Foto: ' : 'Foto: ') + f[1] + ' · Unsplash';
