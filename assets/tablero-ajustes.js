@@ -1062,7 +1062,7 @@
       for (var g = 0; g < todos.length; g++) {
         var eg = todos[g];
         if (eg.__laLibro || eg.closest('.la-libro,.av-host,.tj,.solo-profe,svg,button') || /^(TEXTAREA|SELECT|INPUT|IMG|BUTTON|P|LABEL|SPAN|B|I|A)$/i.test(eg.tagName)) continue;
-        var rg = eg.getBoundingClientRect(); if (rg.bottom <= EB + 1 || rg.height < 160) continue;
+        var rg = eg.getBoundingClientRect(); if (rg.height < 100 || eg.classList.contains('la-libro-on')) continue;
         var vis = 0, chicos = 0;
         for (var gc = 0; gc < eg.children.length; gc++) { var ch = eg.children[gc]; if (ch.offsetParent && !ch.classList.contains('la-libro') && ch.tagName !== 'STYLE') { vis++; if (ch.getBoundingClientRect().height < 30) chicos++; } }
         if (vis >= 3 && chicos * 2 < vis) gen.push(eg);
@@ -1101,7 +1101,7 @@
     return false;
     }
     if (correr(cand)) return;
-    if (esc.scrollHeight - esc.clientHeight > 1) { var g1 = generico(); if (g1) correr([g1]); }
+    for (var tr = 0; tr < 4 && esc.scrollHeight - esc.clientHeight > 1; tr++) { var g1 = generico(); if (!g1) break; if (correr([g1])) break; }
   }
   function hoja(c, k, p, todo) {
     var L = c.__laLibro, it = L ? L.it : [];
