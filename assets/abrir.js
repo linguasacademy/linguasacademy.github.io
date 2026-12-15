@@ -100,7 +100,7 @@
     const aj = document.createElement('script');
     /* banco de pruebas del motor: solo si este navegador lo pidió (sessionStorage la-motor-prueba) */
     let prueba = null; try { prueba = sessionStorage.getItem('la-motor-prueba'); } catch (e) {}
-    aj.src = prueba ? 'assets/tablero-ajustes-prueba.js?v=' + Date.now() : 'assets/tablero-ajustes.js?v=75';
+    aj.src = prueba ? 'assets/tablero-ajustes-prueba.js?v=' + Date.now() : 'assets/tablero-ajustes.js?v=76';
     document.head.appendChild(aj);
 
     if (esProfe) {
