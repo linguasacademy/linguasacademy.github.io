@@ -1253,6 +1253,34 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
     mejor.appendChild(fig);
     if (esc.scrollHeight - esc.clientHeight > 1) fig.remove();
   }
+  /* (15-dic, Arley: «todo sin desborde») Si aún se pasa de alto, se recortan los min-height de diseño que mantienen
+     altas cajas con poco contenido (p. ej. un chat de 300 px con una sola burbuja). Sin zoom: solo se quita el hueco. */
+  function recortarMin(pan, esc) {
+    var z = zLam();
+    for (var it = 0; it < 8; it++) {
+      var over = esc.scrollHeight - esc.clientHeight;
+      if (over <= 1) return;
+      var todos = pan.getElementsByTagName('*'), mej = null, mejS = 0;
+      for (var i = 0; i < todos.length; i++) {
+        var e = todos[i];
+        if (!e.offsetParent || e.closest('.av-host,.la-libro') || /^(IMG|SVG|TEXTAREA|INPUT|BUTTON)$/i.test(e.tagName)) continue;
+        var cs = getComputedStyle(e), mh = parseFloat(cs.minHeight);
+        if (!(mh >= 100)) continue;
+        var r = e.getBoundingClientRect(), h = r.height / z;
+        if (Math.abs(h - mh) > 3) continue;
+        var b = r.top, hasImg = false;
+        for (var q = 0; q < e.children.length; q++) { var ch = e.children[q]; if (ch.offsetParent) b = Math.max(b, ch.getBoundingClientRect().bottom); }
+        if (e.querySelector('img,textarea')) hasImg = true;
+        var libre = h - (b - r.top) / z - 12;
+        if (hasImg || libre < 8) continue;
+        if (libre > mejS) { mejS = libre; mej = e; }
+      }
+      if (!mej) return;
+      var corte = Math.min(mejS, over / z + 4), actual = parseFloat(getComputedStyle(mej).minHeight);
+      guardar(mej);
+      mej.style.minHeight = Math.max(0, actual - corte) + 'px';
+    }
+  }
   /* (15-dic, Arley: «si no puedes llenar, centra los ejercicios para que se vean bien»)
      Si el contenido de un contenedor alto deja más de 48 px libres, se centra en vertical:
      el contenedor más externo que cumple; luego, ya medido de nuevo, los de adentro. */
@@ -1330,6 +1358,7 @@ var LA_FOTOS = {"a1-en-el-cafe": [["1561667600-3475b32d30b8", "Matthew Poetker",
     }
     try { centrarFotos(pan); } catch (e) {}
     try { libro(pan, esc, lam); } catch (e) {}
+    if (esc.scrollHeight - esc.clientHeight > 1) { try { recortarMin(pan, esc); } catch (e) {} }
     if (esc.scrollHeight - esc.clientHeight > 1) { encoger(lam, esc); return; }   /* ya no cabe: nada que llenar */
     var scr0 = conScroll(pan);
     limite = fondoPanel(pan);
