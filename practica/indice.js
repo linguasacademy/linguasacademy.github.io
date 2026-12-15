@@ -4,12 +4,14 @@ window.PRACTICA_INDICE = [
   "a1-como-es-el-animal",
   "a2-duermes-bien",
   "a2-has-probado",
-  "a2-que-paso-el-domingo"
+  "a2-que-paso-el-domingo",
+  "c2-dicho-con-tacto"
 ];
 window.PRACTICA_META = {
   "a1-adonde-vas": {"tematica": "ciudad", "nivel": "A1", "items": 33},
   "a1-como-es-el-animal": {"tematica": "animales", "nivel": "A1", "items": 33},
   "a2-duermes-bien": {"tematica": "rutina", "nivel": "A2", "items": 32},
   "a2-has-probado": {"tematica": "comida", "nivel": "A2", "items": 33},
-  "a2-que-paso-el-domingo": {"tematica": "comida", "nivel": "A2", "items": 34}
+  "a2-que-paso-el-domingo": {"tematica": "comida", "nivel": "A2", "items": 34},
+  "c2-dicho-con-tacto": {"tematica": "trabajo", "nivel": "C2", "items": 32}
 };
