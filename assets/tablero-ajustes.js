@@ -1224,7 +1224,7 @@
       var panH = pan.getBoundingClientRect().height, hit = null, todos = pan.getElementsByTagName('*');
       for (var i = 0; i < todos.length && !hit; i++) {
         var c = todos[i];
-        if (hecho.indexOf(c) >= 0 || !c.offsetParent || /^(IMG|SVG|TEXTAREA|INPUT|SELECT|BUTTON|UL|OL|TABLE|P|SPAN|A|LI|H1|H2|H3|H4)$/i.test(c.tagName) || c.closest('.av-host,.la-libro,.tarjeta,.cara,svg')) continue;
+        if (hecho.some(function (x) { return x === c || x.contains(c); }) || !c.offsetParent || /^(IMG|SVG|TEXTAREA|INPUT|SELECT|BUTTON|UL|OL|TABLE|P|SPAN|A|LI|H1|H2|H3|H4)$/i.test(c.tagName) || c.closest('.av-host,.la-libro,.tarjeta,.cara,svg')) continue;
         var s = getComputedStyle(c), r = c.getBoundingClientRect();
         if (r.height < panH * 0.45 || s.position === 'absolute' || s.overflowY === 'auto' || s.overflowY === 'scroll') continue;
         var fl = /flex/.test(s.display) && /column/.test(s.flexDirection), gr = /grid/.test(s.display);
@@ -1243,7 +1243,7 @@
       if (!hit) return;
       hecho.push(hit.c);
       guardar(hit.c);
-      if (hit.fl) hit.c.style.justifyContent = 'center'; else { hit.c.style.alignContent = 'center'; }
+      if (hit.fl) hit.c.style.justifyContent = 'center'; else { hit.c.style.gridTemplateRows = 'none'; hit.c.style.gridAutoRows = 'auto'; hit.c.style.alignContent = 'center'; }   /* columnas: una misma fila, todas arriba, el conjunto centrado */
     }
   }
   function rellenar() {
