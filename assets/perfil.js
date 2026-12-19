@@ -37,6 +37,9 @@
       enl_google: 'Entrar con Google',
       enl_ver: 'Ver mi progreso',
       enl_usado: 'Este enlace ya se usó con otra cuenta de Google. Pídele a tu profe uno nuevo.',
+      app_aviso: 'Estás dentro de otra aplicación (Instagram, Facebook, TikTok…). Ahí Google no deja entrar. Copia el enlace y ábrelo en Chrome o Safari.',
+      app_copiar: 'Copiar el enlace',
+      app_copiado: 'Enlace copiado. Pégalo en Chrome o Safari.',
       enl_otra: 'Tu cuenta ya está unida a otra ficha de {profe}. Pídele que te dé un solo enlace.',
       enl_propio: 'Este enlace es de tu estudiante y esta es tu cuenta de profe. Envíaselo: lo abre con su propia cuenta de Google.',
       enl_vencido: 'Este enlace ya no funciona',
@@ -113,6 +116,9 @@
       enl_google: 'Sign in with Google',
       enl_ver: 'See my progress',
       enl_usado: 'This link was already used with another Google account. Ask your teacher for a new one.',
+      app_aviso: 'You are inside another app (Instagram, Facebook, TikTok…). Google sign-in does not work there. Copy the link and open it in Chrome or Safari.',
+      app_copiar: 'Copy the link',
+      app_copiado: 'Link copied. Paste it in Chrome or Safari.',
       enl_otra: 'Your account is already linked to another record of {profe}. Ask them for a single link.',
       enl_propio: 'This link belongs to your student and this is your teacher account. Send it to them: they open it with their own Google account.',
       enl_vencido: 'This link no longer works',
@@ -189,6 +195,9 @@
       enl_google: 'Entrar com o Google',
       enl_ver: 'Ver meu progresso',
       enl_usado: 'Este link já foi usado com outra conta do Google. Peça um novo ao seu professor.',
+      app_aviso: 'Você está dentro de outro aplicativo (Instagram, Facebook, TikTok…). Ali o Google não deixa entrar. Copie o link e abra no Chrome ou no Safari.',
+      app_copiar: 'Copiar o link',
+      app_copiado: 'Link copiado. Cole no Chrome ou no Safari.',
       enl_otra: 'Sua conta já está unida a outra ficha de {profe}. Peça um link só.',
       enl_propio: 'Este link é do seu aluno e esta é a sua conta de professor. Envie para ele: ele abre com a própria conta do Google.',
       enl_vencido: 'Este link não funciona mais',
@@ -296,9 +305,33 @@
   }
   const sinInvita = () => { try { history.replaceState(null, '', location.pathname); } catch (e) {} };
 
+  /* Navegadores dentro de otras apps (Instagram, Facebook, TikTok, vistas web de Android): Google no deja entrar
+     ahí (error disallowed_useragent en su propia página, que la nuestra no ve). Se avisa antes de intentarlo. */
+  const EN_APP = /FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly|Snapchat|Pinterest|; wv\)/i.test(navigator.userAgent || '');
+  function avisoApp() {
+    if (!EN_APP) return null;
+    const nota = h('p.perfil__app-ok', { role: 'status' });
+    return h('div.perfil__app', { 'data-en-app': '' },
+      h('p', { text: t('app_aviso') }),
+      h('button.pb.pb--sec', { type: 'button', text: t('app_copiar'), onclick: () => {
+        const url = location.href;
+        (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => { nota.textContent = t('app_copiado'); }, () => { nota.textContent = url; });
+      } }), nota);
+  }
+  /* Si Google tuvo que usar la redirección (ventana bloqueada, frecuente en celulares), al volver se termina
+     sola la unión que el estudiante ya había pedido: antes tenía que pulsar otra vez y creía que había fallado */
+  const PEND = 'la-union-pendiente';
+  const pendiente = () => { try { return sessionStorage.getItem(PEND); } catch (e) { return null; } };
+  const ponerPendiente = v => { try { v ? sessionStorage.setItem(PEND, v) : sessionStorage.removeItem(PEND); } catch (e) {} };
+  async function volvioDeGoogle(F) {
+    try { if (F.auth.getRedirectResult) await F.auth.getRedirectResult(); return null; }
+    catch (e) { console.warn(e); return /^auth\//.test((e && e.code) || '') ? e : null; }
+  }
+
   /* ---------- invitación ---------- */
   async function invitacion() {
     const F = await W.LA.app();
+    const errG = await volvioDeGoogle(F);
     const u = await W.LA.usuario();
     const inv = /^[0-9a-z]{12}$/.test(INVITA) ? await F.db.ref('invitaciones/' + INVITA).once('value').then(s => s.val()).catch(() => null) : null;
     if (!inv || !inv.profe) return vencida(u);
@@ -312,11 +345,14 @@
     let estado = null, btn = null;
     const unirme = async () => {
       btn.disabled = true; estado.textContent = '';
+      ponerPendiente('i:' + INVITA);
       try {
         await W.LA_ESPACIO.unirse(INVITA);
+        ponerPendiente(null);
         sinInvita();
         await perfil();
       } catch (e) {
+        ponerPendiente(null);
         btn.disabled = false;
         if (e && e.message === 'invitacion-vencida') return vencida();
         console.warn(e);
@@ -332,13 +368,17 @@
         h('p.pr-kicker', { text: t('inv_kicker') }),
         h('h1.pr-h1', { text: t('inv_titulo', { profe }) }),
         h('p.pr-lead', { text: t('inv_texto') }),
+        avisoApp(),
         h('div.perfil__acc', null, btn),
         estado));
     });
+    if (errG) estado.textContent = W.LA.motivo ? W.LA.motivo(errG) : t('error');
+    else if (conCuenta && pendiente() === 'i:' + INVITA) unirme();
   }
   /* ---------- enlace personal: entrar con Google y unir la cuenta a la ficha ---------- */
   async function porEnlace() {
     const F = await W.LA.app();
+    const errG = await volvioDeGoogle(F);
     let u = await W.LA.usuario();
     if (!u) { await F.auth.signInAnonymously().catch(() => null); u = await W.LA.usuario(); }
     const en = /^[0-9a-z]{16}$/.test(ENLACE) ? await F.db.ref('enlaces/' + ENLACE).once('value').then(s => s.val()).catch(() => null) : null;
@@ -352,11 +392,14 @@
     let estado = null, btn = null;
     const entrar = async () => {
       btn.disabled = true; estado.textContent = '';
+      ponerPendiente('e:' + ENLACE);
       try {
         await W.LA_ESPACIO.unirseConEnlace(ENLACE);
+        ponerPendiente(null);
         sinInvita();
         await perfil();
       } catch (e) {
+        ponerPendiente(null);
         btn.disabled = false;
         const m = e && e.message;
         if (m === 'enlace-vencido') { estado.textContent = t('enl_vencido_texto'); return; }
@@ -376,9 +419,12 @@
         h('p.pr-kicker', { text: t('enl_kicker') }),
         h('h1.pr-h1', { text: t('enl_titulo', { nombre: String(en.nombre || '').split(' ')[0] }) }),
         h('p.pr-lead', { text: t('enl_texto', { profe }) }),
+        avisoApp(),
         h('div.perfil__acc', null, btn),
         estado));
     });
+    if (errG) estado.textContent = W.LA.motivo ? W.LA.motivo(errG) : t('error');
+    else if (conCuenta && pendiente() === 'e:' + ENLACE) entrar();
   }
 
   /* Enlace viejo: quien ya está en una clase ve su perfil con un aviso; los demás, el mensaje y nada más */
@@ -453,6 +499,7 @@
       main.append(h('section.pr-wrap.pr-col.perfil', null,
         h('h1.pr-h1', { text: t('entrar_titulo') }),
         h('p.pr-lead', { text: t('entrar_texto') }),
+        avisoApp(),
         h('div.perfil__acc', null, btn), estado));
     });
   }

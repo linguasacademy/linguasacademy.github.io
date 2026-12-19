@@ -282,3 +282,7 @@ html:not([data-sesion]) [data-solo-con-sesion] { display: none !important; }
 .panel .seg__op[aria-checked="true"] { background: var(--lb-amarillo); color: var(--lb-tinta); box-shadow: none; }
 .panel .chip { font-family: Arial, Helvetica, sans-serif; }
 .panel .sec-cab .esp__h { font-size: clamp(34px, 2.4vw + 18px, 56px); line-height: 1.05; }
+/* aviso para quien abre el enlace dentro de Instagram, Facebook, TikTok… (Google no deja entrar ahí) */
+.perfil__app { display: grid; gap: 10px; justify-items: start; padding: 14px 16px; background: #fff6cc; border-left: 6px solid var(--lb-amarillo); }
+.perfil__app p { margin: 0; }
+.perfil__app-ok:empty { display: none; }

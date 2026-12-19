@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="assets/site.css?v=2026120902">
 <link rel="stylesheet" href="assets/tareas.css?v=2026113001">
 <link rel="stylesheet" href="assets/espacio.css?v=2026120902">
-<link rel="stylesheet" href="assets/libro-sitio.css?v=2026121904">
+<link rel="stylesheet" href="assets/libro-sitio.css?v=2026121905">
 </head>
 <body>
 <header class="nav">
@@ -50,6 +50,15 @@
   <a href="admin.html" data-fila="solicitudes" data-solo-admin hidden data-i18n="nav.solicitudes">Solicitudes</a>
   <button class="btn btn--secondary" type="button" data-salir hidden data-i18n="nav.salir">Salir</button>
 </div>
+<script>/* La barra sale completa desde el primer momento si este navegador ya tiene un profe con acceso
+   (antes aparecía a medias y se rehacía al confirmar la sesión; Arley 19-dic-2026) */
+(() => { try {
+  const p = JSON.parse(localStorage.getItem('la-perfil') || 'null');
+  if (!p || !(p.estado === 'aprobado' || p.admin === true)) return;
+  document.querySelectorAll('[data-solo-profe],[data-salir]').forEach(el => { el.hidden = false; });
+  document.querySelectorAll('[data-entrar]').forEach(el => { el.hidden = true; });
+  if (p.admin === true) document.querySelectorAll('[data-solo-admin]').forEach(el => { el.hidden = false; });
+} catch (e) {} })();</script>
 
 <main id="top" class="panel">
   <div class="wrap">
