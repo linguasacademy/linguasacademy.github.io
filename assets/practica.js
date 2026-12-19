@@ -462,7 +462,7 @@
     pintar(p);
   }
   function anunciar(msg) { if (vivo) { vivo.textContent = ''; setTimeout(function () { vivo.textContent = msg; }, 30); } }
-  function vaciar() { main.innerHTML = ''; D.body.classList.remove('pr-libro'); W.scrollTo(0, 0); }
+  function vaciar() { main.innerHTML = ''; D.body.classList.remove('pr-libro', 'pr-v2'); W.scrollTo(0, 0); }
   function enfocarTitulo() { var t1 = main.querySelector('h1'); if (t1) { t1.setAttribute('tabindex', '-1'); t1.focus({ preventScroll: true }); } }
 
   var VISTA = null; /* { tipo, p } */
@@ -735,6 +735,8 @@
     main.appendChild(cont);
     /* estilo libro (dic. 2026): la práctica se viste como el tablero nuevo */
     if (P.datos.estilo === 'libro') D.body.classList.add('pr-libro');
+    /* piel 2 (muestra dic. 2026): ?piel=2 */
+    if (P.datos.estilo === 'libro' && /[?&]piel=2\b/.test(W.location.search)) D.body.classList.add('pr-v2');
     cont.appendChild(cabezaPractica());
     D.title = tituloDe(P.nombre) + " · Lingua's Academy";
     if (P.fase === 'inicio') faseInicio(cont);
