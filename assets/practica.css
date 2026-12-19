@@ -683,10 +683,30 @@ body.pr-v2 .pr-op { min-height: 52px; font: 18px/1.3 Arial, sans-serif; padding:
 body.pr-v2 .pr-ficha, body.pr-v2 .pr-chip, body.pr-v2 .pr-par { min-height: 46px; font: 18px/1.25 Arial, sans-serif; padding: 8px 16px; border-radius: 12px; }
 body.pr-v2 .pr-linea { min-height: 62px; }
 body.pr-v2 .pr-campo, body.pr-v2 .pr-campo--linea { font: 18px/1.35 Arial, sans-serif; padding: 12px 14px; border-radius: 12px; }
-body.pr-v2 .pr-acciones--item, body.pr-v2 .pr-practica > .pr-acciones { margin: auto -40px 0; padding: 16px 40px; border-top: 2px solid #e6e6e6; background: #fff; justify-content: flex-end; }
+body.pr-v2 .pr-fase > .pr-acciones--item, body.pr-v2 .pr-practica > .pr-acciones { margin: auto -40px 0; padding: 16px 40px; border-top: 2px solid #e6e6e6; background: #fff; justify-content: flex-end; }
 body.pr-v2 .pb { min-height: 46px; padding: 0 24px; font-size: 16px; border-radius: 14px; box-shadow: 0 3px 0 rgba(0,0,0,.18); }
 body.pr-v2 .pr-fb__caja { border-radius: 12px; border-width: 0; }
 body.pr-v2 .pr-fb--ok { background: #e3f4e4; color: #1b5e20; }
 body.pr-v2 .pr-fb--mal { background: #fde8e8; color: #8e1c1c; }
 body.pr-v2 .pr-sopa__tablero { --cel: clamp(34px, calc((100dvh - 300px) / var(--n)), 46px); }
 body.pr-v2 .pr-practica .pr-fb__txt { font-size: 16px; }
+/* tipos nuevos (dic. 2026): foto, vf, dialogo */
+.pr-ops--fotos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; max-width: 760px; margin: 0 auto; width: 100%; }
+.pr-op--foto { padding: 6px; min-height: 0; display: block; border-radius: 16px; }
+.pr-op--foto img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; pointer-events: none; }
+.pr-op--foto.es-mal img { opacity: .55; }
+.pr-vf__foto { display: flex; justify-content: center; }
+.pr-vf__foto img { width: auto; height: min(32vh, 260px); aspect-ratio: 1; object-fit: cover; border-radius: 14px; }
+.pr-ops--vf { display: flex; justify-content: center; gap: 14px; }
+.pr-ops--vf .pr-op { min-width: 140px; justify-content: center; }
+.pr-chat { display: flex; flex-direction: column; gap: 12px; max-width: 640px; margin: 0 auto; width: 100%; }
+.pr-chat__fila { display: flex; align-items: flex-end; gap: 10px; }
+.pr-chat__fila--der { flex-direction: row-reverse; }
+.pr-chat__quien { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #1565b0; color: #fff; font-weight: bold; }
+.pr-chat__fila--der .pr-chat__quien { background: #43a047; }
+.pr-chat__globo { margin: 0; background: #fff; border: 2px solid #b7d36b; border-radius: 18px; padding: 10px 16px; font-size: 18px; line-height: 1.4; max-width: 80%; }
+.pr-chat__fila--der .pr-chat__globo { border-color: #7cc6e8; }
+body.pr-v2 .pr-ops.pr-ops--vf { display: flex; }
+body.pr-v2 .pr-ops.pr-ops--fotos { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); max-width: 760px; }
+body.pr-v2 .pr-practica .pr-vf__foto img { width: auto; height: min(32vh, 260px); max-height: none; aspect-ratio: 1; }
+body.pr-v2 .pr-practica .pr-op--foto img { max-height: 26vh; }

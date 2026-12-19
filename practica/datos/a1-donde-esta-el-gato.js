@@ -1,8 +1,10 @@
 /* Práctica autónoma · A1 niños · ¿Dónde está el gato? (G6: está + encima de, debajo de, dentro de, detrás de, al lado de, en) · estilo libro (dic. 2026)
-   Como un juego: sopa de letras, elige, escucha y arma, une, transforma y reto. */
+   Como un juego: sopa de letras, mezcla de fotos / sí o no / chat / elegir, une, mezcla de escuchar / armar / escribir, corrige y reto. */
 (function () {
   var t = function (es, en, pt) { return { es: es, en: en, pt: pt }; };
   var m = function (s) { return t(s, s, s); };
+  var U = function (id) { return "https://images.unsplash.com/photo-" + id + "?auto=format&fit=crop&w=400&h=400&q=60"; };
+  var F = { mesa: U("1501820488136-72669149e0d4"), caja: U("1598935888738-cd2622bcd437"), silla: U("1675962615137-da807092e2b3"), puerta: U("1699148568183-a8ddb04e52c7"), sofa: U("1765181233973-f19ae75420a4"), arbol: U("1760544802435-d2460a778240") };
   var LUGAR = t("Para un lugar: «está», no «es».", "For a place: «está», not «es».", "Para um lugar: «está», não «es».");
 
   (window.PRACTICA = window.PRACTICA || {})["a1-donde-esta-el-gato"] = {
@@ -31,28 +33,17 @@
         ]
       },
       {
-        tipo: "elige",
-        consigna: t("¿Dónde está el gato? Elige.", "Where is the cat? Choose.", "Onde está o gato? Escolha."),
+        tipo: "mezcla",
+        consigna: t("¿Dónde está el gato? Mira y responde.", "Where is the cat? Look and answer.", "Onde está o gato? Olhe e responda."),
         items: [
-          { p: "El gato está ___ la caja. (adentro)", o: [m("dentro de"), m("detrás de"), m("debajo de")], k: 0, e: t("dentro de = adentro.", "dentro de = inside.", "dentro de = dentro de.") },
-          { p: "El gato ___ debajo de la silla.", o: [m("está"), m("es"), m("hay")], k: 0, e: LUGAR },
-          { p: "El gato está ___ la mesa. (arriba)", o: [m("encima de"), m("al lado de"), m("dentro de")], k: 0, e: t("encima de = arriba.", "encima de = on top of.", "encima de = em cima de.") },
-          { p: "El gato está al lado ___ sofá.", o: [m("del"), m("de el"), m("en")], k: 0, e: t("de + el = del.", "de + el = del.", "de + el = del.") },
-          { p: "El gato está ___ la puerta. (atrás)", o: [m("detrás de"), m("encima de"), m("dentro de")], k: 0, e: t("detrás de = atrás.", "detrás de = behind.", "detrás de = atrás de.") },
-          { p: "El gato está debajo ___ la silla.", o: [m("de"), m("en"), m("del")], k: 0, e: t("Siempre con «de»: debajo de.", "Always with «de»: debajo de.", "Sempre com «de»: debajo de.") },
-          { p: "El gato está ___ el árbol.", o: [m("en"), m("de"), m("al")], k: 0, e: t("en = en un lugar.", "en = in, on.", "en = em, no, na.") }
-        ]
-      },
-      {
-        tipo: "escucha",
-        consigna: t("Escucha y arma la frase. Sobran palabras.", "Listen and build the sentence. Some words are extra.", "Ouça e monte a frase. Sobram palavras."),
-        items: [
-          { k: "El gato está dentro de la caja.", x: ["es", "debajo"], e: t("dentro de la caja", "dentro de la caja = inside the box", "dentro de la caja = dentro da caixa") },
-          { k: "La pelota está debajo de la mesa.", x: ["encima", "el"], e: t("debajo de = abajo", "debajo de = under", "debajo de = embaixo de") },
-          { k: "Mi oso está encima de la cama.", x: ["es", "dentro"], e: LUGAR },
-          { k: "El perro está detrás de la puerta.", x: ["al", "silla"], e: t("detrás de = atrás", "detrás de = behind", "detrás de = atrás de") },
-          { k: "El libro está al lado del sofá.", x: ["de", "el"], e: t("de + el = del", "de + el = del", "de + el = del") },
-          { k: "¿Dónde está el gato?", x: ["es", "qué"], e: t("Para preguntar: «¿Dónde está…?».", "To ask: «¿Dónde está…?».", "Para perguntar: «¿Dónde está…?».") }
+          { tipo: "foto", p: "El gato está debajo de la silla.", f: [F.silla, F.caja, F.arbol], alt: [t("debajo de la silla", "under the chair", "embaixo da cadeira"), t("dentro de la caja", "inside the box", "dentro da caixa"), t("en el árbol", "in the tree", "na árvore")], k: 0, e: t("debajo de = abajo.", "debajo de = under.", "debajo de = embaixo de.") },
+          { tipo: "vf", f: F.caja, alt: t("Un gato dentro de una caja", "A cat inside a box", "Um gato dentro de uma caixa"), p: "El gato está encima de la caja.", k: 1, e: t("No: está dentro de la caja.", "No: it is inside the box.", "Não: está dentro da caixa.") },
+          { tipo: "dialogo", l: [["A", "¿Dónde está el gato?"], ["B", "___ encima de la mesa."]], o: [m("Está"), m("Es"), m("Hay")], k: 0, e: LUGAR },
+          { tipo: "elige", p: "El gato está ___ la puerta. (atrás)", o: [m("detrás de"), m("encima de"), m("dentro de")], k: 0, e: t("detrás de = atrás.", "detrás de = behind.", "detrás de = atrás de.") },
+          { tipo: "foto", p: "El gato está al lado del sofá.", f: [F.mesa, F.sofa, F.puerta], alt: [t("encima de la mesa", "on the table", "em cima da mesa"), t("al lado del sofá", "next to the sofa", "ao lado do sofá"), t("detrás de la puerta", "behind the door", "atrás da porta")], k: 1, e: t("al lado de = junto a.", "al lado de = next to.", "al lado de = ao lado de.") },
+          { tipo: "vf", f: F.arbol, alt: t("Un gato en un árbol", "A cat in a tree", "Um gato numa árvore"), p: "El gato está en el árbol.", k: 0, e: t("Sí: está en el árbol.", "Yes: it is in the tree.", "Sim: está na árvore.") },
+          { tipo: "dialogo", l: [["A", "¿Dónde está mi pelota?"], ["B", "Está debajo ___ la cama."]], o: [m("de"), m("del"), m("en")], k: 0, e: t("Siempre con «de»: debajo de.", "Always with «de»: debajo de.", "Sempre com «de»: debajo de.") },
+          { tipo: "elige", p: "El perro está al lado ___ sofá.", o: [m("del"), m("de el"), m("en")], k: 0, e: t("de + el = del.", "de + el = del.", "de + el = del.") }
         ]
       },
       {
@@ -65,6 +56,20 @@
           ["El perro está al lado", m("del sofá.")],
           ["Mi oso está en", m("la cama.")],
           ["La niña está detrás", m("de la puerta.")]
+        ]
+      },
+      {
+        tipo: "mezcla",
+        consigna: t("Escucha, arma y escribe.", "Listen, build and write.", "Ouça, monte e escreva."),
+        items: [
+          { tipo: "escucha", k: "El gato está dentro de la caja.", x: ["es", "debajo"], e: t("dentro de la caja", "dentro de la caja = inside the box", "dentro de la caja = dentro da caixa") },
+          { tipo: "completa", p: "La pelota está ___ la mesa. (abajo)", k: ["debajo de"], e: t("debajo de = abajo", "debajo de = under", "debajo de = embaixo de") },
+          { tipo: "escucha", k: "La pelota está debajo de la mesa.", x: ["encima", "el"], e: t("debajo de = abajo", "debajo de = under", "debajo de = embaixo de") },
+          { tipo: "ordena", k: "Mi oso está encima de la cama.", p: t("Mi oso está arriba de la cama.", "My teddy is on the bed.", "Meu urso está em cima da cama."), x: ["es", "dentro"], e: LUGAR },
+          { tipo: "escucha", modo: "escribe", k: ["El perro está detrás de la puerta.", "El perro está detrás de la puerta"], e: t("detrás de = atrás", "detrás de = behind", "detrás de = atrás de") },
+          { tipo: "completa", p: "El libro está al lado ___ sofá.", k: ["del"], e: t("de + el = del", "de + el = del", "de + el = del") },
+          { tipo: "ordena", k: "El libro está al lado del sofá.", p: t("El libro está junto al sofá.", "The book is next to the sofa.", "O livro está ao lado do sofá."), x: ["de", "el"], e: t("de + el = del", "de + el = del", "de + el = del") },
+          { tipo: "escucha", k: "¿Dónde está el gato?", x: ["es", "qué"], e: t("Para preguntar: «¿Dónde está…?».", "To ask: «¿Dónde está…?».", "Para perguntar: «¿Dónde está…?».") }
         ]
       },
       {

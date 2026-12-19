@@ -23,7 +23,8 @@ INDICE = ROOT / "practica" / "indice.js"
 TEMAS = ROOT / "practica" / "temas.js"
 CATALOGO = ROOT / "assets" / "catalogo.js"
 NOMBRE_RE = re.compile(r"^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$")
-TIPOS = {"elige", "completa", "ordena", "empareja", "transforma", "sopa", "crucigrama", "video", "clasifica", "escucha"}
+TIPOS = {"elige", "completa", "ordena", "empareja", "transforma", "sopa", "crucigrama", "video", "clasifica", "escucha", "foto", "vf", "dialogo", "mezcla"}
+TIPOS_MEZCLA = {"elige", "completa", "ordena", "transforma", "escucha", "foto", "vf", "dialogo"}
 # tipos de pantalla completa (dic. 2026): sus ítems no siguen el rango por nivel
 PANTALLA = {"sopa", "crucigrama", "video", "clasifica"}
 LETRAS_RE = re.compile(r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+$")
@@ -151,7 +152,41 @@ def validar(nombre: str, d, temas: set[str], nivel: str) -> tuple[list[str], lis
             for opc in ("g", "h"):
                 if opc in it and not es_texto(it[opc]):
                     err.append(f"{di}: «{opc}» debe ser un texto T")
-            if tipo == "elige":
+            ti = it.get("tipo", "elige") if tipo == "mezcla" else tipo
+            if tipo == "mezcla" and ti not in TIPOS_MEZCLA:
+                err.append(f"{di}: en «mezcla» el tipo {ti!r} no vale (usa {', '.join(sorted(TIPOS_MEZCLA))})")
+                continue
+            if ti in ("foto", "vf", "dialogo"):
+                k = it.get("k")
+                if ti == "foto":
+                    f = it.get("f")
+                    if not isinstance(it.get("p"), str) or not it["p"].strip():
+                        err.append(f"{di}: «p» debe ser la frase")
+                    if not isinstance(f, list) or not 2 <= len(f) <= 4 or not all(isinstance(u, str) and u.startswith("https://") for u in f):
+                        err.append(f"{di}: «f» debe tener 2–4 fotos (https)")
+                    elif not isinstance(k, int) or isinstance(k, bool) or not 0 <= k < len(f):
+                        err.append(f"{di}: «k» fuera de rango")
+                    elif len(set(f)) != len(f):
+                        err.append(f"{di}: fotos repetidas")
+                elif ti == "vf":
+                    if not isinstance(it.get("f"), str) or not it["f"].startswith("https://"):
+                        err.append(f"{di}: «f» debe ser la foto (https)")
+                    if not isinstance(it.get("p"), str) or not it["p"].strip():
+                        err.append(f"{di}: «p» debe ser la frase")
+                    if k not in (0, 1) or isinstance(k, bool):
+                        err.append(f"{di}: «k» debe ser 0 (sí) o 1 (no)")
+                else:
+                    l, o = it.get("l"), it.get("o")
+                    if not isinstance(l, list) or len(l) < 2 or not all(isinstance(x, list) and len(x) == 2 and all(isinstance(y, str) and y.strip() for y in x) for x in l):
+                        err.append(f"{di}: «l» debe ser una lista de al menos 2 [quién, texto]")
+                    elif sum(x[1].count("___") for x in l) != 1:
+                        err.append(f"{di}: el diálogo necesita un solo ___")
+                    if not isinstance(o, list) or len(o) < 2 or not all(es_texto(x) for x in o):
+                        err.append(f"{di}: «o» debe tener al menos 2 opciones")
+                    elif not isinstance(k, int) or isinstance(k, bool) or not 0 <= k < len(o):
+                        err.append(f"{di}: «k» fuera de rango")
+                continue
+            if ti == "elige":
                 p, o, k = it.get("p"), it.get("o"), it.get("k")
                 if not isinstance(p, str) or "___" not in p:
                     err.append(f"{di}: «p» debe ser un string con ___")
@@ -161,17 +196,17 @@ def validar(nombre: str, d, temas: set[str], nivel: str) -> tuple[list[str], lis
                     err.append(f"{di}: «k» = {k!r} fuera de rango (0–{len(o) - 1})")
                 elif len({json.dumps(x, ensure_ascii=False) for x in o}) != len(o):
                     err.append(f"{di}: opciones repetidas")
-            elif tipo == "completa":
+            elif ti == "completa":
                 if not isinstance(it.get("p"), str) or "___" not in it["p"]:
                     err.append(f"{di}: «p» debe ser un string con ___")
                 if not lista_respuestas(it.get("k")):
                     err.append(f"{di}: «k» debe ser una lista de respuestas aceptadas (strings no vacíos)")
-            elif tipo == "transforma":
+            elif ti == "transforma":
                 if not isinstance(it.get("p"), str) or not it["p"].strip():
                     err.append(f"{di}: «p» debe ser la frase de partida")
                 if not lista_respuestas(it.get("k")):
                     err.append(f"{di}: «k» debe ser una lista de respuestas aceptadas (strings no vacíos)")
-            elif tipo == "ordena":
+            elif ti == "ordena":
                 k = it.get("k")
                 if not lista_respuestas(k):
                     err.append(f"{di}: «k» debe ser la frase ordenada (string)")
@@ -186,7 +221,7 @@ def validar(nombre: str, d, temas: set[str], nivel: str) -> tuple[list[str], lis
                     err.append(f"{di}: «p» (frase en la lengua del estudiante) debe ser un texto T")
                 if "x" in it and not (isinstance(it["x"], list) and all(isinstance(w, str) and w.strip() and " " not in w.strip() for w in it["x"])):
                     err.append(f"{di}: «x» debe ser una lista de fichas sobrantes (una palabra cada una)")
-            elif tipo == "escucha":
+            elif ti == "escucha":
                 k = it.get("k")
                 if not lista_respuestas(k):
                     err.append(f"{di}: «k» debe ser la frase que suena (string o lista de respuestas aceptadas)")

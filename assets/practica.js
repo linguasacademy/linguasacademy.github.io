@@ -255,6 +255,10 @@
   };
   /* Consignas por defecto (si un archivo de datos no trae la suya) */
   var CONSIGNA_DEF = {
+    foto: { es: 'Elige la foto.', en: 'Choose the photo.', pt: 'Escolha a foto.' },
+    vf: { es: 'Mira la foto. ¿Es verdad?', en: 'Look at the photo. Is it true?', pt: 'Olhe a foto. É verdade?' },
+    dialogo: { es: 'Completa la conversación.', en: 'Complete the conversation.', pt: 'Complete a conversa.' },
+    mezcla: { es: 'Responde.', en: 'Answer.', pt: 'Responda.' },
     elige: { es: 'Elige la opción correcta.', en: 'Choose the right option.', pt: 'Escolha a opção certa.' },
     completa: { es: 'Escribe lo que falta.', en: 'Write what is missing.', pt: 'Escreva o que falta.' },
     ordena: { es: 'Ordena la frase.', en: 'Put the sentence in order.', pt: 'Coloque a frase em ordem.' },
@@ -735,8 +739,8 @@
     main.appendChild(cont);
     /* estilo libro (dic. 2026): la práctica se viste como el tablero nuevo */
     if (P.datos.estilo === 'libro') D.body.classList.add('pr-libro');
-    /* piel 2 (muestra dic. 2026): ?piel=2 */
-    if (P.datos.estilo === 'libro' && /[?&]piel=2\b/.test(W.location.search)) D.body.classList.add('pr-v2');
+    /* piel 2 (aprobada por Arley 19-dic-2026): marco y medidas iguales en todas las pantallas; ?piel=1 vuelve a la anterior */
+    if (P.datos.estilo === 'libro' && !/[?&]piel=1\b/.test(W.location.search)) D.body.classList.add('pr-v2');
     cont.appendChild(cabezaPractica());
     D.title = tituloDe(P.nombre) + " · Lingua's Academy";
     if (P.fase === 'inicio') faseInicio(cont);
@@ -859,10 +863,16 @@
     if (e.tipo === 'clasifica') return pintarClasifica(ctx);
     var it = e.items[ctx.idx];
     ctx.it = it;
-    if (e.tipo === 'elige') pintarElige(ctx);
-    else if (e.tipo === 'completa' || e.tipo === 'transforma') pintarEscribe(ctx);
-    else if (e.tipo === 'ordena') pintarOrdena(ctx);
-    else if (e.tipo === 'escucha') { pintarAudio(ctx); if (it.modo === 'escribe') pintarEscribe(ctx); else pintarOrdena(ctx); }
+    /* «mezcla» (dic. 2026): cada ítem trae su propio tipo, para que no salgan dos pantallas iguales seguidas */
+    var tipo = ctx.tipo = e.tipo === 'mezcla' ? (it.tipo || 'elige') : e.tipo;
+    sec.setAttribute('data-tipo-item', tipo);
+    if (tipo === 'elige') pintarElige(ctx);
+    else if (tipo === 'foto') pintarFoto(ctx);
+    else if (tipo === 'vf') pintarVf(ctx);
+    else if (tipo === 'dialogo') pintarDialogo(ctx);
+    else if (tipo === 'completa' || tipo === 'transforma') pintarEscribe(ctx);
+    else if (tipo === 'ordena') pintarOrdena(ctx);
+    else if (tipo === 'escucha') { pintarAudio(ctx); if (it.modo === 'escribe') pintarEscribe(ctx); else pintarOrdena(ctx); }
     else { tarjeta.appendChild(h('p', { text: e.tipo })); acciones.appendChild(boton(t('b.siguiente'), 'pb--pri', siguiente, 'arrow-right', true)); }
   }
 
@@ -966,25 +976,28 @@
   }
 
   /* --- elige --- */
-  function pintarElige(ctx) {
+  function pintarElige(ctx, conf) {
     var it = ctx.it, lengua = idiomaDe(P.nombre);
-    var opciones = h('div', { class: 'pr-ops', role: 'group' });
-    ctx.tarjeta.appendChild(frasePrompt(it.p, lengua));
+    conf = conf || {};
+    var opciones = h('div', { class: 'pr-ops' + (conf.clase ? ' ' + conf.clase : ''), role: 'group' });
+    if (conf.cabeza) conf.cabeza.forEach(function (n) { ctx.tarjeta.appendChild(n); });
+    else ctx.tarjeta.appendChild(frasePrompt(it.p, lengua));
     var g = glosa(it); if (g) ctx.tarjeta.appendChild(g);
     ctx.tarjeta.appendChild(opciones);
     (it.o || []).forEach(function (o, i) {
-      var b = h('button', { type: 'button', class: 'pr-op', lang: lengua, 'data-i': i, text: txt(o) });
+      var b = h('button', { type: 'button', class: 'pr-op', lang: lengua, 'data-i': i });
+      if (conf.boton) conf.boton(b, o, i); else b.textContent = txt(o);
       b.addEventListener('click', function () {
         if (P.cerrado || b.disabled) return;
-        var correcta = txt(it.o[it.k]);
+        var et = conf.etiqueta || function (j) { return txt(it.o[j]); }, correcta = et(it.k);
         if (i === it.k) {
           b.classList.add('es-ok');
-          var hueco = ctx.tarjeta.querySelector('.pr-hueco'); if (hueco) { hueco.textContent = correcta; hueco.classList.add('lleno'); }
+          var hueco = ctx.tarjeta.querySelector('.pr-hueco'); if (hueco && !conf.sinHueco) { hueco.textContent = correcta; hueco.classList.add('lleno'); }
           opciones.querySelectorAll('.pr-op').forEach(function (x) { x.disabled = true; });
-          cerrarItem(ctx, true, { correcta: correcta }, txt(o));
+          cerrarItem(ctx, true, { correcta: correcta }, et(i));
         } else {
           b.classList.add('es-mal'); b.disabled = true;
-          var fin = fallo(ctx, { correcta: correcta }, txt(o));
+          var fin = fallo(ctx, { correcta: correcta }, et(i));
           if (fin) {
             opciones.querySelectorAll('.pr-op').forEach(function (x, j) { x.disabled = true; if (j === it.k) x.classList.add('es-sol'); });
           }
@@ -996,6 +1009,41 @@
     setTimeout(function () { var f = opciones.querySelector('.pr-op'); if (f) f.focus({ preventScroll: true }); }, 20);
   }
 
+  /* --- tipos nuevos (dic. 2026): foto, vf y dialogo; usan el mismo motor que «elige» --- */
+  function imagen(src, alt) { return h('img', { src: src, alt: alt || '', draggable: 'false' }); }
+  /* foto: {p, f:[url…], alt?:[T…], k, e} → se elige la foto que va con la frase */
+  function pintarFoto(ctx) {
+    var it = ctx.it, alts = it.alt || [];
+    ctx.it = Object.assign({}, it, { o: it.f });
+    pintarElige(ctx, {
+      clase: 'pr-ops--fotos', sinHueco: true, etiqueta: function (j) { return txt(alts[j]) || ('foto ' + (j + 1)); },
+      cabeza: [frasePrompt(it.p, idiomaDe(P.nombre))],
+      boton: function (b, url, i) { b.classList.add('pr-op--foto'); b.setAttribute('aria-label', txt(alts[i]) || String(i + 1)); b.appendChild(imagen(url, txt(alts[i]))); }
+    });
+    ctx.it = it;
+  }
+  /* vf: {f:url, alt?:T, p:'frase', k:0 sí | 1 no, e} → foto + frase + Sí / No */
+  var VF = { es: ['Sí', 'No'], en: ['Yes', 'No'], pt: ['Sim', 'Não'] };
+  function pintarVf(ctx) {
+    var it = ctx.it, lengua = idiomaDe(P.nombre);
+    ctx.it = Object.assign({}, it, { o: (VF[AP] || VF.es).slice() });
+    pintarElige(ctx, {
+      clase: 'pr-ops--vf', sinHueco: true,
+      cabeza: [h('div', { class: 'pr-vf__foto' }, imagen(it.f, txt(it.alt))), h('p', { class: 'pr-frase', lang: lengua, text: it.p })]
+    });
+    ctx.it = it;
+  }
+  /* dialogo: {l:[['A','texto'],['B','… ___ …']], o, k, e} → globos de chat y se elige lo que falta */
+  function pintarDialogo(ctx) {
+    var it = ctx.it, lengua = idiomaDe(P.nombre);
+    var chat = h('div', { class: 'pr-chat' });
+    (it.l || []).forEach(function (ln, i) {
+      var globo = frasePrompt(ln[1], lengua); globo.className = 'pr-chat__globo';
+      chat.appendChild(h('div', { class: 'pr-chat__fila' + (i % 2 ? ' pr-chat__fila--der' : '') }, h('span', { class: 'pr-chat__quien', text: ln[0] }), globo));
+    });
+    pintarElige(ctx, { cabeza: [chat] });
+  }
+
   /* --- completa y transforma (se escribe) --- */
   function pintarEscribe(ctx) {
     var it = ctx.it, e = ctx.e, lengua = idiomaDe(P.nombre);
@@ -1003,7 +1051,7 @@
       type: 'text', class: 'pr-campo', lang: lengua, autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false',
       'aria-label': t('tu_respuesta'), enterkeyhint: 'done'
     });
-    var enLinea = e.tipo === 'completa' && String(it.p || '').indexOf('___') >= 0;
+    var enLinea = (ctx.tipo || e.tipo) === 'completa' && String(it.p || '').indexOf('___') >= 0;
     if (enLinea) {
       var largo = Math.max.apply(null, (Array.isArray(it.k) ? it.k : [it.k]).map(function (s) { return String(s).length; }));
       input.classList.add('pr-campo--linea');
@@ -1053,7 +1101,7 @@
     }
     var linea = h('div', { class: 'pr-linea', lang: lengua, 'aria-label': t('tu_respuesta') });
     var banco = h('div', { class: 'pr-banco', lang: lengua, role: 'group' });
-    if (it.p && ctx.e.tipo === 'ordena') ctx.tarjeta.appendChild(h('p', { class: 'pr-frase pr-frase--l1', text: txt(it.p) }));
+    if (it.p && (ctx.tipo || ctx.e.tipo) === 'ordena') ctx.tarjeta.appendChild(h('p', { class: 'pr-frase pr-frase--l1', text: txt(it.p) }));
     var g = glosa(it); if (g) ctx.tarjeta.appendChild(g);
     ctx.tarjeta.appendChild(linea);
     ctx.tarjeta.appendChild(banco);
@@ -1838,7 +1886,8 @@
     if (e.tipo === 'crucigrama') return txt(it.c);
     if (e.tipo === 'video' || e.tipo === 'clasifica') return txt(it.p);
     if (e.tipo === 'ordena') return it.g && typeof it.g === 'object' && it.g[AP] ? it.g[AP] : '';
-    return it.p || '';
+    if (it.tipo === 'dialogo' || e.tipo === 'dialogo') return (it.l || []).map(function (x) { return x[1]; }).join(' / ');
+    return it.p || (typeof it.k === 'string' ? it.k : '');
   }
   function terminar() {
     var c = cifras();
