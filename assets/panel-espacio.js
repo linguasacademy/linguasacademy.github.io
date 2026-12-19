@@ -47,6 +47,10 @@
   const focoEn = sel => requestAnimationFrame(() => { const e = typeof sel === 'string' ? document.querySelector(sel) : sel; if (e) e.focus({ preventScroll: true }); });
   const tituloTablero = (n, guardado, attrs) => h('span', Object.assign({ lang: lenguaDe(n), text: tituloDe(n, guardado) }, attrs || {}));
   const tono = p => p >= 80 ? 'alto' : p < 50 ? 'bajo' : 'medio';
+  const tablerosN = (a, b) => b === 1 ? T('esp.al.tablerosUno', { a }) : T('esp.al.tablerosN', { a, b });
+  /* lo que el profe tiene pendiente con cada estudiante: entregadas sin corregir y tareas sin entregar */
+  const porCorregir = uid => tareasDe(uid).filter(x => x.entregada && !hayComentario(x)).length;
+  const sinEntregar = uid => tareasDe(uid).filter(x => !x.entregada).length;
 
   /* ---------- movimiento ---------- */
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
@@ -193,6 +197,7 @@
     sel.addEventListener('change', () => {
       a[campo] = sel.value || undefined;
       E.actualizarAlumno(a.uid, { [campo]: sel.value || null }).then(() => avisar(T('esp.guardado'), true), fallo);
+      if (fichaDe === a.uid && ficha) { construirFicha(a); focoEn('#' + id); }
     });
     return h('div.field.campo-mini', null, h('label', { for: id, text: etiqueta }), sel);
   }
@@ -210,7 +215,8 @@
         ? h('div.tk__pt', null,
           h('b', { 'aria-hidden': 'true', text: x.total ? x.aciertos + '/' + x.total : '—' }),
           x.total ? barra(p, tono(p)) : null,
-          h('span.visually-hidden', { text: T('esp.fi.puntaje', { a: x.aciertos, b: x.total }) }))
+          h('span.visually-hidden', { text: T('esp.fi.puntaje', { a: x.aciertos, b: x.total }) }),
+          detalle ? null : hayComentario(x) ? chip(T('esp.te.corregida'), 'ok', 'circle-check') : chip(T('esp.te.porCorregir'), 'corregir', 'clipboard-check'))
         : h('div.tk__pt', null, chip(T('esp.te.falta'), 'falta', 'circle-dashed'),
           boton('btn--ghost btn--sm', 'copy', T('esp.te.copiar'), { onclick: () => {
             const url = window.LA_TAREAS.url(x.tablero, x.tarea);
@@ -265,7 +271,8 @@
         h('p.esp__lead', { text: T('esp.al.lead') })),
       form));
     if (!S.lista.length) { caja.append(h('div', { 'data-al-vacio': '' }, vacio(T('esp.al.vacioNuevo')))); return; }
-    const ul = h('ul.al', { 'aria-label': T('esp.tab.estudiantes') }, S.lista.map(tarjeta));
+    const orden = S.lista.map((a, i) => [a, i]).sort(([x, i], [y, j]) => (porCorregir(y.uid) > 0) - (porCorregir(x.uid) > 0) || i - j).map(([a]) => a);
+    const ul = h('ul.al', { 'aria-label': T('esp.tab.estudiantes') }, orden.map(tarjeta));
     caja.append(ul);
     if (animar) cascada(ul.children);
   }
@@ -273,7 +280,7 @@
     const r = resumen(a.uid);
     const datos = [
       r.tareas ? T('esp.al.tareasN', { a: r.entregadas, b: r.tareas }) : null,
-      r.tableros ? T('esp.al.tablerosN', { a: r.completos, b: r.tableros }) : null,
+      r.tableros ? tablerosN(r.completos, r.tableros) : null,
       r.promedio != null ? T('esp.al.promedio', { p: r.promedio }) : null].filter(Boolean);
     return h('li', { 'data-alumno': a.uid },
       h('button.al__card', { type: 'button', 'aria-label': T('esp.fi.ver_aria', { nombre: a.nombre || '' }), 'data-foco': 'ficha-' + a.uid,
@@ -283,7 +290,9 @@
         h('span.al__nombre', { text: a.nombre || '—' }),
         h('span.al__meta', null,
           metaAlumno(a) ? h('span', { text: metaAlumno(a) }) : null,
-          registrado(a) ? chip(T('esp.al.registrado'), 'ok') : chip(T('esp.al.sinRegistro'), null)),
+          registrado(a) ? chip(T('esp.al.registrado'), 'ok') : chip(T('esp.al.sinRegistro'), null),
+          porCorregir(a.uid) ? chip(T('esp.al.porCorregir', { n: porCorregir(a.uid) }), 'corregir', 'clipboard-check') : null,
+          sinEntregar(a.uid) ? chip(T('esp.al.sinEntregar', { n: sinEntregar(a.uid) }), 'falta', 'circle-dashed') : null),
         h('span.al__datos' + (datos.length ? '' : '.muted'), { text: datos.length ? datos.join(' · ') : T('esp.al.sinDatos') })),
       h('span.al__chev', { 'aria-hidden': 'true' }, ico('chevron-right'))));
   }
@@ -369,7 +378,10 @@
       stat(r.promedio != null ? r.promedio + ' %' : '—', T('esp.fi.statPromedio')),
       stat(r.entregadas + '/' + r.tareas, T('esp.fi.statTareas'), 'tareas'),
       stat(r.completos + '/' + r.tableros, T('esp.fi.statTableros'), 'avance'),
-      stat(String(r.errores), T('esp.fi.statErrores')));
+      r.errores ? h('button.stat.stat--ir', { type: 'button', 'aria-label': T('esp.fi.errIr'), onclick: () => {
+        const s = document.getElementById('fs-revision'); if (s) s.scrollIntoView({ block: 'start', behavior: quieto.matches ? 'auto' : 'smooth' }); } },
+        h('b', { text: String(r.errores) }), h('span', { text: T('esp.fi.statErrores') }), ico('chevron-right'))
+        : stat('0', T('esp.fi.statErrores')));
 
     /* enlace personal: solo si aún no se registra */
     const enlace = registrado(a) ? null : h('section.fs.fs--enlace', { 'data-fi-enlace': '', 'data-codigo': ficha.enlace ? ficha.enlace.codigo : '' },
@@ -382,15 +394,16 @@
     /* revisión de tareas (Arley 19-dic-2026): sus errores y un comentario del profe sobre su escritura y su expresión oral */
     const ts = tareasDe(uid), entregadas = ts.filter(x => x.entregada), faltan = ts.length - entregadas.length;
     const revision = seccion('revision', 'clipboard-check', T('esp.fi.revision'),
-      faltan ? h('p.fs__ayuda', { text: T('esp.fi.pendientes', { n: faltan }) }) : null,
-      entregadas.length ? h('ul.tks', null, entregadas.map(x => {
+      faltan ? h('h4.fs__sub', { text: T('esp.fi.faltan') }) : null,
+      faltan ? h('ul.tks.tks--faltan', null, ts.filter(x => !x.entregada).map(x => tareaItem(x))) : null,
+      entregadas.length ? h('ul.tks', null, entregadas.map((x, i, todas) => {
         const li = tareaItem(x, true);
         /* su audio, si grabó uno con la entrega */
         const voz = h('div.tk__voz', { 'data-voz': x.tarea, hidden: '' }, h('span.tk__h', { text: T('esp.fi.audio') }));
         if (x.quien) E.audioDe(x.tarea, x.quien).then(src => { if (!src) return; voz.append(h('audio', { controls: '', preload: 'metadata', src })); voz.hidden = false; }).catch(() => {});
         li.append(voz);
         /* ya comentada: se ve lo que se envió y no vuelve a salir el formulario (Arley 19-dic-2026) */
-        li.append(hayComentario(x) ? comentarioHecho(x) : formComentario(x));
+        li.append(hayComentario(x) ? comentarioHecho(x) : formComentario(x, todas.find(y => !hayComentario(y)) === x));
         return li;
       })) : h('p.fs__vacio', { text: T('esp.fi.revisionVacio') }));
 
@@ -403,7 +416,9 @@
         h('span.tb__niv', { text: nivelDe(sug.tablero) || '·', 'aria-hidden': 'true' }),
         h('div.tb__que', null, tituloTablero(sug.tablero, null, { class: 'tb__t' }), h('span.tb__meta', { text: sug.porque })),
         h('div.tb__acc', null, h('a.btn.btn--primary.btn--sm', { href: sug.tablero + '.html?con=' + encodeURIComponent(uid) },
-          ico('play'), h('span', { text: T('esp.fi.sugAbrir') })))) : h('p.fs__ayuda', { text: sug.porque }),
+          ico('play'), h('span', { text: T('esp.fi.sugAbrir') })),
+          (window.PRACTICA_INDICE || []).includes(sug.tablero) ? h('a.btn.btn--secondary.btn--sm', { href: '#tareas', 'data-sug-tarea': '',
+            onclick: () => { enfocar = uid; tareaPre = sug.tablero; } }, ico('clipboard-check'), h('span', { text: T('esp.fi.sugTarea') })) : null)) : h('p.fs__ayuda', { text: sug.porque }),
       h('h4.fs__sub', { text: T('esp.fi.dados') }),
       vistos.length ? h('ul.hist', null, vistos.map(v => h('li', null,
         h('span.hist__cuando', { text: v.t ? fecha(v.t) : '' }),
@@ -446,7 +461,7 @@
     let nivel = NIV.includes(a.nivel) ? a.nivel : (cat.nivel || 'A1');
     const libres = n => Object.entries(P.CAT).filter(([k, c]) => !ya.has(k) && c.idioma === idioma && c.nivel === n && (c.publico || 'adultos') === publico && !c.prueba).map(([k]) => k);
     const p = r.promedio, sig = NIV[NIV.indexOf(nivel) + 1];
-    if (p != null && p >= 80 && sig && libres(sig).length) return { tablero: libres(sig)[0], porque: T('esp.fi.sugSubir', { p, nivel: sig }) };
+    if (p != null && p >= 80 && r.entregadas >= 3 && sig && libres(sig).length) return { tablero: libres(sig)[0], porque: T('esp.fi.sugSubir', { p, nivel: sig }) };
     if (libres(nivel).length) return { tablero: libres(nivel)[0], porque: p != null && p < 60 ? T('esp.fi.sugReforzar', { p, nivel }) : T('esp.fi.sugSigue', { nivel }) };
     if (sig && libres(sig).length) return { tablero: libres(sig)[0], porque: T('esp.fi.sugSubir2', { nivel: sig }) };
     return { tablero: null, porque: T('esp.fi.sugNada') };
@@ -458,16 +473,23 @@
       x.comentario.escrito ? h('p', null, h('b', { text: T('esp.fi.comEscrito') + ': ' }), h('span', { text: x.comentario.escrito })) : null,
       x.comentario.oral ? h('p', null, h('b', { text: T('esp.fi.comOral') + ': ' }), h('span', { text: x.comentario.oral })) : null);
   }
-  function formComentario(x) {
+  const BORR = t => 'la-com:' + t;
+  function formComentario(x, abierto) {
     const id = 'c-' + x.tarea;
+    let b = {}; try { b = JSON.parse(localStorage.getItem(BORR(x.tarea)) || '{}') || {}; } catch (e) {}
     const esc = h('textarea', { id: id + '-e', rows: 3, maxlength: 1500, placeholder: T('esp.fi.comEscritoPh') });
     const ora = h('textarea', { id: id + '-o', rows: 3, maxlength: 1500, placeholder: T('esp.fi.comOralPh') });
+    esc.value = b.e || ''; ora.value = b.o || '';
+    /* borrador: lo escrito no se pierde si la ficha se vuelve a pintar o se cierra la página */
+    const guardar = () => { try { if (esc.value || ora.value) localStorage.setItem(BORR(x.tarea), JSON.stringify({ e: esc.value, o: ora.value })); else localStorage.removeItem(BORR(x.tarea)); } catch (e) {} };
+    esc.addEventListener('input', guardar); ora.addEventListener('input', guardar);
     const btn = boton('btn--primary btn--sm', 'send', T('esp.fi.comGuardar'), { type: 'submit' });
     const form = h('form.tk__com', { 'data-com': x.tarea, onsubmit: ev => { ev.preventDefault(); comentar(x, esc.value, ora.value, btn, form); } },
       h('div.field', null, h('label', { for: id + '-e', text: T('esp.fi.comEscrito') }), esc),
       h('div.field', null, h('label', { for: id + '-o', text: T('esp.fi.comOral') }), ora),
       btn);
-    return form;
+    return h('details.tk__plegar', { open: abierto || b.e || b.o ? '' : null },
+      h('summary.btn.btn--secondary.btn--sm', null, ico('send'), h('span', { text: T('esp.fi.comAbrir') })), form);
   }
   async function comentar(x, escrito, oral, btn, form) {
     if (!escrito.trim() && !oral.trim()) { avisar(T('esp.fi.comVacio'), false); return; }
@@ -475,8 +497,10 @@
     try {
       await E.comentarTarea(x.tarea, escrito, oral);
       x.comentario = { escrito: escrito.trim(), oral: oral.trim() };
+      try { localStorage.removeItem(BORR(x.tarea)); } catch (e) {}
       avisar(T('esp.fi.comGuardado'), true);
-      if (form && form.isConnected) form.replaceWith(comentarioHecho(x));
+      const caja = form && (form.closest('.tk__plegar') || form);
+      if (caja && caja.isConnected) caja.replaceWith(comentarioHecho(x));
     } catch (e) { fallo(e); } finally { btn.removeAttribute('aria-busy'); btn.disabled = false; }
   }
   async function dejarTarea(a, tablero, btn) {
@@ -561,7 +585,7 @@
       h('ul.gf__niveles', null, Object.entries(porNivel).map(([nv, v]) => {
         const t = v.vistos.length + v.faltan.length, p = t ? Math.round(100 * v.vistos.length / t) : 0;
         return h('li.gf__nivel', null,
-          h('div.gf__nivel-cab', null, h('b', { text: nv }), h('span', { text: T('esp.av.nivelN', { v: v.vistos.length, t }) })),
+          h('div.gf__nivel-cab', null, h('b', { text: nv }), h('span', { text: t === 1 ? T('esp.av.nivelUno', { v: v.vistos.length }) : T('esp.av.nivelN', { v: v.vistos.length, t }) })),
           barra(p),
           h('ul.gf__chips', null, v.vistos.map(n => h('li', { lang: lenguaDe(n), text: tituloDe(n) }))),
           v.faltan.length ? h('details.gf__faltan', null, h('summary', { text: T('esp.av.faltan', { n: v.faltan.length }) }),
@@ -585,7 +609,7 @@
     if (!avc) return c;
     if (!avc.serie.length) c.append(h('p.fs__vacio', { text: T('esp.av.vacio') }));
     const fila = h('div.fi__graficos');
-    if (avc.serie.length) fila.append(graficoSerie(avc.serie));
+    if (avc.serie.length >= 3) fila.append(graficoSerie(avc.serie));
     if (avc.porTipo.length) fila.append(graficoTipos(avc.porTipo));
     if (Object.keys(avc.porNivel).length) fila.append(graficoNiveles(avc.porNivel));
     if (fila.children.length) c.append(fila);
@@ -593,7 +617,7 @@
   }
 
   /* desde la ficha: abre la pestaña con el grupo de ese estudiante a la vista */
-  let enfocar = null;
+  let enfocar = null, tareaPre = null;
   function irAlGrupo(cont, sel) {
     if (!enfocar) return;
     const g = cont.querySelector(sel.replace('UID', CSS.escape(enfocar)));
@@ -627,7 +651,7 @@
       h('div.grupo__cab', null,
         avatar(g.a.nombre),
         h('a.grupo__nombre', { href: '#e=' + encodeURIComponent(g.a.uid), text: g.a.nombre || '—' }),
-        h('span.grupo__n', { text: T('esp.al.tablerosN', { a: g.todos.filter(x => x.completo).length, b: g.todos.length }) })),
+        h('span.grupo__n', { text: tablerosN(g.todos.filter(x => x.completo).length, g.todos.length) })),
       h('ul.tbs', null, g.tb.map(x => tableroItem(g.a.uid, x))))));
     av.append(cont);
     if (animar) cascada(cont.children);
@@ -651,20 +675,37 @@
     te.textContent = '';
     te.append(h('div.sec-cab', null, h('div', null, h('h2.esp__h', { text: T('esp.te.titulo') }), h('p.esp__lead', { text: T('esp.te.lead') }))));
     /* el único sitio para dejar una tarea: estudiante + tablero con práctica */
+    let desdeFicha = null;
     const conPractica = new Set(Array.isArray(window.PRACTICA_INDICE) ? window.PRACTICA_INDICE : []);
     const opT = Object.entries(P.CAT).filter(([n]) => conPractica.has(n))
       .sort(([, x], [, y]) => String(x.nivel).localeCompare(String(y.nivel)) || String(x.titulo).localeCompare(String(y.titulo), 'es'));
     if (S.lista.length && opT.length) {
-      const selE = h('select', { id: 'te-est' }, h('option', { value: '', text: '—' }), S.lista.map(a => h('option', { value: a.uid, text: a.nombre || '—' })));
-      const selT = h('select', { id: 'te-tablero' }, h('option', { value: '', text: '—' }), opT.map(([n, c]) => h('option', { value: n, text: c.nivel + ' · ' + c.titulo })));
+      const selE = h('select', { id: 'te-est' }, h('option', { value: '', text: T('esp.te.eligeEst') }), S.lista.map(a => h('option', { value: a.uid, text: a.nombre || '—' })));
+      const selT = h('select', { id: 'te-tablero' });
       const btnT = boton('btn--primary btn--sm', 'clipboard-check', T('esp.fi.tareaCrear'), { type: 'submit' });
+      /* solo los tableros del idioma que estudia, por nivel, y el que le toca ya elegido */
+      const llenarT = pre => {
+        const a = alumno(selE.value), antes = selT.value;
+        const lista = opT.filter(([, c]) => !a || !a.idioma || c.idioma === a.idioma);
+        selT.textContent = '';
+        selT.append(h('option', { value: '', text: T('esp.te.eligeTab') }));
+        NIVELES.forEach(nv => { const de = lista.filter(([, c]) => c.nivel === nv); if (de.length) selT.append(h('optgroup', { label: nv }, de.map(([n, c]) => h('option', { value: n, text: c.titulo })))); });
+        let v = pre || antes;
+        if (!pre && a) { const sug = sugerir(a, { hechas: [] }).tablero; if (sug && lista.some(([n]) => n === sug)) v = sug; }
+        selT.value = lista.some(([n]) => n === v) ? v : '';
+      };
+      selE.addEventListener('change', () => llenarT(null));
       if (enfocar && alumno(enfocar)) selE.value = enfocar;
+      if (tareaPre) { llenarT(tareaPre); tareaPre = null; enfocar = null; desdeFicha = btnT; } else llenarT(null);
       te.append(h('form.fs__form.te-nueva', { 'data-te-nueva': '', onsubmit: ev => { ev.preventDefault(); dejarTarea(alumno(selE.value), selT.value, btnT); } },
         h('div.field', null, h('label', { for: 'te-est', text: T('esp.te.estudiante') }), selE),
         h('div.field', null, h('label', { for: 'te-tablero', text: T('esp.fi.tareaTablero') }), selT), btnT));
     }
-    const con = S.tareas.filter(x => x.tareas.length);
-    if (!con.length) { te.append(vacio(S.tareas.length ? T('esp.te.ninguna') : T('esp.te.sinAlumnos'))); return; }
+    const con = S.tareas.filter(x => x.tareas.length).map((x, i) => [x, i])
+      .sort(([x, i], [y, j]) => (porCorregir(y.uid) > 0) - (porCorregir(x.uid) > 0) || i - j).map(([x]) => x);
+    /* desde «Dejarlo de tarea» en la ficha: el formulario ya lleno queda a la vista, listo para crear */
+    const alForm = () => { if (!desdeFicha) return; const b = desdeFicha; requestAnimationFrame(() => { window.scrollTo({ top: 0, behavior: 'auto' }); b.focus({ preventScroll: true }); }); };
+    if (!con.length) { te.append(vacio(S.tareas.length ? T('esp.te.ninguna') : T('esp.te.sinAlumnos'))); alForm(); return; }
     const abrir = con.length <= 3;
     const cont = h('div.grupos', null, con.map(x => {
       const hechas = x.tareas.filter(t => t.entregada).length;
@@ -682,6 +723,7 @@
     te.append(cont);
     if (animar) cascada(cont.children);
     irAlGrupo(te, '[data-te="UID"]');
+    alForm();
   }
 
   /* ---------- arranque ---------- */

@@ -331,3 +331,17 @@ html:not([data-sesion]) [data-solo-con-sesion] { display: none !important; }
 @media (hover: none) { .palabras__pista-raton { display: none; } .palabras__pista-toque { display: inline; } }
 .hero .mesa:hover .palabras__pista, .hero .mesa.activa .palabras__pista { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .hero .mesa__in, .fpal, .fpal__t { transition: none; } .hero .mesa:hover .mesa__in, .hero .mesa.activa .mesa__in { transform: none; } .hero .mesa:hover .fpal .fpal__n { animation: none; } }
+/* Mi espacio, 19-dic-2026 (revisión de experiencia): pendiente por corregir, corrección plegada,
+   número de errores que lleva a la revisión, papelera apartada del botón principal */
+.panel .chip--corregir { background: #DCEBFA; color: #0B4A8B; }
+.panel button.stat { font: inherit; text-align: left; cursor: pointer; width: 100%; }
+.panel .tk__plegar { padding-top: 12px; border-top: 1px solid var(--lb-linea); }
+.panel .tk__plegar > summary { list-style: none; display: inline-flex; width: auto; cursor: pointer; }
+.panel .tk__plegar > summary::-webkit-details-marker { display: none; }
+.panel .tk__plegar[open] > summary { display: none; }
+.panel .tk__plegar > .tk__com { border-top: 0; padding-top: 0; }
+.panel .tks--faltan { margin-bottom: 8px; }
+.panel .tb__acc { gap: 8px; }
+.panel .tb__acc .btn--peligro-t { margin-left: 8px; }
+.panel .tk__pt .chip { margin-left: 4px; }
+.panel .tb--sug .tb__acc { flex-wrap: wrap; }
