@@ -6,6 +6,7 @@ window.PRACTICA_INDICE = [
   "a2-en-el-medico",
   "a2-los-juegos-de-antes",
   "b1-la-entrevista",
+  "b1-ya-supiste",
   "b2-redes-a-debate",
   "c1-mediar-entre-vecinos",
   "c2-frases-hechas"
@@ -17,6 +18,7 @@ window.PRACTICA_META = {
   "a2-en-el-medico": {"tematica": "salud", "nivel": "A2", "items": 36},
   "a2-los-juegos-de-antes": {"tematica": "ocio", "nivel": "A2", "items": 36},
   "b1-la-entrevista": {"tematica": "trabajo", "nivel": "B1", "items": 36},
+  "b1-ya-supiste": {"tematica": "noticias", "nivel": "B1", "items": 36},
   "b2-redes-a-debate": {"tematica": "opiniones", "nivel": "B2", "items": 37},
   "c1-mediar-entre-vecinos": {"tematica": "casa", "nivel": "C1", "items": 35},
   "c2-frases-hechas": {"tematica": "relatos", "nivel": "C2", "items": 33}
