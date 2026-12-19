@@ -844,7 +844,7 @@
     window.addEventListener('keydown', e => {
       if (CERRADA || e.ctrlKey || e.metaKey || e.altKey || esCampo(e.target)) return;
       /* dentro de un juego (Lino) las flechas mueven al personaje: no se cortan */
-      if ((e.target && e.target.closest && e.target.closest('.av-host, .juego-teclas')) || document.querySelector('#escena .av-esc, #lamina .av-esc')) return;
+      if ((e.target && e.target.closest && e.target.closest('.av-host, .juego-teclas')) || document.querySelector('#escena .av-esc, #lamina .av-esc, .doble.activa .av-esc')) return;
       if (/^(ArrowLeft|ArrowRight|PageUp|PageDown|Home|End)$/.test(e.key)) frena(e);
     }, true);
   }
