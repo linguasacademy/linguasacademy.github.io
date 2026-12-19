@@ -116,7 +116,7 @@
     const box = ta.closest('.ej') || ta.parentElement;
     const c = $('.contador', box); if (c) c.textContent = n + ' ' + PAL[estado.l];
     $$('.chequeo li[data-re]', box).forEach(li => {
-      let ok = false; try { ok = new RegExp(li.dataset.re).test(t); } catch (e) {}
+      let ok = false; try { const re = new RegExp(li.dataset.re); ok = re.test(t) || re.test(ta.value.toLowerCase()); } catch (e) {}
       li.classList.toggle('si', ok);
     });
   }
