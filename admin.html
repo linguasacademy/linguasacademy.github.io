@@ -32,7 +32,7 @@
 .proteger h2 { font-size: 32px; }
 .proteger code { font-family: var(--f-mono, monospace); font-size: .9em; }
 </style>
-<link rel="stylesheet" href="assets/libro-sitio.css?v=2026121901">
+<link rel="stylesheet" href="assets/libro-sitio.css?v=2026121902">
 </head>
 <body>
 <header class="nav">
@@ -41,8 +41,11 @@
     <a class="brand" href="./" aria-label="Lingua's Academy, inicio" data-i18n-aria="nav.marca"><img src="assets/logo/logo-animado.svg" alt="" width="40" height="40"><span>Lingua's Academy</span></a>
     <nav aria-label="Plataforma" data-i18n-aria="nav.plataforma">
       <ul class="nav__links">
-        <li><a href="tableros.html" data-i18n="nav.catalogo">Catálogo</a></li>
-        <li><a href="admin.html" aria-current="page" data-i18n="nav.solicitudes">Solicitudes</a></li>
+        <li><a href="tableros.html" data-fila="tableros" data-i18n="nav.tableros">Tableros</a></li>
+        <li><a href="panel.html#estudiantes" data-fila="estudiantes" data-i18n="esp.tab.estudiantes">Estudiantes</a></li>
+        <li><a href="panel.html#avance" data-fila="avance" data-i18n="esp.tab.avance">Avance</a></li>
+        <li><a href="panel.html#tareas" data-fila="tareas" data-i18n="esp.tab.tareas">Tareas</a></li>
+        <li data-solo-admin><a href="admin.html" data-fila="solicitudes" data-i18n="nav.solicitudes">Solicitudes</a></li>
       </ul>
     </nav>
     <div class="nav__actions">
@@ -53,8 +56,11 @@
   </div>
 </header>
 <div class="sheet" id="menu" hidden>
-  <a href="tableros.html" data-i18n="nav.catalogo">Catálogo</a>
-  <a href="admin.html" data-i18n="nav.solicitudes">Solicitudes</a>
+  <a href="tableros.html" data-fila="tableros" data-i18n="nav.tableros">Tableros</a>
+  <a href="panel.html#estudiantes" data-fila="estudiantes" data-i18n="esp.tab.estudiantes">Estudiantes</a>
+  <a href="panel.html#avance" data-fila="avance" data-i18n="esp.tab.avance">Avance</a>
+  <a href="panel.html#tareas" data-fila="tareas" data-i18n="esp.tab.tareas">Tareas</a>
+  <a href="admin.html" data-fila="solicitudes" data-solo-admin data-i18n="nav.solicitudes">Solicitudes</a>
   <button class="btn btn--secondary" type="button" data-salir data-i18n="nav.salir">Salir</button>
 </div>
 
@@ -182,5 +188,6 @@
   }
 })();
 </script>
+<script src="assets/fila-profe.js?v=2026121901"></script>
 </body>
 </html>

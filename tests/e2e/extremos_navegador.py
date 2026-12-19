@@ -78,18 +78,18 @@ def panel(nav, base):
         page.goto(base + "/panel.html")
         expect(page.locator("[data-al-vacio]")).to_be_visible()
         revisar(page, f"panel vacio {ancho}")
-        for pestana in ("Tareas", "Grupos", "Avance"):
-            tab = page.get_by_role("tab", name=pestana)
-            if tab.count():
-                tab.click()
-                revisar(page, f"panel {pestana} vacio {ancho}")
+        # las pestañas del panel están en la fila de arriba (19-dic-2026): se llega por el hash
+        for pestana in ("tareas", "avance"):
+            page.goto(base + "/panel.html#" + pestana)
+            expect(page.locator("#p-" + pestana)).to_be_visible()
+            revisar(page, f"panel {pestana} vacio {ancho}")
 
         t = tn.api(base, "arbol")
         t["alumnos"] = {"profe1": {"est1": {"nombre": SIN_ESPACIOS, "unido": 1764000000000},
                                    "est2": {"nombre": MARCADO, "unido": 1764100000000}}}
         tn.api(base, "semilla", {"arbol": t})
+        page.goto(base + "/panel.html#estudiantes")
         page.reload()
-        page.get_by_role("tab", name="Estudiantes").click()
         expect(page.locator("[data-alumno]")).to_have_count(2)
         expect(page.locator("[data-alumno='est2']")).to_contain_text("<b>Ana</b>")
         revisar(page, f"panel estudiantes {ancho}")

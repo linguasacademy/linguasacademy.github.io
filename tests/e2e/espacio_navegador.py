@@ -70,9 +70,16 @@ def esperar(page, base, ruta, valor, ms=4000):
 
 
 def pestana(page, nombre):
-    tab = page.get_by_role("tab", name=nombre)
-    tab.click()
-    expect(tab).to_have_attribute("aria-selected", "true")
+    """Las pestañas del panel están en la fila de arriba (19-dic-2026); en el teléfono, en el menú."""
+    clave = {"Estudiantes": "estudiantes", "Avance": "avance", "Tareas": "tareas"}[nombre]
+    fila = page.locator('.nav__links a[data-fila="' + clave + '"]')
+    if fila.is_visible():
+        fila.click()
+    else:
+        page.locator(".menu-btn").click()
+        page.locator('#menu a[data-fila="' + clave + '"]').click()
+    expect(fila).to_have_attribute("aria-current", "page")
+    expect(page.locator("#p-" + clave)).to_be_visible()
 
 
 def estudiantes(browser, base):
@@ -82,7 +89,7 @@ def estudiantes(browser, base):
     ctx = tn.contexto(browser, base, PROFE)
     page = ctx.new_page()
     page.goto(base + "/panel.html")
-    expect(page.get_by_role("tab", name="Estudiantes")).to_have_attribute("aria-selected", "true")
+    expect(page.locator('.nav__links a[data-fila="estudiantes"]')).to_have_attribute("aria-current", "page")
     expect(page.locator("[data-al-vacio]")).to_be_visible()
     assert page.locator("[data-inv-url]").count() == 0, "ya no hay enlace de invitación"
     assert page.get_by_text("Lo que entregaron tus estudiantes").count() == 0
@@ -247,8 +254,8 @@ def avance(browser, base):
     ctx = tn.contexto(browser, base, PROFE)
     page = ctx.new_page()
     page.goto(base + "/panel.html#agenda")
-    expect(page.get_by_role("tab", name="Avance")).to_have_attribute("aria-selected", "true")
-    assert page.get_by_role("tab", name="Agenda").count() == 0
+    expect(page.locator('.nav__links a[data-fila="avance"]')).to_have_attribute("aria-current", "page")
+    assert page.locator('[data-fila="agenda"]').count() == 0
     expect(page.locator("[data-av-vacio]")).to_contain_text("Estudiante")
     sin_desborde(page, "avance vacío 1366")
     ctx.close()
@@ -416,7 +423,7 @@ def errores_y_avance(browser, base):
     ctx = tn.contexto(browser, base, PROFE)
     page = ctx.new_page()
     page.goto(base + "/panel.html#tareas")
-    expect(page.get_by_role("tab", name="Tareas")).to_have_attribute("aria-selected", "true")
+    expect(page.locator('.nav__links a[data-fila="tareas"]')).to_have_attribute("aria-current", "page")
     vale = page.locator("[data-te='est1']")
     expect(vale).to_contain_text("2 errores")
     expect(vale).to_contain_text("Ayer yo ___ al cine.")

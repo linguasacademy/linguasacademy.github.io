@@ -245,9 +245,8 @@ def main() -> int:
             ctx = tn.contexto(b, base, usuario=tn.PROFE)
             page = ctx.new_page()
             page.goto(base + "/panel.html#agenda")
-            tab = page.get_by_role("tab", name="Avance")
-            expect(tab).to_have_attribute("aria-selected", "true")
-            assert page.get_by_role("tab", name="Agenda").count() == 0
+            expect(page.locator('.nav__links a[data-fila="avance"]')).to_have_attribute("aria-current", "page")
+            assert page.locator('[data-fila="agenda"]').count() == 0
             expect(page.locator("[data-avance]")).to_have_count(2)
             fila = page.locator("[data-avance='est1/" + TABLERO + "']")
             expect(page.locator("#p-avance section").filter(has=fila)).to_contain_text("Valentina Ríos")

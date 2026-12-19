@@ -148,7 +148,7 @@ def main():
             cat = cp.new_page()
             cat.goto(base + "/tableros.html")
             expect(cat.locator(f".t__accion--abrir[href='{TABLERO}.html']")).to_be_visible()
-            expect(cat.locator(".nav__links a[href^='panel.html']")).to_be_visible()
+            expect(cat.locator(".nav__links a[href^='panel.html']").first).to_be_visible()
             btn = cat.locator(f"[data-tarea='{TABLERO}']")
             assert "Crear una tarea" in btn.get_attribute("title")
             btn.click()
@@ -180,7 +180,7 @@ def main():
             # ---------- 2. El panel ya no lista las tareas por separado (9 dic. 2026): todo va por estudiante ----------
             panel = cp.new_page()
             panel.goto(base + "/panel.html#tareas")
-            expect(panel.get_by_role("tab", name="Tareas")).to_have_attribute("aria-selected", "true")
+            expect(panel.locator('.nav__links a[data-fila="tareas"]')).to_have_attribute("aria-current", "page")
             expect(panel.locator("#p-tareas h2").first).to_have_text("Tareas y errores")
             assert panel.locator(".tl__btn").count() == 0 and panel.get_by_text("Lo que entregaron tus estudiantes").count() == 0
             assert panel.locator("meta[name='robots'][content='noindex']").count() == 1

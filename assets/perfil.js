@@ -61,7 +61,8 @@
       dejar_si: 'Sí, dejar a {profe}',
       cancelar: 'Cancelar',
       aviso_vencida: 'Ese enlace ya no sirve, pero ya estás en la clase.',
-      mi_perfil: 'Mi perfil',
+      mi_perfil: 'Mi clase',
+      practicar_nav: 'Practicar',
       entrar_titulo: 'Tu perfil',
       entrar_texto: 'Entra con la cuenta de Google con la que te uniste a tu clase.',
       entrar_google: 'Entrar con Google',
@@ -161,7 +162,8 @@
       dejar_si: 'Yes, leave {profe}',
       cancelar: 'Cancel',
       aviso_vencida: 'That link no longer works, but you’re already in the class.',
-      mi_perfil: 'My profile',
+      mi_perfil: 'My class',
+      practicar_nav: 'Practice',
       entrar_titulo: 'Your profile',
       entrar_texto: 'Sign in with the Google account you used to join your class.',
       entrar_google: 'Sign in with Google',
@@ -236,7 +238,8 @@
       dejar_si: 'Sim, sair da turma de {profe}',
       cancelar: 'Cancelar',
       aviso_vencida: 'Esse link não funciona mais, mas você já está na turma.',
-      mi_perfil: 'Meu perfil',
+      mi_perfil: 'Minha aula',
+      practicar_nav: 'Praticar',
       entrar_titulo: 'Seu perfil',
       entrar_texto: 'Entre com a conta do Google que você usou para entrar na turma.',
       entrar_google: 'Entrar com o Google',
@@ -278,6 +281,7 @@
   }
   function soltar() {
     activo = false; pintarVista = null; ponerPista(null);
+    rotularEnlace();
     main.textContent = '';
     if (W.LinguasPractica) W.LinguasPractica.pintar();
   }
@@ -508,6 +512,10 @@
     main.append(h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '' },
       aviso ? h('p.perfil__aviso', { role: 'status', 'data-perfil-aviso': '', text: aviso }) : null,
       h('h1.pr-h1', { text: t('hola', { nombre: pila }) }),
+      /* las clases las agenda Preply: la sección solo aparece si hay alguna próxima en la plataforma */
+      proximas.length ? seccion(t('proxima'), 'data-pf-clases',
+        [clase(proximas[0], true), proximas.length > 1 ? h('h3.pf__sub', { text: t('siguientes') }) : null,
+         proximas.length > 1 ? h('ul.pf__lista', null, proximas.slice(1).map(x => clase(x, false))) : null]) : null,
       h('div.pf__cifras', { 'data-pf-cifras': '' },
         cifra('clases', String(c.clases), t('cifra_clases')),
         cifra('temas', String(c.temas), t('cifra_temas')),
@@ -519,10 +527,6 @@
            P.hechas.length ? h('h3.pf__sub', { text: t('hechas') }) : null,
            P.hechas.length ? h('ul.pf__lista', null, P.hechas.map(itemTarea)) : null]
         : h('p.pr-muted', { text: t('sin_tareas_det') })),
-      /* las clases las agenda Preply: la sección solo aparece si hay alguna próxima en la plataforma */
-      proximas.length ? seccion(t('proxima'), 'data-pf-clases',
-        [clase(proximas[0], true), proximas.length > 1 ? h('h3.pf__sub', { text: t('siguientes') }) : null,
-         proximas.length > 1 ? h('ul.pf__lista', null, proximas.slice(1).map(x => clase(x, false))) : null]) : null,
       serie.length >= 2 ? seccion(t('avance'), 'data-pf-serie', grafica(serie)) : null,
       seccion(t('manejas'), 'data-pf-manejas', manejas.length
         ? [h('p.pr-muted', { text: t('manejas_texto') }),
@@ -571,10 +575,7 @@
             onclick: () => { dejando = x.uid; repintarYFoco('[data-pf-profe="' + x.uid + '"] .pf__dejar .pb--ghost'); } }));
         }
         return li;
-      }))),
-      h('div.perfil__acc', null,
-        h('a.pb.pb--sec', { href: 'estudiantes.html?repaso=1', text: t('practicar') }),
-        h('button.pb.pb--ghost', { type: 'button', text: t('salir'), onclick: async () => { ponerPista(null); await W.LA.salir().catch(() => {}); location.replace('estudiantes.html'); } }))));
+      })))));
   }
   function repintarYFoco(sel) {
     main.textContent = ''; pintarVista();
@@ -591,14 +592,27 @@
   }
 
   /* «Mi perfil» en la cabecera de estudiantes.html */
-  function rotularEnlace() { const a = D.querySelector('[data-perfil-link]'); if (a) a.textContent = t('mi_perfil'); }
+  /* Fila de arriba del lado estudiante (19-dic-2026): Mi clase · Practicar · Salir */
+  function rotularEnlace() {
+    const a = D.querySelector('[data-perfil-link]'), b = D.querySelector('[data-practicar-link]'), x = D.querySelector('[data-salir-est]');
+    if (a) a.textContent = t('mi_perfil');
+    if (b) b.textContent = t('practicar_nav');
+    if (x) { x.textContent = t('salir'); x.hidden = !pista(); }
+    [a, b].forEach(el => el && el.removeAttribute('aria-current'));
+    const en = activo ? a : b;
+    if (en) en.setAttribute('aria-current', 'page');
+  }
+  D.addEventListener('click', async e => {
+    if (!e.target.closest('[data-salir-est]')) return;
+    ponerPista(null); await W.LA.salir().catch(() => {}); location.replace('estudiantes.html');
+  });
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', rotularEnlace); else rotularEnlace();
 
   W.LA_PERFIL = {
     toma(m) {
       if (INVITA == null && ENLACE == null && !PEDIR && (LIBRE || !pista())) return false;
       main = m; activo = true;
-      arrancar();
+      arrancar(); rotularEnlace();
       return true;
     },
     activo: () => activo,

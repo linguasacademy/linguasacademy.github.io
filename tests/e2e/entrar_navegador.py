@@ -5,7 +5,7 @@ Uso: python3 tests/e2e/entrar_navegador.py
 - entrar.html#crear muestra «Crear cuenta» solo con «Continuar con Google» (sin correo ni contraseña).
 - entrar.html muestra Google arriba y el formulario de correo y contraseña debajo.
 - Se pasa de una a otra con un enlace, y el hash (#crear) acompaña el cambio.
-- «Registrarse» del menú lleva a entrar.html#crear.
+- La cabecera no repite «Registrarse»: crear la cuenta se hace en entrar.html#crear.
 - Sin desborde horizontal en 390×844 y 1366×800, en es / en / pt.
 Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome (la prueba se omite).
 """
@@ -95,11 +95,11 @@ def main() -> int:
             for lengua in ("es", "en", "pt"):
                 for ancho, alto in ((390, 844), (1366, 800)):
                     recorrer(page, base, lengua, ancho, alto)
-            # «Registrarse» lleva a la pantalla de crear cuenta
+            # La cabecera pública ya no repite «Registrarse» (auditoría 19-dic-2026): crear cuenta está en entrar.html
             for pagina in ("index.html", "entrar.html", "suscripcion.html", "404.html"):
                 page.goto(base + "/" + pagina)
-                hrefs = page.eval_on_selector_all('a[data-i18n="nav.registrarse"]', "as => as.map(a => a.getAttribute('href'))")
-                assert hrefs and all(re.search(r"entrar\.html(\?[^#]*)?#crear$", h) for h in hrefs), f"{pagina}: {hrefs}"
+                n = page.locator('.nav a[data-i18n="nav.registrarse"], #menu a[data-i18n="nav.registrarse"]').count()
+                assert n == 0, f"{pagina}: «Registrarse» repetido en la cabecera ({n})"
             assert not errores, errores
             nav.close()
     finally:

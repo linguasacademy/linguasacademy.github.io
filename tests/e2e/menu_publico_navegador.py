@@ -2,16 +2,15 @@
 """Prueba de navegador del menú de las páginas públicas (index, entrar, suscripción, 404).
 
 Uso: python3 tests/e2e/menu_publico_navegador.py
-- El menú de arriba (escritorio y teléfono) solo ofrece «Estudiante» y «Profesor»: «Tableros»
-  queda dentro del espacio del profe.
-- Sin sesión se ve «Registrarse»; con la sesión abierta desaparece del menú de escritorio y del
-  menú del teléfono, también en la 404 (que no carga Firebase y se guía por el perfil guardado).
-  Con sesión tampoco queda el enlace de la cuenta («Entrar» / «Mis tableros»): sobra junto a «Profesor».
+- Auditoría del 19-dic-2026: la cabecera pública no repite los botones de la portada. Sin sesión no
+  tiene enlaces ni «Registrarse», solo «Entrar»; con la sesión del profe ofrece «Tableros».
+- Con la sesión abierta desaparece el enlace de la cuenta («Entrar»), también en la 404 (que no carga
+  Firebase y se guía por el perfil guardado).
 - Catálogo y Mi espacio son del profe: sin enlace a la zona de estudiantes y sin «Inicio» en el
   menú del teléfono (el logo ya lleva al inicio).
 - En todas las páginas, el botón del menú del teléfono es el ícono (tres rayas), sin la palabra «Menú»,
   y cabe en su caja también a 320 px; al abrirlo cambia su etiqueta para el lector de pantalla.
-- En el espacio del profe, las tres pestañas (Estudiantes, Agenda, Tareas) caben enteras a 320 px.
+- El lado profe tiene una sola fila arriba: Tableros · Estudiantes · Avance · Tareas (en el teléfono, en el menú).
 Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
 """
 from __future__ import annotations
@@ -39,11 +38,9 @@ def solo_perfiles(browser, base):
     page = ctx.new_page()
     for ruta in PAGINAS:
         page.goto(base + ruta)
-        textos = page.locator(".nav__links a").all_inner_texts()
-        assert textos == ["Estudiante", "Profesor"], f"{ruta}: menú de arriba {textos}"
-        en_hoja = [t.strip() for t in page.locator("#menu > a:not(.btn):not(.sheet__sec)").all_text_contents()]
-        assert en_hoja == ["Estudiante", "Profesor"], f"{ruta}: menú del teléfono {en_hoja}"
-        expect(page.locator(".nav .nav__registro")).to_be_visible()
+        visibles = [a.inner_text().strip() for a in page.locator(".nav__links a").all() if a.is_visible()]
+        assert visibles == [], f"{ruta}: la cabecera pública sin sesión no lleva enlaces {visibles}"
+        assert page.locator(".nav .nav__registro").count() == 0, f"{ruta}: «Registrarse» repetido"
     ctx.close()
 
 
@@ -97,17 +94,27 @@ def boton_del_menu(browser, base):
             ctx.close()
 
 
-def pestanas_caben(browser, base):
-    for ancho, lengua in ((320, "es"), (390, "es"), (320, "en"), (320, "pt")):
+def fila_del_profe(browser, base):
+    """Tableros · Estudiantes · Avance · Tareas arriba, la pestaña actual marcada, y el hash cambia la vista."""
+    ctx = tn.contexto(browser, base, usuario=tn.PROFE, ancho=1366, alto=800, movil=False)
+    page = ctx.new_page()
+    for ruta, actual in (("/tableros.html", "Tableros"), ("/panel.html", "Estudiantes"), ("/panel.html#avance", "Avance"), ("/panel.html#tareas", "Tareas")):
+        page.goto(base + ruta)
+        fila = page.locator(".nav__links a[data-fila]")
+        expect(fila.nth(3)).to_be_visible(timeout=6000)
+        textos = [a.inner_text().strip() for a in fila.all() if a.is_visible()]
+        assert textos == ["Tableros", "Estudiantes", "Avance", "Tareas"], f"{ruta}: fila {textos}"
+        expect(page.locator(".nav__links a[aria-current]")).to_have_text(actual)
+        if ruta.startswith("/panel.html#"):
+            expect(page.locator("#p-" + ruta.split("#")[1])).to_be_visible()
+    ctx.close()
+    for ancho in (320, 390):
         ctx = tn.contexto(browser, base, usuario=tn.PROFE, ancho=ancho, alto=740, movil=True)
         page = ctx.new_page()
-        page.goto(base + "/panel.html?lang=" + lengua)
-        expect(page.locator(".pest__tab").last).to_be_visible()
-        r = page.evaluate("(() => { const p = document.querySelector('.pest'); const q = p.getBoundingClientRect();"
-                          " return [...p.querySelectorAll('.pest__tab')].map(t => { const b = t.getBoundingClientRect();"
-                          " return [t.textContent.trim(), b.left >= q.left - 1 && b.right <= q.right + 1]; }); })()")
-        cortadas = [t for t, cabe in r if not cabe]
-        assert not cortadas, f"panel {ancho} {lengua}: pestañas cortadas {cortadas}"
+        page.goto(base + "/panel.html")
+        page.locator(".menu-btn").click()
+        textos = [a.inner_text().strip() for a in page.locator("#menu a[data-fila]").all() if a.is_visible()]
+        assert textos == ["Tableros", "Estudiantes", "Avance", "Tareas"], f"menú {ancho}: {textos}"
         ctx.close()
 
 
@@ -120,7 +127,7 @@ def main() -> int:
             sin_registro_con_sesion(browser, base)
             espacio_del_profe(browser, base)
             boton_del_menu(browser, base)
-            pestanas_caben(browser, base)
+            fila_del_profe(browser, base)
             browser.close()
     finally:
         proc.terminate()

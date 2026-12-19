@@ -219,13 +219,13 @@ def panel(b, base):
     expect(page.locator("[data-fi-registro]")).to_contain_text("Registrado con Google")
     assert page.locator("[data-nombre]").count() == 0, "el nombre de la persona ya no va en la barra de arriba"
     # Avance: el tablero con su barra
-    page.get_by_role("tab", name="Avance").click()
+    page.locator('.nav__links a[data-fila="avance"]').click()
     fila = page.locator("[data-avance]").filter(has_text="Pase, por favor")
     expect(fila).to_contain_text("Julián Pérez")
     expect(fila.get_by_role("img", name="Va en la 3 de 8")).to_be_visible()
     assert "medias" not in page.locator("[data-esp-avance]").inner_text()
     # Tareas: cada estudiante con lo que ha entregado y lo que le falta
-    page.get_by_role("tab", name="Tareas").click()
+    page.locator('.nav__links a[data-fila="tareas"]').click()
     suyo = page.locator("[data-te='" + MANUAL + "']")
     expect(suyo).to_contain_text("Julián Pérez")
     expect(suyo).to_contain_text("2 de 3 entregadas")
