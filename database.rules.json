@@ -229,6 +229,22 @@
         "para": {
           ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9]{1,128}$/)"
         },
+        "comentario": {
+          ".write": "auth != null && auth.provider !== 'anonymous' && root.child('tareas').child($c).child('dueno').val() === auth.uid",
+          ".validate": "newData.hasChildren(['fecha'])",
+          "escrito": {
+            ".validate": "newData.isString() && newData.val().length <= 1500"
+          },
+          "oral": {
+            ".validate": "newData.isString() && newData.val().length <= 1500"
+          },
+          "fecha": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
         "$other": {
           ".validate": false
         }
@@ -530,6 +546,25 @@
                 ".validate": false
               }
             }
+          }
+        }
+      }
+    },
+    "audios": {
+      "$c": {
+        ".read": "auth != null && root.child('tareas').child($c).child('dueno').val() === auth.uid",
+        "$u": {
+          ".read": "auth != null && (auth.uid === $u || root.child('tareas').child($c).child('dueno').val() === auth.uid)",
+          ".write": "auth != null && ((newData.exists() && auth.uid === $u && root.child('tareas').child($c).child('dueno').exists()) || (!newData.exists() && (auth.uid === $u || root.child('tareas').child($c).child('dueno').val() === auth.uid)))",
+          ".validate": "newData.hasChildren(['d', 'fecha'])",
+          "d": {
+            ".validate": "newData.isString() && newData.val().beginsWith('data:audio/') && newData.val().length <= 420000"
+          },
+          "fecha": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
           }
         }
       }

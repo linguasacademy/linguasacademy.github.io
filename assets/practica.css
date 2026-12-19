@@ -724,3 +724,9 @@ body.pr-v2 .pr-practica .pr-op--foto img { max-height: 26vh; }
   .pr-sopa__tablero, body.pr-v2 .pr-sopa__tablero { --cel: clamp(26px, calc((100vw - 60px - 3px * (var(--n) - 1)) / var(--n)), 56px); }
   .pr-sopa__tablero .pr-celda { font-size: calc(var(--cel) * .5); }
 }
+/* grabación de voz para el profe, antes de «Entregar» */
+.pr-grab { display: grid; gap: 8px; justify-items: start; margin-bottom: 14px; padding: 14px 16px; background: #fff6cc; border-left: 6px solid #ffd93b; }
+.pr-grab .pr-mini { margin: 0; color: #1d1d1f; }
+.pr-grab__oir { width: 100%; max-width: 420px; }
+.pr-grab__nota { margin: 0; font-size: 15px; color: #5f6368; }
+.pr-grab__nota:empty { display: none; }

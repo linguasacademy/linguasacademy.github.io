@@ -286,3 +286,20 @@ html:not([data-sesion]) [data-solo-con-sesion] { display: none !important; }
 .perfil__app { display: grid; gap: 10px; justify-items: start; padding: 14px 16px; background: #fff6cc; border-left: 6px solid var(--lb-amarillo); }
 .perfil__app p { margin: 0; }
 .perfil__app-ok:empty { display: none; }
+/* perfil del estudiante: comentarios del profe en cada tarea */
+.pf__tarea > .pf__com { grid-column: 1 / -1; } .pf__com { display: grid; gap: 6px; margin-top: 6px; padding: 10px 12px; background: var(--lb-azul-suave); border-left: 4px solid var(--lb-azul); }
+.pf__com p { margin: 0; }
+/* ficha: revisión de tareas con comentarios y tablero sugerido */
+.panel .fs__sub { margin: 4px 0 0; font: 700 15px/1.3 Arial, Helvetica, sans-serif; color: var(--lb-tinta); }
+.panel .tk__com { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--lb-linea); }
+.panel .tk__com .field { display: grid; gap: 4px; }
+.panel .tk__com label { font-size: 14px; font-weight: 700; color: var(--lb-azul); }
+.panel .tk__com textarea { width: 100%; font: 16px/1.4 Arial, Helvetica, sans-serif; padding: 8px 10px; resize: vertical; }
+.panel .tk__com .btn { justify-self: start; }
+.panel .tb--sug { background: #fff6cc; border-left: 6px solid var(--lb-amarillo); padding: 12px 14px; }
+.panel .fi__cols { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+@media (max-width: 899px) { .panel .fi__cols { grid-template-columns: minmax(0, 1fr); } }
+.panel .tb--sug { grid-template-columns: auto minmax(0, 1fr); } .panel .tb--sug .tb__acc { grid-column: 1 / -1; justify-self: start; grid-row: auto; order: 3; }
+.panel .tk__voz { display: grid; gap: 6px; } .panel .tk__voz audio { width: 100%; max-width: 420px; }
+.panel .tk__hecho { display: grid; gap: 6px; padding: 10px 12px; background: var(--lb-azul-suave); border-left: 4px solid var(--lb-azul); }
+.panel .tk__hecho p { margin: 0; } .panel .tk__hecho .tk__h { display: flex; align-items: center; gap: 6px; color: var(--lb-azul); font-weight: 700; }

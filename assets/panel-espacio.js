@@ -22,6 +22,7 @@
     'calendar-plus': '<path d="M8 2v4"/><path d="M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18"/><path d="M16 19h6"/><path d="M19 16v6"/>',
     'calendar': '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
     'play': '<polygon points="6 3 20 12 6 21 6 3"/>',
+    'send': '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
     'circle-check': '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
     'circle-dashed': '<path d="M10.1 2.18a9.93 9.93 0 0 1 3.8 0"/><path d="M17.6 3.71a9.95 9.95 0 0 1 2.69 2.7"/><path d="M21.82 10.1a9.93 9.93 0 0 1 0 3.8"/><path d="M20.29 17.6a9.95 9.95 0 0 1-2.7 2.69"/><path d="M13.9 21.82a9.94 9.94 0 0 1-3.8 0"/><path d="M6.4 20.29a9.95 9.95 0 0 1-2.69-2.7"/><path d="M2.18 13.9a9.93 9.93 0 0 1 0-3.8"/><path d="M3.71 6.4a9.95 9.95 0 0 1 2.7-2.69"/>',
     'message-square': '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
@@ -198,7 +199,7 @@
   const metaAlumno = a => [a.idioma ? may(T('cat.idioma.' + a.idioma)) : null, a.nivel || null].filter(Boolean).join(' · ');
 
   /* Una tarea con su puntaje y todos sus errores (pestaña Tareas y ficha) */
-  function tareaItem(x) {
+  function tareaItem(x, detalle) {
     const lengua = x.lengua || lenguaDe(x.tablero);
     const p = pct(x.aciertos, x.total);
     const cab = h('div.tk__cab', null,
@@ -216,7 +217,7 @@
             copiar(url).then(() => avisar(T('panel.copiado'), true), () => avisar(T('panel.copiarFallo', { url }), false));
           } })));
     const li = h('li.tk' + (x.entregada ? '' : '.tk--falta'), { 'data-tarea': x.tarea }, cab);
-    if (!x.entregada) return li;
+    if (!x.entregada || !detalle) return li;
     const cuerpo = h('div.tk__cuerpo');
     if (x.errores.length) {
       cuerpo.append(h('ul.errs', { 'aria-label': T('panel.errores') }, x.errores.map(e => h('li', null,
@@ -346,11 +347,6 @@
 
   function construirFicha(a) {
     const uid = a.uid, d = ficha.datos, r = resumen(uid);
-    const todos = Object.entries(P.CAT);
-    const ordenar = l => l.slice().sort(([, x], [, y]) => (x.idioma === a.idioma ? 0 : 1) - (y.idioma === a.idioma ? 0 : 1) ||
-      String(x.nivel).localeCompare(String(y.nivel)) || String(x.titulo).localeCompare(String(y.titulo), 'es'));
-    const opcionesTablero = (l, id) => h('select', { id }, h('option', { value: '', text: '—' }),
-      ordenar(l).map(([n, c]) => h('option', { value: n, text: c.nivel + ' · ' + c.titulo + (a.idioma && c.idioma !== a.idioma ? ' (' + String(c.idioma).toUpperCase() + ')' : '') })));
 
     /* cabecera */
     const cab = h('header.fi__cab', null,
@@ -373,25 +369,7 @@
       stat(r.promedio != null ? r.promedio + ' %' : '—', T('esp.fi.statPromedio')),
       stat(r.entregadas + '/' + r.tareas, T('esp.fi.statTareas'), 'tareas'),
       stat(r.completos + '/' + r.tableros, T('esp.fi.statTableros'), 'avance'),
-      stat(String(r.errores), T('esp.fi.statErrores'), 'tareas'));
-
-    /* próxima clase: el profe le asigna el tablero que sigue; al abrirlo con su nombre queda como hecha */
-    const fechaP = h('input', { id: 'fi-prox-fecha', type: 'date' });
-    const selP = opcionesTablero(todos, 'fi-prox-tablero');
-    const btnP = boton('btn--secondary btn--sm', 'calendar-plus', T('esp.fi.proximaAsignar'), { type: 'submit' });
-    const proxima = seccion('proximas', 'calendar-plus', T('esp.fi.proxima'),
-      d.proximas.length ? h('ul.tbs', null, d.proximas.map(c => h('li.tb.tb--prox', { 'data-nivel': nivelDe(c.tablero) || null },
-        h('span.tb__niv', { text: nivelDe(c.tablero) || '·', 'aria-hidden': 'true' }),
-        h('div.tb__que', null, tituloTablero(c.tablero, null, { class: 'tb__t' }),
-          h('span.tb__meta', { text: c.inicio > Date.now() + 60000 ? E.fechaLocal(c.inicio, c.zona) : T('esp.fi.proximaSinFecha') })),
-        h('div.tb__acc', null,
-          h('a.btn.btn--primary.btn--sm', { href: c.tablero + '.html?con=' + encodeURIComponent(uid) }, ico('play'), h('span', { text: T('esp.fi.proximaAbrir') })),
-          boton('btn--ghost btn--sm btn--peligro-t btn--solo', 'trash-2', '', { 'aria-label': T('esp.fi.proximaQuitar'), title: T('esp.fi.proximaQuitar'),
-            onclick: () => quitarProxima(c) }))))) : h('p.fs__ayuda', { text: T('esp.fi.proximaAyuda') }),
-      h('form.fs__form', { onsubmit: ev => { ev.preventDefault(); asignarProxima(a, selP.value, fechaP.value, btnP); } },
-        h('div.field', null, h('label', { for: 'fi-prox-tablero', text: T('esp.fi.proximaTablero') }), selP),
-        h('div.field.field--fecha', null, h('label', { for: 'fi-prox-fecha', text: T('esp.fi.proximaFecha') }), fechaP),
-        btnP));
+      stat(String(r.errores), T('esp.fi.statErrores')));
 
     /* enlace personal: solo si aún no se registra */
     const enlace = registrado(a) ? null : h('section.fs.fs--enlace', { 'data-fi-enlace': '', 'data-codigo': ficha.enlace ? ficha.enlace.codigo : '' },
@@ -401,22 +379,37 @@
         boton('btn--primary btn--sm', 'copy', T('esp.fi.enlaceCopiar'), { 'data-foco': 'fi-enlace-copiar', disabled: ficha.enlace ? null : '', onclick: () => copiarEnlace() }),
         boton('btn--ghost btn--sm', 'refresh-cw', T('esp.fi.enlaceCambiar'), { onclick: () => cambiarEnlace(uid) })));
 
-    /* comentarios */
-    const area = h('textarea', { id: 'fi-nota', maxlength: 4000, rows: 4, 'aria-describedby': 'fi-nota-ayuda', placeholder: T('esp.fi.notaPh') });
-    area.value = ficha.nota;
-    const notas = seccion('nota', 'message-square', T('esp.fi.nota'),
-      h('form.fs__nota', { onsubmit: ev => { ev.preventDefault(); guardarNota(uid, area.value); } },
-        h('label.visually-hidden', { for: 'fi-nota', text: T('esp.fi.nota') }),
-        h('p.fs__ayuda', { id: 'fi-nota-ayuda', text: T('esp.fi.notaAyuda') }),
-        area,
-        boton('btn--secondary btn--sm', null, T('esp.fi.guardarNota'), { type: 'submit' })));
+    /* revisión de tareas (Arley 19-dic-2026): sus errores y un comentario del profe sobre su escritura y su expresión oral */
+    const ts = tareasDe(uid), entregadas = ts.filter(x => x.entregada), faltan = ts.length - entregadas.length;
+    const revision = seccion('revision', 'clipboard-check', T('esp.fi.revision'),
+      faltan ? h('p.fs__ayuda', { text: T('esp.fi.pendientes', { n: faltan }) }) : null,
+      entregadas.length ? h('ul.tks', null, entregadas.map(x => {
+        const li = tareaItem(x, true);
+        /* su audio, si grabó uno con la entrega */
+        const voz = h('div.tk__voz', { 'data-voz': x.tarea, hidden: '' }, h('span.tk__h', { text: T('esp.fi.audio') }));
+        if (x.quien) E.audioDe(x.tarea, x.quien).then(src => { if (!src) return; voz.append(h('audio', { controls: '', preload: 'metadata', src })); voz.hidden = false; }).catch(() => {});
+        li.append(voz);
+        /* ya comentada: se ve lo que se envió y no vuelve a salir el formulario (Arley 19-dic-2026) */
+        li.append(hayComentario(x) ? comentarioHecho(x) : formComentario(x));
+        return li;
+      })) : h('p.fs__vacio', { text: T('esp.fi.revisionVacio') }));
 
-    /* historial de clases */
-    const historial = seccion('hechas', 'calendar', T('esp.fi.historial'),
-      d.hechas.length ? h('ul.hist', null, d.hechas.map(c => h('li', null,
-        h('span.hist__cuando', { text: E.fechaLocal(c.inicio, c.zona) }),
-        tituloTablero(c.tablero, null, { class: 'hist__t' }),
-        c.nota ? h('span.hist__nota', { text: c.nota }) : null))) : h('p.fs__vacio', { text: T('esp.fi.sinHechas') }));
+    /* tableros: el que sigue (según su nivel, lo que ya vio y cómo le va en las tareas) y los que ya vio */
+    const sug = sugerir(a, d);
+    const vistos = vistosDe(uid, d);
+    const tableros = seccion('tableros', 'layout-grid', T('esp.fi.tableros'),
+      h('h4.fs__sub', { text: T('esp.fi.sugerido') }),
+      sug.tablero ? h('div.tb.tb--sug', { 'data-sugerido': sug.tablero, 'data-nivel': nivelDe(sug.tablero) || null },
+        h('span.tb__niv', { text: nivelDe(sug.tablero) || '·', 'aria-hidden': 'true' }),
+        h('div.tb__que', null, tituloTablero(sug.tablero, null, { class: 'tb__t' }), h('span.tb__meta', { text: sug.porque })),
+        h('div.tb__acc', null, h('a.btn.btn--primary.btn--sm', { href: sug.tablero + '.html?con=' + encodeURIComponent(uid) },
+          ico('play'), h('span', { text: T('esp.fi.sugAbrir') })))) : h('p.fs__ayuda', { text: sug.porque }),
+      h('h4.fs__sub', { text: T('esp.fi.dados') }),
+      vistos.length ? h('ul.hist', null, vistos.map(v => h('li', null,
+        h('span.hist__cuando', { text: v.t ? fecha(v.t) : '' }),
+        tituloTablero(v.tablero, v.titulo, { class: 'hist__t' }),
+        v.completo != null ? h('span.hist__nota', { text: v.completo ? T('esp.av.completo') : T('esp.av.sinCompletar') }) : null)))
+        : h('p.fs__vacio', { text: T('esp.fi.dadosVacio') }));
 
     caja.textContent = '';
     caja.append(h('div.fi', { 'data-ficha': uid },
@@ -424,38 +417,67 @@
         ico('arrow-left'), h('span', { text: T('esp.fi.volver') })),
       cab, stats,
       h('div.fi__cols', null,
-        h('div.fi__col', null, proxima, enlace),
-        h('div.fi__col', null, notas, historial)),
+        h('div.fi__col', null, revision),
+        h('div.fi__col', null, tableros, enlace)),
       graficos(ficha.av),
       h('div.fi__pie', null,
         boton('btn--ghost btn--sm btn--peligro-t', 'user-minus', T('esp.al.quitar'),
           { 'aria-label': T('esp.al.quitar_aria', { nombre: a.nombre || '' }), onclick: () => quitar(a) }))));
   }
 
-  async function asignarProxima(a, tablero, dia, btn) {
-    if (!tablero) { avisar(T('esp.ag.err.tablero'), false); focoEn('#fi-prox-tablero'); return; }
-    let inicio = Date.now();
-    if (dia) { const t = new Date(dia + 'T12:00:00').getTime(); if (!isNaN(t)) inicio = t; }
-    let zona = 'UTC';
-    try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) {}
+  /* Tableros que ya vio: clases hechas, tableros abiertos con su nombre y tableros de sus tareas */
+  function vistosDe(uid, d) {
+    const m = new Map();
+    tablerosDe(uid).forEach(x => m.set(x.tablero, { tablero: x.tablero, titulo: x.titulo, t: x.t, completo: !!x.completo }));
+    (d.hechas || []).forEach(c => { if (c.tablero && !m.has(c.tablero)) m.set(c.tablero, { tablero: c.tablero, t: c.inicio, completo: null }); });
+    tareasDe(uid).forEach(x => { if (x.tablero && !m.has(x.tablero)) m.set(x.tablero, { tablero: x.tablero, t: x.fecha || x.creada, completo: null }); });
+    return [...m.values()].sort((x, y) => (y.t || 0) - (x.t || 0));
+  }
+  /* El tablero que sigue: del idioma y el público del estudiante, uno que no haya visto. Si acierta 80 % o más
+     en sus tareas sube de nivel; por debajo de 60 % se queda en su nivel para reforzar; si no, sigue en su nivel
+     y, cuando ya vio todos, pasa al siguiente. */
+  const NIV = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  function sugerir(a, d) {
+    const uid = a.uid, r = resumen(uid), vistos = vistosDe(uid, d);
+    const ya = new Set(vistos.map(v => v.tablero));
+    const cat = P.CAT[(vistos[0] || {}).tablero] || {};
+    const idioma = IDIOMAS.includes(a.idioma) ? a.idioma : (cat.idioma || 'es');
+    const publico = cat.publico || 'adultos';
+    let nivel = NIV.includes(a.nivel) ? a.nivel : (cat.nivel || 'A1');
+    const libres = n => Object.entries(P.CAT).filter(([k, c]) => !ya.has(k) && c.idioma === idioma && c.nivel === n && (c.publico || 'adultos') === publico && !c.prueba).map(([k]) => k);
+    const p = r.promedio, sig = NIV[NIV.indexOf(nivel) + 1];
+    if (p != null && p >= 80 && sig && libres(sig).length) return { tablero: libres(sig)[0], porque: T('esp.fi.sugSubir', { p, nivel: sig }) };
+    if (libres(nivel).length) return { tablero: libres(nivel)[0], porque: p != null && p < 60 ? T('esp.fi.sugReforzar', { p, nivel }) : T('esp.fi.sugSigue', { nivel }) };
+    if (sig && libres(sig).length) return { tablero: libres(sig)[0], porque: T('esp.fi.sugSubir2', { nivel: sig }) };
+    return { tablero: null, porque: T('esp.fi.sugNada') };
+  }
+  const hayComentario = x => !!(x.comentario && (x.comentario.escrito || x.comentario.oral));
+  function comentarioHecho(x) {
+    return h('div.tk__hecho', { 'data-com-hecho': x.tarea },
+      h('p.tk__h', null, ico('circle-check'), h('span', { text: T('esp.fi.comEnviado') })),
+      x.comentario.escrito ? h('p', null, h('b', { text: T('esp.fi.comEscrito') + ': ' }), h('span', { text: x.comentario.escrito })) : null,
+      x.comentario.oral ? h('p', null, h('b', { text: T('esp.fi.comOral') + ': ' }), h('span', { text: x.comentario.oral })) : null);
+  }
+  function formComentario(x) {
+    const id = 'c-' + x.tarea;
+    const esc = h('textarea', { id: id + '-e', rows: 3, maxlength: 1500, placeholder: T('esp.fi.comEscritoPh') });
+    const ora = h('textarea', { id: id + '-o', rows: 3, maxlength: 1500, placeholder: T('esp.fi.comOralPh') });
+    const btn = boton('btn--primary btn--sm', 'send', T('esp.fi.comGuardar'), { type: 'submit' });
+    const form = h('form.tk__com', { 'data-com': x.tarea, onsubmit: ev => { ev.preventDefault(); comentar(x, esc.value, ora.value, btn, form); } },
+      h('div.field', null, h('label', { for: id + '-e', text: T('esp.fi.comEscrito') }), esc),
+      h('div.field', null, h('label', { for: id + '-o', text: T('esp.fi.comOral') }), ora),
+      btn);
+    return form;
+  }
+  async function comentar(x, escrito, oral, btn, form) {
+    if (!escrito.trim() && !oral.trim()) { avisar(T('esp.fi.comVacio'), false); return; }
     btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
     try {
-      await E.guardarClase(null, { inicio, zona, tablero, estudiantes: [a.uid] });
-      await recargarFicha();
-      avisar(T('esp.fi.proximaLista', { nombre: a.nombre || '' }), true);
+      await E.comentarTarea(x.tarea, escrito, oral);
+      x.comentario = { escrito: escrito.trim(), oral: oral.trim() };
+      avisar(T('esp.fi.comGuardado'), true);
+      if (form && form.isConnected) form.replaceWith(comentarioHecho(x));
     } catch (e) { fallo(e); } finally { btn.removeAttribute('aria-busy'); btn.disabled = false; }
-  }
-  async function quitarProxima(c) {
-    try { await E.borrarClase(c.id); await recargarFicha(); avisar(T('esp.fi.proximaQuitada'), true); } catch (e) { fallo(e); }
-  }
-  async function recargarFicha() {
-    const uid = fichaDe;
-    S.clases = await E.clases().catch(() => S.clases);
-    if (ficha && ficha.uid === uid) ficha.datos = await E.ficha(uid);
-    if (fichaDe === uid && alumno(uid)) construirFicha(alumno(uid));
-  }
-  async function guardarNota(uid, texto) {
-    try { await E.guardarNota(uid, texto); if (ficha && ficha.uid === uid) ficha.nota = texto; avisar(T('esp.guardado'), true); } catch (e) { fallo(e); }
   }
   async function dejarTarea(a, tablero, btn) {
     if (!a) { avisar(T('esp.te.err.estudiante'), false); focoEn('#te-est'); return; }
@@ -654,8 +676,8 @@
           h('span.grupo__n', { text: T('esp.te.n', { a: hechas, b: x.tareas.length }) + ' · ' + (errs === 1 ? T('esp.te.unError') : T('esp.te.nErrores', { n: errs })) }),
           h('span.grupo__chev', { 'aria-hidden': 'true' }, ico('chevron-right'))),
         h('div.grupo__cuerpo', null,
-          h('ul.tks', null, x.tareas.map(tareaItem)),
-          h('a.grupo__ficha', { href: '#e=' + encodeURIComponent(x.uid) }, h('span', { text: T('esp.fi.ver_aria', { nombre: x.nombre || '' }) }), ico('chevron-right'))));
+          h('ul.tks', null, x.tareas.map(t => tareaItem(t))),
+          h('a.grupo__ficha', { href: '#e=' + encodeURIComponent(x.uid) }, h('span', { text: T('esp.te.revisar', { nombre: x.nombre || '' }) }), ico('chevron-right'))));
     }));
     te.append(cont);
     if (animar) cascada(cont.children);

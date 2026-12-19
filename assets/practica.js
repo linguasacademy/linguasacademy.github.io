@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026121901';
+  var VERSION = '2026121910';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -108,6 +108,7 @@
       'fin.compartido': 'Listo.',
       'fin.no_copia': 'No se pudo copiar. Selecciona el texto y cópialo.',
       'ent.entregar': 'Entregar a mi profe', 'ent.otra_vez': 'Volver a entregar', 'ent.entregando': 'Entregando…',
+'grab.t': 'Graba tu voz para tu profe (opcional, máximo 1 minuto). Di tu texto en voz alta.', 'grab.empezar': 'Grabar', 'grab.parar': 'Parar', 'grab.otra': 'Grabar de nuevo', 'grab.lista': 'Audio listo: se envía con tu tarea.', 'grab.sin': 'Este navegador no deja grabar. Puedes entregar sin audio.', 'grab.permiso': 'Permite el micrófono para grabar.',
       'ent.nombre': 'Tu nombre', 'ent.nombre_falta': 'Escribe tu nombre para que tu profe sepa de quién es.',
       'ent.lista': 'Entregada.', 'ent.lista_el': 'Entregada el {f}. Si la repites, puedes volver a entregarla.',
       'ent.fallo': 'No se pudo entregar. Revisa tu conexión e inténtalo otra vez, o copia el resumen y envíaselo a tu profe.',
@@ -176,6 +177,7 @@
       'fin.compartido': 'Done.',
       'fin.no_copia': "Couldn't copy. Select the text and copy it.",
       'ent.entregar': 'Hand in to my teacher', 'ent.otra_vez': 'Hand in again', 'ent.entregando': 'Handing in…',
+'grab.t': 'Record your voice for your teacher (optional, 1 minute max). Say your text out loud.', 'grab.empezar': 'Record', 'grab.parar': 'Stop', 'grab.otra': 'Record again', 'grab.lista': 'Audio ready: it goes with your homework.', 'grab.sin': 'This browser can\'t record. You can hand in without audio.', 'grab.permiso': 'Allow the microphone to record.',
       'ent.nombre': 'Your name', 'ent.nombre_falta': 'Write your name so your teacher knows who it is from.',
       'ent.lista': 'Handed in.', 'ent.lista_el': 'Handed in on {f}. If you redo it, you can hand it in again.',
       'ent.fallo': "Couldn't hand it in. Check your connection and try again, or copy the summary and send it to your teacher.",
@@ -244,6 +246,7 @@
       'fin.compartido': 'Pronto.',
       'fin.no_copia': 'Não foi possível copiar. Selecione o texto e copie.',
       'ent.entregar': 'Entregar ao meu professor', 'ent.otra_vez': 'Entregar de novo', 'ent.entregando': 'Entregando…',
+'grab.t': 'Grave sua voz para o seu professor (opcional, no máximo 1 minuto). Diga seu texto em voz alta.', 'grab.empezar': 'Gravar', 'grab.parar': 'Parar', 'grab.otra': 'Gravar de novo', 'grab.lista': 'Áudio pronto: vai com a sua tarefa.', 'grab.sin': 'Este navegador não deixa gravar. Você pode entregar sem áudio.', 'grab.permiso': 'Permita o microfone para gravar.',
       'ent.nombre': 'Seu nome', 'ent.nombre_falta': 'Escreva seu nome para seu professor saber de quem é.',
       'ent.lista': 'Entregue.', 'ent.lista_el': 'Entregue em {f}. Se refizer, pode entregar de novo.',
       'ent.fallo': 'Não foi possível entregar. Confira sua conexão e tente de novo, ou copie o resumo e envie ao seu professor.',
@@ -308,6 +311,8 @@
     'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
     'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
     'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    'mic': '<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
+    'square': '<rect width="18" height="18" x="3" y="3" rx="2"/>',
     'send': '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
     'pencil': '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
     'chevron-right': '<path d="m9 18 6-6-6-6"/>',
@@ -2014,7 +2019,42 @@
     try { return new Date(iso).toLocaleString(AP === 'pt' ? 'pt-BR' : AP, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
     catch (e) { return String(iso).slice(0, 10); }
   }
+  /* Grabación de voz para el profe (Arley 19-dic-2026): opcional, 1 minuto, va con la entrega */
+  var MAX_AUDIO = 60000;
+  function grabador() {
+    var listo = null, rec = null, trozos = [], tope = null;
+    var nota = h('p', { class: 'pr-grab__nota', role: 'status' });
+    var oir = h('audio', { class: 'pr-grab__oir', controls: true, hidden: true });
+    var puede = !!(W.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    var btn = boton(t('grab.empezar'), 'pb--sec', null, 'mic');
+    btn.type = 'button'; btn.setAttribute('data-accion', 'grabar');
+    function rot(k, ic) { btn.querySelector('span:last-child').textContent = t(k); var i = btn.querySelector('.pi'); if (i) i.replaceWith(icono(ic)); }
+    function parar() { if (rec && rec.state === 'recording') rec.stop(); }
+    btn.addEventListener('click', function () {
+      if (rec && rec.state === 'recording') return parar();
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (flujo) {
+        trozos = []; listo = null; nota.textContent = '';
+        try { rec = new MediaRecorder(flujo, { audioBitsPerSecond: 24000 }); } catch (e) { rec = new MediaRecorder(flujo); }
+        rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) trozos.push(ev.data); };
+        rec.onstop = function () {
+          clearTimeout(tope); flujo.getTracks().forEach(function (x) { x.stop(); });
+          var b = new Blob(trozos, { type: rec.mimeType || 'audio/webm' });
+          var fr = new FileReader();
+          fr.onload = function () { listo = String(fr.result); oir.src = listo; oir.hidden = false; nota.textContent = t('grab.lista'); };
+          fr.readAsDataURL(b);
+          rot('grab.otra', 'mic');
+        };
+        rec.start(); rot('grab.parar', 'square');
+        tope = setTimeout(parar, MAX_AUDIO);
+      }, function () { nota.textContent = t('grab.permiso'); });
+    });
+    var caja = h('div', { class: 'pr-grab', 'data-grabar': '' },
+      h('p', { class: 'pr-mini', text: t('grab.t') }),
+      puede ? btn : h('p', { class: 'pr-grab__nota', text: t('grab.sin') }), oir, nota);
+    return { caja: caja, audio: function () { return listo; } };
+  }
   function bloqueEntrega(estado, caja, copiarBtn) {
+    var voz = grabador();
     var cod = TAREA.codigo;
     var previa = EST.entregas[cod];
     var campo = h('input', { id: 'pr-ent-nombre', class: 'pr-campo pr-campo--nombre', type: 'text', maxlength: 60, autocomplete: 'given-name',
@@ -2046,7 +2086,10 @@
       campo.removeAttribute('aria-invalid'); error.hidden = true;
       EST.nombre = nombre.slice(0, 60); guardar();
       enviando = true; btn.disabled = true; btn.setAttribute('aria-busy', 'true'); rotulo('ent.entregando');
-      cargarTareas().then(function () { return W.LA_TAREAS.entregar(cod, datosEntrega(nombre)); }).then(function () {
+      cargarTareas().then(function () { return W.LA_TAREAS.entregar(cod, datosEntrega(nombre)); }).then(function (uid) {
+        var a = voz.audio();
+        return a && W.LA_TAREAS.audio ? W.LA_TAREAS.audio(cod, uid, a).catch(function (e) { console.warn(e); }) : null;
+      }).then(function () {
         EST.entregas[cod] = new Date().toISOString(); guardar();
         marcar(true, t('ent.lista'));
         anunciar(t('ent.lista'));
@@ -2060,7 +2103,7 @@
     } },
       h('div', { class: 'pr-entrega__campo' }, h('label', { class: 'pr-mini', for: 'pr-ent-nombre', text: t('ent.nombre') }), campo),
       btn);
-    return h('div', { class: 'pr-entrega__caja' }, form, error);
+    return h('div', { class: 'pr-entrega__caja' }, voz.caja, form, error);
   }
 
   function faseFin(cont) {

@@ -291,6 +291,22 @@
     const { f, uid } = await yo();
     return (await leer(f, 'notas/' + uid + '/' + uidEst)) || '';
   }
+  /* Comentario del profe a una tarea (Arley 19-dic-2026): sobre la escritura (reto) y la expresión oral.
+     Vive en tareas/<cod>/comentario: lo lee quien ya puede leer la tarea (el profe y su estudiante). */
+  async function comentarTarea(cod, escrito, oral) {
+    const { f } = await yo();
+    const ref = f.db.ref('tareas/' + cod + '/comentario');
+    const e = String(escrito || '').trim().slice(0, 1500), o = String(oral || '').trim().slice(0, 1500);
+    if (!e && !o) return ref.remove();
+    const v = { fecha: f.TS }; if (e) v.escrito = e; if (o) v.oral = o;
+    return ref.set(v);
+  }
+  /* Audio que el estudiante grabó con su entrega (o null) */
+  async function audioDe(cod, quien) {
+    if (!cod || !quien) return null;
+    const { f } = await yo();
+    return (await leer(f, 'audios/' + cod + '/' + quien + '/d').catch(() => null)) || null;
+  }
   async function guardarNota(uidEst, texto) {
     const { f, uid } = await yo();
     const v = String(texto || '');
@@ -422,7 +438,9 @@
       if (e) {
         r.aciertos = +(e.puntaje || {}).aciertos || 0; r.total = +(e.puntaje || {}).total || 0; r.fecha = e.fecha || 0;
         r.errores = Object.values(e.errores || {}); r.ejercicios = Object.values(e.ejercicios || {});
+        if (e.reto) r.reto = String(e.reto);
       }
+      if (t.comentario && (t.comentario.escrito || t.comentario.oral)) r.comentario = { escrito: String(t.comentario.escrito || ''), oral: String(t.comentario.oral || '') };
       return r;
     }));
     return l.filter(Boolean).sort((a, b) => b.creada - a.creada);
@@ -500,7 +518,9 @@
         suyas.push({ tarea: c, tablero: t.tablero, creada: t.creada || 0, entregada: !!e, fecha: e ? e.fecha || 0 : 0,
           aciertos: +p.aciertos || 0, total: +p.total || 0, para: t.para === id,
           errores: e ? Object.values(e.errores || {}) : [], ejercicios: e ? Object.values(e.ejercicios || {}) : [],
-          reto: e && e.reto ? String(e.reto) : '', lengua: e && e.lengua ? e.lengua : '' });
+          reto: e && e.reto ? String(e.reto) : '', lengua: e && e.lengua ? e.lengua : '',
+          quien: e ? (Object.keys(ents).find(k => ents[k] === e) || '') : '',
+          comentario: t.comentario ? { escrito: String(t.comentario.escrito || ''), oral: String(t.comentario.oral || ''), fecha: t.comentario.fecha || 0 } : null });
       }
       suyas.sort((x, y) => (y.fecha || y.creada) - (x.fecha || x.creada));
       return { uid: id, nombre: (a && a.nombre) || '', tareas: suyas };
@@ -533,6 +553,6 @@
 
   window.LA_ESPACIO = { id10, norm, crearAlumno, aMedias, quitarAMedias, miAvance, tareasPorEstudiante, invitacion, nuevaInvitacion, enlaceDe, cambiarEnlace, alumnos, actualizarAlumno, quitarAlumno,
     grupos, guardarGrupo, borrarGrupo, clases, guardarClase, borrarClase, marcarHecha, abrirClase, fechaLocal,
-    ficha, avance, nota, guardarNota,
+    ficha, avance, nota, guardarNota, comentarTarea, audioDe,
     unirse, unirseConEnlace, miPerfil, dejarProfe, miAgenda, misTareas };
 })();

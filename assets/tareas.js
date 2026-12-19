@@ -118,5 +118,13 @@
     return u.uid;
   }
 
-  window.LA_TAREAS = { COD_RE, LIM, codigo, url, crear, limpiar, entregar };
+  /* El audio del estudiante (data URL, máx. ~1 minuto) va aparte de la entrega: audios/<cod>/<uid> */
+  async function audio(cod, uid, datos) {
+    if (!COD_RE.test(cod || '') || !uid || !/^data:audio\//.test(datos || '') || datos.length > 420000) return;
+    const { conTiempo } = window.LA_FB;
+    const app = firebase.apps.find(a => a.name === '[DEFAULT]');
+    await conTiempo(app.database().ref('audios/' + cod + '/' + uid).set({ d: datos, fecha: firebase.database.ServerValue.TIMESTAMP }), 30000);
+  }
+
+  window.LA_TAREAS = { COD_RE, LIM, codigo, url, crear, limpiar, entregar, audio };
 })();

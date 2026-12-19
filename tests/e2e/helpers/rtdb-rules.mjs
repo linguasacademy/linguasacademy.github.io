@@ -144,7 +144,7 @@ function evalExpr(expr, ctx) {
   };
   // String.matches(regex) de las reglas de RTDB: se define dentro del contexto aislado
   return Boolean(vm.runInNewContext(
-    `String.prototype.matches = function (re) { return re.test(String(this)); }; (${trimmed})`,
+    `String.prototype.matches = function (re) { return re.test(String(this)); }; String.prototype.beginsWith = function (s) { return String(this).startsWith(s); }; (${trimmed})`,
     sandbox
   ));
 }

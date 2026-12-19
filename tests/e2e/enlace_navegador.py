@@ -74,7 +74,7 @@ def profe(b, base):
     f = page.locator("[data-ficha]")
     expect(f.locator("[data-fi-enlace]")).to_contain_text("Aún no se registra")
     # tareas y tableros ya no se repiten en la ficha: sus números llevan a la pestaña (19 dic. 2026)
-    assert f.locator("[data-fi-entregas], [data-fi-tableros]").count() == 0
+    assert f.locator("[data-fi-entregas]").count() == 0
     expect(f.locator(".stat--ir[data-ir='tareas']").first).to_be_visible()
     # al abrir la ficha, sus tareas dirigidas de antes quedan en el índice que lee la cuenta unida
     page.wait_for_function("true")
