@@ -11,6 +11,7 @@ window.PRACTICA_TEMAS = [
   { id: "compras",        es: "De compras",             en: "Shopping",              pt: "Compras" },
   { id: "ropa-y-tiempo",  es: "La ropa y el tiempo",    en: "Clothes and weather",   pt: "Roupa e tempo" },
   { id: "rutina",         es: "El día a día",           en: "Daily routine",         pt: "O dia a dia" },
+  { id: "salud",          es: "La salud",               en: "Health",                pt: "A saúde" },
   { id: "trabajo",        es: "El trabajo",             en: "Work",                  pt: "O trabalho" },
   { id: "casa",           es: "La casa",                en: "Home",                  pt: "A casa" },
   { id: "ciudad",         es: "La ciudad",              en: "Around town",           pt: "A cidade" },
