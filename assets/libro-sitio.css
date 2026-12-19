@@ -1,0 +1,234 @@
+/* =====================================================================
+   libro-sitio.css · Lingua's Academy · el sitio con el estilo de los tableros
+   Pedido de Arley (19-dic-2026): que todo el sitio se vea como los tableros
+   estilo libro (a1-en-el-cafe … c2-frases-hechas). Mismos rasgos que
+   assets/libro.css: barra negra, mesa gris oscura, la página blanca con borde
+   amarillo arriba y abajo, Arial en todo, rótulos azules en mayúsculas,
+   círculo verde numerado, botón azul y lengua activa en amarillo.
+   Solo es piel: se carga al final de cada página y no toca la lógica.
+   ===================================================================== */
+:root {
+  --lb-azul: #1565b0; --lb-azul-dk: #0f4f8c; --lb-azul-suave: #d6ecf8;
+  --lb-amarillo: #ffd93b; --lb-verde: #43a047; --lb-magenta: #c2185b;
+  --lb-tinta: #1d1d1f; --lb-gris: #5f6368; --lb-mesa: #2b2b2b; --lb-barra: #111;
+  --lb-linea: #e6e6e6;
+
+  /* tokens de site.css, con la paleta del libro */
+  --paper: #fff; --paper-2: var(--lb-azul-suave); --card: #fff;
+  --ink: var(--lb-tinta); --ink-2: #33363a; --muted: var(--lb-gris);
+  --line: var(--lb-linea); --line-2: #cfd6dc;
+  --action: var(--lb-azul); --action-dk: var(--lb-azul-dk); --on-action: #fff; --action-ink: var(--lb-azul);
+  --night: var(--lb-barra); --on-night: #fff; --on-night-2: #d0d0d0;
+  --en: var(--lb-azul);
+  --ok: #2e7d32; --error: #c62828;
+  --f-display: Arial, Helvetica, sans-serif; --f-text: Arial, Helvetica, sans-serif; --f-mono: Arial, Helvetica, sans-serif;
+  --f-titulo: Arial, Helvetica, sans-serif; --f-texto: Arial, Helvetica, sans-serif;
+  --t-body: 16px; --t-small: 16px; --t-label: 14px;
+  --t-h1: clamp(36px, 2.4vw + 18px, 56px); --t-h2: clamp(28px, 1.4vw + 18px, 40px); --t-h3: 22px; --t-lead: 18px;
+  --r-lg: 10px; --r-md: 8px;
+  --barra: 60px; --nav: var(--barra);
+  --focus-night: var(--lb-amarillo);
+}
+
+/* ---------- la mesa y la página ---------- */
+html { background: var(--lb-mesa); }
+body { background: var(--lb-mesa); font: 400 16px/1.5 Arial, Helvetica, sans-serif; color: var(--lb-tinta); }
+body:not(.pr-libro) { padding-top: calc(var(--barra) + 16px); padding-bottom: 16px; }
+body.pr-libro { padding-top: 0; }
+/* dentro de la página, la barra ya quedó arriba: los rellenos «--nav + x» de cada página quedan en «x» */
+body:not(.pr-libro) > main {
+  --nav: 0px;
+  display: block; width: calc(100% - 32px); max-width: 1800px; margin: 0 auto; background: #fff;
+  border-top: 10px solid var(--lb-amarillo); border-bottom: 10px solid var(--lb-amarillo);
+  box-shadow: 0 6px 30px rgba(0, 0, 0, .45); min-height: auto;
+}
+body:not(.pr-libro) > main > :first-child { min-height: auto; }
+/* lo que se pega bajo la barra sigue debajo de ella */
+.pest-barra { top: var(--barra) !important; }
+.tl-col { top: calc(var(--barra) + 20px) !important; max-height: calc(100vh - var(--barra) - 40px) !important; }
+.plan { top: calc(var(--barra) + 24px) !important; }
+
+/* ---------- letra: Arial en todo ---------- */
+h1, h2, h3, h4, .t2, .brand span, .sheet a:not(.btn) { font-family: Arial, Helvetica, sans-serif !important; font-variation-settings: normal !important; letter-spacing: 0 !important; }
+h1 { font-weight: 700 !important; color: var(--lb-tinta); line-height: 1.08 !important; }
+h2, .t2 { font-weight: 700 !important; line-height: 1.12 !important; }
+h3 { font-weight: 700 !important; }
+h1 em, h2 em { font-style: normal; color: var(--lb-azul); }
+button, input, select, textarea { font-family: Arial, Helvetica, sans-serif; }
+.label { font: 700 14px/1.3 Arial, Helvetica, sans-serif; text-transform: uppercase; letter-spacing: .04em; color: var(--lb-azul); }
+/* las frases «a mano» pasan a ser el rótulo azul de sección del libro */
+.mano:not(.pr-kicker):not(.pr-fila__nota) {
+  font-family: Arial, Helvetica, sans-serif !important; font-weight: 700 !important; font-size: 16px !important; line-height: 1.2 !important;
+  text-transform: uppercase; letter-spacing: .06em; color: var(--lb-azul) !important; transform: none !important; rotate: none !important;
+}
+.lead, .hero__lead { color: #33363a; }
+
+/* ---------- barra negra de arriba ---------- */
+.nav { background: var(--lb-barra) !important; border-bottom: 0; height: var(--barra); -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.brand, .footer__brand .brand { color: #fff; }
+.brand span { font-weight: 700; font-size: 18px; }
+.brand img { background: #fff; border-radius: 50%; }
+.nav__links a, .nav__entrar, .nav__user, .pr-nav__perfil { color: #e8e8e8 !important; text-decoration-color: #777; }
+.nav__links a[aria-current], .nav__links a:hover, .nav__entrar:hover { color: #fff !important; }
+.nav__links a::after { background: var(--lb-amarillo); }
+.menu-btn { border-color: #666; color: #fff; }
+.idioma-sel { border: 0; background: transparent; gap: 6px; padding: 0; }
+.idioma-sel button { min-width: 44px; min-height: 30px; border: 1px solid #666; border-radius: 15px; color: #fff; font: 400 16px/1 Arial, Helvetica, sans-serif; letter-spacing: 0; }
+.idioma-sel button[aria-pressed="true"] { background-color: var(--lb-amarillo); border-color: var(--lb-amarillo); color: #111; }
+@media (hover: hover) and (pointer: fine) { .idioma-sel button:hover { background-color: #2a2a2a; color: #fff; } }
+.sheet { background: #fff; }
+.sheet .idioma-sel button { color: var(--lb-tinta); border-color: #bbb; }
+.sheet .idioma-sel button[aria-pressed="true"] { color: #111; border-color: var(--lb-amarillo); }
+
+/* ---------- botones: azul del «Comprobar»; el registro, amarillo como la lengua activa ---------- */
+.btn { font: 700 16px/1 Arial, Helvetica, sans-serif !important; }
+.btn--primary, .btn--primary.btn--sm { background: var(--lb-azul); color: #fff; border-color: var(--lb-azul); box-shadow: none; }
+.btn--secondary { background: #fff; color: var(--lb-tinta); border-color: #cfd6dc; box-shadow: none; }
+.btn--ghost { color: var(--lb-azul); }
+@media (hover: hover) and (pointer: fine) {
+  .btn--primary:hover { background: var(--lb-azul-dk); border-color: var(--lb-azul-dk); box-shadow: none; }
+  .btn--secondary:hover { border-color: var(--lb-azul); background: #fff; box-shadow: none; }
+  .btn--ghost:hover { background: var(--lb-azul-suave); color: var(--lb-azul-dk); }
+}
+.nav .btn--primary, .sheet .btn--primary { background: var(--lb-amarillo); border-color: var(--lb-amarillo); color: #111; }
+@media (hover: hover) and (pointer: fine) { .nav .btn--primary:hover { background: #ffe36b; border-color: #ffe36b; color: #111; } }
+
+/* ---------- campos como en el tablero: fondo azul muy claro ---------- */
+.field input, .field select, .field textarea { border-radius: 6px; border: 1.5px solid #b8c4cc; background-color: #f5f9fc; font-family: Arial, Helvetica, sans-serif; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--lb-azul); box-shadow: 0 0 0 3px rgba(21, 101, 176, .2); }
+.field label { font-weight: 700; }
+:focus-visible { outline-color: var(--lb-azul); }
+
+/* ---------- etiquetas, avisos y pie ---------- */
+.tag { font-family: Arial, Helvetica, sans-serif; background: var(--lb-azul-suave); color: #0d3f6e; }
+.tag--live { background: #fde8e8; color: #8a1c1c; }
+.tag--live::before { background: #c62828; }
+.aviso { background: var(--lb-barra); color: #fff; }
+.pie, .footer { background: var(--lb-barra); color: #ddd; border-top: 0; max-width: 1800px; width: calc(100% - 32px); margin: 16px auto 0; border-radius: 0; }
+.pie a, .footer a { color: #fff; }
+.pie img { background: #fff; border-radius: 50%; }
+.section--alt { background: var(--lb-azul-suave); }
+.section--night { background: var(--lb-barra); }
+.notice { border-radius: 8px; }
+
+/* ===================== portada (index.html) ===================== */
+/* la entrada es una doble página: la foto a sangre a la izquierda y el texto a la derecha */
+.hero { padding: 0 !important; }
+.hero__formas, .chip-ui, .nota, .mesa__board--back, .mesa__foto--estudiante, .mesa__board--front { display: none !important; }
+.hero .wrap { max-width: none; padding: 0; gap: 0; align-items: stretch; flex-wrap: nowrap; }
+.hero .mesa { order: -1; flex: 1 1 50%; margin: 0; position: relative; min-height: 520px; }
+.hero .mesa__in { position: absolute; inset: 0; aspect-ratio: auto; }
+.hero .mesa__foto--profe { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; transform: none !important; object-fit: cover; object-position: center 30%; }
+.hero__text { flex: 1 1 50%; justify-content: center; gap: 22px; padding: 40px clamp(24px, 4vw, 64px); }
+.hero h1 { font-size: clamp(36px, 3.2vw + 10px, 60px) !important; line-height: 1.05 !important; }
+.hero h1 em { color: var(--lb-tinta); background: var(--lb-amarillo); padding: 0 .18em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.hero__lead { font-size: 18px; }
+.puerta--estudiante { border-left-color: var(--lb-linea); }
+@media (max-width: 899px) {
+  .hero .wrap { flex-wrap: wrap; }
+  .hero .mesa { flex-basis: 100%; min-height: 300px; }
+}
+
+/* cada sección de la portada es otra página del libro, separada por un filete */
+main > section + section { border-top: 1px solid var(--lb-linea); }
+.pad { padding-top: clamp(40px, 5vw, 72px) !important; padding-bottom: clamp(40px, 5vw, 72px) !important; }
+.t2 { font-size: clamp(28px, 1.6vw + 18px, 42px) !important; }
+/* «en vivo» es la misión: fondo oscuro como la foto de la misión */
+.vivo { background: #1b1b1b; }
+.vivo .vivo__text .mano.mano, .vivo .vivo__text .ruta__suma.ruta__suma { color: var(--lb-amarillo) !important; }
+.vivo__video video { border-radius: 0; border: 0; }
+.vivo__play { background: var(--lb-amarillo); color: #111; font: 700 16px/1 Arial, Helvetica, sans-serif; }
+.ruta__lista li { font-size: 16px; }
+/* cómo se vive una clase: círculo verde numerado, como los ejercicios */
+.clase { background: #fff; border-block: 0; }
+.momento { border: 0; border-top: 6px solid var(--lb-amarillo); border-radius: 0; background: var(--lb-azul-suave); padding: 24px; }
+.momento__num { border-radius: 50%; background: var(--lb-verde) !important; font: 700 16px/1 Arial, Helvetica, sans-serif; width: 32px; height: 32px; }
+.momento .mano { color: var(--lb-azul) !important; }
+.momento h3 { font: 700 22px/1.2 Arial, Helvetica, sans-serif !important; }
+.momento__ui { border-radius: 6px; font-size: 14px; }
+.ui-title { font: 700 16px/1.25 Arial, Helvetica, sans-serif; }
+.ui-pill, .ui-chip { font-family: Arial, Helvetica, sans-serif; }
+.ui-pill--cta { background: var(--lb-azul); color: #fff; }
+.ui-chip--sel { background: #e3f4e4; border-color: var(--lb-verde); }
+.ui-prog { background: #e6e6e6; }
+.ui-prog i { background: var(--lb-verde); }
+/* preguntas: página azul clara, como «Detalles» */
+.preguntas { background: var(--lb-azul-suave); }
+.faq { border-top-color: #9cc3e0; }
+.faq details { border-bottom-color: #9cc3e0; }
+.faq summary { font: 700 18px/1.3 Arial, Helvetica, sans-serif !important; }
+.faq summary::after { color: var(--lb-azul); }
+/* cierre */
+.cierre h2 { font-size: clamp(30px, 2.2vw + 16px, 48px) !important; }
+/* tarjetas de muestra (si vuelven) */
+.muestra { border-radius: 0; border: 0; border-top: 6px solid var(--lb-amarillo); background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+.muestra h3 { font: 700 20px/1.2 Arial, Helvetica, sans-serif !important; }
+
+/* ===================== catálogo (tableros.html) ===================== */
+.idiomas button { border-radius: 8px; }
+.idiomas .nombre { font: 700 20px/1.1 Arial, Helvetica, sans-serif; }
+.idioma__sub { font-family: Arial, Helvetica, sans-serif; }
+.idiomas button[aria-selected="true"] { border-color: var(--lb-azul); background-color: var(--lb-azul-suave); box-shadow: 0 0 0 1px var(--lb-azul); }
+.idiomas button[aria-selected="true"] .idioma__chev { color: var(--lb-azul); }
+.filtros { background: var(--lb-azul-suave); border: 0; border-radius: 0; box-shadow: none; }
+.chk { border-radius: 6px; }
+.chk input { accent-color: var(--lb-azul); }
+.chk:has(input:checked) { border-color: var(--lb-azul); background: #fff; }
+.nv { border-radius: 999px; }
+.nv__n { font: 700 16px/1.4 Arial, Helvetica, sans-serif; }
+.nv:has(input:checked) { border-color: var(--lb-amarillo); background: var(--lb-amarillo); box-shadow: none; }
+.nv__pronto { text-transform: none !important; letter-spacing: 0 !important; font-weight: 400 !important; color: var(--lb-gris) !important; font-size: 14px !important; }
+.nivel__head { border-bottom: 0; padding-bottom: 0; align-items: center; }
+.nivel__head b { display: inline-grid; place-items: center; min-width: 56px; height: 56px; padding: 0 10px; border-radius: 50%; background: var(--lb-verde); color: #fff !important; font: 700 22px/1 Arial, Helvetica, sans-serif; letter-spacing: 0; }
+.nivel__head h2 { font-size: 26px !important; color: var(--lb-azul); text-transform: uppercase; letter-spacing: .02em !important; }
+.t { border: 0; border-top: 10px solid var(--lb-amarillo); border-bottom: 10px solid var(--lb-amarillo); border-radius: 0; box-shadow: 0 4px 18px rgba(0, 0, 0, .18); }
+.t__portada { border-bottom: 0; }
+.t__sello { border-radius: 6px; background: var(--lb-amarillo); color: #111; font: 700 16px/1 Arial, Helvetica, sans-serif; box-shadow: none; }
+.t h3 { font: 700 22px/1.2 Arial, Helvetica, sans-serif !important; }
+.t__respaldo { font-family: Arial, Helvetica, sans-serif; font-weight: 700; }
+.t__nota { font-size: 16px !important; line-height: 1.45 !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 400 !important; color: var(--lb-gris) !important; }
+.t__accion { font-family: Arial, Helvetica, sans-serif; font-weight: 700; }
+.t__accion--abrir { background: var(--lb-azul); border-color: var(--lb-azul); }
+.tag--prueba { background: #fff4c2; color: #5c4a00; }
+@media (hover: hover) and (pointer: fine) {
+  .t:hover { border-color: var(--lb-amarillo); border-top-color: var(--lb-amarillo); box-shadow: 0 10px 26px rgba(0, 0, 0, .25); }
+  .t:hover .t__accion--abrir { background: var(--lb-azul-dk); border-color: var(--lb-azul-dk); }
+}
+.pronto { border-radius: 0; border: 0; border-top: 6px solid var(--lb-amarillo); background: var(--lb-azul-suave); }
+
+/* ===================== espacio del profe (panel.html) ===================== */
+.panel { background: #fff; }
+.pest-barra { background: rgba(255, 255, 255, .94); }
+.pest { background: #eef1f3; }
+.pest__tab { font-family: Arial, Helvetica, sans-serif; font-weight: 700; }
+.pest__tab[aria-selected="true"] .ico { color: var(--lb-azul); }
+.pie, .pie span, .pie .muted, .footer .muted { color: #ddd; }
+
+/* ===================== entrar.html: una sola foto, sin marco ni giro ===================== */
+.pila img { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important; }
+.pila img:nth-child(1), .pila img:nth-child(2) { display: none; }
+.pila img:nth-child(3) { inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+.opcion input { accent-color: var(--lb-azul); }
+
+/* ===================== suscripcion.html ===================== */
+.sus h1 { font: 700 clamp(36px, 3.2vw + 10px, 60px)/1.05 Arial, Helvetica, sans-serif !important; }
+.incluye h2, .plan__et { font: 700 14px/1.3 Arial, Helvetica, sans-serif !important; color: var(--lb-azul) !important; }
+.item { border: 0 !important; border-radius: 0 !important; background: var(--lb-azul-suave) !important; }
+.item__ico { border-radius: 50%; background: var(--lb-verde) !important; color: #fff !important; }
+.item h3 { font: 700 20px/1.2 Arial, Helvetica, sans-serif !important; }
+.plan { border: 0 !important; border-top: 10px solid var(--lb-amarillo) !important; border-bottom: 10px solid var(--lb-amarillo) !important; border-radius: 0 !important; box-shadow: 0 4px 18px rgba(0, 0, 0, .18) !important; }
+.plan__precio, .plan__sin { font-family: Arial, Helvetica, sans-serif !important; font-weight: 700; }
+.dudas h2 { font: 700 26px/1.2 Arial, Helvetica, sans-serif !important; }
+
+/* notas largas de la práctica: texto normal, no rótulo */
+.pr-fila__nota { font: 400 16px/1.45 Arial, Helvetica, sans-serif !important; color: var(--lb-gris) !important; transform: none !important; }
+body:not(.pr-libro) .pr-kicker { font: 700 16px/1.3 Arial, Helvetica, sans-serif !important; color: var(--lb-magenta) !important; transform: none !important; text-transform: uppercase; }
+
+/* ===================== teléfono: la página va a lo ancho ===================== */
+@media (max-width: 639px) {
+  body:not(.pr-libro) { padding-top: var(--barra); padding-bottom: 0; }
+  body:not(.pr-libro) > main, .pie, .footer { width: 100%; box-shadow: none; margin-top: 0; }
+  .app__head > div { grid-column: 1 / -1 !important; }
+}
+.panel { --r-card: 6px; --fondo-suave: #fff; }
+.al__card, .fs, .gf, .grupo { border-top: 6px solid var(--lb-amarillo) !important; }
