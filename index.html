@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* Con sesión abierta no se ve la portada (Arley 19-dic-2026): el profe va directo a Tableros y el estudiante a su perfil */
+(() => { try {
+  const p = JSON.parse(localStorage.getItem('la-perfil') || 'null');
+  if (p && (p.estado === 'aprobado' || p.admin === true)) location.replace('tableros.html' + location.search);
+  else if (localStorage.getItem('la-estudiante')) location.replace('estudiantes.html?perfil=1');
+} catch (e) {} })();</script>
 <script>document.documentElement.classList.add('js');
 /* El título entra palabra por palabra; si algo falla, a los 2,5 s se muestra igual */
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('escribe'); setTimeout(() => document.documentElement.classList.remove('escribe'), 2500); }</script>
@@ -238,7 +244,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
   .momento { padding: 22px; }
 }
 </style>
-<link rel="stylesheet" href="assets/libro-sitio.css?v=2026121903">
+<link rel="stylesheet" href="assets/libro-sitio.css?v=2026121904">
 </head>
 <body>
 <header class="nav">
