@@ -10,6 +10,7 @@ window.PRACTICA_INDICE = [
   "b2-la-resena",
   "b2-redes-a-debate",
   "c1-mediar-entre-vecinos",
+  "c1-presentar-un-proyecto",
   "c2-frases-hechas"
 ];
 window.PRACTICA_META = {
@@ -23,5 +24,6 @@ window.PRACTICA_META = {
   "b2-la-resena": {"tematica": "ocio", "nivel": "B2", "items": 36},
   "b2-redes-a-debate": {"tematica": "opiniones", "nivel": "B2", "items": 37},
   "c1-mediar-entre-vecinos": {"tematica": "casa", "nivel": "C1", "items": 35},
+  "c1-presentar-un-proyecto": {"tematica": "trabajo", "nivel": "C1", "items": 35},
   "c2-frases-hechas": {"tematica": "relatos", "nivel": "C2", "items": 33}
 };
