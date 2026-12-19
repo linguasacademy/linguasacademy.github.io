@@ -12,7 +12,7 @@
 <script>document.documentElement.classList.add('js');
 /* El título entra palabra por palabra; si algo falla, a los 2,5 s se muestra igual */
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('escribe'); setTimeout(() => document.documentElement.classList.remove('escribe'), 2500); }</script>
-<script src="assets/i18n.js?v=2026121921"></script>
+<script src="assets/i18n.js?v=2026121922"></script>
 <title data-i18n="meta.titulo">Lingua's Academy · La clase de mañana ya está lista</title>
 <meta name="description" content="Tableros interactivos para profes de idiomas: abres uno, compartes un enlace y empieza la clase, con actividades, juego y tarea." data-i18n-content="meta.descripcion">
 <meta name="theme-color" content="#111111">
@@ -244,7 +244,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
   .momento { padding: 22px; }
 }
 </style>
-<link rel="stylesheet" href="assets/libro-sitio.css?v=2026121921">
+<link rel="stylesheet" href="assets/libro-sitio.css?v=2026121922">
 </head>
 <body>
 <header class="nav">
@@ -287,24 +287,49 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
           </div>
         </div>
       </div>
-      <figure class="mesa">
-        <div class="mesa__in">
-          <img class="mesa__board mesa__board--back" src="https://images.unsplash.com/photo-1522199755839-a2bacb67c546?auto=format&amp;fit=crop&amp;w=800&amp;q=70" srcset="https://images.unsplash.com/photo-1522199755839-a2bacb67c546?auto=format&amp;fit=crop&amp;w=480&amp;q=70 480w, https://images.unsplash.com/photo-1522199755839-a2bacb67c546?auto=format&amp;fit=crop&amp;w=800&amp;q=70 800w" sizes="(max-width: 639px) 60vw, 36vw" width="800" height="500" alt="Portátil sobre una mesa de madera con una taza y un cuaderno" data-i18n-alt="hero.foto.escritorio">
-          <img class="mesa__board mesa__board--front" src="https://images.unsplash.com/photo-1534943441045-1009d7cb0bb9?auto=format&amp;fit=crop&amp;w=800&amp;q=70" srcset="https://images.unsplash.com/photo-1534943441045-1009d7cb0bb9?auto=format&amp;fit=crop&amp;w=480&amp;q=70 480w, https://images.unsplash.com/photo-1534943441045-1009d7cb0bb9?auto=format&amp;fit=crop&amp;w=800&amp;q=70 800w, https://images.unsplash.com/photo-1534943441045-1009d7cb0bb9?auto=format&amp;fit=crop&amp;w=1280&amp;q=70 1280w" sizes="(max-width: 639px) 68vw, 40vw" width="800" height="500" alt="Calle colonial de Cartagena con una iglesia amarilla" data-i18n-alt="hero.foto.cartagena" fetchpriority="high">
-          <img class="mesa__foto mesa__foto--profe" src="https://images.unsplash.com/photo-1730343464372-77500ccd307a?auto=format&amp;fit=crop&amp;w=480&amp;q=70" srcset="https://images.unsplash.com/photo-1730343464372-77500ccd307a?auto=format&amp;fit=crop&amp;w=480&amp;q=70 480w, https://images.unsplash.com/photo-1730343464372-77500ccd307a?auto=format&amp;fit=crop&amp;w=800&amp;q=70 800w" sizes="(max-width: 639px) 42vw, 220px" width="480" height="360" alt="Profesora con audífonos dando clase en línea desde su portátil" data-i18n-alt="hero.foto.profe">
-          <img class="mesa__foto mesa__foto--estudiante" src="https://images.unsplash.com/photo-1702669010463-3f2088abc0e9?auto=format&amp;fit=crop&amp;w=480&amp;q=70" srcset="https://images.unsplash.com/photo-1702669010463-3f2088abc0e9?auto=format&amp;fit=crop&amp;w=480&amp;q=70 480w, https://images.unsplash.com/photo-1702669010463-3f2088abc0e9?auto=format&amp;fit=crop&amp;w=800&amp;q=70 800w" sizes="(max-width: 639px) 40vw, 200px" width="480" height="360" alt="Estudiante con audífonos sonriendo en una videollamada" data-i18n-alt="hero.foto.estudiante">
-          <div class="palabras" data-palabras role="group" aria-label="Palabras de la foto" data-i18n-aria="hero.p.aria">
-            <button type="button" class="fpal fpal--izq" style="--x:0.72;--y:0.28" aria-expanded="false"><span class="fpal__n" aria-hidden="true">1</span><span class="fpal__t" data-i18n="hero.p.audifonos"></span></button>
-            <button type="button" class="fpal fpal--izq" style="--x:0.675;--y:0.41" aria-expanded="false"><span class="fpal__n" aria-hidden="true">2</span><span class="fpal__t" data-i18n="hero.p.mano"></span></button>
-            <button type="button" class="fpal" style="--x:0.14;--y:0.3" aria-expanded="false"><span class="fpal__n" aria-hidden="true">3</span><span class="fpal__t" data-i18n="hero.p.ventana"></span></button>
-            <button type="button" class="fpal" style="--x:0.25;--y:0.66" aria-expanded="false"><span class="fpal__n" aria-hidden="true">4</span><span class="fpal__t" data-i18n="hero.p.computador"></span></button>
-            <button type="button" class="fpal fpal--izq" style="--x:0.78;--y:0.74" aria-expanded="false"><span class="fpal__n" aria-hidden="true">5</span><span class="fpal__t" data-i18n="hero.p.sueter"></span></button>
-            <button type="button" class="fpal" style="--x:0.4;--y:0.94" aria-expanded="false"><span class="fpal__n" aria-hidden="true">6</span><span class="fpal__t" data-i18n="hero.p.mesa"></span></button>
+      <figure class="mesa escena" data-escena>
+        <div class="esc" data-esc>
+          <div class="esc__tablero">
+            <div class="esc__barra"><span class="esc__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="esc__titulo">Español A1 · En el café</span><span class="esc__vivo" data-i18n="esc.vivo">En vivo</span></div>
+            <div class="esc__doble">
+              <div class="esc__foto">
+                <img src="https://images.unsplash.com/photo-1753351055117-f24d8baa682e?auto=format&amp;fit=crop&amp;w=700&amp;h=760&amp;q=80" srcset="https://images.unsplash.com/photo-1753351055117-f24d8baa682e?auto=format&amp;fit=crop&amp;w=700&amp;h=760&amp;q=80 1x, https://images.unsplash.com/photo-1753351055117-f24d8baa682e?auto=format&amp;fit=crop&amp;w=1400&amp;h=1520&amp;q=80 2x" width="700" height="760" alt="Un mesero anota el pedido de dos amigas en un café" data-i18n-alt="esc.foto_alt" fetchpriority="high">
+                <span class="esc__c" style="--x:76%;--y:18%">1</span>
+                <span class="esc__c esc__c--meta" data-esc-meta="circulo" style="--x:79%;--y:50%">2</span>
+                <span class="esc__c" style="--x:40%;--y:40%">3</span>
+                <span class="esc__glosa" style="--x:79%;--y:50%">la libreta</span>
+              </div>
+              <div class="esc__pag">
+                <p class="esc__kicker">EN EL CAFÉ</p>
+                <p class="esc__h"><span class="esc__n">2</span>¿Quién lo dice?</p>
+                <div class="esc__fila"><span>«¿Qué desea?»</span><i class="esc__op" data-esc-meta="op">el mesero</i><i class="esc__op">la clienta</i></div>
+                <div class="esc__fila"><span>«Un tinto, por favor.»</span><i class="esc__op">el mesero</i><i class="esc__op">la clienta</i></div>
+                <div class="esc__fila"><span>«¿Cuánto es?»</span><i class="esc__op">el mesero</i><i class="esc__op">la clienta</i></div>
+                <p class="esc__globo">Yo pido un tinto.</p>
+              </div>
+            </div>
           </div>
-          <p class="palabras__pista"><span class="palabras__pista-raton" data-i18n="hero.p.pista">Pasa el mouse por la foto</span><span class="palabras__pista-toque" data-i18n="hero.p.pista_toque">Toca un círculo de la foto</span></p>
-          <span class="chip-ui chip-ui--vivo"><span class="chip-ui__dot" aria-hidden="true"></span><span data-i18n="hero.chip">En vivo con tu estudiante</span></span>
-          <span class="mano nota nota--1" data-i18n-html="hero.nota">tocas la foto y<br>sale la palabra</span>
+          <div class="esc__cel" aria-hidden="true">
+            <div class="esc__cel-in">
+              <div class="esc__prog"><i></i></div>
+              <p class="esc__q" data-i18n="esc.cel_q">Escucha y arma la frase.</p>
+              <div class="esc__linea"><b>¿Me</b><b>regala</b><b>un</b><b>tinto?</b></div>
+              <div class="esc__banco"><b>¿Me</b><b>regala</b><b>un</b><b>tinto?</b></div>
+              <p class="esc__bien" data-i18n="esc.cel_bien">¡Bien!</p>
+            </div>
+          </div>
+          <div class="esc__aviso">
+            <span class="esc__av">CT</span>
+            <span class="esc__aviso-t"><b>Camila Torres</b><span class="esc__a1" data-i18n="esc.aviso1">entró a tu sala</span><span class="esc__a2" data-i18n="esc.aviso2">entregó su tarea · 26/28</span></span>
+          </div>
+          <svg class="esc__cursor" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 3 L5 23 L10.2 18.2 L13.6 25.6 L17 24.1 L13.7 16.9 L20.6 16.9 Z" fill="#1d1d1f" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>
         </div>
+        <ol class="esc__pasos">
+          <li><button type="button" data-esc-paso="1"><span>1</span><span data-i18n="esc.p1">Abres el tablero</span></button></li>
+          <li><button type="button" data-esc-paso="2"><span>2</span><span data-i18n="esc.p2">Tu estudiante entra</span></button></li>
+          <li><button type="button" data-esc-paso="3"><span>3</span><span data-i18n="esc.p3">Practica en el celular</span></button></li>
+          <li><button type="button" data-esc-paso="4"><span>4</span><span data-i18n="esc.p4">Revisas y corriges</span></button></li>
+        </ol>
       </figure>
     </div>
   </section>
@@ -327,7 +352,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
         </div>
       </div>
       <figure class="vivo__video" data-ver>
-        <video src="assets/video/como-funciona.mp4?v=3" poster="assets/video/como-funciona.jpg?v=3" width="1600" height="900" muted loop playsinline preload="metadata" aria-label="Video de 78 segundos, en 8 pasos: elegir un tablero, conducir la clase, abrir la sala en vivo, el estudiante entra sin cuenta, resuelven juntos, la misión, la práctica con entrega y el avance de cada estudiante" data-i18n-aria="vivo.video_aria" data-video></video>
+        <video src="assets/video/como-funciona.mp4?v=4" poster="assets/video/como-funciona.jpg?v=4" width="1600" height="900" muted loop playsinline preload="metadata" aria-label="Video de 102 segundos, en 10 pasos: elegir un tablero, conducir la clase, abrir la sala en vivo, el estudiante entra sin cuenta, agregar estudiantes, dejar una tarea, la práctica desde el celular, revisar y corregir, el estudiante ve la corrección y el tablero que sigue" data-i18n-aria="vivo.video_aria" data-video></video>
         <button class="vivo__play" type="button" data-video-btn aria-label="Reproducir el video" data-txt-play="Reproducir" data-txt-pause="Pausar" data-txt-play-aria="Reproducir el video" data-txt-pause-aria="Pausar el video" data-i18n-txt-play="vivo.play" data-i18n-txt-pause="vivo.pause" data-i18n-txt-play-aria="vivo.play_aria" data-i18n-txt-pause-aria="vivo.pause_aria" data-i18n-aria="vivo.play_aria" data-i18n="vivo.play">Reproducir</button>
       </figure>
     </div>
@@ -435,11 +460,11 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 <footer class="pie">
   <div class="wrap">
     <span><img src="assets/logo/nuevo/logo.svg" alt="" width="28" height="28">© 2026 Lingua's Academy. <span data-i18n="pie.derechos">Todos los derechos reservados.</span></span>
-    <p class="pie__correo"><span data-i18n="pie.sugerencias">¿Tienes una sugerencia o una idea? Escríbeme a</span> <a href="mailto:johany0507arley@gmail.com">johany0507arley@gmail.com</a></p>
+    <p class="pie__correo"><span data-i18n="pie.sugerencias">¿Tienes una sugerencia o una idea? Escríbeme a</span> <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=johany0507arley@gmail.com&amp;su=Sugerencia%20para%20Lingua%27s%20Academy" target="_blank" rel="noopener">johany0507arley@gmail.com</a></p>
   </div>
 </footer>
 
-<script src="assets/catalogo.js?v=2026121920" defer></script>
+<script src="assets/catalogo.js?v=2026121921" defer></script>
 <script src="assets/site.js?v=2026120101"></script>
 <script src="assets/fb.js?v=2026111802"></script>
 <script src="assets/auth.js?v=2026121901"></script>
@@ -447,34 +472,44 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 (() => {
   'use strict';
 
-  /* Círculos de palabras sobre la foto de la portada: se ubican sobre la foto recortada (object-fit: cover,
-     object-position 50 % 30 %), aparecen al pasar el mouse y cada uno muestra su palabra al tocarlo o al pasar encima. */
+  /* Escena de la portada (19-dic-2026, Arley: «algo que realmente represente a la plataforma»): en bucle,
+     1 abres el tablero y tocas un círculo, 2 tu estudiante entra y responde, 3 practica en el celular,
+     4 te llega su entrega. Con el mouse la escena se inclina; los pasos de abajo llevan a cada momento. */
   (() => {
-    const mesa = document.querySelector('.hero .mesa'), caja = document.querySelector('[data-palabras]');
-    const foto = document.querySelector('.mesa__foto--profe');
-    if (!mesa || !caja || !foto) return;
-    const RAZON = 800 / 533;
-    const ubicar = () => {
-      const w = caja.clientWidth, h = caja.clientHeight; if (!w || !h) return;
-      const k = Math.max(w / RAZON, h) , dw = k * RAZON, dh = k;
-      caja.style.setProperty('--dw', dw + 'px'); caja.style.setProperty('--dh', dh + 'px');
-      caja.style.setProperty('--dx', (w - dw) * 0.5 + 'px'); caja.style.setProperty('--dy', (h - dh) * 0.3 + 'px');
+    const fig = document.querySelector('[data-escena]'), esc = fig && fig.querySelector('[data-esc]');
+    if (!esc) return;
+    const cur = esc.querySelector('.esc__cursor'), botones = [...fig.querySelectorAll('[data-esc-paso]')];
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let paso = 0, reloj = null, visible = true;
+    const apuntar = sel => {
+      const el = esc.querySelector(sel); if (!el) return;
+      const a = esc.getBoundingClientRect(), b = el.getBoundingClientRect();
+      cur.style.transform = `translate(${b.left - a.left + b.width * .5}px, ${b.top - a.top + b.height * .55}px)`;
     };
-    const bs = [...caja.querySelectorAll('.fpal')];
-    bs.forEach((b, i) => {
-      b.style.setProperty('--i', i);
-      b.addEventListener('click', ev => {
-        ev.stopPropagation();
-        const abre = b.getAttribute('aria-expanded') !== 'true';
-        bs.forEach(o => o.setAttribute('aria-expanded', 'false'));
-        b.setAttribute('aria-expanded', String(abre));
-        mesa.classList.add('activa');
+    const pintar = n => {
+      paso = n;
+      for (let k = 1; k <= 4; k++) esc.classList.toggle('p' + k, n >= k);
+      esc.classList.toggle('toca', false);
+      botones.forEach(b => b.setAttribute('aria-current', String(+b.dataset.escPaso === n)));
+      const meta = { 1: '[data-esc-meta="circulo"]', 2: '[data-esc-meta="op"]', 3: '.esc__cel .esc__linea', 4: '.esc__aviso' }[n];
+      if (meta) { apuntar(meta); setTimeout(() => esc.classList.add('toca'), quieto ? 0 : 750); }
+    };
+    const avanzar = () => pintar(paso >= 4 ? 1 : paso + 1);
+    const correr = () => { clearInterval(reloj); if (!quieto && visible) reloj = setInterval(avanzar, 2900); };
+    botones.forEach(b => b.addEventListener('click', () => { pintar(+b.dataset.escPaso); correr(); }));
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; correr(); }).observe(fig);
+    document.addEventListener('visibilitychange', () => { visible = document.visibilityState === 'visible'; correr(); });
+    /* inclinación suave con el mouse */
+    if (!quieto) {
+      fig.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse') return;
+        const r = fig.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        esc.style.setProperty('--ry', (x * 9).toFixed(2) + 'deg'); esc.style.setProperty('--rx', (-y * 7).toFixed(2) + 'deg');
       });
-    });
-    mesa.addEventListener('click', () => mesa.classList.toggle('activa'));
-    mesa.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') bs.forEach(o => o.setAttribute('aria-expanded', 'false')); });
-    ubicar();
-    if (window.ResizeObserver) new ResizeObserver(ubicar).observe(caja); else window.addEventListener('resize', ubicar);
+      fig.addEventListener('pointerleave', () => { esc.style.setProperty('--ry', '0deg'); esc.style.setProperty('--rx', '0deg'); });
+    }
+    addEventListener('resize', () => pintar(paso || 1));
+    setTimeout(() => { pintar(1); correr(); }, quieto ? 0 : 500);
   })();
 
   /* El título entra palabra por palabra (después de que i18n.js ponga el texto del idioma).

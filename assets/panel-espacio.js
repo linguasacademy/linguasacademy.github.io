@@ -137,7 +137,7 @@
   addEventListener('resize', () => moverPista(false));
   if (window.ResizeObserver) new ResizeObserver(() => moverPista(false)).observe(document.querySelector('[data-pestanas]'));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => moverPista(false));
-  addEventListener('hashchange', () => { const n = deHash(); if (n) mostrar(n); verFicha(fichaDeHash(), false); });
+  addEventListener('hashchange', () => { const n = deHash(); if (n) mostrar(n); verFicha(fichaDeHash(), false); ponerAlDia(); });
 
   /* ---------- datos: se cargan juntos y todas las pestañas pintan del mismo estado ---------- */
   const caja = $('[data-esp-estudiantes]');
@@ -320,7 +320,7 @@
     if (empujar) { try { history.pushState(history.state, '', location.pathname + location.search + (uid ? '#e=' + uid : '#estudiantes')); } catch (e) {} }
     if (uid && actual !== 'estudiantes') mostrar('estudiantes');
     if (!S.listo) return;
-    if (uid) { pintarFicha(true); return; }
+    if (uid) { pintarFicha(true); ponerAlDia(); return; }
     salir(caja).then(() => {
       if (fichaDe) return;
       pintarLista(false);
@@ -750,6 +750,24 @@
     if (actual === 'tareas') pintarTareas(animar);
     moverPista(false);
   }
+  /* Poner al día sin recargar (19-dic-2026): al abrir una ficha, cambiar de pestaña o volver al navegador se leen
+     los datos otra vez; si algo cambió (una entrega nueva, por ejemplo) se repinta lo que está a la vista.
+     Una ficha en la que se está escribiendo un comentario no se repinta, para no perder lo escrito. */
+  let yoUid = null, alDia = null;
+  function ponerAlDia() {
+    if (!S.listo || alDia) return alDia;
+    const antes = datos();
+    alDia = cargarTodo().then(() => {
+      if (datos() === antes) return;
+      if (yoUid) guardarCache(yoUid);
+      const escribiendo = [...caja.querySelectorAll('textarea')].some(t => t.value.trim() || t === document.activeElement);
+      if (fichaDe) { if (ficha && ficha.uid === fichaDe && !escribiendo) pintarFicha(false); }
+      else if (actual === 'estudiantes') pintarLista(false);
+      if (actual === 'avance') pintarAvance(false);
+      if (actual === 'tareas') pintarTareas(false);
+    }).catch(e => console.warn(e)).finally(() => { alDia = null; });
+    return alDia;
+  }
   const previo = leerCache();
   if (previo) { Object.assign(S, previo, { listo: true }); pintarTodo(false); }
   else if (yoGuardado()) { estado.removeAttribute('data-i18n'); estado.textContent = T('panel.cargandoEsp'); }
@@ -757,14 +775,8 @@
     if (r && r.usuario) guardarCache(r.usuario.uid);
     /* con lo guardado ya en pantalla, solo se repinta si algo cambió (no se pierde lo que se está escribiendo) */
     if (!previo || datos() !== antes) pintarTodo(!previo);
+    if (r && r.usuario) yoUid = r.usuario.uid;
     /* al volver a esta pestaña del navegador, los datos se ponen al día sin parpadeo */
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState !== 'visible') return;
-      cargarTodo().then(() => {
-        if (actual === 'avance') pintarAvance(false);
-        else if (actual === 'tareas') pintarTareas(false);
-        else if (!fichaDe) pintarLista(false);
-      }).catch(() => {});
-    });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ponerAlDia(); });
   }); }).catch(e => { console.warn(e); if (previo) return; estado.removeAttribute('data-i18n'); estado.textContent = T('panel.errorCarga'); });
 })();
