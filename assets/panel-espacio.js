@@ -346,7 +346,6 @@
 
   function construirFicha(a) {
     const uid = a.uid, d = ficha.datos, r = resumen(uid);
-    const conPractica = new Set(Array.isArray(window.PRACTICA_INDICE) ? window.PRACTICA_INDICE : []);
     const todos = Object.entries(P.CAT);
     const ordenar = l => l.slice().sort(([, x], [, y]) => (x.idioma === a.idioma ? 0 : 1) - (y.idioma === a.idioma ? 0 : 1) ||
       String(x.nivel).localeCompare(String(y.nivel)) || String(x.titulo).localeCompare(String(y.titulo), 'es'));
@@ -366,12 +365,15 @@
         selector(a, 'nivel', NIVELES.map(n => [n, n]), T('esp.al.nivel'))));
 
     /* números */
-    const stat = (v, l) => h('div.stat', null, h('b', { text: v }), h('span', { text: l }));
+    /* Tareas y tableros viven en sus pestañas: los números llevan allá, al grupo de este estudiante */
+    const stat = (v, l, ir) => ir
+      ? h('a.stat.stat--ir', { href: '#' + ir, 'data-ir': ir, onclick: () => { enfocar = uid; } }, h('b', { text: v }), h('span', { text: l }), ico('chevron-right'))
+      : h('div.stat', null, h('b', { text: v }), h('span', { text: l }));
     const stats = h('div.stats', null,
       stat(r.promedio != null ? r.promedio + ' %' : '—', T('esp.fi.statPromedio')),
-      stat(r.entregadas + '/' + r.tareas, T('esp.fi.statTareas')),
-      stat(r.completos + '/' + r.tableros, T('esp.fi.statTableros')),
-      stat(String(r.errores), T('esp.fi.statErrores')));
+      stat(r.entregadas + '/' + r.tareas, T('esp.fi.statTareas'), 'tareas'),
+      stat(r.completos + '/' + r.tableros, T('esp.fi.statTableros'), 'avance'),
+      stat(String(r.errores), T('esp.fi.statErrores'), 'tareas'));
 
     /* próxima clase: el profe le asigna el tablero que sigue; al abrirlo con su nombre queda como hecha */
     const fechaP = h('input', { id: 'fi-prox-fecha', type: 'date' });
@@ -399,21 +401,6 @@
         boton('btn--primary btn--sm', 'copy', T('esp.fi.enlaceCopiar'), { 'data-foco': 'fi-enlace-copiar', disabled: ficha.enlace ? null : '', onclick: () => copiarEnlace() }),
         boton('btn--ghost btn--sm', 'refresh-cw', T('esp.fi.enlaceCambiar'), { onclick: () => cambiarEnlace(uid) })));
 
-    /* tareas con sus errores, y dejar una nueva */
-    const ts = tareasDe(uid);
-    const opT = todos.filter(([n]) => conPractica.has(n));
-    const selT = opcionesTablero(opT, 'fi-tablero');
-    const btnT = boton('btn--secondary btn--sm', 'clipboard-check', T('esp.fi.tareaCrear'), { type: 'submit' });
-    const tareas = seccion('entregas', 'clipboard-check', T('esp.fi.tareas'),
-      ts.length ? h('ul.tks', null, ts.map(tareaItem)) : h('p.fs__vacio', { text: T('esp.fi.sinEntregas') }),
-      opT.length ? h('form.fs__form', { onsubmit: ev => { ev.preventDefault(); dejarTarea(a, selT.value, btnT); } },
-        h('div.field', null, h('label', { for: 'fi-tablero', text: T('esp.fi.tareaTablero') }), selT), btnT) : null);
-
-    /* tableros: completados o sin completar */
-    const tb = tablerosDe(uid);
-    const tableros = seccion('tableros', 'layout-grid', T('esp.fi.tableros'),
-      tb.length ? h('ul.tbs', null, tb.map(x => tableroItem(uid, x))) : h('p.fs__vacio', { text: T('esp.med.vacio') }));
-
     /* comentarios */
     const area = h('textarea', { id: 'fi-nota', maxlength: 4000, rows: 4, 'aria-describedby': 'fi-nota-ayuda', placeholder: T('esp.fi.notaPh') });
     area.value = ficha.nota;
@@ -437,8 +424,8 @@
         ico('arrow-left'), h('span', { text: T('esp.fi.volver') })),
       cab, stats,
       h('div.fi__cols', null,
-        h('div.fi__col', null, proxima, enlace, tareas),
-        h('div.fi__col', null, tableros, notas, historial)),
+        h('div.fi__col', null, proxima, enlace),
+        h('div.fi__col', null, notas, historial)),
       graficos(ficha.av),
       h('div.fi__pie', null,
         boton('btn--ghost btn--sm btn--peligro-t', 'user-minus', T('esp.al.quitar'),
@@ -471,14 +458,15 @@
     try { await E.guardarNota(uid, texto); if (ficha && ficha.uid === uid) ficha.nota = texto; avisar(T('esp.guardado'), true); } catch (e) { fallo(e); }
   }
   async function dejarTarea(a, tablero, btn) {
-    if (!tablero) { avisar(T('esp.ag.err.tablero'), false); focoEn('#fi-tablero'); return; }
+    if (!a) { avisar(T('esp.te.err.estudiante'), false); focoEn('#te-est'); return; }
+    if (!tablero) { avisar(T('esp.ag.err.tablero'), false); focoEn('#te-tablero'); return; }
     btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
     try {
       const r = await window.LA_TAREAS.crear(tablero, '', a.uid);
       copiar(r.url).then(() => avisar(T('esp.fi.tareaHecha', { nombre: a.nombre || '' }), true),
         () => avisar(T('esp.fi.tareaNoCopia', { url: r.url }), false));
       S.tareas = await E.tareasPorEstudiante().catch(() => S.tareas);
-      if (fichaDe === a.uid) construirFicha(a);
+      enfocar = a.uid; pintarTareas(false);
     } catch (e) { fallo(e); } finally { btn.removeAttribute('aria-busy'); btn.disabled = false; }
   }
   function copiarEnlace() {
@@ -582,6 +570,17 @@
     return c;
   }
 
+  /* desde la ficha: abre la pestaña con el grupo de ese estudiante a la vista */
+  let enfocar = null;
+  function irAlGrupo(cont, sel) {
+    if (!enfocar) return;
+    const g = cont.querySelector(sel.replace('UID', CSS.escape(enfocar)));
+    enfocar = null;
+    if (!g) return;
+    if (g.tagName === 'DETAILS') g.open = true;
+    requestAnimationFrame(() => g.scrollIntoView({ block: 'start', behavior: 'auto' }));
+  }
+
   /* ========== Avance: cada tablero, completado o sin completar ========== */
   const av = $('[data-esp-avance]');
   let filtroAv = 'todos';
@@ -602,7 +601,7 @@
     const vale = x => filtroAv === 'todos' || (filtroAv === 'ok') === x.completo;
     const vis = grupos.map(g => ({ a: g.a, todos: g.tb, tb: g.tb.filter(vale) })).filter(g => g.tb.length);
     if (!vis.length) { av.append(vacio(filtroAv === 'ok' ? T('esp.av.ningunoOk') : T('esp.av.ningunoFalta'))); return; }
-    const cont = h('div.grupos', null, vis.map(g => h('section.grupo', { 'aria-label': g.a.nombre || '—' },
+    const cont = h('div.grupos', null, vis.map(g => h('section.grupo', { 'aria-label': g.a.nombre || '—', 'data-av': g.a.uid },
       h('div.grupo__cab', null,
         avatar(g.a.nombre),
         h('a.grupo__nombre', { href: '#e=' + encodeURIComponent(g.a.uid), text: g.a.nombre || '—' }),
@@ -610,6 +609,7 @@
       h('ul.tbs', null, g.tb.map(x => tableroItem(g.a.uid, x))))));
     av.append(cont);
     if (animar) cascada(cont.children);
+    irAlGrupo(av, '[data-av="UID"]');
   }
   async function quitarMedia(uid, tablero, titulo, nombre) {
     if (!await confirmar(T('esp.med.quitar.titulo', { tablero: titulo, nombre }), T('esp.med.quitar.texto'), T('esp.med.quitar'))) return;
@@ -628,6 +628,19 @@
     if (!S.listo || !te) return;
     te.textContent = '';
     te.append(h('div.sec-cab', null, h('div', null, h('h2.esp__h', { text: T('esp.te.titulo') }), h('p.esp__lead', { text: T('esp.te.lead') }))));
+    /* el único sitio para dejar una tarea: estudiante + tablero con práctica */
+    const conPractica = new Set(Array.isArray(window.PRACTICA_INDICE) ? window.PRACTICA_INDICE : []);
+    const opT = Object.entries(P.CAT).filter(([n]) => conPractica.has(n))
+      .sort(([, x], [, y]) => String(x.nivel).localeCompare(String(y.nivel)) || String(x.titulo).localeCompare(String(y.titulo), 'es'));
+    if (S.lista.length && opT.length) {
+      const selE = h('select', { id: 'te-est' }, h('option', { value: '', text: '—' }), S.lista.map(a => h('option', { value: a.uid, text: a.nombre || '—' })));
+      const selT = h('select', { id: 'te-tablero' }, h('option', { value: '', text: '—' }), opT.map(([n, c]) => h('option', { value: n, text: c.nivel + ' · ' + c.titulo })));
+      const btnT = boton('btn--primary btn--sm', 'clipboard-check', T('esp.fi.tareaCrear'), { type: 'submit' });
+      if (enfocar && alumno(enfocar)) selE.value = enfocar;
+      te.append(h('form.fs__form.te-nueva', { 'data-te-nueva': '', onsubmit: ev => { ev.preventDefault(); dejarTarea(alumno(selE.value), selT.value, btnT); } },
+        h('div.field', null, h('label', { for: 'te-est', text: T('esp.te.estudiante') }), selE),
+        h('div.field', null, h('label', { for: 'te-tablero', text: T('esp.fi.tareaTablero') }), selT), btnT));
+    }
     const con = S.tareas.filter(x => x.tareas.length);
     if (!con.length) { te.append(vacio(S.tareas.length ? T('esp.te.ninguna') : T('esp.te.sinAlumnos'))); return; }
     const abrir = con.length <= 3;
@@ -646,6 +659,7 @@
     }));
     te.append(cont);
     if (animar) cascada(cont.children);
+    irAlGrupo(te, '[data-te="UID"]');
   }
 
   /* ---------- arranque ---------- */

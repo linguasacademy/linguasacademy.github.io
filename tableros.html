@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script src="assets/i18n.js?v=2026121902"></script>
+<script src="assets/i18n.js?v=2026121903"></script>
 <title data-i18n="cat.meta.titulo">Catálogo de tableros · Lingua's Academy</title>
 <meta name="description" data-i18n-content="cat.meta.desc" content="Catálogo de tableros de clase de Lingua's Academy por idioma y nivel. Prueba uno gratis.">
 <meta name="theme-color" content="#111111">
@@ -195,7 +195,7 @@
 .cargando { display: grid; place-items: center; min-height: 50vh; color: var(--muted); }
 [hidden] { display: none !important; }
 </style>
-<link rel="stylesheet" href="assets/libro-sitio.css?v=2026121902">
+<link rel="stylesheet" href="assets/libro-sitio.css?v=2026121903">
 </head>
 <body>
 <header class="nav">
@@ -692,23 +692,7 @@
       entrar.href = enlace('entrar.html?volver=' + t.archivo + '&motivo=prueba');
       acc.append(entrar);
     }
-    /* «Tarea» es una acción de profe: los visitantes no la ven (auditoría 19-dic-2026) */
-    if (modo === 'profe' && PRACTICA().has(nombreT)) {
-      const tarea = accion('button', 't__accion--tarea', ICO_TAREA, tr('cat.tarea', 'Tarea'));
-      tarea.type = 'button';
-      const ariaT = modo === 'profe' ? tr('cat.tareaCrearAria', 'Crear una tarea con este tablero') : tr('cat.tareaAria', 'Copiar el enlace de la tarea');
-      tarea.querySelector('.visually-hidden').textContent = ': ' + ariaT + ', ' + t.titulo;
-      tarea.title = ariaT;
-      tarea.dataset.tarea = nombreT;
-      tarea.addEventListener('click', () => {
-        /* profe con sesión: crea la tarea con entrega (panel.html); si no, el enlace de práctica de siempre */
-        if (modo === 'profe' && window.LA_TAREAS) return abrirTarea(t, tarea);
-        const url = URL_TAREA(nombreT);
-        copiar(url).then(() => avisar(tr('cat.tarea.sinSesion', 'Enlace copiado. Entra con tu cuenta para recibir las entregas en Tareas.'), true))
-          .catch(() => avisar(fmt(tr('cat.copiarFallo', 'Copia este enlace: {url}'), { url }), false));
-      });
-      acc.append(tarea);
-    }
+    /* Las tareas se crean en un solo sitio: panel.html#tareas (Arley 19-dic-2026, sin botones repetidos) */
     art.appendChild(acc);
     return art;
   }

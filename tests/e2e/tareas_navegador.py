@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-TABLERO = "a1-en-la-mesa-con-la-familia"
+TABLERO = "a1-en-el-cafe"
 
 try:
     from playwright.sync_api import sync_playwright, expect
@@ -143,39 +143,33 @@ def main():
             except Exception as e:  # pragma: no cover
                 print("SKIP: no hay Chrome:", e); sys.exit(77)
 
-            # ---------- 1. El profe crea la tarea desde el catálogo ----------
+            # ---------- 1. El profe deja la tarea en el único sitio: panel.html#tareas (19 dic. 2026) ----------
+            arbol0 = api(base, "arbol")
+            arbol0.setdefault("alumnos", {}).setdefault("profe1", {})["mvalentina"] = {"nombre": "Valentina", "unido": 1764000000000, "manual": True}
+            api(base, "semilla", {"arbol": arbol0})
             cp = contexto(browser, base, PROFE)
             cat = cp.new_page()
             cat.goto(base + "/tableros.html")
             expect(cat.locator(f".t__accion--abrir[href='{TABLERO}.html']")).to_be_visible()
-            expect(cat.locator(".nav__links a[href^='panel.html']").first).to_be_visible()
-            btn = cat.locator(f"[data-tarea='{TABLERO}']")
-            assert "Crear una tarea" in btn.get_attribute("title")
-            btn.click()
-            dlg = cat.locator("#dlg-tarea")
-            expect(dlg).to_be_visible()
-            expect(dlg.locator("#tarea-etiqueta")).to_be_focused()
-            botones_proporcionados(cat, "diálogo de tarea", "#dlg-tarea .btn")
-            dlg.locator("#tarea-etiqueta").fill("Grupo del martes")
-            cat.wait_for_timeout(300)
-            foto(cat, "1366-1-catalogo-dialogo", False)
-            # Escape cierra sin crear
-            cat.keyboard.press("Escape")
-            expect(dlg).to_be_hidden()
-            assert not api(base, "arbol").get("tareas"), "Escape no debe crear nada"
-            btn.click()
-            dlg.locator("#tarea-etiqueta").fill("Grupo del martes")
-            dlg.locator("[data-crear]").click()
-            expect(cat.locator("[data-aviso]")).to_have_text(re.compile("Enlace de la tarea copiado"))
-            expect(dlg).to_be_hidden()
+            assert cat.locator("[data-tarea]").count() == 0, "el catálogo ya no crea tareas"
+            cat.goto(base + "/panel.html#tareas")
+            form = cat.locator("[data-te-nueva]")
+            expect(form).to_be_visible()
+            form.locator("button[type='submit']").click()
+            expect(cat.locator("[data-aviso]")).to_contain_text("Elige el estudiante")
+            assert not api(base, "arbol").get("tareas"), "sin estudiante no se crea nada"
+            form.get_by_label("Estudiante").select_option("mvalentina")
+            form.get_by_label("Tablero de la tarea").select_option(TABLERO)
+            form.locator("button[type='submit']").click()
+            expect(cat.locator("[data-aviso]")).to_contain_text("Tarea creada")
             url = cat.evaluate("navigator.clipboard.readText()")
             m = URL_RE.match(url)
             assert m, url
             cod = m.group(1)
             t = api(base, "arbol")["tareas"][cod]
-            assert t["dueno"] == "profe1" and t["tablero"] == TABLERO and t["etiqueta"] == "Grupo del martes" and isinstance(t["creada"], int), t
+            assert t["dueno"] == "profe1" and t["tablero"] == TABLERO and t.get("para") == "mvalentina" and isinstance(t["creada"], int), t
             assert api(base, "arbol")["tareasPorProfe"]["profe1"][cod] is True
-            sin_emojis(cat, "catálogo")
+            sin_emojis(cat, "panel tareas")
 
             # ---------- 2. El panel ya no lista las tareas por separado (9 dic. 2026): todo va por estudiante ----------
             panel = cp.new_page()
@@ -272,16 +266,12 @@ def main():
             est.locator("[data-accion='copiar']").click()
             assert "&tarea=" + cod in est.evaluate("navigator.clipboard.readText()")
 
-            # ---------- 12. Catálogo sin sesión: enlace de siempre ----------
+            # ---------- 12. Catálogo sin sesión: sin botón de tarea ----------
             pub = contexto(browser, base).new_page()
             pub.goto(base + "/tableros.html")
-            b = pub.locator(f"[data-tarea='{TABLERO}']")
-            expect(b).to_be_visible()
-            expect(pub.locator(".nav__links a[href^='panel.html']")).to_be_hidden()
-            b.click()
-            expect(pub.locator("#dlg-tarea")).to_be_hidden()
-            expect(pub.locator("[data-aviso]")).to_contain_text("Entra con tu cuenta")
-            assert pub.evaluate("navigator.clipboard.readText()") == f"https://linguasacademy.github.io/estudiantes.html?t={TABLERO}"
+            expect(pub.locator(f".t__accion--abrir[href='{TABLERO}.html'], .t__accion--entrar").first).to_be_visible()
+            assert pub.locator("[data-tarea]").count() == 0
+            expect(pub.locator(".nav__links a[href^='panel.html']").first).to_be_hidden()
 
             # ---------- 13. Sin práctica en curso, estudiantes.html no cambia ----------
             limpio = contexto(browser, base).new_page()

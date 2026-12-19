@@ -282,7 +282,7 @@ def ficha(browser, base):
     expect(f.locator("h2").first).to_have_text("Valentina Ríos")
     expect(f.locator("[data-fi-proximas]")).to_contain_text("Ayer fui")
     expect(f.locator("[data-fi-hechas]")).to_contain_text("Pase, por favor")
-    expect(f.locator("[data-fi-entregas]")).to_contain_text("7/8")
+    assert f.locator("[data-fi-entregas], [data-fi-tableros]").count() == 0, "la ficha no repite Tareas ni Avance"
     # Tarea 6b · gráficos de avance: puntaje en el tiempo, temas por nivel y lo que más le cuesta
     av = f.locator("[data-fi-avance]")
     serie = av.locator("figure[data-graf='serie']")
@@ -449,8 +449,11 @@ def errores_y_avance(browser, base):
     pestana(page, "Estudiantes")
     page.get_by_role("button", name="Ver la ficha de Valentina Ríos").click()
     f = page.locator("[data-ficha]")
-    expect(f.locator("[data-fi-tableros]")).to_contain_text("Completado")
-    expect(f.locator("[data-fi-entregas]")).to_contain_text("comió")
+    # el número de tareas lleva a la pestaña Tareas con su grupo abierto
+    f.locator(".stat--ir[data-ir='tareas']").first.click()
+    expect(page.locator("[data-te]").first).to_contain_text("comió")
+    page.go_back()
+    f = page.locator("[data-ficha]")
     f.get_by_label("Tablero", exact=True).select_option("a2-ayer-fui")
     f.get_by_role("button", name="Asignar").click()
     expect(page.locator("[data-aviso]")).to_contain_text("Próxima clase")

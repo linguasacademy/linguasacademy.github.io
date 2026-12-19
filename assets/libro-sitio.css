@@ -253,3 +253,11 @@ html:not([data-sesion]) [data-solo-con-sesion] { display: none !important; }
 /* lado estudiante: su propia fila (Mi clase · Practicar) */
 .est-fila { display: flex !important; }
 @media (max-width: 559px) { .pr-nav .brand span { display: none; } .pr-nav__der { gap: 6px !important; } .est-fila { gap: 0 !important; } .est-fila a { padding: 0 9px !important; } .pr-apoyo { gap: 4px !important; } .pr-apoyo > * { min-width: 34px !important; padding: 0 6px !important; } .pr-nav [data-salir-est] { display: none; } }
+/* ficha: los números de tareas y tableros llevan a su pestaña (sin repetir las listas) */
+.stat--ir { position: relative; color: inherit; text-decoration: none; padding-right: 40px; }
+.stat--ir svg { position: absolute; right: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--action); }
+@media (hover: hover) and (pointer: fine) { .stat--ir:hover { border-color: var(--action); } }
+.stat--ir:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+/* Tareas: el único sitio para dejar una tarea */
+.te-nueva { margin: 0 0 22px; padding: 16px 18px; border: 0; background: #d6eaf8; }
+.te-nueva label { color: #1f1f1f; font-weight: 700; }
