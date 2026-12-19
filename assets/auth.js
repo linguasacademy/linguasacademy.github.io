@@ -135,7 +135,7 @@
       const borrar = [];
       for (let i = 0; i < st.length; i++) {
         const k = st.key(i);
-        if (k && ((incPerfil && k === CK) || k.indexOf('la-clave:') === 0)) borrar.push(k);
+        if (k && ((incPerfil && (k === CK || k === 'la-panel')) || k.indexOf('la-clave:') === 0)) borrar.push(k);
       }
       borrar.forEach(k => st.removeItem(k));
     };

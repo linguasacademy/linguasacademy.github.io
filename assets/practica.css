@@ -710,3 +710,17 @@ body.pr-v2 .pr-ops.pr-ops--vf { display: flex; }
 body.pr-v2 .pr-ops.pr-ops--fotos { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); max-width: 760px; }
 body.pr-v2 .pr-practica .pr-vf__foto img { width: auto; height: min(32vh, 260px); max-height: none; aspect-ratio: 1; }
 body.pr-v2 .pr-practica .pr-op--foto img { max-height: 26vh; }
+/* Celular (Arley 19-dic-2026: las tareas se hacen desde el celular). La rejilla de la fase tomaba el ancho
+   mínimo de su contenido (3 fotos, un diálogo) y la página se salía por la derecha. */
+.pr-fase { grid-template-columns: minmax(0, 1fr); }
+.pr-fase > *, .pr-item > * { min-width: 0; }
+@media (max-width: 559px) {
+  .pr-ops--fotos, body.pr-v2 .pr-ops.pr-ops--fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  body.pr-v2 .pr-ops { grid-template-columns: minmax(0, 1fr); }
+  body.pr-libro .pr-practica { padding: 18px 14px 24px; }
+  body.pr-libro .pr-item { padding: 16px 12px; }
+  body.pr-libro .pr-consigna--h { font-size: 18px; }
+  body.pr-v2 .pr-fase > .pr-acciones--item, body.pr-v2 .pr-practica > .pr-acciones { margin-left: -14px; margin-right: -14px; padding: 14px; }
+  .pr-sopa__tablero, body.pr-v2 .pr-sopa__tablero { --cel: clamp(26px, calc((100vw - 60px - 3px * (var(--n) - 1)) / var(--n)), 56px); }
+  .pr-sopa__tablero .pr-celda { font-size: calc(var(--cel) * .5); }
+}

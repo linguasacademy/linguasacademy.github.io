@@ -670,12 +670,29 @@
     moverPista(false);
   });
   mostrar(deHash() || 'estudiantes');
-  P.listo.then(() => cargarTodo().then(() => {
+  /* Ya dentro de la plataforma no se vuelve a ver «Comprobando tu acceso» (Arley 19-dic-2026): lo último que se
+     cargó en este navegador se pinta al instante y se pone al día por detrás. «Salir» lo borra (auth.js). */
+  const CACHE = 'la-panel';
+  const yoGuardado = () => { try { return (JSON.parse(localStorage.getItem('la-perfil') || 'null') || {}).uid; } catch (e) { return null; } };
+  const datos = () => JSON.stringify({ lista: S.lista, tareas: S.tareas, medias: S.medias, clases: S.clases });
+  function leerCache() {
+    try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); return c && c.uid && c.uid === yoGuardado() ? c.S : null; } catch (e) { return null; }
+  }
+  function guardarCache(uid) { try { localStorage.setItem(CACHE, '{"uid":' + JSON.stringify(uid) + ',"S":' + datos() + '}'); } catch (e) {} }
+  function pintarTodo(animar) {
     estado.hidden = true; caja.hidden = false;
-    if (fichaDe && alumno(fichaDe)) pintarFicha(false); else { fichaDe = null; pintarLista(true); }
-    if (actual === 'avance') pintarAvance(true);
-    if (actual === 'tareas') pintarTareas(true);
+    if (fichaDe && alumno(fichaDe)) pintarFicha(false); else { fichaDe = null; pintarLista(animar); }
+    if (actual === 'avance') pintarAvance(animar);
+    if (actual === 'tareas') pintarTareas(animar);
     moverPista(false);
+  }
+  const previo = leerCache();
+  if (previo) { Object.assign(S, previo, { listo: true }); pintarTodo(false); }
+  else if (yoGuardado()) { estado.removeAttribute('data-i18n'); estado.textContent = T('panel.cargandoEsp'); }
+  P.listo.then(r => { const antes = previo ? datos() : null; return cargarTodo().then(() => {
+    if (r && r.usuario) guardarCache(r.usuario.uid);
+    /* con lo guardado ya en pantalla, solo se repinta si algo cambió (no se pierde lo que se está escribiendo) */
+    if (!previo || datos() !== antes) pintarTodo(!previo);
     /* al volver a esta pestaña del navegador, los datos se ponen al día sin parpadeo */
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState !== 'visible') return;
@@ -685,5 +702,5 @@
         else if (!fichaDe) pintarLista(false);
       }).catch(() => {});
     });
-  }).catch(e => { console.warn(e); estado.removeAttribute('data-i18n'); estado.textContent = T('panel.errorCarga'); }));
+  }); }).catch(e => { console.warn(e); if (previo) return; estado.removeAttribute('data-i18n'); estado.textContent = T('panel.errorCarga'); });
 })();
