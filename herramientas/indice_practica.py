@@ -23,7 +23,7 @@ INDICE = ROOT / "practica" / "indice.js"
 TEMAS = ROOT / "practica" / "temas.js"
 CATALOGO = ROOT / "assets" / "catalogo.js"
 NOMBRE_RE = re.compile(r"^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$")
-TIPOS = {"elige", "completa", "ordena", "empareja", "transforma", "sopa", "crucigrama", "video", "clasifica"}
+TIPOS = {"elige", "completa", "ordena", "empareja", "transforma", "sopa", "crucigrama", "video", "clasifica", "escucha"}
 # tipos de pantalla completa (dic. 2026): sus ítems no siguen el rango por nivel
 PANTALLA = {"sopa", "crucigrama", "video", "clasifica"}
 LETRAS_RE = re.compile(r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+$")
@@ -182,6 +182,23 @@ def validar(nombre: str, d, temas: set[str], nivel: str) -> tuple[list[str], lis
                         err.append(f"{di}: la frase para ordenar necesita al menos 3 palabras")
                     elif n > 14:
                         avisos.append(f"{di}: {n} palabras para ordenar (muchas para una pantalla)")
+                if "p" in it and not es_texto(it["p"]):
+                    err.append(f"{di}: «p» (frase en la lengua del estudiante) debe ser un texto T")
+                if "x" in it and not (isinstance(it["x"], list) and all(isinstance(w, str) and w.strip() and " " not in w.strip() for w in it["x"])):
+                    err.append(f"{di}: «x» debe ser una lista de fichas sobrantes (una palabra cada una)")
+            elif tipo == "escucha":
+                k = it.get("k")
+                if not lista_respuestas(k):
+                    err.append(f"{di}: «k» debe ser la frase que suena (string o lista de respuestas aceptadas)")
+                modo = it.get("modo", "fichas")
+                if modo not in ("fichas", "escribe"):
+                    err.append(f"{di}: «modo» debe ser fichas o escribe")
+                elif modo == "fichas" and lista_respuestas(k):
+                    frase = k if isinstance(k, str) else k[0]
+                    if len(frase.split()) < 3:
+                        err.append(f"{di}: con fichas la frase necesita al menos 3 palabras")
+                if "x" in it and not (isinstance(it["x"], list) and all(isinstance(w, str) and w.strip() and " " not in w.strip() for w in it["x"])):
+                    err.append(f"{di}: «x» debe ser una lista de fichas sobrantes (una palabra cada una)")
 
     reto = d.get("reto")
     if not isinstance(reto, dict):
