@@ -1,9 +1,11 @@
 /* Generado por herramientas/indice_practica.py a partir de practica/datos/*.js. No lo edites a mano. */
 window.PRACTICA_INDICE = [
   "a1-en-el-cafe",
-  "a2-en-el-medico"
+  "a2-en-el-medico",
+  "b1-la-entrevista"
 ];
 window.PRACTICA_META = {
   "a1-en-el-cafe": {"tematica": "comida", "nivel": "A1", "items": 30},
-  "a2-en-el-medico": {"tematica": "salud", "nivel": "A2", "items": 40}
+  "a2-en-el-medico": {"tematica": "salud", "nivel": "A2", "items": 40},
+  "b1-la-entrevista": {"tematica": "trabajo", "nivel": "B1", "items": 40}
 };
