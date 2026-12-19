@@ -10,10 +10,10 @@ window.PRACTICA_INDICE = [
 ];
 window.PRACTICA_META = {
   "a1-donde-esta-el-gato": {"tematica": "animales", "nivel": "A1", "items": 35},
-  "a1-en-el-cafe": {"tematica": "comida", "nivel": "A1", "items": 30},
-  "a2-en-el-medico": {"tematica": "salud", "nivel": "A2", "items": 40},
-  "b1-la-entrevista": {"tematica": "trabajo", "nivel": "B1", "items": 40},
-  "b2-redes-a-debate": {"tematica": "opiniones", "nivel": "B2", "items": 42},
-  "c1-mediar-entre-vecinos": {"tematica": "casa", "nivel": "C1", "items": 41},
-  "c2-frases-hechas": {"tematica": "relatos", "nivel": "C2", "items": 41}
+  "a1-en-el-cafe": {"tematica": "comida", "nivel": "A1", "items": 28},
+  "a2-en-el-medico": {"tematica": "salud", "nivel": "A2", "items": 36},
+  "b1-la-entrevista": {"tematica": "trabajo", "nivel": "B1", "items": 36},
+  "b2-redes-a-debate": {"tematica": "opiniones", "nivel": "B2", "items": 37},
+  "c1-mediar-entre-vecinos": {"tematica": "casa", "nivel": "C1", "items": 35},
+  "c2-frases-hechas": {"tematica": "relatos", "nivel": "C2", "items": 33}
 };

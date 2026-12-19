@@ -2,6 +2,8 @@
    Una pantalla por ítem, como Duolingo: clasifica conectores, completa, arma la réplica, escucha y escribe, transforma y reto. */
 (function () {
   var t = function (es, en, pt) { return { es: es, en: en, pt: pt }; };
+  var U = function (id) { return "https://images.unsplash.com/photo-" + id + "?auto=format&fit=crop&w=400&h=400&q=60"; };
+  var F = { ninos: U("1635243180684-7f2c8cea1906"), anden: U("1610070835787-e209e94b56e2"), sofa: U("1690656111993-9e57cf407923"), mesa: U("1764391801025-9cee2194f564") };
   var m = function (s) { return t(s, s, s); };
 
   (window.PRACTICA = window.PRACTICA || {})["b2-redes-a-debate"] = {
@@ -34,45 +36,34 @@
         ]
       },
       {
-        tipo: "completa",
-        consigna: t("Completa con la forma correcta del verbo.", "Complete with the right form of the verb.", "Complete com a forma correta do verbo."),
+        tipo: "mezcla",
+        consigna: t("Completa y rebate.", "Complete and argue back.", "Complete e rebata."),
         items: [
-          { p: "No creo que la ley ___ (ser) la solución.", k: ["sea"], e: t("«No creo que» + subjuntivo: sea.", "«No creo que» + subjunctive: sea.", "«No creo que» + subjuntivo: sea.") },
-          { p: "Creo que los padres ___ (tener) que vigilar.", k: ["tienen"], e: t("«Creo que» + indicativo: tienen.", "«Creo que» + indicative: tienen.", "«Creo que» + indicativo: tienen.") },
-          { p: "No me parece que ___ (ser) justo prohibirlo todo.", k: ["sea"], e: t("Negación de opinión + subjuntivo.", "Negative opinion + subjunctive.", "Opinião negativa + subjuntivo.") },
-          { p: "Es verdad que las redes ___ (distraer), pero ayudan.", k: ["distraen"], e: t("«Es verdad que» + indicativo.", "«Es verdad que» + indicative.", "«Es verdad que» + indicativo.") },
-          { p: "Es posible que la prohibición no ___ (funcionar).", k: ["funcione"], e: t("«Es posible que» + subjuntivo.", "«Es posible que» + subjunctive.", "«Es posible que» + subjuntivo.") },
-          { p: "Me parece que los jóvenes ___ (mentir) sobre su edad.", k: ["mienten"], e: t("«Me parece que» + indicativo; mentir → mienten.", "«Me parece que» + indicative; mentir → mienten.", "«Me parece que» + indicativo; mentir → mienten.") },
-          { p: "No pienso que los niños ___ (poder) controlarse solos.", k: ["puedan"], e: t("«No pienso que» + subjuntivo: puedan.", "«No pienso que» + subjunctive: puedan.", "«No pienso que» + subjuntivo: puedan.") },
-          { p: "Prefiero que los colegios ___ (enseñar) a usar las redes.", k: ["enseñen", "ensenen"], e: t("«Prefiero que» + subjuntivo: enseñen.", "«Prefiero que» + subjunctive: enseñen.", "«Prefiero que» + subjuntivo: enseñen.") }
+          { tipo: "completa", p: "No creo que la ley ___ (ser) la solución.", k: ["sea"], e: t("«No creo que» + subjuntivo: sea.", "«No creo que» + subjunctive: sea.", "«No creo que» + subjuntivo: sea.") },
+          { tipo: "ordena", p: t("Rebate: «Las redes solo traen problemas.»", "Argue back: social media only brings problems.", "Rebata: as redes só trazem problemas."), k: "Aunque tienen riesgos, también nos conectan.", x: ["A", "pesar"], e: t("«Aunque» + verbo conjugado.", "«Aunque» + conjugated verb.", "«Aunque» + verbo conjugado."), h: t("Empieza con «Aunque».", "Start with «Aunque».", "Comece com «Aunque».") },
+          { tipo: "dialogo", l: [["A", "Las redes son malas para los niños y punto."], ["B", "No creo que ___ tan simple."]], o: [m("sea"), m("es"), m("será")], k: 0, e: t("«No creo que» + subjuntivo: sea.", "«No creo que» + subjunctive: sea.", "«No creo que» + subjuntivo: sea.") },
+          { tipo: "completa", p: "Creo que los padres ___ (tener) que vigilar.", k: ["tienen"], e: t("«Creo que» + indicativo: tienen.", "«Creo que» + indicative: tienen.", "«Creo que» + indicativo: tienen.") },
+          { tipo: "ordena", p: t("Acepta que distraen y rebate.", "It's true that they distract, but they help.", "É verdade que distraem, mas ajudam."), k: "Es verdad que distraen, pero ayudan.", x: ["sean", "aunque"], e: t("Primero concedes; después «pero».", "First you concede; then «pero».", "Primeiro você concede; depois «pero»."), h: t("Empieza con «Es».", "Start with «Es».", "Comece com «Es».") },
+          { tipo: "vf", f: F.ninos, alt: t("Dos niños en una cama miran sus celulares", "Two children on a bed look at their phones", "Duas crianças na cama olham o celular"), p: "Los niños leen un libro en la cama.", k: 1, e: t("No: miran sus celulares.", "No: they are looking at their phones.", "Não: estão olhando o celular.") },
+          { tipo: "completa", p: "Es posible que la prohibición no ___ (funcionar).", k: ["funcione"], e: t("«Es posible que» + subjuntivo.", "«Es posible que» + subjunctive.", "«Es posible que» + subjuntivo.") },
+          { tipo: "ordena", p: t("Saca la conclusión.", "Therefore, it's better to educate.", "Portanto, é melhor educar."), k: "Por lo tanto, es mejor educar.", x: ["sea", "aunque"], e: t("«Por lo tanto» + consecuencia.", "«Por lo tanto» + consequence.", "«Por lo tanto» + consequência."), h: t("Empieza con «Por».", "Start with «Por».", "Comece com «Por».") },
+          { tipo: "dialogo", l: [["A", "Hay que prohibirlas."], ["B", "Es verdad que tienen riesgos; ___, prohibir no educa."]], o: [m("sin embargo"), m("por lo tanto"), m("además")], k: 0, e: t("Concedes y luego rebates: «sin embargo».", "You concede, then argue back: «sin embargo».", "Você concede e depois rebate: «sin embargo».") },
+          { tipo: "completa", p: "Prefiero que los colegios ___ (enseñar) a usar las redes.", k: ["enseñen", "ensenen"], e: t("«Prefiero que» + subjuntivo: enseñen.", "«Prefiero que» + subjunctive: enseñen.", "«Prefiero que» + subjuntivo: enseñen.") }
         ]
       },
       {
-        tipo: "ordena",
-        consigna: t("Rebate con las fichas. Sobran palabras.", "Argue back with the tiles. Some words are extra.", "Rebata com as peças. Sobram palavras."),
+        tipo: "mezcla",
+        consigna: t("Escucha, escribe y opina.", "Listen, write and give your view.", "Ouça, escreva e opine."),
         items: [
-          { p: t("Rebate: «Las redes solo traen problemas.»", "Argue back: social media only brings problems.", "Rebata: as redes só trazem problemas."), k: "Aunque tienen riesgos, también nos conectan.", x: ["A", "pesar"], e: t("«Aunque» + verbo conjugado.", "«Aunque» + conjugated verb.", "«Aunque» + verbo conjugado."), h: t("Empieza con «Aunque».", "Start with «Aunque».", "Comece com «Aunque».") },
-          { p: t("Di que no crees que prohibir sea la solución.", "I don't think banning is the solution.", "Não acho que proibir seja a solução."), k: "No creo que prohibir sea la solución.", x: ["es", "pienso"], e: t("«No creo que» + subjuntivo.", "«No creo que» + subjunctive.", "«No creo que» + subjuntivo."), h: t("Empieza con «No».", "Start with «No».", "Comece com «No».") },
-          { p: t("Acepta que distraen y rebate.", "It's true that they distract, but they help.", "É verdade que distraem, mas ajudam."), k: "Es verdad que distraen, pero ayudan.", x: ["sean", "aunque"], e: t("Primero concedes; después «pero».", "First you concede; then «pero».", "Primeiro você concede; depois «pero»."), h: t("Empieza con «Es».", "Start with «Es».", "Comece com «Es».") },
-          { p: t("Di que no estás de acuerdo con la ley.", "I don't agree with the law.", "Não concordo com a lei."), k: "No estoy de acuerdo con la ley.", x: ["soy", "en"], e: t("«Estar de acuerdo con».", "«Estar de acuerdo con».", "«Estar de acuerdo con».") , h: t("Empieza con «No».", "Start with «No».", "Comece com «No».") },
-          { p: t("Da el segundo argumento.", "On the other hand, children learn a lot.", "Por outro lado, as crianças aprendem muito."), k: "Por otro lado, los niños aprenden mucho.", x: ["otra", "mucha"], e: t("«Por otro lado» abre otro argumento.", "«Por otro lado» opens another argument.", "«Por otro lado» abre outro argumento."), h: t("Empieza con «Por».", "Start with «Por».", "Comece com «Por».") },
-          { p: t("Acepta los riesgos con «a pesar de».", "Despite the risks, I use social media.", "Apesar dos riscos, eu uso as redes."), k: "A pesar de los riesgos, uso las redes.", x: ["que", "aunque"], e: t("«A pesar de» + nombre, sin «que».", "«A pesar de» + noun, no «que».", "«A pesar de» + substantivo, sem «que»."), h: t("Empieza con «A».", "Start with «A».", "Comece com «A».") },
-          { p: t("Saca la conclusión.", "Therefore, it's better to educate.", "Portanto, é melhor educar."), k: "Por lo tanto, es mejor educar.", x: ["sea", "aunque"], e: t("«Por lo tanto» + consecuencia.", "«Por lo tanto» + consequence.", "«Por lo tanto» + consequência."), h: t("Empieza con «Por».", "Start with «Por».", "Comece com «Por».") },
-          { p: t("Rebate con «sin embargo».", "However, the law isn't working.", "No entanto, a lei não está funcionando."), k: "Sin embargo, la ley no está funcionando.", x: ["pero", "funcione"], e: t("«Sin embargo» presenta lo contrario.", "«Sin embargo» introduces the opposite.", "«Sin embargo» apresenta o contrário."), h: t("Empieza con «Sin».", "Start with «Sin».", "Comece com «Sin».") }
-        ]
-      },
-      {
-        tipo: "escucha",
-        consigna: t("Escucha y escribe lo que oyes.", "Listen and write what you hear.", "Ouça e escreva o que ouvir."),
-        items: [
-          { k: ["No estoy de acuerdo.", "No estoy de acuerdo"], modo: "escribe", e: t("«de acuerdo», dos palabras.", "«de acuerdo», two words.", "«de acuerdo», duas palavras.") },
-          { k: ["No creo que sea justo.", "No creo que sea justo"], modo: "escribe", e: t("«sea», subjuntivo de «ser».", "«sea», subjunctive of «ser».", "«sea», subjuntivo de «ser».") },
-          { k: ["Sin embargo, tiene riesgos.", "Sin embargo tiene riesgos"], modo: "escribe", e: t("«embargo» con b y g.", "«embargo» with b and g.", "«embargo» com b e g.") },
-          { k: ["Aunque sea difícil, vale la pena.", "Aunque sea difícil vale la pena"], modo: "escribe", e: t("«vale la pena» = merece el esfuerzo.", "«vale la pena» = it's worth it.", "«vale la pena» = vale a pena.") },
-          { k: ["Es verdad que distraen.", "Es verdad que distraen"], modo: "escribe", e: t("«distraen», con «ae».", "«distraen», with «ae».", "«distraen», com «ae».") },
-          { k: ["Por lo tanto, hay que educar.", "Por lo tanto hay que educar"], modo: "escribe", e: t("«hay que» + infinitivo.", "«hay que» + infinitive.", "«hay que» + infinitivo.") },
-          { k: ["Además, las multas son altas.", "Además las multas son altas"], modo: "escribe", e: t("«Además» lleva tilde.", "«Además» has an accent.", "«Además» tem acento.") },
-          { k: ["En conclusión, prefiero educar.", "En conclusión prefiero educar"], modo: "escribe", e: t("«conclusión» lleva tilde.", "«conclusión» has an accent.", "«conclusión» tem acento.") }
+          { tipo: "escucha", k: ["No estoy de acuerdo.", "No estoy de acuerdo"], modo: "escribe", e: t("«de acuerdo», dos palabras.", "«de acuerdo», two words.", "«de acuerdo», duas palavras.") },
+          { tipo: "foto", p: "Tres amigas miran el celular en la calle.", f: [F.anden, F.sofa, F.mesa], alt: [t("Tres jóvenes en el andén con sus celulares", "Three young women on the sidewalk with their phones", "Três jovens na calçada com o celular"), t("Un joven en un sofá con su celular", "A young man on a sofa with his phone", "Um jovem no sofá com o celular"), t("Cuatro personas conversan en una mesa", "Four people talk at a table", "Quatro pessoas conversam numa mesa")], k: 0, e: t("el andén = la acera de la calle.", "el andén = the sidewalk.", "el andén = a calçada.") },
+          { tipo: "escucha", k: ["No creo que sea justo.", "No creo que sea justo"], modo: "escribe", e: t("«sea», subjuntivo de «ser».", "«sea», subjunctive of «ser».", "«sea», subjuntivo de «ser».") },
+          { tipo: "escucha", k: ["Aunque sea difícil, vale la pena.", "Aunque sea difícil vale la pena"], modo: "escribe", e: t("«vale la pena» = merece el esfuerzo.", "«vale la pena» = it's worth it.", "«vale la pena» = vale a pena.") },
+          { tipo: "dialogo", l: [["A", "¿Crees que la ley va a funcionar?"], ["B", "Me parece que no ___: muchos mienten sobre su edad."]], o: [m("funciona"), m("funcione"), m("funcionara")], k: 0, e: t("«Me parece que» + indicativo, aunque haya «no» después.", "«Me parece que» + indicative, even with «no» after it.", "«Me parece que» + indicativo, mesmo com «no» depois.") },
+          { tipo: "escucha", k: ["Es verdad que distraen.", "Es verdad que distraen"], modo: "escribe", e: t("«distraen», con «ae».", "«distraen», with «ae».", "«distraen», com «ae».") },
+          { tipo: "escucha", k: ["Por lo tanto, hay que educar.", "Por lo tanto hay que educar"], modo: "escribe", e: t("«hay que» + infinitivo.", "«hay que» + infinitive.", "«hay que» + infinitivo.") },
+          { tipo: "ordena", p: t("Acepta los riesgos con «a pesar de».", "Despite the risks, I use social media.", "Apesar dos riscos, eu uso as redes."), k: "A pesar de los riesgos, uso las redes.", x: ["que", "aunque"], e: t("«A pesar de» + nombre, sin «que».", "«A pesar de» + noun, no «que».", "«A pesar de» + substantivo, sem «que»."), h: t("Empieza con «A».", "Start with «A».", "Comece com «A».") },
+          { tipo: "escucha", k: ["En conclusión, prefiero educar.", "En conclusión prefiero educar"], modo: "escribe", e: t("«conclusión» lleva tilde.", "«conclusión» has an accent.", "«conclusión» tem acento.") }
         ]
       },
       {

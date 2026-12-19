@@ -2,6 +2,8 @@
    Una pantalla por ítem, como Duolingo: clasifica, empareja, elige, escucha y arma, transforma y reto. */
 (function () {
   var t = function (es, en, pt) { return { es: es, en: en, pt: pt }; };
+  var U = function (id) { return "https://images.unsplash.com/photo-" + id + "?auto=format&fit=crop&w=400&h=400&q=60"; };
+  var F = { vecinas: U("1673746213987-dd46edd18be8") };
   var m = function (s) { return t(s, s, s); };
 
   (window.PRACTICA = window.PRACTICA || {})["c1-mediar-entre-vecinos"] = {
@@ -47,31 +49,19 @@
         ]
       },
       {
-        tipo: "elige",
-        consigna: t("Elige la forma correcta.", "Choose the right form.", "Escolha a forma correta."),
+        tipo: "mezcla",
+        consigna: t("Escucha, elige y media.", "Listen, choose and mediate.", "Ouça, escolha e faça a mediação."),
         items: [
-          { p: "Propongo que los huéspedes ___ las normas.", o: [m("firmen"), m("firman"), m("firmaran")], k: 0, e: t("«Propongo que» + presente de subjuntivo.", "«Propongo que» + present subjunctive.", "«Propongo que» + presente do subjuntivo.") },
-          { p: "Lo ideal sería que nadie ___ ruido después de las diez.", o: [m("hiciera"), m("hace"), m("haga")], k: 0, e: t("«Sería» pide imperfecto de subjuntivo.", "«Sería» takes the imperfect subjunctive.", "«Sería» pede imperfeito do subjuntivo.") },
-          { p: "¿No sería mejor que ___ cada mes?", o: [m("habláramos"), m("hablamos"), m("hablemos")], k: 0, e: t("Condicional + imperfecto de subjuntivo.", "Conditional + imperfect subjunctive.", "Condicional + imperfeito do subjuntivo.") },
-          { p: "¿Qué les parece si ___ una caneca en el patio?", o: [m("ponemos"), m("pongamos"), m("pusiéramos")], k: 0, e: t("Después de «si» va el indicativo.", "After «si» comes the indicative.", "Depois de «si» vem o indicativo.") },
-          { p: "Sugiero que Andrés ___ su teléfono en la portería.", o: [m("deje"), m("deja"), m("dejaría")], k: 0, e: t("«Sugiero que» + subjuntivo: deje.", "«Sugiero que» + subjunctive: deje.", "«Sugiero que» + subjuntivo: deje.") },
-          { p: "Si no ___ mal, el problema es la hora.", o: [m("entiendo"), m("entienda"), m("entendiera")], k: 0, e: t("Fórmula fija: «si no entiendo mal».", "Fixed phrase: «si no entiendo mal».", "Fórmula fixa: «si no entiendo mal».") },
-          { p: "¿Estarían ___ a probar un mes?", o: [m("dispuestos"), m("disponibles"), m("dispuesto")], k: 0, e: t("«Estar dispuesto a» = aceptar hacer algo.", "«Estar dispuesto a» = be willing to.", "«Estar dispuesto a» = estar disposto a.") },
-          { p: "Me alegra que ___ llegado a un acuerdo.", o: [m("hayan"), m("han"), m("habían")], k: 0, e: t("Emoción + que + subjuntivo.", "Emotion + que + subjunctive.", "Emoção + que + subjuntivo.") }
-        ]
-      },
-      {
-        tipo: "escucha",
-        consigna: t("Escucha y arma la frase. Sobran palabras.", "Listen and build the sentence. Some words are extra.", "Ouça e monte a frase. Sobram palavras."),
-        items: [
-          { k: "Si no entiendo mal, usted necesita dormir.", x: ["bien", "necesite"], e: t("«Si no entiendo mal» abre la reformulación.", "«Si no entiendo mal» opens the rephrasing.", "«Si no entiendo mal» abre a reformulação.") },
-          { k: "Propongo que hablen con calma.", x: ["hablan", "propone"], e: t("«Propongo que» + subjuntivo.", "«Propongo que» + subjunctive.", "«Propongo que» + subjuntivo.") },
-          { k: "¿Qué les parece si firmamos un acuerdo?", x: ["firmemos", "le"], e: t("«Les», porque hablas a dos personas.", "«Les», because you speak to two people.", "«Les», porque você fala com duas pessoas.") },
-          { k: "Lo ideal sería que todos respetaran el horario.", x: ["respetan", "es"], e: t("«Sería que» + imperfecto de subjuntivo.", "«Sería que» + imperfect subjunctive.", "«Sería que» + imperfeito do subjuntivo.") },
-          { k: "O sea, que el problema es la basura.", x: ["dice", "son"], e: t("«O sea, que» resume.", "«O sea, que» sums up.", "«O sea, que» resume.") },
-          { k: "¿Estarían dispuestos a probar un mes?", x: ["dispuesto", "en"], e: t("Plural: «estarían dispuestos».", "Plural: «estarían dispuestos».", "Plural: «estarían dispuestos».") },
-          { k: "Quizás podríamos buscar otra solución.", x: ["podemos", "otro"], e: t("«Quizás» + condicional suaviza.", "«Quizás» + conditional softens.", "«Quizás» + condicional suaviza.") },
-          { k: "Entonces, quedamos en que no habrá ruido.", x: ["quedan", "hay"], e: t("«Quedar en» = acordar.", "«Quedar en» = agree on.", "«Quedar en» = combinar.") }
+          { tipo: "escucha", k: "Si no entiendo mal, usted necesita dormir.", x: ["bien", "necesite"], e: t("«Si no entiendo mal» abre la reformulación.", "«Si no entiendo mal» opens the rephrasing.", "«Si no entiendo mal» abre a reformulação.") },
+          { tipo: "elige", p: "Propongo que los huéspedes ___ las normas.", o: [m("firmen"), m("firman"), m("firmaran")], k: 0, e: t("«Propongo que» + presente de subjuntivo.", "«Propongo que» + present subjunctive.", "«Propongo que» + presente do subjuntivo.") },
+          { tipo: "dialogo", l: [["Vecina", "¡Los turistas hacen ruido toda la noche!"], ["Mediador", "Si no entiendo mal, lo que le ___ es poder dormir."]], o: [m("preocupa"), m("preocupe"), m("preocupara")], k: 0, e: t("Reformulas un hecho: indicativo, «preocupa».", "You rephrase a fact: indicative, «preocupa».", "Você reformula um fato: indicativo, «preocupa».") },
+          { tipo: "escucha", k: "¿Qué les parece si firmamos un acuerdo?", x: ["firmemos", "le"], e: t("«Les», porque hablas a dos personas.", "«Les», because you speak to two people.", "«Les», porque você fala com duas pessoas.") },
+          { tipo: "elige", p: "¿No sería mejor que ___ cada mes?", o: [m("habláramos"), m("hablamos"), m("hablemos")], k: 0, e: t("Condicional + imperfecto de subjuntivo.", "Conditional + imperfect subjunctive.", "Condicional + imperfeito do subjuntivo.") },
+          { tipo: "vf", f: F.vecinas, alt: t("Dos vecinas conversan frente a sus puertas", "Two neighbours talk in front of their doors", "Duas vizinhas conversam diante das portas"), p: "Las vecinas conversan frente a sus casas.", k: 0, e: t("Sí: hablan en la puerta.", "Yes: they are talking at the door.", "Sim: conversam na porta.") },
+          { tipo: "elige", p: "¿Qué les parece si ___ una caneca en el patio?", o: [m("ponemos"), m("pongamos"), m("pusiéramos")], k: 0, e: t("Después de «si» va el indicativo.", "After «si» comes the indicative.", "Depois de «si» vem o indicativo.") },
+          { tipo: "escucha", k: "Lo ideal sería que todos respetaran el horario.", x: ["respetan", "es"], e: t("«Sería que» + imperfecto de subjuntivo.", "«Sería que» + imperfect subjunctive.", "«Sería que» + imperfeito do subjuntivo.") },
+          { tipo: "dialogo", l: [["Mediador", "¿___ dispuestos a probar un mes?"], ["Vecinos", "Sí, probemos."]], o: [m("Estarían"), m("Serían"), m("Habrían")], k: 0, e: t("«Estar dispuesto a»; el condicional suaviza.", "«Estar dispuesto a»; the conditional softens.", "«Estar dispuesto a»; o condicional suaviza.") },
+          { tipo: "elige", p: "Me alegra que ___ llegado a un acuerdo.", o: [m("hayan"), m("han"), m("habían")], k: 0, e: t("Emoción + que + subjuntivo.", "Emotion + que + subjunctive.", "Emoção + que + subjuntivo.") }
         ]
       },
       {

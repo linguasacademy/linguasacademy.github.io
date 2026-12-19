@@ -2,6 +2,8 @@
    Una pantalla por ítem, como Duolingo: crucigrama, pregunta y respuesta, escucha y arma, elige, transforma y reto. */
 (function () {
   var t = function (es, en, pt) { return { es: es, en: en, pt: pt }; };
+  var U = function (id) { return "https://images.unsplash.com/photo-" + id + "?auto=format&fit=crop&w=400&h=400&q=60"; };
+  var F = { mano: U("1758518730384-be3d205838e8"), notas: U("1758520144437-f068ecaf0d83"), sonrie: U("1573497620053-ea5300f94f21") };
   var m = function (s) { return t(s, s, s); };
 
   (window.PRACTICA = window.PRACTICA || {})["b1-la-entrevista"] = {
@@ -45,31 +47,21 @@
         ]
       },
       {
-        tipo: "escucha",
-        consigna: t("Escucha y arma la frase. Sobran palabras.", "Listen and build the sentence. Some words are extra.", "Ouça e monte a frase. Sobram palavras."),
+        tipo: "mezcla",
+        consigna: t("Escucha, mira y elige.", "Listen, look and choose.", "Ouça, olhe e escolha."),
         items: [
-          { k: "Llevo tres años trabajando en ventas.", x: ["trabajado", "hace"], e: t("«Llevo» + tiempo + gerundio (-ando).", "«Llevo» + time + gerund (-ando).", "«Llevo» + tempo + gerúndio (-ando).") },
-          { k: "Acabo de terminar la universidad.", x: ["a", "termino"], e: t("«Acabo de» + infinitivo: hace muy poco.", "«Acabo de» + infinitive: very recently.", "«Acabo de» + infinitivo: há muito pouco.") },
-          { k: "Se me dan bien los idiomas.", x: ["da", "buenos"], e: t("«los idiomas» es plural: «dan».", "«los idiomas» is plural: «dan».", "«los idiomas» é plural: «dan».") },
-          { k: "Me gustaría trabajar en equipo.", x: ["gustarían", "a"], e: t("«Me gustaría» + infinitivo, sin «a».", "«Me gustaría» + infinitive, no «a».", "«Me gustaría» + infinitivo, sem «a».") },
-          { k: "Trabajé dos años en un hotel.", x: ["Trabajo", "por"], e: t("Terminó: «trabajé», en pasado.", "It's over: «trabajé», past tense.", "Acabou: «trabajé», no passado.") },
-          { k: "Sigo estudiando inglés por las noches.", x: ["estudiar", "en"], e: t("«Sigo» + gerundio: todavía lo hago.", "«Sigo» + gerund: I still do it.", "«Sigo» + gerúndio: ainda faço.") },
-          { k: "Soy una persona muy organizada.", x: ["organización", "estoy"], e: t("Cómo eres: «soy» + adjetivo.", "What you are like: «soy» + adjective.", "Como você é: «soy» + adjetivo.") },
-          { k: "¿Por qué quiere trabajar con nosotros?", x: ["porque", "quieres"], e: t("La entrevistadora habla de usted: «quiere».", "The interviewer uses «usted»: «quiere».", "A entrevistadora usa «usted»: «quiere».") }
-        ]
-      },
-      {
-        tipo: "elige",
-        consigna: t("Elige la forma correcta.", "Choose the right form.", "Escolha a forma correta."),
-        items: [
-          { p: "Llevo cinco años ___ en este banco.", o: [m("trabajando"), m("trabajado"), m("trabajar")], k: 0, e: t("«Llevar» + tiempo + gerundio.", "«Llevar» + time + gerund.", "«Llevar» + tempo + gerúndio.") },
-          { p: "Se me ___ bien las ventas.", o: [m("da"), m("dan")], k: 1, e: t("«las ventas» es plural: «dan».", "«las ventas» is plural: «dan».", "«las ventas» é plural: «dan».") },
-          { p: "Se me ___ bien escuchar a los clientes.", o: [m("da"), m("dan")], k: 0, e: t("Con un verbo (escuchar), singular: «da».", "With a verb (escuchar), singular: «da».", "Com um verbo (escuchar), singular: «da».") },
-          { p: "Acabo ___ terminar un curso de Excel.", o: [m("de"), m("a"), m("en")], k: 0, e: t("Siempre «acabo de» + infinitivo.", "Always «acabo de» + infinitive.", "Sempre «acabo de» + infinitivo.") },
-          { p: "En 2020 ___ en una tienda de ropa.", o: [m("trabajé"), m("llevo trabajando"), m("trabajo")], k: 0, e: t("Una fecha terminada: «trabajé».", "A finished date: «trabajé».", "Uma data terminada: «trabajé».") },
-          { p: "___ aprender a usar nuevos programas.", o: [m("Me gustaría"), m("Me gustarían"), m("Me gusto")], k: 0, e: t("Con infinitivo, «me gustaría».", "With an infinitive, «me gustaría».", "Com infinitivo, «me gustaría».") },
-          { p: "Mi punto ___ es que hablo muy rápido.", o: [m("débil"), m("fuerte")], k: 0, e: t("Hablar muy rápido es un problema: punto débil.", "Speaking too fast is a problem: weak point.", "Falar muito rápido é um problema: ponto fraco.") },
-          { p: "Todavía ___ estudiando francés.", o: [m("sigo"), m("acabo"), m("llevo de")], k: 0, e: t("«Seguir» + gerundio: algo que no ha terminado.", "«Seguir» + gerund: something not finished.", "«Seguir» + gerúndio: algo que não terminou.") }
+          { tipo: "escucha", k: "Llevo tres años trabajando en ventas.", x: ["trabajado", "hace"], e: t("«Llevo» + tiempo + gerundio (-ando).", "«Llevo» + time + gerund (-ando).", "«Llevo» + tempo + gerúndio (-ando).") },
+          { tipo: "elige", p: "Llevo cinco años ___ en este banco.", o: [m("trabajando"), m("trabajado"), m("trabajar")], k: 0, e: t("«Llevar» + tiempo + gerundio.", "«Llevar» + time + gerund.", "«Llevar» + tempo + gerúndio.") },
+          { tipo: "vf", f: F.mano, alt: t("Una entrevistadora y un candidato se dan la mano", "An interviewer and a candidate shake hands", "Uma entrevistadora e um candidato se cumprimentam"), p: "La entrevistadora y el candidato se dan la mano.", k: 0, e: t("Sí: así se saluda en una entrevista.", "Yes: that is how you greet in an interview.", "Sim: é assim que se cumprimenta numa entrevista.") },
+          { tipo: "escucha", k: "Acabo de terminar la universidad.", x: ["a", "termino"], e: t("«Acabo de» + infinitivo: hace muy poco.", "«Acabo de» + infinitive: very recently.", "«Acabo de» + infinitivo: há muito pouco.") },
+          { tipo: "dialogo", l: [["Entrevistadora", "¿Cuánto tiempo lleva en su trabajo?"], ["Candidata", "___ cuatro años allí."]], o: [m("Llevo"), m("Acabo"), m("Sigo")], k: 0, e: t("«Llevo» + tiempo: cuánto dura.", "«Llevo» + time: how long.", "«Llevo» + tempo: quanto dura.") },
+          { tipo: "elige", p: "Se me ___ bien las ventas.", o: [m("da"), m("dan")], k: 1, e: t("«las ventas» es plural: «dan».", "«las ventas» is plural: «dan».", "«las ventas» é plural: «dan».") },
+          { tipo: "escucha", k: "Sigo estudiando inglés por las noches.", x: ["estudiar", "en"], e: t("«Sigo» + gerundio: todavía lo hago.", "«Sigo» + gerund: I still do it.", "«Sigo» + gerúndio: ainda faço.") },
+          { tipo: "foto", p: "La entrevistadora toma notas.", f: [F.notas, F.mano, F.sonrie], alt: [t("Una entrevistadora toma notas", "An interviewer takes notes", "Uma entrevistadora faz anotações"), t("Dos personas se dan la mano", "Two people shake hands", "Duas pessoas se cumprimentam"), t("Una candidata sonríe y habla", "A candidate smiles and talks", "Uma candidata sorri e fala")], k: 0, e: t("tomar notas = escribir lo que oyes.", "tomar notas = take notes.", "tomar notas = fazer anotações.") },
+          { tipo: "elige", p: "Acabo ___ terminar un curso de Excel.", o: [m("de"), m("a"), m("en")], k: 0, e: t("Siempre «acabo de» + infinitivo.", "Always «acabo de» + infinitive.", "Sempre «acabo de» + infinitivo.") },
+          { tipo: "dialogo", l: [["Entrevistadora", "¿Qué se le da bien?"], ["Candidato", "Se me ___ bien las ventas."]], o: [m("dan"), m("da"), m("dio")], k: 0, e: t("«las ventas» es plural: «dan».", "«las ventas» is plural: «dan».", "«las ventas» é plural: «dan».") },
+          { tipo: "escucha", k: "Me gustaría trabajar en equipo.", x: ["gustarían", "a"], e: t("«Me gustaría» + infinitivo, sin «a».", "«Me gustaría» + infinitive, no «a».", "«Me gustaría» + infinitivo, sem «a».") },
+          { tipo: "elige", p: "Todavía ___ estudiando francés.", o: [m("sigo"), m("acabo"), m("llevo de")], k: 0, e: t("«Seguir» + gerundio: algo que no ha terminado.", "«Seguir» + gerund: something not finished.", "«Seguir» + gerúndio: algo que não terminou.") }
         ]
       },
       {

@@ -2,6 +2,9 @@
    Una pantalla por ítem, como Duolingo: escucha y arma, dilo con fichas, une, escucha y escribe, transforma y reto. */
 (function () {
   var t = function (es, en, pt) { return { es: es, en: en, pt: pt }; };
+  var m = function (s) { return t(s, s, s); };
+  var U = function (id) { return "https://images.unsplash.com/photo-" + id + "?auto=format&fit=crop&w=400&h=400&q=60"; };
+  var F = { jugos: U("1760623681430-9224e69d9683"), termo: U("1561667600-3475b32d30b8"), arepas: U("1619683909099-03814b162136"), datafono: U("1753351055179-3aeb172826f4"), mesero: U("1753351055117-f24d8baa682e") };
 
   (window.PRACTICA = window.PRACTICA || {})["a1-en-el-cafe"] = {
     estilo: "libro",
@@ -16,27 +19,17 @@
     ],
     ejercicios: [
       {
-        tipo: "escucha",
-        consigna: t("Escucha y arma la frase. Sobran palabras.", "Listen and build the sentence. Some words are extra.", "Ouça e monte a frase. Sobram palavras."),
+        tipo: "mezcla",
+        consigna: t("Mira, escucha y arma.", "Look, listen and build.", "Olhe, ouça e monte."),
         items: [
-          { k: "Quiero un tinto, por favor.", x: ["quieres", "jugo"], e: t("Para pedir: «Quiero» + lo que quieres + «por favor».", "To order: «Quiero» + what you want + «por favor».", "Para pedir: «Quiero» + o que você quer + «por favor».") },
-          { k: "¿Me regala un pandebono?", x: ["regalo", "una"], e: t("«¿Me regala…?» es la forma amable de Colombia.", "«¿Me regala…?» is the polite Colombian way.", "«¿Me regala…?» é o jeito educado da Colômbia.") },
-          { k: "¿Tiene empanadas hoy?", x: ["tengo", "hay"], e: t("Le preguntas al mesero: «¿Tiene…?».", "You ask the waiter: «¿Tiene…?».", "Você pergunta ao garçom: «¿Tiene…?».") },
-          { k: "No, no hay.", x: ["tiene", "sí"], e: t("Cuando no hay algo: «No, no hay».", "When they don't have it: «No, no hay».", "Quando não tem: «No, no hay».") },
-          { k: "Son cuatro mil pesos.", x: ["es", "cinco"], e: t("Para el precio: «Son… mil pesos».", "For the price: «Son… mil pesos».", "Para o preço: «Son… mil pesos».") },
-          { k: "Un jugo de mora para llevar.", x: ["tomar", "aquí"], e: t("«Para llevar»: no te lo tomas en el café.", "«Para llevar»: you don't drink it at the café.", "«Para llevar»: você não toma no café.") }
-        ]
-      },
-      {
-        tipo: "ordena",
-        consigna: t("Dilo en español con las fichas. Sobran palabras.", "Say it in Spanish with the tiles. Some words are extra.", "Diga em espanhol com as peças. Sobram palavras."),
-        items: [
-          { p: t("Pides un café con leche con amabilidad.", "I'd like a coffee with milk, please.", "Quero um café com leite, por favor."), k: "Quiero un café con leche, por favor.", x: ["tengo", "agua"], e: t("café con leche = café + leche.", "café con leche = coffee with milk.", "café con leche = café com leite."), h: t("Empieza con «Quiero».", "Start with «Quiero».", "Comece com «Quiero».") },
-          { p: t("Preguntas si hay arepas con queso.", "Do you have cheese arepas?", "Tem arepas com queijo?"), k: "¿Tiene arepas con queso?", x: ["hay", "de"], e: t("¿Tiene + lo que buscas?", "¿Tiene + what you want?", "¿Tiene + o que você procura?"), h: t("Es una pregunta: «¿Tiene…».", "It's a question: «¿Tiene…».", "É uma pergunta: «¿Tiene…».") },
-          { p: t("Preguntas el precio de todo.", "How much is everything?", "Quanto é tudo?"), k: "¿Cuánto es todo?", x: ["son", "cuántos"], e: t("«¿Cuánto es?» y «todo» al final.", "«¿Cuánto es?» and «todo» at the end.", "«¿Cuánto es?» e «todo» no final."), h: t("Tres palabras.", "Three words.", "Três palavras.") },
-          { p: t("El mesero dice «¿Algo más?» y no quieres nada más.", "No, thank you, nothing else.", "Não, obrigado, mais nada."), k: "No, gracias, nada más.", x: ["sí", "algo"], e: t("«Nada más» = no quieres otra cosa.", "«Nada más» = nothing else.", "«Nada más» = mais nada."), h: t("Empieza con «No».", "Start with «No».", "Comece com «No».") },
-          { p: t("Te quedas en el café para tomarlo.", "For here, please.", "Para consumir aqui, por favor."), k: "Para tomar aquí, por favor.", x: ["llevar", "allá"], e: t("«Para tomar aquí»: te quedas en el café.", "«Para tomar aquí»: you stay at the café.", "«Para tomar aquí»: você fica no café."), h: t("Empieza con «Para».", "Start with «Para».", "Comece com «Para».") },
-          { p: t("Quieres pagar.", "The bill, please.", "A conta, por favor."), k: "La cuenta, por favor.", x: ["el", "cuánto"], e: t("Así pides la cuenta al final.", "That's how you ask for the bill.", "Assim você pede a conta no final."), h: t("Empieza con «La».", "Start with «La».", "Comece com «La».") }
+          { tipo: "foto", p: "Un jugo, por favor.", f: [F.jugos, F.termo, F.arepas], alt: [t("Dos jugos en la mesa", "Two juices on the table", "Dois sucos na mesa"), t("Café de un termo", "Coffee from a flask", "Café de uma garrafa térmica"), t("Dos arepas", "Two arepas", "Duas arepas")], k: 0, e: t("un jugo = bebida de fruta.", "un jugo = a fruit juice.", "un jugo = um suco.") },
+          { tipo: "escucha", k: "Quiero un tinto, por favor.", x: ["quieres", "jugo"], e: t("Para pedir: «Quiero» + lo que quieres + «por favor».", "To order: «Quiero» + what you want + «por favor».", "Para pedir: «Quiero» + o que você quer + «por favor».") },
+          { tipo: "vf", f: F.datafono, alt: t("Una clienta paga con tarjeta", "A customer pays by card", "Uma cliente paga com cartão"), p: "La clienta paga la cuenta.", k: 0, e: t("Sí: paga con el datáfono.", "Yes: she pays with the card machine.", "Sim: ela paga com a maquininha.") },
+          { tipo: "ordena", p: t("Pides un café con leche con amabilidad.", "I'd like a coffee with milk, please.", "Quero um café com leite, por favor."), k: "Quiero un café con leche, por favor.", x: ["tengo", "agua"], e: t("café con leche = café + leche.", "café con leche = coffee with milk.", "café con leche = café com leite."), h: t("Empieza con «Quiero».", "Start with «Quiero».", "Comece com «Quiero».") },
+          { tipo: "dialogo", l: [["Mesero", "¿Qué desea?"], ["Cliente", "___ un tinto, por favor."]], o: [m("Quiero"), m("Quieres"), m("Tiene")], k: 0, e: t("Tú pides: «Quiero».", "You order: «Quiero».", "Você pede: «Quiero».") },
+          { tipo: "escucha", k: "¿Tiene empanadas hoy?", x: ["tengo", "hay"], e: t("Le preguntas al mesero: «¿Tiene…?».", "You ask the waiter: «¿Tiene…?».", "Você pergunta ao garçom: «¿Tiene…?».") },
+          { tipo: "ordena", p: t("Preguntas el precio de todo.", "How much is everything?", "Quanto é tudo?"), k: "¿Cuánto es todo?", x: ["son", "cuántos"], e: t("«¿Cuánto es?» y «todo» al final.", "«¿Cuánto es?» and «todo» at the end.", "«¿Cuánto es?» e «todo» no final."), h: t("Tres palabras.", "Three words.", "Três palavras.") },
+          { tipo: "vf", f: F.termo, alt: t("Una persona sirve café de un termo", "Someone pours coffee from a flask", "Uma pessoa serve café de uma garrafa térmica"), p: "Es un jugo de mora.", k: 1, e: t("No: es café, un tinto.", "No: it is coffee, a tinto.", "Não: é café, um tinto.") }
         ]
       },
       {
@@ -52,15 +45,17 @@
         ]
       },
       {
-        tipo: "escucha",
-        consigna: t("Escucha y escribe lo que oyes.", "Listen and write what you hear.", "Ouça e escreva o que ouvir."),
+        tipo: "mezcla",
+        consigna: t("Escucha, escribe y contesta.", "Listen, write and answer.", "Ouça, escreva e responda."),
         items: [
-          { k: ["¿Cuánto es?", "Cuánto es"], modo: "escribe", e: t("«Cuánto» lleva tilde.", "«Cuánto» has an accent.", "«Cuánto» leva acento.") },
-          { k: ["No, gracias.", "No gracias"], modo: "escribe", e: t("Para decir que no quieres más.", "To say you don't want more.", "Para dizer que não quer mais.") },
-          { k: ["Para llevar.", "Para llevar"], modo: "escribe", e: t("«llevar» se escribe con ll.", "«llevar» is spelled with ll.", "«llevar» se escreve com ll.") },
-          { k: ["Un tinto, por favor.", "Un tinto por favor"], modo: "escribe", e: t("El pedido más corto de Colombia.", "The shortest order in Colombia.", "O pedido mais curto da Colômbia.") },
-          { k: ["Son dos mil pesos.", "Son dos mil pesos", "Son 2000 pesos", "Son 2.000 pesos"], modo: "escribe", e: t("Son + número + mil pesos.", "Son + number + mil pesos.", "Son + número + mil pesos.") },
-          { k: ["¿Tiene jugo de mora?", "Tiene jugo de mora"], modo: "escribe", e: t("¿Tiene + lo que buscas?", "¿Tiene + what you want?", "¿Tiene + o que você procura?") }
+          { tipo: "escucha", k: ["¿Cuánto es?", "Cuánto es"], modo: "escribe", e: t("«Cuánto» lleva tilde.", "«Cuánto» has an accent.", "«Cuánto» leva acento.") },
+          { tipo: "dialogo", l: [["Cliente", "¿Cuánto es?"], ["Mesero", "___ cuatro mil pesos."]], o: [m("Son"), m("Es"), m("Hay")], k: 0, e: t("Para el precio: «Son… mil pesos».", "For the price: «Son… mil pesos».", "Para o preço: «Son… mil pesos».") },
+          { tipo: "escucha", k: ["Para llevar.", "Para llevar"], modo: "escribe", e: t("«llevar» se escribe con ll.", "«llevar» is spelled with ll.", "«llevar» se escreve com ll.") },
+          { tipo: "ordena", p: t("Te quedas en el café para tomarlo.", "For here, please.", "Para consumir aqui, por favor."), k: "Para tomar aquí, por favor.", x: ["llevar", "allá"], e: t("«Para tomar aquí»: te quedas en el café.", "«Para tomar aquí»: you stay at the café.", "«Para tomar aquí»: você fica no café."), h: t("Empieza con «Para».", "Start with «Para».", "Comece com «Para».") },
+          { tipo: "dialogo", l: [["Mesero", "¿Algo más?"], ["Cliente", "No, gracias, ___ más."]], o: [m("nada"), m("algo"), m("todo")], k: 0, e: t("«Nada más» = no quieres otra cosa.", "«Nada más» = nothing else.", "«Nada más» = mais nada.") },
+          { tipo: "escucha", k: ["Son dos mil pesos.", "Son dos mil pesos", "Son 2000 pesos", "Son 2.000 pesos"], modo: "escribe", e: t("Son + número + mil pesos.", "Son + number + mil pesos.", "Son + número + mil pesos.") },
+          { tipo: "foto", p: "¿Me regala una arepa?", f: [F.termo, F.arepas, F.mesero], alt: [t("Café de un termo", "Coffee from a flask", "Café de uma garrafa térmica"), t("Dos arepas", "Two arepas", "Duas arepas"), t("Un mesero anota", "A waiter writes", "Um garçom anota")], k: 1, e: t("una arepa = pan redondo de maíz.", "una arepa = round corn bread.", "una arepa = pão redondo de milho.") },
+          { tipo: "escucha", k: ["¿Tiene jugo de mora?", "Tiene jugo de mora"], modo: "escribe", e: t("¿Tiene + lo que buscas?", "¿Tiene + what you want?", "¿Tiene + o que você procura?") }
         ]
       },
       {

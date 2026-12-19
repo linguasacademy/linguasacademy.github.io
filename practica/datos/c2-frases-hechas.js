@@ -2,6 +2,8 @@
    Una pantalla por ítem, como Duolingo: crucigrama, completa, arma la frase, escucha y escribe, transforma y reto. */
 (function () {
   var t = function (es, en, pt) { return { es: es, en: en, pt: pt }; };
+  var U = function (id) { return "https://images.unsplash.com/photo-" + id + "?auto=format&fit=crop&w=400&h=400&q=60"; };
+  var F = { diccionario: U("1451226428352-cf66bf8a0317") };
   var m = function (s) { return t(s, s, s); };
 
   (window.PRACTICA = window.PRACTICA || {})["c2-frases-hechas"] = {
@@ -32,45 +34,31 @@
         ]
       },
       {
-        tipo: "completa",
-        consigna: t("Completa con la forma correcta del verbo. Solo cambia el verbo.", "Complete with the right form of the verb. Only the verb changes.", "Complete com a forma correta do verbo. Só o verbo muda."),
+        tipo: "mezcla",
+        consigna: t("Completa y arma.", "Complete and build.", "Complete e monte."),
         items: [
-          { p: "Ayer yo ___ (meter) la pata con el cliente.", k: ["metí"], e: t("Pasado terminado: metí.", "Finished past: metí.", "Passado terminado: metí.") },
-          { p: "La semana pasada nos ___ (poner) las pilas.", k: ["pusimos"], e: t("«Poner» es irregular: pusimos.", "«Poner» is irregular: pusimos.", "«Poner» é irregular: pusimos.") },
-          { p: "Ella nunca ___ (tirar) la toalla: siempre sigue.", k: ["tira"], e: t("Costumbre: presente, tira.", "Habit: present, tira.", "Costume: presente, tira.") },
-          { p: "El examen de ayer ___ (ser) pan comido.", k: ["fue"], e: t("Un hecho terminado: fue.", "A finished event: fue.", "Um fato terminado: fue.") },
-          { p: "De niño, siempre ___ (dar) papaya con mis juguetes.", k: ["daba"], e: t("Costumbre del pasado: imperfecto, daba.", "Past habit: imperfect, daba.", "Costume do passado: imperfeito, daba.") },
-          { p: "No hay mal que por bien no ___ (venir).", k: ["venga"], e: t("El refrán no cambia: venga.", "The saying never changes: venga.", "O ditado não muda: venga.") },
-          { p: "Ojalá no ___ (meter, yo) la pata en la entrevista.", k: ["meta"], e: t("«Ojalá» + subjuntivo: meta.", "«Ojalá» + subjunctive: meta.", "«Ojalá» + subjuntivo: meta.") },
-          { p: "Si te ___ (poner) las pilas, terminas hoy.", k: ["pones"], e: t("«Si» + presente: te pones.", "«Si» + present: te pones.", "«Si» + presente: te pones.") }
+          { tipo: "completa", p: "Ayer yo ___ (meter) la pata con el cliente.", k: ["metí"], e: t("Pasado terminado: metí.", "Finished past: metí.", "Passado terminado: metí.") },
+          { tipo: "ordena", p: t("Anima a tu equipo.", "We have to get our act together.", "Temos que nos esforçar."), k: "Tenemos que ponernos las pilas.", x: ["pila", "poner"], e: t("«Las pilas», en plural.", "«Las pilas», plural.", "«Las pilas», no plural.") },
+          { tipo: "dialogo", l: [["A", "¿Cómo te fue en el examen?"], ["B", "Fue pan ___."]], o: [m("comido"), m("caliente"), m("duro")], k: 0, e: t("«Pan comido» = muy fácil.", "«Pan comido» = very easy.", "«Pan comido» = moleza.") },
+          { tipo: "completa", p: "La semana pasada nos ___ (poner) las pilas.", k: ["pusimos"], e: t("«Poner» es irregular: pusimos.", "«Poner» is irregular: pusimos.", "«Poner» é irregular: pusimos.") },
+          { tipo: "ordena", p: t("Di que no te vas a rendir.", "I'm not going to throw in the towel.", "Não vou jogar a toalha."), k: "No voy a tirar la toalla.", x: ["trapo", "tiro"], e: t("«Tirar la toalla» = rendirse.", "«Tirar la toalla» = to give up.", "«Tirar la toalla» = desistir.") },
+          { tipo: "dialogo", l: [["A", "Dejé el celular solo en la mesa del café."], ["B", "¡No des ___!"]], o: [m("papaya"), m("mango"), m("olla")], k: 0, e: t("«Dar papaya» = descuidarse (Colombia).", "«Dar papaya» = to be careless (Colombia).", "«Dar papaya» = dar bobeira (Colômbia).") },
+          { tipo: "completa", p: "Ojalá no ___ (meter, yo) la pata en la entrevista.", k: ["meta"], e: t("«Ojalá» + subjuntivo: meta.", "«Ojalá» + subjunctive: meta.", "«Ojalá» + subjuntivo: meta.") },
+          { tipo: "ordena", p: t("Consuela a un amigo.", "Every cloud has a silver lining.", "Há males que vêm para bem."), k: "No hay mal que por bien no venga.", x: ["viene", "bueno"], e: t("El refrán lleva subjuntivo: venga.", "The saying uses the subjunctive: venga.", "O ditado usa subjuntivo: venga.") }
         ]
       },
       {
-        tipo: "ordena",
-        consigna: t("Arma la frase con las fichas. Sobran palabras.", "Build the sentence with the tiles. Some words are extra.", "Monte a frase com as peças. Sobram palavras."),
+        tipo: "mezcla",
+        consigna: t("Escucha, escribe y cuida el registro.", "Listen, write and mind the register.", "Ouça, escreva e cuide do registro."),
         items: [
-          { p: t("Di que ayer te equivocaste con el cliente.", "Yesterday I put my foot in it with the client.", "Ontem pisei na bola com o cliente."), k: "Ayer metí la pata con el cliente.", x: ["las", "mano"], e: t("«La pata», en singular.", "«La pata», singular.", "«La pata», no singular.") },
-          { p: t("Anima a tu equipo.", "We have to get our act together.", "Temos que nos esforçar."), k: "Tenemos que ponernos las pilas.", x: ["pila", "poner"], e: t("«Las pilas», en plural.", "«Las pilas», plural.", "«Las pilas», no plural.") },
-          { p: t("Di que el examen fue fácil.", "The exam was a piece of cake.", "A prova foi moleza."), k: "El examen fue pan comido.", x: ["duro", "era"], e: t("«Pan comido» = muy fácil.", "«Pan comido» = very easy.", "«Pan comido» = moleza.") },
-          { p: t("Di que no te vas a rendir.", "I'm not going to throw in the towel.", "Não vou jogar a toalha."), k: "No voy a tirar la toalla.", x: ["trapo", "tiro"], e: t("«Tirar la toalla» = rendirse.", "«Tirar la toalla» = to give up.", "«Tirar la toalla» = desistir.") },
-          { p: t("Aconseja cuidar el celular.", "Don't be careless with your phone.", "Não dê bobeira com o celular."), k: "No des papaya con el celular.", x: ["mango", "das"], e: t("Imperativo negativo: no des.", "Negative imperative: no des.", "Imperativo negativo: no des.") },
-          { p: t("Consuela a un amigo.", "Every cloud has a silver lining.", "Há males que vêm para bem."), k: "No hay mal que por bien no venga.", x: ["viene", "bueno"], e: t("El refrán lleva subjuntivo: venga.", "The saying uses the subjunctive: venga.", "O ditado usa subjuntivo: venga.") },
-          { p: t("Di lo mismo en un correo formal.", "We have a serious problem.", "Temos um problema sério."), k: "Tenemos un problema serio.", x: ["olla", "estamos"], e: t("En lo formal, sin frase hecha.", "Formal: no idiom.", "No formal, sem expressão.") },
-          { p: t("Celebra que llegó, aunque tarde.", "Better late than never.", "Antes tarde do que nunca."), k: "Más vale tarde que nunca.", x: ["jamás", "temprano"], e: t("Refrán fijo: «que nunca».", "Fixed saying: «que nunca».", "Ditado fixo: «que nunca».") }
-        ]
-      },
-      {
-        tipo: "escucha",
-        consigna: t("Escucha y escribe lo que oyes.", "Listen and write what you hear.", "Ouça e escreva o que ouvir."),
-        items: [
-          { k: ["Del dicho al hecho hay mucho trecho.", "Del dicho al hecho hay mucho trecho"], modo: "escribe", e: t("«Hecho» con h; «trecho» sin h.", "«Hecho» with h; «trecho» without.", "«Hecho» com h; «trecho» sem.") },
-          { k: ["En boca cerrada no entran moscas.", "En boca cerrada no entran moscas"], modo: "escribe", e: t("«Cerrada» con rr.", "«Cerrada» with rr.", "«Cerrada» com rr.") },
-          { k: ["Al que madruga, Dios lo ayuda.", "Al que madruga Dios lo ayuda"], modo: "escribe", e: t("«Madrugar» = levantarse temprano.", "«Madrugar» = get up early.", "«Madrugar» = acordar cedo.") },
-          { k: ["Camarón que se duerme se lo lleva la corriente.", "Camaron que se duerme se lo lleva la corriente"], modo: "escribe", e: t("«Camarón» lleva tilde.", "«Camarón» has an accent.", "«Camarón» tem acento.") },
-          { k: ["Estamos en la olla.", "Estamos en la olla"], modo: "escribe", e: t("«Olla» con ll.", "«Olla» with ll.", "«Olla» com ll.") },
-          { k: ["Eso fue pan comido.", "Eso fue pan comido"], modo: "escribe", e: t("«Comido», participio de «comer».", "«Comido», participle of «comer».", "«Comido», particípio de «comer».") },
-          { k: ["No tires la toalla.", "No tires la toalla"], modo: "escribe", e: t("«Toalla» con ll.", "«Toalla» with ll.", "«Toalla» com ll.") },
-          { k: ["Lo compré a precio de huevo.", "Lo compre a precio de huevo"], modo: "escribe", e: t("«Huevo» empieza con h.", "«Huevo» starts with h.", "«Huevo» começa com h.") }
+          { tipo: "escucha", k: ["Del dicho al hecho hay mucho trecho.", "Del dicho al hecho hay mucho trecho"], modo: "escribe", e: t("«Hecho» con h; «trecho» sin h.", "«Hecho» with h; «trecho» without.", "«Hecho» com h; «trecho» sem.") },
+          { tipo: "vf", f: F.diccionario, alt: t("Página abierta de un diccionario", "An open dictionary page", "Página aberta de um dicionário"), p: "Es la página de un diccionario.", k: 0, e: t("Sí: como el Diccionario de colombianismos.", "Yes: like the Diccionario de colombianismos.", "Sim: como o Diccionario de colombianismos.") },
+          { tipo: "escucha", k: ["En boca cerrada no entran moscas.", "En boca cerrada no entran moscas"], modo: "escribe", e: t("«Cerrada» con rr.", "«Cerrada» with rr.", "«Cerrada» com rr.") },
+          { tipo: "escucha", k: ["Estamos en la olla.", "Estamos en la olla"], modo: "escribe", e: t("«Olla» con ll.", "«Olla» with ll.", "«Olla» com ll.") },
+          { tipo: "dialogo", l: [["Jefa", "¿Cómo va el proyecto?"], ["Tú", "Me temo que ___."]], o: [m("tenemos un problema serio"), m("estamos en la olla"), m("es pan comido")], k: 0, e: t("En un correo formal no va «estar en la olla».", "In a formal email, no «estar en la olla».", "Num e-mail formal não vai «estar en la olla».") },
+          { tipo: "escucha", k: ["Eso fue pan comido.", "Eso fue pan comido"], modo: "escribe", e: t("«Comido», participio de «comer».", "«Comido», participle of «comer».", "«Comido», particípio de «comer».") },
+          { tipo: "escucha", k: ["No tires la toalla.", "No tires la toalla"], modo: "escribe", e: t("«Toalla» con ll.", "«Toalla» with ll.", "«Toalla» com ll.") },
+          { tipo: "escucha", k: ["Lo compré a precio de huevo.", "Lo compre a precio de huevo"], modo: "escribe", e: t("«Huevo» empieza con h.", "«Huevo» starts with h.", "«Huevo» começa com h.") }
         ]
       },
       {
