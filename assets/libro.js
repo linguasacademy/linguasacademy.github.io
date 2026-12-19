@@ -321,6 +321,8 @@
       z.querySelectorAll('.pto, .rot').forEach(function (b) {
         if (!b.dataset.x) { b.dataset.x = parseFloat(b.style.left); b.dataset.y = parseFloat(b.style.top); }
         var x = b.dataset.x / 100 * dw - ox, y = b.dataset.y / 100 * dh - oy;
+        var fuera = x < -4 || x > W + 4 || y < -4 || y > H + 4; /* la foto recortada no muestra esa parte */
+        if (b.classList.contains('pto')) b.style.display = fuera ? 'none' : '';
         var mx = 20, my = 20;
         if (b.classList.contains('rot')) { mx = b.offsetWidth / 2 + 6; my = b.offsetHeight * 1.6 + 6; }
         x = Math.min(Math.max(x, mx), W - mx); y = Math.min(Math.max(y, my), H - 20);
