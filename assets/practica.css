@@ -612,3 +612,55 @@
   .pr-reto > .pr-revisa { grid-column: 2; grid-row: 2 / span 3; align-self: start; padding: 14px 18px; }
   .pr-reto > .pr-acciones { grid-column: 2; grid-row: 5; align-self: center; }
 }
+
+/* =====================================================================
+   Estilo libro (dic. 2026): la práctica de los tableros nuevos se viste
+   como el tablero (bordes amarillos, rótulos azules, círculo verde con el
+   número del ejercicio, Arial 16) y avanza como Duolingo: una pantalla por
+   ítem, barra de avance gruesa, fichas para armar la frase y audio.
+   ===================================================================== */
+.pr-num { display: none; }
+body.pr-libro { background: #2b2b2b; }
+body.pr-libro .pr-main { font: 16px/1.45 Arial, Helvetica, sans-serif; }
+body.pr-libro .pr-practica { max-width: 900px; background: #fff; color: #1d1d1f; border-top: 10px solid #ffd93b; border-bottom: 10px solid #ffd93b; box-shadow: 0 6px 30px rgba(0,0,0,.45); padding: 22px clamp(18px, 4vw, 44px) 30px; }
+body.pr-libro .pr-practica, body.pr-libro .pr-practica button, body.pr-libro .pr-practica input, body.pr-libro .pr-practica textarea,
+body.pr-libro .pr-practica .pb, body.pr-libro .pr-practica .pr-h1, body.pr-libro .pr-practica .pr-h2, body.pr-libro .pr-practica .pr-pcab__titulo,
+body.pr-libro .pr-practica .pr-consigna, body.pr-libro .pr-practica .pr-frase, body.pr-libro .pr-practica .pr-fb__txt, body.pr-libro .pr-practica .pr-lead { font-family: Arial, Helvetica, sans-serif; }
+body.pr-libro .pr-practica .pr-h1 { font-size: 34px; font-weight: bold; color: #1565b0; letter-spacing: 0; }
+body.pr-libro .pr-practica .pr-h2 { font-size: 28px; font-weight: bold; color: #1565b0; text-transform: uppercase; letter-spacing: .02em; }
+body.pr-libro .pr-practica .pr-kicker { font-family: Arial, sans-serif; font-size: 16px; font-weight: bold; color: #c2185b; transform: none; text-transform: uppercase; }
+body.pr-libro .pr-practica .pr-lead, body.pr-libro .pr-practica .pr-frase, body.pr-libro .pr-practica .pr-fb__txt { font-size: 16px; }
+body.pr-libro .pr-pasos { gap: 0; height: 14px; border-radius: 7px; background: #e6e6e6; overflow: hidden; }
+body.pr-libro .pr-pasos i { height: 14px; border-radius: 0; background: transparent; }
+body.pr-libro .pr-pasos i.hecho, body.pr-libro .pr-pasos i.actual { background: #43a047; }
+body.pr-libro .pr-fase__cab { display: flex; align-items: center; gap: 12px; }
+body.pr-libro .pr-num { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: #43a047; color: #fff; font-weight: bold; font-size: 16px; }
+body.pr-libro .pr-consigna--h { font-size: 20px; font-weight: bold; color: #1565b0; line-height: 1.3; }
+body.pr-libro .pr-contador { margin-left: auto; color: #5f6368; font-size: 16px; }
+body.pr-libro .pr-item { border: 0; box-shadow: none; background: #d6ecf8; border-radius: 8px; padding: clamp(18px, 3vw, 30px); }
+body.pr-libro .pr-frase { font-size: 20px; line-height: 1.5; }
+body.pr-libro .pr-frase--l1 { font-weight: bold; }
+body.pr-libro .pr-op, body.pr-libro .pr-ficha, body.pr-libro .pr-par, body.pr-libro .pr-chip { font: 16px/1.3 Arial, sans-serif; border: 2px solid #cfd8dc; border-bottom-width: 4px; border-radius: 14px; background: #fff; color: #1d1d1f; }
+body.pr-libro .pr-op:active, body.pr-libro .pr-ficha:active, body.pr-libro .pr-par:active { transform: none; }
+@media (hover: hover) and (pointer: fine) { body.pr-libro .pr-op:not([disabled]):hover, body.pr-libro .pr-ficha:not([disabled]):hover, body.pr-libro .pr-par:not([disabled]):hover { border-color: #1565b0; background: #fff; } }
+body.pr-libro .pr-op.es-ok, body.pr-libro .pr-op.es-sol { border-color: #2e7d32; background: #e3f4e4; color: #1b5e20; }
+body.pr-libro .pr-op.es-mal { border-color: #c62828; background: #fde8e8; color: #8e1c1c; }
+body.pr-libro .pr-linea { background: #fff; border: 0; border-bottom: 2px solid #90a4ae; border-radius: 8px 8px 0 0; min-height: 60px; }
+body.pr-libro .pr-linea.es-ok { border-bottom-color: #2e7d32; background: #e3f4e4; }
+body.pr-libro .pr-linea.es-mal { border-bottom-color: #c62828; background: #fde8e8; }
+body.pr-libro .pr-campo { font: 16px/1.3 Arial, sans-serif; border: 2px solid #cfd8dc; background: #fff; border-radius: 10px; }
+body.pr-libro .pr-campo--linea { font-size: 16px; }
+body.pr-libro .pr-campo.es-ok { border-color: #2e7d32; background: #e3f4e4; }
+body.pr-libro .pr-campo.es-mal { border-color: #c62828; background: #fde8e8; }
+body.pr-libro .pb { font: bold 16px/1 Arial, sans-serif; border-radius: 22px; }
+body.pr-libro .pb--pri { background: #1565b0; color: #fff; }
+@media (hover: hover) and (pointer: fine) { body.pr-libro .pb--pri:hover { background: #0f4f8c; } }
+body.pr-libro .pb--pri[data-accion="siguiente"], body.pr-libro .pb--pri[data-accion="enviar"] { background: #c6ef3c; color: #111; }
+body.pr-libro .pr-fb__caja { border-radius: 10px; animation: none; }
+body.pr-libro .pr-fb--ok { background: #e3f4e4; border-color: #2e7d32; }
+body.pr-libro .pr-fb--mal { background: #fde8e8; border-color: #c62828; }
+body.pr-libro .pr-tarjeta__frente, body.pr-libro .pr-tarjeta__dorso { font-family: Arial, sans-serif; }
+.pr-audio { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.pb--audio { min-height: 64px; padding: 0 28px; border-radius: 32px; background: #1565b0; color: #fff; font-weight: bold; }
+.pb--audio .pi svg { width: 28px; height: 28px; }
+@media (hover: hover) and (pointer: fine) { .pb--audio:hover { background: #0f4f8c; } }

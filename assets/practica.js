@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026121405';
+  var VERSION = '2026121901';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -71,7 +71,7 @@
       'pr.ver_temas': 'Ver las temáticas',
       'paso': 'Paso {a} de {b}',
       'repaso.consigna': 'Toca cada tarjeta para ver qué significa. Léela en voz alta.',
-      'b.comprobar': 'Comprobar', 'b.siguiente': 'Siguiente', 'b.pista': 'Pista', 'b.borrar': 'Borrar', 'b.continuar': 'Continuar', 'b.terminar': 'Terminar', 'b.voltear': 'Voltear',
+      'b.comprobar': 'Comprobar', 'b.siguiente': 'Siguiente', 'b.pista': 'Pista', 'b.borrar': 'Borrar', 'b.continuar': 'Continuar', 'b.terminar': 'Terminar', 'b.voltear': 'Voltear', 'b.escuchar': 'Escuchar', 'b.lento': 'Más despacio',
       'ok': ['Bien.', 'Exacto.', 'Eso es.', 'Muy bien.'],
       'casi': 'Casi. Inténtalo otra vez.',
       'respuesta': 'La respuesta es:',
@@ -139,7 +139,7 @@
       'pr.ver_temas': 'See the topics',
       'paso': 'Step {a} of {b}',
       'repaso.consigna': 'Tap each card to see what it means. Read it out loud.',
-      'b.comprobar': 'Check', 'b.siguiente': 'Next', 'b.pista': 'Hint', 'b.borrar': 'Clear', 'b.continuar': 'Continue', 'b.terminar': 'Finish', 'b.voltear': 'Flip',
+      'b.comprobar': 'Check', 'b.siguiente': 'Next', 'b.pista': 'Hint', 'b.borrar': 'Clear', 'b.continuar': 'Continue', 'b.terminar': 'Finish', 'b.voltear': 'Flip', 'b.escuchar': 'Listen', 'b.lento': 'Slower',
       'ok': ['Right.', 'Exactly.', "That's it.", 'Well done.'],
       'casi': 'Not quite. Try again.',
       'respuesta': 'The answer is:',
@@ -207,7 +207,7 @@
       'pr.ver_temas': 'Ver os temas',
       'paso': 'Passo {a} de {b}',
       'repaso.consigna': 'Toque em cada cartão para ver o que significa. Leia em voz alta.',
-      'b.comprobar': 'Verificar', 'b.siguiente': 'Próximo', 'b.pista': 'Dica', 'b.borrar': 'Limpar', 'b.continuar': 'Continuar', 'b.terminar': 'Terminar', 'b.voltear': 'Virar',
+      'b.comprobar': 'Verificar', 'b.siguiente': 'Próximo', 'b.pista': 'Dica', 'b.borrar': 'Limpar', 'b.continuar': 'Continuar', 'b.terminar': 'Terminar', 'b.voltear': 'Virar', 'b.escuchar': 'Ouvir', 'b.lento': 'Mais devagar',
       'ok': ['Isso.', 'Exato.', 'Certo.', 'Muito bem.'],
       'casi': 'Quase. Tente de novo.',
       'respuesta': 'A resposta é:',
@@ -263,7 +263,8 @@
     sopa: { es: 'Busca las palabras: toca la primera letra y después la última.', en: 'Find the words: tap the first letter, then the last.', pt: 'Encontre as palavras: toque a primeira letra e depois a última.' },
     crucigrama: { es: 'Lee la pista y escribe la palabra.', en: 'Read the clue and write the word.', pt: 'Leia a pista e escreva a palavra.' },
     video: { es: 'Mira el video y responde.', en: 'Watch the video and answer.', pt: 'Assista ao vídeo e responda.' },
-    clasifica: { es: 'Pon cada palabra en su grupo.', en: 'Put each word in its group.', pt: 'Coloque cada palavra no seu grupo.' }
+    clasifica: { es: 'Pon cada palabra en su grupo.', en: 'Put each word in its group.', pt: 'Coloque cada palavra no seu grupo.' },
+    escucha: { es: 'Escucha y escribe lo que oyes.', en: 'Listen and write what you hear.', pt: 'Ouça e escreva o que ouvir.' }
   };
 
   function adivinarApoyo() {
@@ -295,6 +296,8 @@
 
   /* ---------------- iconos (Lucide, ISC) ---------------- */
   var ICON = {
+    'volume-2': '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+    snail: '<path d="M2 13a6 6 0 1 0 12 0 4 4 0 1 0-8 0 2 2 0 0 0 4 0"/><circle cx="10" cy="13" r="8"/><path d="M2 21h12c4.4 0 8-3.6 8-8V7a2 2 0 1 0-4 0v6"/><path d="m18 3 1.1 2.2"/><path d="m22 3-1.1 2.2"/>',
     'check': '<path d="M20 6 9 17l-5-5"/>',
     'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
     'lightbulb': '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
@@ -459,7 +462,7 @@
     pintar(p);
   }
   function anunciar(msg) { if (vivo) { vivo.textContent = ''; setTimeout(function () { vivo.textContent = msg; }, 30); } }
-  function vaciar() { main.innerHTML = ''; W.scrollTo(0, 0); }
+  function vaciar() { main.innerHTML = ''; D.body.classList.remove('pr-libro'); W.scrollTo(0, 0); }
   function enfocarTitulo() { var t1 = main.querySelector('h1'); if (t1) { t1.setAttribute('tabindex', '-1'); t1.focus({ preventScroll: true }); } }
 
   var VISTA = null; /* { tipo, p } */
@@ -730,6 +733,8 @@
     vaciar();
     var cont = h('div', { class: 'pr-wrap pr-col pr-practica', 'data-fase': P.fase, 'data-practica': P.nombre });
     main.appendChild(cont);
+    /* estilo libro (dic. 2026): la práctica se viste como el tablero nuevo */
+    if (P.datos.estilo === 'libro') D.body.classList.add('pr-libro');
     cont.appendChild(cabezaPractica());
     D.title = tituloDe(P.nombre) + " · Lingua's Academy";
     if (P.fase === 'inicio') faseInicio(cont);
@@ -834,6 +839,7 @@
     var cuenta = esPantalla(e) ? null :
       h('span', { class: 'pr-contador', 'aria-label': (P.item + 1) + ' / ' + activos.length, text: (P.item + 1) + ' / ' + activos.length });
     sec.appendChild(h('div', { class: 'pr-fase__cab' },
+      h('span', { class: 'pr-num', 'aria-hidden': 'true', text: String(P.ej + 1) }),
       h('h1', { class: 'pr-consigna pr-consigna--h', text: txt(e.consigna) || txt(CONSIGNA_DEF[e.tipo]) }),
       cuenta));
     var tarjeta = h('div', { class: 'pr-item' });
@@ -854,6 +860,7 @@
     if (e.tipo === 'elige') pintarElige(ctx);
     else if (e.tipo === 'completa' || e.tipo === 'transforma') pintarEscribe(ctx);
     else if (e.tipo === 'ordena') pintarOrdena(ctx);
+    else if (e.tipo === 'escucha') { pintarAudio(ctx); if (it.modo === 'escribe') pintarEscribe(ctx); else pintarOrdena(ctx); }
     else { tarjeta.appendChild(h('p', { text: e.tipo })); acciones.appendChild(boton(t('b.siguiente'), 'pb--pri', siguiente, 'arrow-right', true)); }
   }
 
@@ -928,6 +935,34 @@
     return true;
   }
 
+  /* --- escucha (dic. 2026): la frase suena con la voz del navegador; se arma con fichas o se escribe --- */
+  var VOZ = null;
+  function vozEs() {
+    if (VOZ || !W.speechSynthesis) return VOZ;
+    var vs = W.speechSynthesis.getVoices() || [], pref = ['es-CO', 'es-MX', 'es-US', 'es-419', 'es-AR', 'es-ES'];
+    for (var i = 0; i < pref.length && !VOZ; i++) VOZ = vs.filter(function (v) { return v.lang && v.lang.replace('_', '-') === pref[i]; })[0] || null;
+    if (!VOZ) VOZ = vs.filter(function (v) { return /^es/i.test(v.lang || ''); })[0] || null;
+    return VOZ;
+  }
+  if (W.speechSynthesis && W.speechSynthesis.addEventListener) W.speechSynthesis.addEventListener('voiceschanged', function () { VOZ = null; vozEs(); });
+  function decir(frase, lento) {
+    if (!W.speechSynthesis || !W.SpeechSynthesisUtterance) return false;
+    W.speechSynthesis.cancel();
+    var u = new W.SpeechSynthesisUtterance(frase);
+    u.lang = 'es-CO'; var v = vozEs(); if (v) { u.voice = v; u.lang = v.lang; }
+    u.rate = lento ? 0.6 : 0.9;
+    W.speechSynthesis.speak(u);
+    return true;
+  }
+  function pintarAudio(ctx) {
+    var frase = String(Array.isArray(ctx.it.k) ? ctx.it.k[0] : ctx.it.k);
+    if (!W.speechSynthesis) { ctx.tarjeta.appendChild(h('p', { class: 'pr-frase', lang: idiomaDe(P.nombre), text: frase })); return; }
+    ctx.tarjeta.appendChild(h('div', { class: 'pr-audio' },
+      boton(t('b.escuchar'), 'pb--audio', function () { decir(frase, false); }, 'volume-2'),
+      boton(t('b.lento'), 'pb--ghost pb--lento', function () { decir(frase, true); }, 'snail')));
+    setTimeout(function () { decir(frase, false); }, 350);
+  }
+
   /* --- elige --- */
   function pintarElige(ctx) {
     var it = ctx.it, lengua = idiomaDe(P.nombre);
@@ -973,7 +1008,7 @@
       input.style.width = Math.min(Math.max(largo + 3, 5), 22) + 'ch';
       ctx.tarjeta.appendChild(frasePrompt(it.p, lengua, function () { return input; }));
     } else {
-      ctx.tarjeta.appendChild(h('p', { class: 'pr-frase', lang: lengua, text: it.p || '' }));
+      if (it.p) ctx.tarjeta.appendChild(h('p', { class: 'pr-frase', lang: lengua, text: it.p }));
     }
     var g = glosa(it); if (g) ctx.tarjeta.appendChild(g);
     if (!enLinea) { input.classList.add('pr-campo--bloque'); ctx.tarjeta.appendChild(h('label', { class: 'pr-campo-label' }, h('span', { class: 'visually-hidden', text: t('tu_respuesta') }), input)); }
@@ -981,7 +1016,7 @@
     input.addEventListener('input', function () { input.removeAttribute('aria-invalid'); });
     function comprobar() {
       if (P.cerrado) return;
-      var res = comparar(input.value, it.k);
+      var res = comparar(input.value, [].concat(it.k));
       if (res.vacio) { mostrarFb(ctx, 'aviso', t('vacio.escribe')); input.focus(); return; }
       if (res.ok) {
         input.readOnly = true; input.classList.add('es-ok');
@@ -1006,7 +1041,8 @@
   function pintarOrdena(ctx) {
     var it = ctx.it, lengua = idiomaDe(P.nombre);
     var meta = Array.isArray(it.k) ? it.k[0] : it.k;
-    var fichas = String(meta).trim().split(/\s+/);
+    var fichas = String(meta).trim().split(/\s+/).concat(Array.isArray(it.x) ? it.x : []);
+    var conSobra = Array.isArray(it.x) && it.x.length > 0;
     if (!P.orden) {
       var orden = fichas.map(function (_, i) { return i; });
       var mezcla = mezclar(orden, semillaDe(P.nombre + ':' + P.ej + ':' + ctx.idx));
@@ -1015,6 +1051,7 @@
     }
     var linea = h('div', { class: 'pr-linea', lang: lengua, 'aria-label': t('tu_respuesta') });
     var banco = h('div', { class: 'pr-banco', lang: lengua, role: 'group' });
+    if (it.p && ctx.e.tipo === 'ordena') ctx.tarjeta.appendChild(h('p', { class: 'pr-frase pr-frase--l1', text: txt(it.p) }));
     var g = glosa(it); if (g) ctx.tarjeta.appendChild(g);
     ctx.tarjeta.appendChild(linea);
     ctx.tarjeta.appendChild(banco);
@@ -1037,7 +1074,7 @@
     function enfocar(zona) { var b = zona.querySelector('button:not([disabled])'); if (b) b.focus({ preventScroll: true }); else { var c = ctx.acciones.querySelector('[data-accion="comprobar"]'); if (c) c.focus({ preventScroll: true }); } }
     function comprobar() {
       if (P.cerrado) return;
-      if (P.orden.banco.length) { mostrarFb(ctx, 'aviso', t('vacio.ordena')); return; }
+      if (conSobra ? !P.orden.linea.length : P.orden.banco.length) { mostrarFb(ctx, 'aviso', t('vacio.ordena')); return; }
       var resp = P.orden.linea.map(function (i) { return fichas[i]; }).join(' ');
       var res = comparar(resp, Array.isArray(it.k) ? it.k : [it.k]);
       if (res.ok) {

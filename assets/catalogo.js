@@ -21,4 +21,5 @@
    fotoAlt    texto alternativo en español: qué se ve en la foto
    Si falta la foto o no carga, la tarjeta muestra el color suave del nivel con el título. */
 window.CATALOGO = [
+  {"archivo":"a1-en-el-cafe.html","idioma":"es","nivel":"A1","habilidad":"interaccion-oral","titulo":"En el café","desc":"S2 pedir en un café (estilo libro): quiero, ¿me regala?, ¿tiene?, hay, ¿cuánto es?, son … mil pesos, para llevar","consignas":"es","publico":"adultos","prueba":false,"vivo":true,"nota":"Libro de 9 dobles: palabras sobre la foto, la carta, escucha de pedidos, el tinto, así se dice en Colombia, juego de rol y el pedido secreto.","notaEn":"A 9-spread book: words on the photo, the menu, listening to orders, the tinto, how they say it in Colombia, role play and the secret order game.","notaPt":"Um livro de 9 páginas duplas: palavras na foto, o cardápio, escuta de pedidos, o tinto, como se diz na Colômbia, encenação e o jogo do pedido secreto.","foto":"https://images.unsplash.com/photo-1753351055117-f24d8baa682e","fotoAutor":"Vitaly Gariev","fotoPagina":"","fotoAlt":"Un mesero anota el pedido de tres amigos en un café"}
 ];
