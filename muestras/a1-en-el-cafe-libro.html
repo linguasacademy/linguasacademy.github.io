@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>En el café · muestra A1 estilo libro</title>
+<style>
+:root{
+  --azul:#1565b0; --azul-suave:#d6ecf8; --amarillo:#ffd93b; --amarillo-borde:#f2c200;
+  --verde:#43a047; --magenta:#c2185b; --tinta:#1d1d1f; --gris:#5f6368;
+  --ok:#2e7d32; --ok-f:#e3f4e4; --mal:#c62828; --mal-f:#fde8e8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font:16px/1.4 Arial,Helvetica,sans-serif;color:var(--tinta);background:#2b2b2b}
+button,input{font:inherit;color:inherit}
+#barra{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#111;color:#fff}
+#barra b{font-size:16px;letter-spacing:.02em}
+#lenguas{display:flex;gap:6px}
+#lenguas button{width:44px;height:30px;border-radius:15px;border:1px solid #666;background:transparent;color:#fff;cursor:pointer}
+#lenguas button.on{background:var(--amarillo);color:#111;border-color:var(--amarillo)}
+#cuenta{font-size:16px;color:#ddd;min-width:60px;text-align:center}
+#mesa{position:relative;height:calc(100% - 44px);display:flex;align-items:center;justify-content:center;padding:10px 64px}
+.flecha{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:var(--amarillo);color:#111;cursor:pointer;display:grid;place-items:center;z-index:5}
+.flecha[disabled]{opacity:.3;cursor:default}
+#ant{left:10px} #sig{right:10px}
+.flecha svg{width:22px;height:22px}
+.doble{display:none;width:100%;height:100%;max-width:1800px;background:#fff;border-top:10px solid var(--amarillo);border-bottom:10px solid var(--amarillo);box-shadow:0 6px 30px rgba(0,0,0,.45);position:relative;overflow:hidden}
+.doble.activa{display:flex}
+.pag{flex:1 1 50%;min-width:0;position:relative;padding:22px 30px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.pag+.pag{border-left:1px solid #e6e6e6}
+.folio{position:absolute;bottom:8px;font-size:16px;color:var(--gris)}
+.pag:first-child .folio{left:30px} .pag:last-child .folio{right:30px}
+.seccion{font-size:30px;font-weight:bold;color:var(--azul);letter-spacing:.02em;text-transform:uppercase;line-height:1}
+.ej{display:flex;flex-direction:column;gap:8px}
+.ej-t{display:flex;gap:10px;align-items:flex-start}
+.num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--verde);color:#fff;font-weight:bold;display:grid;place-items:center;font-size:16px}
+.amarillo{background:var(--amarillo);border-radius:6px;padding:12px 16px;display:grid;gap:4px 22px;box-shadow:0 2px 0 var(--amarillo-borde)}
+.amarillo.c3{grid-template-columns:repeat(3,1fr)}
+.amarillo h4{font-size:16px;font-weight:bold;margin-bottom:2px}
+.amarillo .clave{color:var(--azul);font-weight:bold}
+.amarillo .nota{grid-column:1/-1;font-style:italic;margin-top:6px}
+.op{border:2px solid #cfd8dc;background:#fff;border-radius:22px;padding:6px 14px;cursor:pointer;min-height:40px;text-align:left}
+.op:hover{border-color:var(--azul)}
+.op.ok{border-color:var(--ok);background:var(--ok-f)}
+.op.mal{border-color:var(--mal);background:var(--mal-f)}
+.lista2{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+.frase{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.frase .op{padding:4px 12px;min-height:36px}
+.hueco{width:150px;height:36px;border:0;border-bottom:2px solid #90a4ae;background:#f7fafc;padding:0 8px;text-align:center;border-radius:4px 4px 0 0}
+.hueco.corto{width:110px}
+.hueco:focus{outline:2px solid var(--azul);outline-offset:1px}
+.hueco.ok{border-bottom-color:var(--ok);background:var(--ok-f)}
+.hueco.mal{border-bottom-color:var(--mal);background:var(--mal-f)}
+.comp{align-self:center;height:40px;padding:0 22px;border-radius:20px;border:0;background:var(--azul);color:#fff;font-weight:bold;cursor:pointer}
+.comp:hover{filter:brightness(1.1)}
+.foto{position:relative;overflow:hidden;background:#ddd}
+.foto img{display:block;width:100%;height:100%;object-fit:cover}
+.cred{position:absolute;right:10px;bottom:8px;font-size:16px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.pz{position:relative;height:100%;aspect-ratio:var(--r);max-width:100%}
+.pz img{width:100%;height:100%;object-fit:cover;display:block}
+.pto{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:3px solid #fff;background:var(--azul);color:#fff;font-weight:bold;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.pto.visto{background:var(--verde)}
+.rot{position:absolute;transform:translate(-50%,-160%);background:#fff;color:var(--tinta);border-radius:14px;padding:3px 12px;font-weight:bold;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35);visibility:hidden;pointer-events:none}
+.rot.ver{visibility:visible}
+.globos{display:flex;flex-wrap:wrap;gap:16px 18px;align-items:flex-start}
+.globo{position:relative;background:#fff;border:3px solid #b7d36b;border-radius:22px;padding:8px 16px;max-width:300px}
+.globo.b{border-color:#7cc6e8}
+.globo:after{content:"";position:absolute;bottom:-12px;left:26px;width:16px;height:16px;background:#fff;border-right:3px solid #b7d36b;border-bottom:3px solid #b7d36b;transform:rotate(45deg)}
+.globo.b:after{border-color:#7cc6e8;left:auto;right:26px}
+.d1 .izq{flex:none;padding:0;height:100%;max-width:72%}
+.d1 .der{flex:1;padding:22px 26px;justify-content:center;gap:18px}
+.banda{position:absolute;left:0;top:26px;background:var(--amarillo);padding:10px 22px 10px 26px;font-size:34px;font-weight:bold;line-height:1.1;z-index:2}
+.banda small{display:block;font-size:16px;font-weight:bold;color:#333}
+.pizarra{flex:0 0 auto;background:#24352b;border:10px solid #8d6e4b;border-radius:6px;color:#f4f1e8;padding:14px 22px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.pizarra h3{text-align:center;font-size:24px;letter-spacing:.06em}
+.pizarra ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 28px}
+.pizarra li{display:flex;justify-content:space-between;border-bottom:1px dashed rgba(255,255,255,.35);padding:4px 0}
+.pizarra li b{color:var(--amarillo)}
+.d3 .izq,.d4 .der,.d5 .der{padding:0}
+.d3 .izq .foto,.d4 .der .foto,.d5 .der .foto{position:absolute;inset:0}
+.titulo-lec{position:absolute;left:0;top:22%;background:var(--magenta);color:#fff;font-size:40px;font-weight:bold;padding:6px 26px;z-index:2}
+.texto-lec{position:absolute;left:26px;right:26px;bottom:34px;background:rgba(214,236,248,.96);border-radius:8px;padding:14px 18px;z-index:2;display:flex;flex-direction:column;gap:6px}
+.texto-lec .lec{font-family:Georgia,"Times New Roman",serif}
+.texto-lec .fuente{color:var(--gris)}
+.d3 .seccion{position:absolute;left:26px;top:22px;z-index:2;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.d3 .der{background:var(--azul-suave)}
+.marca{background:var(--azul);color:#fff;border-radius:12px;padding:1px 10px;font-weight:bold;margin-right:6px}
+.tiles{display:flex;gap:10px}
+.tile{flex:1;border:0;border-radius:8px;background:#fff;padding:10px 6px;cursor:pointer;font-weight:bold;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.tile:hover{outline:2px solid var(--azul)}
+.sn{display:grid;grid-template-columns:1fr auto auto;gap:8px 10px;align-items:center}
+.caja-blanca{background:#fff;border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.tarjetas{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tarj{border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-height:120px}
+.tarj.cli{background:#fff7d1;border:2px solid var(--amarillo-borde)}
+.tarj.mes{background:#e8f1fb;border:2px solid var(--azul);position:relative}
+.tarj h4{font-size:16px}
+.tapa{position:absolute;inset:0;border-radius:8px;background:var(--azul);color:#fff;border:0;font-weight:bold;cursor:pointer}
+.tapa.fuera{visibility:hidden}
+.d4 .rolbox{position:absolute;left:24px;right:24px;bottom:34px;z-index:2;background:rgba(255,255,255,.96)}
+.d5 .der .foto:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.8) 0%,rgba(0,0,0,.5) 55%,rgba(0,0,0,.1) 100%)}
+.mision{position:absolute;left:30px;top:24px;bottom:34px;right:30%;z-index:2;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.mision .seccion{color:#fff}
+.mision h3{font-size:22px;color:var(--amarillo)}
+.mision ol{padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.lima{align-self:flex-start;background:#c6ef3c;color:#111;border-radius:22px;padding:10px 20px;font-weight:bold;text-decoration:none}
+.modelo{background:#fff;border:1px solid #ccc;border-radius:6px;padding:10px 14px;font-family:Georgia,serif;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.chequeo{list-style:none;display:flex;flex-direction:column;gap:4px}
+.chequeo li{display:flex;gap:8px;align-items:center}
+.chequeo li:before{content:"";width:16px;height:16px;border:2px solid #90a4ae;border-radius:3px;flex:none}
+.chequeo li.si:before{background:var(--ok);border-color:var(--ok)}
+textarea{width:100%;flex:1;min-height:80px;resize:none;border:2px solid #cfd8dc;border-radius:8px;padding:8px 10px;font:16px/1.4 Arial,sans-serif}
+.d5 .izq .ej:nth-of-type(2){flex:1;min-height:0}
+.contador{color:var(--gris);text-align:center;margin-bottom:18px}
+.caja-blanca.sn{display:grid}
+.d1 .izq{max-width:66%}
+.quien{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
+.quien .op{padding:4px 12px;min-height:36px}
+.lista1{display:flex;flex-direction:column;gap:8px}
+.d2 .lista2 .frase{flex-wrap:nowrap;white-space:nowrap;gap:6px}
+.d2 .lista2 .op{padding:3px 10px;min-height:34px}
+.d4 .izq .caja-blanca{gap:16px}
+.d4 .izq{justify-content:flex-start;gap:20px}
+.d3 .der{gap:10px;padding-top:18px}
+.d3 .der .ej{gap:6px}
+.sn{gap:4px 10px}
+.sn .op{padding:2px 12px;min-height:32px}
+.d3 .caja-blanca{padding:8px 14px;gap:4px}
+.d3 .hueco{height:32px}
+.d3 .comp{height:36px}
+.tile{padding:8px 6px}
+@media (max-height:620px){
+ .doble{border-top-width:6px;border-bottom-width:6px}
+ .pag{padding:14px 26px 26px;gap:10px}
+ .hueco{height:32px}
+ .d4 .izq .caja-blanca{gap:8px}
+ .d4 .izq{gap:12px}
+ .lista1{gap:4px}
+ .amarillo{padding:10px 14px}
+ .seccion{font-size:28px}
+}
+.habla5{position:absolute;right:22px;top:20px;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.habla5 .ej-t{background:rgba(255,255,255,.92);border-radius:14px;padding:3px 10px 3px 4px}
+#velo{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:20}
+#velo.ver{display:flex}
+#vent{background:#fff;border-radius:12px;padding:18px 24px;max-width:420px;box-shadow:0 10px 40px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:6px}
+#vent b{font-size:22px;color:var(--azul)}
+</style>
+</head>
+<body>
+<div id="barra">
+  <b>Lingua's Academy · <span class="t" data-en="Spanish A1 · At the café" data-pt="Espanhol A1 · No café">Español A1 · En el café</span></b>
+  <span id="cuenta">1 / 5</span>
+  <div id="lenguas"><button data-l="es" class="on">ES</button><button data-l="en">EN</button><button data-l="pt">PT</button></div>
+</div>
+
+<main id="mesa">
+  <button class="flecha" id="ant" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button>
+
+  <section class="doble d1 activa">
+    <div class="pag izq">
+      <div class="banda">En el café<small class="t" data-en="Unit 1 · Ordering at a café" data-pt="Unidade 1 · Pedir num café">Unidad 1 · Pedir en un café</small></div>
+      <div class="pz" style="--r:1.779">
+        <img src="https://images.unsplash.com/photo-1753351055117-f24d8baa682e?auto=format&w=1400&q=70" alt="Un mesero anota el pedido de tres amigos en un café" data-en="A waiter writes down the order of three friends at a café" data-pt="Um garçom anota o pedido de três amigos num café">
+        <button class="pto" style="left:68%;top:12%" data-w="el mesero">1</button><span class="rot" style="left:68%;top:12%">el mesero</span>
+        <button class="pto" style="left:62%;top:47%" data-w="la libreta">2</button><span class="rot" style="left:62%;top:47%">la libreta</span>
+        <button class="pto" style="left:44%;top:38%" data-w="la clienta">3</button><span class="rot" style="left:44%;top:38%">la clienta</span>
+        <button class="pto" style="left:52%;top:76%" data-w="la cafetera">4</button><span class="rot" style="left:52%;top:76%">la cafetera</span>
+        <button class="pto" style="left:31%;top:80%" data-w="la taza">5</button><span class="rot" style="left:31%;top:80%">la taza</span>
+        <button class="pto" style="left:17%;top:86%" data-w="el azúcar">6</button><span class="rot" style="left:17%;top:86%">el azúcar</span>
+        <span class="cred">Foto: Vitaly Gariev · Unsplash</span>
+      </div>
+    </div>
+    <div class="pag der">
+      <div class="ej">
+        <p class="ej-t"><span class="num">1</span><span><b class="t" data-en="Learn new words." data-pt="Aprenda palavras novas.">Palabras nuevas.</b> <span class="t" data-en="Tap the circles and repeat after your teacher." data-pt="Toque nos círculos e repita depois do professor.">Toca los círculos y repite con tu profe.</span></span></p>
+      </div>
+      <div class="ej">
+        <p class="ej-t"><span class="num">2</span><span><b class="t" data-en="Look at the photo." data-pt="Olhe a foto.">Mira la foto.</b> <span class="t" data-en="Who says it? Tap." data-pt="Quem diz? Toque.">¿Quién lo dice? Toca.</span></span></p>
+        <div class="quien"><span>«¿Qué desea?»</span><button class="op" data-g="q1" data-ok="1">el mesero</button><button class="op" data-g="q1">la clienta</button>
+        <span>«Un tinto, por favor.»</span><button class="op" data-g="q2">el mesero</button><button class="op" data-g="q2" data-ok="1">la clienta</button>
+        <span>«¿Cuánto es?»</span><button class="op" data-g="q3">el mesero</button><button class="op" data-g="q3" data-ok="1">la clienta</button></div>
+      </div>
+      <div class="ej">
+        <p class="ej-t"><span class="num">3</span><span><b class="t" data-en="Talk." data-pt="Fale.">Habla.</b> <span class="t" data-en="What do you order at a café?" data-pt="O que você pede num café?">¿Qué pides tú en un café?</span></span></p>
+        <div class="globos"><p class="globo">Yo pido un tinto.</p><p class="globo b">Yo, un jugo de mora.</p></div>
+      </div>
+      <span class="folio">1</span>
+    </div>
+  </section>
+
+  <section class="doble d2">
+    <div class="pag izq">
+      <h2 class="seccion t" data-en="Grammar" data-pt="Gramática">Gramática</h2>
+      <div class="ej">
+        <p class="ej-t"><span class="num">1</span><span><b class="t" data-en="Read and repeat." data-pt="Leia e repita.">Lee y repite.</b></span></p>
+        <div class="amarillo c3">
+          <div><h4 class="t" data-en="To order" data-pt="Para pedir">Para pedir</h4><p><span class="clave">Quiero</span> un tinto.</p><p><span class="clave">¿Me regala</span> un tinto?</p></div>
+          <div><h4 class="t" data-en="To ask" data-pt="Para perguntar">Para preguntar</h4><p><span class="clave">¿Tiene</span> pandebono?</p><p>Sí, sí hay. / No, no hay.</p></div>
+          <div><h4 class="t" data-en="To pay" data-pt="Para pagar">Para pagar</h4><p><span class="clave">¿Cuánto es?</span></p><p>Son dos mil pesos.</p></div>
+          <p class="nota t" data-en="In Colombia «¿Me regala…?» is a polite way to order. You still pay!" data-pt="Na Colômbia, «¿Me regala…?» é um jeito educado de pedir. Você paga do mesmo jeito!">En Colombia, «¿Me regala…?» es una forma amable de pedir. ¡Sí se paga!</p>
+        </div>
+      </div>
+      <div class="ej">
+        <p class="ej-t"><span class="num">2</span><span><b class="t" data-en="Choose." data-pt="Escolha.">Elige.</b></span></p>
+        <div class="lista2">
+          <div class="frase"><button class="op" data-g="g1" data-ok="1">Quiero</button><button class="op" data-g="g1">Quieres</button> un tinto.</div>
+          <div class="frase">¿<button class="op" data-g="g2" data-ok="1">Tiene</button><button class="op" data-g="g2">Tengo</button> empanadas?</div>
+          <div class="frase">¿Cuánto <button class="op" data-g="g3">son</button><button class="op" data-g="g3" data-ok="1">es</button>?</div>
+          <div class="frase"><button class="op" data-g="g4" data-ok="1">Son</button><button class="op" data-g="g4">Es</button> tres mil pesos.</div>
+          <div class="frase">¿Me <button class="op" data-g="g5" data-ok="1">regala</button><button class="op" data-g="g5">regalo</button> un jugo?</div>
+          <div class="frase">No, no <button class="op" data-g="g6">tiene</button><button class="op" data-g="g6" data-ok="1">hay</button>.</div>
+        </div>
+      </div>
+      <span class="folio">2</span>
+    </div>
+    <div class="pag der">
+      <div class="pizarra">
+        <h3>LA CARTA</h3>
+        <ul>
+          <li>tinto <b>$2.000</b></li><li>pandebono <b>$2.000</b></li>
+          <li>aromática <b>$2.000</b></li><li>empanada <b>$3.000</b></li>
+          <li>café con leche <b>$3.000</b></li><li>buñuelo <b>$2.000</b></li>
+          <li>jugo de mora <b>$5.000</b></li><li>arepa con queso <b>$4.000</b></li>
+        </ul>
+      </div>
+      <div class="ej">
+        <p class="ej-t"><span class="num">3</span><span><b class="t" data-en="Look at the menu. Write the price in words." data-pt="Olhe o cardápio. Escreva o preço por extenso.">Mira la carta. Escribe el precio con letras.</b></span></p>
+        <div class="lista1">
+          <div class="frase">un tinto y un buñuelo: son <input class="hueco" data-a="cuatro mil"> pesos.</div>
+          <div class="frase">un jugo de mora: son <input class="hueco" data-a="cinco mil"> pesos.</div>
+          <div class="frase">una empanada y un tinto: son <input class="hueco" data-a="cinco mil"> pesos.</div>
+          <div class="frase">una arepa con queso: son <input class="hueco" data-a="cuatro mil"> pesos.</div>
+        </div>
+        <button class="comp t" data-en="Check" data-pt="Conferir">Comprobar</button>
+      </div>
+      <span class="folio">3</span>
+    </div>
+  </section>
+
+  <section class="doble d3">
+    <div class="pag izq">
+      <div class="foto"><img src="https://images.unsplash.com/photo-1561667600-3475b32d30b8?auto=format&w=1200&q=70" alt="Una persona sirve café de un termo grande en un vaso" data-en="A person pours coffee from a big urn into a cup" data-pt="Uma pessoa serve café de uma garrafa grande num copo"></div>
+      <h2 class="seccion t" data-en="Reading" data-pt="Leitura">Lectura</h2>
+      <p class="titulo-lec">El tinto</p>
+      <div class="habla5"><p class="ej-t"><span class="num">5</span><span><b class="t" data-en="Talk." data-pt="Fale.">Habla.</b></span></p><p class="globo">¿Cuántas tazas tomas tú al día?</p></div>
+      <div class="texto-lec">
+        <p class="ej-t"><span class="num">1</span><span><b class="t" data-en="Look at the photo." data-pt="Olhe a foto.">Mira la foto.</b> <span class="t" data-en="What does she drink?" data-pt="O que ela toma?">¿Qué toma la señora?</span></span></p>
+        <p class="lec">En Colombia, el café negro se llama <b>tinto</b>. Es un café pequeño, sin leche. Muchas personas toman tinto en la casa, en el trabajo y en la calle. Un estudio de 2023 dice: el 88 % de los colombianos toma café cada semana. En el <b>campo</b> las personas toman casi cuatro <b>tazas</b> al día, y en la ciudad, tres. En la panadería, la gente pide: «Un tinto, por favor».</p>
+        <p class="fuente">Adaptado de Semana (2023, datos de Kantar) y Bloomberg Línea (2021). Foto: Matthew Poetker · Unsplash</p>
+      </div>
+    </div>
+    <div class="pag der">
+      <div class="ej">
+        <p class="ej-t"><span class="num">2</span><span><b class="t" data-en="Learn new words." data-pt="Aprenda palavras novas.">Palabras nuevas.</b> <span class="t" data-en="Tap to see the meaning." data-pt="Toque para ver o significado.">Toca para ver el significado.</span></span></p>
+        <div class="tiles"><button class="tile" data-gl="tinto">el tinto</button><button class="tile" data-gl="taza">la taza</button><button class="tile" data-gl="campo">el campo</button><button class="tile" data-gl="tomar">tomar</button></div>
+      </div>
+      <div class="ej">
+        <p class="ej-t"><span class="num">3</span><span><span class="marca t" data-en="Find details" data-pt="Detalhes">Detalles</span><span class="t" data-en="Yes or no?" data-pt="Sim ou não?">¿Sí o no?</span></span></p>
+        <div class="caja-blanca sn">
+          <span>1. El tinto tiene leche.</span><button class="op" data-g="r1">sí</button><button class="op" data-g="r1" data-ok="1">no</button>
+          <span>2. Muchas personas toman tinto en la calle.</span><button class="op" data-g="r2" data-ok="1">sí</button><button class="op" data-g="r2">no</button>
+          <span>3. En el campo toman menos café.</span><button class="op" data-g="r3">sí</button><button class="op" data-g="r3" data-ok="1">no</button>
+          <span>4. En la panadería piden tinto.</span><button class="op" data-g="r4" data-ok="1">sí</button><button class="op" data-g="r4">no</button>
+        </div>
+      </div>
+      <div class="ej">
+        <p class="ej-t"><span class="num">4</span><span><b class="t" data-en="Write." data-pt="Escreva.">Escribe.</b></span></p>
+        <div class="caja-blanca">
+          <div class="frase">1. El café negro se llama <input class="hueco corto" data-a="tinto">.</div>
+          <div class="frase">2. En la ciudad, las personas toman <input class="hueco corto" data-a="tres"> tazas al día.</div>
+          <div class="frase">3. La gente pide: «Un tinto, <input class="hueco" data-a="por favor">».</div>
+        </div>
+        <button class="comp t" data-en="Check" data-pt="Conferir">Comprobar</button>
+      </div>
+      <span class="folio">5</span>
+    </div>
+  </section>
+
+  <section class="doble d4">
+    <div class="pag izq">
+      <h2 class="seccion t" data-en="Speaking" data-pt="Fala">Habla</h2>
+      <div class="ej">
+        <p class="ej-t"><span class="num">1</span><span><b class="t" data-en="Read and repeat." data-pt="Leia e repita.">Lee y repite.</b></span></p>
+        <div class="amarillo c3">
+          <div><h4 class="t" data-en="The waiter" data-pt="O garçom">El mesero</h4><p class="clave">¿Qué desea?</p><p class="clave">¿Algo más?</p></div>
+          <div><h4 class="t" data-en="You" data-pt="Você">Tú</h4><p class="clave">Un tinto, por favor.</p><p class="clave">No, gracias.</p></div>
+          <div><h4 class="t" data-en="At the end" data-pt="No final">Al final</h4><p class="clave">¿Para llevar?</p><p class="clave">Para tomar aquí.</p></div>
+        </div>
+      </div>
+      <div class="ej">
+        <p class="ej-t"><span class="num">2</span><span><b class="t" data-en="Listen to your teacher and write." data-pt="Ouça o professor e escreva.">Escucha a tu profe y escribe.</b></span></p>
+        <div class="caja-blanca" style="padding:6px 0">
+          <div class="frase"><b>Mesero:</b> Buenos días. ¿Qué <input class="hueco corto" data-a="desea">?</div>
+          <div class="frase"><b>Clienta:</b> Un tinto y un pandebono, por <input class="hueco corto" data-a="favor">.</div>
+          <div class="frase"><b>Mesero:</b> ¿Algo <input class="hueco corto" data-a="mas|más">?</div>
+          <div class="frase"><b>Clienta:</b> No, gracias. ¿Cuánto <input class="hueco corto" data-a="es">?</div>
+        </div>
+        <button class="comp t" data-en="Check" data-pt="Conferir">Comprobar</button>
+      </div>
+      <span class="folio">6</span>
+    </div>
+    <div class="pag der">
+      <div class="foto"><img src="https://images.unsplash.com/photo-1760623681430-9224e69d9683?auto=format&w=1200&q=70" alt="Dos amigas conversan en un café con dos jugos en la mesa" data-en="Two friends talk at a café with two juices on the table" data-pt="Duas amigas conversam num café com dois sucos na mesa"><span class="cred" style="top:8px;bottom:auto">Foto: Julio Lopez · Unsplash</span></div>
+      <div class="caja-blanca rolbox">
+        <p class="ej-t"><span class="num">3</span><span><b class="t" data-en="Role play." data-pt="Encenação.">Juego de rol.</b> <span class="t" data-en="You are the customer. Your teacher is the waiter." data-pt="Você é o cliente. O professor é o garçom.">Tú eres el cliente. Tu profe es el mesero.</span></span></p>
+        <div class="tarjetas">
+          <div class="tarj cli"><h4 class="t" data-en="Customer" data-pt="Cliente">Cliente</h4><p>Quieres un jugo de mora y una empanada. Tienes diez mil pesos.</p></div>
+          <div class="tarj mes"><h4 class="t" data-en="Waiter" data-pt="Garçom">Mesero</h4><p>Hoy no hay jugo de mora. Hay jugo de lulo. La empanada cuesta tres mil.</p><button class="tapa t" data-en="Waiter's card" data-pt="Cartão do garçom">Tarjeta del mesero</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doble d5">
+    <div class="pag izq">
+      <h2 class="seccion t" data-en="Writing" data-pt="Escrita">Escritura</h2>
+      <div class="ej">
+        <p class="ej-t"><span class="num">1</span><span><b class="t" data-en="Read the model." data-pt="Leia o modelo.">Lee el modelo.</b> <span class="t" data-en="A message to order at the café." data-pt="Uma mensagem para pedir no café.">Un mensaje para pedir en el café.</span></span></p>
+        <p class="modelo">Hola. Quiero dos tintos y un pandebono, por favor. ¿Tiene empanadas? Es para llevar. ¿Cuánto es? Gracias.</p>
+      </div>
+      <div class="ej">
+        <p class="ej-t"><span class="num">2</span><span><b class="t" data-en="Write your message (3 to 5 sentences)." data-pt="Escreva a sua mensagem (3 a 5 frases).">Escribe tu mensaje (3 a 5 frases).</b></span></p>
+        <textarea id="msj" spellcheck="false" placeholder="Hola."></textarea>
+        <ul class="chequeo">
+          <li data-c="hola"><span class="t" data-en="A greeting" data-pt="Uma saudação">Un saludo</span></li>
+          <li data-c="pide"><span class="t" data-en="What you want: «Quiero…» or «¿Me regala…?»" data-pt="O que você quer: «Quiero…» ou «¿Me regala…?»">Lo que quieres: «Quiero…» o «¿Me regala…?»</span></li>
+          <li data-c="pregunta"><span class="t" data-en="A question: «¿Tiene…?» or «¿Cuánto es?»" data-pt="Uma pergunta: «¿Tiene…?» ou «¿Cuánto es?»">Una pregunta: «¿Tiene…?» o «¿Cuánto es?»</span></li>
+          <li data-c="gracias"><span class="t" data-en="«por favor» and «gracias»" data-pt="«por favor» e «gracias»">«por favor» y «gracias»</span></li>
+        </ul>
+        <p class="contador" id="cnt">0 palabras</p>
+      </div>
+    </div>
+    <div class="pag der">
+      <div class="foto"><img src="https://images.unsplash.com/photo-1753351055179-3aeb172826f4?auto=format&w=1200&q=70" alt="Un mesero sostiene el datáfono para que una clienta pague" data-en="A waiter holds the card machine so a customer can pay" data-pt="Um garçom segura a maquininha para uma cliente pagar"><span class="cred">Foto: Vitaly Gariev · Unsplash</span></div>
+      <div class="mision">
+        <h2 class="seccion t" data-en="Mission" data-pt="Missão">Misión</h2>
+        <h3 class="t" data-en="Order at a café, in Spanish" data-pt="Peça num café, em espanhol">Pide en un café, en español</h3>
+        <ol>
+          <li class="t" data-en="Record an audio: greet, order, ask the price and say thanks." data-pt="Grave um áudio: cumprimente, peça, pergunte o preço e agradeça.">Graba un audio: saluda, pide, pregunta el precio y da las gracias.</li>
+          <li class="t" data-en="Send it to your teacher." data-pt="Envie para o seu professor.">Envíaselo a tu profe.</li>
+        </ol>
+        <a class="lima t" href="https://linguasacademy.github.io/estudiantes.html?t=a1-en-el-cafe" target="_blank" rel="noopener" data-en="Open the practice" data-pt="Abrir a prática">Abrir la práctica</a>
+      </div>
+    </div>
+  </section>
+
+  <button class="flecha" id="sig" aria-label="Siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+</main>
+
+<div id="velo"><div id="vent"><b id="vt"></b><span id="vs"></span></div></div>
+
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+let lg='es';
+const GL={
+  tinto:{es:'café negro, pequeño, sin leche',en:'black coffee, small, no milk',pt:'café preto, pequeno, sem leite'},
+  taza:{es:'el recipiente del café',en:'cup',pt:'xícara'},
+  campo:{es:'fuera de la ciudad, con fincas',en:'the countryside',pt:'o campo'},
+  tomar:{es:'beber',en:'to drink',pt:'tomar, beber'},
+  'el mesero':{es:'la persona que trae lo que pides',en:'the waiter',pt:'o garçom'},
+  'la libreta':{es:'papel para escribir el pedido',en:'the notepad',pt:'o bloquinho'},
+  'la clienta':{es:'la persona que pide',en:'the customer (woman)',pt:'a cliente'},
+  'la cafetera':{es:'aquí se hace el café',en:'the coffee pot',pt:'a cafeteira'},
+  'la taza':{es:'el recipiente del café',en:'the cup',pt:'a xícara'},
+  'el azúcar':{es:'lo dulce del café',en:'the sugar',pt:'o açúcar'}
+};
+$$('.t').forEach(e=>e.dataset.es=e.innerHTML);
+$$('img[data-en]').forEach(e=>e.dataset.es=e.alt);
+const PAL={es:'palabras',en:'words',pt:'palavras'};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.,¿?¡!«»]/g,' ').replace(/\s+/g,' ').trim();
+const cuenta=()=>{const t=norm($('#msj').value);const n=t?t.split(' ').length:0;$('#cnt').textContent=`${n} ${PAL[lg]}`;
+  const R={hola:/\b(hola|buenos dias|buenas tardes)\b/,pide:/\b(quiero|me regala)\b/,pregunta:/\b(tiene|cuanto es)\b/,gracias:/por favor[\s\S]*gracias|gracias[\s\S]*por favor/};
+  $$('.chequeo li').forEach(li=>li.classList.toggle('si',R[li.dataset.c].test(t)))};
+const ponLengua=l=>{lg=l;document.documentElement.lang=l==='pt'?'pt-BR':l;
+  $$('.t').forEach(e=>e.innerHTML=e.dataset[l]||e.dataset.es);
+  $$('img[data-en]').forEach(e=>e.alt=e.dataset[l]||e.dataset.es);
+  $$('#lenguas button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));cuenta()};
+$$('#lenguas button').forEach(b=>b.onclick=()=>ponLengua(b.dataset.l));
+const D=$$('.doble');let i=0;
+const ir=n=>{i=Math.max(0,Math.min(D.length-1,n));D.forEach((d,k)=>d.classList.toggle('activa',k===i));$('#cuenta').textContent=`${i+1} / ${D.length}`;$('#ant').disabled=i===0;$('#sig').disabled=i===D.length-1};
+$('#ant').onclick=()=>ir(i-1);$('#sig').onclick=()=>ir(i+1);
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='ArrowRight')ir(i+1);if(e.key==='ArrowLeft')ir(i-1)});
+const q=new URLSearchParams(location.search);ir(+(q.get('p')||1)-1);
+const vent=(t,s)=>{$('#vt').textContent=t;$('#vs').textContent=s;$('#velo').classList.add('ver')};
+$('#velo').onclick=()=>$('#velo').classList.remove('ver');
+$$('.pto').forEach(b=>b.onclick=()=>{b.classList.add('visto');b.nextElementSibling.classList.add('ver');const g=GL[b.dataset.w];vent(b.dataset.w,g?g[lg]:'')});
+$$('.tile').forEach(b=>b.onclick=()=>vent(b.textContent,GL[b.dataset.gl][lg]));
+$$('.op').forEach(b=>b.onclick=()=>{$$(`.op[data-g="${b.dataset.g}"]`).forEach(x=>x.classList.remove('ok','mal'));b.classList.add(b.dataset.ok?'ok':'mal')});
+$$('.comp').forEach(c=>c.onclick=()=>{$$('.hueco',c.closest('.ej')).forEach(h=>{const v=norm(h.value);h.classList.remove('ok','mal');if(!v)return;h.classList.add(h.dataset.a.split('|').some(a=>norm(a)===v)?'ok':'mal')})});
+$$('.hueco').forEach(h=>h.addEventListener('input',()=>h.classList.remove('ok','mal')));
+$$('.tapa').forEach(b=>b.onclick=()=>b.classList.add('fuera'));
+$('#msj').addEventListener('input',cuenta);
+if(q.get('l'))ponLengua(q.get('l'));else cuenta();
+})();
+</script>
+</body>
+</html>
