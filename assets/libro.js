@@ -65,12 +65,14 @@
     $$('#lenguas button').forEach(b => b.classList.toggle('on', b.dataset.l === estado.l));
     lengua(Dc);
     asegurar();
+    Dc.dispatchEvent(new CustomEvent('libro:pintado', { detail: { l: estado.l, p: estado.p } }));
   }
 
   /* reiniciar una doble: vuelve a su molde (en las dos pantallas) */
   function rehacer(i) {
     const d = DOB[i]; if (!d) return;
     d.innerHTML = MOLDE[i]; guardaEs(d); lengua(d);
+    Dc.dispatchEvent(new CustomEvent('libro:rehecha', { detail: i }));
   }
 
   /* ---------------- guardar el estado (solo el profe) ---------------- */
@@ -163,6 +165,7 @@
   Dc.addEventListener('keydown', e => {
     if (VIVO.rol === 'alumno' || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.matches && e.target.matches('input,textarea,select')) return;
+    if (DOB[estado.p] && DOB[estado.p].querySelector('[data-lino]') && /^Arrow/.test(e.key)) return; /* las flechas mueven a Lino */
     if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); ir(estado.p + 1); }
     if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); ir(estado.p - 1); }
     if (e.key === 'Escape') cerrarVent();
@@ -262,7 +265,7 @@
     const { i, f } = clave(), T = TAB[f], nodo = DOB[i];
     let p = null;
     if (velo.classList.contains('ver') && (t === velo || velo.contains(t))) p = 'X';
-    else { const b = t.closest(ACCION); if (!b || !nodo.contains(b)) return; const r = ruta(b, nodo); if (r != null) p = 'P:' + r; }
+    else { const b = t.closest(ACCION) || t.closest('.av button'); if (!b || !nodo.contains(b)) return; const r = ruta(b, nodo); if (r != null) p = 'P:' + r; }
     if (p == null) return;
     if (!T || !T.listo) { e.preventDefault(); e.stopPropagation(); return; }
     enviar(f, p);
@@ -305,5 +308,6 @@
 
   pintar();
   conectar();
-  W.LIBRO_MOTOR = { ir, ponLengua, estado: () => estado, rol: () => VIVO.rol };
+  W.LIBRO_MOTOR = { ir, ponLengua, estado: () => estado, rol: () => VIVO.rol,
+    vivo: { VIVO, TAB, DOB, clave, enviar, ruta } }; /* para módulos como el juego de Lino (lino-libro.js) */
 })();

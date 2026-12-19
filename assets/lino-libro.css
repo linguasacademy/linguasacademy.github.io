@@ -1,0 +1,199 @@
+/* lino-libro.css · estilos del juego de Lino para los tableros «estilo libro» (dic. 2026) */
+.lino{--tinta:#1E3F2F;--ayuda:#4A6558;--cielo:#7EBFE9;--hoja:#FFFFFF;--lima:#C6D86B;--linea:#D3D9D0;--mar:#2B6E9B;--marf:#E3F1FB;--mostazaf:#F1F5DA;--naranja:#D96C38;--okf:#E2F1E4;--papel:#F3F0E7;
+  --display:Arial,Helvetica,sans-serif;--texto:Arial,Helvetica,sans-serif;--mono:Arial,Helvetica,sans-serif}
+/* ===== La aventura de Lino v3 (juego de plataformas, una parte del tablero) ===== */
+.av{--av-ease:cubic-bezier(.23,1,.32,1);display:grid;gap:12px;max-width:960px;margin:0 auto}
+.av-esc{position:relative;border-radius:24px;overflow:hidden;background:#CFE8F5;box-shadow:0 1px 0 rgba(30,63,47,.08),0 18px 40px -18px rgba(30,63,47,.5);outline:1px solid rgba(30,63,47,.12);outline-offset:-1px}
+.av-esc:focus-visible{outline:2px solid rgba(217,108,56,.55);outline-offset:3px}
+.av-esc canvas{display:block;width:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+.av-hud{position:absolute;top:12px;left:12px;display:flex;gap:8px;pointer-events:none;transition:opacity .2s ease}
+.av[data-fase="inicio"] .av-hud,.av[data-fase="fin"] .av-hud{opacity:0}
+.av-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font:600 14px var(--texto);color:var(--tinta);box-shadow:0 2px 10px -4px rgba(30,63,47,.35)}
+.av-pill b{font:600 16px var(--display);font-variant-numeric:tabular-nums}
+.av-pill svg{color:var(--naranja)}
+.av-nota{position:absolute;left:50%;top:14px;transform:translate(-50%,-8px);opacity:0;transition:opacity .2s ease,transform .25s var(--av-ease);pointer-events:none;max-width:calc(100% - 24px)}
+.av-nota.on{opacity:1;transform:translate(-50%,0)}
+.av-nota>span{display:block;padding:8px 16px;border-radius:14px;background:rgba(30,63,47,.92);color:#fff;font:500 16px var(--texto);box-shadow:0 8px 20px -8px rgba(0,0,0,.5);text-align:center}
+.av-nota .es{color:var(--lima);font-weight:600}.av-nota small{opacity:.75;margin-left:4px}
+/* pantalla de inicio y final: tarjeta de vidrio sobre el escenario */
+.av-ini{position:absolute;inset:0;display:none;place-items:center;padding:16px;background:rgba(243,240,231,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.av[data-fase="inicio"] .av-ini,.av[data-fase="fin"] .av-ini{display:grid}
+.av-ic{width:min(460px,100%);max-height:100%;overflow:auto;padding:20px 22px;border-radius:22px;background:rgba(255,255,255,.94);box-shadow:0 24px 48px -20px rgba(30,63,47,.55);display:grid;gap:12px;animation:av-in .3s var(--av-ease)}
+.av-ic h3{margin:0;font:500 clamp(24px,3.4vw,32px)/1.1 var(--display);letter-spacing:-.01em;color:var(--tinta)}
+.av-etq{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ayuda)}
+.av-etq:empty{display:none}
+.av-ic dl{margin:0;display:grid;gap:8px}
+.av-ic dl div{display:grid;grid-template-columns:118px 1fr;gap:10px;align-items:baseline}
+.av-ic dt{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--naranja)}
+.av-ic dd{margin:0;font:400 17px/1.35 var(--texto);color:var(--tinta)}
+.av-teclas{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--papel)}
+.av-teclas>span{display:inline-flex;align-items:center;gap:6px}
+.av-teclas small{font:500 14px var(--texto);color:var(--ayuda);margin-left:2px}
+.av-k{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border-radius:9px;background:#fff;box-shadow:inset 0 -2px 0 rgba(30,63,47,.18),0 0 0 1.5px rgba(30,63,47,.25);font:600 13px var(--texto);color:var(--tinta)}
+.av-k.ancha{min-width:96px}
+.av-jugar{justify-self:start;display:inline-flex;align-items:center;gap:8px;height:50px;padding:0 24px;border:0;border-radius:999px;background:var(--naranja);color:#fff;font:600 17px var(--texto);cursor:pointer;transition:transform .16s ease-out,background-color .2s ease}
+.av-jugar:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.av-jugar:hover{background:#C45E2E}}
+.av-st{display:flex;align-items:center;gap:4px;margin:0;flex-wrap:wrap}
+.av-st i{display:inline-flex;color:#C9CFC9}.av-st i.on{color:var(--naranja)}.av-st i.on svg{fill:currentColor}
+.av-st small{margin-left:8px;font:500 14px var(--texto);color:var(--ayuda)}
+.av-ahora{padding:12px 14px;border-radius:14px;background:var(--marf)}
+.av-ahora b{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--mar)}
+.av-ahora p{margin:4px 0 0;font-size:17px}
+/* reto: tarjeta que sube desde abajo sobre el escenario */
+.av-reto{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:center;pointer-events:none}
+.av-card{pointer-events:auto;width:min(720px,100%);max-height:calc(100% - 24px);overflow:auto;display:flex;gap:14px;padding:16px;border-radius:20px;background:rgba(255,255,255,.96);box-shadow:0 24px 48px -18px rgba(30,63,47,.6);animation:av-sube .28s var(--av-ease)}
+.av-card figure{flex:0 0 150px;margin:0;display:grid;gap:4px;align-content:start}
+.av-card img{width:150px;height:120px;object-fit:contain;border-radius:12px;background:var(--papel)}
+.av-card figcaption{font-size:11px;color:var(--ayuda)}
+.av-cb{flex:1;display:grid;gap:10px;align-content:start;min-width:0}
+.av-cb h4{margin:0;font:500 22px/1.2 var(--display);color:var(--tinta)}
+.av-cb h4 small{font:400 15px var(--texto);color:var(--ayuda)}
+.av-ops{display:flex;flex-wrap:wrap;gap:8px}
+.av-op{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:6px 16px 6px 8px;border:0;border-radius:14px;background:var(--papel);box-shadow:inset 0 0 0 1.5px var(--linea);color:var(--tinta);font:500 18px var(--texto);cursor:pointer;transition:transform .16s ease-out,background-color .15s ease}
+.av-op:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.av-op:hover:not(:disabled){background:var(--mostazaf)}}
+.av-op:disabled{opacity:.45;cursor:default}
+.av-op kbd{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#fff;box-shadow:inset 0 -2px 0 rgba(30,63,47,.15),0 0 0 1px rgba(30,63,47,.2);font:600 13px var(--mono)}
+.av-mini{margin:-4px 0 0;font-size:13px;color:var(--ayuda)}
+.av-esc-l{display:flex;gap:8px;flex-wrap:wrap}
+.av-in{flex:1;min-width:160px;height:48px;padding:0 14px;border-radius:12px;border:1.5px solid var(--linea);font:500 19px var(--texto);color:var(--tinta);background:#fff}
+.av-in:focus{outline:3px solid var(--cielo);outline-offset:0;border-color:var(--mar)}
+.av-comp{height:48px;padding:0 20px;border:0;border-radius:12px;background:var(--tinta);color:#fff;font:600 16px var(--texto);cursor:pointer;transition:transform .16s ease-out}
+.av-comp:active{transform:scale(.97)}
+.av-frase{margin:0;min-height:40px;padding:8px 12px;border-radius:12px;border:1.5px dashed var(--linea);font:500 20px var(--texto)}
+.av-frase span{color:var(--mar);font-weight:600}
+.av-rutas{margin:0;padding:10px 14px 10px 30px;border-radius:12px;background:var(--marf);font-size:17px}
+.av-rutas li{margin:2px 0}
+.av-fb{display:flex;gap:8px;align-items:flex-start;margin:0;padding:10px 12px;border-radius:12px;font-size:16px;animation:av-in .2s var(--av-ease)}
+.av-fb svg{flex:none;margin-top:2px}
+.av-fb.mal{background:var(--mostazaf);color:var(--tinta)}.av-fb.mal svg{color:#B07B12}
+.av-fb.ok{background:var(--okf);color:var(--tinta)}
+/* controles táctiles: solo en pantallas táctiles */
+.av-tactil{display:none;justify-content:space-between;gap:10px;user-select:none;-webkit-user-select:none}
+.av-t{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:72px;height:64px;border-radius:18px;background:var(--hoja);color:var(--tinta);box-shadow:0 1px 0 rgba(30,63,47,.1),inset 0 0 0 1.5px var(--linea);touch-action:none;transition:transform .1s ease-out}
+.av-t.on{transform:scale(.94);background:var(--mostazaf)}
+.av-t[data-a="R"]{margin-right:auto}
+.av-tj{width:auto;padding:0 22px;background:var(--naranja);color:#fff;font:600 16px var(--texto);box-shadow:none}
+.av-tj.on{background:#C45E2E}
+@media (pointer:coarse){.av-tactil{display:flex}.av-op kbd,.av-mini:has(+*):first-of-type{display:none}}
+.av[data-fase="inicio"] .av-tactil,.av[data-fase="fin"] .av-tactil{visibility:hidden}
+/* álbum de palabras */
+.av-album{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--hoja);box-shadow:inset 0 0 0 1.5px var(--linea)}
+.av-album>b{display:inline-flex;gap:6px;align-items:center;font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ayuda);margin-right:4px}
+.av-ch{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 12px 4px 4px;border-radius:999px;background:var(--mostazaf);font-size:16px;animation:av-in .3s var(--av-ease)}
+.av-ch img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+.av-ch .es{font-weight:600}.av-ch small{color:var(--ayuda)}
+.av-ch.vacia{width:96px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--linea);border:0;animation:none;background-image:repeating-linear-gradient(90deg,transparent 0 6px,rgba(30,63,47,.04) 6px 12px)}
+.av-ch.extra{background:#FBE7B5;padding-left:12px}
+@keyframes av-in{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes av-sube{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (max-width:620px){
+  .av-nota{top:46px}
+  .av-hud{top:8px;left:8px}.av-pill{padding:4px 10px;font-size:13px}.av-pill span{display:none}
+  .av-ic{padding:16px}.av-ic dl div{grid-template-columns:1fr;gap:2px}
+  .av-card{flex-direction:column;padding:12px;gap:8px}.av-card figure{flex-basis:auto}.av-card img{width:100%;height:90px}
+  .av-cb h4{font-size:19px}.av-op{font-size:16px;min-height:42px}}
+@media (prefers-reduced-motion:reduce){.av-ic,.av-card,.av-ch,.av-fb{animation:none}.av-nota{transition:opacity .2s ease}}
+/* demo: tarjetas que se destapan y charla final */
+.mira{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.mira-c{position:relative;display:grid;gap:6px;padding:8px;border:0;border-radius:18px;background:var(--hoja);box-shadow:inset 0 0 0 1.5px var(--linea),0 10px 24px -18px rgba(30,63,47,.6);cursor:pointer;text-align:center;font:500 16px var(--texto);color:var(--tinta);transition:transform .16s ease-out}
+.mira-c:active{transform:scale(.98)}
+.mira-c img{width:100%;height:140px;object-fit:contain;border-radius:12px;background:var(--papel)}
+.mira-c.vista{background:var(--mostazaf)}
+.mira-t .es{display:block;font-size:20px;font-weight:600}.mira-t small{color:var(--ayuda)}
+.mira-q{display:inline-flex;gap:6px;justify-content:center;align-items:center;color:var(--ayuda)}
+.mira-g{margin-top:12px;padding:12px 16px;border-radius:14px;background:var(--marf);font-size:18px}
+.pie-foto{font-size:11px;color:var(--ayuda);margin:6px 0 0}
+.adivina{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.adv-c{padding:16px 18px;border-radius:18px;background:var(--hoja);box-shadow:inset 0 0 0 1.5px var(--linea)}
+.adv-c h4{margin:0 0 8px;font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--naranja)}
+.adv-c ul{margin:0;padding-left:20px;font-size:18px}.adv-c li{margin:4px 0}
+.adv-pista{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.adv-pista button{min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--papel);box-shadow:inset 0 0 0 1.5px var(--linea);font:500 16px var(--texto);color:var(--tinta);cursor:pointer;transition:transform .16s ease-out}
+.adv-pista button:active{transform:scale(.97)}
+.adv-pista button.on{background:var(--tinta);color:#fff;box-shadow:none}
+/* v3.1: trampas, tarjetas y escritura */
+.tachada{text-decoration:line-through;text-decoration-thickness:2px;opacity:.85;margin-right:4px}
+.av-nota .tachada{color:#F6C4B0}
+.av-tr{margin:0;font:500 15px var(--texto);color:var(--tinta)}
+.av-recuerda{padding:10px 14px;border-radius:14px;background:var(--mostazaf);font-size:15px}
+.av-recuerda b{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:#8A5A12}
+.av-recuerda ul{margin:4px 0 0;padding-left:18px}
+.tj{display:grid;gap:14px;max-width:560px;margin:0 auto}
+.tj-barra{display:flex;align-items:center;gap:12px}
+.tj-barra::before{content:"";flex:1;height:8px;border-radius:99px;background:var(--linea)}
+.tj-prog{position:absolute}
+.tj-barra{position:relative}
+.tj-prog{left:0;top:50%;height:8px;margin-top:-4px;width:calc(100% - 172px);border-radius:99px;background:var(--naranja);transform-origin:left;transform:scaleX(0);transition:transform .3s var(--av-ease,cubic-bezier(.23,1,.32,1))}
+.tj-cuenta{flex:none;width:160px;white-space:nowrap;text-align:right;font:600 13px var(--mono);color:var(--ayuda)}
+.tj-zona{display:grid;gap:12px}
+.tj-carta{position:relative;height:330px;perspective:1200px}
+.tj-cara{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;padding:16px;border-radius:22px;background:var(--hoja);box-shadow:inset 0 0 0 1.5px var(--linea),0 18px 36px -22px rgba(30,63,47,.6);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .45s cubic-bezier(.23,1,.32,1)}
+.tj-frente img{width:100%;height:230px;object-fit:contain;border-radius:14px;background:var(--papel)}
+.tj-frente p{margin:0;font-size:16px;color:var(--ayuda);text-align:center}
+.tj-dorso{transform:rotateY(180deg);background:var(--marf)}
+.tj-dorso .es{font:500 34px var(--display);color:var(--tinta)}
+.tj-dorso small{font-size:16px;color:var(--ayuda)}
+.tj-carta.girada .tj-frente{transform:rotateY(-180deg)}
+.tj-carta.girada .tj-dorso{transform:rotateY(0)}
+.tj-acc{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.tj-b{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:var(--tinta);color:#fff;font:600 16px var(--texto);cursor:pointer;transition:transform .16s ease-out}
+.tj-b:active{transform:scale(.97)}
+.tj-no{background:var(--papel);color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--linea)}
+.tj-si{background:var(--naranja)}
+.tj-fin{padding:22px;border-radius:22px;background:var(--marf);display:grid;gap:10px;justify-items:start}
+.tj-fin h4{margin:0;font:500 26px var(--display)}.tj-fin p{margin:0;font-size:17px}
+.esc-a{display:grid;gap:16px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.esc-l{display:grid;gap:14px;align-content:start}
+.esc-l label{display:grid;gap:6px;padding:14px 16px;border-radius:18px;background:var(--hoja);box-shadow:inset 0 0 0 1.5px var(--linea)}
+.esc-l label>span:first-child{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--naranja)}
+.esc-f{font-size:20px;line-height:1.8}
+.esc-f input{width:140px;height:40px;padding:0 10px;margin:0 4px;border:0;border-bottom:2px solid var(--mar);border-radius:8px 8px 0 0;background:var(--marf);font:500 19px var(--texto);color:var(--tinta)}
+.esc-f input:focus{outline:3px solid var(--cielo)}
+.esc-l .tj-b{justify-self:start}
+.esc-ayuda{padding:14px 16px;border-radius:18px;background:var(--papel);align-self:start;display:grid;gap:8px}
+.esc-ayuda b{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ayuda)}
+.esc-ayuda p{margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.esc-ayuda p span{padding:4px 10px;border-radius:99px;background:var(--hoja);box-shadow:inset 0 0 0 1px var(--linea);font-size:16px}
+.esc-fb{display:grid;gap:6px}
+.esc-fb .av-fb{flex-direction:row}.esc-fb .av-fb>span{display:block;background:none;padding:0;box-shadow:none;font-size:16px}.esc-fb .es{font-weight:700;color:var(--mar)}
+@media (max-width:700px){.esc-a{grid-template-columns:1fr}.tj-carta{height:300px}.tj-frente img{height:200px}}
+@media (prefers-reduced-motion:reduce){.tj-cara{transition:opacity .2s ease}.tj-carta.girada .tj-frente{opacity:0}}
+.av-nota>span{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.av-nota img{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#fff}
+.av-nota .es{font-size:19px}
+
+/* v3.3: sin audio. El profe es la voz; lo que el profe dice solo se ve en su pantalla */
+body.alumno .av .solo-profe{display:none!important}
+.guia-profe{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:12px 16px;border-radius:14px;background:var(--mostazaf);box-shadow:inset 0 0 0 1.5px var(--linea);font-size:15px;line-height:1.45;color:var(--tinta)}
+.guia-profe svg{flex:none;margin-top:2px;color:var(--naranja)}
+.av-profe{display:flex;gap:8px;align-items:flex-start;margin:0;padding:10px 12px;border-radius:12px;background:var(--mostazaf);font-size:15px;line-height:1.4;color:var(--tinta)}
+.av-profe svg{flex:none;margin-top:2px;color:var(--naranja)}
+.av-nota .av-rep{display:block;margin-top:2px;font-style:normal;font-size:13px;opacity:.8}
+.tj-dorso em{font-style:normal;font-size:15px;color:var(--ayuda)}
+.av-llevas{display:grid;gap:6px;padding:12px 14px;border-radius:14px;background:var(--marf)}
+.av-llevas b{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--mar)}
+.av-llevas p{margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.av-llevas .es{padding:4px 10px;border-radius:999px;background:var(--hoja);font-size:16px}
+.llv{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.llv-c{padding:16px 18px;border-radius:18px;background:var(--hoja);box-shadow:inset 0 0 0 1.5px var(--linea)}
+.llv-c h4{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--naranja)}
+.llv-pal ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.llv-pal li{display:flex;gap:10px;align-items:center}
+.llv-pal img{width:52px;height:52px;object-fit:contain;border-radius:10px;background:var(--papel)}
+.llv-pal span{display:grid}.llv-pal .es{font:500 20px var(--display)}.llv-pal small{color:var(--ayuda);font-size:14px}
+.llv-ex{margin:0;padding-left:20px;font-size:18px}.llv-ex li{margin:4px 0}
+.llv-gr p{margin:0 0 8px;font-size:16px;line-height:1.45}
+.llv-t{display:flex;flex-wrap:wrap;gap:8px}.llv-t span{padding:6px 12px;border-radius:10px;background:var(--marf);font:500 18px var(--display)}
+.llv-gr b{color:var(--tinta)}.llv-t b{color:var(--naranja)}
+.llv-yp{display:grid;gap:8px;align-content:start}
+.llv-ayuda{margin:0;font-size:15px;color:var(--ayuda)}
+.llv-b{display:flex;gap:10px;align-items:center;min-height:48px;padding:8px 14px;border:0;border-radius:12px;background:var(--papel);box-shadow:inset 0 0 0 1.5px var(--linea);font:500 16px var(--texto);color:var(--tinta);text-align:left;cursor:pointer;transition:transform 160ms ease-out,background-color 160ms ease}
+.llv-b svg{flex:none;opacity:.25}
+.llv-b.on{background:var(--tinta);color:#fff;box-shadow:none}.llv-b.on svg{opacity:1;color:var(--lima)}
+.llv-b:active{transform:scale(.97)}
+.llv-ok{margin:4px 0 0;padding:10px 14px;border-radius:12px;background:var(--lima);font-weight:600;color:var(--tinta)}
+/* v3.3: en pantallas bajas la tarjeta de inicio se desplaza y el botón Jugar queda siempre a la vista */
+.av-ic .av-jugar{position:sticky;bottom:0;z-index:1;box-shadow:0 0 0 14px #FFFFFF,0 -18px 16px 6px #FFFFFF}
+@media (max-width:520px){.av-ic{padding:14px 16px;gap:8px;font-size:15px}.av-ic h3{font-size:22px}.av-ic .av-jugar{width:100%;justify-content:center}}
