@@ -13,7 +13,7 @@
 <script>document.documentElement.classList.add('js');
 /* El título entra palabra por palabra; si algo falla, a los 2,5 s se muestra igual */
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('escribe'); setTimeout(() => document.documentElement.classList.remove('escribe'), 2500); }</script>
-<script src="assets/i18n.js?v=2026122080"></script>
+<script src="assets/i18n.js?v=2026122081"></script>
 <title data-i18n="meta.titulo">Lingua's Academy · La clase de mañana ya está lista</title>
 <meta name="description" content="Tableros interactivos para profes de idiomas: abres uno, compartes un enlace y empieza la clase, con actividades, juego y tarea." data-i18n-content="meta.descripcion">
 <meta name="theme-color" content="#111111">
@@ -86,12 +86,50 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 .momento h3 { font: 500 28px/1.15 var(--f-display); }
 .momento__desc { color: var(--ink-2); }
 
-/* habilidades, compactas, dentro de «en vivo» */
-.ruta { display: flex; flex-direction: column; gap: 14px; }
-.vivo__text .ruta__suma { font-size: 28px; color: #FFD27A; transform: rotate(-2deg); transform-origin: left center; }
-.ruta__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.ruta__lista li { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(243,239,230,.24); background: rgba(243,239,230,.06); color: var(--on-night); font-size: 15px; font-weight: 500; white-space: nowrap; }
-.ruta__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
+
+/* Mapa «así funciona» (20-dic-2026, Arley): ocho paradas en un riel; aparecen al bajar */
+.mapa { background: var(--night); color: var(--on-night); }
+.mapa .wrap { display: flex; flex-direction: column; gap: 56px; }
+.mapa__cab { display: flex; flex-direction: column; gap: 16px; align-items: center; text-align: center; max-width: 40em; margin: 0 auto; }
+.mapa__cab .mano { font-size: 32px; color: #FFD27A; }
+.mapa__cab p:not(.mano) { color: var(--on-night-2); }
+.mapa__lista { position: relative; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 72px; }
+.mapa__riel { position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; border-radius: 2px; background: rgba(243,239,230,.14); }
+.mapa__riel span { position: absolute; inset: 0; border-radius: 2px; background: linear-gradient(#8EC1EE, #FFD27A 50%, #7FD3B4); transform-origin: top; transform: scaleY(0); }
+.mapa__e { --c: #8EC1EE; position: relative; display: grid; grid-template-columns: 1fr 72px 1fr; align-items: center; }
+.mapa__e--est { --c: #FFD27A; } .mapa__e--juntos { --c: #7FD3B4; }
+.mapa__n { grid-column: 2; grid-row: 1; justify-self: center; z-index: 1; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #0B1322; font: 700 20px/1 Arial, Helvetica, sans-serif; box-shadow: 0 0 0 8px var(--night); }
+.mapa__txt { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: 10px; text-align: right; align-items: flex-end; padding-right: 16px; }
+.mapa__foto { grid-column: 3; grid-row: 1; margin: 0; padding-left: 16px; }
+.mapa__e:nth-child(odd) .mapa__txt { grid-column: 3; text-align: left; align-items: flex-start; padding: 0 0 0 16px; }
+.mapa__e:nth-child(odd) .mapa__foto { grid-column: 1; padding: 0 16px 0 0; }
+.mapa__quien { margin: 0; display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--c); color: #0B1322; font-weight: 700; font-size: 14px; }
+.mapa__txt h3 { margin: 0; font: 700 26px/1.15 Arial, Helvetica, sans-serif; color: #fff; }
+.mapa__txt p:not(.mapa__quien) { margin: 0; color: var(--on-night-2); max-width: 24em; }
+.mapa__foto img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid rgba(243,239,230,.2); box-shadow: 0 24px 50px -20px rgba(0,0,0,.7); }
+.mapa__foto--cel { display: flex; justify-content: center; }
+.mapa__e:nth-child(odd) .mapa__foto--cel { justify-content: flex-end; } .mapa__e:nth-child(even) .mapa__foto--cel { justify-content: flex-start; }
+.mapa__foto--cel img { width: 220px; border-radius: 26px; border: 8px solid #0d0d0d; }
+.mapa__fin { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; padding: 44px 24px; border-radius: 20px; background: rgba(255,210,122,.1); border: 1.5px solid rgba(255,210,122,.45); }
+.mapa__fin h3 { margin: 0; font: 700 clamp(26px, 2.4vw, 34px)/1.15 Arial, Helvetica, sans-serif; color: #fff; }
+.mapa__fin p { margin: 0; color: var(--on-night-2); max-width: 34em; }
+.mapa__btns { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+/* aparecer al llegar: el número crece, el texto y la imagen suben desde su lado */
+.mapa-js .mapa__e .mapa__n { transform: scale(.4); opacity: 0; transition: transform .5s cubic-bezier(.2,.8,.2,1.3), opacity .3s; }
+.mapa-js .mapa__e .mapa__txt, .mapa-js .mapa__e .mapa__foto, .mapa-js .mapa__fin { opacity: 0; transform: translateY(28px); transition: opacity .6s ease, transform .7s cubic-bezier(.2,.8,.2,1); }
+.mapa-js .mapa__e .mapa__foto { transition-delay: .15s; }
+.mapa-js .mapa__e.esta .mapa__n { transform: none; opacity: 1; }
+.mapa-js .mapa__e.esta .mapa__txt, .mapa-js .mapa__e.esta .mapa__foto, .mapa-js .mapa__fin.esta { opacity: 1; transform: none; }
+@media (max-width: 860px) {
+  .mapa__lista { gap: 48px; }
+  .mapa__riel { left: 26px; }
+  .mapa__e, .mapa__e:nth-child(n) { grid-template-columns: 52px 1fr; column-gap: 16px; row-gap: 16px; align-items: start; }
+  .mapa__n { grid-column: 1; grid-row: 1; }
+  .mapa__e:nth-child(n) .mapa__txt { grid-column: 2; grid-row: 1; text-align: left; align-items: flex-start; padding: 6px 0 0; }
+  .mapa__e:nth-child(n) .mapa__foto { grid-column: 2; grid-row: 2; padding: 0; justify-content: flex-start; }
+  .mapa__txt h3 { font-size: 22px; }
+  .mapa__foto--cel img { width: 180px; }
+}
 
 /* una clase por dentro */
 .clase { background: var(--card); border-block: 1px solid var(--line); }
@@ -112,15 +150,6 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 .ui-prog i { display: block; width: 75%; height: 100%; background: var(--pt); border-radius: 999px; }
 
 /* en vivo */
-.vivo { background: var(--night); color: var(--on-night); }
-.vivo .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 48px 64px; }
-.vivo__text { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
-.vivo__text .mano { font-size: 32px; color: #FFD27A; }
-.vivo__text p:not(.mano) { color: var(--on-night-2); max-width: 26em; }
-.vivo__video { flex: 1.5 1 480px; min-width: 0; position: relative; margin: 0; }
-.vivo__video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 16px; border: 1px solid rgba(243,239,230,.25); background: #0B1322; }
-.vivo__play { position: absolute; right: 12px; bottom: 12px; min-height: 36px; padding: 0 14px; border-radius: var(--r-btn); border: 0; background: rgba(16,27,48,.88); color: #fff; font: 600 14px/1 var(--f-text); cursor: pointer; transition: transform var(--dur-press) var(--ease-out); }
-.vivo__play:active { transform: scale(.97); }
 
 /* tableros de muestra: cada uno es un lugar */
 .muestras { background: var(--card); border-block: 1px solid var(--line); }
@@ -242,11 +271,10 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
   .chip-ui { padding: 6px 11px; font-size: 12px; }
   .nota--1 { display: none; }
   .muestras__lista { grid-template-columns: 1fr; }
-  .vivo__text .ruta__suma { font-size: 24px; }
   .momento { padding: 22px; }
 }
 </style>
-<link rel="stylesheet" href="assets/libro-sitio.css?v=2026122072">
+<link rel="stylesheet" href="assets/libro-sitio.css?v=2026122081">
 </head>
 <body>
 <header class="nav">
@@ -316,27 +344,96 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
     </div>
   </section>
 
-  <section class="vivo pad" id="en-vivo" aria-labelledby="h-vivo">
+  <section class="mapa pad" id="en-vivo" aria-labelledby="h-mapa">
     <div class="wrap">
-      <div class="vivo__text" data-ver>
-        <p class="mano" data-i18n="vivo.mano">clase en vivo</p>
-        <h2 class="t2" id="h-vivo" data-i18n="vivo.titulo">Tú conduces. Tu estudiante responde.</h2>
-        <p data-i18n="vivo.texto">Abres una sala, pegas el enlace en el chat y tu estudiante entra sin crear cuenta. Cuando tú avanzas, su pantalla avanza contigo.</p>
-        <div class="ruta">
-          <p class="mano ruta__suma" id="h-ruta" data-i18n="ruta.suma">una habilidad en cada tablero</p>
-          <ol class="ruta__lista" aria-labelledby="h-ruta">
-            <li style="--c: #8EC1EE"><span class="ruta__dot" aria-hidden="true"></span><span data-i18n="ruta.1">Comprensión oral</span></li>
-            <li style="--c: #F4A592"><span class="ruta__dot" aria-hidden="true"></span><span data-i18n="ruta.3">Expresión oral</span></li>
-            <li style="--c: #FFD27A"><span class="ruta__dot" aria-hidden="true"></span><span data-i18n="ruta.4">Interacción oral</span></li>
-            <li style="--c: #C9AAF0"><span class="ruta__dot" aria-hidden="true"></span><span data-i18n="ruta.5">Comprensión lectora</span></li>
-            <li style="--c: #7FD3B4"><span class="ruta__dot" aria-hidden="true"></span><span data-i18n="ruta.6">Expresión escrita</span></li>
-          </ol>
+      <div class="mapa__cab" data-ver>
+        <p class="mano" data-i18n="mapa.kicker">así funciona</p>
+        <h2 class="t2" id="h-mapa" data-i18n="mapa.titulo">De la idea a la corrección, en ocho pasos</h2>
+        <p data-i18n="mapa.lead">Baja y mira cómo se arma una clase completa, y lo que pasa después.</p>
+      </div>
+      <ol class="mapa__lista" data-mapa>
+        <li class="mapa__riel" aria-hidden="true"><span></span></li>
+        <li class="mapa__e mapa__e--profe" data-mapa-e>
+          <span class="mapa__n" aria-hidden="true">1</span>
+          <div class="mapa__txt">
+            <p class="mapa__quien" data-i18n="mapa.q.profe">Tú</p>
+            <h3 data-i18n="mapa.1.t">Eliges un tablero</h3>
+            <p data-i18n="mapa.1.d">Buscas por nivel, habilidad o idioma de tu estudiante. Cada tablero ya trae fotos, gramática, juego y tarea: no hay nada que imprimir ni que armar.</p>
+          </div>
+          <figure class="mapa__foto"><img src="assets/img/mapa/1-tablero.jpg?v=1" width="1200" height="675" loading="lazy" decoding="async" alt="El catálogo de tableros, con filtros por nivel y habilidad" data-i18n-alt="mapa.1.alt"></figure>
+        </li>
+        <li class="mapa__e mapa__e--profe" data-mapa-e>
+          <span class="mapa__n" aria-hidden="true">2</span>
+          <div class="mapa__txt">
+            <p class="mapa__quien" data-i18n="mapa.q.profe">Tú</p>
+            <h3 data-i18n="mapa.2.t">Abres la sala en vivo</h3>
+            <p data-i18n="mapa.2.d">Un clic y copias el enlace. Lo pegas en el chat de tu clase, en Zoom, Meet o WhatsApp.</p>
+          </div>
+          <figure class="mapa__foto"><img src="assets/img/mapa/2-sala.jpg?v=1" width="1200" height="675" loading="lazy" decoding="async" alt="El tablero En el café con la sala en vivo abierta" data-i18n-alt="mapa.2.alt"></figure>
+        </li>
+        <li class="mapa__e mapa__e--est" data-mapa-e>
+          <span class="mapa__n" aria-hidden="true">3</span>
+          <div class="mapa__txt">
+            <p class="mapa__quien" data-i18n="mapa.q.est">Tu estudiante</p>
+            <h3 data-i18n="mapa.3.t">Tu estudiante entra sin cuenta</h3>
+            <p data-i18n="mapa.3.d">Abre el enlace y ya está dentro. Cuando tú pasas de página, su pantalla pasa contigo.</p>
+          </div>
+          <figure class="mapa__foto"><img src="assets/img/mapa/3-entra.jpg?v=1" width="1200" height="675" loading="lazy" decoding="async" alt="La pantalla del estudiante, que sigue al profe" data-i18n-alt="mapa.3.alt"></figure>
+        </li>
+        <li class="mapa__e mapa__e--juntos" data-mapa-e>
+          <span class="mapa__n" aria-hidden="true">4</span>
+          <div class="mapa__txt">
+            <p class="mapa__quien" data-i18n="mapa.q.juntos">Los dos</p>
+            <h3 data-i18n="mapa.4.t">Hacen la clase juntos</h3>
+            <p data-i18n="mapa.4.d">Tú conduces; tu estudiante toca, escribe y habla. Cada respuesta se pinta de verde o de rojo, y tú explicas el porqué.</p>
+          </div>
+          <figure class="mapa__foto"><img src="assets/img/mapa/4-clase.jpg?v=1" width="1200" height="675" loading="lazy" decoding="async" alt="Una página del tablero con foto, círculos de palabras y ejercicios" data-i18n-alt="mapa.4.alt"></figure>
+        </li>
+        <li class="mapa__e mapa__e--profe" data-mapa-e>
+          <span class="mapa__n" aria-hidden="true">5</span>
+          <div class="mapa__txt">
+            <p class="mapa__quien" data-i18n="mapa.q.profe">Tú</p>
+            <h3 data-i18n="mapa.5.t">Le dejas la tarea</h3>
+            <p data-i18n="mapa.5.d">Eliges a tu estudiante y el tablero, y le mandas el enlace de la práctica. Ves al momento qué falta por entregar.</p>
+          </div>
+          <figure class="mapa__foto"><img src="assets/img/mapa/5-tarea.jpg?v=1" width="1200" height="675" loading="lazy" decoding="async" alt="La pestaña Tareas con una tarea creada" data-i18n-alt="mapa.5.alt"></figure>
+        </li>
+        <li class="mapa__e mapa__e--est" data-mapa-e>
+          <span class="mapa__n" aria-hidden="true">6</span>
+          <div class="mapa__txt">
+            <p class="mapa__quien" data-i18n="mapa.q.est">Tu estudiante</p>
+            <h3 data-i18n="mapa.6.t">Practica desde el celular</h3>
+            <p data-i18n="mapa.6.d">Ejercicios cortos, uno por pantalla, que se corrigen solos. Al final escribe, graba un audio y te lo entrega.</p>
+          </div>
+          <figure class="mapa__foto mapa__foto--cel"><img src="assets/img/mapa/6-practica.jpg?v=1" width="390" height="700" loading="lazy" decoding="async" alt="La práctica en un celular" data-i18n-alt="mapa.6.alt"></figure>
+        </li>
+        <li class="mapa__e mapa__e--profe" data-mapa-e>
+          <span class="mapa__n" aria-hidden="true">7</span>
+          <div class="mapa__txt">
+            <p class="mapa__quien" data-i18n="mapa.q.profe">Tú</p>
+            <h3 data-i18n="mapa.7.t">Revisas y corriges</h3>
+            <p data-i18n="mapa.7.d">Ves cada error, lees lo que escribió y escuchas su voz. Le dejas tu corrección en un minuto.</p>
+          </div>
+          <figure class="mapa__foto"><img src="assets/img/mapa/7-revision.jpg?v=1" width="1200" height="675" loading="lazy" decoding="async" alt="La ficha del estudiante con errores, audio y corrección" data-i18n-alt="mapa.7.alt"></figure>
+        </li>
+        <li class="mapa__e mapa__e--est" data-mapa-e>
+          <span class="mapa__n" aria-hidden="true">8</span>
+          <div class="mapa__txt">
+            <p class="mapa__quien" data-i18n="mapa.q.est">Tu estudiante</p>
+            <h3 data-i18n="mapa.8.t">Lee tu corrección y sigue</h3>
+            <p data-i18n="mapa.8.d">La encuentra en su perfil. Y la ficha te sugiere el tablero que sigue para la próxima clase.</p>
+          </div>
+          <figure class="mapa__foto mapa__foto--cel"><img src="assets/img/mapa/8-correccion.jpg?v=1" width="390" height="700" loading="lazy" decoding="async" alt="El perfil del estudiante con la corrección del profe" data-i18n-alt="mapa.8.alt"></figure>
+        </li>
+      </ol>
+      <div class="mapa__fin" data-mapa-e>
+        <h3 data-i18n="mapa.fin_t">Tu próxima clase puede estar lista hoy.</h3>
+        <p data-i18n="mapa.fin_d">Crea tu cuenta de profe con Google, en un paso. Cuando la aprobemos, abres todos los tableros, gratis.</p>
+        <div class="mapa__btns">
+          <a class="btn btn--primary" href="entrar.html#crear"><span data-i18n="mapa.fin_cta">Crear mi cuenta de profe</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn btn--secondary" href="#muestras" data-i18n="mapa.fin_cta2">Probar un tablero</a>
         </div>
       </div>
-      <figure class="vivo__video" data-ver>
-        <video src="assets/video/como-funciona.mp4?v=4" poster="assets/video/como-funciona.jpg?v=4" width="1600" height="900" muted loop playsinline preload="metadata" aria-label="Video de 102 segundos, en 10 pasos: elegir un tablero, conducir la clase, abrir la sala en vivo, el estudiante entra sin cuenta, agregar estudiantes, dejar una tarea, la práctica desde el celular, revisar y corregir, el estudiante ve la corrección y el tablero que sigue" data-i18n-aria="vivo.video_aria" data-video></video>
-        <button class="vivo__play" type="button" data-video-btn aria-label="Reproducir el video" data-txt-play="Reproducir" data-txt-pause="Pausar" data-txt-play-aria="Reproducir el video" data-txt-pause-aria="Pausar el video" data-i18n-txt-play="vivo.play" data-i18n-txt-pause="vivo.pause" data-i18n-txt-play-aria="vivo.play_aria" data-i18n-txt-pause-aria="vivo.pause_aria" data-i18n-aria="vivo.play_aria" data-i18n="vivo.play">Reproducir</button>
-      </figure>
     </div>
   </section>
 
@@ -534,21 +631,21 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 
   document.addEventListener('la:idioma', niveles);
 
-  /* Video: empieza solo cuando entra en pantalla, salvo con «reducir movimiento» */
-  const vid = document.querySelector('[data-video]'), vb = document.querySelector('[data-video-btn]');
-  const poner = jugando => {
-    vb.textContent = jugando ? vb.dataset.txtPause : vb.dataset.txtPlay;
-    vb.setAttribute('aria-label', jugando ? vb.dataset.txtPauseAria : vb.dataset.txtPlayAria);
-  };
-  let pausaManual = false;
-  vb.addEventListener('click', () => { if (vid.paused) { pausaManual = false; vid.play().catch(() => {}); } else { pausaManual = true; vid.pause(); } });
-  vid.addEventListener('play', () => poner(true)); vid.addEventListener('pause', () => poner(false));
-  document.addEventListener('la:idioma', () => poner(!vid.paused));
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-    new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) { if (!pausaManual) vid.play().catch(() => {}); } else vid.pause();
-    }), { threshold: .35 }).observe(vid);
-  }
+  /* Mapa «así funciona» (20-dic-2026, Arley): cada parada aparece al llegar a ella con el scroll
+     y el riel se va llenando. Con «reducir movimiento» todo se ve de una vez. */
+  (() => {
+    const lista = document.querySelector('[data-mapa]'); if (!lista) return;
+    const paradas = [...document.querySelectorAll('[data-mapa-e]')], riel = lista.querySelector('.mapa__riel span');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { paradas.forEach(e => e.classList.add('esta')); riel.style.transform = 'scaleY(1)'; return; }
+    document.documentElement.classList.add('mapa-js');
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('esta'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -18% 0px' });
+    paradas.forEach(e => io.observe(e));
+    let pend = false;
+    const llenar = () => { pend = false; const r = lista.getBoundingClientRect(), v = innerHeight * .6;
+      riel.style.transform = 'scaleY(' + Math.max(0, Math.min(1, (v - r.top) / r.height)).toFixed(3) + ')'; };
+    addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(llenar); } }, { passive: true });
+    addEventListener('resize', llenar); llenar();
+  })();
 
   /* Tableros de muestra: los del catálogo (uno por nivel); cada tarjeta lleva a SU tablero dentro del catálogo (UX-03) */
   function muestras() {

@@ -403,3 +403,6 @@ body:not(.pr-libro) > main { min-height: calc(100svh - var(--barra) - 32px); }
   .pie .wrap > * { white-space: nowrap; flex: none; }
   .pie__correo a { overflow-wrap: normal; }
 }
+/* Mapa «así funciona» con la piel de libro (20 dic. 2026) */
+.mapa { background: #1b1b1b; --night: #1b1b1b; }
+.mapa .mapa__cab .mano.mano { color: var(--lb-amarillo) !important; }
