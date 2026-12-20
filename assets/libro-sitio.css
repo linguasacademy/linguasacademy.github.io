@@ -367,3 +367,31 @@ html:not([data-sesion]) [data-solo-con-sesion] { display: none !important; }
 .panel .rub__op input:focus-visible + span { outline: 3px solid var(--lb-azul); outline-offset: 2px; }
 .panel .rub__linea, .pf__rub { margin: 0; font-size: 14px; color: var(--lb-tinta); opacity: .85; }
 @media (max-width: 520px) { .panel .rub__fila { grid-template-columns: repeat(3, auto); } .panel .rub__crit { grid-column: 1 / -1; } }
+
+/* ===================== Cargando (Arley, 20-dic-2026) =====================
+   1) La página blanca llena siempre la pantalla: mientras algo carga ya no se
+      asoma la mesa gris ni el pie por debajo.
+   2) Mientras carga, el colibrí del logo «vuela» (sube y baja batiendo) sobre
+      su sombra, encima del texto de espera. Con movimiento reducido solo late. */
+body:not(.pr-libro) > main { min-height: calc(100svh - var(--barra) - 32px); }
+.cargando, .panel__estado:not(.panel__estado--error), .pr-cargando {
+  display: flex !important; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; min-height: calc(100svh - var(--barra) - 140px) !important; text-align: center; color: var(--muted);
+}
+.cargando[hidden], .panel__estado[hidden] { display: none !important; }
+.cargando::before, .panel__estado:not(.panel__estado--error)::before, .pr-cargando::before {
+  content: ''; width: 88px; height: 88px; flex: none;
+  background: url('logo/logo-animado.svg') center / contain no-repeat;
+  filter: drop-shadow(0 14px 6px rgba(0, 0, 0, .12));
+  animation: la-vuela 1.1s cubic-bezier(.45, 0, .55, 1) infinite alternate;
+}
+.cargando .giro { display: none; }
+@keyframes la-vuela {
+  0%   { transform: translateY(6px) rotate(-6deg) scale(1); filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .18)); }
+  50%  { transform: translateY(-6px) rotate(0deg) scale(1.04, .97); }
+  100% { transform: translateY(-14px) rotate(6deg) scale(1); filter: drop-shadow(0 26px 8px rgba(0, 0, 0, .08)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cargando::before, .panel__estado:not(.panel__estado--error)::before, .pr-cargando::before { animation: la-late 1.6s ease-in-out infinite alternate; }
+  @keyframes la-late { from { opacity: .55; } to { opacity: 1; } }
+}

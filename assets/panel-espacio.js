@@ -845,5 +845,5 @@
     if (r && r.usuario) yoUid = r.usuario.uid;
     /* al volver a esta pestaña del navegador, los datos se ponen al día sin parpadeo */
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ponerAlDia(); });
-  }); }).catch(e => { console.warn(e); if (previo) return; estado.removeAttribute('data-i18n'); estado.textContent = T('panel.errorCarga'); });
+  }); }).catch(e => { console.warn(e); if (previo) return; estado.classList.add('panel__estado--error'); estado.removeAttribute('data-i18n'); estado.textContent = T('panel.errorCarga'); });
 })();
