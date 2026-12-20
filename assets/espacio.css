@@ -52,6 +52,8 @@
 .esp__cuerpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .esp__cuerpo[hidden] { display: none; }
 .esp__h { font: 400 clamp(26px, .8vw + 20px, 34px)/1.1 var(--f-display); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; outline: none; }
+/* un nombre larguísimo sin espacios parte la línea en vez de ensanchar la página (prueba de extremos) */
+.esp__h, .sec-cab > div, .fi__cab > div { min-width: 0; overflow-wrap: anywhere; }
 .esp__lead { color: var(--muted); max-width: 60ch; margin-top: 4px; }
 .sec-cab { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; }
 .cuenta { height: 28px; min-width: 32px; font-size: 14px; }

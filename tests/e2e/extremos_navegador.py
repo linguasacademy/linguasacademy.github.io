@@ -75,11 +75,11 @@ def panel(nav, base):
         tn.api(base, "semilla", {"arbol": {"admins": {}, "profes": {"profe1": {"nombre": SIN_ESPACIOS, "correo": CORREO, "estado": "aprobado"}}}})
         ctx = tn.contexto(nav, base, PROFE, ancho, alto, movil)
         page = ctx.new_page()
-        page.goto(base + "/panel.html")
+        page.goto(base + "/panel.html#estudiantes")
         expect(page.locator("[data-al-vacio]")).to_be_visible()
         revisar(page, f"panel vacio {ancho}")
-        # las pestañas del panel están en la fila de arriba (19-dic-2026): se llega por el hash
-        for pestana in ("tareas", "avance"):
+        # las secciones del panel están en la fila de arriba: se llega por el hash (revisión del 20-dic-2026)
+        for pestana in ("inicio", "tareas"):
             page.goto(base + "/panel.html#" + pestana)
             expect(page.locator("#p-" + pestana)).to_be_visible()
             revisar(page, f"panel {pestana} vacio {ancho}")
@@ -110,8 +110,12 @@ def perfil(nav, base):
         ctx.add_init_script("localStorage.setItem('la-estudiante', 'est1')")
         page = ctx.new_page()
         page.goto(base + "/estudiantes.html")
-        expect(page.locator("[data-perfil]")).to_contain_text("<b>Ana</b>")
+        expect(page.locator("[data-perfil]")).to_contain_text(SIN_ESPACIOS)
         revisar(page, f"perfil {ancho}")
+        # sus profes están en «Mi cuenta» (perfil por vistas, revisión del 20-dic-2026)
+        page.goto(base + "/estudiantes.html?perfil=1&v=cuenta")
+        expect(page.locator("[data-perfil]")).to_contain_text("<b>Ana</b>")
+        revisar(page, f"perfil cuenta {ancho}")
         ctx.close()
 
 
