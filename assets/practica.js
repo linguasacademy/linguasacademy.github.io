@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026122150';
+  var VERSION = '2026122160';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -2349,7 +2349,8 @@
     if (e.tipo === 'video' || e.tipo === 'clasifica') return txt(it.p);
     if (e.tipo === 'ordena') return it.g && typeof it.g === 'object' && it.g[AP] ? it.g[AP] : '';
     if (it.tipo === 'dialogo' || e.tipo === 'dialogo') return (it.l || []).map(function (x) { return x[1]; }).join(' / ');
-    return it.p || (typeof it.k === 'string' ? it.k : '');
+    /* en «mezcla» cada ítem trae su consigna traducida ({es,en,pt}): antes llegaba al profe como «[object Object]» */
+    return txt(it.p) || (typeof it.k === 'string' ? it.k : '');
   }
   function terminar() {
     var c = cifras();
