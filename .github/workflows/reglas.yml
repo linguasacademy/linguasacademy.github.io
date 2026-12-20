@@ -7,6 +7,8 @@ on:
     branches: [main]
     paths:
       - 'database.rules.json'
+  schedule:
+    - cron: '53 7 * * *'    # cada día: las reglas desplegadas siguen siendo las del repositorio
   workflow_dispatch:
 
 permissions:
@@ -29,9 +31,16 @@ jobs:
         with:
           node-version: '22'
       - name: Pruebas de permisos (si fallan, no se publica nada)
+        if: github.event_name != 'schedule'
         run: node --test tests/e2e/permisos-reglas.test.mjs tests/e2e/tareas-reglas.test.mjs
       - run: python3 -m pip install --quiet cryptography
-      - name: Publicar reglas
+      - name: Publicar reglas y comprobar las desplegadas
+        if: github.event_name != 'schedule'
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
         run: python3 herramientas/reglas.py
+      - name: Comprobar que las reglas desplegadas son las del repositorio
+        if: github.event_name == 'schedule'
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+        run: python3 herramientas/reglas.py --comprobar

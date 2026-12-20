@@ -8,6 +8,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import fs from 'node:fs';
 import { RtdbRulesEvaluator } from './helpers/rtdb-rules.mjs';
 
 const REPO = path.resolve(import.meta.dirname, '..', '..');
@@ -140,4 +141,24 @@ test('Rúbrica (PED-08) · el profe dueño guarda criterios conocidos con nivel 
   assert.equal(escribe(`tareas/${COD}/comentario`, com({ x: { claro: 2 } }), DUENO), false, 'destreza inventada');
   assert.equal(escribe(`tareas/${COD}/comentario`, com({ e: { claro: 2 } }), OTRO), false, 'otro profe no califica');
   assert.equal(escribe(`tareas/${COD}/comentario`, com({ e: { claro: 2 } }), CUENTA), false, 'el estudiante no se califica');
+});
+
+/* Auditoría 2 (sección 8): barrido. En CADA rama de la base que cuelga del uid de un profe, otro profe aprobado,
+   un estudiante anónimo y alguien sin sesión no leen ni escriben lo del profe1. Una rama nueva entra sola en el barrido. */
+test('Permisos · barrido: ninguna rama por profe se deja leer ni escribir por otro profe, un anónimo o nadie', () => {
+  const todas = JSON.parse(fs.readFileSync(path.join(REPO, 'database.rules.json'), 'utf8')).rules;
+  const porProfe = Object.keys(todas).filter(k => {
+    const hijo = Object.keys(todas[k] || {}).find(x => x.startsWith('$'));
+    return ['$p', '$uid'].includes(hijo) && !['admins', 'profes', 'prueba'].includes(k);
+  });
+  assert.ok(porProfe.length >= 12, 'ramas por profe: ' + porProfe.join(', '));
+  const base = db();
+  for (const k of porProfe) base[k] = Object.assign({}, base[k], { profe1: base[k] && base[k].profe1 ? base[k].profe1 : { x0000000001: 'dato' } });
+  for (const k of porProfe) {
+    for (const [quien, nombre] of [[OTRO, 'otro profe'], [ANON, 'anónimo'], [NADIE, 'sin sesión']]) {
+      assert.equal(rules.canRead(k + '/profe1', quien, base).allowed, false, `${nombre} lee ${k}/profe1`);
+      assert.equal(rules.canWrite(k + '/profe1/x0000000002', 'intruso', quien, base).allowed, false, `${nombre} escribe en ${k}/profe1`);
+      assert.equal(rules.canWrite(k + '/profe1', null, quien, base).allowed, false, `${nombre} borra ${k}/profe1`);
+    }
+  }
 });

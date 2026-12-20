@@ -21,16 +21,31 @@ from tablero import Fallo, Firebase  # noqa: E402
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def desplegadas(fb) -> dict:
+    """Las reglas que de verdad tiene la base (para comparar con las del repositorio)."""
+    req = urllib.request.Request(f"{fb.db_url}/.settings/rules.json", headers={"Authorization": f"Bearer {fb.token()}"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
 def main() -> int:
+    """Sin argumentos publica y luego comprueba; con --comprobar solo compara (detecta cambios hechos a mano en la consola)."""
     with open(os.path.join(REPO, "database.rules.json"), encoding="utf-8") as f:
         texto = f.read()
-    json.loads(texto)  # que sea JSON válido antes de enviarlo
+    repo = json.loads(texto)  # que sea JSON válido antes de enviarlo
     try:
         fb = Firebase.desde_entorno()
-        req = urllib.request.Request(f"{fb.db_url}/.settings/rules.json", data=texto.encode("utf-8"), method="PUT",
-                                     headers={"Authorization": f"Bearer {fb.token()}", "Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            print("Reglas publicadas:", r.status, r.read().decode()[:200])
+        if "--comprobar" not in sys.argv:
+            req = urllib.request.Request(f"{fb.db_url}/.settings/rules.json", data=texto.encode("utf-8"), method="PUT",
+                                         headers={"Authorization": f"Bearer {fb.token()}", "Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                print("Reglas publicadas:", r.status, r.read().decode()[:200])
+        # Auditoría 2 (sección 8): verificar la configuración desplegada, no solo la del repositorio
+        if desplegadas(fb) != repo:
+            print("ERROR: las reglas de la base NO coinciden con database.rules.json (¿alguien las cambió en la consola?).",
+                  file=sys.stderr)
+            return 1
+        print("Comprobado: las reglas de la base coinciden con database.rules.json.")
     except Fallo as e:
         print("ERROR:", e, file=sys.stderr)
         return 1
