@@ -17,7 +17,8 @@ window.PRACTICA_INDICE = [
   "c1-presentar-un-proyecto",
   "c1-una-lengua-muchas-voces",
   "c2-argumentar-con-matices",
-  "c2-frases-hechas"
+  "c2-frases-hechas",
+  "c2-que-maravilla"
 ];
 window.PRACTICA_META = {
   "a1-donde-esta-el-gato": {"tematica": "animales", "nivel": "A1", "items": 35},
@@ -37,5 +38,6 @@ window.PRACTICA_META = {
   "c1-presentar-un-proyecto": {"tematica": "trabajo", "nivel": "C1", "items": 35},
   "c1-una-lengua-muchas-voces": {"tematica": "viajes", "nivel": "C1", "items": 36},
   "c2-argumentar-con-matices": {"tematica": "opiniones", "nivel": "C2", "items": 34},
-  "c2-frases-hechas": {"tematica": "relatos", "nivel": "C2", "items": 33}
+  "c2-frases-hechas": {"tematica": "relatos", "nivel": "C2", "items": 33},
+  "c2-que-maravilla": {"tematica": "opiniones", "nivel": "C2", "items": 35}
 };
