@@ -594,3 +594,13 @@ main.panel .fi__cab { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(
   .fx-c { break-inside: avoid; border-color: #ccc; }
 }
 .tk__oral { display: grid; gap: 10px; } .tk__oral[hidden] { display: none; }
+/* lista más compacta (Arley, captura 20-dic): filas de 56–64 px y botones pequeños */
+.alr { padding-top: var(--e2); padding-bottom: var(--e2); }
+.alr .avatar { width: 36px; height: 36px; font-size: 15px; }
+.alr__nombre { font-size: 16px; }
+main.panel .alr__acc .btn { min-height: 34px; padding: 0 14px; font-size: 14px !important; gap: 6px; }
+main.panel .alr__acc .btn .ico { width: 15px; height: 15px; }
+.alr .chip { min-height: 24px; font-size: 13px; }
+/* contador del título en texto secundario, sin pastilla (Arley: «ese número quedó feo») */
+.al-cab .esp__h { align-items: baseline; gap: var(--e3); }
+.al-cuenta { font: 400 var(--text-md, 16px)/1.2 var(--font-ui, Arial, sans-serif); color: var(--sec); letter-spacing: 0; }

@@ -338,7 +338,7 @@
     const abrirForm = boton('btn--primary btn--sm', 'user-plus', T('esp3.al.agregarEst'), { 'aria-expanded': 'false', 'aria-controls': 'al-nuevo-caja',
       onclick: () => { const ab = cajaForm.hidden; cajaForm.hidden = !ab; abrirForm.setAttribute('aria-expanded', String(ab)); if (ab) campo.focus(); } });
     caja.append(h('div.sec-cab.al-cab', null,
-      h('h2.esp__h', { tabindex: '-1' }, T('esp.tab.estudiantes'), ' ', h('span.cuenta' + (S.lista.length ? '.cuenta--hay' : ''), { text: String(S.lista.length) })),
+      h('h2.esp__h', { tabindex: '-1' }, T('esp.tab.estudiantes'), S.lista.length ? h('span.al-cuenta', { text: T(S.lista.length === 1 ? 'esp3.al.cuenta1' : 'esp3.al.cuenta', { n: S.lista.length }) }) : null),
       S.lista.length ? abrirForm : null), cajaForm);
     if (!S.lista.length) { caja.append(h('div', { 'data-al-vacio': '' }, vacio(T('esp.al.vacioNuevo')))); return; }
     const q = h('input', { id: 'al-q', type: 'search', autocomplete: 'off', placeholder: T('esp2.f.buscar'), value: filtro.q });
@@ -402,15 +402,20 @@
         'aria-label': T('esp3.al.preparar_aria', { tablero: tituloDe(sug), nombre: nombreA }) }, h('span', { text: T('esp3.preparar') }));
     }
     const va = tb && tb.paso && tb.de ? Math.min(tb.paso, tb.de) : 0;
+    /* sin clase guardada, el último tablero es el de su última tarea (Arley: «Aún sin tableros» con una entrega era contradictorio) */
+    const ultT = tb ? null : ultimaTarea(tareasDe(a.uid));
     return h('li.alr', { 'data-alumno': a.uid, 'data-estado': est.k },
       h('button.alr__quien', { type: 'button', 'data-foco': 'ficha-' + a.uid, 'aria-label': T('esp.fi.ver_aria', { nombre: nombreA }),
         onclick: () => { try { sessionStorage.setItem(POS_LISTA, String(Math.round(scrollY))); } catch (e) {} verFicha(a.uid, true); } },
       avatar(a.nombre), h('span.alr__nombre', { text: nombreA || '—' })),
-      h('span.alr__nivel', null, a.nivel ? h('span.nv-tag', { 'data-nv': a.nivel, text: a.nivel }) : h('span.muted', { text: '—' }),
+      h('span.alr__nivel', null, a.nivel ? h('span.nv-tag', { 'data-nv': a.nivel, text: a.nivel }) : h('span.muted', { text: T('esp3.sinNivel') }),
         a.idioma ? h('span.alr__idioma', { text: may(T('cat.idioma.' + a.idioma)) }) : null),
-      h('span.alr__tab', null, tb ? h('span', { lang: lenguaDe(tb.tablero), text: tituloDe(tb.tablero, tb.titulo) }) : h('span.muted', { text: T('esp2.al.sinTableros') })),
+      h('span.alr__tab', null, tb ? h('span', { lang: lenguaDe(tb.tablero), text: tituloDe(tb.tablero, tb.titulo) })
+        : ultT ? h('span', { lang: lenguaDe(ultT.tablero), text: tituloDe(ultT.tablero) }) : h('span.muted', { text: T('esp2.al.sinTableros') })),
       h('span.alr__av', null, tb && tb.de ? [h('span.alr__num', { text: va + '/' + tb.de }), barra(pct(va, tb.de), tb.completo ? 'alto' : 'medio'),
-        h('span.visually-hidden', { text: T('esp2.act', { a: va, b: tb.de }) })] : h('span.muted', { text: '—' })),
+        h('span.visually-hidden', { text: T('esp2.act', { a: va, b: tb.de }) })]
+        : tb && tb.t ? h('span.muted', { text: T('esp3.abiertoEl', { fecha: fecha(tb.t) }) })
+        : ultT ? h('span.muted', { text: T('esp3.soloTarea') }) : h('span.muted', { text: '—' })),
       h('span.alr__est', null, estado),
       h('span.alr__acc', null, accion));
   }
