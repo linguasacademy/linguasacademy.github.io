@@ -64,7 +64,7 @@
       'estado.hecho': 'Hecha', 'estado.repasar': 'Para repasar', 'estado.pendiente': 'Por hacer',
       'cuenta.hecho': ['{n} hecha', '{n} hechas'], 'cuenta.repasar': ['{n} para repasar', '{n} para repasar'], 'cuenta.pendiente': ['{n} por hacer', '{n} por hacer'],
       'pr.empezar': 'Empezar', 'pr.otra_vez': 'Empezar de nuevo',
-      'pr.repaso': 'Repaso', 'pr.ejercicios': ['{n} ejercicio', '{n} ejercicios'], 'pr.reto': 'Reto de escritura',
+      'pr.repaso': 'Repaso', 'pr.ejercicios': ['{n} ejercicio', '{n} ejercicios'], 'pr.reto': 'Reto de escritura', 'pr.pag.ant': 'Página anterior', 'pr.pag.sig': 'Página siguiente',
       'pr.ultima': 'La última vez: {a} de {b} a la primera.',
       'pr.no_esta': 'Esta práctica todavía no está lista.',
       'pr.no_carga': 'No se pudo cargar la práctica. Revisa la conexión y vuelve a intentarlo.',
@@ -134,7 +134,7 @@
       'estado.hecho': 'Done', 'estado.repasar': 'To review', 'estado.pendiente': 'To do',
       'cuenta.hecho': ['{n} done', '{n} done'], 'cuenta.repasar': ['{n} to review', '{n} to review'], 'cuenta.pendiente': ['{n} to do', '{n} to do'],
       'pr.empezar': 'Start', 'pr.otra_vez': 'Start over',
-      'pr.repaso': 'Review', 'pr.ejercicios': ['{n} exercise', '{n} exercises'], 'pr.reto': 'Writing challenge',
+      'pr.repaso': 'Review', 'pr.ejercicios': ['{n} exercise', '{n} exercises'], 'pr.reto': 'Writing challenge', 'pr.pag.ant': 'Previous page', 'pr.pag.sig': 'Next page',
       'pr.ultima': 'Last time: {a} of {b} right on the first try.',
       'pr.no_esta': "This practice isn't ready yet.",
       'pr.no_carga': "The practice couldn't load. Check your connection and try again.",
@@ -204,7 +204,7 @@
       'estado.hecho': 'Feita', 'estado.repasar': 'Para revisar', 'estado.pendiente': 'A fazer',
       'cuenta.hecho': ['{n} feita', '{n} feitas'], 'cuenta.repasar': ['{n} para revisar', '{n} para revisar'], 'cuenta.pendiente': ['{n} a fazer', '{n} a fazer'],
       'pr.empezar': 'Começar', 'pr.otra_vez': 'Começar de novo',
-      'pr.repaso': 'Revisão', 'pr.ejercicios': ['{n} exercício', '{n} exercícios'], 'pr.reto': 'Desafio de escrita',
+      'pr.repaso': 'Revisão', 'pr.ejercicios': ['{n} exercício', '{n} exercícios'], 'pr.reto': 'Desafio de escrita', 'pr.pag.ant': 'Página anterior', 'pr.pag.sig': 'Próxima página',
       'pr.ultima': 'Da última vez: {a} de {b} na primeira tentativa.',
       'pr.no_esta': 'Esta prática ainda não está pronta.',
       'pr.no_carga': 'Não foi possível carregar a prática. Confira a conexão e tente de novo.',
@@ -319,6 +319,7 @@
     'send': '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
     'pencil': '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
     'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+    'chevron-left': '<path d="m15 18-6-6 6-6"/>',
     'circle-check': '<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>',
     'circle-dashed': '<path d="M10.1 2.182a10 10 0 0 1 3.8 0"/><path d="M13.9 21.818a10 10 0 0 1-3.8 0"/><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"/><path d="M2.182 13.9a10 10 0 0 1 0-3.8"/><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"/><path d="M21.818 10.1a10 10 0 0 1 0 3.8"/><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"/>',
     'repeat-2': '<path d="m2 9 3-3 3 3"/><path d="M13 18H7a2 2 0 0 1-2-2V6"/><path d="m22 15-3 3-3-3"/><path d="M11 6h6a2 2 0 0 1 2 2v10"/>',
@@ -742,6 +743,77 @@
       P.fase !== 'inicio' && P.fase !== 'fin' && !P.cola ? bar : null);
   }
 
+  /* ---------- páginas en vez de desplazamiento (20-dic; regla del libro: «lo que no cabe pasa de página ‹ 1/n ›») ----------
+     zona: caja de alto fijo; grupos: listas de elementos que van juntos; nav: dónde poner ‹ 1/n › (si no, al final de la zona);
+     ver: elemento que debe quedar a la vista (la pista activa). Solo en el marco del computador. */
+  function enMarco() { return D.body.classList.contains('pr-v2') && W.matchMedia('(min-width: 761px) and (min-height: 480px)').matches; }
+  function paginar(zona, grupos, nav, ver) {
+    if (!zona || !enMarco()) return;
+    var vieja = zona.querySelector(':scope > .pr-pags') || (nav && nav.querySelector('.pr-pags'));
+    if (vieja) vieja.remove();
+    grupos = grupos.filter(function (g) { return g && g.length; });
+    var todos = [].concat.apply([], grupos);
+    todos.forEach(function (e) { e.classList.remove('pr-oculta'); });
+    function cabe() { return zona.scrollHeight <= zona.clientHeight + 1; }
+    if (cabe() || grupos.length < 2) return;
+    var barra = h('div', { class: 'pr-pags', role: 'group' });
+    (nav || zona).appendChild(barra);
+    var ant = h('button', { type: 'button', class: 'pr-pags__b', 'aria-label': t('pr.pag.ant') }, icono('chevron-left'));
+    var num = h('span', { class: 'pr-pags__n' });
+    var sig = h('button', { type: 'button', class: 'pr-pags__b', 'aria-label': t('pr.pag.sig') }, icono('chevron-right'));
+    barra.appendChild(ant); barra.appendChild(num); barra.appendChild(sig);
+    num.textContent = '9 / 9';
+    function poner(g, si) { g.forEach(function (e) { e.classList.toggle('pr-oculta', !si); }); }
+    grupos.forEach(function (g) { poner(g, false); });
+    var pags = [], cur = [];
+    grupos.forEach(function (g) {
+      poner(g, true);
+      if ((g.salto || !cabe()) && cur.length) { poner(g, false); pags.push(cur); cur.forEach(function (x) { poner(x, false); }); cur = [g]; poner(g, true); }
+      else cur.push(g);
+    });
+    pags.push(cur);
+    if (pags.length < 2) { barra.remove(); todos.forEach(function (e) { e.classList.remove('pr-oculta'); }); return; }
+    var k = +(zona.getAttribute('data-pag') || 0);
+    if (ver) pags.forEach(function (pg, j) { if (pg.some(function (g) { return g.some(function (e) { return e === ver || e.contains(ver); }); })) k = j; });
+    function ir(j) {
+      k = Math.max(0, Math.min(pags.length - 1, j));
+      zona.setAttribute('data-pag', k);
+      grupos.forEach(function (g) { poner(g, false); });
+      pags[k].forEach(function (g) { poner(g, true); });
+      num.textContent = (k + 1) + ' / ' + pags.length;
+      ant.disabled = k === 0; sig.disabled = k === pags.length - 1;
+      zona.scrollTop = 0;
+    }
+    ant.onclick = function () { ir(k - 1); };
+    sig.onclick = function () { ir(k + 1); };
+    ir(k);
+  }
+  function hijos(el, sel) { return el ? [].slice.call(el.querySelectorAll(sel)).map(function (e) { return [e]; }) : []; }
+  function paginarFase(cont) {
+    var f = cont.querySelector(':scope > .pr-fase'); if (!f || !enMarco()) return;
+    var bar = f.querySelector(':scope > .pr-acciones');
+    var rep = f.getAttribute('data-repaso');
+    if (rep === 'parejas') {
+      var cols = f.querySelectorAll('.pr-rp__col');
+      if (cols.length === 2) paginar(f, [].slice.call(cols[0].children).map(function (li) {
+        var i = li.firstChild.getAttribute('data-i'), otro = cols[1].querySelector('[data-i="' + i + '"]');
+        return [li, otro && otro.parentNode];
+      }), bar);
+    } else if (rep === 'tarjetas') paginar(f, hijos(f, '.pr-tarjetas > li'), bar);
+    else if (rep) paginar(f, hijos(f, '.pr-rp__lista > li'), bar);
+    else if (f.classList.contains('pr-reto')) {
+      var g = [], ch = f.querySelectorAll('.pr-ruta__chips > *');
+      [].forEach.call(ch, function (e, j) { g.push(j === 0 ? [f.querySelector('.pr-ruta > .pr-mini'), e].filter(Boolean) : [e]); });
+      var rv = f.querySelector('.pr-revisa');
+      if (rv) { var gr2 = [rv]; if (ch.length) gr2.salto = true; g.push(gr2); }
+      paginar(f, g, bar);
+    } else if (f.classList.contains('pr-fin')) {
+      var gf = [];
+      [].forEach.call(f.querySelectorAll('.pr-res > li, .pr-fin__cols > .pr-fin__bloque, .pr-fin > .pr-fin__reto'), function (e) { gf.push([e]); });
+      paginar(f, gf, bar);
+    }
+  }
+
   function pintarFase() {
     vaciar();
     var cont = h('div', { class: 'pr-wrap pr-col pr-practica', 'data-fase': P.fase, 'data-practica': P.nombre });
@@ -757,6 +829,7 @@
     else if (P.fase === 'ej') faseEjercicio(cont);
     else if (P.fase === 'reto') faseReto(cont);
     else if (P.fase === 'fin') faseFin(cont);
+    requestAnimationFrame(function () { paginarFase(cont); });
   }
 
   /* ---------- inicio ---------- */
@@ -1352,10 +1425,28 @@
     ctx.tarjeta.appendChild(cols);
     var cuenta = h('span', { class: 'pr-contador' });
     ctx.tarjeta.parentNode.querySelector('.pr-fase__cab').appendChild(cuenta);
+    /* 20-dic (Arley: «como el libro», sin desplazarse): si las parejas no caben en el marco, van por tandas */
+    function tanda() {
+      if (!E.tam || E.tam >= E.ronda.length) return null;
+      for (var s0 = 0; s0 < E.ronda.length; s0 += E.tam) {
+        var ch = E.ronda.slice(s0, s0 + E.tam);
+        if (ch.some(function (i) { return E.hechas.indexOf(i) < 0; })) return ch;
+      }
+      return E.ronda.slice(-E.tam);
+    }
+    function ajustarTanda() {
+      var it = cols.closest('.pr-item');
+      if (!it || getComputedStyle(it).containerType !== 'size') return;
+      var n = E.ronda.length, k = 1;
+      while (it.scrollHeight > it.clientHeight + 1 && Math.ceil(n / (k + 1)) >= 2) { k++; E.tam = Math.ceil(n / k); pintarCols(); }
+      if (!E.tam) E.tam = n;
+    }
     function pintarCols() {
       cuenta.textContent = E.hechas.length + ' / ' + E.ronda.length;
       izq.innerHTML = ''; der.innerHTML = '';
+      var vis = tanda();
       E.izq.forEach(function (i) {
+        if (vis && vis.indexOf(i) < 0) return;
         var hecha = E.hechas.indexOf(i) >= 0;
         izq.appendChild(h('button', {
           type: 'button', class: 'pr-par' + (hecha ? ' es-ok' : ''), 'data-i': i, 'aria-pressed': E.sel === i ? 'true' : 'false', disabled: hecha || null,
@@ -1363,6 +1454,7 @@
         }, hecha ? icono('check') : null, h('span', { text: pares[i][0] })));
       });
       E.der.forEach(function (i) {
+        if (vis && vis.indexOf(i) < 0) return;
         var hecha = E.hechas.indexOf(i) >= 0;
         der.appendChild(h('button', {
           type: 'button', class: 'pr-par pr-par--der' + (hecha ? ' es-ok' : ''), 'data-i': i, disabled: hecha || null,
@@ -1407,6 +1499,7 @@
       setTimeout(function () { sig.focus({ preventScroll: true }); }, 20);
     }
     pintarCols();
+    if (!E.tam) requestAnimationFrame(ajustarTanda);
     if (E.hechas.length && E.hechas.length === E.ronda.length) return listo();
     setTimeout(function () { var b = izq.querySelector('button:not([disabled])'); if (b) b.focus({ preventScroll: true }); }, 20);
   }
@@ -1804,6 +1897,14 @@
           }))));
       });
       pintarActiva();
+      var lado = lista.closest('.pr-cru__lado');
+      if (lado) {
+        /* las dos columnas crecen a la vez: se reparten alternando Horizontales y Verticales */
+        var cols2 = [].slice.call(lista.querySelectorAll('.pr-cru__pistas')).map(function (ol) { return [].slice.call(ol.children); });
+        var gr = [], mx = Math.max.apply(null, cols2.map(function (c) { return c.length; }).concat(0));
+        for (var r0 = 0; r0 < mx; r0++) cols2.forEach(function (c) { if (c[r0]) gr.push([c[r0]]); });
+        paginar(lado, gr, null, lista.querySelector('.es-activa'));
+      }
     }
     function pintarActiva() {
       activa.innerHTML = '';
