@@ -1543,7 +1543,7 @@
     ctx.tarjeta.appendChild(h('div', { class: 'pr-cru' }, tablero, ladoC));
     alLado(ctx, ladoC);
     ladoC.appendChild(lista);
-    var input = null;
+    var input = null, celEl = {};
     function celdas() {
       var m = {};
       items.forEach(function (it, i) {
@@ -1565,12 +1565,12 @@
       cuenta.textContent = hechas + ' / ' + C.orden.length;
       var m = celdas(), act = C.act;
       var deAct = act != null ? celdasDe(G2.pos[act]) : [];
-      tablero.innerHTML = '';
+      tablero.innerHTML = ''; celEl = {};
       for (var f = 0; f < G2.filas; f++) for (var c = 0; c < G2.cols; c++) {
         var clave = f + ',' + c, x = m[clave];
         if (!x) { tablero.appendChild(h('span', { class: 'pr-cru__vacia' })); continue; }
         (function (x) {
-          tablero.appendChild(h('span', {
+          tablero.appendChild(celEl[clave] = h('span', {
             class: 'pr-cru__celda' + (deAct.indexOf(clave) >= 0 ? ' es-activa' : '') + (x.estado ? ' es-' + x.estado : ''),
             onclick: function () {
               var pend = x.palabras.filter(function (i) { return !C.est[i].hecho; });
@@ -1579,7 +1579,7 @@
               ctx.fb.innerHTML = '';
               pintarTodo(); if (input) input.focus({ preventScroll: true });
             }
-          }, x.num ? h('small', { text: String(x.num) }) : null, h('b', { text: x.letra })));
+          }, x.num ? h('small', { text: String(x.num) }) : null, h('b', { text: x.letra, 'data-l': x.letra || '' })));
         })(x);
       }
       lista.innerHTML = '';
@@ -1607,8 +1607,12 @@
       var it = items[C.act], p = G2.pos[C.act];
       activa.appendChild(h('p', { class: 'pr-cru__rotulo' }, h('span', { class: 'pr-cru__num', text: String(p.num) }), ' ' + t(p.dc ? 'cru.h1' : 'cru.v1') + ' · ' + t('sopa.letras', { n: p.len })));
       activa.appendChild(h('p', { class: 'pr-cru__def', text: txt(it.c) }));
-      input = h('input', { type: 'text', class: 'pr-campo pr-campo--bloque', lang: lengua, autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off',
-        spellcheck: 'false', 'aria-label': t('tu_respuesta') + ' · ' + p.num + ' ' + t(p.dc ? 'cru.h' : 'cru.v'), maxlength: p.len + 6, enterkeyhint: 'done' });
+      /* dic. 2026 (Arley: «la letra del espacio de escritura se ve grande»): campo del tamaño de la palabra,
+         y lo que se escribe aparece letra por letra en las casillas del crucigrama */
+      input = h('input', { type: 'text', class: 'pr-campo pr-cru__campo', lang: lengua, autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off',
+        spellcheck: 'false', 'aria-label': t('tu_respuesta') + ' · ' + p.num + ' ' + t(p.dc ? 'cru.h' : 'cru.v'), maxlength: p.len + 2, enterkeyhint: 'done',
+        style: '--n:' + p.len });
+      input.addEventListener('input', function () { escribirEnCeldas(p, input.value); });
       input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); comprobar(); } });
       activa.appendChild(input);
       var pb = boton(t('b.pista'), 'pb--ghost', function () {
@@ -1624,6 +1628,15 @@
       if (C.est[C.act].pista || C.est[C.act].intento) pb.hidden = true;
       ctx.acciones.appendChild(pb);
       ctx.acciones.appendChild(boton(t('b.comprobar'), 'pb--pri pb--main', comprobar, 'check'));
+    }
+    function escribirEnCeldas(p, v) {
+      var ls = String(v || '').toUpperCase().normalize('NFD').replace(/N\u0303/g, 'Ñ').replace(/[\u0300-\u036f]/g, '').replace(/[^A-ZÑ]/g, '').split('');
+      celdasDe(p).forEach(function (k, j) {
+        var el = celEl[k], b = el && el.querySelector('b'); if (!b) return;
+        var fija = b.getAttribute('data-l');
+        if (fija) return;
+        b.textContent = ls[j] || ''; b.classList.toggle('es-escrita', !!ls[j]);
+      });
     }
     function comprobar() {
       if (P.cerrado || C.act == null || !input) return;

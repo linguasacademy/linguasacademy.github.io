@@ -746,3 +746,11 @@ body.pr-v2 .pr-fase--fbflota > .pr-fb .pr-fb__ico { width: 26px; height: 26px; }
 /* columna de al lado (crucigrama, sopa): el aviso ocupa un sitio fijo y no empuja la barra (20-dic) */
 body.pr-v2 .pr-lado > .pr-fb { min-height: 58px; }
 body.pr-v2 .pr-lado > .pr-fb:empty { display: block; visibility: hidden; }
+
+/* crucigrama (20-dic-2026, Arley: «la letra del espacio de escritura se ve grande»): campo a la medida de la palabra;
+   lo escrito aparece en las casillas */
+.pr-cru__activa .pr-cru__campo, body.pr-v2 .pr-cru__activa .pr-cru__campo {
+  width: calc(var(--n, 8) * 1.05em + 34px); max-width: 100%; min-height: 0; height: 42px; padding: 6px 12px;
+  font: 600 17px/1 Arial, sans-serif; letter-spacing: .18em; text-transform: uppercase; border-radius: 10px; background: var(--card);
+}
+.pr-cru__celda b.es-escrita { color: #1A65A3; }
