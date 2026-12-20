@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "b2-fue-de-chiripa",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "y20ZOiqrk0eZfxoH9sV9RgF8N4UirNkZL9v3gWn3dmOaOtr7Ph16CfQ1hQeHvpKIg82iWVv7+P8YvxizchIAX7jQTqrNcllJ274G3hcEIORFYp/JHskxJWiK96Ig36puarleYvIq7s4paZVib3wV/PNLEO/lk47I1awWLPWIxjV+4AujkuOKpz8Cy1C3jckACLOWpz7RBeb5y7MSLSVN8Bx+D1NUgeg54o49QYd9yNpGyrwwTFeJSavKLVqAlf38XS5KZx4I1P0iuwpgW5Uy0hwnCFdc66vXBCjGnvl6r2t49DWlaq7lCEs0Ynvt6lR7lwI+lHQcGd8YOsGkvQoU1frmTd83M2Mm635WUDLdWIcJtoJtIJ7iSDwlbECp6mFLlJbIu0Qy+mr7nBdS5O0t+KuMu7nJsqHiPSOCT+rKwh1+8yge0DyShNrQ0xZFeeWzNJDRJi4I2qWpEt61UEsrO2sEyjQSGbwsE9e7AQcLfukEaUDzG3X95yca3We4IWmHk2t4GmrMOg9yFTb4upy/2shr/vjQXboaEyXyClbOMrd4ALXZ4nl/JiS0OrGX+09i3PuFwc6LbZa2sWDWAY2/sTRNikMCQEra7lIylzvqeFEkxbZXz5lQfJsU/kiBagj3R0jVbwt/bz07xPsTz1eP0iLi9StP3MYqhc9vhJ/9vZ0=",
+ "bin_sha256": "66c7dcc6ac211149bd19b6cb2a312fb27b6b6c8de97dfa66b77283627a2146e4"
+}

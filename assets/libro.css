@@ -175,3 +175,10 @@ body.alumno .solo-profe{display:none!important}
 .pag.ap2 .hueco{height:28px}
 /* Celular (20-dic): en filas «frase + 2 opciones» la frase va arriba y las opciones debajo, para que nada se corte a la derecha */
 @media (max-width:560px){ .sn{grid-template-columns:auto auto !important} .sn>span{grid-column:1/-1} .lista2,.d3 .lista2{grid-template-columns:1fr !important} .frase{flex-wrap:wrap !important;white-space:normal !important} .tiles{flex-wrap:wrap !important} .tile{flex:1 1 40% !important} .elige{grid-template-columns:1fr !important} }
+/* Página «Palabras nuevas» después de la portada (Arley 20-dic: todo vocabulario nuevo al principio) */
+.dpal .pag{justify-content:center;align-items:center;gap:22px;padding:24px 64px}
+.dpal .seccion{align-self:center}
+.dpal .ej{width:min(820px,100%)}
+.dpal .tiles{flex-wrap:nowrap}
+.dpal .tile{flex:1 1 0;min-height:48px;padding:8px 12px}
+.dpal .sn{grid-template-columns:1fr auto auto}
