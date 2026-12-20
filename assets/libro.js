@@ -331,8 +331,33 @@
     });
   }
   /* 20-dic: aprieta el espacio (no la letra) de la página que no cabe */
+  /* Safari no calcula el ancho de una página que toma su ancho de la foto
+     (.pz con alto 100 % y aspect-ratio): la página quedaba en 0 y la foto
+     desaparecía. Se fija el tamaño de la foto en px y, si la otra página
+     no cabe a lo ancho, la foto se angosta (nunca se achica la letra). */
+  function fijarFotos(d) {
+    d.querySelectorAll('.pz').forEach(function (z) {
+      const r = parseFloat(getComputedStyle(z).getPropertyValue('--r')) || 1.5;
+      z.style.width = ''; z.style.height = '';
+      const fila = getComputedStyle(d).flexDirection.indexOf('row') === 0;
+      if (fila) {
+        const h = z.offsetHeight; if (!h) return;
+        z.style.width = Math.round(h * r) + 'px';
+        const pag = z.closest('.pag');
+        const otras = Array.prototype.filter.call(d.querySelectorAll('.pag'), function (q) { return q !== pag; });
+        const ancho = d.clientWidth;
+        let w = z.offsetWidth, n = 0;
+        while (n++ < 30 && w > ancho * 0.36 && otras.some(function (q) { return q.scrollWidth > q.clientWidth + 1; })) {
+          w = Math.round(w - ancho * 0.02); z.style.width = w + 'px'; z.style.maxWidth = 'none';
+        }
+      } else {
+        const w = z.offsetWidth; if (w) z.style.height = Math.round(w / r) + 'px';
+      }
+    });
+  }
   function apretar() {
     const d = DOB[estado.p]; if (!d) return;
+    fijarFotos(d);
     d.querySelectorAll('.pag').forEach(function (p) {
       p.classList.remove('ap1', 'ap2');
       if (p.scrollHeight > p.clientHeight + 1) p.classList.add('ap1');
