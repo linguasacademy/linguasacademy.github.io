@@ -1967,8 +1967,8 @@ addEventListener('unhandledrejection', e => {
   } else iniciar();
 
   window.I18N = D;
-  /* Textos de la interfaz del catálogo (tableros.html lee I18N_UI[lang][clave]) */
-  const ui = d => Object.fromEntries(Object.entries(d).filter(([k]) => /^(cat|nav)\./.test(k)));
+  /* Textos de la interfaz del catálogo (tableros.html lee I18N_UI[lang][clave]; hab. para las etiquetas de habilidad) */
+  const ui = d => Object.fromEntries(Object.entries(d).filter(([k]) => /^(cat|nav|hab)\./.test(k)));
   window.I18N_UI = { es: ui(D.es), en: ui(D.en), pt: ui(D.pt) };
   window.LAi18n = { get lang() { return lang; }, idiomas: IDIOMAS.slice(), t, aplicar, enlace, poner };
 })();

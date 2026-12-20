@@ -13,7 +13,7 @@
 <script>document.documentElement.classList.add('js');
 /* El título entra palabra por palabra; si algo falla, a los 2,5 s se muestra igual */
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('escribe'); setTimeout(() => document.documentElement.classList.remove('escribe'), 2500); }</script>
-<script src="assets/i18n.js?v=2026122020"></script>
+<script src="assets/i18n.js?v=2026122030"></script>
 <title data-i18n="meta.titulo">Lingua's Academy · La clase de mañana ya está lista</title>
 <meta name="description" content="Tableros interactivos para profes de idiomas: abres uno, compartes un enlace y empieza la clase, con actividades, juego y tarea." data-i18n-content="meta.descripcion">
 <meta name="theme-color" content="#111111">
@@ -548,7 +548,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
     }), { threshold: .35 }).observe(vid);
   }
 
-  /* Tableros de muestra: los del catálogo (uno por nivel), cada tarjeta lleva al catálogo, donde se prueba */
+  /* Tableros de muestra: los del catálogo (uno por nivel); cada tarjeta lleva a SU tablero dentro del catálogo (UX-03) */
   function muestras() {
     const ul = document.querySelector('[data-muestras]');
     const C = Array.isArray(window.CATALOGO) ? window.CATALOGO : [];
@@ -570,7 +570,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
       li.querySelector('.muestra__lugar').textContent = t('hab.' + x.habilidad, x.habilidad);
       li.querySelector('h3').textContent = x.titulo;
       li.querySelector('.muestra__desc').textContent = nota || '';
-      const a = li.querySelector('a'); a.href = en('tableros.html'); a.textContent = t('muestras.cta', 'Probar este tablero');
+      const a = li.querySelector('a'); a.href = en('tableros.html?nivel=' + x.nivel + '#t-' + String(x.archivo || '').replace(/\.html$/, '')); a.textContent = t('muestras.cta', 'Probar este tablero');
       return li;
     }));
   }
