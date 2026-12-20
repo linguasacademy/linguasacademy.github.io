@@ -98,3 +98,24 @@ test('calcular · el siguiente tema es del mismo público (adultos o niños) que
   const r = P.calcular({ agenda: [clase('a1-visto', -1, true)], tareas: [], catalogo: cat, ahora: AHORA });
   assert.equal(r.siguiente, 'a1-adultos');
 });
+
+test('estados · presentado, practicado, en consolidación y consolidado según la evidencia (sin umbral del 80 %)', () => {
+  const vs = ['a1-uno', 'a1-dos', 'a1-tres', 'a2-cuatro', 'en-a1-one'];
+  const err = [{ p: 'x', escrito: 'a', correcto: 'b' }];
+  const tareas = [
+    tarea('a1-dos', 5, 8, AHORA, { errores: err }),                       // practicado: errores sin repasar
+    tarea('a1-tres', 8, 8, AHORA, { errores: [] }),                        // en consolidación: sin errores
+    tarea('a2-cuatro', 4, 8, AHORA, { errores: err }),                     // consolidado: errores acertados 3 días
+    tarea('en-a1-one', 2, 8, AHORA, { errores: err, comentario: { rubrica: { e: { claro: 3, gram: 3 } } } })   // validado por el profe
+  ];
+  const tj = [{ tablero: 'a1-dos', n: 0 }, { tablero: 'a2-cuatro', n: 3 }];
+  const e = plano(P.estados(vs, tareas, tj));
+  assert.deepEqual(e, { 'a1-uno': 'presentado', 'a1-dos': 'practicado', 'a1-tres': 'consolidacion', 'a2-cuatro': 'consolidado', 'en-a1-one': 'consolidado' });
+  assert.equal(P.estados(['a1-dos'], tareas, [{ tablero: 'a1-dos', n: 1 }])['a1-dos'], 'consolidacion', 'un acierto en el repaso');
+  assert.equal(P.estados(['en-a1-one'], [tarea('en-a1-one', 2, 8, AHORA, { comentario: { rubrica: { e: { claro: 3, gram: 2 } } } })], [])['en-a1-one'], 'practicado', 'rúbrica sin todo en 3');
+  const CATH = CAT.map(c => Object.assign({}, c, { habilidad: c.nivel === 'A2' ? 'expresion-oral' : 'interaccion-oral' }));
+  const d = plano(P.destrezas(e, CATH));
+  assert.deepEqual(d['expresion-oral'], { temas: 1, presentado: 0, practicado: 0, consolidacion: 0, consolidado: 1 });
+  assert.equal(d['interaccion-oral'].temas, 4);
+  assert.equal(P.manejas(['a1-tres'], { 'a1-tres': { repaso: ['Hola.'] } }, tareas, CAT, e)[0].dominada, true);
+});

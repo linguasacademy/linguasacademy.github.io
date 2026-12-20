@@ -91,7 +91,7 @@
   }
 
   /* Frases de repaso de los tableros vistos («lo que ya manejas»), primero las dominadas */
-  function manejas(vs, practica, tareas, catalogo) {
+  function manejas(vs, practica, tareas, catalogo, est) {
     var cat = indice(catalogo), mejor = {};
     entregadas(tareas).forEach(function (t) {
       var p = pct(+t.aciertos || 0, +t.total || 0);
@@ -102,13 +102,54 @@
       var d = practica && practica[n];
       if (!d || !Array.isArray(d.repaso)) return;
       var lengua = (cat[n] && cat[n].idioma) || 'es';
-      var dominada = mejor[n] != null && mejor[n] >= DOMINA;
+      /* con estados (paso 7): «ya te sale bien» si el tema está en consolidación o consolidado; sin ellos, el umbral viejo */
+      var dominada = est ? (est[n] === 'consolidacion' || est[n] === 'consolidado') : mejor[n] != null && mejor[n] >= DOMINA;
       d.repaso.forEach(function (r) {
         var f = r && (typeof r === 'string' ? r : (r[lengua] || r.es));
         if (f) l.push({ frase: f, tablero: n, dominada: dominada });
       });
     });
     return l.filter(function (x) { return x.dominada; }).concat(l.filter(function (x) { return !x.dominada; })).slice(0, 12);
+  }
+
+  /* Estado de cada tema visto (paso 7 de la revisión, 20-dic-2026). Reemplaza el umbral del 80 % por evidencia:
+       presentado    lo vio en clase (o lo está trabajando con su profe), sin evidencia propia todavía
+       practicado    entregó una tarea de ese tablero
+       consolidacion además, una evidencia de que le sale bien: la tarea sin errores, o ya acertó en el repaso alguno de sus errores
+       consolidado   evidencia repetida: todos sus errores de ese tablero acertados en tres días distintos del repaso,
+                     o su profe lo validó (rúbrica con todos los criterios en «Logrado», 3)
+     tarjetas: las del repaso de errores ({ tablero, n }), opcional (el profe no las tiene). */
+  var ESTADOS = ['presentado', 'practicado', 'consolidacion', 'consolidado'];
+  function validada(t) {
+    var r = t && t.comentario && t.comentario.rubrica, v = [];
+    if (!r) return false;
+    ['e', 'o'].forEach(function (d) { if (r[d]) Object.keys(r[d]).forEach(function (k) { v.push(+r[d][k]); }); });
+    return v.length > 0 && v.every(function (x) { return x === 3; });
+  }
+  function estados(vs, tareas, tarjetas) {
+    var ent = entregadas(tareas), r = {};
+    (vs || []).forEach(function (n) {
+      var de = ent.filter(function (t) { return t.tablero === n; });
+      var tj = (tarjetas || []).filter(function (x) { return x && x.tablero === n; });
+      var sinErr = de.some(function (t) { return !(t.errores || []).length && +t.total > 0 && +t.aciertos === +t.total; });
+      var e = 'presentado';
+      if (de.length) e = 'practicado';
+      if (de.length && (sinErr || tj.some(function (x) { return x.n >= 1; }))) e = 'consolidacion';
+      if (de.some(validada) || (de.length && tj.length && tj.every(function (x) { return x.n >= 3; }))) e = 'consolidado';
+      r[n] = e;
+    });
+    return r;
+  }
+  /* Por destreza dominante del catálogo (campo habilidad): cuántos temas en cada estado */
+  function destrezas(est, catalogo) {
+    var cat = indice(catalogo), r = {};
+    Object.keys(est || {}).forEach(function (n) {
+      var h = cat[n] && cat[n].habilidad;
+      if (!h) return;
+      var d = r[h] || (r[h] = { temas: 0, presentado: 0, practicado: 0, consolidacion: 0, consolidado: 0 });
+      d.temas++; d[est[n]]++;
+    });
+    return r;
   }
 
   /* «Para mejorar»: sus últimos 5 errores con la forma correcta y el tipo de ejercicio que más le cuesta */
@@ -145,5 +186,5 @@
       .map(function (t) { return { fecha: t.fecha || 0, pct: pct(+t.aciertos || 0, +t.total), tablero: t.tablero }; });
   }
 
-  window.LA_PROGRESO = { calcular: calcular, manejas: manejas, mejorar: mejorar, serie: serie };
+  window.LA_PROGRESO = { calcular: calcular, manejas: manejas, mejorar: mejorar, serie: serie, estados: estados, destrezas: destrezas, ESTADOS: ESTADOS };
 })();

@@ -77,6 +77,21 @@
       aviso_vencida: 'Ese enlace ya no sirve, pero ya estás en la clase.',
       mi_perfil: 'Mi clase',
       practicar_nav: 'Practicar',
+      'est_presentado': 'Presentado',
+      'est_practicado': 'Practicado',
+      'est_consolidacion': 'En consolidación',
+      'est_consolidado': 'Consolidado',
+      'destrezas': 'Tus destrezas',
+      'dest_tema1': '1 tema',
+      'dest_temas': '{n} temas',
+      'est_que': '¿Qué significa cada estado?',
+      'est_ayuda': 'Presentado: lo viste en clase. Practicado: entregaste la tarea. En consolidación: ya te salió bien una vez. Consolidado: te sale bien en días distintos o tu profe lo validó.',
+      'puedo': 'Lo que ya puedo hacer',
+      'hab_interaccion-oral': 'Interacción oral',
+      'hab_expresion-oral': 'Expresión oral',
+      'hab_comprension-lectora': 'Comprensión lectora',
+      'hab_comprension-oral': 'Comprensión oral',
+      'hab_expresion-escrita': 'Expresión escrita',
       rep_titulo: 'Repasa tus errores',
       rep_lead: 'Salen de tus tareas. Cuando aciertas uno en tres días distintos, queda consolidado.',
       rep_cifras: '{a} para hoy · {c} consolidados',
@@ -232,6 +247,21 @@
       aviso_vencida: 'That link no longer works, but you’re already in the class.',
       mi_perfil: 'My class',
       practicar_nav: 'Practice',
+      'est_presentado': 'Introduced',
+      'est_practicado': 'Practised',
+      'est_consolidacion': 'Consolidating',
+      'est_consolidado': 'Consolidated',
+      'destrezas': 'Your skills',
+      'dest_tema1': '1 topic',
+      'dest_temas': '{n} topics',
+      'est_que': 'What does each stage mean?',
+      'est_ayuda': 'Introduced: you saw it in class. Practised: you handed in the homework. Consolidating: you got it right once. Consolidated: you get it right on different days or your teacher validated it.',
+      'puedo': 'What I can already do',
+      'hab_interaccion-oral': 'Spoken interaction',
+      'hab_expresion-oral': 'Speaking',
+      'hab_comprension-lectora': 'Reading',
+      'hab_comprension-oral': 'Listening',
+      'hab_expresion-escrita': 'Writing',
       rep_titulo: 'Review your mistakes',
       rep_lead: 'They come from your homework. Get one right on three different days and it is consolidated.',
       rep_cifras: '{a} for today · {c} consolidated',
@@ -362,6 +392,21 @@
       aviso_vencida: 'Esse link não funciona mais, mas você já está na turma.',
       mi_perfil: 'Minha aula',
       practicar_nav: 'Praticar',
+      'est_presentado': 'Apresentado',
+      'est_practicado': 'Praticado',
+      'est_consolidacion': 'Em consolidação',
+      'est_consolidado': 'Consolidado',
+      'destrezas': 'Suas habilidades',
+      'dest_tema1': '1 tema',
+      'dest_temas': '{n} temas',
+      'est_que': 'O que significa cada etapa?',
+      'est_ayuda': 'Apresentado: você viu na aula. Praticado: você entregou a tarefa. Em consolidação: você já acertou uma vez. Consolidado: você acerta em dias diferentes ou seu professor validou.',
+      'puedo': 'O que eu já consigo fazer',
+      'hab_interaccion-oral': 'Interação oral',
+      'hab_expresion-oral': 'Expressão oral',
+      'hab_comprension-lectora': 'Compreensão leitora',
+      'hab_comprension-oral': 'Compreensão oral',
+      'hab_expresion-escrita': 'Expressão escrita',
       rep_titulo: 'Revise seus erros',
       rep_lead: 'Eles vêm das suas tarefas. Quando você acerta um em três dias diferentes, ele fica consolidado.',
       rep_cifras: '{a} para hoje · {c} consolidados',
@@ -921,7 +966,13 @@
     }
 
     /* ---------- Mi progreso ---------- */
-    const manejas = W.LA_PROGRESO.manejas(vistos, W.PRACTICA || {}, p.tareas, W.CATALOGO || []);
+    /* paso 7: estado de cada tema por evidencia (presentado → consolidado) y su resumen por destreza */
+    const temasEst = vistos.concat((p.enCurso || []).map(x => x.tablero).filter(n => n && vistos.indexOf(n) < 0));   /* el que va trabajando con su profe ya está presentado */
+    const est = W.LA_PROGRESO.estados ? W.LA_PROGRESO.estados(temasEst, p.tareas, tarjetasRepaso(p.tareas, p.repaso, Date.now())) : null;
+    const dest = est ? W.LA_PROGRESO.destrezas(est, W.CATALOGO || []) : {};
+    const chipEst = n => est && est[n] ? h('span.pf-est', { 'data-e': est[n], text: t('est_' + est[n]) }) : null;
+    const puedo = est ? vistos.filter(n => (est[n] === 'consolidacion' || est[n] === 'consolidado') && CAT[n] && CAT[n].objetivo) : [];
+    const manejas = W.LA_PROGRESO.manejas(vistos, W.PRACTICA || {}, p.tareas, W.CATALOGO || [], est);
     const mej = W.LA_PROGRESO.mejorar(p.tareas);
     const serie = W.LA_PROGRESO.serie(p.tareas);
     const enCursoL = (p.enCurso || []).filter(x => x.paso && x.de);
@@ -931,6 +982,16 @@
         cifra('temas', String(c.temas), t('cifra_temas')),
         cifra('tareas', c.tareasTotal ? t('de', { a: c.tareasHechas, b: c.tareasTotal }) : '0', t('cifra_tareas')),
         cifra('aciertos', c.aciertos == null ? '—' : c.aciertos + ' %', t('cifra_aciertos'))),
+      Object.keys(dest).length ? bloque('destrezas', t('destrezas'),
+        h('ul.pf-dest', null, Object.keys(dest).map(k => h('li.pf-dest__fila', null,
+          h('span.pf-dest__h', { text: t('hab_' + k) }),
+          h('span.pf-dest__n', { text: dest[k].temas === 1 ? t('dest_tema1') : t('dest_temas', { n: dest[k].temas }) }),
+          h('span.pf-dest__est', null, W.LA_PROGRESO.ESTADOS.slice().reverse().filter(e => dest[k][e]).map(e =>
+            h('span.pf-est', { 'data-e': e, text: dest[k][e] + ' ' + t('est_' + e).toLowerCase() })))))),
+        h('details.pf-ayuda', null, h('summary', { text: t('est_que') }), h('p.pr-muted', { text: t('est_ayuda') }))) : null,
+      puedo.length ? bloque('puedo', t('puedo'), h('ul.pf__frases', null, puedo.map(n => h('li.pf__frase.pf__frase--ok', null,
+        h('span', { lang: lenguaDe(n), text: CAT[n].objetivo.charAt(0).toUpperCase() + CAT[n].objetivo.slice(1) }),
+        h('span.pf__ok', { text: titulo(n) }))))) : null,
       serie.length >= 2 ? bloque('serie', t('avance'), grafica(serie)) : null,
       bloque('manejas', t('manejas'), manejas.length
         ? [h('p.pr-muted', { text: t('manejas_texto') }),
@@ -949,7 +1010,7 @@
       /* Mis clases: los tableros que va trabajando (lo guarda avance.js) y los que ya vio, en un solo bloque */
       bloque('clases-vistas', t('mis_clases'), vistos.length || enCursoL.length
         ? [enCursoL.length ? h('ul.pf__lista', { 'data-pf-encurso': '' }, enCursoL.map(x => h('li.pf__curso', null,
-            h('span.pf__curso-t', { lang: lenguaDe(x.tablero), text: titulo(x.tablero) }),
+            h('span.pf__curso-t', { lang: lenguaDe(x.tablero), text: titulo(x.tablero) + ' ' }, chipEst(x.tablero)),
             h('div.pf__barra', { role: 'img', 'aria-label': t('va', { a: x.paso, b: x.de }) },
               h('span', { style: 'width:' + Math.round(Math.min(1, x.paso / x.de) * 100) + '%' })),
             h('span.pr-muted', { text: t('va', { a: x.paso, b: x.de }) })))) : null,
@@ -961,7 +1022,7 @@
           }),
           vistos.length ? h('ul.pf__vistos', { 'data-pf-vistos': '' }, vistos.map(n => h('li', null, conPractica(n)
             ? h('a', { href: 'estudiantes.html?t=' + n, lang: lenguaDe(n), text: titulo(n) })
-            : h('span', { lang: lenguaDe(n), text: titulo(n) })))) : null,
+            : h('span', { lang: lenguaDe(n), text: titulo(n) }), chipEst(n)))) : null,
           P.siguiente ? h('p.pf__siguiente', { 'data-pf-siguiente': '' }, conPractica(P.siguiente)
             ? h('a', { href: 'estudiantes.html?t=' + P.siguiente, text: t('te_espera', { titulo: titulo(P.siguiente) }) })
             : h('span', { text: t('te_espera', { titulo: titulo(P.siguiente) }) })) : null]

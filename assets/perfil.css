@@ -127,3 +127,23 @@
 .pf-rep__estado { margin: 0; min-height: 1.5em; font-weight: 600; }
 .pf-rep__estado[data-ok="1"] { color: var(--ok); }
 .pf-rep__estado[data-ok="0"] { color: var(--error, #c62828); }
+
+/* estados por evidencia (paso 7): siempre con su nombre, el color solo acompaña */
+.pf-est { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 13px; line-height: 1.5; white-space: nowrap; border: 1px solid var(--line); background: var(--paper-2); color: var(--ink-2); }
+.pf-est[data-e="practicado"] { background: #e3f0fb; border-color: #b6d4ee; color: #0f4f8c; }
+.pf-est[data-e="consolidacion"] { background: #fff6d1; border-color: #ecd47a; color: #6b5300; }
+.pf-est[data-e="consolidado"] { background: #e6f4e7; border-color: #a9d5ac; color: #1e6a23; }
+.pf-dest { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pf-dest__fila { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--card); }
+.pf-dest__h { font-weight: 600; }
+.pf-dest__n { color: var(--ink-2); font-size: 15px; }
+.pf-dest__est { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.pf-ayuda summary { cursor: pointer; font-size: 15px; color: var(--ink-2); }
+.pf-ayuda summary:focus-visible { outline: 3px solid var(--en); outline-offset: 2px; }
+.pf-ayuda p { margin: 6px 0 0; font-size: 15px; }
+.pf__vistos li { display: inline-flex; align-items: center; gap: 8px; }
+.pf__vistos span.pf-est { min-height: 0; padding: 2px 9px; font-weight: 400; font-size: 13px; background: var(--paper-2); }
+.pf__vistos span.pf-est[data-e="practicado"] { background: #e3f0fb; }
+.pf__vistos span.pf-est[data-e="consolidacion"] { background: #fff6d1; }
+.pf__vistos span.pf-est[data-e="consolidado"] { background: #e6f4e7; }
+.pf__curso-t .pf-est { font-weight: 400; vertical-align: 1px; }

@@ -31,6 +31,7 @@
     'layout-grid': '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
     'clipboard-check': '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
     'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+    layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
     printer: '<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
     'chart-line': '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>',
     search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
@@ -615,7 +616,7 @@
   }
 
   /* Progreso: números, gráficos y todos los errores para retomar */
-  function progresoFicha(a) {
+  function progresoFicha(a, d) {
     const uid = a.uid, r = resumen(uid), errs = erroresDe(uid);
     const stat = (v, l) => h('div.stat', null, h('b', { text: v }), h('span', { text: l }));
     const stats = h('div.stats', null,
@@ -626,7 +627,15 @@
     const retomar = seccion('retomar', 'rotate-ccw', T('esp.fi.retomar'),
       errs.length ? h('p.fs__ayuda', { text: T('esp2.err.ayuda') }) : null,
       errs.length ? listaErrores(errs, 40) : h('p.fs__vacio', { text: T('esp.fi.retomarVacio') }));
-    return [stats, h('div.fi__cols', null, h('div.fi__col', null, graficos(ficha.av)), h('div.fi__col', null, retomar))];
+    /* paso 7 de la revisión: cada tema en su etapa, por evidencia (progreso.js), en vez del umbral del 80 % */
+    const PG = window.LA_PROGRESO, temas = vistosDe(uid, d || {}).map(v => v.tablero);
+    const est = PG && PG.estados ? PG.estados(temas, tareasDe(uid), null) : {};
+    const etapas = seccion('etapas', 'layers', T('esp2.temas'),
+      temas.length ? h('ul.etapas', null, temas.map(n => h('li.etapas__i', null,
+        h('span.etapas__t', { text: tituloDe(n) + (P.CAT[n] ? ' · ' + P.CAT[n].nivel : '') }),
+        h('span.etapa', { 'data-e': est[n], text: T('esp2.est.' + est[n]) })))) : h('p.fs__vacio', { text: T('esp2.est.vacio') }),
+      temas.length ? h('details.etapas__ayuda', null, h('summary', { text: T('esp2.est.que') }), h('p.fs__ayuda', { text: T('esp2.est.ayuda') })) : null);
+    return [stats, h('div.fi__cols', null, h('div.fi__col', null, etapas, graficos(ficha.av)), h('div.fi__col', null, retomar))];
   }
 
   /* Notas: apuntes privados del profe, con guardado automático */
