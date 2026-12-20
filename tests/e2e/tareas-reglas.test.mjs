@@ -179,6 +179,9 @@ test('Entregas · tipos y tamaños', () => {
   assert.equal(w(entrega({ errores: lista(31, () => ({ p: '', escrito: 'a', correcto: 'b' })) })), false, 'errores ≤ 30');
   assert.equal(w(entrega({ errores: { 0: { p: 'x', escrito: 'e'.repeat(301), correcto: 'b' } } })), false, 'escrito ≤ 300');
   assert.equal(w(entrega({ errores: { 0: { p: 'x', escrito: 'a' } } })), false, 'error sin correcto');
+  // Auditoría 2 (AUD-08): tipo de dificultad de cada error
+  for (const dif of ['segundo', 'solucion', 'tras_solucion']) assert.equal(w(entrega({ errores: { 0: { p: 'x', escrito: 'a', correcto: 'b', dif } } })), true, 'dif ' + dif);
+  assert.equal(w(entrega({ errores: { 0: { p: 'x', escrito: 'a', correcto: 'b', dif: 'otra' } } })), false, 'dif desconocido');
   assert.equal(w(entrega({ errores: { 0: { escrito: 'a', correcto: 'b', mas: 1 } } })), false, 'error sin extras');
   assert.equal(w(entrega({ errores: { x: { escrito: 'a', correcto: 'b' } } })), false, 'error con índice no numérico');
   assert.equal(w(entrega({ ejercicios: lista(12, () => ({ tipo: 'elige', aciertos: 1, total: 2 })) })), true, '12 ejercicios');

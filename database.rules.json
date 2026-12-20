@@ -210,6 +210,9 @@
                 "correcto": {
                   ".validate": "newData.isString() && newData.val().length <= 300"
                 },
+                "dif": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(segundo|solucion|tras_solucion)$/)"
+                },
                 "$other": {
                   ".validate": false
                 }
