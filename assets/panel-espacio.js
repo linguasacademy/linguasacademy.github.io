@@ -17,6 +17,8 @@
   const P = window.LA_PANEL, E = window.LA_ESPACIO;
   const { T, h, boton, avisar, copiar, confirmar, fecha } = P;
   Object.assign(P.ICO, {
+    headphones: '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
+    'external-link': '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/>',
     'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
     'user-minus': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="22" x2="16" y1="11" y2="11"/>',
     'user-plus': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
@@ -957,7 +959,7 @@
   /* ========== Tareas (revisión del 20-dic-2026): Por corregir · Pendientes · Revisadas · Crear tarea.
      Una tarea, un registro y un solo formulario de corrección, que se abre desde aquí, el Inicio o la ficha. ========== */
   const te = $('[data-esp-tareas-est]');
-  const TV = ['corregir', 'pendientes', 'revisadas', 'crear'];
+  const TV = ['corregir', 'pendientes', 'revisadas', 'crear', 'audios'];
   let tareasVista = 'corregir', tareaFoco = null;
   const tareaDeHash = () => { const m = /^#t=([A-Za-z0-9_-]{1,128})$/.exec(location.hash || ''); return m ? m[1] : null; };
   /* el bloque de corrección compartido: errores, texto, audio y el formulario (o lo ya enviado) */
@@ -986,16 +988,17 @@
     const pendientes = S.lista.map(a => ({ a, x: ultimaTarea(tareasDe(a.uid)) })).filter(y => y.x && !y.x.entregada).sort((p, q) => (q.x.creada || 0) - (p.x.creada || 0));
     const revisadas = S.tareas.flatMap(g => g.tareas.filter(hayComentario).map(x => ({ a: alumno(g.uid) || { uid: g.uid, nombre: g.nombre }, x })))
       .sort((p, q) => ((q.x.comentario.fecha || q.x.fecha) || 0) - ((p.x.comentario.fecha || p.x.fecha) || 0));
-    const n = { corregir: porCorr.length, pendientes: pendientes.length, revisadas: revisadas.length, crear: null };
+    const n = { corregir: porCorr.length, pendientes: pendientes.length, revisadas: revisadas.length, crear: null, audios: null };
     const seg = h('div.seg.te-seg', { role: 'tablist', 'aria-label': T('esp.tab.tareas') }, TV.map(v =>
       h('button.seg__op', { type: 'button', role: 'tab', id: 'tv-' + v, 'aria-selected': String(tareasVista === v), 'aria-checked': String(tareasVista === v), tabIndex: tareasVista === v ? 0 : -1,
         onclick: () => { tareasVista = v; tareaFoco = null; if (tareaDeHash()) { try { history.replaceState(history.state, '', location.pathname + location.search + '#tareas'); } catch (e) {} } pintarTareas(false); focoEn('#tv-' + v); entrar(te.querySelector('.te-vista'), 0, 6); },
         onkeydown: ev => { const i = TV.indexOf(v), j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TV.length - 1 }[ev.key]; if (j == null) return; ev.preventDefault(); document.getElementById('tv-' + TV[(j + TV.length) % TV.length]).click(); } },
-      v === 'crear' ? ico('plus') : null, h('span', { text: T('esp2.tv.' + v) }), n[v] != null ? h('span.seg__n', { text: String(n[v]) }) : null)));
+      v === 'crear' ? ico('plus') : v === 'audios' ? ico('headphones') : null, h('span', { text: T('esp2.tv.' + v) }), n[v] != null ? h('span.seg__n', { text: String(n[v]) }) : null)));
     te.append(h('div.sec-cab', null, h('div', null, h('h2.esp__h', { text: T('esp.tab.tareas') })), seg));
     const vista = h('div.te-vista', { role: 'tabpanel', 'aria-labelledby': 'tv-' + tareasVista, 'data-tv': tareasVista });
     te.append(vista);
     if (tareasVista === 'crear') vista.append(formCrear());
+    else if (tareasVista === 'audios') vista.append(bancoAudios());
     else if (tareasVista === 'corregir') {
       vista.append(porCorr.length ? h('ul.tks.te-lista', null, porCorr.map(({ a, x }, i) => bloqueCorreccion(x, a, tareaFoco ? x.tarea === tareaFoco : i === 0)))
         : vacio(S.tareas.some(g => g.tareas.length) ? T('esp2.tv.corregirVacio') : T('esp.te.ninguna')));
@@ -1015,6 +1018,60 @@
       tareaFoco = null;
       if (el) requestAnimationFrame(() => { el.scrollIntoView({ block: 'start', behavior: 'auto' }); el.classList.add('tk--foco'); });
     }
+  }
+  /* ---------- banco de audios para las tareas (assets/audios.js) ----------
+     Licencia de la fuente: CC BY-NC-ND 4.0. Se enlaza a la página original, nunca se copia; siempre con la voz y la fuente. */
+  const BA = () => window.LA_AUDIOS || { fuente: {}, lista: [] };
+  const audiosDe = tablero => tablero ? BA().lista.filter(x => (x.tableros || []).includes(tablero)) : [];
+  const urlAudio = x => BA().fuente.url + '#' + x.ancla;
+  let auNivel = '', auTexto = '';
+  function fichaAudio(x, sinVa) {
+    const url = urlAudio(x);
+    const va = sinVa === true ? [] : (x.tableros || []).filter(k => P.CAT[k]);
+    return h('li.au', null,
+      h('div.au__txt', null,
+        h('p.au__tit', null, h('span', { lang: 'es', text: x.titulo + ' ' }), h('span.nv-tag', { 'data-nv': x.nivel, text: x.nivel })),
+        h('p.au__voz', { text: T('esp2.au.voz', { voz: x.voz, lugar: x.variedad }) }),
+        h('p.au__et', { lang: 'es', text: x.etiquetas.join(' · ') }),
+        va.length ? h('p.au__va', { text: T('esp2.au.vaCon', { t: va.map(k => tituloDe(k)).join(', ') }) }) : null),
+      h('div.au__acc', null,
+        h('a.btn.btn--ghost.btn--sm', { href: url, target: '_blank', rel: 'noopener' }, ico('external-link'), h('span', { text: T('esp2.au.escuchar') }), h('span.visually-hidden', { text: ': ' + x.titulo })),
+        boton('btn--ghost btn--sm', 'copy', T('esp2.au.copiar'), { onclick: () => {
+          const texto = T('esp2.au.mensaje', { titulo: x.titulo, voz: x.voz, url, fuente: BA().fuente.nombre });
+          copiar(texto).then(() => avisar(T('panel.copiado'), true), () => avisar(T('panel.copiarFallo', { url }), false));
+        } })));
+  }
+  function bancoAudios() {
+    const f = BA().fuente;
+    const caja = h('div.au-banco');
+    const lista = h('div.au-niveles');
+    const pintar = () => {
+      lista.textContent = '';
+      const q = auTexto.trim().toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const sirve = x => (!auNivel || x.nivel === auNivel) && (!q || (x.titulo + ' ' + x.etiquetas.join(' ') + ' ' + x.variedad).toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q));
+      let hay = 0;
+      NIVELES.forEach(nv => {
+        const de = BA().lista.filter(x => x.nivel === nv && sirve(x));
+        if (!de.length) return;
+        hay += de.length;
+        lista.append(h('section.au-nivel', { 'aria-label': nv }, h('h3.au-nivel__h', null, h('span.nv-tag', { 'data-nv': nv, text: nv })), h('ul.au-lista', null, de.map(x => fichaAudio(x)))));
+      });
+      if (!hay) lista.append(vacio(T('esp2.au.nada')));
+    };
+    const selN = h('select', { id: 'au-nivel', onchange: ev => { auNivel = ev.target.value; pintar(); } },
+      h('option', { value: '', text: T('esp2.au.todos') }), NIVELES.map(nv => h('option', { value: nv, text: nv })));
+    selN.value = auNivel;
+    const buscar = h('input', { id: 'au-buscar', type: 'search', autocomplete: 'off', value: auTexto, placeholder: T('esp2.au.buscarEj'), oninput: ev => { auTexto = ev.target.value; pintar(); } });
+    caja.append(
+      h('p.au-fuente', null, h('span', { text: T('esp2.au.fuente') + ' ' }),
+        h('a', { href: f.url, target: '_blank', rel: 'noopener', text: f.nombre }), h('span', { text: ' · ' }),
+        h('a', { href: f.licenciaUrl, target: '_blank', rel: 'noopener license', text: f.licencia }), h('span', { text: '. ' + T('esp2.au.cita') })),
+      h('div.au-filtros', null,
+        h('div.field', null, h('label', { for: 'au-nivel', text: T('esp2.au.nivel') }), selN),
+        h('div.field', null, h('label', { for: 'au-buscar', text: T('esp2.au.buscar') }), buscar)),
+      lista);
+    pintar();
+    return caja;
   }
   /* el único formulario para dejar una tarea: estudiante + tablero con práctica */
   function formCrear() {
@@ -1038,11 +1095,15 @@
     };
     selE.addEventListener('change', () => llenarT(null));
     if (enfocar && alumno(enfocar)) selE.value = enfocar;
+    const sugAudio = h('div.au-sug', { 'aria-live': 'polite' });
+    const verAudio = () => { sugAudio.textContent = ''; const l = audiosDe(selT.value); if (l.length) sugAudio.append(h('p.au-sug__t', { text: T('esp2.au.sugerido') }), h('ul.au-lista', null, l.map(x => fichaAudio(x, true)))); };
+    selT.addEventListener('change', verAudio);
+    selE.addEventListener('change', verAudio);
     const desdeFicha = !!tareaPre;
-    llenarT(tareaPre); tareaPre = null; enfocar = null;
+    llenarT(tareaPre); tareaPre = null; enfocar = null; verAudio();
     const form = h('form.fs__form.te-nueva', { 'data-te-nueva': '', onsubmit: ev => { ev.preventDefault(); dejarTarea(alumno(selE.value), selT.value, btnT); } },
       h('div.field', null, h('label', { for: 'te-est', text: T('esp.te.estudiante') }), selE),
-      h('div.field', null, h('label', { for: 'te-tablero', text: T('esp.fi.tareaTablero') }), selT), btnT);
+      h('div.field', null, h('label', { for: 'te-tablero', text: T('esp.fi.tareaTablero') }), selT), btnT, sugAudio);
     if (desdeFicha) requestAnimationFrame(() => { window.scrollTo({ top: 0, behavior: 'auto' }); btnT.focus({ preventScroll: true }); });
     return form;
   }

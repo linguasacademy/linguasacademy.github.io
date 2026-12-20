@@ -401,3 +401,24 @@ main.panel .field input, main.panel .field select, .panel .field textarea, .pane
 [data-nv="C2"] { --lvl-bg: #f3e1ec; --lvl-ink: #7a2456; }
 .nv-tag[data-nv], main.panel .tb__niv[data-nv] { background: var(--lvl-bg); color: var(--lvl-ink); }
 .meta-al { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Banco de audios para las tareas (Tareas → Audios, revisión 20-dic-2026 paso 8) */
+.au-fuente { margin: 0 0 14px; font-size: 14px; color: var(--ink-2, #3b4650); }
+.au-fuente a { color: #1565b0; }
+.au-filtros { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 12px; margin-bottom: 8px; }
+.au-nivel { margin-top: 18px; }
+.au-nivel__h { margin: 0 0 8px; font-size: 16px; }
+.au-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.au { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid #d5dbe0; border-radius: 8px; background: #fff; }
+.au__txt { min-width: 0; }
+.au__txt p { margin: 0; }
+.au__tit { font-weight: 600; }
+.au__voz, .au__et, .au__va { font-size: 14px; color: #4b5863; margin-top: 2px !important; }
+.au__va { color: #2e7d32; }
+.au__acc { display: flex; flex-wrap: wrap; gap: 6px; flex: none; }
+.au-sug { grid-column: 1 / -1; flex-basis: 100%; width: 100%; }
+.au-sug__t { margin: 6px 0 8px; font-weight: 600; }
+@media (max-width: 640px) {
+  .au-filtros { grid-template-columns: 1fr; }
+  .au { flex-direction: column; align-items: stretch; }
+}
