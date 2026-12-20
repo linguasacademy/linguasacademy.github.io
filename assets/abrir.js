@@ -126,7 +126,9 @@
       chip.appendChild(volver);
       document.body.appendChild(chip);
       document.body.classList.add('con-sala');
-      /* sin botón «Estudiante» (Arley, 20 dic. 2026): ventanaEstudiante ya no se monta */
+      /* sin botón «Estudiante» (Arley, 20 dic. 2026). Pero «Continuar» desde Mi espacio (?con=<ficha>) sigue
+         apuntando la clase en su historial y la barra dice con quién es o si el avance no se guarda. */
+      if (q.get('con')) ventanaEstudiante(chip, true);
     }
 
     /* Los scripts se ejecutan EN ORDEN, esperando a que cargue cada uno con src antes de seguir.
@@ -173,7 +175,7 @@
      la misma clase; al recargar el tablero en las 4 horas siguientes se sigue usando esa clase. */
   const sinTildes = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
   const azar = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => '0123456789abcdefghijklmnopqrstuvwxyz'[x % 36]).join('');
-  function ventanaEstudiante(chip) {
+  function ventanaEstudiante(chip, sinBoton) {
     const CK_CLASE = 'la-clase-hoy:' + NOMBRE;
     const st = document.createElement('style');
     st.id = 'laEstStyle';
@@ -224,14 +226,14 @@
     quienes.className = 'la-quienes';
     quienes.setAttribute('data-la-estudiantes', '');
     quienes.setAttribute('aria-live', 'polite');
-    chip.appendChild(boton);
+    if (!sinBoton) chip.appendChild(boton);
     chip.appendChild(quienes);
     /* vivo.js repinta la barra (innerHTML) al mostrar «Abrir sala en vivo» o la sala: se vuelven a poner al final */
     /* No en la pregunta «¿Cerrar la sala?», que es solo de vivo.js. En la barra plegada vivo.js lo esconde con CSS. */
     if (typeof MutationObserver === 'function') new MutationObserver(() => {
       if (!chip.isConnected) return;
       if (chip.getAttribute('role') === 'alertdialog') return;
-      if (!chip.contains(boton)) chip.appendChild(boton);
+      if (!sinBoton && !chip.contains(boton)) chip.appendChild(boton);
       if (!chip.contains(quienes)) chip.appendChild(quienes);
     }).observe(chip, { childList: true });
 

@@ -250,7 +250,7 @@ CLAVE = "k" * 44
 def avance(browser, base):
     """La pestaña Agenda pasó a ser «Avance» (Preply agenda las clases): sin tableros a medias, lo explica.
     Lo demás de «Avance» está en avance_navegador.py."""
-    semilla(base, alumnos={"profe1": ALUMNOS}, claves={"a1-pase-por-favor": CLAVE})
+    semilla(base, alumnos={"profe1": ALUMNOS}, claves={"a1-en-el-cafe": CLAVE})
     ctx = tn.contexto(browser, base, PROFE)
     page = ctx.new_page()
     page.goto(base + "/panel.html#agenda")
@@ -265,10 +265,10 @@ def ficha(browser, base):
     """Tarea 6 · ficha del estudiante y notas privadas."""
     semilla(base, alumnos={"profe1": {"est1": dict(ALUMNOS["est1"], nivel="A2"), "est2": ALUMNOS["est2"]}},
             clases={"profe1": {
-                "c000000001": {"inicio": 1764000000000, "zona": "America/Bogota", "tablero": "a1-pase-por-favor", "estudiantes": {"est1": True}, "hecha": True, "nota": "Bien"},
+                "c000000001": {"inicio": 1764000000000, "zona": "America/Bogota", "tablero": "a1-en-el-cafe", "estudiantes": {"est1": True}, "hecha": True, "nota": "Bien"},
                 "c000000002": {"inicio": 1796000000000, "zona": "America/Bogota", "tablero": "a2-ayer-fui", "estudiantes": {"est1": True}}}},
             tareasPorProfe={"profe1": {"t000000001": True, "t000000002": True}},
-            tareas={"t000000001": {"dueno": "profe1", "tablero": "a1-pase-por-favor", "creada": 1764000000000,
+            tareas={"t000000001": {"dueno": "profe1", "tablero": "a1-en-el-cafe", "creada": 1764000000000,
                                    "entregas": {"est1": {"nombre": "Vale", "clave": "vale", "fecha": 1764100000000, "puntaje": {"aciertos": 7, "total": 8}, "lengua": "es",
                                                          "ejercicios": {"0": {"tipo": "elige", "aciertos": 4, "total": 4}, "1": {"tipo": "completa", "aciertos": 3, "total": 4}}}}},
                     "t000000002": {"dueno": "profe1", "tablero": "a2-ayer-fui", "creada": 1764200000000,
