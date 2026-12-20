@@ -30,7 +30,7 @@ except Exception:  # pragma: no cover
     print("SKIP: Playwright o cryptography no están instalados")
     sys.exit(77)
 
-PRUEBA, OTRO = "a1-en-el-cafe", "a2-ayer-fui"
+PRUEBA, OTRO = "a1-en-el-cafe", "a2-en-el-medico"
 CLAVE = os.urandom(32)
 CLAVE_TXT = base64.urlsafe_b64encode(CLAVE).decode().rstrip("=")
 
@@ -113,7 +113,8 @@ def main():
             expect(page.locator("[data-modo='entrar'] .lead")).not_to_contain_text("Ya usaste")
             ctx.close()
 
-            # 7 · teléfono: catálogo, aviso de entrar y portada sin desborde; la portada ofrece probar
+            # 7 · teléfono: catálogo, aviso de entrar y portada sin desborde; cada muestra de la portada lleva
+            #     a su tarjeta en el catálogo (primera auditoría, fase 2), donde está «Probar este tablero»
             ctx = contexto(browser, base, ancho=390, alto=844, movil=True)
             page = ctx.new_page()
             page.goto(base + "/tableros.html?idioma=es")
@@ -127,7 +128,7 @@ def main():
             assert ctas.count() >= 1
             for i in range(ctas.count()):
                 href = ctas.nth(i).get_attribute("href") or ""
-                assert re.fullmatch(r"[a-z0-9-]+\.html\?probar=1(&lang=\w+)?", href), href
+                assert re.fullmatch(r"tableros\.html\?nivel=[ABC][12](&lang=\w+)?#t-[a-z0-9-]+", href), href
                 assert ctas.nth(i).is_hidden() is False
             expect(ctas.first).to_contain_text("Probar este tablero")
             tn.sin_desborde(page, "portada 390")

@@ -8,7 +8,7 @@ Comprueba que la plantilla:
   · navega con botones, índice y teclado (← → y S), marca el progreso y abre/cierra la ventana;
   · guarda y sigue el estado con window.claude.use('db') (sala en vivo) y, sin él, avisa «Solo esta sesión»;
   · no se desborda a 390 ni a 1366 y apaga el movimiento con «reducir movimiento»;
-  · cifrada y abierta por su cargador (como un tablero publicado), se ve y se ajusta igual.
+  · cifrada y abierta por su cargador (como un tablero publicado), se ve igual y siempre al 100 % (sin zoom).
 Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
 """
 from __future__ import annotations
@@ -181,7 +181,9 @@ def main() -> int:
             page.on("pageerror", lambda e: errores.append(str(e)))
             page.goto(base + "/" + TABLERO + ".html")
             expect(page.locator("#lamina h2")).to_be_visible()
-            page.wait_for_function("getComputedStyle(document.getElementById('lamina')).zoom !== '1'")  # la plantilla pide el ajuste
+            page.wait_for_timeout(600)
+            zoom = page.evaluate("getComputedStyle(document.getElementById('lamina')).zoom")
+            assert zoom in ("1", "normal"), f"la lámina publicada tiene zoom {zoom} (regla de Arley: siempre al 100 %)"
             fondo = page.evaluate("getComputedStyle(document.querySelector('#lado .etiqueta')).backgroundColor")
             assert fondo not in ("rgba(0, 0, 0, 0)", ""), "publicada, la etiqueta de nivel pierde componentes.css"
             page.mouse.move(960, 4)  # en computador la barra aparece al acercar el ratón arriba (tablero-ajustes.js)
