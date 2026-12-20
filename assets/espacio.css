@@ -593,3 +593,4 @@ main.panel .fi__cab { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(
   .fx > [data-w] { grid-column: span 12 !important; }
   .fx-c { break-inside: avoid; border-color: #ccc; }
 }
+.tk__oral { display: grid; gap: 10px; } .tk__oral[hidden] { display: none; }

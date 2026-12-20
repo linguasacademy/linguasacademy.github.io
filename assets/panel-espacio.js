@@ -1100,7 +1100,7 @@
   }
   const leerRubrica = form => {
     const r = {};
-    form.querySelectorAll('fieldset.rub').forEach(fs => fs.querySelectorAll('input:checked').forEach(i => {
+    form.querySelectorAll('fieldset.rub').forEach(fs => !fs.closest('[hidden]') && fs.querySelectorAll('input:checked').forEach(i => {
       const d = fs.dataset.rub, k = i.name.split('-').pop(); (r[d] = r[d] || {})[k] = Number(i.value);
     }));
     return r;
@@ -1121,6 +1121,7 @@
     const esc = h('textarea', { id: id + '-e', rows: 3, maxlength: 1500, placeholder: T('esp.fi.comEscritoPh') });
     const ora = h('textarea', { id: id + '-o', rows: 3, maxlength: 1500, placeholder: T('esp.fi.comOralPh') });
     esc.value = b.e || ''; ora.value = b.o || '';
+    if (!String(x.reto || '').trim()) esc.placeholder = T('esp3.com.generalPh');
     /* borrador: lo escrito (y la rúbrica marcada) no se pierde si la ficha se vuelve a pintar o se cierra la página */
     let form;
     const guardar = () => { try {
@@ -1130,12 +1131,18 @@
     } catch (e) {} };
     esc.addEventListener('input', guardar); ora.addEventListener('input', guardar);
     const btn = boton('btn--primary btn--sm', 'send', T('esp.fi.comGuardar'), { type: 'submit' });
-    form = h('form.tk__com', { 'data-com': x.tarea, onsubmit: ev => { ev.preventDefault(); comentar(x, esc.value, ora.value, btn, form, leerRubrica(form)); } },
-      h('div.field', null, h('label', { for: id + '-e', text: T('esp.fi.comEscrito') }), esc),
-      rubricaCampo('e', id, b.r, guardar),
+    /* solo se pide valorar lo que la entrega trae (Arley, 20-dic): la parte oral aparece cuando llega su audio,
+       la rúbrica de escritura solo si hay texto; sin texto, el comentario es general */
+    const conTexto = !!String(x.reto || '').trim();
+    const oral = h('div.tk__oral', { hidden: '' },
       h('div.field', null, h('label', { for: id + '-o', text: T('esp.fi.comOral') }), ora),
-      rubricaCampo('o', id, b.r, guardar),
+      rubricaCampo('o', id, b.r, guardar));
+    form = h('form.tk__com', { 'data-com': x.tarea, onsubmit: ev => { ev.preventDefault(); comentar(x, esc.value, oral.hidden ? '' : ora.value, btn, form, leerRubrica(form)); } },
+      h('div.field', null, h('label', { for: id + '-e', text: conTexto ? T('esp.fi.comEscrito') : T('esp3.com.general') }), esc),
+      conTexto ? rubricaCampo('e', id, b.r, guardar) : null,
+      oral,
       btn);
+    form.mostrarOral = () => { oral.hidden = false; };
     const hayRub = b.r && Object.keys(b.r).length;
     return h('details.tk__plegar', { open: abierto || b.e || b.o || hayRub ? '' : null },
       h('summary.btn.btn--secondary.btn--sm', null, ico('send'), h('span', { text: T('esp.fi.comAbrir') })), form);
@@ -1358,9 +1365,11 @@
     li.dataset.corr = x.tarea;
     li.querySelector('.tk__que').prepend(h('a.tk__quien', { href: '#e=' + encodeURIComponent(a.uid), text: a.nombre || '—' }));
     const voz = h('div.tk__voz', { 'data-voz': x.tarea, hidden: '' }, h('span.tk__h', { text: T('esp.fi.audio') }));
-    if (x.quien) E.audioDe(x.tarea, x.quien).then(src => { if (!src) return; voz.append(h('audio', { controls: '', preload: 'metadata', src })); voz.hidden = false; }).catch(() => {});
+    const corr = hayComentario(x) ? comentarioHecho(x) : formComentario(x, abierto);
+    if (x.quien) E.audioDe(x.tarea, x.quien).then(src => { if (!src) return; voz.append(h('audio', { controls: '', preload: 'metadata', src })); voz.hidden = false;
+      const f = corr.querySelector && corr.querySelector('form.tk__com'); if (f && f.mostrarOral) f.mostrarOral(); }).catch(() => {});
     li.append(voz);
-    li.append(hayComentario(x) ? comentarioHecho(x) : formComentario(x, abierto));
+    li.append(corr);
     if (hayComentario(x)) li.append(h('div.btn-row.tk__otra', null, boton('btn--ghost btn--sm', 'rotate-ccw', T('esp2.otraEntrega'), {
       onclick: ev => dejarTarea(a, x.tablero, ev.currentTarget, true) })));
     return li;
