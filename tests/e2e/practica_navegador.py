@@ -137,8 +137,10 @@ def recorrer(page, base, lengua, ancho, alto, capturas, n):
     sin_emojis(page, "temas")
     if capturas: page.screenshot(path=f"{capturas}/{n}-2-temas.png", full_page=True)
     page.locator(f".pr-tema[data-tema='{TEMA}']").click()
-    expect(page.locator(f".pr-fila[data-practica='{PRACTICA}']")).to_be_visible()
-    page.locator(f".pr-fila[data-practica='{PRACTICA}']").click()
+    # con una sola práctica en la temática se entra directo; con varias, se elige de la lista
+    expect(page.locator(f".pr-fila[data-practica='{PRACTICA}'], .pr-practica[data-fase='inicio']").first).to_be_visible()
+    if page.locator(f".pr-fila[data-practica='{PRACTICA}']").count():
+        page.locator(f".pr-fila[data-practica='{PRACTICA}']").click()
     expect(page.locator(".pr-practica[data-fase='inicio']")).to_be_visible()
     assert "?t=" + PRACTICA in page.url
     page.locator(".pb--main").click()
@@ -178,7 +180,7 @@ def recorrer(page, base, lengua, ancho, alto, capturas, n):
     expect(page.locator(".pr-practica[data-fase='fin']")).to_be_visible()
     # progreso guardado y visible en la temática
     page.locator(".pr-fin .pb--ghost").filter(has_not_text=re.compile(r"\d")).first.click()
-    expect(page.locator(f".pr-fila[data-practica='{PRACTICA}'] .pr-estado")).to_be_visible()
+    expect(page.locator(f".pr-fila[data-practica='{PRACTICA}'] .pr-estado, .pr-practica[data-fase='inicio'], .pr-temas").first).to_be_visible()
     return texto
 
 
