@@ -1,0 +1,104 @@
+name: Respaldo
+
+# Copia diaria cifrada de Firebase (datos + reglas) a un bucket aparte, con alerta si desaparecen
+# muchos datos, y simulacro semanal de recuperación completa en el emulador (nunca en producción).
+# Guía: docs/seguridad/recuperacion.md
+
+on:
+  schedule:
+    - cron: '17 7 * * *'    # copia diaria, 02:17 en Colombia
+    - cron: '41 8 * * 1'    # simulacro de los lunes
+  push:
+    branches: [main]
+    paths:
+      - 'database.rules.json'
+      - 'herramientas/respaldo.py'
+      - 'herramientas/ensayo_recuperacion.py'
+      - 'tests/respaldo/**'
+      - '.github/workflows/respaldo.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: respaldo
+  cancel-in-progress: false
+
+jobs:
+  copia:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 7 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install --quiet cryptography
+      - name: ¿Está configurado?
+        id: listo
+        env:
+          RESPALDO_BUCKET: ${{ secrets.RESPALDO_BUCKET }}
+        run: |
+          if [ -z "$RESPALDO_BUCKET" ] || [ ! -f herramientas/respaldo_publico.pem ]; then
+            echo "::warning::Copias sin configurar: faltan el secreto RESPALDO_BUCKET o herramientas/respaldo_publico.pem (ver docs/seguridad/recuperacion.md)."
+            echo "ok=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=si" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Exportar, comprobar y vigilar
+        if: steps.listo.outputs.ok == 'si'
+        id: copia
+        env:
+          FIREBASE_RESPALDO_SA: ${{ secrets.FIREBASE_RESPALDO_SA }}
+          RESPALDO_GCS_SA: ${{ secrets.RESPALDO_GCS_SA }}
+          RESPALDO_BUCKET: ${{ secrets.RESPALDO_BUCKET }}
+        run: |
+          python3 herramientas/respaldo.py exportar --salida respaldos
+          lar=$(ls respaldos/*.lar); man=$(ls respaldos/*.manifiesto.json)
+          python3 herramientas/respaldo.py comprobar "$lar"
+          set +e; python3 herramientas/respaldo.py vigilar "$man" | tee vigilar.txt; codigo=${PIPESTATUS[0]}; set -e
+          echo "codigo=$codigo" >> "$GITHUB_OUTPUT"
+          # La copia se sube SIEMPRE, también con alerta: es la que hay que conservar.
+          python3 herramientas/respaldo.py subir "$lar" "$man"
+          [ "$codigo" = "0" ] || [ "$codigo" = "2" ]
+      - name: Abrir aviso si desaparecieron datos
+        if: steps.copia.outputs.codigo == '2'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/issues -f title="ALERTA: posible borrado masivo en Firebase ($(date -u +%F))" \
+            -f body="$(printf 'La copia diaria detectó una caída grande de datos frente a la anterior.\n\n```\n%s\n```\n\nNo borres nada. Sigue docs/seguridad/recuperacion.md (sección «Borrado masivo»). La copia anterior al borrado está en el bucket y no se puede eliminar durante el periodo de retención.' "$(cat vigilar.txt)")"
+          exit 1
+
+  simulacro:
+    if: github.event_name != 'schedule' || github.event.schedule == '41 8 * * 1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: python3 -m pip install --quiet cryptography
+      - name: Pruebas de la herramienta
+        run: python3 -m unittest discover -s tests/respaldo -v
+      - name: Emulador de la base (solo local)
+        run: |
+          npx --yes firebase-tools@latest setup:emulators:database
+          jar=$(ls ~/.cache/firebase/emulators/firebase-database-emulator-*.jar | tail -1)
+          nohup java -jar "$jar" --host 127.0.0.1 --port 9000 > emulador.log 2>&1 &
+          for i in $(seq 30); do curl -sf -H "Authorization: Bearer owner" "http://127.0.0.1:9000/.json?ns=x" >/dev/null && break; sleep 1; done
+      - name: Simulacro de desastre y recuperación completa
+        env:
+          FIREBASE_EMULADOR: 127.0.0.1:9000
+        run: python3 herramientas/ensayo_recuperacion.py

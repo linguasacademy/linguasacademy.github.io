@@ -25,6 +25,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pruebas de permisos (si fallan, no se publica nada)
+        run: node --test tests/e2e/permisos-reglas.test.mjs tests/e2e/tareas-reglas.test.mjs
       - run: python3 -m pip install --quiet cryptography
       - name: Publicar reglas
         env:

@@ -11,3 +11,8 @@ SELLO_PRIVADO*
 firebase-sa*.json
 *-firebase-adminsdk-*.json
 claves*.json
+
+# copias y claves privadas de respaldo: nunca al repositorio
+respaldos/
+*.lar
+RESPALDO_PRIVADO.pem
