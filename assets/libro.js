@@ -330,6 +330,18 @@
       });
     });
   }
+  /* 20-dic: aprieta el espacio (no la letra) de la página que no cabe */
+  function apretar() {
+    const d = DOB[estado.p]; if (!d) return;
+    d.querySelectorAll('.pag').forEach(function (p) {
+      p.classList.remove('ap1', 'ap2');
+      if (p.scrollHeight > p.clientHeight + 1) p.classList.add('ap1');
+      if (p.scrollHeight > p.clientHeight + 1) p.classList.add('ap2');
+    });
+  }
+  Dc.addEventListener('libro:pintado', function () { requestAnimationFrame(apretar); });
+  W.addEventListener('resize', apretar);
+  W.addEventListener('load', apretar);
   Dc.addEventListener('libro:pintado', function () { requestAnimationFrame(colocarPuntos); });
   W.addEventListener('resize', colocarPuntos);
   W.addEventListener('load', colocarPuntos);

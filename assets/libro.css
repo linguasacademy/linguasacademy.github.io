@@ -160,3 +160,16 @@ body.alumno .solo-profe{display:none!important}
  .lista2,.tarjetas,.amarillo.c3{grid-template-columns:1fr}
 }
 .cred{display:none!important} /* Arley 20-dic-2026: solo la imagen, sin crédito visible */
+/* 20-dic: si una página no cabe (letra de Windows), se aprieta el espacio, nunca la letra */
+.pag.ap1{padding-top:12px;padding-bottom:24px;gap:8px}
+.pag.ap1 .ej{gap:5px}
+.pag.ap1 .lista1{gap:3px}
+.pag.ap1 .sn{gap:3px 10px}
+.pag.ap1 .lista2{gap:6px 16px}
+.pag.ap1 .globos{gap:8px 14px}
+.pag.ap1 .caja-blanca{padding:8px 14px;gap:5px}
+.pag.ap1 .guion{padding:6px 12px;gap:3px}
+.pag.ap2{line-height:1.3}
+.pag.ap2 .amarillo{padding:8px 12px}
+.pag.ap2 .sn .op{min-height:28px}
+.pag.ap2 .hueco{height:28px}
