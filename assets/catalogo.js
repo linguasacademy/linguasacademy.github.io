@@ -16,7 +16,12 @@
               El título y la descripción no se traducen: son contenido del curso. La nota sí.
    foto       URL base de la foto de portada en images.unsplash.com, sin parámetros (el catálogo añade ?auto=format&fit=crop&w=…)
               Solo fotos reales con licencia libre (Unsplash gratuitas, nunca Unsplash+ ni IA); idealmente la misma de la Introducción o la lectura
-   fotoAutor  autor de la foto (dato interno; el sitio no muestra créditos de fotos)
+   fotoAutor  autor de la foto (no sale en el tablero; el profe lo ve en «Para preparar la clase»)
+   Solo para el profe (Arley, 20-dic-2026: nunca en el tablero; el catálogo los muestra plegados en «Para preparar la clase»
+   y la ficha del estudiante muestra el objetivo del tablero sugerido). Todos opcionales, en español:
+   objetivo   «al terminar puede…» de la ficha previa, sin las palabras «al terminar puede», p. ej. "pedir en un café y preguntar cuánto cuesta"
+   paraProfe  notas breves para preparar la clase (qué conviene llevar, dónde suelen fallar)
+   fuentes    lista de { texto, url (https), fecha } de lecturas, noticias, audios y videos usados, con la fecha de publicación o consulta
    fotoPagina página de la foto en unsplash.com (dato interno)
    fotoAlt    texto alternativo en español: qué se ve en la foto
    Si falta la foto o no carga, la tarjeta muestra el color suave del nivel con el título. */

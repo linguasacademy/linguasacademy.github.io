@@ -421,7 +421,9 @@
       h('h4.fs__sub', { text: T('esp.fi.sugerido') }),
       sug.tablero ? h('div.tb.tb--sug', { 'data-sugerido': sug.tablero, 'data-nivel': nivelDe(sug.tablero) || null },
         h('span.tb__niv', { text: nivelDe(sug.tablero) || '·', 'aria-hidden': 'true' }),
-        h('div.tb__que', null, tituloTablero(sug.tablero, null, { class: 'tb__t' }), h('span.tb__meta', { text: sug.porque })),
+        h('div.tb__que', null, tituloTablero(sug.tablero, null, { class: 'tb__t' }), h('span.tb__meta', { text: sug.porque }),
+          /* objetivo del tablero, solo para el profe (Arley, 20-dic-2026) */
+          P.CAT[sug.tablero] && P.CAT[sug.tablero].objetivo ? h('span.tb__meta', { 'data-objetivo': '', text: T('cat.prep.objetivo') + ': ' + P.CAT[sug.tablero].objetivo }) : null),
         h('div.tb__acc', null, h('a.btn.btn--primary.btn--sm', { href: sug.tablero + '.html?con=' + encodeURIComponent(uid) },
           ico('play'), h('span', { text: T(sug.continuar ? 'esp.med.continuar' : 'esp.fi.sugAbrir') })),
           (window.PRACTICA_INDICE || []).includes(sug.tablero) ? h('a.btn.btn--secondary.btn--sm', { href: '#tareas', 'data-sug-tarea': '',

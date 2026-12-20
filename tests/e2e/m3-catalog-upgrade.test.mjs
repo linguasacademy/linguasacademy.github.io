@@ -352,3 +352,14 @@ test('M3: CSS tokens in assets/site.css and scoped rules in tableros.html are pr
     assert.ok(tablerosHtml.includes(cls), `missing ${cls} in tableros.html`);
   }
 });
+
+test('Para preparar la clase: el profe ve objetivo, notas y fuentes plegados; el visitante no (Arley 20-dic-2026)', async () => {
+  const env = await bootTableros();
+  const { document, window } = env;
+  const conFoto = window.CATALOGO.filter(t => t.idioma === 'es' && t.foto && t.fotoAutor);
+  const preps = document.querySelectorAll('.t__prep');
+  assert.ok(preps.length >= conFoto.length, 'cada tablero con foto acreditada tiene su bloque');
+  assert.match(preps[0].textContent, /Unsplash/);
+  const pub = await bootPublico();
+  assert.equal(pub.document.querySelectorAll('.t__prep').length, 0, 'el visitante no lo ve');
+});
