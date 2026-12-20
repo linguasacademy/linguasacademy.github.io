@@ -730,3 +730,9 @@ body.pr-v2 .pr-practica .pr-op--foto img { max-height: 26vh; }
 .pr-grab__oir { width: 100%; max-width: 420px; }
 .pr-grab__nota { margin: 0; font-size: 15px; color: #5f6368; }
 .pr-grab__nota:empty { display: none; }
+/* aviso (pista, error, acierto) que flota sobre la barra de abajo: nada se mueve (Arley 20-dic-2026) */
+body.pr-v2 .pr-fase--fbflota { position: relative; }
+body.pr-v2 .pr-fase--fbflota > .pr-fb { position: absolute; left: 0; right: 300px; bottom: 14px; margin: 0; z-index: 4; pointer-events: none; }
+body.pr-v2 .pr-fase--fbflota > .pr-fb .pr-fb__caja { pointer-events: auto; padding: 10px 14px; box-shadow: 0 6px 18px -8px rgba(0,0,0,.35); }
+body.pr-v2 .pr-fase--fbflota > .pr-fb .pr-fb__ico { width: 26px; height: 26px; }
+@media (max-width: 559px) { body.pr-v2 .pr-fase--fbflota > .pr-fb { right: 0; } }

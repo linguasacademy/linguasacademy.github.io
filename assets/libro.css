@@ -159,3 +159,4 @@ body.alumno .solo-profe{display:none!important}
  .flecha{position:fixed;top:auto;bottom:14px;transform:none}
  .lista2,.tarjetas,.amarillo.c3{grid-template-columns:1fr}
 }
+.cred{display:none!important} /* Arley 20-dic-2026: solo la imagen, sin crédito visible */

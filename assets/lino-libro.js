@@ -447,7 +447,7 @@ function rAventura(root,cfg){
       if(q.k==='aro'){cx.strokeStyle=T_.luz;cx.globalAlpha=1-k;cx.lineWidth=3;cx.beginPath();cx.arc(X(q.x),Y(q.y),TS*(.45+k*.6),0,7);cx.stroke();cx.globalAlpha=1;continue}
       q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=(q.k==='gota'?18:q.k==='polvo'?-1:2)*dt;
       cx.globalAlpha=1-k;cx.fillStyle=q.k==='chispa'?(i%2?'#EDB03B':T_.luz):q.k==='gota'?T_.agua:q.k==='gris'?'#8A948E':'rgba(255,255,255,.9)';cx.beginPath();cx.arc(X(q.x),Y(q.y),TS*(q.k==='polvo'?.09+k*.08:.07),0,7);cx.fill();cx.globalAlpha=1}}
-  let ult=0,acum=0;
+  let ult=0,acum=0,pX=P.x,pY=P.y;
   function cuadro(t){
     if(!root.isConnected)return;requestAnimationFrame(cuadro);
     if(wrap.offsetParent===null||!medir()){ult=t;return}
@@ -455,17 +455,19 @@ function rAventura(root,cfg){
     const activo=S.fase==='juego'&&S.reto==null;
     const ahora=(Date.now()/1000)%100000;
     if(activo&&(piloto()||!remoto)){acum+=dt;tJ=ahora-acum}else tJ=ahora;
-    if(activo){if(piloto()||!remoto){while(acum>=1/120){fisica(1/120);acum-=1/120}if(piloto()&&(Math.abs(P.vx)>.05||Math.abs(P.vy)>.05||!P.suelo))enviaPos(false);else if(piloto())enviaPos(true)}else seguir(dt)}
+    let al=1;if(activo){if(piloto()||!remoto){while(acum>=1/120){pX=P.x;pY=P.y;fisica(1/120);acum-=1/120}al=Math.min(1,acum*120);if(piloto()&&(Math.abs(P.vx)>.05||Math.abs(P.vy)>.05||!P.suelo))enviaPos(false);else if(piloto())enviaPos(true)}else seguir(dt)}
     /* animación de Lino: resorte para aplastar y estirar */
     est.sqv+=((1-est.sq)*260-est.sqv*16)*dt;est.sq+=est.sqv*dt;if(reduce)est.sq=1;
     if(!P.suelo&&P.vy<-1)est.sq=Math.max(est.sq,1.06);
     est.fase+=Math.abs(P.vx)*dt*2.4;est.pata=P.suelo?Math.sin(est.fase*Math.PI)*Math.min(1,Math.abs(P.vx)/3):.6;
     est.ala=P.suelo?0:(reduce?-.3:Math.sin(tiempo*22)*.45-.2);est.rot=reduce?0:Math.max(-.12,Math.min(.12,P.vx*.012))*(P.f||1);
     /* cámara suave con mirada adelante */
-    const vw=dW/TS,vh=dH/TS,tx=Math.max(0,Math.min(M.W-vw,P.x-vw*.4+P.f*1.2)),ty=Math.max(0,Math.min(M.H-vh,P.y-vh*.62));
+    /* dibuja entre el paso de física anterior y el actual: sin tirones a 75, 120 o 144 Hz */
+    if(Math.abs(P.x-pX)>1.5||Math.abs(P.y-pY)>1.5){pX=P.x;pY=P.y}const RX=pX+(P.x-pX)*al,RY=pY+(P.y-pY)*al;
+    const vw=dW/TS,vh=dH/TS,tx=Math.max(0,Math.min(M.W-vw,RX-vw*.4+P.f*1.2)),ty=Math.max(0,Math.min(M.H-vh,RY-vh*.62));
     if(!camIni){cam.x=tx;cam.y=ty;camIni=true}const k=1-Math.exp(-dt*(reduce?20:5));cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*(1-Math.exp(-dt*3.5));
     cx.setTransform(dpr,0,0,dpr,0,0);fondo();mundo();
-    const x=(P.x-cam.x)*TS,y=(P.y-cam.y)*TS;cx.fillStyle='rgba(30,63,47,.18)';cx.beginPath();cx.ellipse(x,(Math.floor(P.y+.001)>=M.H?y:y)+2,TS*.3*(P.suelo?1:.7),TS*.06,0,0,7);if(P.suelo)cx.fill();
+    const x=(RX-cam.x)*TS,y=(RY-cam.y)*TS;cx.fillStyle='rgba(30,63,47,.18)';cx.beginPath();cx.ellipse(x,(Math.floor(P.y+.001)>=M.H?y:y)+2,TS*.3*(P.suelo?1:.7),TS*.06,0,0,7);if(P.suelo)cx.fill();
     lino(x,y+TS*.1,TS*1.18,P.f||1);particulas(dt)}
 
   pintar();requestAnimationFrame(cuadro);

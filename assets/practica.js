@@ -895,8 +895,8 @@
     var hint = txt(ctx.it && ctx.it.h);
     if (!hint) return null;
     var b = boton(t('b.pista'), 'pb--ghost', function () {
+      b.disabled = true; b.style.visibility = 'hidden'; /* guarda su lugar: la barra no cambia de alto */
       mostrarFb(ctx, 'pista', null);
-      b.remove();
     }, 'lightbulb');
     b.classList.add('pr-pista-btn');
     return b;
@@ -928,6 +928,21 @@
     }
     caja.appendChild(cuerpo);
     fb.appendChild(caja);
+    flotarFb(ctx);
+  }
+  /* piel 2 (Arley 20-dic-2026: «cuando le doy clic en pista… mueve todo»): el aviso flota sobre la barra
+     de abajo y no empuja nada. En el celular, los botones ocupan la barra y el aviso va justo encima. */
+  function flotarFb(ctx) {
+    var fb = ctx.fb, ac = ctx.acciones, fase = fb && fb.parentNode;
+    if (!fase || !D.body.classList.contains('pr-v2') || ac.parentNode !== fase) return;
+    fase.classList.add('pr-fase--fbflota');
+    var pon = function () {
+      if (W.innerWidth >= 560) { fb.style.bottom = ''; return; }
+      var pb = ac.querySelector('.pr-pista-btn');
+      /* en el celular la pista ocupa la fila de su botón (ya oculto); si no hay, va encima de la barra */
+      fb.style.bottom = pb && pb.offsetParent === fase ? (fase.clientHeight - pb.offsetTop - pb.offsetHeight) + 'px' : (ac.offsetHeight + 8) + 'px';
+    };
+    pon(); W.requestAnimationFrame(pon);
   }
   function cerrarItem(ctx, ok, info, resp) {
     P.cerrado = true;
@@ -945,7 +960,7 @@
       registrar(P.ej, ctx.idx, false, resp, info.correcta, false);
       P.intento = 1;
       mostrarFb(ctx, 'casi', info);
-      var pb = ctx.acciones.querySelector('.pr-pista-btn'); if (pb) pb.remove();
+      var pb = ctx.acciones.querySelector('.pr-pista-btn'); if (pb) { pb.disabled = true; pb.style.visibility = 'hidden'; }
       return false;
     }
     cerrarItem(ctx, false, info, resp);
