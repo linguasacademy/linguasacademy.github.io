@@ -364,7 +364,7 @@ test('Tier 5 assets/fb.js: carga dedup/onerror/retry/existing-unloaded, conTiemp
 // =====================================================================
 // 4. assets/auth.js Tests
 // =====================================================================
-test('Tier 5 assets/auth.js: solicitar truncation/fallback, salir sessionStorage, entrar, conGoogle popup-blocked, completarSolicitud, solicitudes, decidir, motivo', async () => {
+test('Tier 5 assets/auth.js: solicitar truncation/fallback, salir sessionStorage, entrar, conGoogle popup-blocked, crearFicha, solicitudes, decidir, motivo', async () => {
   const fbMock = createFirebaseMock({
     currentUser: { uid: 'anon0', isAnonymous: true, provider: 'anonymous' },
     dbData: {
@@ -419,9 +419,9 @@ test('Tier 5 assets/auth.js: solicitar truncation/fallback, salir sessionStorage
   assert.equal(saved.idioma, 'es');
   assert.equal(saved.estado, 'pendiente');
 
-  // completarSolicitud()
-  const comp = await LA.completarSolicitud({ nombre: 'Nombre Editado', idioma: 'en', mensaje: 'Bio' });
-  assert.equal(comp.nombre, 'Nombre Editado');
+  // crearFicha() (sustituyó a completarSolicitud: la ficha del profe con sus idiomas)
+  await LA.crearFicha({ nombre: 'Nombre Editado', idiomas: ['en'] });
+  assert.equal(fbMock.getRaw('profes/' + createdUser.uid).nombre, 'Nombre Editado');
   assert.equal(fbMock.getRaw('profes/' + createdUser.uid).idioma, 'en');
 
   // entrar()

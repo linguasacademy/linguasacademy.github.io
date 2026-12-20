@@ -1,0 +1,56 @@
+name: Publicar
+
+# Publica el sitio en GitHub Pages SOLO si pasan la verificación y las pruebas.
+# Requiere: Settings → Pages → Build and deployment → Source = «GitHub Actions».
+# (Con «Deploy from a branch» GitHub publica main sin mirar este flujo.)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verificación del repositorio
+        run: python3 herramientas/verificar.py
+      - name: Pruebas automáticas
+        run: node --test tests/e2e/*.test.mjs
+
+  desplegar:
+    needs: verificar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar el sitio (sin archivos internos)
+        run: |
+          mkdir _site
+          tar --exclude=./.git --exclude=./.claude --exclude=./.githooks --exclude=./tests --exclude=./_site -cf - . | tar -xf - -C _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: despliegue
+        uses: actions/deploy-pages@v4

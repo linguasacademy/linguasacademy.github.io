@@ -209,6 +209,7 @@ class MockNode {
     return idx >= 0 ? (this.parentNode.childNodes[idx + 1] || null) : null;
   }
   appendChild(node) {
+    if (node.nodeType === 11) { for (const ch of [...node.childNodes]) this.appendChild(ch); return node; }
     if (node.parentNode) node.parentNode.removeChild(node);
     node.parentNode = this;
     this.childNodes.push(node);
@@ -219,6 +220,7 @@ class MockNode {
   }
   insertBefore(node, ref) {
     if (!ref) return this.appendChild(node);
+    if (node.nodeType === 11) { for (const ch of [...node.childNodes]) this.insertBefore(ch, ref); return node; }
     if (node.parentNode) node.parentNode.removeChild(node);
     const idx = this.childNodes.indexOf(ref);
     if (idx === -1) return this.appendChild(node);
@@ -270,6 +272,13 @@ class MockNode {
   }
   remove() {
     if (this.parentNode) this.parentNode.removeChild(this);
+  }
+  append(...nodes) {
+    for (const n of nodes) this.appendChild(typeof n === 'string' ? this.ownerDocument.createTextNode(n) : n);
+  }
+  prepend(...nodes) {
+    const first = this.firstChild;
+    for (const n of nodes) this.insertBefore(typeof n === 'string' ? this.ownerDocument.createTextNode(n) : n, first);
   }
   replaceChildren(...nodes) {
     while (this.childNodes.length > 0) {
@@ -494,6 +503,14 @@ export class MockDocument extends MockNode {
   createElement(tag) { return new MockElement(tag, this); }
   createTextNode(text) { return new MockTextNode(text, this); }
   createComment(text) { return new MockComment(text, this); }
+  createDocumentFragment() { const f = new MockElement('#fragment', this); f.nodeType = 11; return f; }
+  createTreeWalker(root, whatToShow = 0xFFFFFFFF) {
+    const lista = [];
+    const ver = n => (n.nodeType === 1 && (whatToShow & 1)) || (n.nodeType === 3 && (whatToShow & 4));
+    (function rec(n) { for (const ch of n.childNodes || []) { if (ver(ch)) lista.push(ch); rec(ch); } })(root);
+    let i = -1;
+    return { root, currentNode: root, nextNode() { i++; this.currentNode = lista[i] || null; return this.currentNode; } };
+  }
   importNode(node, deep = false) {
     const clone = node.cloneNode(deep);
     const reown = n => {
@@ -754,6 +771,7 @@ export function createFirebaseMock(options = {}) {
       get currentUser() { return appUser; },
       set currentUser(u) { appUser = u; },
       async setPersistence() {},
+      async getRedirectResult() { return { user: null }; },
       onAuthStateChanged(cb) {
         appAuthListeners.add(cb);
         queueMicrotask(() => {

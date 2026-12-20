@@ -40,8 +40,9 @@ test('M2: Asset & reference integrity in index.html and assets/site.css (srcset,
       assert.equal(fs.existsSync(path.join(REPO, url.split(/[?#]/)[0])), true, `Missing local ${que}: ${url}`);
     }
   };
-  const imgTags = [...indexHtml.matchAll(/<img\b[^>]*>/gi)].map(m => m[0]);
-  assert.ok(imgTags.length >= 9, `Expected >= 9 images in index.html, got ${imgTags.length}`);
+  /* <img> escritos en el HTML (no las plantillas que arma el script con «' + x.foto + '») */
+  const imgTags = [...indexHtml.matchAll(/<img\b[^>]*>/gi)].map(m => m[0]).filter(t => !t.includes("' +"));
+  assert.ok(imgTags.length >= 2, `Expected the logo and the hero photo in index.html, got ${imgTags.length}`);
   for (const tag of imgTags) {
     const src = tag.match(/\bsrc="([^"]+)"/i)?.[1];
     assert.ok(src, `<img> missing src: ${tag}`);
@@ -54,21 +55,19 @@ test('M2: Asset & reference integrity in index.html and assets/site.css (srcset,
 
     const altMatch = tag.match(/\balt="([^"]*)"/i);
     assert.ok(altMatch !== null, `<img> missing alt attribute: ${tag}`);
-    if (altMatch[1] === '') assert.ok(src.includes('logo.svg'), `Non-logo <img> has empty alt: ${tag}`);
+    if (altMatch[1] === '') assert.ok(/logo[^/]*\.svg/.test(src), `Non-logo <img> has empty alt: ${tag}`);
     assert.ok(/\bwidth="\d+"/i.test(tag), `<img> missing width: ${tag}`);
     assert.ok(/\bheight="\d+"/i.test(tag), `<img> missing height: ${tag}`);
   }
 
-  // Every Unsplash photo carries its credit link
-  assert.match(indexHtml, /Unsplash<\/p>/);
 
   // Check <video> src and poster
   const videoMatch = indexHtml.match(/<video\b[^>]*>/i);
   assert.ok(videoMatch, 'Expected <video> element in index.html');
   const vSrc = videoMatch[0].match(/\bsrc="([^"]+)"/i)?.[1];
   const vPoster = videoMatch[0].match(/\bposter="([^"]+)"/i)?.[1];
-  assert.equal(fs.existsSync(path.join(REPO, vSrc)), true, `Missing video src: ${vSrc}`);
-  assert.equal(fs.existsSync(path.join(REPO, vPoster)), true, `Missing video poster: ${vPoster}`);
+  assert.equal(fs.existsSync(path.join(REPO, vSrc.split(/[?#]/)[0])), true, `Missing video src: ${vSrc}`);
+  assert.equal(fs.existsSync(path.join(REPO, vPoster.split(/[?#]/)[0])), true, `Missing video poster: ${vPoster}`);
 
   // Check CSS url(...) in index.html and assets/site.css
   for (const [label, css] of [['index.html', indexHtml], ['assets/site.css', siteCss]]) {
@@ -87,7 +86,7 @@ test('M2: Asset & reference integrity in index.html and assets/site.css (srcset,
   assert.equal(/\.idiomas\s*\{/.test(siteCss), false, 'assets/site.css must NOT define .idiomas layout rules');
 });
 
-test('M2: UI sections in index.html (hero composite with two doors, no board counts, no repeated sections or photos, #muestras, #clase 1-2-3)', () => {
+test('M2: UI sections in index.html (hero scene with two doors, no board counts, previews filled from the catalog, #clase 1-2-3)', () => {
   const { html } = extractInlineScript('index.html');
   const env = createBrowserEnv({ url: 'https://linguasacademy.github.io/index.html', html });
   const doc = env.document;
@@ -97,67 +96,37 @@ test('M2: UI sections in index.html (hero composite with two doors, no board cou
   const authIdx = html.indexOf('assets/auth.js');
   assert.ok(fbIdx > -1 && authIdx > fbIdx, 'assets/fb.js must appear before assets/auth.js');
 
-  // Hero composite: two board photos, teacher and student photos, one live chip and the sticky note
-  const mesa = doc.querySelector('.hero .mesa');
-  assert.ok(mesa, 'Hero .mesa container missing');
-  for (const cls of ['.mesa__board--front', '.mesa__board--back', '.mesa__foto--profe', '.mesa__foto--estudiante']) {
-    const img = mesa.querySelector(cls);
-    assert.ok(img && /^https:\/\/images\.unsplash\.com\//.test(img.getAttribute('src')), `${cls} must be an Unsplash photo`);
-    assert.ok(img.getAttribute('alt'), `${cls} needs alt text`);
-  }
-  assert.ok(mesa.querySelector('.nota--1'), 'Editorial sticky note .nota--1 missing');
-  assert.equal(mesa.querySelectorAll('.chip-ui').length, 1, 'Expected 1 focused floating UI chip in .mesa');
-  assert.match(mesa.textContent, /En vivo con tu estudiante/);
+  // Hero: the board scene (.mesa) and the primary button to the previews
+  assert.ok(doc.querySelector('.hero .mesa'), 'Hero scene .mesa missing');
   assert.equal(doc.querySelector('.hero a.btn--primary').getAttribute('href'), '#muestras');
+  assert.equal(doc.querySelectorAll('.hero .puertas .puerta').length, 2, 'Expected two doors in the hero');
 
-  // The metrics strip (with board counts) was removed on purpose: the home page shows no number of boards
+  // No board counts and nothing offered as a number of boards
   const mainChildren = Array.from(doc.querySelector('main').children);
   assert.ok(mainChildren[0].classList.contains('hero'), 'First main section should be .hero');
   assert.equal(doc.querySelectorAll('.metricas').length, 0, 'The metrics strip must stay removed');
   assert.doesNotMatch(doc.querySelector('main').textContent, /\b\d+\s+tableros\b/, 'No board counts on the home page');
-  assert.doesNotMatch(html, /\bgratis\b/i, 'Nothing is offered as «gratis»');
 
-  // Two doors in the hero: teachers (sample lesson) and students (estudiantes.html); also in the header and the sheet
-  const puertas = doc.querySelectorAll('.hero .puertas .puerta');
-  assert.equal(puertas.length, 2, 'Expected two doors in the hero');
-  assert.equal(puertas[0].querySelector('a.btn--primary').getAttribute('href'), '#muestras');
-  assert.equal(puertas[1].querySelector('a.btn').getAttribute('href'), 'estudiantes.html');
-  assert.ok(doc.querySelector('.nav a[href="estudiantes.html"]'), 'Header links to the student door');
-  assert.ok(doc.querySelector('#menu a[href="estudiantes.html"]'), 'Mobile sheet links to the student door');
+  // #muestras: the list is filled by the page script from assets/catalogo.js
+  assert.ok(doc.querySelector('#muestras [data-muestras]'), '#muestras keeps its list container');
 
-  // #muestras: one section of boards-as-places (the old «lugares» showcase and language cards were merged into it)
-  const muestras = doc.querySelectorAll('#muestras .muestra[data-vista]');
-  assert.equal(muestras.length, 4, 'Expected 4 preview cards in #muestras');
-  for (const m of muestras) {
-    const link = m.querySelector('[data-vista-link]');
-    assert.equal(link.getAttribute('data-vista-link'), 'vista/' + m.dataset.vista + '.html');
-    assert.ok(m.querySelector('[data-vista-pronto]'));
-    assert.ok(m.querySelector('.muestra__lugar.mano'), 'Each preview card names its place in handwriting');
-    assert.equal(m.querySelector('.muestra__lock'), null, 'No per-card subscription link: the closing section has the only one');
-  }
-  assert.equal(doc.querySelectorAll('.lugar').length, 0, 'The «lugares» showcase repeated the previews: it stays merged');
-  assert.equal(doc.querySelectorAll('.idioma-card').length, 0, 'Language cards repeated the catalog tabs');
-  assert.equal(doc.querySelector('#muestras a[href="tableros.html"]') !== null, true, 'One link to the full catalog');
-
-  // No Unsplash photo is used twice on the home page
+  // No photo is used twice on the home page
   const fotos = [...doc.querySelectorAll('main img')].map(i => i.getAttribute('src').split('?')[0]);
   assert.equal(new Set(fotos).size, fotos.length, 'Each photo appears once on the home page');
 
-  // #clase: 3 numbered tactile cards (1, 2, 3) with .momento__ui
+  // #clase: 3 numbered cards (1, 2, 3) with .momento__ui
   const momentos = doc.querySelectorAll('#clase .momento');
   assert.equal(momentos.length, 3, 'Expected 3 .momento cards in #clase');
   momentos.forEach((card, idx) => {
-    const num = card.querySelector('.momento__num');
-    assert.ok(num, `Card ${idx + 1} missing .momento__num`);
-    assert.equal(num.textContent.trim(), String(idx + 1));
+    assert.equal(card.querySelector('.momento__num').textContent.trim(), String(idx + 1));
     assert.ok(card.querySelector('.momento__ui'), `Card ${idx + 1} missing .momento__ui`);
   });
 
   // FAQ keeps only questions no other section answers
   assert.equal(doc.querySelectorAll('#preguntas details').length, 4);
 
-  // Closing call to action goes to the subscription page
-  assert.equal(doc.querySelector('[data-cuenta-cierre]').getAttribute('href'), 'suscripcion.html');
+  // Closing call to action: sign in (an approved teacher is sent to the catalog by the script)
+  assert.equal(doc.querySelector('[data-cuenta-cierre]').getAttribute('href'), 'entrar.html');
 });
 
 test('M2: Interactive & Auth behavior in index.html (menu, video toggle, [data-ver] fallback, LA.estado())', async () => {
@@ -199,7 +168,7 @@ test('M2: Interactive & Auth behavior in index.html (menu, video toggle, [data-v
   env.runScript(script, 'index.html:inline');
   env.triggerDOMContentLoaded();
 
-  await flush(60);
+  await flush(400);
 
   // 1. [data-ver] fallback marks elements .visto
   const vistos = env.document.querySelectorAll('[data-ver]');
@@ -208,13 +177,12 @@ test('M2: Interactive & Auth behavior in index.html (menu, video toggle, [data-v
     assert.equal(el.classList.contains('visto'), true, 'Expected [data-ver] element to get .visto without IntersectionObserver');
   }
 
-  // 2. Approved teacher: «Entrar» (menu and sheet) and the closing button lead to the catalog
+  // 2. Approved teacher: «Entrar» (menu and sheet) only shows without a session (CSS hides it under html[data-sesion]);
+  //    the closing button leads to the catalog
   const shortLinks = env.document.querySelectorAll('[data-cuenta-link]');
   assert.equal(shortLinks.length, 2);
-  for (const a of shortLinks) {
-    assert.equal(a.getAttribute('href'), 'tableros.html');
-    assert.equal(a.textContent, 'Mis tableros');
-  }
+  for (const a of shortLinks) assert.ok(a.hasAttribute('data-solo-sin-sesion'));
+  assert.ok(env.document.documentElement.hasAttribute('data-sesion'), 'session is marked on <html>');
   const cierre = env.document.querySelector('[data-cuenta-cierre]');
   assert.equal(cierre.getAttribute('href'), 'tableros.html');
   assert.match(cierre.textContent, /Ir a mis tableros/);

@@ -1,7 +1,9 @@
 name: Verificar repositorio
 
+# En main lo hace «Publicar» (verifica y solo entonces despliega). Aquí: ramas y PR.
 on:
   push:
+    branches-ignore: [main]
   pull_request:
 
 jobs:
@@ -11,9 +13,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.x'
+          python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
       - name: Ejecutar verificación
         run: python3 herramientas/verificar.py
+      - name: Pruebas automáticas
+        run: node --test tests/e2e/*.test.mjs

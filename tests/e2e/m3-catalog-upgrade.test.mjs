@@ -156,7 +156,7 @@ test('M3: Language tabs render 4:3 SVG flags, CEFR range (no board counts), chev
 
   /* sin cantidades de tableros: solo «En preparación» cuando un idioma aún no tiene ninguno */
   const expectedCounts = { es: '', en: 'En preparación', pt: 'En preparación' };
-  const expectedRango = { es: 'A1–C2 (C1 y C2, pronto)', en: 'A1–C2', pt: 'A1–C2' };
+  const expectedRango = { es: 'A1–C2', en: 'A1–C2', pt: 'A1–C2' };
   for (const lang of ['es', 'en', 'pt']) {
     const tab = document.getElementById('i-' + lang);
     assert.ok(tab, `missing #i-${lang}`);
@@ -194,12 +194,12 @@ test('M3: Language tabs render 4:3 SVG flags, CEFR range (no board counts), chev
   assert.equal(window.sessionStorage.getItem('la-catalogo'), 'tableros.html');
 });
 
-test('M3: All 49 cards and .nivel sections carry matching data-nivel CEFR attributes (C1 and C2 shown as «pronto»)', async () => {
+test('M3: Every catalog card and .nivel section carries matching data-nivel CEFR attributes', async () => {
   const env = await bootTableros();
   const { document, window } = env;
 
-  const catalog = window.CATALOGO;
-  assert.equal(catalog.length, 49);
+  const catalog = window.CATALOGO.filter(t => t.idioma === 'es');
+  assert.ok(catalog.length > 0);
 
   const sections = [...document.querySelectorAll('[data-lista] section.nivel')];
   assert.deepEqual(sections.map(s => s.dataset.nivel), ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']);
@@ -207,25 +207,22 @@ test('M3: All 49 cards and .nivel sections carry matching data-nivel CEFR attrib
   for (const section of sections) {
     const nivel = section.dataset.nivel;
     const sectionCards = [...section.querySelectorAll('article.t')];
-    if (nivel === 'C1' || nivel === 'C2') {
-      assert.equal(sectionCards.length, 0, `${nivel} has no boards yet`);
-      assert.ok(section.querySelector('.pronto'), `${nivel} must show the «pronto» state`);
-      continue;
-    }
-    assert.ok(sectionCards.length > 0);
+    const esperadas = catalog.filter(t => t.nivel === nivel).length;
+    assert.equal(sectionCards.length, esperadas, `${nivel} shows its ${esperadas} boards`);
+    if (!esperadas) { assert.ok(section.querySelector('.pronto'), `${nivel} must show the «pronto» state`); continue; }
     for (const card of sectionCards) assert.equal(card.dataset.nivel, nivel);
   }
 
-  assert.equal(tarjetas(document).length, 49);
+  assert.equal(tarjetas(document).length, catalog.length);
 });
 
-test('M3: Board cards render level seal, photo, 4:3 consignas flag, publico icon and «Abrir» for an approved teacher', async () => {
+test('M3: Board cards render level seal, photo, skill tag, publico icon and «Abrir» for an approved teacher', async () => {
   const env = await bootTableros();
   const { document, window } = env;
 
   const byFile = new Map(window.CATALOGO.map(item => [item.archivo, item]));
   const cards = tarjetas(document);
-  assert.equal(cards.length, 49);
+  assert.equal(cards.length, window.CATALOGO.filter(t => t.idioma === 'es').length);
 
   for (const card of cards) {
     const archivo = archivoDe(card);
@@ -254,16 +251,14 @@ test('M3: Board cards render level seal, photo, 4:3 consignas flag, publico icon
     assert.equal(card.querySelector('h3').textContent, meta.titulo);
     assert.equal(card.querySelector('.t__desc').textContent, meta.desc);
 
-    // Consignas tag with 4:3 .flag--sm SVG
-    const flagTag = card.querySelector('.tag--flag');
-    assert.ok(flagTag, `missing .tag--flag on ${archivo}`);
-    const flagSvg = flagTag.querySelector('svg.flag.flag--sm');
-    assert.ok(flagSvg, `missing svg.flag.flag--sm on ${archivo}`);
-    assert.equal(flagSvg.getAttribute('viewBox'), '0 0 32 24');
-    assert.ok(flagTag.textContent.includes('Consignas en '));
+    // Skill tag with icon (habilidad)
+    if (meta.habilidad) {
+      const hTag = card.querySelector('.tag--habilidad');
+      assert.ok(hTag && hTag.querySelector('svg'), `missing habilidad tag on ${archivo}`);
+    }
 
     // Publico tag with icon
-    const icoTag = card.querySelector('.tag--ico');
+    const icoTag = [...card.querySelectorAll('.tag--ico')].find(t => !t.classList.contains('tag--habilidad'));
     assert.ok(icoTag && icoTag.querySelector('svg.tag__ico'), `missing publico icon on ${archivo}`);
     assert.equal(icoTag.textContent.trim(), meta.publico === 'ninos' ? 'Niños' : 'Adultos');
 
@@ -277,50 +272,36 @@ test('M3: Board cards render level seal, photo, 4:3 consignas flag, publico icon
   }
 });
 
-test('M3: Public catalog (no session) offers the preview or «Vista previa pronto»; the subscription lives in the header, not on every card', async () => {
+test('M3: Public catalog (no session) offers «Probar este tablero»; sign-in lives in the header, not on every card', async () => {
   const env = await bootPublico();
   const { document, window } = env;
-  const vistas = new Set(window.VISTAS || []);
   const cards = tarjetas(document);
-  assert.equal(cards.length, 49);
+  assert.equal(cards.length, window.CATALOGO.filter(t => t.idioma === 'es').length);
   for (const card of cards) {
-    const nombre = archivoDe(card).replace(/\.html$/, '');
-    assert.equal(card.querySelectorAll(`a[href="${nombre}.html"]`).length, 0, 'the full board is not linked without a subscription');
-    if (vistas.has(nombre)) assert.ok(card.querySelector(`a.t__accion--abrir[href="vista/${nombre}.html"]`));
-    else assert.ok(card.querySelector('.t__accion--pronto').textContent.includes('Vista previa pronto'));
+    const archivo = archivoDe(card);
+    assert.equal(card.querySelectorAll(`a[href="${archivo}"]`).length, 0, 'the full board is not linked without a session');
+    const probar = card.querySelector('a.t__accion--probar');
+    assert.ok(probar && probar.getAttribute('href') === archivo + '?probar=1', `missing free trial link on ${archivo}`);
     assert.equal(card.querySelectorAll('a[href="suscripcion.html"]').length, 0, 'no repeated subscription link per card');
   }
-  assert.equal(document.querySelector('[data-solo-publico]').hidden, false, 'public mode shows the subscription link');
-  assert.ok(document.querySelector('.app__cta a[href="suscripcion.html"]'), 'one subscription call to action in the header');
-  // Without an unfiltered count: the summary only speaks when filtering
+  assert.equal(document.querySelector('[data-solo-publico]').hidden, false, 'public mode shows the header call to action');
+  assert.ok(document.querySelector('.app__cta a[href="entrar.html"]'), 'one sign-in call to action in the header');
   assert.equal(document.querySelector('[data-resumen]').textContent, '');
 });
 
-test('M3: «Tarea» copies the student practice link only for boards listed in practica/indice.js', async () => {
+test('M3: Cards never repeat the «Tarea» button: tasks are created only in panel.html#tareas', async () => {
   const { html, script } = extractInlineScript('tableros.html');
-  assert.match(html, /<script src="practica\/indice\.js(\?v=\d+)?"><\/script>/, 'the catalog loads practica/indice.js');
   const fbMock = createFirebaseMock({ currentUser: null, dbData: {} });
   const env = createBrowserEnv({ url: 'https://linguasacademy.github.io/tableros.html', html, firebaseMock: fbMock, preloadFirebase: true });
   patchTablerosDom(env);
-  const copiados = [];
-  env.window.isSecureContext = true;
-  env.window.navigator.clipboard = { writeText: async t => { copiados.push(t); } };
-  env.window.PRACTICA_INDICE = ['a1-esta-es-mi-familia', 'b1-que-harias-si'];
+  env.window.PRACTICA_INDICE = ['a1-en-el-cafe', 'b1-la-entrevista'];
   env.runFile('assets/catalogo.js');
   env.runFile('assets/site.js');
   env.runFile('assets/fb.js');
   env.runFile('assets/auth.js');
   env.runScript(script, 'tableros-inline.js');
   await flush(40);
-  const { document } = env;
-  const botones = [...document.querySelectorAll('[data-lista] button.t__accion--tarea')];
-  assert.deepEqual(botones.map(b => b.dataset.tarea).sort(), ['a1-esta-es-mi-familia', 'b1-que-harias-si']);
-  assert.ok(botones[0].textContent.includes('Tarea'));
-  botones[0].click();
-  await flush(10);
-  assert.equal(copiados[0], 'https://linguasacademy.github.io/estudiantes.html?t=' + botones[0].dataset.tarea);
-  const aviso = document.querySelector('[data-aviso]');
-  assert.ok(aviso.hasAttribute('data-on') && aviso.textContent.includes('Enlace copiado'));
+  assert.equal(env.document.querySelectorAll('[data-lista] .t__accion--tarea').length, 0);
 });
 
 test('M3: Without practica/indice.js no card shows «Tarea»', async () => {
@@ -334,23 +315,22 @@ test('M3: Filtering (sinTildes, nivel, consignas, publico, vivo) & sessionStorag
 
   const form = document.querySelector('[data-filtros]');
 
-  // Search without accent matches "¿A cómo está la piña?" via sinTildes
-  form.elements.texto.value = 'como esta la pina';
+  // Search without accent matches «En el médico» via sinTildes
+  form.elements.texto.value = 'en el medico';
   form.elements.nivel.value = 'A2';
-  form.elements.consignas.value = 'pt';
   form.dispatchEvent(new window.Event('input'));
 
   const filtered = tarjetas(document);
   assert.equal(filtered.length, 1);
-  assert.equal(archivoDe(filtered[0]), 'a2-a-como-esta-la-pina.html');
+  assert.equal(archivoDe(filtered[0]), 'a2-en-el-medico.html');
   assert.equal(document.querySelector('[data-resumen]').textContent, '1 tablero');
-  assert.ok(window.location.search.includes('texto=como+esta+la+pina'));
+  assert.ok(window.location.search.includes('texto=en+el+medico'));
   assert.ok(window.location.search.includes('nivel=A2'));
-  assert.ok(window.sessionStorage.getItem('la-catalogo').includes('texto=como+esta+la+pina'));
+  assert.ok(window.sessionStorage.getItem('la-catalogo').includes('texto=en+el+medico'));
 
-  // Clear filters restores all 49 cards
+  // Clear filters restores every card
   document.querySelector('[data-limpiar]').click();
-  assert.equal(tarjetas(document).length, 49);
+  assert.equal(tarjetas(document).length, window.CATALOGO.filter(t => t.idioma === 'es').length);
   assert.equal(window.sessionStorage.getItem('la-catalogo'), 'tableros.html');
 });
 

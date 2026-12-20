@@ -478,5 +478,6 @@ test('Feature 15: Pre-push & CI verification (verificar.py, pre-push, workflow, 
   if (hooksPath) assert.equal(hooksPath, '.githooks', 'git config core.hooksPath, when set, must be .githooks');
 
   const out = execFileSync('python3', [verificarPy], { cwd: REPO, encoding: 'utf8' });
-  assert.ok(out.includes('49 tableros'), 'verificar.py should verify 49 boards');
+  const nCat = [...fs.readFileSync(path.join(REPO, 'assets', 'catalogo.js'), 'utf8').matchAll(/"archivo"\s*:\s*"[^"]+"/g)].length;
+  assert.ok(out.includes(nCat + ' tableros'), `verificar.py should verify the ${nCat} boards of catalogo.js`);
 });

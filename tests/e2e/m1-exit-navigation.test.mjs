@@ -335,7 +335,7 @@ test('M1: tableros.html persists filters to sessionStorage la-catalogo and resto
     for (const el of form1.querySelectorAll('input[type="checkbox"]')) el.checked = false;
   };
   form1.elements.nivel.value = 'A1';
-  form1.elements.consignas.value = 'en';
+  form1.elements.habilidad.value = 'expresion-oral';
   form1.elements.publico.value = 'ninos';
   form1.elements.texto.value = 'familia';
   form1.elements.vivo.checked = true;
@@ -344,7 +344,7 @@ test('M1: tableros.html persists filters to sessionStorage la-catalogo and resto
   const saved = env1.window.sessionStorage.getItem('la-catalogo');
   assert.ok(saved.startsWith('tableros.html?'));
   assert.ok(saved.includes('nivel=A1'));
-  assert.ok(saved.includes('consignas=en'));
+  assert.ok(saved.includes('habilidad=expresion-oral'));
   assert.ok(saved.includes('publico=ninos'));
   assert.ok(saved.includes('texto=familia'));
   assert.ok(saved.includes('vivo=1'));
@@ -362,7 +362,7 @@ test('M1: tableros.html persists filters to sessionStorage la-catalogo and resto
     firebaseMock: fbMock,
     preloadFirebase: true,
     sessionStorageData: {
-      'la-catalogo': 'tableros.html?idioma=en&nivel=A2&consignas=en&publico=adultos&texto=viaje&vivo=1'
+      'la-catalogo': 'tableros.html?idioma=en&nivel=A2&habilidad=expresion-oral&publico=adultos&texto=viaje&vivo=1'
     }
   });
   patchTablerosDom(env2);
@@ -376,7 +376,7 @@ test('M1: tableros.html persists filters to sessionStorage la-catalogo and resto
   const form2 = env2.document.querySelector('[data-filtros]');
   assert.equal(env2.document.getElementById('i-en').getAttribute('aria-selected'), 'true');
   assert.equal(form2.elements.nivel.value, 'A2');
-  assert.equal(form2.elements.consignas.value, 'en');
+  assert.equal(form2.elements.habilidad.value, 'expresion-oral');
   assert.equal(form2.elements.publico.value, 'adultos');
   assert.equal(form2.elements.texto.value, 'viaje');
   assert.equal(form2.elements.vivo.checked, true);

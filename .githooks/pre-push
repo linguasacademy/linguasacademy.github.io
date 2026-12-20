@@ -2,3 +2,4 @@
 set -e
 cd "$(git rev-parse --show-toplevel)"
 python3 herramientas/verificar.py
+node --test tests/e2e/*.test.mjs >/dev/null 2>&1 || { echo "Fallan pruebas: node --test tests/e2e/*.test.mjs"; exit 1; }
