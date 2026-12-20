@@ -49,7 +49,7 @@ jobs:
           node-version: '22'
       - name: Instalar Playwright y Chromium
         run: |
-          pip install playwright==1.63.0
+          pip install playwright==1.63.0 cryptography
           python -m playwright install --with-deps chromium
       - name: Pruebas en navegador
         run: python3 tests/navegador.py --exigir

@@ -1,0 +1,44 @@
+name: Sala en vivo (navegadores)
+
+# Auditoría 2 (AUD-03): profe y estudiante a la vez en la sala en vivo, en Chromium, Firefox y WebKit (motor de Safari).
+# Lo que esto NO cubre (equipos reales): docs/auditoria/navegadores.md
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'vivo.js'
+      - 'assets/abrir.js'
+      - 'database.rules.json'
+      - 'tests/e2e/sala_vivo_navegador.py'
+      - 'tests/e2e/helpers/**'
+      - '.github/workflows/sala-vivo.yml'
+  schedule:
+    - cron: '23 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sala:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        navegador: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar Playwright y ${{ matrix.navegador }}
+        run: |
+          pip install playwright==1.63.0 cryptography
+          python -m playwright install --with-deps ${{ matrix.navegador }}
+      - name: Sala en vivo en ${{ matrix.navegador }}
+        run: python3 tests/e2e/sala_vivo_navegador.py ${{ matrix.navegador }} --exigir
