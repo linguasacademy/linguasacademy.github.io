@@ -30,6 +30,7 @@
     'layout-grid': '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
     'clipboard-check': '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
     'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+    printer: '<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
     'chart-line': '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>'
   });
   const ico = P.icono;
@@ -461,6 +462,8 @@
         h('div.fi__col', null, revision, retomar),
         h('div.fi__col', null, tableros, enlace, graficos(ficha.av))),
       h('div.fi__pie', null,
+        /* DOC-07: informe de avance imprimible o en PDF (el navegador ofrece «Guardar como PDF») */
+        boton('btn--secondary btn--sm', 'printer', T('esp.fi.imprimir'), { 'data-fi-imprimir': '', onclick: () => window.print() }),
         boton('btn--ghost btn--sm btn--peligro-t', 'user-minus', T('esp.al.quitar'),
           { 'aria-label': T('esp.al.quitar_aria', { nombre: a.nombre || '' }), onclick: () => quitar(a) }))));
   }

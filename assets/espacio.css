@@ -276,3 +276,13 @@ a.grupo__nombre:hover { text-decoration: underline; text-underline-offset: 4px; 
 .fi__col .fi__graficos { grid-template-columns: minmax(0, 1fr); }
 .fi__col .fi__avance { gap: 12px; }
 .errs--retomar { margin: 0; }
+/* DOC-07: la ficha se imprime (o se guarda en PDF) como informe de avance, sin mandos ni formularios */
+@media print {
+  .nav, .sheet, .skip-link, .pest-barra, .site-footer, footer, .aviso,
+  .fi .volver, .fi__pie, .fi .tk__plegar, .fi .fs--enlace, .fi .tb__acc, .fi .stat svg { display: none !important; }
+  body, .panel { background: #fff !important; }
+  .fi__cols { display: block !important; }
+  .fi .fs { break-inside: avoid; margin-bottom: 14px; }
+  .fi__ajustes select { appearance: none; border: 0; background: none; padding: 0; }
+  a.stat { text-decoration: none; color: inherit; }
+}

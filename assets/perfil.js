@@ -64,6 +64,7 @@
       sin_tareas: 'Sin tareas por ahora.',
       hacer: 'Hacer la tarea',
       entregada: 'Entregada · {a}/{b}',
+      revisada: 'Revisada por tu profe · {a}/{b}',
       en_curso: 'Tableros que vas trabajando',
       va: 'Vas en la {a} de {b}',
       vistos: 'Tableros vistos',
@@ -178,6 +179,7 @@
       sin_tareas: 'No homework for now.',
       hacer: 'Do the homework',
       entregada: 'Handed in · {a}/{b}',
+      revisada: 'Reviewed by your teacher · {a}/{b}',
       en_curso: 'Boards in progress',
       va: 'You are on {a} of {b}',
       vistos: 'Boards covered',
@@ -267,6 +269,7 @@
       sin_tareas: 'Nenhuma tarefa por enquanto.',
       hacer: 'Fazer a tarefa',
       entregada: 'Entregue · {a}/{b}',
+      revisada: 'Corrigida pelo seu professor · {a}/{b}',
       en_curso: 'Quadros em andamento',
       va: 'Você está na {a} de {b}',
       vistos: 'Quadros vistos',
@@ -586,7 +589,8 @@
       h('span.pf__tablero', { lang: lenguaDe(x.tablero), text: titulo(x.tablero) }),
       h('span.pf__con', { text: t('con', { profe: x.nombreProfe || '—' }) }),
       x.entregada
-        ? h('span.pf__hecha', { text: t('entregada', { a: x.aciertos, b: x.total }) })
+        /* EST-07: pendiente (botón), entregada, o revisada cuando el profe ya dejó su corrección */
+        ? h('span.pf__hecha', { 'data-estado': x.comentario ? 'revisada' : 'entregada', text: t(x.comentario ? 'revisada' : 'entregada', { a: x.aciertos, b: x.total }) })
         : h('a.pb.pb--sec.pf__hacer', { href: 'estudiantes.html?t=' + x.tablero + '&tarea=' + x.tarea, text: t('hacer') }),
       x.entregada && conPractica(x.tablero) && x.total > x.aciertos
         ? h('a.pf__repasar', { href: 'estudiantes.html?t=' + x.tablero, text: t('repasar_fallos') }) : null,
