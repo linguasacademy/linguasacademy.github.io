@@ -458,8 +458,8 @@
         ico('arrow-left'), h('span', { text: T('esp.fi.volver') })),
       cab, stats,
       h('div.fi__cols', null,
-        h('div.fi__col', null, revision),
-        h('div.fi__col', null, tableros, enlace, retomar, graficos(ficha.av))),
+        h('div.fi__col', null, revision, retomar),
+        h('div.fi__col', null, tableros, enlace, graficos(ficha.av))),
       h('div.fi__pie', null,
         boton('btn--ghost btn--sm btn--peligro-t', 'user-minus', T('esp.al.quitar'),
           { 'aria-label': T('esp.al.quitar_aria', { nombre: a.nombre || '' }), onclick: () => quitar(a) }))));
