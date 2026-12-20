@@ -53,7 +53,7 @@ test('Feature 1: database.rules.json salas/$sala existence & validation', () => 
 
   const dbWithRoom = {
     ...dbNoRoom,
-    salas: { sala1234: { dueno: 'profe1' } }
+    salas: { sala1234: { dueno: 'profe1', latido: Date.now() } }
   };
 
   // Valid writes to d/$doc, pres/$p, ev/$u succeed
@@ -260,7 +260,7 @@ test('Feature 5: assets/abrir.js replaces document.write() with DOMParser + <hea
 test('Feature 6: vivo.js resets _fb and _sala on failure so subsequent calls can recover', async () => {
   const fbMock = createFirebaseMock({
     currentUser: { uid: 'profe1', isAnonymous: false, provider: 'password' },
-    dbData: { salas: { sala1234: { dueno: 'profe1' } } },
+    dbData: { salas: { sala1234: { dueno: 'profe1', latido: Date.now() } } },
     failScripts: true
   });
 
@@ -286,7 +286,7 @@ test('Feature 6: vivo.js resets _fb and _sala on failure so subsequent calls can
 test('Feature 7: vivo.js hacerRoom.onPeers and hacerRoom.on return real unsubscribe functions', async () => {
   const fbMock = createFirebaseMock({
     currentUser: { uid: 'profe1', isAnonymous: false, provider: 'password' },
-    dbData: { salas: { sala1234: { dueno: 'profe1' } } }
+    dbData: { salas: { sala1234: { dueno: 'profe1', latido: Date.now() } } }
   });
 
   const env = createBrowserEnv({
@@ -335,7 +335,7 @@ test('Feature 8: vivo.js filters out pre-existing ev events on join using once("
     dbData: {
       salas: {
         sala1234: {
-          dueno: 'profe1',
+          dueno: 'profe1', latido: Date.now(),
           ev: {
             est_viejo: { n: 'accion', de: 'est_viejo', k: 1, t: 1000, d: { viejo: true } }
           }

@@ -23,7 +23,7 @@ test('Boundary: RTDB exact length limits (65536/65537, 4096/4097, 128/129, 64/65
   const anonAuth = { uid: 'anon1', provider: 'anonymous' };
   const dbBase = {
     profes: { profe1: { nombre: 'Ana', correo: 'a@b.c', estado: 'aprobado' } },
-    salas: { s1: { dueno: 'profe1' } }
+    salas: { s1: { dueno: 'profe1', latido: Date.now() } }
   };
 
   // d/$doc/j: 65536 vs 65537
@@ -53,7 +53,7 @@ test('Boundary: RTDB $other: false and legacy profes/$uid without idioma/creado'
   const anonAuth = { uid: 'anon1', provider: 'anonymous' };
   const dbBase = {
     profes: { profe1: { nombre: 'Ana', correo: 'a@b.c', estado: 'aprobado' } },
-    salas: { s1: { dueno: 'profe1' } }
+    salas: { s1: { dueno: 'profe1', latido: Date.now() } }
   };
 
   assert.equal(rules.canWrite('salas/s1/d/doc1', { j: '{}', t: 1, extra: 1 }, profeAuth, dbBase).allowed, false);
@@ -159,7 +159,7 @@ cifrar.main()`
 test('Boundary: Idempotent unsubscribe in vivo.js does not affect other listeners', async () => {
   const fbMock = createFirebaseMock({
     currentUser: { uid: 'profe1', isAnonymous: false, provider: 'password' },
-    dbData: { salas: { s1: { dueno: 'profe1' } } }
+    dbData: { salas: { s1: { dueno: 'profe1', latido: Date.now() } } }
   });
   const env = createBrowserEnv({
     repoRoot: REPO,
@@ -190,7 +190,7 @@ test('Boundary: Burst of old vs new ev events in vivo.js', async () => {
     dbData: {
       salas: {
         s1: {
-          dueno: 'profe1',
+          dueno: 'profe1', latido: Date.now(),
           ev: {
             u1: { n: 'msg', de: 'u1', k: 1, t: 10, d: 'old1' },
             u2: { n: 'msg', de: 'u2', k: 1, t: 20, d: 'old2' },

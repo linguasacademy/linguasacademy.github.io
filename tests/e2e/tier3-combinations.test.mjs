@@ -37,7 +37,7 @@ test('Combination: assets/fb.js + assets/auth.js + assets/abrir.js + vivo.js in 
     dbData: {
       profes: { profe1: { nombre: 'Ana', correo: 'profe@x.com', estado: 'aprobado' } },
       claves: { 'a1-esta-es-mi-familia': b64u },
-      salas: { sala1234: { dueno: 'profe1' } }
+      salas: { sala1234: { dueno: 'profe1', latido: Date.now() } }
     }
   });
 
@@ -75,7 +75,7 @@ test('Combination: assets/fb.js + assets/auth.js + assets/abrir.js + vivo.js in 
 test('Combination: vivo.js standalone fallback works when window.LA_FB is absent', async () => {
   const fbMock = createFirebaseMock({
     currentUser: { uid: 'est1', isAnonymous: true, provider: 'anonymous' },
-    dbData: { salas: { sala1234: { dueno: 'profe1' } } }
+    dbData: { salas: { sala1234: { dueno: 'profe1', latido: Date.now() } } }
   });
 
   const env = createBrowserEnv({

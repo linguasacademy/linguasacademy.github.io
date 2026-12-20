@@ -20,7 +20,7 @@ const SALA = 'salamenu12';
 const P = sub => `salas/${SALA}/${sub}`;
 const base = (sala = {}) => ({
   profes: { profe1: { nombre: 'Ana', correo: 'a@x.co', estado: 'aprobado' } },
-  salas: { [SALA]: { dueno: 'profe1', ...sala } }
+  salas: { [SALA]: { dueno: 'profe1', latido: Date.now(), ...sala } }
 });
 
 const TABLERO = '<!doctype html><html><head><title>Tablero</title></head><body>' +

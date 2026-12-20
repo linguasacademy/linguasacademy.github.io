@@ -230,7 +230,7 @@ test('Borrar (P0-02) · grabaciones huérfanas (la tarea ya no existe) se pueden
 });
 
 test('Reglas existentes intactas · salas, claves y profes siguen como antes', () => {
-  const db = base({ salas: { sala1: { dueno: 'profe1', clave: 'k'.repeat(43) } }, claves: { a1: 'k'.repeat(43) } });
+  const db = base({ salas: { sala1: { dueno: 'profe1', latido: Date.now(), clave: 'k'.repeat(43) } }, claves: { a1: 'k'.repeat(43) } });
   assert.equal(rules.canRead('claves/a1', PROFE, db).allowed, true);
   assert.equal(rules.canRead('claves/a1', ALUMNO, db).allowed, false);
   assert.equal(rules.canRead('salas/sala1/clave', ALUMNO, db).allowed, true);

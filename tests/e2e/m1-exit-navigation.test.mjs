@@ -231,7 +231,7 @@ test('M1: Teacher in live room (?sala=sala1234) sees ← Catálogo and Cerrar sa
     dbData: {
       profes: { profe1: { nombre: 'Ana', correo: 'profe@x.com', estado: 'aprobado' } },
       claves: { 'a1-esta-es-mi-familia': b64u },
-      salas: { sala1234: { dueno: 'profe1', clave: b64u } }
+      salas: { sala1234: { dueno: 'profe1', latido: Date.now(), clave: b64u } }
     }
   });
 
@@ -274,7 +274,7 @@ test('M1: Anonymous student (?sala=sala1234) and ?como=estudiante hide #vivoChip
       dbData: {
         profes: { profe1: { nombre: 'Ana', correo: 'profe@x.com', estado: 'aprobado' } },
         claves: { 'a1-esta-es-mi-familia': b64u },
-        salas: { sala1234: { dueno: 'profe1', clave: b64u } }
+        salas: { sala1234: { dueno: 'profe1', latido: Date.now(), clave: b64u } }
       }
     });
 
