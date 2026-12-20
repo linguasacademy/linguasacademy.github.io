@@ -352,7 +352,7 @@ a.grupo__nombre:hover { text-decoration: underline; text-underline-offset: 4px; 
 @media (hover: hover) and (pointer: fine) { .tk__quien:hover { text-decoration: underline; } }
 .tk--foco { outline: 3px solid var(--lb-amarillo, #ffd633); outline-offset: 2px; }
 .tk__otra { padding-top: 6px; }
-.te-vista .tk { border-top: 6px solid var(--lb-amarillo, #ffd633); }
+.te-vista .tk { border-top: 3px solid var(--acento-marca, #1565b0); }
 @media (max-width: 639px) {
   .ftabs { gap: 0; }
   .ftabs__tab { flex: 1 1 auto; justify-content: center; padding: 0 8px; font-size: 15px; gap: 4px; }
@@ -371,3 +371,33 @@ a.grupo__nombre:hover { text-decoration: underline; text-underline-offset: 4px; 
 .etapa[data-e="consolidado"] { background: #e6f4e7; border-color: #a9d5ac; color: #1e6a23; }
 .etapas__ayuda { margin-top: 8px; }
 .etapas__ayuda summary { cursor: pointer; font-size: 14px; color: #555; }
+
+/* ===== Colores (revisión de la paleta, 20-dic-2026). Solo el espacio del profe; los tableros y las prácticas no cambian.
+   Un acento por sección (en rótulos, iconos y detalles, nunca en superficies grandes) y un mismo significado
+   para cada estado en todo el sitio: pendiente ámbar, completado verde, en espera gris, siempre con texto e icono. ===== */
+#p-inicio      { --acento: #1d1d1f; --acento-marca: #c9a400; --acento-suave: #fff9df; }
+#p-estudiantes { --acento: #2e7d32; --acento-marca: #2e7d32; --acento-suave: #edf7ee; }
+#p-tareas      { --acento: #6941a5; --acento-marca: #6941a5; --acento-suave: #f4effb; }
+.panel .esp .fs__h { color: var(--acento, var(--lb-azul)); }
+.panel .esp .fs__h .ico { color: var(--acento-marca, var(--lb-azul)); }
+/* menos amarillo repetido: las tarjetas llevan un filete fino; el amarillo queda para la barra, la pestaña activa y el marco */
+.panel .al__card, .panel .fs, .panel .gf, .panel .grupo { border-top: 1px solid #dfe3e6 !important; }
+.panel .esp .fs { box-shadow: inset 0 3px 0 var(--acento-marca, #1565b0); }
+/* estados con el mismo significado en todas partes */
+main.panel .chip--corregir { background: #fdf3e1; color: #92400e; box-shadow: inset 0 0 0 1px #f0c98a; }
+main.panel .chip--falta { background: #f1f3f4; color: #5f6368; box-shadow: inset 0 0 0 1px #d5d8db; }
+main.panel .chip--ok { background: #edf7ee; color: #1e6a23; box-shadow: inset 0 0 0 1px #a9d5ac; }
+main.panel .etapa[data-e="consolidacion"] { background: #fdf3e1; border-color: #f0c98a; color: #92400e; }
+/* bordes de los campos con contraste de 3:1 (antes #b8c4cc, 1,7:1) */
+main.panel .field input, main.panel .field select, .panel .field textarea, .panel .al-nuevo, .panel select, .panel textarea, .panel input[type="text"], .panel input[type="search"] { border-color: #788994; }
+/* etiquetas de nivel: color propio por nivel, siempre con el nombre (A1 menta, A2 jade, B1 azul cielo, B2 azul profundo, C1 lavanda, C2 ciruela) */
+.nv-tag, .tb__niv[data-nv] { font: 700 12px/1 Arial, Helvetica, sans-serif; letter-spacing: .02em; }
+.nv-tag { display: inline-block; padding: 3px 7px; border-radius: 6px; vertical-align: 1px; }
+[data-nv="A1"] { --lvl-bg: #dff5ec; --lvl-ink: #14634a; }
+[data-nv="A2"] { --lvl-bg: #d3eee6; --lvl-ink: #0d5b4c; }
+[data-nv="B1"] { --lvl-bg: #dcf0fb; --lvl-ink: #0b5784; }
+[data-nv="B2"] { --lvl-bg: #dbe5f6; --lvl-ink: #1a3f7a; }
+[data-nv="C1"] { --lvl-bg: #ebe5f7; --lvl-ink: #4f3a86; }
+[data-nv="C2"] { --lvl-bg: #f3e1ec; --lvl-ink: #7a2456; }
+.nv-tag[data-nv], main.panel .tb__niv[data-nv] { background: var(--lvl-bg); color: var(--lvl-ink); }
+.meta-al { display: inline-flex; align-items: center; gap: 6px; }

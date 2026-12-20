@@ -147,3 +147,19 @@
 .pf__vistos span.pf-est[data-e="consolidacion"] { background: #fff6d1; }
 .pf__vistos span.pf-est[data-e="consolidado"] { background: #e6f4e7; }
 .pf__curso-t .pf-est { font-weight: 400; vertical-align: 1px; }
+
+/* ===== Colores (revisión de la paleta, 20-dic-2026): solo el perfil; la práctica no cambia.
+   Un acento por vista en los rótulos y un mismo significado para cada estado. ===== */
+.perfil[data-pf-vista="inicio"]   { --acento: #1d1d1f; --acento-marca: #c9a400; }
+.perfil[data-pf-vista="tareas"]   { --acento: #6941a5; --acento-marca: #6941a5; }
+.perfil[data-pf-vista="progreso"] { --acento: #2e7d32; --acento-marca: #2e7d32; }
+.perfil[data-pf-vista="cuenta"]   { --acento: #5f6368; --acento-marca: #5f6368; }
+.perfil[data-pf-vista="repaso"]   { --acento: #1565b0; --acento-marca: #1565b0; }
+.perfil .pf__bloque > .pf__h { color: var(--acento, inherit); padding-left: 12px; border-left: 4px solid var(--acento-marca, transparent); }
+/* tarea: entregada azul, revisada verde (siempre con su texto) */
+.pf__hecha[data-estado="entregada"] { color: #0f4f8c; }
+.pf__hecha[data-estado="revisada"] { color: #1e6a23; }
+.pf-est[data-e="consolidacion"], .pf__vistos span.pf-est[data-e="consolidacion"] { background: #fdf3e1; border-color: #f0c98a; color: #92400e; }
+/* acción principal en azul, como en todo el sitio (la práctica conserva los suyos) */
+.perfil .pb--pri { background: #1565b0; border-color: #1565b0; color: #fff; }
+.perfil .pb--pri:hover { background: #0f4f8c; border-color: #0f4f8c; }

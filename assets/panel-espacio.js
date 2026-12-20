@@ -234,6 +234,9 @@
     return h('div.field.campo-mini', null, h('label', { for: id, text: etiqueta }), sel);
   }
   const metaAlumno = a => [a.idioma ? may(T('cat.idioma.' + a.idioma)) : null, a.nivel || null].filter(Boolean).join(' · ');
+  /* idioma en texto y el nivel en su etiqueta de color (revisión de UX: el color siempre con el nombre del nivel) */
+  const metaNodo = a => metaAlumno(a) ? h('span.meta-al', null, a.idioma ? h('span', { text: may(T('cat.idioma.' + a.idioma)) }) : null,
+    a.nivel ? h('span.nv-tag', { 'data-nv': a.nivel, text: a.nivel }) : null) : null;
 
   /* Una tarea con su puntaje y todos sus errores (pestaña Tareas y ficha) */
   function tareaItem(x, detalle) {
@@ -275,7 +278,7 @@
     const nombre = (alumno(uid) || {}).nombre || '';
     const va = x.paso && x.de ? T('esp.med.va', { a: Math.min(x.paso, x.de), b: x.de }) : null;
     return h('li.tb' + (x.completo ? '.tb--ok' : ''), { 'data-avance': uid + '/' + x.tablero, 'data-nivel': nivelDe(x.tablero) || null },
-      h('span.tb__niv', { text: nivelDe(x.tablero) || '·', 'aria-hidden': 'true' }),
+      h('span.tb__niv', { text: nivelDe(x.tablero) || '·', 'data-nv': nivelDe(x.tablero) || null, 'aria-hidden': 'true' }),
       h('div.tb__que', null,
         tituloTablero(x.tablero, x.titulo, { class: 'tb__t' }),
         h('span.tb__meta', { text: [va, x.t ? T('esp.med.cuando', { fecha: fecha(x.t) }) : null].filter(Boolean).join(' · ') }),
@@ -373,7 +376,7 @@
       avatar(a.nombre),
       h('span.al__txt', null,
         h('span.al__nombre', { text: a.nombre || '—' }),
-        h('span.al__meta', null, metaAlumno(a) ? h('span', { text: metaAlumno(a) }) : null, estado),
+        h('span.al__meta', null, metaNodo(a), estado),
         ultimo),
       h('span.al__chev', { 'aria-hidden': 'true' }, ico('chevron-right'))),
       curso ? h('a.btn.btn--primary.btn--sm.al__seguir', { href: curso.tablero + '.html?con=' + encodeURIComponent(a.uid),
@@ -496,7 +499,7 @@
       h('div.fi__quien', null,
         h('h2.esp__h', { tabindex: '-1', text: a.nombre || '—' }),
         h('p.fi__meta', null,
-          metaAlumno(a) ? h('span', { text: metaAlumno(a) }) : null,
+          metaNodo(a),
           registrado(a) ? chip(a.cuentaNombre ? T('esp.fi.enlaceUnido', { nombre: a.cuentaNombre }) : T('esp.al.registrado'), 'ok', 'circle-check') : chip(T('esp.al.sinRegistro'), null))),
       h('div.fi__ajustes', null,
         selector(a, 'idioma', IDIOMAS.map(l => [l, may(T('cat.idioma.' + l))]), T('esp.al.idioma')),
@@ -540,7 +543,7 @@
     const clase = curso || ult;
     const ultima = seccion('ultima', 'play', T('esp2.ultima'),
       clase ? h('div.tb', { 'data-nivel': nivelDe(clase.tablero) || null },
-        h('span.tb__niv', { text: nivelDe(clase.tablero) || '·', 'aria-hidden': 'true' }),
+        h('span.tb__niv', { text: nivelDe(clase.tablero) || '·', 'data-nv': nivelDe(clase.tablero) || null, 'aria-hidden': 'true' }),
         h('div.tb__que', null, tituloTablero(clase.tablero, clase.titulo, { class: 'tb__t' }),
           h('span.tb__meta', { text: [clase.completo ? T('esp.av.completo') : clase.paso && clase.de ? T('esp2.act', { a: Math.min(clase.paso, clase.de), b: clase.de }) : null,
             clase.t ? fecha(clase.t) : null].filter(Boolean).join(' · ') }),
@@ -552,7 +555,7 @@
     const sug = curso ? sugerir(a, d, true) : sugerir(a, d);
     const prox = seccion('proxima', 'layout-grid', T('esp2.proxima'),
       sug.tablero ? h('div.tb.tb--sug', { 'data-sugerido': sug.tablero, 'data-nivel': nivelDe(sug.tablero) || null },
-        h('span.tb__niv', { text: nivelDe(sug.tablero) || '·', 'aria-hidden': 'true' }),
+        h('span.tb__niv', { text: nivelDe(sug.tablero) || '·', 'data-nv': nivelDe(sug.tablero) || null, 'aria-hidden': 'true' }),
         h('div.tb__que', null, tituloTablero(sug.tablero, null, { class: 'tb__t' }), h('span.tb__meta', { text: sug.porque }),
           /* objetivo del tablero, solo para el profe (Arley, 20-dic-2026) */
           P.CAT[sug.tablero] && P.CAT[sug.tablero].objetivo ? h('details.tb__prep', null, h('summary', { text: T('esp2.preparar') }),
@@ -602,7 +605,7 @@
     const tableros = seccion('tableros', 'layout-grid', T('esp2.hTableros'),
       tbs.length || vistos.length ? h('ul.tbs', null, tbs.map(x => tableroItem(uid, x)),
         vistos.map(v => h('li.tb', { 'data-nivel': nivelDe(v.tablero) || null },
-          h('span.tb__niv', { text: nivelDe(v.tablero) || '·', 'aria-hidden': 'true' }),
+          h('span.tb__niv', { text: nivelDe(v.tablero) || '·', 'data-nv': nivelDe(v.tablero) || null, 'aria-hidden': 'true' }),
           h('div.tb__que', null, tituloTablero(v.tablero, v.titulo, { class: 'tb__t' }), h('span.tb__meta', { text: v.t ? fecha(v.t) : '' })))))
         : h('p.fs__vacio', { text: T('esp.fi.dadosVacio') }));
     const ts = tareasDe(uid).slice().sort((x, y) => (y.fecha || y.creada || 0) - (x.fecha || x.creada || 0));
@@ -632,7 +635,7 @@
     const est = PG && PG.estados ? PG.estados(temas, tareasDe(uid), null) : {};
     const etapas = seccion('etapas', 'layers', T('esp2.temas'),
       temas.length ? h('ul.etapas', null, temas.map(n => h('li.etapas__i', null,
-        h('span.etapas__t', { text: tituloDe(n) + (P.CAT[n] ? ' · ' + P.CAT[n].nivel : '') }),
+        h('span.etapas__t', null, h('span', { text: tituloDe(n) + ' ' }), P.CAT[n] ? h('span.nv-tag', { 'data-nv': P.CAT[n].nivel, text: P.CAT[n].nivel }) : null),
         h('span.etapa', { 'data-e': est[n], text: T('esp2.est.' + est[n]) })))) : h('p.fs__vacio', { text: T('esp2.est.vacio') }),
       temas.length ? h('details.etapas__ayuda', null, h('summary', { text: T('esp2.est.que') }), h('p.fs__ayuda', { text: T('esp2.est.ayuda') })) : null);
     return [stats, h('div.fi__cols', null, h('div.fi__col', null, etapas, graficos(ficha.av)), h('div.fi__col', null, retomar))];

@@ -94,7 +94,7 @@ button, input, select, textarea { font-family: Arial, Helvetica, sans-serif; }
 @media (hover: hover) and (pointer: fine) { .nav .btn--primary:hover { background: #ffe36b; border-color: #ffe36b; color: #111; } }
 
 /* ---------- campos como en el tablero: fondo azul muy claro ---------- */
-.field input, .field select, .field textarea { border-radius: 6px; border: 1.5px solid #b8c4cc; background-color: #f5f9fc; font-family: Arial, Helvetica, sans-serif; }
+.field input, .field select, .field textarea { border-radius: 6px; border: 1.5px solid #788994; background-color: #f5f9fc; font-family: Arial, Helvetica, sans-serif; }
 .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--lb-azul); box-shadow: 0 0 0 3px rgba(21, 101, 176, .2); }
 .field label { font-weight: 700; }
 :focus-visible { outline-color: var(--lb-azul); }
@@ -142,7 +142,7 @@ main > section + section { border-top: 1px solid var(--lb-linea); }
 /* cómo se vive una clase: círculo verde numerado, como los ejercicios */
 .clase { background: #fff; border-block: 0; }
 .momento { border: 0; border-top: 6px solid var(--lb-amarillo); border-radius: 0; background: var(--lb-azul-suave); padding: 24px; }
-.momento__num { border-radius: 50%; background: var(--lb-verde) !important; font: 700 16px/1 Arial, Helvetica, sans-serif; width: 32px; height: 32px; }
+.momento__num { border-radius: 50%; background: #2e7d32 !important; font: 700 16px/1 Arial, Helvetica, sans-serif; width: 32px; height: 32px; }
 .momento .mano { color: var(--lb-azul) !important; }
 .momento h3 { font: 700 22px/1.2 Arial, Helvetica, sans-serif !important; }
 .momento__ui { border-radius: 6px; font-size: 14px; }
@@ -277,7 +277,7 @@ html:not([data-sesion]) [data-solo-con-sesion] { display: none !important; }
 .panel .stat span { color: var(--lb-tinta); font-size: 14px; }
 .panel .stat--ir:hover { background: #c4e1f4; }
 .panel .avatar { background: var(--lb-amarillo); color: var(--lb-tinta); font-family: Arial, Helvetica, sans-serif; font-weight: 700; }
-.panel .al-nuevo { border-radius: 6px; border: 1.5px solid #b8c4cc; box-shadow: none; background: #f5f9fc; }
+.panel .al-nuevo { border-radius: 6px; border: 1.5px solid #788994; box-shadow: none; background: #f5f9fc; }
 .panel .seg { background: var(--lb-azul-suave); box-shadow: none; }
 .panel .seg__op[aria-checked="true"] { background: var(--lb-amarillo); color: var(--lb-tinta); box-shadow: none; }
 .panel .chip { font-family: Arial, Helvetica, sans-serif; }
