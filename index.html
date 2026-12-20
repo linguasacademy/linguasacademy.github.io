@@ -710,6 +710,8 @@
       li.querySelector('h3').textContent = x.titulo;
       li.querySelector('.muestra__desc').textContent = nota || '';
       const a = li.querySelector('a'); a.href = en('tableros.html?nivel=' + x.nivel + '#t-' + String(x.archivo || '').replace(/\.html$/, '')); a.textContent = t('muestras.cta', 'Probar este tablero');
+      /* Auditoría 2 (AUD-14): seis enlaces iguales se distinguen por el tablero para los lectores de pantalla */
+      const quien = document.createElement('span'); quien.className = 'visually-hidden'; quien.textContent = ': ' + x.titulo; a.append(quien);
       return li;
     }));
     const ya = ul.dataset.pintado; ul.dataset.pintado = '1';

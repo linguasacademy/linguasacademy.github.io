@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026122140';
+  var VERSION = '2026122150';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -120,7 +120,7 @@
       'fin.no_copia': 'No se pudo copiar. Selecciona el texto y cópialo.',
       'ent.entregar': 'Entregar a mi profe', 'ent.otra_vez': 'Volver a entregar', 'ent.entregando': 'Entregando…',
 'grab.grabando': 'Grabación en curso…', 'grab.preparando': 'Estamos preparando tu audio…', 'grab.larga': 'La grabación quedó demasiado pesada para enviarla. Graba una más corta.', 'grab.error': 'No se pudo preparar la grabación. Graba otra vez.', 'ent.enviando': 'Estamos enviando tu actividad…', 'ent.enviando_audio': 'Estamos enviando tu grabación…', 'ent.lista_audio': 'Tu actividad y tu grabación se enviaron correctamente.', 'ent.parcial': 'Tu actividad se guardó, pero falta enviar el audio. Pulsa «Reintentar el audio».', 'ent.audio_grande': 'Tu actividad se guardó, pero la grabación es demasiado pesada. Graba una más corta y vuelve a entregar.', 'ent.reintentar_audio': 'Reintentar el audio', 'ent.audio_espera': 'Tu audio todavía se está grabando o preparando. Espera un momento o entrégala sin audio.', 'ent.sin_audio': 'Entregar sin audio',
-'grab.t': 'Graba tu voz para tu profe (opcional, máximo 1 minuto). Di tu texto en voz alta.', 'grab.empezar': 'Grabar', 'grab.parar': 'Parar', 'grab.otra': 'Grabar de nuevo', 'grab.lista': 'Audio listo: se envía con tu tarea.', 'grab.sin': 'Este navegador no deja grabar. Puedes entregar sin audio.', 'grab.permiso': 'Permite el micrófono para grabar.',
+'fb.misma': 'Es la misma respuesta de antes. Cámbiala y vuelve a comprobar.', 'b.otra_vez': 'Intentar otra vez', 'casi.sin_pista': 'Mira otra vez la frase y prueba con otra respuesta.', 'repaso.ver_n': 'Mostrar la palabra de la frase {n}', 'grab.t': 'Graba tu voz para tu profe (opcional, máximo 1 minuto). Di tu texto en voz alta.', 'grab.empezar': 'Grabar', 'grab.parar': 'Parar', 'grab.otra': 'Grabar de nuevo', 'grab.lista': 'Audio listo: se envía con tu tarea.', 'grab.sin': 'Este navegador no deja grabar. Puedes entregar sin audio.', 'grab.permiso': 'Permite el micrófono para grabar.',
       'ent.nombre': 'Tu nombre', 'ent.nombre_falta': 'Escribe tu nombre para que tu profe sepa de quién es.',
       'ent.lista': 'Entregada.', 'ent.lista_el': 'Entregada el {f}. Si la repites, puedes volver a entregarla.',
       'ent.fallo': 'No se pudo entregar. Revisa tu conexión e inténtalo otra vez, o copia el resumen y envíaselo a tu profe.',
@@ -201,7 +201,7 @@
       'fin.no_copia': "Couldn't copy. Select the text and copy it.",
       'ent.entregar': 'Hand in to my teacher', 'ent.otra_vez': 'Hand in again', 'ent.entregando': 'Handing in…',
 'grab.grabando': 'Recording…', 'grab.preparando': 'Getting your audio ready…', 'grab.larga': 'The recording is too large to send. Record a shorter one.', 'grab.error': "Couldn't prepare the recording. Record again.", 'ent.enviando': 'Sending your activity…', 'ent.enviando_audio': 'Sending your recording…', 'ent.lista_audio': 'Your activity and your recording were sent.', 'ent.parcial': "Your activity was saved, but the audio still hasn't been sent. Tap «Retry the audio».", 'ent.audio_grande': 'Your activity was saved, but the recording is too large. Record a shorter one and hand in again.', 'ent.reintentar_audio': 'Retry the audio', 'ent.audio_espera': 'Your audio is still recording or getting ready. Wait a moment or hand in without audio.', 'ent.sin_audio': 'Hand in without audio',
-'grab.t': 'Record your voice for your teacher (optional, 1 minute max). Say your text out loud.', 'grab.empezar': 'Record', 'grab.parar': 'Stop', 'grab.otra': 'Record again', 'grab.lista': 'Audio ready: it goes with your homework.', 'grab.sin': 'This browser can\'t record. You can hand in without audio.', 'grab.permiso': 'Allow the microphone to record.',
+'fb.misma': 'That is the same answer as before. Change it and check again.', 'b.otra_vez': 'Try again', 'casi.sin_pista': 'Look at the sentence again and try another answer.', 'repaso.ver_n': 'Show the word in sentence {n}', 'grab.t': 'Record your voice for your teacher (optional, 1 minute max). Say your text out loud.', 'grab.empezar': 'Record', 'grab.parar': 'Stop', 'grab.otra': 'Record again', 'grab.lista': 'Audio ready: it goes with your homework.', 'grab.sin': 'This browser can\'t record. You can hand in without audio.', 'grab.permiso': 'Allow the microphone to record.',
       'ent.nombre': 'Your name', 'ent.nombre_falta': 'Write your name so your teacher knows who it is from.',
       'ent.lista': 'Handed in.', 'ent.lista_el': 'Handed in on {f}. If you redo it, you can hand it in again.',
       'ent.fallo': "Couldn't hand it in. Check your connection and try again, or copy the summary and send it to your teacher.",
@@ -282,7 +282,7 @@
       'fin.no_copia': 'Não foi possível copiar. Selecione o texto e copie.',
       'ent.entregar': 'Entregar ao meu professor', 'ent.otra_vez': 'Entregar de novo', 'ent.entregando': 'Entregando…',
 'grab.grabando': 'Gravando…', 'grab.preparando': 'Estamos preparando o seu áudio…', 'grab.larga': 'A gravação ficou grande demais para enviar. Grave uma mais curta.', 'grab.error': 'Não foi possível preparar a gravação. Grave de novo.', 'ent.enviando': 'Estamos enviando a sua atividade…', 'ent.enviando_audio': 'Estamos enviando a sua gravação…', 'ent.lista_audio': 'A sua atividade e a sua gravação foram enviadas.', 'ent.parcial': 'A sua atividade foi salva, mas falta enviar o áudio. Toque em «Tentar o áudio de novo».', 'ent.audio_grande': 'A sua atividade foi salva, mas a gravação é grande demais. Grave uma mais curta e entregue de novo.', 'ent.reintentar_audio': 'Tentar o áudio de novo', 'ent.audio_espera': 'O seu áudio ainda está gravando ou sendo preparado. Espere um momento ou entregue sem áudio.', 'ent.sin_audio': 'Entregar sem áudio',
-'grab.t': 'Grave sua voz para o seu professor (opcional, no máximo 1 minuto). Diga seu texto em voz alta.', 'grab.empezar': 'Gravar', 'grab.parar': 'Parar', 'grab.otra': 'Gravar de novo', 'grab.lista': 'Áudio pronto: vai com a sua tarefa.', 'grab.sin': 'Este navegador não deixa gravar. Você pode entregar sem áudio.', 'grab.permiso': 'Permita o microfone para gravar.',
+'fb.misma': 'É a mesma resposta de antes. Mude e verifique de novo.', 'b.otra_vez': 'Tentar de novo', 'casi.sin_pista': 'Olhe a frase de novo e tente outra resposta.', 'repaso.ver_n': 'Mostrar a palavra da frase {n}', 'grab.t': 'Grave sua voz para o seu professor (opcional, no máximo 1 minuto). Diga seu texto em voz alta.', 'grab.empezar': 'Gravar', 'grab.parar': 'Parar', 'grab.otra': 'Gravar de novo', 'grab.lista': 'Áudio pronto: vai com a sua tarefa.', 'grab.sin': 'Este navegador não deixa gravar. Você pode entregar sem áudio.', 'grab.permiso': 'Permita o microfone para gravar.',
       'ent.nombre': 'Seu nome', 'ent.nombre_falta': 'Escreva seu nome para seu professor saber de quem é.',
       'ent.lista': 'Entregue.', 'ent.lista_el': 'Entregue em {f}. Se refizer, pode entregar de novo.',
       'ent.fallo': 'Não foi possível entregar. Confira sua conexão e tente de novo, ou copie o resumo e envie ao seu professor.',
@@ -1027,7 +1027,7 @@
         if (k !== mejor) { frase.appendChild(D.createTextNode(w)); return; }
         var m = w.match(/^([^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*)(.*?)([^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*)$/);
         frase.appendChild(D.createTextNode(m[1]));
-        var hueco = h('button', { type: 'button', class: 'pr-rp__hueco', 'aria-pressed': 'false', 'aria-label': t('repaso.ver'), style: '--ch:' + m[2].length, onclick: function () {
+        var hueco = h('button', { type: 'button', class: 'pr-rp__hueco', 'aria-pressed': 'false', 'aria-label': t('repaso.ver_n', { n: i + 1 }), style: '--ch:' + m[2].length, onclick: function () {
           hueco.setAttribute('aria-pressed', 'true'); hueco.classList.add('es-ok');
         } }, h('span', { text: m[2] }));
         frase.appendChild(hueco);
@@ -1098,7 +1098,12 @@
     var r = P.res[ejIdx][itemIdx];
     if (P.cola) { if (r && final) r.rep = ok; return; }
     if (!r) P.res[ejIdx][itemIdx] = { ok1: ok, ok: ok, resp: resp, correcta: correcta };
-    else if (final) r.ok = ok;
+    else if (final) {
+      /* Auditoría 2 (AUD-08): tipo de dificultad. Lo acertado después de ver la solución nunca cuenta como logro propio. */
+      if (r.dif === 'solucion' || r.dif === 'tras_solucion') { if (ok) r.dif = 'tras_solucion'; }
+      else r.dif = ok ? 'segundo' : 'solucion';
+      r.ok = ok;
+    }
   }
 
   function faseEjercicio(cont) {
@@ -1187,7 +1192,7 @@
     } else if (tipo === 'casi') {
       cuerpo.appendChild(h('p', null, h('strong', { text: t('casi') })));
       var pista = txt(it.h);
-      if (pista) cuerpo.appendChild(h('p', { text: pista }));
+      cuerpo.appendChild(h('p', { text: pista || t('casi.sin_pista') }));
     } else if (tipo === 'mal') {
       cuerpo.appendChild(h('p', null, h('strong', { text: t('respuesta') }), ' ', h('span', { class: 'pr-fb__correcta', lang: idiomaDe(P.nombre), text: info && info.correcta || '' })));
       if (txt(it.e)) cuerpo.appendChild(h('p', { text: txt(it.e) }));
@@ -1236,11 +1241,32 @@
     ctx.acciones.innerHTML = '';
     var sig = boton(t('b.siguiente'), 'pb--pri pb--main', siguiente, 'arrow-right', true);
     sig.setAttribute('data-accion', 'siguiente');
+    /* Auditoría 2 (AUD-08): después de ver la solución y la explicación se puede volver a intentar (no cuenta a la primera) */
+    if (!ok && !P.cola && esItemSimple(ctx)) {
+      var otra = boton(t('b.otra_vez'), 'pb--ghost', function () {
+        P.intento = 0; P.cerrado = false; P.orden = null; P.ultimoMal = null;
+        pintarFase();
+      }, 'refresh-cw');
+      otra.setAttribute('data-accion', 'reintentar-item');
+      ctx.acciones.appendChild(otra);
+    }
     ctx.acciones.appendChild(sig);
     setTimeout(function () { sig.focus({ preventScroll: true }); }, 20);
   }
+  function esItemSimple(ctx) {
+    var tipo = ctx.tipo || (ctx.e && ctx.e.tipo);
+    return ['elige', 'foto', 'vf', 'completa', 'transforma', 'ordena', 'escucha'].indexOf(tipo) >= 0;
+  }
   /* primer error: queda la pista y otro intento; segundo error: se muestra la respuesta */
   function fallo(ctx, info, resp) {
+    /* Auditoría 2 (AUD-07): repetir la misma respuesta errada (o un doble clic/Enter que la envía dos veces)
+       no gasta el segundo intento: se avisa y se espera una respuesta distinta. */
+    var clave = P.ej + ':' + ctx.idx, norma = String(resp == null ? '' : resp).trim().replace(/\s+/g, ' ').toLowerCase();
+    if (P.intento === 1 && P.ultimoMal && P.ultimoMal.clave === clave && P.ultimoMal.r === norma) {
+      mostrarFb(ctx, 'aviso', t('fb.misma'));
+      return false;
+    }
+    P.ultimoMal = { clave: clave, r: norma };
     if (P.intento === 0) {
       registrar(P.ej, ctx.idx, false, resp, info.correcta, false);
       P.intento = 1;
@@ -2434,7 +2460,7 @@
     var c = cifras(), errores = [];
     P.datos.ejercicios.forEach(function (e, ej) {
       P.res[ej].forEach(function (r, i) {
-        if (r && !r.ok1) errores.push({ p: textoItem(ej, i), escrito: r.resp || '', correcto: r.correcta || '' });
+        if (r && !r.ok1) errores.push({ p: textoItem(ej, i), escrito: r.resp || '', correcto: r.correcta || '', dif: r.dif || 'solucion' });
       });
     });
     return {

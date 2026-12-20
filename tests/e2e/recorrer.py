@@ -1,7 +1,7 @@
 """Recorre cualquier práctica hasta el reto sin conocer sus datos (sirve para todos los tipos de «mezcla»).
 
-Cada ítem se cierra por la vía que la propia práctica ofrece: dos respuestas erradas muestran la solución y el
-botón «Siguiente». En «empareja» une las parejas por su data-i. Devuelve cuántas pantallas recorrió.
+Cada ítem se cierra por la vía que la propia práctica ofrece: dos respuestas erradas (distintas) muestran la
+solución y el botón «Siguiente». En «empareja» une las parejas por su data-i. Devuelve cuántas pantallas recorrió.
 """
 from __future__ import annotations
 
@@ -12,11 +12,14 @@ PASO = """() => {
   const izq = q(".pr-parejas__col:not(.pr-parejas__col--der) .pr-par:not([disabled])");
   if (izq) { izq.click(); const d = q(`.pr-par--der[data-i='${izq.dataset.i}']`); if (d) d.click(); return 'par'; }
   const op = q('.pr-op:not(.es-mal):not([aria-disabled=true])'); if (op) { op.click(); return 'op'; }
+  window.__n = (window.__n || 0) + 1;
   const campo = q('.pr-campo, .pr-texto-item');
-  if (campo) { campo.value = 'zzz'; campo.dispatchEvent(new Event('input', { bubbles: true }));
+  if (campo) { campo.value = 'zzz' + window.__n; campo.dispatchEvent(new Event('input', { bubbles: true }));
     const b = q("[data-accion='comprobar']") || q('.pr-acciones--item .pb--main') || q('.pb--main'); if (b) b.click(); return 'campo'; }
   const ficha = q('.pr-banco .pr-ficha'); if (ficha) { ficha.click(); return 'ficha'; }
-  const comp = q("[data-accion='comprobar']"); if (comp) { comp.click(); return 'comprobar'; }
+  /* la misma respuesta otra vez no gasta intento (AUD-07): se cambia el orden antes de comprobar de nuevo */
+  const puesta = q('.pr-ficha--puesta'); if (puesta && document.querySelector('.pr-fb--aviso') && !window.__reord) { window.__reord = true; puesta.click(); return 'reordena'; }
+  const comp = q("[data-accion='comprobar']"); if (comp) { window.__reord = false; comp.click(); return 'comprobar'; }
   return '';
 }"""
 
