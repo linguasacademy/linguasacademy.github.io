@@ -127,7 +127,8 @@ async function bootTableros(url = 'https://linguasacademy.github.io/tableros.htm
   env.runFile('assets/fb.js');
   env.runFile('assets/auth.js');
   env.runScript(script, 'tableros-inline.js');
-  await flush(40);
+  /* en CI la sesión puede confirmarse después de 40 ms: se espera a que el catálogo de profe («Abrir») esté pintado (máx. 3 s) */
+  for (let i = 0; i < 60 && !env.document.querySelector('.t__accion--abrir'); i++) await flush(50);
   return env;
 }
 
