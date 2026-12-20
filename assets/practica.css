@@ -820,12 +820,11 @@ body.pr-v2 .pr-lado > .pr-fb:empty { display: block; visibility: hidden; }
   body.pr-v2 .pr-cru { align-items: start; }
   body.pr-v2 .pr-cru__lado { align-content: start; }
 }
-body.pr-v2 .pr-cru__pista, .pr-cru .pr-cru__pista { font: 400 15px/1.3 Arial, sans-serif; min-height: 0; padding: 4px 6px; }
+body.pr-v2 .pr-cru__pista, .pr-cru .pr-cru__pista { font: 400 16px/1.3 Arial, sans-serif; min-height: 0; padding: 4px 6px; }
 body.pr-v2 .pr-cru__pista .pr-cru__num { width: 22px; min-width: 22px; height: 22px; font-size: 12.5px; }
 .pr-cru__lado > .pr-cru__lista { order: -1; }
 @media (min-width: 761px) {
-  .pr-cru__ptxt { -webkit-line-clamp: 1; }
-  .pr-cru__pista.es-activa .pr-cru__ptxt { -webkit-line-clamp: 4; }
+  .pr-cru__ptxt { -webkit-line-clamp: unset; display: block; }
   body.pr-v2 .pr-cru__lado { gap: 8px; }
 }
 .pr-cru__celda.es-malrojo { background: #FBEAE7 !important; color: #7D2416; }
