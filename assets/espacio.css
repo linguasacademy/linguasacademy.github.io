@@ -359,3 +359,4 @@ a.grupo__nombre:hover { text-decoration: underline; text-underline-offset: 4px; 
   .fi__pie { flex-wrap: wrap; justify-content: flex-start; gap: 8px; }
   .al__seguir { left: 16px; }
 }
+.te-lista > li, .fs { scroll-margin-top: calc(var(--nav, 64px) + 20px); }

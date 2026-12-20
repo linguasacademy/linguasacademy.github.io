@@ -461,7 +461,7 @@
         r.errores = Object.values(e.errores || {}); r.ejercicios = Object.values(e.ejercicios || {});
         if (e.reto) r.reto = String(e.reto);
       }
-      if (t.comentario && (t.comentario.escrito || t.comentario.oral || t.comentario.rubrica)) r.comentario = { escrito: String(t.comentario.escrito || ''), oral: String(t.comentario.oral || ''), rubrica: limpiaRubrica(t.comentario.rubrica) };
+      if (t.comentario && (t.comentario.escrito || t.comentario.oral || t.comentario.rubrica)) r.comentario = { escrito: String(t.comentario.escrito || ''), oral: String(t.comentario.oral || ''), rubrica: limpiaRubrica(t.comentario.rubrica), fecha: +t.comentario.fecha || 0 };
       return r;
     }));
     return l.filter(Boolean).sort((a, b) => b.creada - a.creada);

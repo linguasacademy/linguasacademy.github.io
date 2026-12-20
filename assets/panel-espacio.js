@@ -46,7 +46,9 @@
   const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
   const lenguaDe = n => { const c = P.CAT[n]; return c ? c.idioma : 'es'; };
   const nivelDe = n => { const c = P.CAT[n]; return c ? c.nivel : ''; };
-  const tituloDe = (n, guardado) => { const c = P.CAT[n]; return c ? c.titulo : (guardado || n); };
+  /* un tablero que ya no está en el catálogo se nombra por su archivo, sin nivel ni guiones («Que estas viendo») */
+  const tituloDe = (n, guardado) => { const c = P.CAT[n]; if (c) return c.titulo; if (guardado) return guardado;
+    const t = String(n || '').replace(/^[abc][12]-/i, '').replace(/-/g, ' '); return t ? t.charAt(0).toLocaleUpperCase() + t.slice(1) : n; };
   const tipoNombre = x => { const k = 'panel.tipo.' + x; const v = T(k); return v === k || v === 'undefined' ? T('panel.tipo.otro') : v; };
   const registrado = a => !!(a && (a.cuenta || !a.manual));
   const iniciales = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(p => p.charAt(0).toLocaleUpperCase()).join('') || '?';

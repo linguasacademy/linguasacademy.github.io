@@ -344,12 +344,12 @@ def perfil(browser, base):
                      "profe2": {"est1": {"nombre": "Valentina Ríos", "unido": 1}}},
             estudiantes={"est1": {"nombre": "Valentina Ríos", "creado": 1, "profes": {"profe1": "Ana Gómez", "profe2": "Bea"}},
                          "est2": {"nombre": "Bruno", "creado": 2, "profes": {"profe1": "Ana Gómez"}}},
-            clases={"profe1": {"c000000001": {"inicio": PROX1, "zona": "America/Bogota", "tablero": "a1-pase-por-favor", "estudiantes": {"est1": True}, "sala": "sala000001"},
-                               "c000000003": {"inicio": 1795186800000, "zona": "America/Bogota", "tablero": "a2-ayer-fui", "estudiantes": {"est1": True}, "hecha": True}},
-                    "profe2": {"c000000002": {"inicio": PROX2, "zona": "America/Sao_Paulo", "tablero": "b1-yo-que-tu", "estudiantes": {"est1": True}}}},
+            clases={"profe1": {"c000000001": {"inicio": PROX1, "zona": "America/Bogota", "tablero": "a1-en-el-cafe", "estudiantes": {"est1": True}, "sala": "sala000001"},
+                               "c000000003": {"inicio": 1795186800000, "zona": "America/Bogota", "tablero": "a2-en-el-medico", "estudiantes": {"est1": True}, "hecha": True}},
+                    "profe2": {"c000000002": {"inicio": PROX2, "zona": "America/Sao_Paulo", "tablero": "b1-la-entrevista", "estudiantes": {"est1": True}}}},
             clasesDe={"est1": {"profe1": {"c000000001": True, "c000000003": True}, "profe2": {"c000000002": True}}},
-            tareas={"t000000001": {"dueno": "profe1", "tablero": "a1-pase-por-favor", "creada": 5, "para": "est1"},
-                    "t000000002": {"dueno": "profe2", "tablero": "a2-ayer-fui", "creada": 6, "para": "est1", "entregas": {"est1": entrega}}},
+            tareas={"t000000001": {"dueno": "profe1", "tablero": "a1-en-el-cafe", "creada": 5, "para": "est1"},
+                    "t000000002": {"dueno": "profe2", "tablero": "a2-en-el-medico", "creada": 6, "para": "est1", "entregas": {"est1": entrega}}},
             tareasDe={"est1": {"t000000001": True, "t000000002": True}})
     ctx = tn.contexto(browser, base, EST, zona="America/Sao_Paulo")
     ctx.add_init_script("localStorage.setItem('la-estudiante', 'est1')")
@@ -357,20 +357,30 @@ def perfil(browser, base):
     page.goto(base + "/estudiantes.html")
     p = page.locator("[data-perfil]")
     proxima = p.locator("[data-pf-proxima]")
-    expect(proxima).to_contain_text("Pase, por favor")
+    expect(proxima).to_contain_text("En el café")
     expect(proxima).to_contain_text("20:00")          # 18:00 en Bogotá = 20:00 en São Paulo
     expect(proxima).to_contain_text("Ana Gómez")
     entrar = p.get_by_role("link", name=re.compile("Entrar a la clase"))
     expect(entrar).to_have_count(1)
-    assert entrar.get_attribute("href").endswith("a1-pase-por-favor.html?sala=sala000001"), entrar.get_attribute("href")
+    assert entrar.get_attribute("href").endswith("a1-en-el-cafe.html?sala=sala000001"), entrar.get_attribute("href")
     expect(p.locator("[data-pf-clases]")).to_contain_text("Bea")
     pend = p.locator("[data-pf-tarea='t000000001']")
-    expect(pend.get_by_role("link")).to_have_attribute("href", re.compile(r"estudiantes\.html\?t=a1-pase-por-favor&tarea=t000000001$"))
-    expect(p.locator("[data-pf-tarea='t000000002']")).to_contain_text("5/6")
-    visto = p.locator("[data-pf-vistos]").get_by_role("link", name=re.compile("Ayer fui"))
-    expect(visto).to_have_attribute("href", re.compile(r"estudiantes\.html\?t=a2-ayer-fui$"))
+    expect(pend.get_by_role("link")).to_have_attribute("href", re.compile(r"estudiantes\.html\?t=a1-en-el-cafe&tarea=t000000001$"))
     sin_desborde(page, "perfil 1366")
     foto(page, "perfil-1366")
+    # perfil en cuatro vistas (20-dic-2026): Inicio · Mis tareas · Practicar · Mi progreso, y Mi cuenta
+    page.locator(".pr-nav [data-pf-v=tareas]").click()
+    expect(page).to_have_url(re.compile(r"perfil=1&v=tareas$"))
+    expect(page.locator(".pr-nav [data-pf-v=tareas]")).to_have_attribute("aria-current", "page")
+    expect(p.locator("[data-pf-tareas] [data-pf-tarea='t000000002']")).to_contain_text("5/6")
+    page.locator(".pr-nav [data-pf-v=progreso]").click()
+    visto = p.locator("[data-pf-vistos]").get_by_role("link", name=re.compile("En el médico"))
+    expect(visto).to_have_attribute("href", re.compile(r"estudiantes\.html\?t=a2-en-el-medico$"))
+    expect(p.locator("[data-pf-cifras]")).to_be_visible()
+    sin_desborde(page, "progreso 1366")
+    page.go_back()
+    expect(p.locator("[data-pf-tareas]")).to_be_visible()
+    page.locator(".pr-nav [data-pf-v=cuenta]").click()
 
     # dejar a un profe, con confirmación
     bea = p.locator("[data-pf-profe='profe2']")
@@ -381,6 +391,7 @@ def perfil(browser, base):
     bea.get_by_role("button", name=re.compile("Dejar a este profe")).click()
     bea.get_by_role("button", name=re.compile("Sí, dejar")).click()
     expect(p.locator("[data-pf-profe='profe2']")).to_have_count(0)
+    page.locator(".pr-nav [data-pf-v=inicio]").click()
     expect(p.locator("[data-pf-clases]")).not_to_contain_text("Bea")
     assert arbol(base, "alumnos/profe2/est1") is None
     ctx.close()
@@ -390,8 +401,10 @@ def perfil(browser, base):
     ctx.add_init_script("localStorage.setItem('la-estudiante', 'est2')")
     page = ctx.new_page()
     page.goto(base + "/estudiantes.html")
-    expect(page.locator("[data-pf-cifras]")).to_be_visible()
+    expect(page.locator("[data-pf-practica]")).to_be_visible()   # sin tareas ni tablero en curso: una recomendación
     expect(page.locator("[data-pf-clases]")).to_have_count(0)   # Preply agenda: sin clases no hay sección
+    page.locator(".pf-vistas [data-pf-v=progreso]").click()
+    expect(page.locator("[data-pf-cifras]")).to_be_visible()
     sin_desborde(page, "perfil sin clases 390")
     ctx.close()
     ctx = tn.contexto(browser, base, EST, ancho=390, alto=844, movil=True)
@@ -409,15 +422,15 @@ def errores_y_avance(browser, base):
     tablero completado o sin completar, y la próxima clase asignada desde la ficha (9 dic. 2026)."""
     semilla(base, alumnos={"profe1": {"est1": dict(ALUMNOS["est1"], nivel="A2"), "est2": ALUMNOS["est2"],
                                       "m000000001": {"nombre": "Ángela Ruiz", "unido": 1764000000003, "manual": True}}},
-            avance={"profe1": {"est1": {"a1-pase-por-favor": {"t": 1764500000000, "paso": 6, "de": 6},
-                                        "a2-ayer-fui": {"t": 1764600000000, "paso": 2, "de": 7}}}},
+            avance={"profe1": {"est1": {"a1-en-el-cafe": {"t": 1764500000000, "paso": 6, "de": 6},
+                                        "a2-en-el-medico": {"t": 1764600000000, "paso": 2, "de": 7}}}},
             tareasPorProfe={"profe1": {"t000000001": True, "t000000002": True}},
-            tareas={"t000000001": {"dueno": "profe1", "tablero": "a1-pase-por-favor", "creada": 1764000000000, "para": "est1",
+            tareas={"t000000001": {"dueno": "profe1", "tablero": "a1-en-el-cafe", "creada": 1764000000000, "para": "est1",
                                    "entregas": {"est1": {"nombre": "Vale", "fecha": 1764100000000, "puntaje": {"aciertos": 6, "total": 8}, "lengua": "es",
                                                          "errores": {"0": {"p": "Ayer yo ___ al cine.", "escrito": "va", "correcto": "fui"},
                                                                      "1": {"escrito": "comí", "correcto": "comió"}},
                                                          "reto": "Me gusta el café."}}},
-                    "t000000002": {"dueno": "profe1", "tablero": "a2-ayer-fui", "creada": 1764200000000,
+                    "t000000002": {"dueno": "profe1", "tablero": "a2-en-el-medico", "creada": 1764200000000,
                                    "entregas": {"anon9": {"nombre": "angela ruiz", "fecha": 1764300000000, "puntaje": {"aciertos": 3, "total": 4}, "lengua": "es",
                                                           "errores": {"0": {"escrito": "tenido", "correcto": "tuve"}}}}}})
     ctx = tn.contexto(browser, base, PROFE)
@@ -436,8 +449,8 @@ def errores_y_avance(browser, base):
 
     pestana(page, "Avance")
     g = page.locator("#p-avance")
-    expect(g.locator("[data-avance='est1/a1-pase-por-favor']")).to_contain_text("Completado")
-    expect(g.locator("[data-avance='est1/a2-ayer-fui']")).to_contain_text("Sin completar")
+    expect(g.locator("[data-avance='est1/a1-en-el-cafe']")).to_contain_text("Completado")
+    expect(g.locator("[data-avance='est1/a2-en-el-medico']")).to_contain_text("Sin completar")
     g.get_by_role("radio", name=re.compile("Completados")).click()
     expect(g.locator("[data-avance]")).to_have_count(1)
     g.get_by_role("radio", name=re.compile("Todos")).click()
@@ -454,12 +467,12 @@ def errores_y_avance(browser, base):
     expect(page.locator("[data-te]").first).to_contain_text("comió")
     page.go_back()
     f = page.locator("[data-ficha]")
-    f.get_by_label("Tablero", exact=True).select_option("a2-ayer-fui")
+    f.get_by_label("Tablero", exact=True).select_option("a2-en-el-medico")
     f.get_by_role("button", name="Asignar").click()
     expect(page.locator("[data-aviso]")).to_contain_text("Próxima clase")
-    expect(f.locator("[data-fi-proximas] a[href='a2-ayer-fui.html?con=est1']")).to_be_visible()
+    expect(f.locator("[data-fi-proximas] a[href='a2-en-el-medico.html?con=est1']")).to_be_visible()
     cs = arbol(base, "clases/profe1") or {}
-    assert any(c["tablero"] == "a2-ayer-fui" and not c.get("hecha") and c["estudiantes"] == {"est1": True} for c in cs.values()), cs
+    assert any(c["tablero"] == "a2-en-el-medico" and not c.get("hecha") and c["estudiantes"] == {"est1": True} for c in cs.values()), cs
     foto(page, "ficha-completa-1366")
     ctx.close()
 

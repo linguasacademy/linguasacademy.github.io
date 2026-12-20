@@ -2545,7 +2545,7 @@
     if (!main) return;
     D.documentElement.lang = AP === 'pt' ? 'pt-BR' : AP;
     pintarSelector();
-    W.addEventListener('popstate', function () { pintar(params()); });
+    W.addEventListener('popstate', function () { if (W.LA_PERFIL && W.LA_PERFIL.activo()) return; pintar(params()); });
     /* Enter fuera de un campo: avanza si ya hay respuesta */
     D.addEventListener('keydown', function (ev) {
       if (ev.key !== 'Enter' || !P || P.fase !== 'ej' || !P.cerrado) return;

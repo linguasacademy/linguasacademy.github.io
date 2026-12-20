@@ -535,6 +535,9 @@ test('Avance · el profe guarda y lee el avance de un tablero a nombre de su est
     assert.equal(ok(rules.canWrite('avanceD/profe1/est1/a1-mucho-gusto/x', doc, a, db)), false, quien + ' no escribe documentos');
     assert.equal(ok(rules.canWrite('avance/profe1/est1', null, a, con)), false, quien + ' no borra');
   }
+  /* 20-dic-2026: el estudiante cuya ficha es su propia cuenta lee su avance («Continúa aprendiendo» en su Inicio) */
+  assert.equal(ok(rules.canRead('avance/profe1/est1', EST, con)), true, 'el estudiante lee su propio avance');
+  assert.equal(ok(rules.canRead('avance/profe1/est1', { ...EST, uid: 'est2' }, con)), false, 'otro estudiante no lo lee');
   assert.equal(ok(rules.canWrite('avance/profe4/est1/a1-mucho-gusto', ind, RECHAZADO, db)), false, 'profe rechazado');
   assert.equal(ok(rules.canWrite('avance/profe1/nadie/a1-mucho-gusto', ind, PROFE, db)), false, 'ficha que no existe');
   assert.equal(ok(rules.canWrite('avance/profe1/est1/A1_Raro', ind, PROFE, db)), false, 'nombre de tablero raro');

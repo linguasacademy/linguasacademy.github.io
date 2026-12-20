@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="assets/site.css?v=2026122011">
 <link rel="stylesheet" href="assets/practica.css?v=2026122023">
-<link rel="stylesheet" href="assets/perfil.css?v=2026120901">
+<link rel="stylesheet" href="assets/perfil.css?v=2026122060">
 <link rel="stylesheet" href="assets/libro-sitio.css?v=2026122040">
 </head>
 <body class="pr-body">
@@ -27,10 +27,13 @@
     <a class="brand" href="./" aria-label="Lingua's Academy, inicio"><img src="assets/logo/logo-animado.svg" alt="" width="40" height="40"><span>Lingua's Academy</span></a>
     <div class="pr-nav__der">
       <nav aria-label="Estudiante"><ul class="nav__links est-fila">
-        <li><a href="estudiantes.html?perfil=1" data-perfil-link>Mi clase</a></li>
+        <li><a href="estudiantes.html?perfil=1" data-perfil-link data-pf-v="inicio">Inicio</a></li>
+        <li class="est-fila__mas"><a href="estudiantes.html?perfil=1&amp;v=tareas" data-pf-v="tareas">Mis tareas</a></li>
         <li><a href="estudiantes.html?repaso=1" data-practicar-link>Practicar</a></li>
+        <li class="est-fila__mas"><a href="estudiantes.html?perfil=1&amp;v=progreso" data-pf-v="progreso">Mi progreso</a></li>
       </ul></nav>
       <div class="idioma-sel pr-apoyo" id="pr-apoyo" role="group" aria-label="Idioma de las explicaciones"></div>
+      <a class="pr-nav__cuenta" href="estudiantes.html?perfil=1&amp;v=cuenta" data-pf-v="cuenta" hidden>Mi cuenta</a>
       <button class="btn btn--secondary btn--sm" type="button" data-salir-est hidden>Salir</button>
     </div>
   </div>
@@ -52,9 +55,9 @@
 <script src="practica/indice.js?v=2026121901"></script>
 <script src="assets/fb.js?v=2026111802"></script>
 <script src="assets/auth.js?v=2026122010"></script>
-<script src="assets/espacio.js?v=2026122030"></script>
+<script src="assets/espacio.js?v=2026122060"></script>
 <script src="assets/progreso.js?v=2026120801"></script>
-<script src="assets/perfil.js?v=2026122031"></script>
-<script src="assets/practica.js?v=2026122016"></script>
+<script src="assets/perfil.js?v=2026122060"></script>
+<script src="assets/practica.js?v=2026122060"></script>
 </body>
 </html>

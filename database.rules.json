@@ -532,7 +532,7 @@
               ".validate": false
             }
           },
-          ".read": "auth != null && auth.provider !== 'anonymous' && root.child('alumnos').child($p).child($e).child('cuenta').val() === auth.uid"
+          ".read": "auth != null && auth.provider !== 'anonymous' && (auth.uid === $e || root.child('alumnos').child($p).child($e).child('cuenta').val() === auth.uid)"
         }
       }
     },
