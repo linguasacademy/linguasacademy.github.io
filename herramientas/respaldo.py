@@ -111,10 +111,17 @@ class Base:
     def datos(self):
         return self.pedir("GET", ".json", format="export")
 
-    def reglas(self) -> str:
+    def reglas(self) -> str | None:
+        """Reglas publicadas. La cuenta de solo lectura (Realtime Database Viewer) no puede leerlas:
+        entonces devuelve None y se guardan las del repositorio, que son las que publica reglas.yml."""
         req = urllib.request.Request(self._url(".settings/rules.json"), headers={"Authorization": "Bearer " + self._token})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return r.read().decode("utf-8")
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read().decode("utf-8")
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403):
+                return None
+            raise
 
 
 # ---------------------------------------------------------------- resumen sin datos personales
@@ -180,10 +187,14 @@ def cmd_exportar(a) -> int:
     base = Base.produccion_lectura()
     datos = base.datos()
     reglas = base.reglas()
+    origen_reglas = "base"
+    if reglas is None:
+        reglas = (REPO / "database.rules.json").read_text(encoding="utf-8")
+        origen_reglas = "repositorio"
     ahora = dt.datetime.now(dt.timezone.utc)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True).stdout.strip()
     paquete = gzip.compress(json.dumps({"v": 1, "fecha": ahora.isoformat(), "origen": base.url, "commit": commit,
-                                        "datos": datos, "reglas": reglas}, ensure_ascii=False).encode("utf-8"), 9)
+                                        "datos": datos, "reglas": reglas, "origen_reglas": origen_reglas}, ensure_ascii=False).encode("utf-8"), 9)
     cifrado = cifrar(paquete, cargar_publica())
     nombre = "respaldo-" + ahora.strftime("%Y%m%d-%H%M%S")
     salida = Path(a.salida)
@@ -191,7 +202,7 @@ def cmd_exportar(a) -> int:
     (salida / (nombre + ".lar")).write_bytes(cifrado)
     manifiesto = {"v": 1, "archivo": nombre + ".lar", "fecha": ahora.isoformat(), "commit": commit,
                   "sha256": hashlib.sha256(cifrado).hexdigest(), "bytes": len(cifrado),
-                  "sha256_datos": huella_datos(datos), "resumen": resumen(datos)}
+                  "sha256_datos": huella_datos(datos), "reglas": origen_reglas, "resumen": resumen(datos)}
     (salida / (nombre + ".manifiesto.json")).write_text(json.dumps(manifiesto, indent=1, ensure_ascii=False) + "\n")
     print(f"Copia {nombre}.lar · {len(cifrado)} bytes · nodos: {', '.join(manifiesto['resumen'])}")
     return 0
