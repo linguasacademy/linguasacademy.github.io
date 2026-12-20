@@ -50,8 +50,9 @@
   const tono = p => p >= 80 ? 'alto' : p < 50 ? 'bajo' : 'medio';
   const tablerosN = (a, b) => b === 1 ? T('esp.al.tablerosUno', { a }) : T('esp.al.tablerosN', { a, b });
   /* lo que el profe tiene pendiente con cada estudiante: entregadas sin corregir y tareas sin entregar */
-  const porCorregir = uid => tareasDe(uid).filter(x => x.entregada && !hayComentario(x)).length;
-  const sinEntregar = uid => tareasDe(uid).filter(x => !x.entregada).length;
+  /* cuentan solo la última tarea: es la única que se muestra */
+  const porCorregir = uid => [ultimaTarea(tareasDe(uid))].filter(x => x && x.entregada && !hayComentario(x)).length;
+  const sinEntregar = uid => [ultimaTarea(tareasDe(uid))].filter(x => x && !x.entregada).length;
 
   /* ---------- movimiento ---------- */
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
@@ -157,6 +158,9 @@
   }
   const alumno = uid => S.lista.find(a => a.uid === uid);
   const tareasDe = uid => (S.tareas.find(x => x.uid === uid) || { tareas: [] }).tareas;
+  /* Solo la última tarea que se le dejó (Arley, 20 dic. 2026): las anteriores ya no se muestran,
+     aunque siguen contando en sus números y en «Para retomar». */
+  const ultimaTarea = ts => ts.reduce((u, x) => (!u || (x.creada || 0) > (u.creada || 0) ? x : u), null);
 
   /* Tableros de un estudiante: lo que guardó avance.js (paso de un total) y las clases hechas con él.
      Completado = llegó a la última pantalla. */
@@ -393,7 +397,8 @@
         boton('btn--ghost btn--sm', 'refresh-cw', T('esp.fi.enlaceCambiar'), { onclick: () => cambiarEnlace(uid) })));
 
     /* revisión de tareas (Arley 19-dic-2026): sus errores y un comentario del profe sobre su escritura y su expresión oral */
-    const ts = tareasDe(uid), entregadas = ts.filter(x => x.entregada), faltan = ts.length - entregadas.length;
+    const todas = tareasDe(uid), ult = ultimaTarea(todas), ts = ult ? [ult] : [];
+    const entregadas = ts.filter(x => x.entregada), faltan = ts.length - entregadas.length;
     const revision = seccion('revision', 'clipboard-check', T('esp.fi.revision'),
       faltan ? h('h4.fs__sub', { text: T('esp.fi.faltan') }) : null,
       faltan ? h('ul.tks.tks--faltan', null, ts.filter(x => !x.entregada).map(x => tareaItem(x))) : null,
@@ -429,7 +434,7 @@
 
     /* para retomar en clase: sus errores más recientes, sin repetir la misma corrección (llena la columna) */
     const vistosErr = new Set(), errs = [];
-    entregadas.slice().sort((x, y) => (y.fecha || 0) - (x.fecha || 0)).forEach(x => (x.errores || []).forEach(e => {
+    todas.filter(x => x.entregada).sort((x, y) => (y.fecha || 0) - (x.fecha || 0)).forEach(x => (x.errores || []).forEach(e => {
       const k = String(e.correcto || '').trim().toLowerCase() + '|' + String(e.escrito || '').trim().toLowerCase();
       if (!e.correcto || vistosErr.has(k)) return;
       vistosErr.add(k); errs.push({ e, x });
@@ -732,16 +737,17 @@
     if (!con.length) { te.append(vacio(S.tareas.length ? T('esp.te.ninguna') : T('esp.te.sinAlumnos'))); alForm(); return; }
     const abrir = con.length <= 3;
     const cont = h('div.grupos', null, con.map(x => {
-      const hechas = x.tareas.filter(t => t.entregada).length;
-      const errs = x.tareas.reduce((n, t) => n + t.errores.length, 0);
+      const ult = [ultimaTarea(x.tareas)].filter(Boolean);
+      const hechas = ult.filter(t => t.entregada).length;
+      const errs = ult.reduce((n, t) => n + t.errores.length, 0);
       return h('details.grupo.grupo--plegable', { 'data-te': x.uid, open: abrir || null },
         h('summary.grupo__cab', null,
           avatar(x.nombre),
           h('span.grupo__nombre', { text: x.nombre || '—' }),
-          h('span.grupo__n', { text: T('esp.te.n', { a: hechas, b: x.tareas.length }) + ' · ' + (errs === 1 ? T('esp.te.unError') : T('esp.te.nErrores', { n: errs })) }),
+          h('span.grupo__n', { text: T('esp.te.n', { a: hechas, b: ult.length }) + ' · ' + (errs === 1 ? T('esp.te.unError') : T('esp.te.nErrores', { n: errs })) }),
           h('span.grupo__chev', { 'aria-hidden': 'true' }, ico('chevron-right'))),
         h('div.grupo__cuerpo', null,
-          h('ul.tks', null, x.tareas.map(t => tareaItem(t))),
+          h('ul.tks', null, [ultimaTarea(x.tareas)].filter(Boolean).map(t => tareaItem(t))),
           h('a.grupo__ficha', { href: '#e=' + encodeURIComponent(x.uid) }, h('span', { text: T('esp.te.revisar', { nombre: x.nombre || '' }) }), ico('chevron-right'))));
     }));
     te.append(cont);
