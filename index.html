@@ -122,6 +122,44 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 .vivo__play { position: absolute; right: 12px; bottom: 12px; min-height: 36px; padding: 0 14px; border-radius: var(--r-btn); border: 0; background: rgba(16,27,48,.88); color: #fff; font: 600 14px/1 var(--f-text); cursor: pointer; transition: transform var(--dur-press) var(--ease-out); }
 .vivo__play:active { transform: scale(.97); }
 
+/* Mapa del proceso (20-dic-2026, Arley): ocho paradas en un camino; al tocar una se lee qué pasa ahí.
+   Nada se mueve solo; el detalle ocupa siempre el mismo lugar. */
+.vivo__lado { flex: 1.5 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.vivo__lado .vivo__video { flex: none; }
+.vivo__vista { display: inline-flex; align-self: flex-start; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(243,239,230,.08); border: 1px solid rgba(243,239,230,.18); }
+.vivo__vista button { min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--on-night-2); font: 600 15px/1 var(--f-text); cursor: pointer; }
+.vivo__vista button[aria-selected="true"] { background: #FFD27A; color: #1d1d1f; }
+.mapa { position: relative; aspect-ratio: 16 / 9; border-radius: 16px; border: 1px solid rgba(243,239,230,.25); background: #0B1322; overflow: hidden; }
+.mapa__linea { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mapa__linea path { fill: none; stroke: rgba(243,239,230,.28); stroke-width: 4; stroke-dasharray: 2 12; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.mapa__lista { list-style: none; margin: 0; padding: 0; }
+.mapa__e { --c: #8EC1EE; }
+.mapa__e--est { --c: #FFD27A; } .mapa__e--juntos { --c: #7FD3B4; }
+.mapa__p { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -22px); width: 22%; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 0; border: 0; background: none; color: var(--on-night); font: 600 15px/1.2 var(--f-text); text-align: center; cursor: pointer; }
+.mapa__n { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #0B1322; border: 3px solid var(--c); color: var(--c); font: 700 18px/1 var(--f-text); transition: background .2s, color .2s, box-shadow .2s; }
+.mapa__p:hover .mapa__n { box-shadow: 0 0 0 6px rgba(243,239,230,.12); }
+.mapa__e[aria-current] .mapa__n { background: var(--c); color: #0B1322; box-shadow: 0 0 0 6px rgba(243,239,230,.14); }
+.mapa__e[aria-current] .mapa__t { color: var(--c); }
+.mapa__p:focus-visible { outline: none; } .mapa__p:focus-visible .mapa__n { outline: 3px solid #fff; outline-offset: 3px; }
+.mapa__d { position: absolute; left: 4%; right: 4%; bottom: 12%; margin: 0; min-height: 3.2em; color: var(--on-night); font-size: 16px; line-height: 1.45; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.mapa__e[aria-current] .mapa__d { opacity: 1; }
+.mapa__quien { display: inline-block; margin-right: 6px; padding: 2px 10px; border-radius: 999px; background: var(--c); color: #0B1322; font-weight: 700; font-size: 14px; }
+.mapa__ley { position: absolute; left: 4%; bottom: 4%; margin: 0; display: flex; gap: 16px; font-size: 13px; color: var(--on-night-2); }
+.mapa__k::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: #8EC1EE; vertical-align: -1px; }
+.mapa__k--est::before { background: #FFD27A; } .mapa__k--juntos::before { background: #7FD3B4; }
+@media (max-width: 760px) {
+  .mapa { aspect-ratio: auto; padding: 18px 16px 8px; }
+  .mapa__linea, .mapa__ley { display: none; }
+  .mapa__lista { display: flex; flex-direction: column; }
+  .mapa__e { position: relative; padding: 0 0 18px 58px; }
+  .mapa__e:not(:last-child)::before { content: ""; position: absolute; left: 21px; top: 44px; bottom: 0; border-left: 3px dotted rgba(243,239,230,.3); }
+  .mapa__p { position: static; transform: none; width: auto; flex-direction: row; gap: 12px; margin-left: -58px; text-align: left; }
+  .mapa__e .mapa__n { background: var(--c); color: #0B1322; } .mapa__e .mapa__t { color: var(--on-night) !important; }
+  .mapa__d { position: static; opacity: 1; min-height: 0; margin-top: 6px; color: var(--on-night-2); font-size: 15px; }
+  .mapa__quien { font-size: 13px; }
+}
+
 /* tableros de muestra: cada uno es un lugar */
 .muestras { background: var(--card); border-block: 1px solid var(--line); }
 .muestras .wrap { display: flex; flex-direction: column; gap: 40px; }
@@ -333,10 +371,54 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
           </ol>
         </div>
       </div>
-      <figure class="vivo__video" data-ver>
-        <video src="assets/video/como-funciona.mp4?v=4" poster="assets/video/como-funciona.jpg?v=4" width="1600" height="900" muted loop playsinline preload="metadata" aria-label="Video de 102 segundos, en 10 pasos: elegir un tablero, conducir la clase, abrir la sala en vivo, el estudiante entra sin cuenta, agregar estudiantes, dejar una tarea, la práctica desde el celular, revisar y corregir, el estudiante ve la corrección y el tablero que sigue" data-i18n-aria="vivo.video_aria" data-video></video>
-        <button class="vivo__play" type="button" data-video-btn aria-label="Reproducir el video" data-txt-play="Reproducir" data-txt-pause="Pausar" data-txt-play-aria="Reproducir el video" data-txt-pause-aria="Pausar el video" data-i18n-txt-play="vivo.play" data-i18n-txt-pause="vivo.pause" data-i18n-txt-play-aria="vivo.play_aria" data-i18n-txt-pause-aria="vivo.pause_aria" data-i18n-aria="vivo.play_aria" data-i18n="vivo.play">Reproducir</button>
-      </figure>
+      <div class="vivo__lado" data-ver>
+        <div class="vivo__vista" role="tablist" aria-label="Así funciona">
+          <button type="button" role="tab" aria-selected="true" aria-controls="vista-mapa" data-vista="mapa" data-i18n="mapa.tab">El mapa</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="vista-video" data-vista="video" data-i18n="mapa.tab_video">El video (1:42)</button>
+        </div>
+        <div class="mapa" id="vista-mapa" role="tabpanel" data-mapa>
+          <svg class="mapa__linea" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><path d="M110 72 H890 C985 72 985 188 890 188 H110" /></svg>
+          <ol class="mapa__lista">
+          <li class="mapa__e mapa__e--profe" style="--x:11%;--y:18%" aria-current="step">
+            <button type="button" class="mapa__p" aria-describedby="mapa-d1"><span class="mapa__n">1</span><span class="mapa__t" data-i18n="mapa.1.t">Eliges un tablero</span></button>
+            <p class="mapa__d" id="mapa-d1"><span class="mapa__quien" data-i18n="mapa.q.profe">Tú</span> <span data-i18n="mapa.1.d">Buscas por nivel, habilidad o idioma de tu estudiante. Ya viene listo: no hay nada que imprimir.</span></p>
+          </li>
+          <li class="mapa__e mapa__e--profe" style="--x:37%;--y:18%">
+            <button type="button" class="mapa__p" aria-describedby="mapa-d2"><span class="mapa__n">2</span><span class="mapa__t" data-i18n="mapa.2.t">Abres la sala</span></button>
+            <p class="mapa__d" id="mapa-d2"><span class="mapa__quien" data-i18n="mapa.q.profe">Tú</span> <span data-i18n="mapa.2.d">Abres la sala en vivo, copias el enlace y lo pegas en el chat de tu clase.</span></p>
+          </li>
+          <li class="mapa__e mapa__e--est" style="--x:63%;--y:18%">
+            <button type="button" class="mapa__p" aria-describedby="mapa-d3"><span class="mapa__n">3</span><span class="mapa__t" data-i18n="mapa.3.t">Tu estudiante entra</span></button>
+            <p class="mapa__d" id="mapa-d3"><span class="mapa__quien" data-i18n="mapa.q.est">Tu estudiante</span> <span data-i18n="mapa.3.d">Entra con el enlace, sin crear cuenta. Cuando tú avanzas, su pantalla avanza contigo.</span></p>
+          </li>
+          <li class="mapa__e mapa__e--juntos" style="--x:89%;--y:18%">
+            <button type="button" class="mapa__p" aria-describedby="mapa-d4"><span class="mapa__n">4</span><span class="mapa__t" data-i18n="mapa.4.t">Hacen la clase</span></button>
+            <p class="mapa__d" id="mapa-d4"><span class="mapa__quien" data-i18n="mapa.q.juntos">Los dos</span> <span data-i18n="mapa.4.d">Tú conduces; tu estudiante toca, escribe y habla. Cada respuesta se pinta de verde o de rojo.</span></p>
+          </li>
+          <li class="mapa__e mapa__e--profe" style="--x:89%;--y:47%">
+            <button type="button" class="mapa__p" aria-describedby="mapa-d5"><span class="mapa__n">5</span><span class="mapa__t" data-i18n="mapa.5.t">Le dejas la tarea</span></button>
+            <p class="mapa__d" id="mapa-d5"><span class="mapa__quien" data-i18n="mapa.q.profe">Tú</span> <span data-i18n="mapa.5.d">En Tareas eliges a tu estudiante y el tablero, y le mandas el enlace de la práctica.</span></p>
+          </li>
+          <li class="mapa__e mapa__e--est" style="--x:63%;--y:47%">
+            <button type="button" class="mapa__p" aria-describedby="mapa-d6"><span class="mapa__n">6</span><span class="mapa__t" data-i18n="mapa.6.t">Practica en el celular</span></button>
+            <p class="mapa__d" id="mapa-d6"><span class="mapa__quien" data-i18n="mapa.q.est">Tu estudiante</span> <span data-i18n="mapa.6.d">Hace los ejercicios desde el celular, escribe, graba un audio corto y te lo entrega.</span></p>
+          </li>
+          <li class="mapa__e mapa__e--profe" style="--x:37%;--y:47%">
+            <button type="button" class="mapa__p" aria-describedby="mapa-d7"><span class="mapa__n">7</span><span class="mapa__t" data-i18n="mapa.7.t">Revisas y corriges</span></button>
+            <p class="mapa__d" id="mapa-d7"><span class="mapa__quien" data-i18n="mapa.q.profe">Tú</span> <span data-i18n="mapa.7.d">Ves sus errores, lees lo que escribió, escuchas su audio y le escribes tu corrección.</span></p>
+          </li>
+          <li class="mapa__e mapa__e--est" style="--x:11%;--y:47%">
+            <button type="button" class="mapa__p" aria-describedby="mapa-d8"><span class="mapa__n">8</span><span class="mapa__t" data-i18n="mapa.8.t">Ve tu corrección</span></button>
+            <p class="mapa__d" id="mapa-d8"><span class="mapa__quien" data-i18n="mapa.q.est">Tu estudiante</span> <span data-i18n="mapa.8.d">La encuentra en su perfil. Y a ti la ficha te sugiere el tablero que sigue.</span></p>
+          </li>
+          </ol>
+          <p class="mapa__ley" aria-hidden="true"><span class="mapa__k mapa__k--profe" data-i18n="mapa.q.profe">Tú</span><span class="mapa__k mapa__k--est" data-i18n="mapa.q.est">Tu estudiante</span><span class="mapa__k mapa__k--juntos" data-i18n="mapa.q.juntos">Los dos</span></p>
+        </div>
+        <figure class="vivo__video" id="vista-video" role="tabpanel" hidden>
+          <video src="assets/video/como-funciona.mp4?v=4" poster="assets/video/como-funciona.jpg?v=4" width="1600" height="900" muted loop playsinline preload="metadata" aria-label="Video de 102 segundos, en 10 pasos: elegir un tablero, conducir la clase, abrir la sala en vivo, el estudiante entra sin cuenta, agregar estudiantes, dejar una tarea, la práctica desde el celular, revisar y corregir, el estudiante ve la corrección y el tablero que sigue" data-i18n-aria="vivo.video_aria" data-video></video>
+          <button class="vivo__play" type="button" data-video-btn aria-label="Reproducir el video" data-txt-play="Reproducir" data-txt-pause="Pausar" data-txt-play-aria="Reproducir el video" data-txt-pause-aria="Pausar el video" data-i18n-txt-play="vivo.play" data-i18n-txt-pause="vivo.pause" data-i18n-txt-play-aria="vivo.play_aria" data-i18n-txt-pause-aria="vivo.pause_aria" data-i18n-aria="vivo.play_aria" data-i18n="vivo.play">Reproducir</button>
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -544,11 +626,26 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
   vb.addEventListener('click', () => { if (vid.paused) { pausaManual = false; vid.play().catch(() => {}); } else { pausaManual = true; vid.pause(); } });
   vid.addEventListener('play', () => poner(true)); vid.addEventListener('pause', () => poner(false));
   document.addEventListener('la:idioma', () => poner(!vid.paused));
+  let verVideo = false;
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
     new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) { if (!pausaManual) vid.play().catch(() => {}); } else vid.pause();
+      if (e.isIntersecting && verVideo) { if (!pausaManual) vid.play().catch(() => {}); } else vid.pause();
     }), { threshold: .35 }).observe(vid);
   }
+
+  /* Mapa o video: el mapa se ve primero; el video solo corre cuando se elige */
+  const vistas = [...document.querySelectorAll('[data-vista]')];
+  vistas.forEach(b => b.addEventListener('click', () => {
+    verVideo = b.dataset.vista === 'video';
+    vistas.forEach(o => o.setAttribute('aria-selected', String(o === b)));
+    document.getElementById('vista-mapa').hidden = verVideo;
+    document.getElementById('vista-video').hidden = !verVideo;
+    if (verVideo) { pausaManual = false; vid.play().catch(() => {}); } else vid.pause();
+  }));
+  document.querySelectorAll('.mapa__p').forEach(p => p.addEventListener('click', () => {
+    document.querySelectorAll('.mapa__e').forEach(e => e.removeAttribute('aria-current'));
+    p.parentElement.setAttribute('aria-current', 'step');
+  }));
 
   /* Tableros de muestra: los del catálogo (uno por nivel); cada tarjeta lleva a SU tablero dentro del catálogo (UX-03) */
   function muestras() {
