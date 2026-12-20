@@ -51,7 +51,7 @@
       },
       {
         tipo: "mezcla",
-        consigna: t("Escucha y escribe.", "Listen and write.", "Ouça e escreva."),
+        consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
           { tipo: "escucha", k: ["Vale la pena verla.", "Vale la pena verla"], modo: "escribe", e: t("«Vale la pena» + infinitivo.", "«Vale la pena» + infinitive.", "«Vale la pena» + infinitivo.") },
           { tipo: "escucha", k: "Me gustó que la historia pasara en Colombia.", x: ["pasó", "gusta"], e: t("pasaron → pasara.", "pasaron → pasara.", "pasaron → pasara.") },

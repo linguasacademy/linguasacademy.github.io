@@ -50,7 +50,7 @@
       },
       {
         tipo: "mezcla",
-        consigna: t("Escucha y escribe.", "Listen and write.", "Ouça e escreva."),
+        consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
           { tipo: "escucha", k: ["Siga derecho.", "Siga derecho"], modo: "escribe", e: t("derecho = recto. derecha = el lado.", "derecho = straight on. derecha = right.", "derecho = em frente. derecha = direita.") },
           { tipo: "escucha", k: "Voltee a la derecha en la esquina.", x: ["izquierda", "derecho"], e: t("a la derecha: el lado.", "a la derecha: to the right.", "a la derecha: à direita.") },

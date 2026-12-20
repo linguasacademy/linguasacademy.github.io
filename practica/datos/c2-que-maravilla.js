@@ -59,7 +59,7 @@
       },
       {
         tipo: "mezcla",
-        consigna: t("Escucha y escribe.", "Listen and write.", "Ouça e escreva."),
+        consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
           { tipo: "escucha", k: ["¡Qué maravilla, otra vez sin agua!", "Qué maravilla, otra vez sin agua", "¡Qué maravilla! Otra vez sin agua."], modo: "escribe", e: t("Ironía: dice lo contrario.", "Irony: the opposite.", "Ironia: o contrário.") },
           { tipo: "escucha", k: "Me miró como si me hubiera visto antes.", x: ["había", "viera"], e: t("como si + pluscuamperfecto de subjuntivo.", "como si + pluperfect subjunctive.", "como si + mais-que-perfeito do subjuntivo.") },

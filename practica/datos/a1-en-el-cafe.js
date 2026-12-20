@@ -7,7 +7,7 @@
   var F = { jugos: U("1760623681430-9224e69d9683"), termo: U("1561667600-3475b32d30b8"), arepas: U("1619683909099-03814b162136"), datafono: U("1753351055179-3aeb172826f4"), mesero: U("1753351055117-f24d8baa682e") };
 
   (window.PRACTICA = window.PRACTICA || {})["a1-en-el-cafe"] = {
-    repasoTipo: "tarjetas",
+    repasoTipo: "huecos",
     estilo: "libro",
     tematica: "comida",
     objetivo: t("Pedir en un café, preguntar si hay algo, preguntar el precio y pagar", "Order at a café, ask if they have something, ask the price and pay", "Pedir num café, perguntar se tem algo, perguntar o preço e pagar"),
@@ -21,7 +21,7 @@
     ejercicios: [
       {
         tipo: "mezcla",
-        consigna: t("Mira, escucha y arma.", "Look, listen and build.", "Olhe, ouça e monte."),
+        consigna: t("Mira, lee y arma.", "Look, read and build.", "Olhe, leia e monte."),
         items: [
           { tipo: "foto", p: "Un jugo, por favor.", f: [F.jugos, F.termo, F.arepas], alt: [t("Dos jugos en la mesa", "Two juices on the table", "Dois sucos na mesa"), t("Café de un termo", "Coffee from a flask", "Café de uma garrafa térmica"), t("Dos arepas", "Two arepas", "Duas arepas")], k: 0, e: t("un jugo = bebida de fruta.", "un jugo = a fruit juice.", "un jugo = um suco.") },
           { tipo: "escucha", k: "Quiero un tinto, por favor.", x: ["quieres", "jugo"], e: t("Para pedir: «Quiero» + lo que quieres + «por favor».", "To order: «Quiero» + what you want + «por favor».", "Para pedir: «Quiero» + o que você quer + «por favor».") },
@@ -47,7 +47,7 @@
       },
       {
         tipo: "mezcla",
-        consigna: t("Escucha, escribe y contesta.", "Listen, write and answer.", "Ouça, escreva e responda."),
+        consigna: t("Lee, arma y contesta.", "Read, build and answer.", "Leia, monte e responda."),
         items: [
           { tipo: "escucha", k: ["¿Cuánto es?", "Cuánto es"], modo: "escribe", e: t("«Cuánto» lleva tilde.", "«Cuánto» has an accent.", "«Cuánto» leva acento.") },
           { tipo: "dialogo", l: [["Cliente", "¿Cuánto es?"], ["Mesero", "___ cuatro mil pesos."]], o: [m("Son"), m("Es"), m("Hay")], k: 0, e: t("Para el precio: «Son… mil pesos».", "For the price: «Son… mil pesos».", "Para o preço: «Son… mil pesos».") },

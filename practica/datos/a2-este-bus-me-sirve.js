@@ -59,7 +59,7 @@
       },
       {
         tipo: "mezcla",
-        consigna: t("Escucha y escribe.", "Listen and write.", "Ouça e escreva."),
+        consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
           { tipo: "escucha", k: ["¿Cuánto vale el pasaje?", "Cuánto vale el pasaje?", "¿Cuanto vale el pasaje?"], modo: "escribe", e: t("el pasaje = lo que pagas.", "el pasaje = the fare.", "el pasaje = a passagem.") },
           { tipo: "escucha", k: "Me bajo en el próximo paradero.", x: ["salgo", "parada"], e: t("bajarse + en + el paradero.", "bajarse + en + el paradero.", "bajarse + en + el paradero.") },

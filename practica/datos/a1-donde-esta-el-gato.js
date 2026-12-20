@@ -8,7 +8,7 @@
   var LUGAR = t("Para un lugar: «está», no «es».", "For a place: «está», not «es».", "Para um lugar: «está», não «es».");
 
   (window.PRACTICA = window.PRACTICA || {})["a1-donde-esta-el-gato"] = {
-    repasoTipo: "escucha",
+    repasoTipo: "tarjetas",
     estilo: "libro",
     tematica: "animales",
     objetivo: t("Decir dónde está algo: está encima de, debajo de, dentro de, detrás de, al lado de, en", "Say where something is: está encima de, debajo de, dentro de, detrás de, al lado de, en", "Dizer onde algo está: está encima de, debajo de, dentro de, detrás de, al lado de, en"),
@@ -61,7 +61,7 @@
       },
       {
         tipo: "mezcla",
-        consigna: t("Escucha, arma y escribe.", "Listen, build and write.", "Ouça, monte e escreva."),
+        consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
           { tipo: "escucha", k: "El gato está dentro de la caja.", x: ["es", "debajo"], e: t("dentro de la caja", "dentro de la caja = inside the box", "dentro de la caja = dentro da caixa") },
           { tipo: "completa", p: "La pelota está ___ la mesa. (abajo)", k: ["debajo de"], e: t("debajo de = abajo", "debajo de = under", "debajo de = embaixo de") },

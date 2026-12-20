@@ -36,7 +36,7 @@
       },
       {
         tipo: "mezcla",
-        consigna: t("Escucha, mira y arma.", "Listen, look and build.", "Ouça, olhe e monte."),
+        consigna: t("Lee, mira y arma.", "Read, look and build.", "Leia, olhe e monte."),
         items: [
           { tipo: "escucha", k: "Me duele mucho la cabeza.", x: ["duelen", "mi"], e: t("«Me duele» + la parte del cuerpo.", "«Me duele» + the body part.", "«Me duele» + a parte do corpo.") },
           { tipo: "vf", f: F.cabeza, alt: t("Un hombre en la cama se toca la cabeza", "A man in bed touches his head", "Um homem na cama põe a mão na cabeça"), p: "Le duele la cabeza.", k: 0, e: t("Sí: se toca la cabeza.", "Yes: he is touching his head.", "Sim: ele põe a mão na cabeça.") },
@@ -52,7 +52,7 @@
       },
       {
         tipo: "mezcla",
-        consigna: t("Escucha, escribe y contesta.", "Listen, write and answer.", "Ouça, escreva e responda."),
+        consigna: t("Lee, arma y contesta.", "Read, build and answer.", "Leia, monte e responda."),
         items: [
           { tipo: "escucha", k: ["¿Qué le pasa?", "Qué le pasa"], modo: "escribe", e: t("Lo pregunta el médico.", "The doctor asks it.", "O médico pergunta.") },
           { tipo: "dialogo", l: [["Paciente", "Me ___ los oídos."], ["Doctora", "Tome estas gotas."]], o: [m("duelen"), m("duele"), m("tengo")], k: 0, e: t("«los oídos» son dos: «duelen».", "«los oídos» are two: «duelen».", "«los oídos» são dois: «duelen».") },

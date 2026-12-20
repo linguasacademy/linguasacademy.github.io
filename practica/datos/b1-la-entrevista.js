@@ -49,7 +49,7 @@
       },
       {
         tipo: "mezcla",
-        consigna: t("Escucha, mira y elige.", "Listen, look and choose.", "Ouça, olhe e escolha."),
+        consigna: t("Lee, mira y elige.", "Read, look and choose.", "Leia, olhe e escolha."),
         items: [
           { tipo: "escucha", k: "Llevo tres años trabajando en ventas.", x: ["trabajado", "hace"], e: t("«Llevo» + tiempo + gerundio (-ando).", "«Llevo» + time + gerund (-ando).", "«Llevo» + tempo + gerúndio (-ando).") },
           { tipo: "elige", p: "Llevo cinco años ___ en este banco.", o: [m("trabajando"), m("trabajado"), m("trabajar")], k: 0, e: t("«Llevar» + tiempo + gerundio.", "«Llevar» + time + gerund.", "«Llevar» + tempo + gerúndio.") },

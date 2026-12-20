@@ -7,7 +7,7 @@
   var m = function (s) { return t(s, s, s); };
 
   (window.PRACTICA = window.PRACTICA || {})["c2-frases-hechas"] = {
-    repasoTipo: "escucha",
+    repasoTipo: "parejas",
     estilo: "libro",
     tematica: "relatos",
     objetivo: t("Usar frases hechas y refranes en su registro: entenderlas, conjugarlas y saber cuándo no usarlas", "Use idioms and sayings in the right register: understand them, conjugate them and know when not to use them", "Usar expressões e ditados no registro certo: entendê-los, conjugá-los e saber quando não usá-los"),
@@ -50,7 +50,7 @@
       },
       {
         tipo: "mezcla",
-        consigna: t("Escucha, escribe y cuida el registro.", "Listen, write and mind the register.", "Ouça, escreva e cuide do registro."),
+        consigna: t("Lee, arma y cuida el registro.", "Read, build and mind the register.", "Leia, monte e cuide do registro."),
         items: [
           { tipo: "escucha", k: ["Del dicho al hecho hay mucho trecho.", "Del dicho al hecho hay mucho trecho"], modo: "escribe", e: t("«Hecho» con h; «trecho» sin h.", "«Hecho» with h; «trecho» without.", "«Hecho» com h; «trecho» sem.") },
           { tipo: "vf", f: F.diccionario, alt: t("Página abierta de un diccionario", "An open dictionary page", "Página aberta de um dicionário"), p: "Es la página de un diccionario.", k: 0, e: t("Sí: como el Diccionario de colombianismos.", "Yes: like the Diccionario de colombianismos.", "Sim: como o Diccionario de colombianismos.") },

@@ -7,7 +7,7 @@
   var F = { golosa: U("1769515370431-bd2f3da8ba38"), canicas: U("1644732542872-ad184959392a"), trompo: U("1767775776197-2696328efcfd"), abuelo: U("1758612898846-12ca8027eb7c"), lazo: U("1482368395386-c40ff5165e15"), calle: U("1765273289967-790e8e96b913") };
 
   (window.PRACTICA = window.PRACTICA || {})["a2-los-juegos-de-antes"] = {
-    repasoTipo: "escucha",
+    repasoTipo: "tarjetas",
     estilo: "libro",
     tematica: "ocio",
     objetivo: t("Contar lo que hacías siempre cuando eras niño o niña: jugaba, tenía, vivía, era, iba", "Talk about what you used to do as a child: jugaba, tenía, vivía, era, iba", "Contar o que você fazia sempre quando era criança: jugaba, tenía, vivía, era, iba"),
@@ -51,7 +51,7 @@
       },
       {
         tipo: "mezcla",
-        consigna: t("Escucha y escribe.", "Listen and write.", "Ouça e escreva."),
+        consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
           { tipo: "escucha", k: ["Jugaba golosa con mis primas.", "Jugaba golosa con mis primas"], modo: "escribe", e: t("jugaba: -aba con b.", "jugaba: -aba with b.", "jugaba: -aba com b.") },
           { tipo: "escucha", k: "Todas las tardes salíamos a jugar.", x: ["salimos", "jugábamos"], e: t("salir → salíamos.", "salir → salíamos.", "salir → salíamos.") },

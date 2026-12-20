@@ -80,7 +80,7 @@
       'vacio.escribe': 'Escribe tu respuesta primero.',
       'vacio.ordena': 'Toca las palabras en orden.',
       'sopa.lista': 'Palabras que buscas', 'sopa.letras': ['{n} letra', '{n} letras'], 'sopa.no': 'Esas letras no forman ninguna palabra de la lista.', 'sopa.inicio': 'Ahora toca la última letra de la palabra.', 'sopa.pista': 'Empieza en la letra marcada: {c}', 'sopa.con_pista': '(con pista)', 'sopa.listo': 'Encontraste todas las palabras.', 'sopa.tablero': 'Sopa de letras',
-      'cru.h': 'Horizontales', 'cru.v': 'Verticales', 'cru.h1': 'horizontal', 'cru.v1': 'vertical', 'cru.listo': 'Crucigrama completo.', 'cru.pista_auto': 'Empieza por {l} y tiene {n} letras.',
+      'cru.ayuda': 'Toca una casilla o una pista y escribe: las letras van en el crucigrama.', 'cru.h': 'Horizontales', 'cru.v': 'Verticales', 'cru.h1': 'horizontal', 'cru.v1': 'vertical', 'cru.listo': 'Crucigrama completo.', 'cru.pista_auto': 'Empieza por {l} y tiene {n} letras.',
       'video.abrir': 'Abrir en YouTube', 'video.ir': 'Escuchar otra vez desde {t}', 'video.listo': 'Respondiste todas las preguntas del video.',
       'clas.listo': 'Todo está en su grupo.',
       'empareja.no': 'No: «{r}» es «{l}».',
@@ -150,7 +150,7 @@
       'vacio.escribe': 'Type your answer first.',
       'vacio.ordena': 'Tap the words in order.',
       'sopa.lista': 'Words to find', 'sopa.letras': ['{n} letter', '{n} letters'], 'sopa.no': 'Those letters don’t make a word from the list.', 'sopa.inicio': 'Now tap the last letter of the word.', 'sopa.pista': 'It starts at the marked letter: {c}', 'sopa.con_pista': '(with a hint)', 'sopa.listo': 'You found all the words.', 'sopa.tablero': 'Word search',
-      'cru.h': 'Across', 'cru.v': 'Down', 'cru.h1': 'across', 'cru.v1': 'down', 'cru.listo': 'Crossword complete.', 'cru.pista_auto': 'It starts with {l} and has {n} letters.',
+      'cru.ayuda': 'Tap a square or a clue and type: the letters go into the grid.', 'cru.h': 'Across', 'cru.v': 'Down', 'cru.h1': 'across', 'cru.v1': 'down', 'cru.listo': 'Crossword complete.', 'cru.pista_auto': 'It starts with {l} and has {n} letters.',
       'video.abrir': 'Open on YouTube', 'video.ir': 'Listen again from {t}', 'video.listo': 'You answered all the video questions.',
       'clas.listo': 'Everything is in its group.',
       'empareja.no': 'Not that one: «{r}» is «{l}».',
@@ -220,7 +220,7 @@
       'vacio.escribe': 'Escreva sua resposta primeiro.',
       'vacio.ordena': 'Toque nas palavras na ordem.',
       'sopa.lista': 'Palavras para encontrar', 'sopa.letras': ['{n} letra', '{n} letras'], 'sopa.no': 'Essas letras não formam nenhuma palavra da lista.', 'sopa.inicio': 'Agora toque a última letra da palavra.', 'sopa.pista': 'Começa na letra marcada: {c}', 'sopa.con_pista': '(com dica)', 'sopa.listo': 'Você encontrou todas as palavras.', 'sopa.tablero': 'Caça-palavras',
-      'cru.h': 'Horizontais', 'cru.v': 'Verticais', 'cru.h1': 'horizontal', 'cru.v1': 'vertical', 'cru.listo': 'Palavras cruzadas completas.', 'cru.pista_auto': 'Começa com {l} e tem {n} letras.',
+      'cru.ayuda': 'Toque numa casa ou numa pista e escreva: as letras vão para a grade.', 'cru.h': 'Horizontais', 'cru.v': 'Verticais', 'cru.h1': 'horizontal', 'cru.v1': 'vertical', 'cru.listo': 'Palavras cruzadas completas.', 'cru.pista_auto': 'Começa com {l} e tem {n} letras.',
       'video.abrir': 'Abrir no YouTube', 'video.ir': 'Ouvir de novo a partir de {t}', 'video.listo': 'Você respondeu todas as perguntas do vídeo.',
       'clas.listo': 'Tudo está no seu grupo.',
       'empareja.no': 'Não: «{r}» é «{l}».',
@@ -787,7 +787,7 @@
      repasoTipo en los datos: 'tarjetas' (giran), 'parejas' (unir cada modelo con su significado),
      'escucha' (suena un modelo y se toca), 'huecos' (una palabra escondida; se toca para verla).
      Sin repasoTipo se elige por el nombre de la tarea. Solo cambia el color: nada se mueve. */
-  var REPASOS = ['tarjetas', 'parejas', 'escucha', 'huecos'];
+  var REPASOS = ['tarjetas', 'parejas', 'huecos'];  /* 'escucha' se quitó (20-dic: voz robótica) */
   function repasoCaras(r, lengua) {
     var frente = r[lengua] != null ? r[lengua] : txt(r, 'es');
     var dorsoL = AP !== lengua && r[AP] != null ? AP : (r.en != null ? 'en' : (r.pt != null ? 'pt' : null));
@@ -797,7 +797,7 @@
     var lengua = idiomaDe(P.nombre), datos = P.datos.repaso || [];
     var modo = P.datos.repasoTipo || REPASOS[semillaDe(P.nombre) % REPASOS.length];
     if (REPASOS.indexOf(modo) < 0) modo = 'tarjetas';
-    if (modo === 'escucha' && !(W.speechSynthesis && W.SpeechSynthesisUtterance)) modo = 'huecos';
+    if (modo === 'escucha') modo = 'huecos';
     /* parejas solo si cada significado no repite las palabras del modelo (si no, se unen sin pensar) */
     var paraUnir = datos.filter(function (r) { var c = repasoCaras(r, lengua); return c.dorso && parecido(c.frente, c.dorso) < .5; });
     if (modo === 'parejas' && paraUnir.length < 3) modo = 'huecos';
@@ -1008,7 +1008,12 @@
     else if (tipo === 'dialogo') pintarDialogo(ctx);
     else if (tipo === 'completa' || tipo === 'transforma') pintarEscribe(ctx);
     else if (tipo === 'ordena') pintarOrdena(ctx);
-    else if (tipo === 'escucha') { pintarAudio(ctx); if (it.modo === 'escribe') pintarEscribe(ctx); else pintarOrdena(ctx); }
+    /* Arley 20-dic-2026: «no me gustaron los audios, suenan muy robóticos, quítalos». Sin voz: el ítem de escuchar
+       se vuelve «lee la pista y arma la frase» (fichas), con la explicación del ítem como pista. */
+    else if (tipo === 'escucha') {
+      if (txt(it.e)) tarjeta.appendChild(h('p', { class: 'pr-frase pr-frase--l1 pr-pista-arriba', text: txt(it.e) }));
+      pintarOrdena(ctx);
+    }
     else { tarjeta.appendChild(h('p', { text: e.tipo })); acciones.appendChild(boton(t('b.siguiente'), 'pb--pri', siguiente, 'arrow-right', true)); }
   }
 
@@ -1131,7 +1136,9 @@
     return VOZ;
   }
   if (W.speechSynthesis && W.speechSynthesis.addEventListener) W.speechSynthesis.addEventListener('voiceschanged', function () { VOZ = null; vozEs(); });
+  var VOZ_ACTIVA = false; /* 20-dic-2026: sin voz del navegador (Arley: suena robótica) */
   function decir(frase, lento) {
+    if (!VOZ_ACTIVA) return false;
     if (!W.speechSynthesis || !W.SpeechSynthesisUtterance) return false;
     W.speechSynthesis.cancel();
     var u = new W.SpeechSynthesisUtterance(frase);
@@ -1735,7 +1742,8 @@
     var activa = h('div', { class: 'pr-cru__activa' });
     var lista = h('div', { class: 'pr-cru__lista' });
     var ladoC = h('div', { class: 'pr-cru__lado pr-lado' }, activa);
-    ctx.tarjeta.appendChild(h('div', { class: 'pr-cru' }, tablero, ladoC));
+    var cruBox = h('div', { class: 'pr-cru' }, tablero, ladoC);
+    ctx.tarjeta.appendChild(cruBox);
     alLado(ctx, ladoC);
     ladoC.appendChild(lista);
     var input = null, celEl = {};
@@ -1777,19 +1785,22 @@
           }, x.num ? h('small', { text: String(x.num) }) : null, h('b', { text: x.letra, 'data-l': x.letra || '' })));
         })(x);
       }
+      /* 20-dic-2026 (Arley: «letra grande en unas partes y pequeña en otras»; modelo: crucigramas de periódico):
+         las pistas se ven todas, con el mismo tamaño de letra, en «Horizontales» y «Verticales». */
       lista.innerHTML = '';
+      if (C.act != null) lista.appendChild(h('p', { class: 'pr-cru__ayuda', text: t('cru.ayuda') }));
       [['h', 1], ['v', 0]].forEach(function (par) {
         var grupo = C.orden.filter(function (i) { return (G2.pos[i].dc === 1) === (par[1] === 1); });
         if (!grupo.length) return;
-        lista.appendChild(h('div', { class: 'pr-cru__grupo' }, h('span', { class: 'pr-mini', text: t('cru.' + par[0]) }),
-          h('span', { class: 'pr-cru__fichas', role: 'group', 'aria-label': t('cru.' + par[0]) }, grupo.map(function (i) {
+        lista.appendChild(h('div', { class: 'pr-cru__grupo' }, h('p', { class: 'pr-cru__titulo', text: t('cru.' + par[0]) }),
+          h('ol', { class: 'pr-cru__pistas', role: 'list' }, grupo.map(function (i) {
             var st = C.est[i];
-            return h('button', {
-              type: 'button', class: 'pr-cru__ficha' + (i === C.act ? ' es-activa' : '') + (st.hecho ? (st.ok ? ' es-ok' : ' es-sol') : ''),
+            return h('li', null, h('button', {
+              type: 'button', class: 'pr-cru__pista' + (i === C.act ? ' es-activa' : '') + (st.hecho ? (st.ok ? ' es-ok' : ' es-sol') : ''),
               disabled: st.hecho || P.cerrado || null, 'aria-current': i === C.act ? 'true' : null,
-              'aria-label': G2.pos[i].num + ' ' + t('cru.' + par[0] + '1') + (st.hecho ? ': ' + items[i].k : ''), text: String(G2.pos[i].num),
               onclick: function () { C.act = i; ctx.fb.innerHTML = ''; pintarTodo(); if (input) input.focus({ preventScroll: true }); }
-            });
+            }, h('span', { class: 'pr-cru__num', text: String(G2.pos[i].num) }),
+              h('span', { class: 'pr-cru__ptxt' }, st.hecho ? h('strong', { lang: lengua, text: items[i].k + ' · ' }) : null, txt(items[i].c))));
           }))));
       });
       pintarActiva();
@@ -1797,6 +1808,7 @@
     function pintarActiva() {
       activa.innerHTML = '';
       ctx.acciones.innerHTML = '';
+      if (input && input.parentNode) input.parentNode.removeChild(input);
       input = null;
       if (C.act == null) return;
       var it = items[C.act], p = G2.pos[C.act];
@@ -1804,12 +1816,20 @@
       activa.appendChild(h('p', { class: 'pr-cru__def', text: txt(it.c) }));
       /* dic. 2026 (Arley: «la letra del espacio de escritura se ve grande»): campo del tamaño de la palabra,
          y lo que se escribe aparece letra por letra en las casillas del crucigrama */
-      input = h('input', { type: 'text', class: 'pr-campo pr-cru__campo', lang: lengua, autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off',
+      /* se escribe directo en las casillas: el campo está escondido sobre el tablero (abre el teclado en el celular) */
+      input = h('input', { type: 'text', class: 'pr-cru__oculto', lang: lengua, autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off',
         spellcheck: 'false', 'aria-label': t('tu_respuesta') + ' · ' + p.num + ' ' + t(p.dc ? 'cru.h' : 'cru.v'), maxlength: p.len + 2, enterkeyhint: 'done',
         style: '--n:' + p.len });
-      input.addEventListener('input', function () { escribirEnCeldas(p, input.value); });
+      input.addEventListener('input', function () {
+        escribirEnCeldas(p, input.value);
+        var n = String(input.value).normalize('NFD').replace(/N\u0303|n\u0303/g, 'ñ').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-zÑñ]/g, '').length;
+        if (n >= p.len) setTimeout(function () { if (input && input.value && C.act != null && G2.pos[C.act] === p) comprobar(); }, 180);
+      });
+      input.addEventListener('focus', function () { tablero.classList.add('es-foco'); escribirEnCeldas(p, input.value); });
+      input.addEventListener('blur', function () { tablero.classList.remove('es-foco'); });
       input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); comprobar(); } });
-      activa.appendChild(input);
+      cruBox.appendChild(input);
+      if (W.matchMedia && W.matchMedia('(pointer: fine)').matches) setTimeout(function () { if (input) input.focus({ preventScroll: true }); }, 30);
       var pb = boton(t('b.pista'), 'pb--ghost', function () {
         var st = C.est[C.act]; st.pista = true;
         var itA = items[C.act], pA = G2.pos[C.act];
@@ -1822,7 +1842,7 @@
       pb.classList.add('pr-pista-btn');
       if (C.est[C.act].pista || C.est[C.act].intento) pb.hidden = true;
       ctx.acciones.appendChild(pb);
-      ctx.acciones.appendChild(boton(t('b.comprobar'), 'pb--pri pb--main', comprobar, 'check'));
+      /* como en los crucigramas de periódico: al llenar la palabra se comprueba sola (solo cambia el color) */
     }
     function escribirEnCeldas(p, v) {
       var ls = String(v || '').toUpperCase().normalize('NFD').replace(/N\u0303/g, 'Ñ').replace(/[\u0300-\u036f]/g, '').replace(/[^A-ZÑ]/g, '').split('');
@@ -1832,6 +1852,10 @@
         if (fija) return;
         b.textContent = ls[j] || ''; b.classList.toggle('es-escrita', !!ls[j]);
       });
+      /* la casilla que sigue lleva el cursor, como en un crucigrama de periódico */
+      var claves = celdasDe(p), sig = null;
+      for (var q = 0; q < claves.length; q++) { var bb = celEl[claves[q]] && celEl[claves[q]].querySelector('b'); if (bb && !bb.textContent) { sig = claves[q]; break; } }
+      Object.keys(celEl).forEach(function (k) { celEl[k].classList.toggle('es-cursor', k === sig); });
     }
     function comprobar() {
       if (P.cerrado || C.act == null || !input) return;
@@ -1853,7 +1877,10 @@
         ctx.it = it;
         mostrarFb(ctx, 'casi', null);
         if (!txt(it.h)) ctx.fb.querySelector('.pr-fb__txt').appendChild(h('p', { text: t('cru.pista_auto', { l: letrasVisibles(it.k)[0], n: G2.pos[i].len }) }));
-        input.value = resp; input.focus(); input.select();
+        /* las casillas de la palabra se ponen rojas un momento y se vacían para volver a intentar */
+        celdasDe(G2.pos[i]).forEach(function (k) { if (celEl[k]) celEl[k].classList.add('es-malrojo'); });
+        setTimeout(function () { Object.keys(celEl).forEach(function (k) { celEl[k].classList.remove('es-malrojo'); }); }, 900);
+        input.value = ''; input.focus({ preventScroll: true }); escribirEnCeldas(G2.pos[i], '');
         return;
       }
       st.hecho = true; st.ok = false;

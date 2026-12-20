@@ -52,7 +52,7 @@
       },
       {
         tipo: "mezcla",
-        consigna: t("Escucha y escribe.", "Listen and write.", "Ouça e escreva."),
+        consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
           { tipo: "escucha", k: ["Hasta cierto punto, tienes razón.", "Hasta cierto punto, tienes razón", "Hasta cierto punto tienes razón."], modo: "escribe", e: t("Acuerdo con límite.", "Agreement with a limit.", "Concordância com limite.") },
           { tipo: "escucha", k: "No es que sea caro, sino que no alcanza.", x: ["es", "pero"], e: t("No es que + subjuntivo, sino que + indicativo.", "No es que + subjunctive, sino que + indicative.", "No es que + subjuntivo, sino que + indicativo.") },

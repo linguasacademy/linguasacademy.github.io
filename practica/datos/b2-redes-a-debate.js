@@ -54,7 +54,7 @@
       },
       {
         tipo: "mezcla",
-        consigna: t("Escucha, escribe y opina.", "Listen, write and give your view.", "Ouça, escreva e opine."),
+        consigna: t("Lee, arma y opina.", "Read, build and give your view.", "Leia, monte e opine."),
         items: [
           { tipo: "escucha", k: ["No estoy de acuerdo.", "No estoy de acuerdo"], modo: "escribe", e: t("«de acuerdo», dos palabras.", "«de acuerdo», two words.", "«de acuerdo», duas palavras.") },
           { tipo: "foto", p: "Tres amigas miran el celular en la calle.", f: [F.anden, F.sofa, F.mesa], alt: [t("Tres jóvenes en el andén con sus celulares", "Three young women on the sidewalk with their phones", "Três jovens na calçada com o celular"), t("Un joven en un sofá con su celular", "A young man on a sofa with his phone", "Um jovem no sofá com o celular"), t("Cuatro personas conversan en una mesa", "Four people talk at a table", "Quatro pessoas conversam numa mesa")], k: 0, e: t("el andén = la acera de la calle.", "el andén = the sidewalk.", "el andén = a calçada.") },

@@ -7,7 +7,7 @@
   var F = { huerta: U("1759716705272-8d1697eccf7a"), pres: U("1758691736490-03d39c292d7a"), lechuga: U("1591857177580-dc82b9ac4e1e"), comunidad: U("1781785273371-a959f34bfab0") };
 
   (window.PRACTICA = window.PRACTICA || {})["c1-presentar-un-proyecto"] = {
-    repasoTipo: "escucha",
+    repasoTipo: "parejas",
     estilo: "libro",
     tematica: "trabajo",
     objetivo: t("Presentar un proyecto: abrir, organizar y cerrar con marcadores, responder preguntas y condensar ideas con sustantivos (-ción, -miento)", "Present a project: open, organise and close with markers, answer questions and condense ideas with nouns (-ción, -miento)", "Apresentar um projeto: abrir, organizar e fechar com marcadores, responder perguntas e condensar ideias com substantivos (-ción, -miento)"),
@@ -52,7 +52,7 @@
       },
       {
         tipo: "mezcla",
-        consigna: t("Escucha y escribe.", "Listen and write.", "Ouça e escreva."),
+        consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
           { tipo: "escucha", k: ["A grandes rasgos, queremos una huerta.", "A grandes rasgos, queremos una huerta", "A grandes rasgos queremos una huerta."], modo: "escribe", e: t("«A grandes rasgos» = en general.", "«A grandes rasgos» = broadly speaking.", "«A grandes rasgos» = em linhas gerais.") },
           { tipo: "escucha", k: "Proponemos la limpieza del lote.", x: ["limpiar", "limpio"], e: t("limpiar → la limpieza.", "limpiar → la limpieza.", "limpiar → la limpieza.") },

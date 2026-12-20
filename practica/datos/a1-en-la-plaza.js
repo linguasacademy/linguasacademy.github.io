@@ -13,7 +13,7 @@
   };
 
   (window.PRACTICA = window.PRACTICA || {})["a1-en-la-plaza"] = {
-    repasoTipo: "escucha",
+    repasoTipo: "parejas",
     estilo: "libro",
     tematica: "compras",
     objetivo: t("Pedir frutas y verduras en la plaza, preguntar el precio con «vale / valen» y pagar", "Ask for fruit and vegetables at the market, ask the price with «vale / valen» and pay", "Pedir frutas e verduras na feira, perguntar o preço com «vale / valen» e pagar"),
@@ -55,7 +55,7 @@
       },
       {
         tipo: "mezcla",
-        consigna: t("Escucha y escribe.", "Listen and write.", "Ouça e escreva."),
+        consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
           { tipo: "escucha", k: ["A la orden.", "A la orden"], modo: "escribe", e: t("Lo dice el vendedor cuando llegas.", "The seller says it when you arrive.", "O vendedor diz quando você chega.") },
           { tipo: "escucha", k: "Me regala una docena de huevos.", x: ["libra", "doy"], e: t("una docena = 12.", "una docena = 12.", "una docena = 12.") },

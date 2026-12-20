@@ -60,7 +60,7 @@
       },
       {
         tipo: "mezcla",
-        consigna: t("Escucha y escribe.", "Listen and write.", "Ouça e escreva."),
+        consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
           { tipo: "escucha", k: ["Vos tenés razón.", "Vos tenés razón"], modo: "escribe", e: t("vos tenés = tú tienes.", "vos tenés = tú tienes.", "vos tenés = tú tienes.") },
           { tipo: "escucha", k: "En México el bus se llama camión.", x: ["colectivo", "dice"], e: t("camión = bus (México).", "camión = bus (Mexico).", "camión = ônibus (México).") },

@@ -13,7 +13,7 @@
   };
 
   (window.PRACTICA = window.PRACTICA || {})["b2-fue-de-chiripa"] = {
-    repasoTipo: "escucha",
+    repasoTipo: "tarjetas",
     estilo: "libro",
     tematica: "hipotesis",
     objetivo: t("Imaginar un pasado distinto con «si + hubiera + participio» y «habría + participio», y contar una casualidad", "Imagine a different past with «si + hubiera + participle» and «habría + participle», and tell a story of chance", "Imaginar um passado diferente com «si + hubiera + particípio» e «habría + particípio», e contar um acaso"),
@@ -58,7 +58,7 @@
       },
       {
         tipo: "mezcla",
-        consigna: t("Escucha y escribe.", "Listen and write.", "Ouça e escreva."),
+        consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
           { tipo: "escucha", k: ["Si lo hubiera sabido, habría venido.", "Si lo hubiera sabido, habría venido"], modo: "escribe", e: t("si + hubiera…, habría…", "si + hubiera…, habría…", "si + hubiera…, habría…") },
           { tipo: "escucha", k: "Fleming no lavó las placas antes de irse.", x: ["lavaba", "después"], e: t("Lo que pasó: pretérito.", "What happened: preterite.", "O que aconteceu: pretérito.") },

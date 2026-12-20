@@ -51,7 +51,7 @@
       },
       {
         tipo: "mezcla",
-        consigna: t("Escucha, elige y media.", "Listen, choose and mediate.", "Ouça, escolha e faça a mediação."),
+        consigna: t("Lee, elige y media.", "Read, choose and mediate.", "Leia, escolha e faça a mediação."),
         items: [
           { tipo: "escucha", k: "Si no entiendo mal, usted necesita dormir.", x: ["bien", "necesite"], e: t("«Si no entiendo mal» abre la reformulación.", "«Si no entiendo mal» opens the rephrasing.", "«Si no entiendo mal» abre a reformulação.") },
           { tipo: "elige", p: "Propongo que los huéspedes ___ las normas.", o: [m("firmen"), m("firman"), m("firmaran")], k: 0, e: t("«Propongo que» + presente de subjuntivo.", "«Propongo que» + present subjunctive.", "«Propongo que» + presente do subjuntivo.") },

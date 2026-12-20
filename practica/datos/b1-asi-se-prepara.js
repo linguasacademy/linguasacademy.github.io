@@ -59,7 +59,7 @@
       },
       {
         tipo: "mezcla",
-        consigna: t("Escucha y escribe.", "Listen and write.", "Ouça e escreva."),
+        consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
           { tipo: "escucha", k: ["Se pelan las papas.", "Se pelan las papas"], modo: "escribe", e: t("las papas → se pelan.", "las papas → se pelan.", "las papas → se pelan.") },
           { tipo: "escucha", k: "Se le echa sal al gusto.", x: ["lo", "echan"], e: t("al gusto = como te guste.", "al gusto = to taste.", "al gusto = a gosto.") },

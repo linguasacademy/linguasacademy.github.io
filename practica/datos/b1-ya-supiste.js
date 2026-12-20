@@ -52,7 +52,7 @@
       },
       {
         tipo: "mezcla",
-        consigna: t("Escucha y escribe.", "Listen and write.", "Ouça e escreva."),
+        consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
           { tipo: "escucha", k: ["¿Ya supiste lo de Camilo?", "Ya supiste lo de Camilo"], modo: "escribe", e: t("«supiste», de «saber».", "«supiste», from «saber».", "«supiste», de «saber».") },
           { tipo: "escucha", k: "Resulta que la reunión ya había terminado.", x: ["terminó", "habían"], e: t("había + terminado.", "había + terminado.", "había + terminado.") },
