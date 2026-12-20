@@ -51,8 +51,9 @@
   const tono = p => p >= 80 ? 'alto' : p < 50 ? 'bajo' : 'medio';
   const tablerosN = (a, b) => b === 1 ? T('esp.al.tablerosUno', { a }) : T('esp.al.tablerosN', { a, b });
   /* lo que el profe tiene pendiente con cada estudiante: entregadas sin corregir y tareas sin entregar */
-  /* cuentan solo la última tarea: es la única que se muestra */
-  const porCorregir = uid => [ultimaTarea(tareasDe(uid))].filter(x => x && x.entregada && !hayComentario(x)).length;
+  /* Por corregir: TODA entrega sin corrección, sea o no la última (revisión del 20-dic: ninguna se oculta).
+     Sin entregar: solo la última tarea; una anterior sin entregar quedó reemplazada por la nueva. */
+  const porCorregir = uid => tareasDe(uid).filter(x => x.entregada && !hayComentario(x)).length;
   const sinEntregar = uid => [ultimaTarea(tareasDe(uid))].filter(x => x && !x.entregada).length;
 
   /* ---------- movimiento ---------- */
@@ -162,6 +163,13 @@
   /* Solo la última tarea que se le dejó (Arley, 20 dic. 2026): las anteriores ya no se muestran,
      aunque siguen contando en sus números y en «Para retomar». */
   const ultimaTarea = ts => ts.reduce((u, x) => (!u || (x.creada || 0) > (u.creada || 0) ? x : u), null);
+  /* Lo que se muestra de las tareas de un estudiante (revisión del 20-dic-2026): la última, más cualquier entrega
+     anterior que todavía espera corrección. Las ya corregidas se archivan: no se ven, pero siguen contando. */
+  const tareasVisibles = ts => {
+    const u = ultimaTarea(ts);
+    return ts.filter(x => x === u || (x.entregada && !hayComentario(x)))
+      .sort((x, y) => (y.fecha || y.creada || 0) - (x.fecha || x.creada || 0));
+  };
 
   /* Tableros de un estudiante: lo que guardó avance.js (paso de un total) y las clases hechas con él.
      Completado = llegó a la última pantalla. */
@@ -398,7 +406,7 @@
         boton('btn--ghost btn--sm', 'refresh-cw', T('esp.fi.enlaceCambiar'), { onclick: () => cambiarEnlace(uid) })));
 
     /* revisión de tareas (Arley 19-dic-2026): sus errores y un comentario del profe sobre su escritura y su expresión oral */
-    const todas = tareasDe(uid), ult = ultimaTarea(todas), ts = ult ? [ult] : [];
+    const todas = tareasDe(uid), ts = tareasVisibles(todas);
     const entregadas = ts.filter(x => x.entregada), faltan = ts.length - entregadas.length;
     const revision = seccion('revision', 'clipboard-check', T('esp.fi.revision'),
       faltan ? h('h4.fs__sub', { text: T('esp.fi.faltan') }) : null,
@@ -774,7 +782,7 @@
     if (!con.length) { te.append(vacio(S.tareas.length ? T('esp.te.ninguna') : T('esp.te.sinAlumnos'))); alForm(); return; }
     const abrir = con.length <= 3;
     const cont = h('div.grupos', null, con.map(x => {
-      const ult = [ultimaTarea(x.tareas)].filter(Boolean);
+      const ult = tareasVisibles(x.tareas);
       const hechas = ult.filter(t => t.entregada).length;
       const errs = ult.reduce((n, t) => n + t.errores.length, 0);
       return h('details.grupo.grupo--plegable', { 'data-te': x.uid, open: abrir || null },
@@ -784,7 +792,7 @@
           h('span.grupo__n', { text: T('esp.te.n', { a: hechas, b: ult.length }) + ' · ' + (errs === 1 ? T('esp.te.unError') : T('esp.te.nErrores', { n: errs })) }),
           h('span.grupo__chev', { 'aria-hidden': 'true' }, ico('chevron-right'))),
         h('div.grupo__cuerpo', null,
-          h('ul.tks', null, [ultimaTarea(x.tareas)].filter(Boolean).map(t => tareaItem(t))),
+          h('ul.tks', null, ult.map(t => tareaItem(t))),
           h('a.grupo__ficha', { href: '#e=' + encodeURIComponent(x.uid) }, h('span', { text: T('esp.te.revisar', { nombre: x.nombre || '' }) }), ico('chevron-right'))));
     }));
     te.append(cont);
