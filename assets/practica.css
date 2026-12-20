@@ -754,3 +754,11 @@ body.pr-v2 .pr-lado > .pr-fb:empty { display: block; visibility: hidden; }
   font: 600 17px/1 Arial, sans-serif; letter-spacing: .18em; text-transform: uppercase; border-radius: 10px; background: var(--card);
 }
 .pr-cru__celda b.es-escrita { color: #1A65A3; }
+/* celular (20-dic-2026): el aviso tiene su hueco fijo entre el ejercicio y los botones; no tapa ni empuja */
+@media (max-width: 559px) {
+  body.pr-v2 .pr-fase > .pr-fb { position: static; min-height: 66px; margin: 8px 0 0; }
+  body.pr-v2 .pr-fase > .pr-fb:empty { display: block; visibility: hidden; }
+}
+/* sopa: se marca arrastrando el dedo o el mouse (20-dic-2026) */
+.pr-sopa__tablero { touch-action: none; user-select: none; -webkit-user-select: none; }
+.pr-celda.es-arrastre { background: #CFE6F6; border-color: #1A65A3; color: #0B3A5E; }

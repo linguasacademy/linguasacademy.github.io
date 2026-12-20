@@ -711,7 +711,8 @@
       intento: 0, cerrado: false,
       reto: EST.borradores[nombre] || '',
       marcas: [],
-      retry: null
+      retry: null,
+      sem: Math.floor(Math.random() * 1e6)
     };
   }
 
@@ -813,9 +814,32 @@
   function itemsActivos(ejIdx) {
     var e = P.datos.ejercicios[ejIdx];
     var n = nItems(e);
-    var todos = []; for (var i = 0; i < n; i++) todos.push(i);
+    var todos = ordenItems(ejIdx, e, n);
     if (!P.cola) return todos;
-    return P.cola.filter(function (c) { return c.ej === ejIdx; }).map(function (c) { return c.item; });
+    var enCola = P.cola.filter(function (c) { return c.ej === ejIdx; }).map(function (c) { return c.item; });
+    return todos.filter(function (i) { return enCola.indexOf(i) >= 0; });
+  }
+  /* Arley 20-dic-2026: «los ejercicios tienden a tener patrones repetitivos». En «mezcla» el orden de los ítems
+     se baraja en cada intento (sin dos pantallas del mismo tipo seguidas), así ninguna tarea repite la secuencia
+     vf → foto → diálogo → ordena… Con fijo:true en el ejercicio se respeta el orden escrito. */
+  function ordenItems(ejIdx, e, n) {
+    var base = []; for (var i = 0; i < n; i++) base.push(i);
+    if (e.tipo !== 'mezcla' || e.fijo || n < 3) return base;
+    P.ordenes = P.ordenes || {};
+    if (P.ordenes[ejIdx]) return P.ordenes[ejIdx].slice();
+    var sem = semillaDe(P.nombre + '|' + ejIdx + '|' + (P.sem || 0));
+    var azar = function () { sem = (sem * 16807) % 2147483647; return (sem - 1) / 2147483646; };
+    var tipoDe = function (i) { return (e.items[i] && e.items[i].tipo) || 'elige'; };
+    var repes = function (o) { var r = 0; for (var a = 1; a < o.length; a++) if (tipoDe(o[a]) === tipoDe(o[a - 1])) r++; return r; };
+    var mejor = base.slice(), rm = Infinity;
+    for (var vuelta = 0; vuelta < 60 && rm > 0; vuelta++) {
+      var o = base.slice();
+      for (var k = n - 1; k > 0; k--) { var j = Math.floor(azar() * (k + 1)); var x = o[k]; o[k] = o[j]; o[j] = x; }
+      var r = repes(o); if (r < rm) { mejor = o; rm = r; }
+    }
+    base = mejor;
+    P.ordenes[ejIdx] = base;
+    return base.slice();
   }
   function siguienteEjercicio() {
     var n = P.datos.ejercicios.length;
@@ -868,6 +892,7 @@
     if (e.tipo === 'clasifica') return pintarClasifica(ctx);
     var it = e.items[ctx.idx];
     ctx.it = it;
+    sec.setAttribute('data-item', ctx.idx);
     /* «mezcla» (dic. 2026): cada ítem trae su propio tipo, para que no salgan dos pantallas iguales seguidas */
     var tipo = ctx.tipo = e.tipo === 'mezcla' ? (it.tipo || 'elige') : e.tipo;
     sec.setAttribute('data-tipo-item', tipo);
@@ -937,6 +962,9 @@
     if (!fase || !D.body.classList.contains('pr-v2') || ac.parentNode !== fase) return;
     /* en la columna de al lado (crucigrama, sopa) el aviso tiene su sitio reservado en el CSS: no flota */
     if (fase.classList.contains('pr-lado')) return;
+    /* celular (Arley 20-dic-2026: «algunos letreros tapan los ejercicios»): el aviso no flota; va en su hueco
+       reservado entre el ejercicio y los botones (CSS), así no tapa nada ni empuja nada */
+    if (W.innerWidth < 560) { fase.classList.remove('pr-fase--fbflota'); fb.style.bottom = ''; fb.style.right = ''; return; }
     fase.classList.add('pr-fase--fbflota');
     var pon = function () {
       if (W.innerWidth >= 560) {
@@ -1412,6 +1440,59 @@
       });
     }
     function enfocar(f, c) { var b = tablero.querySelector('[data-f="' + f + '"][data-c="' + c + '"]'); if (b) b.focus({ preventScroll: true }); }
+    /* arrastrar (Arley 20-dic-2026: «quedaría mejor arrastrar el dedo o el mouse por la palabra»): se marca en línea
+       recta (horizontal, vertical o diagonal) desde la primera letra; al soltar se comprueba. Tocar dos letras sigue sirviendo. */
+    var arr = null, sinClic = false;
+    function celdaEn(x, y) {
+      var el = D.elementFromPoint(x, y); el = el && el.closest ? el.closest('.pr-celda') : null;
+      return el && tablero.contains(el) ? [+el.getAttribute('data-f'), +el.getAttribute('data-c')] : null;
+    }
+    function linea(a, b) {
+      var df = b[0] - a[0], dc = b[1] - a[1], n = Math.max(Math.abs(df), Math.abs(dc));
+      if (!n) return [a];
+      var sf = Math.sign(df), sc = Math.sign(dc);
+      /* se ajusta a la dirección recta más cercana */
+      if (Math.abs(df) * 2 < Math.abs(dc)) sf = 0; else if (Math.abs(dc) * 2 < Math.abs(df)) sc = 0;
+      if (!e.diagonal && sf && sc) { if (Math.abs(df) >= Math.abs(dc)) sc = 0; else sf = 0; }
+      var out = [];
+      for (var k = 0; k <= n; k++) { var f = a[0] + sf * k, c = a[1] + sc * k; if (f < 0 || c < 0 || f >= G2.n || c >= G2.n) break; out.push([f, c]); }
+      return out;
+    }
+    function marcarArr() {
+      tablero.querySelectorAll('.pr-celda.es-arrastre').forEach(function (x) { x.classList.remove('es-arrastre'); });
+      if (!arr) return;
+      arr.camino.forEach(function (q) { var b = tablero.querySelector('[data-f="' + q[0] + '"][data-c="' + q[1] + '"]'); if (b) b.classList.add('es-arrastre'); });
+    }
+    tablero.addEventListener('pointerdown', function (ev) {
+      sinClic = false;
+      if (P.cerrado || ev.button > 0) return;
+      var q = celdaEn(ev.clientX, ev.clientY); if (!q) return;
+      arr = { ini: q, camino: [q], id: ev.pointerId };
+      if (ev.pointerType !== 'mouse') ev.preventDefault();
+      try { tablero.setPointerCapture(ev.pointerId); } catch (_) {}
+      marcarArr();
+    });
+    tablero.addEventListener('pointermove', function (ev) {
+      if (!arr || ev.pointerId !== arr.id) return;
+      var q = celdaEn(ev.clientX, ev.clientY); if (!q) return;
+      arr.camino = linea(arr.ini, q); marcarArr();
+    });
+    function soltar(ev) {
+      if (!arr || ev.pointerId !== arr.id) return;
+      var cam = arr.camino, ini = arr.ini; arr = null; marcarArr();
+      if (cam.length < 2) {
+        /* toque sin arrastrar: cuenta como tocar esa letra (el clic que llegue después se ignora) */
+        sinClic = true; tocar(ini[0], ini[1]);
+        return;
+      }
+      sinClic = true;
+      var fin = cam[cam.length - 1];
+      S.sel = ini[0] + ',' + ini[1];
+      tocar(fin[0], fin[1]);
+    }
+    tablero.addEventListener('pointerup', soltar);
+    tablero.addEventListener('pointercancel', function () { arr = null; marcarArr(); });
+    tablero.addEventListener('click', function (ev) { if (sinClic) { ev.stopPropagation(); ev.preventDefault(); sinClic = false; } }, true);
     function tocar(f, c) {
       if (P.cerrado) return;
       var clave = f + ',' + c;
