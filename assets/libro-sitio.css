@@ -355,3 +355,15 @@ html:not([data-sesion]) [data-solo-con-sesion] { display: none !important; }
 @media (max-width: 899px) { .hero .escena { padding: 20px 14px 16px; } .esc { min-height: 360px; } }
 @media (max-width: 560px) { .esc__doble { grid-template-columns: 1fr; grid-template-rows: 220px auto; } .esc__globo { display: none; } }
 .esc__c[style*="--x:79%"] .esc__glosa { bottom: auto; top: calc(100% + 10px); }
+/* rúbrica sencilla de la corrección (auditoría PED-08): criterio a la izquierda, tres niveles en pastilla */
+.panel .rub { margin: 0; padding: 8px 0 0; border: 0; display: grid; gap: 6px; }
+.panel .rub legend { padding: 0; font: 700 13px/1.3 Arial, Helvetica, sans-serif; color: var(--lb-tinta); opacity: .8; }
+.panel .rub__fila { display: grid; grid-template-columns: minmax(120px, auto) repeat(3, auto); justify-content: start; align-items: center; gap: 8px; }
+.panel .rub__crit { font: 14px/1.3 Arial, Helvetica, sans-serif; color: var(--lb-tinta); }
+.panel .tk__com .rub__op { display: inline-flex; align-items: center; cursor: pointer; font: 400 14px/1 Arial, Helvetica, sans-serif; color: var(--lb-tinta); }
+.panel .rub__op input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.panel .rub__op span { padding: 6px 12px; border: 1.5px solid #cfd8dc; border-radius: 999px; background: #fff; transition: background .15s, border-color .15s, color .15s; }
+.panel .rub__op input:checked + span { background: var(--lb-azul); border-color: var(--lb-azul); color: #fff; }
+.panel .rub__op input:focus-visible + span { outline: 3px solid var(--lb-azul); outline-offset: 2px; }
+.panel .rub__linea, .pf__rub { margin: 0; font-size: 14px; color: var(--lb-tinta); opacity: .85; }
+@media (max-width: 520px) { .panel .rub__fila { grid-template-columns: repeat(3, auto); } .panel .rub__crit { grid-column: 1 / -1; } }

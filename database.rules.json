@@ -238,6 +238,15 @@
           "oral": {
             ".validate": "newData.isString() && newData.val().length <= 1500"
           },
+          "rubrica": {
+            "e": {
+              "$k": { ".validate": "($k === 'claro' || $k === 'gram' || $k === 'voc') && (newData.val() === 1 || newData.val() === 2 || newData.val() === 3)" }
+            },
+            "o": {
+              "$k": { ".validate": "($k === 'fluidez' || $k === 'gram' || $k === 'pron') && (newData.val() === 1 || newData.val() === 2 || newData.val() === 3)" }
+            },
+            "$other": { ".validate": false }
+          },
           "fecha": {
             ".validate": "newData.val() === now"
           },

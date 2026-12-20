@@ -37,6 +37,14 @@
       enl_google: 'Entrar con Google',
       enl_ver: 'Ver mi progreso',
       enl_usado: 'Este enlace ya se usó con otra cuenta de Google. Pídele a tu profe uno nuevo.',
+      rub_claro: 'Se entiende',
+      rub_gram: 'Gramática',
+      rub_voc: 'Vocabulario',
+      rub_fluidez: 'Fluidez',
+      rub_pron: 'Pronunciación',
+      rub_n1: 'Todavía no',
+      rub_n2: 'Casi',
+      rub_n3: 'Logrado',
       com_escrito: 'Tu profe sobre tu escritura',
       com_oral: 'Tu profe sobre tu expresión oral',
       app_aviso: 'Estás dentro de otra aplicación (Instagram, Facebook, TikTok…). Ahí Google no deja entrar. Copia el enlace y ábrelo en Chrome o Safari.',
@@ -118,6 +126,14 @@
       enl_google: 'Sign in with Google',
       enl_ver: 'See my progress',
       enl_usado: 'This link was already used with another Google account. Ask your teacher for a new one.',
+      rub_claro: 'Clear',
+      rub_gram: 'Grammar',
+      rub_voc: 'Vocabulary',
+      rub_fluidez: 'Fluency',
+      rub_pron: 'Pronunciation',
+      rub_n1: 'Not yet',
+      rub_n2: 'Almost',
+      rub_n3: 'Achieved',
       com_escrito: 'Your teacher on your writing',
       com_oral: 'Your teacher on your speaking',
       app_aviso: 'You are inside another app (Instagram, Facebook, TikTok…). Google sign-in does not work there. Copy the link and open it in Chrome or Safari.',
@@ -199,6 +215,14 @@
       enl_google: 'Entrar com o Google',
       enl_ver: 'Ver meu progresso',
       enl_usado: 'Este link já foi usado com outra conta do Google. Peça um novo ao seu professor.',
+      rub_claro: 'Dá para entender',
+      rub_gram: 'Gramática',
+      rub_voc: 'Vocabulário',
+      rub_fluidez: 'Fluência',
+      rub_pron: 'Pronúncia',
+      rub_n1: 'Ainda não',
+      rub_n2: 'Quase',
+      rub_n3: 'Conseguiu',
       com_escrito: 'Seu professor sobre a sua escrita',
       com_oral: 'Seu professor sobre a sua fala',
       app_aviso: 'Você está dentro de outro aplicativo (Instagram, Facebook, TikTok…). Ali o Google não deixa entrar. Copie o link e abra no Chrome ou no Safari.',
@@ -554,6 +578,10 @@
     const mej = W.LA_PROGRESO.mejorar(p.tareas);
     const serie = W.LA_PROGRESO.serie(p.tareas);
     const c = P.cifras;
+    /* rúbrica de su profe (auditoría PED-08): «Gramática: Casi · Vocabulario: Logrado» */
+    const RUBK = { e: ['claro', 'gram', 'voc'], o: ['fluidez', 'gram', 'pron'] };
+    const rubLinea = (r, d) => r && r[d] ? h('p.pf__rub', { 'data-pf-rub': d,
+      text: RUBK[d].filter(k => r[d][k]).map(k => t('rub_' + k) + ': ' + t('rub_n' + r[d][k])).join(' · ') }) : null;
     const itemTarea = x => h('li.pf__tarea', { 'data-pf-tarea': x.tarea },
       h('span.pf__tablero', { lang: lenguaDe(x.tablero), text: titulo(x.tablero) }),
       h('span.pf__con', { text: t('con', { profe: x.nombreProfe || '—' }) }),
@@ -565,7 +593,9 @@
       /* comentarios del profe a esta tarea (escritura y expresión oral) */
       x.comentario ? h('div.pf__com', { 'data-pf-com': '' },
         x.comentario.escrito ? h('p', null, h('b', { text: t('com_escrito') + ': ' }), h('span', { text: x.comentario.escrito })) : null,
-        x.comentario.oral ? h('p', null, h('b', { text: t('com_oral') + ': ' }), h('span', { text: x.comentario.oral })) : null) : null);
+        rubLinea(x.comentario.rubrica, 'e'),
+        x.comentario.oral ? h('p', null, h('b', { text: t('com_oral') + ': ' }), h('span', { text: x.comentario.oral })) : null,
+        rubLinea(x.comentario.rubrica, 'o')) : null);
     main.append(h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '' },
       aviso ? h('p.perfil__aviso', { role: 'status', 'data-perfil-aviso': '', text: aviso }) : null,
       h('h1.pr-h1', { text: t('hola', { nombre: pila }) }),

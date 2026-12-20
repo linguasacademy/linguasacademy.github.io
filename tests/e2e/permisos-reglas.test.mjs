@@ -126,3 +126,15 @@ test('Permisos · cuentas de profes y administración', () => {
   assert.equal(escribe('profes/profe9/estado', 'aprobado', ADMIN), true, 'la administración aprueba');
   assert.equal(escribe('admins/profe1', true, DUENO), false, 'nadie se hace administrador');
 });
+
+test('Rúbrica (PED-08) · el profe dueño guarda criterios conocidos con nivel 1–3; nada más entra', () => {
+  const com = r => ({ escrito: 'Bien', fecha: AHORA, rubrica: r });
+  assert.equal(escribe(`tareas/${COD}/comentario`, com({ e: { claro: 3, gram: 2, voc: 1 }, o: { fluidez: 2, gram: 3, pron: 1 } }), DUENO), true, 'rúbrica completa');
+  assert.equal(escribe(`tareas/${COD}/comentario`, { fecha: AHORA, rubrica: { o: { pron: 2 } } }, DUENO), true, 'solo rúbrica, sin texto');
+  assert.equal(escribe(`tareas/${COD}/comentario`, com({ e: { claro: 4 } }), DUENO), false, 'nivel fuera de 1–3');
+  assert.equal(escribe(`tareas/${COD}/comentario`, com({ e: { claro: '3' } }), DUENO), false, 'nivel en texto');
+  assert.equal(escribe(`tareas/${COD}/comentario`, com({ e: { pron: 2 } }), DUENO), false, 'criterio de otra destreza');
+  assert.equal(escribe(`tareas/${COD}/comentario`, com({ x: { claro: 2 } }), DUENO), false, 'destreza inventada');
+  assert.equal(escribe(`tareas/${COD}/comentario`, com({ e: { claro: 2 } }), OTRO), false, 'otro profe no califica');
+  assert.equal(escribe(`tareas/${COD}/comentario`, com({ e: { claro: 2 } }), CUENTA), false, 'el estudiante no se califica');
+});

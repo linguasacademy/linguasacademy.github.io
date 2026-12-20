@@ -303,12 +303,23 @@
   }
   /* Comentario del profe a una tarea (Arley 19-dic-2026): sobre la escritura (reto) y la expresión oral.
      Vive en tareas/<cod>/comentario: lo lee quien ya puede leer la tarea (el profe y su estudiante). */
-  async function comentarTarea(cod, escrito, oral) {
+  /* Rúbrica sencilla (auditoría PED-08): tres criterios por destreza, cada uno 1 «todavía no», 2 «casi», 3 «logrado» */
+  const RUBRICA = { e: ['claro', 'gram', 'voc'], o: ['fluidez', 'gram', 'pron'] };
+  function limpiaRubrica(r) {
+    const out = {};
+    for (const [d, ks] of Object.entries(RUBRICA)) {
+      const x = {}; for (const k of ks) { const n = r && r[d] && Number(r[d][k]); if (n === 1 || n === 2 || n === 3) x[k] = n; }
+      if (Object.keys(x).length) out[d] = x;
+    }
+    return Object.keys(out).length ? out : null;
+  }
+  async function comentarTarea(cod, escrito, oral, rubrica) {
     const { f } = await yo();
     const ref = f.db.ref('tareas/' + cod + '/comentario');
     const e = String(escrito || '').trim().slice(0, 1500), o = String(oral || '').trim().slice(0, 1500);
-    if (!e && !o) return ref.remove();
-    const v = { fecha: f.TS }; if (e) v.escrito = e; if (o) v.oral = o;
+    const r = limpiaRubrica(rubrica);
+    if (!e && !o && !r) return ref.remove();
+    const v = { fecha: f.TS }; if (e) v.escrito = e; if (o) v.oral = o; if (r) v.rubrica = r;
     return ref.set(v);
   }
   /* Audio que el estudiante grabó con su entrega (o null) */
@@ -450,7 +461,7 @@
         r.errores = Object.values(e.errores || {}); r.ejercicios = Object.values(e.ejercicios || {});
         if (e.reto) r.reto = String(e.reto);
       }
-      if (t.comentario && (t.comentario.escrito || t.comentario.oral)) r.comentario = { escrito: String(t.comentario.escrito || ''), oral: String(t.comentario.oral || '') };
+      if (t.comentario && (t.comentario.escrito || t.comentario.oral || t.comentario.rubrica)) r.comentario = { escrito: String(t.comentario.escrito || ''), oral: String(t.comentario.oral || ''), rubrica: limpiaRubrica(t.comentario.rubrica) };
       return r;
     }));
     return l.filter(Boolean).sort((a, b) => b.creada - a.creada);
@@ -530,7 +541,7 @@
           errores: e ? Object.values(e.errores || {}) : [], ejercicios: e ? Object.values(e.ejercicios || {}) : [],
           reto: e && e.reto ? String(e.reto) : '', lengua: e && e.lengua ? e.lengua : '',
           quien: e ? (Object.keys(ents).find(k => ents[k] === e) || '') : '',
-          comentario: t.comentario ? { escrito: String(t.comentario.escrito || ''), oral: String(t.comentario.oral || ''), fecha: t.comentario.fecha || 0 } : null });
+          comentario: t.comentario ? { escrito: String(t.comentario.escrito || ''), oral: String(t.comentario.oral || ''), rubrica: limpiaRubrica(t.comentario.rubrica), fecha: t.comentario.fecha || 0 } : null });
       }
       suyas.sort((x, y) => (y.fecha || y.creada) - (x.fecha || x.creada));
       return { uid: id, nombre: (a && a.nombre) || '', tareas: suyas };
@@ -563,6 +574,6 @@
 
   window.LA_ESPACIO = { id10, norm, crearAlumno, aMedias, quitarAMedias, miAvance, tareasPorEstudiante, invitacion, nuevaInvitacion, enlaceDe, cambiarEnlace, alumnos, actualizarAlumno, quitarAlumno,
     grupos, guardarGrupo, borrarGrupo, clases, guardarClase, borrarClase, marcarHecha, abrirClase, fechaLocal,
-    ficha, avance, nota, guardarNota, comentarTarea, audioDe,
+    ficha, avance, nota, guardarNota, comentarTarea, audioDe, RUBRICA,
     unirse, unirseConEnlace, miPerfil, dejarProfe, miAgenda, misTareas };
 })();

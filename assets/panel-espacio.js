@@ -495,12 +495,35 @@
     if (sig && libres(sig).length) return { tablero: libres(sig)[0], porque: T('esp.fi.sugSubir2', { nivel: sig }) };
     return { tablero: null, porque: T('esp.fi.sugNada') };
   }
-  const hayComentario = x => !!(x.comentario && (x.comentario.escrito || x.comentario.oral));
+  const hayComentario = x => !!(x.comentario && (x.comentario.escrito || x.comentario.oral || x.comentario.rubrica));
+  /* Rúbrica sencilla (auditoría PED-08): tres criterios por destreza, 1 «todavía no» · 2 «casi» · 3 «logrado» */
+  const RUB = (E && E.RUBRICA) || { e: ['claro', 'gram', 'voc'], o: ['fluidez', 'gram', 'pron'] };
+  const rubLinea = (r, d) => r && r[d] ? h('p.rub__linea', null, RUB[d].filter(k => r[d][k]).map((k, i) =>
+    h('span.rub__res', { 'data-n': r[d][k] }, (i ? ' · ' : '') + T('esp.rub.' + k) + ': ' + T('esp.rub.n' + r[d][k])))) : null;
+  function rubricaCampo(d, id, previa, alCambiar) {
+    return h('fieldset.rub', { 'data-rub': d },
+      h('legend', { text: T('esp.rub.titulo') }),
+      RUB[d].map(k => h('div.rub__fila', { role: 'radiogroup', 'aria-label': T('esp.rub.' + k) },
+        h('span.rub__crit', { text: T('esp.rub.' + k) }),
+        [1, 2, 3].map(n => h('label.rub__op', null,
+          h('input', { type: 'radio', name: id + '-' + d + '-' + k, value: n, checked: previa && previa[d] && previa[d][k] === n ? '' : null, onchange: alCambiar }),
+          h('span', { text: T('esp.rub.n' + n) }))))));
+  }
+  const leerRubrica = form => {
+    const r = {};
+    form.querySelectorAll('fieldset.rub').forEach(fs => fs.querySelectorAll('input:checked').forEach(i => {
+      const d = fs.dataset.rub, k = i.name.split('-').pop(); (r[d] = r[d] || {})[k] = Number(i.value);
+    }));
+    return r;
+  };
   function comentarioHecho(x) {
+    const r = x.comentario.rubrica;
     return h('div.tk__hecho', { 'data-com-hecho': x.tarea },
       h('p.tk__h', null, ico('circle-check'), h('span', { text: T('esp.fi.comEnviado') })),
       x.comentario.escrito ? h('p', null, h('b', { text: T('esp.fi.comEscrito') + ': ' }), h('span', { text: x.comentario.escrito })) : null,
-      x.comentario.oral ? h('p', null, h('b', { text: T('esp.fi.comOral') + ': ' }), h('span', { text: x.comentario.oral })) : null);
+      rubLinea(r, 'e'),
+      x.comentario.oral ? h('p', null, h('b', { text: T('esp.fi.comOral') + ': ' }), h('span', { text: x.comentario.oral })) : null,
+      rubLinea(r, 'o'));
   }
   const BORR = t => 'la-com:' + t;
   function formComentario(x, abierto) {
@@ -509,23 +532,32 @@
     const esc = h('textarea', { id: id + '-e', rows: 3, maxlength: 1500, placeholder: T('esp.fi.comEscritoPh') });
     const ora = h('textarea', { id: id + '-o', rows: 3, maxlength: 1500, placeholder: T('esp.fi.comOralPh') });
     esc.value = b.e || ''; ora.value = b.o || '';
-    /* borrador: lo escrito no se pierde si la ficha se vuelve a pintar o se cierra la página */
-    const guardar = () => { try { if (esc.value || ora.value) localStorage.setItem(BORR(x.tarea), JSON.stringify({ e: esc.value, o: ora.value })); else localStorage.removeItem(BORR(x.tarea)); } catch (e) {} };
+    /* borrador: lo escrito (y la rúbrica marcada) no se pierde si la ficha se vuelve a pintar o se cierra la página */
+    let form;
+    const guardar = () => { try {
+      const r = form ? leerRubrica(form) : (b.r || {});
+      if (esc.value || ora.value || Object.keys(r).length) localStorage.setItem(BORR(x.tarea), JSON.stringify({ e: esc.value, o: ora.value, r }));
+      else localStorage.removeItem(BORR(x.tarea));
+    } catch (e) {} };
     esc.addEventListener('input', guardar); ora.addEventListener('input', guardar);
     const btn = boton('btn--primary btn--sm', 'send', T('esp.fi.comGuardar'), { type: 'submit' });
-    const form = h('form.tk__com', { 'data-com': x.tarea, onsubmit: ev => { ev.preventDefault(); comentar(x, esc.value, ora.value, btn, form); } },
+    form = h('form.tk__com', { 'data-com': x.tarea, onsubmit: ev => { ev.preventDefault(); comentar(x, esc.value, ora.value, btn, form, leerRubrica(form)); } },
       h('div.field', null, h('label', { for: id + '-e', text: T('esp.fi.comEscrito') }), esc),
+      rubricaCampo('e', id, b.r, guardar),
       h('div.field', null, h('label', { for: id + '-o', text: T('esp.fi.comOral') }), ora),
+      rubricaCampo('o', id, b.r, guardar),
       btn);
-    return h('details.tk__plegar', { open: abierto || b.e || b.o ? '' : null },
+    const hayRub = b.r && Object.keys(b.r).length;
+    return h('details.tk__plegar', { open: abierto || b.e || b.o || hayRub ? '' : null },
       h('summary.btn.btn--secondary.btn--sm', null, ico('send'), h('span', { text: T('esp.fi.comAbrir') })), form);
   }
-  async function comentar(x, escrito, oral, btn, form) {
-    if (!escrito.trim() && !oral.trim()) { avisar(T('esp.fi.comVacio'), false); return; }
+  async function comentar(x, escrito, oral, btn, form, rubrica) {
+    const hayRub = rubrica && Object.keys(rubrica).length;
+    if (!escrito.trim() && !oral.trim() && !hayRub) { avisar(T('esp.fi.comVacio'), false); return; }
     btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
     try {
-      await E.comentarTarea(x.tarea, escrito, oral);
-      x.comentario = { escrito: escrito.trim(), oral: oral.trim() };
+      await E.comentarTarea(x.tarea, escrito, oral, rubrica);
+      x.comentario = { escrito: escrito.trim(), oral: oral.trim(), rubrica: hayRub ? rubrica : null };
       try { localStorage.removeItem(BORR(x.tarea)); } catch (e) {}
       avisar(T('esp.fi.comGuardado'), true);
       const caja = form && (form.closest('.tk__plegar') || form);
