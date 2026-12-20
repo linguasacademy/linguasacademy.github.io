@@ -873,7 +873,7 @@ body.pr-v2 .pr-cru__pista .pr-cru__num { width: 22px; min-width: 22px; height: 2
   body.pr-v2 .pr-practica > .pr-fase > .pr-item { container-type: size; }
   body.pr-v2 .pr-practica .pr-vf__foto img { height: clamp(90px, calc(100cqh - 150px), 260px); }
   body.pr-v2 .pr-sopa__tablero { --cel: clamp(22px, calc((100cqh - 6px) / var(--n) - 3px), 46px); }
-  body.pr-v2 .pr-cru__tablero { --cel: min(44px, calc((100cqh - 6px) / var(--f)), calc((min(880px, 100vw - 2 * var(--gut)) - 400px) / var(--c))); }
+  body.pr-v2 .pr-cru__tablero { --cel: min(44px, calc((100cqh - 18px) / var(--f) - 2px), calc((min(880px, 100vw - 2 * var(--gut)) - 440px) / var(--c) - 2px)); }
 }
 /* fases sin .pr-item (repaso, reto, final): la fase se desplaza por dentro y su barra de botones queda siempre a la vista */
 @media (min-width: 761px) and (min-height: 480px) {
