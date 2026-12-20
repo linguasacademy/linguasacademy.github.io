@@ -395,3 +395,11 @@ body:not(.pr-libro) > main { min-height: calc(100svh - var(--barra) - 32px); }
   .cargando::before, .panel__estado:not(.panel__estado--error)::before, .pr-cargando::before { animation: la-late 1.6s ease-in-out infinite alternate; }
   @keyframes la-late { from { opacity: .55; } to { opacity: 1; } }
 }
+
+/* ===================== Pie en una sola línea en ES/EN/PT (Arley, 20-dic-2026) =====================
+   En computador las tres piezas (derechos, sugerencias y privacidad) van en una fila; en celular se apilan. */
+@media (min-width: 1240px) {
+  .pie .wrap { flex-wrap: nowrap; gap: 20px; font-size: 14px; }
+  .pie .wrap > * { white-space: nowrap; flex: none; }
+  .pie__correo a { overflow-wrap: normal; }
+}
