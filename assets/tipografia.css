@@ -26,7 +26,8 @@
 html[data-fuente="inter"] { --font-ui: "Inter", Arial, Helvetica, sans-serif; }
 
 /* ---- panel del profe ---- */
-.panel { font-family: var(--font-ui); color: var(--texto); }
+.panel { --f-text: var(--font-ui); --f-display: var(--font-ui); --f-mono: var(--font-ui); --f-titulo: var(--font-ui); --f-texto: var(--font-ui);
+  font-family: var(--font-ui); color: var(--texto); }
 .panel .esp__h, .panel h2, .panel h3, .panel h4 { font-family: var(--font-ui); color: var(--texto-titulo); }
 .panel .sec-cab .esp__h { font: var(--weight-bold) clamp(1.625rem, 1vw + 1rem, var(--text-3xl))/var(--leading-title) var(--font-ui); letter-spacing: -.01em; }
 .panel .btn { font-family: var(--font-ui); font-weight: var(--weight-semibold); }
