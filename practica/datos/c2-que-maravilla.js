@@ -14,6 +14,7 @@
   };
 
   (window.PRACTICA = window.PRACTICA || {})["c2-que-maravilla"] = {
+    repasoTipo: "huecos",
     estilo: "libro",
     tematica: "opiniones",
     objetivo: t("Entender y usar la ironía: decir lo contrario con el tono justo, «como si» y «ni que» + subjuntivo, y fórmulas como «lo que faltaba» o «sí, cómo no»", "Understand and use irony: saying the opposite with the right tone, «como si» and «ni que» + subjunctive, and formulas like «lo que faltaba» or «sí, cómo no»", "Entender e usar a ironia: dizer o contrário com o tom certo, «como si» e «ni que» + subjuntivo, e fórmulas como «lo que faltaba» ou «sí, cómo no»"),

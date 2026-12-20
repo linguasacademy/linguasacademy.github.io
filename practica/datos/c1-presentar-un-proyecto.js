@@ -7,6 +7,7 @@
   var F = { huerta: U("1759716705272-8d1697eccf7a"), pres: U("1758691736490-03d39c292d7a"), lechuga: U("1591857177580-dc82b9ac4e1e"), comunidad: U("1781785273371-a959f34bfab0") };
 
   (window.PRACTICA = window.PRACTICA || {})["c1-presentar-un-proyecto"] = {
+    repasoTipo: "escucha",
     estilo: "libro",
     tematica: "trabajo",
     objetivo: t("Presentar un proyecto: abrir, organizar y cerrar con marcadores, responder preguntas y condensar ideas con sustantivos (-ción, -miento)", "Present a project: open, organise and close with markers, answer questions and condense ideas with nouns (-ción, -miento)", "Apresentar um projeto: abrir, organizar e fechar com marcadores, responder perguntas e condensar ideias com substantivos (-ción, -miento)"),

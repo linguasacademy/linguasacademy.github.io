@@ -7,6 +7,7 @@
   var m = function (s) { return t(s, s, s); };
 
   (window.PRACTICA = window.PRACTICA || {})["b2-redes-a-debate"] = {
+    repasoTipo: "parejas",
     estilo: "libro",
     tematica: "opiniones",
     objetivo: t("Debatir y rebatir: dar tu opinión, aceptar un punto del otro y rebatirlo con razones", "Debate and argue back: give your opinion, accept the other person's point and argue against it with reasons", "Debater e rebater: dar a sua opinião, aceitar um ponto do outro e rebatê-lo com razões"),

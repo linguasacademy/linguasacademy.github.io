@@ -71,6 +71,7 @@
       'pr.ver_temas': 'Ver las temáticas',
       'paso': 'Paso {a} de {b}',
       'repaso.consigna': 'Toca cada tarjeta para ver qué significa. Léela en voz alta.',
+      'repaso.consigna.parejas': 'Toca un modelo y después su significado.', 'repaso.consigna.escucha': 'Escucha y toca la tarjeta que oíste.', 'repaso.consigna.huecos': 'Di en voz alta la palabra que falta. Luego toca el espacio para comprobar.', 'repaso.ver': 'Ver la palabra',
       'b.comprobar': 'Comprobar', 'b.siguiente': 'Siguiente', 'b.pista': 'Pista', 'b.borrar': 'Borrar', 'b.continuar': 'Continuar', 'b.terminar': 'Terminar', 'b.voltear': 'Voltear', 'b.escuchar': 'Escuchar', 'b.lento': 'Más despacio',
       'ok': ['Bien.', 'Exacto.', 'Eso es.', 'Muy bien.'],
       'casi': 'Casi. Inténtalo otra vez.',
@@ -140,6 +141,7 @@
       'pr.ver_temas': 'See the topics',
       'paso': 'Step {a} of {b}',
       'repaso.consigna': 'Tap each card to see what it means. Read it out loud.',
+      'repaso.consigna.parejas': 'Tap a model, then its meaning.', 'repaso.consigna.escucha': 'Listen and tap the card you heard.', 'repaso.consigna.huecos': 'Say the missing word out loud. Then tap the gap to check.', 'repaso.ver': 'Show the word',
       'b.comprobar': 'Check', 'b.siguiente': 'Next', 'b.pista': 'Hint', 'b.borrar': 'Clear', 'b.continuar': 'Continue', 'b.terminar': 'Finish', 'b.voltear': 'Flip', 'b.escuchar': 'Listen', 'b.lento': 'Slower',
       'ok': ['Right.', 'Exactly.', "That's it.", 'Well done.'],
       'casi': 'Not quite. Try again.',
@@ -209,6 +211,7 @@
       'pr.ver_temas': 'Ver os temas',
       'paso': 'Passo {a} de {b}',
       'repaso.consigna': 'Toque em cada cartão para ver o que significa. Leia em voz alta.',
+      'repaso.consigna.parejas': 'Toque em um modelo e depois no seu significado.', 'repaso.consigna.escucha': 'Ouça e toque no cartão que você ouviu.', 'repaso.consigna.huecos': 'Diga em voz alta a palavra que falta. Depois toque no espaço para conferir.', 'repaso.ver': 'Ver a palavra',
       'b.comprobar': 'Verificar', 'b.siguiente': 'Próximo', 'b.pista': 'Dica', 'b.borrar': 'Limpar', 'b.continuar': 'Continuar', 'b.terminar': 'Terminar', 'b.voltear': 'Virar', 'b.escuchar': 'Ouvir', 'b.lento': 'Mais devagar',
       'ok': ['Isso.', 'Exato.', 'Certo.', 'Muito bem.'],
       'casi': 'Quase. Tente de novo.',
@@ -779,29 +782,132 @@
     enfocarTitulo();
   }
 
-  /* ---------- repaso: tarjetas que giran ---------- */
+  /* ---------- repaso ----------
+     Arley 20-dic-2026 (tarjeta: «El repaso con tarjetas»): cada tarea abre con un repaso distinto.
+     repasoTipo en los datos: 'tarjetas' (giran), 'parejas' (unir cada modelo con su significado),
+     'escucha' (suena un modelo y se toca), 'huecos' (una palabra escondida; se toca para verla).
+     Sin repasoTipo se elige por el nombre de la tarea. Solo cambia el color: nada se mueve. */
+  var REPASOS = ['tarjetas', 'parejas', 'escucha', 'huecos'];
+  function repasoCaras(r, lengua) {
+    var frente = r[lengua] != null ? r[lengua] : txt(r, 'es');
+    var dorsoL = AP !== lengua && r[AP] != null ? AP : (r.en != null ? 'en' : (r.pt != null ? 'pt' : null));
+    return { frente: String(frente), dorso: dorsoL ? String(r[dorsoL]) : '', dorsoL: dorsoL || AP };
+  }
   function faseRepaso(cont) {
-    var lengua = idiomaDe(P.nombre);
+    var lengua = idiomaDe(P.nombre), datos = P.datos.repaso || [];
+    var modo = P.datos.repasoTipo || REPASOS[semillaDe(P.nombre) % REPASOS.length];
+    if (REPASOS.indexOf(modo) < 0) modo = 'tarjetas';
+    if (modo === 'escucha' && !(W.speechSynthesis && W.SpeechSynthesisUtterance)) modo = 'huecos';
+    /* parejas solo si cada significado no repite las palabras del modelo (si no, se unen sin pensar) */
+    var paraUnir = datos.filter(function (r) { var c = repasoCaras(r, lengua); return c.dorso && parecido(c.frente, c.dorso) < .5; });
+    if (modo === 'parejas' && paraUnir.length < 3) modo = 'huecos';
+    var cuerpo = h('div', { class: 'pr-repaso pr-repaso--' + modo });
+    if (modo === 'parejas') repasoParejas(cuerpo, paraUnir, lengua);
+    else if (modo === 'escucha') repasoEscucha(cuerpo, datos, lengua);
+    else if (modo === 'huecos') repasoHuecos(cuerpo, datos, lengua);
+    else repasoTarjetas(cuerpo, datos, lengua);
+    cont.appendChild(h('section', { class: 'pr-fase', 'data-repaso': modo },
+      h('h1', { class: 'pr-h2', text: t('pr.repaso') }),
+      h('p', { class: 'pr-consigna', text: t('repaso.consigna' + (modo === 'tarjetas' ? '' : '.' + modo)) }),
+      cuerpo,
+      h('div', { class: 'pr-acciones' }, boton(t('b.continuar'), 'pb--pri pb--main', function () { if (W.speechSynthesis) W.speechSynthesis.cancel(); irEjercicio(0, 0); }, 'arrow-right', true))));
+  }
+  function parecido(a, b) {
+    var pal = function (x) { return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zñ ]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 3; }); };
+    var A = pal(a), B = pal(b); if (!A.length) return 1;
+    return A.filter(function (w) { return B.indexOf(w) >= 0; }).length / A.length;
+  }
+  function repasoTarjetas(cuerpo, datos, lengua) {
     var grid = h('ul', { class: 'pr-tarjetas', role: 'list' });
-    (P.datos.repaso || []).forEach(function (r, i) {
-      var frente = r[lengua] != null ? r[lengua] : txt(r, 'es');
-      var dorsoL = AP !== lengua && r[AP] != null ? AP : (r.en != null ? 'en' : (r.pt != null ? 'pt' : null));
-      var dorso = dorsoL ? r[dorsoL] : '';
-      var larga = Math.max(String(frente).length, String(dorso || '').length + String(frente).length * .6) > 110;
+    datos.forEach(function (r, i) {
+      var c = repasoCaras(r, lengua), frente = c.frente, dorso = c.dorso, dorsoL = c.dorsoL;
+      var larga = Math.max(frente.length, dorso.length + frente.length * .6) > 110;
       var b = h('button', {
         type: 'button', class: 'pr-tarjeta' + (larga ? ' pr-tarjeta--larga' : ''), 'aria-pressed': 'false', 'data-i': i,
         onclick: function () { var v = b.getAttribute('aria-pressed') === 'true'; b.setAttribute('aria-pressed', v ? 'false' : 'true'); }
       },
         h('span', { class: 'pr-tarjeta__cara' },
           h('span', { class: 'pr-tarjeta__frente', lang: lengua }, h('span', { text: frente })),
-          h('span', { class: 'pr-tarjeta__dorso', lang: dorsoL || AP }, h('span', { class: 'pr-tarjeta__modelo', lang: lengua, text: frente }), h('span', { text: dorso }))));
+          h('span', { class: 'pr-tarjeta__dorso', lang: dorsoL }, h('span', { class: 'pr-tarjeta__modelo', lang: lengua, text: frente }), h('span', { text: dorso }))));
       grid.appendChild(h('li', null, b));
     });
-    cont.appendChild(h('section', { class: 'pr-fase' },
-      h('h1', { class: 'pr-h2', text: t('pr.repaso') }),
-      h('p', { class: 'pr-consigna', text: t('repaso.consigna') }),
-      grid,
-      h('div', { class: 'pr-acciones' }, boton(t('b.continuar'), 'pb--pri pb--main', function () { irEjercicio(0, 0); }, 'arrow-right', true))));
+    cuerpo.appendChild(grid);
+  }
+  /* parejas: se toca un modelo y luego su significado; verde si van juntos, rojo un momento si no */
+  function repasoParejas(cuerpo, datos, lengua) {
+    var izq = h('ul', { class: 'pr-rp__col', role: 'list' }), der = h('ul', { class: 'pr-rp__col', role: 'list' });
+    var sel = null, sem = semillaDe(P.nombre + 'rp' + (P.sem || 0));
+    var orden = mezclar(datos.map(function (_, i) { return i; }), sem), orden2 = mezclar(orden, sem + 7);
+    function marcarMal(a, b) { a.classList.add('es-mal'); b.classList.add('es-mal'); setTimeout(function () { a.classList.remove('es-mal'); b.classList.remove('es-mal'); }, 700); }
+    orden.forEach(function (i) {
+      var c = repasoCaras(datos[i], lengua);
+      var b = h('button', { type: 'button', class: 'pr-rp__ficha', lang: lengua, 'data-i': i, 'aria-pressed': 'false', text: c.frente, onclick: function () {
+        if (b.disabled) return;
+        if (sel) sel.setAttribute('aria-pressed', 'false');
+        sel = sel === b ? null : b; if (sel) sel.setAttribute('aria-pressed', 'true');
+      } });
+      izq.appendChild(h('li', null, b));
+    });
+    orden2.forEach(function (i) {
+      var c = repasoCaras(datos[i], lengua);
+      var b = h('button', { type: 'button', class: 'pr-rp__ficha pr-rp__ficha--sig', lang: c.dorsoL, 'data-i': i, text: c.dorso, onclick: function () {
+        if (b.disabled || !sel) return;
+        var a = sel; sel = null; a.setAttribute('aria-pressed', 'false');
+        if (a.getAttribute('data-i') === String(i)) { a.classList.add('es-ok'); b.classList.add('es-ok'); a.disabled = true; b.disabled = true; }
+        else marcarMal(a, b);
+      } });
+      der.appendChild(h('li', null, b));
+    });
+    cuerpo.appendChild(h('div', { class: 'pr-rp__parejas' }, izq, der));
+  }
+  /* escucha y toca: suena un modelo (voz del navegador) y se toca la tarjeta que sonó */
+  function repasoEscucha(cuerpo, datos, lengua) {
+    var orden = mezclar(datos.map(function (_, i) { return i; }), semillaDe(P.nombre + 're' + (P.sem || 0))), pos = 0;
+    var lista = h('ul', { class: 'pr-rp__lista', role: 'list' });
+    var cuenta = h('span', { class: 'pr-rp__cuenta', text: '0 / ' + datos.length });
+    function decirActual(lento) { if (pos < orden.length) decir(repasoCaras(datos[orden[pos]], lengua).frente.replace(/\s·\s/g, '. ').replace(/=/g, ','), lento); }
+    var oir = boton(t('b.escuchar'), 'pb--pri', function () { decirActual(false); }, 'volume-2');
+    var lento = boton(t('b.lento'), 'pb--ghost', function () { decirActual(true); }, 'snail');
+    datos.forEach(function (r, i) {
+      var c = repasoCaras(r, lengua);
+      var b = h('button', { type: 'button', class: 'pr-rp__ficha pr-rp__ficha--ancha', 'data-i': i, onclick: function () {
+        if (b.disabled || pos >= orden.length) return;
+        if (orden[pos] === i) {
+          b.classList.add('es-ok'); b.disabled = true; pos++;
+          cuenta.textContent = pos + ' / ' + datos.length;
+          if (pos < orden.length) setTimeout(function () { decirActual(false); }, 500);
+        } else { b.classList.add('es-mal'); setTimeout(function () { b.classList.remove('es-mal'); }, 700); }
+      } }, h('span', { lang: lengua, text: c.frente }), c.dorso ? h('small', { lang: c.dorsoL, text: c.dorso }) : null);
+      lista.appendChild(h('li', null, b));
+    });
+    cuerpo.appendChild(h('div', { class: 'pr-rp__oir' }, oir, lento, cuenta));
+    cuerpo.appendChild(lista);
+  }
+  /* palabra escondida: cada modelo con una palabra tapada; se dice en voz alta y se toca para comprobar */
+  function repasoHuecos(cuerpo, datos, lengua) {
+    var lista = h('ul', { class: 'pr-rp__lista', role: 'list' });
+    datos.forEach(function (r, i) {
+      var c = repasoCaras(r, lengua);
+      var partes = c.frente.split(/(\s+)/), mejor = -1, largo = 0;
+      partes.forEach(function (w, k) {
+        var limpio = w.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, '');
+        if (/\(|\)/.test(w) || /=/.test(w)) return;
+        if (limpio.length > largo && limpio.length >= 4) { largo = limpio.length; mejor = k; }
+      });
+      var frase = h('span', { lang: lengua });
+      partes.forEach(function (w, k) {
+        if (k !== mejor) { frase.appendChild(D.createTextNode(w)); return; }
+        var m = w.match(/^([^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*)(.*?)([^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*)$/);
+        frase.appendChild(D.createTextNode(m[1]));
+        var hueco = h('button', { type: 'button', class: 'pr-rp__hueco', 'aria-pressed': 'false', 'aria-label': t('repaso.ver'), style: '--ch:' + m[2].length, onclick: function () {
+          hueco.setAttribute('aria-pressed', 'true'); hueco.classList.add('es-ok');
+        } }, h('span', { text: m[2] }));
+        frase.appendChild(hueco);
+        frase.appendChild(D.createTextNode(m[3]));
+      });
+      lista.appendChild(h('li', { class: 'pr-rp__fila' }, frase, c.dorso ? h('small', { lang: c.dorsoL, text: c.dorso }) : null));
+    });
+    cuerpo.appendChild(lista);
   }
 
   /* ---------- ejercicios ---------- */
@@ -1011,9 +1117,17 @@
   var VOZ = null;
   function vozEs() {
     if (VOZ || !W.speechSynthesis) return VOZ;
-    var vs = W.speechSynthesis.getVoices() || [], pref = ['es-CO', 'es-MX', 'es-US', 'es-419', 'es-AR', 'es-ES'];
-    for (var i = 0; i < pref.length && !VOZ; i++) VOZ = vs.filter(function (v) { return v.lang && v.lang.replace('_', '-') === pref[i]; })[0] || null;
-    if (!VOZ) VOZ = vs.filter(function (v) { return /^es/i.test(v.lang || ''); })[0] || null;
+    /* Arley 20-dic-2026: «que no suene mecánico». Se elige la voz más natural que tenga el aparato:
+       primero las neuronales («Natural», «Neural», «Online», las de Google), y entre ellas las de Latinoamérica. */
+    var vs = (W.speechSynthesis.getVoices() || []).filter(function (v) { return /^es/i.test(v.lang || ''); });
+    var pref = ['es-CO', 'es-MX', 'es-US', 'es-419', 'es-AR', 'es-ES'];
+    var nota = function (v) {
+      var n = (v.name || ''), l = (v.lang || '').replace('_', '-'), k = pref.indexOf(l);
+      return (/natural|neural|online|premium|enhanced|mejorad/i.test(n) ? 40 : 0) + (/google/i.test(n) ? 25 : 0) +
+        (v.localService === false ? 10 : 0) + (k >= 0 ? 12 - 2 * k : 0) + (/compact|espeak/i.test(n) ? -30 : 0);
+    };
+    vs.sort(function (a, b) { return nota(b) - nota(a); });
+    VOZ = vs[0] || null;
     return VOZ;
   }
   if (W.speechSynthesis && W.speechSynthesis.addEventListener) W.speechSynthesis.addEventListener('voiceschanged', function () { VOZ = null; vozEs(); });
@@ -1022,7 +1136,7 @@
     W.speechSynthesis.cancel();
     var u = new W.SpeechSynthesisUtterance(frase);
     u.lang = 'es-CO'; var v = vozEs(); if (v) { u.voice = v; u.lang = v.lang; }
-    u.rate = lento ? 0.6 : 0.9;
+    u.rate = lento ? 0.7 : 0.95; u.pitch = 1;
     W.speechSynthesis.speak(u);
     return true;
   }

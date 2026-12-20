@@ -7,6 +7,7 @@
   var F = { sala: U("1485095329183-d0797cdc5676"), sofa: U("1758876200947-932123412834"), cana: U("1775619427924-16ff07cf2f2e"), amigas: U("1758525862392-1b25015f3fe1") };
 
   (window.PRACTICA = window.PRACTICA || {})["b2-la-resena"] = {
+    repasoTipo: "huecos",
     estilo: "libro",
     tematica: "ocio",
     objetivo: t("Reseñar una película: palabras de cine, expresiones para valorar y «me gustó (sorprendió, molestó) que» + subjuntivo imperfecto", "Review a film: film words, rating expressions and «me gustó (sorprendió, molestó) que» + imperfect subjunctive", "Resenhar um filme: palavras de cinema, expressões de avaliação e «me gustó (sorprendió, molestó) que» + subjuntivo imperfeito"),

@@ -13,6 +13,7 @@
   };
 
   (window.PRACTICA = window.PRACTICA || {})["b2-fue-de-chiripa"] = {
+    repasoTipo: "escucha",
     estilo: "libro",
     tematica: "hipotesis",
     objetivo: t("Imaginar un pasado distinto con «si + hubiera + participio» y «habría + participio», y contar una casualidad", "Imagine a different past with «si + hubiera + participle» and «habría + participle», and tell a story of chance", "Imaginar um passado diferente com «si + hubiera + particípio» e «habría + particípio», e contar um acaso"),

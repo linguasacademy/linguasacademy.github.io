@@ -7,6 +7,7 @@
   var m = function (s) { return t(s, s, s); };
 
   (window.PRACTICA = window.PRACTICA || {})["b1-la-entrevista"] = {
+    repasoTipo: "parejas",
     estilo: "libro",
     tematica: "trabajo",
     objetivo: t("Presentarte en una entrevista de trabajo: tu experiencia, tus fortalezas y lo que quieres", "Introduce yourself at a job interview: your experience, your strengths and what you want", "Apresentar-se numa entrevista de emprego: sua experiência, seus pontos fortes e o que você quer"),

@@ -7,6 +7,7 @@
   var F = { amigos: U("1790749870822-208ff573d53b"), bus: U("1734170636542-8cc9bb339bea"), selva: U("1769794305664-cfb57957246f"), cafe: U("1758525225773-6636bcd83875"), amigas: U("1653762378336-4ff600604792") };
 
   (window.PRACTICA = window.PRACTICA || {})["b1-ya-supiste"] = {
+    repasoTipo: "tarjetas",
     estilo: "libro",
     tematica: "noticias",
     objetivo: t("Contar una noticia («¿Ya supiste…?», «Resulta que…»), decir qué había pasado antes y reaccionar", "Tell a piece of news («¿Ya supiste…?», «Resulta que…»), say what had happened before and react", "Contar uma notícia («¿Ya supiste…?», «Resulta que…»), dizer o que tinha acontecido antes e reagir"),

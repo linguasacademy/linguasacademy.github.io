@@ -7,6 +7,7 @@
   var F = { esquina: U("1792352683377-144b0baf9c4f"), barrio: U("1693761935636-fe8aef447e62"), amigas: U("1752650143291-a049c42b15f2"), mapa: U("1550009627-1ff928082793") };
 
   (window.PRACTICA = window.PRACTICA || {})["a1-donde-queda"] = {
+    repasoTipo: "parejas",
     estilo: "libro",
     tematica: "ciudad",
     objetivo: t("Preguntar si hay un lugar y dónde queda, y dar el camino: siga derecho, voltee, cruce, cuadras", "Ask if there is a place and where it is, and give directions: siga derecho, voltee, cruce, cuadras", "Perguntar se tem um lugar e onde fica, e explicar o caminho: siga derecho, voltee, cruce, cuadras"),

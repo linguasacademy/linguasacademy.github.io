@@ -7,6 +7,7 @@
   var F = { embalse: U("1606844753280-a412ac31bec9"), orilla: U("1769298315896-fc23a5dcbff8"), paramo: U("1542553824-260b5ac2427f"), balde: U("1767752374835-9544618965e1") };
 
   (window.PRACTICA = window.PRACTICA || {})["c2-argumentar-con-matices"] = {
+    repasoTipo: "tarjetas",
     estilo: "libro",
     tematica: "opiniones",
     objetivo: t("Argumentar con matices: conceder, matizar y rebatir con tacto, con el modo verbal adecuado", "Argue with nuance: concede, qualify and disagree tactfully, using the right mood", "Argumentar com nuances: conceder, matizar e rebater com tato, com o modo verbal adequado"),

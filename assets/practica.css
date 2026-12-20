@@ -762,3 +762,27 @@ body.pr-v2 .pr-lado > .pr-fb:empty { display: block; visibility: hidden; }
 /* sopa: se marca arrastrando el dedo o el mouse (20-dic-2026) */
 .pr-sopa__tablero { touch-action: none; user-select: none; -webkit-user-select: none; }
 .pr-celda.es-arrastre { background: #CFE6F6; border-color: #1A65A3; color: #0B3A5E; }
+/* repasos distintos al empezar (Arley 20-dic-2026): parejas, escucha y toca, palabra escondida. Solo cambia el color. */
+.pr-repaso { margin: 4px 0 18px; }
+.pr-rp__parejas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; }
+.pr-rp__col, .pr-rp__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; align-content: start; }
+.pr-rp__ficha { display: grid; gap: 4px; width: 100%; min-height: 54px; padding: 10px 14px; text-align: left; border: 1.5px solid #cfd8dc; border-radius: 12px;
+  background: #fff; color: #1d1d1f; font: 17px/1.35 Arial, sans-serif; cursor: pointer; transition: background-color .15s, border-color .15s; }
+.pr-rp__ficha small { font-size: 15px; color: #5f6368; }
+.pr-rp__ficha--sig { background: #f7f9fb; }
+.pr-rp__ficha[aria-pressed="true"] { border-color: #1A65A3; background: #e8f1fb; }
+.pr-rp__ficha.es-ok, .pr-rp__hueco.es-ok { border-color: #0d8a5a; background: #EAF5F0; color: #075440; cursor: default; }
+.pr-rp__ficha.es-ok small { color: #075440; }
+.pr-rp__ficha.es-mal { border-color: #c0392b; background: #FBEAE7; color: #7D2416; }
+.pr-rp__oir { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; }
+.pr-rp__cuenta { font: 600 16px/1 Arial, sans-serif; color: #1A65A3; margin-left: auto; }
+.pr-rp__fila { display: grid; gap: 4px; padding: 12px 14px; border: 1.5px solid #e3e8eb; border-radius: 12px; background: #fff; font: 18px/1.6 Arial, sans-serif; }
+.pr-rp__fila small { font-size: 15px; line-height: 1.35; color: #5f6368; }
+.pr-rp__hueco { display: inline-block; min-width: calc(var(--ch, 6) * .62em + 18px); height: 1.5em; margin: 0 2px; padding: 0 8px; vertical-align: baseline;
+  border: 0; border-bottom: 2.5px solid #1A65A3; border-radius: 6px 6px 0 0; background: #e8f1fb; font: inherit; cursor: pointer; }
+.pr-rp__hueco > span { visibility: hidden; font-weight: 700; }
+.pr-rp__hueco[aria-pressed="true"] > span { visibility: visible; }
+@media (max-width: 559px) {
+  .pr-rp__parejas { grid-template-columns: 1fr; }
+  .pr-rp__parejas .pr-rp__col + .pr-rp__col { padding-top: 12px; border-top: 1px dashed #cfd8dc; }
+}

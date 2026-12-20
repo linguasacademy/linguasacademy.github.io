@@ -14,6 +14,7 @@
   };
 
   (window.PRACTICA = window.PRACTICA || {})["b1-asi-se-prepara"] = {
+    repasoTipo: "huecos",
     estilo: "libro",
     tematica: "comida",
     objetivo: t("Explicar cómo se prepara un plato con «se» (se pela, se pelan, se le echa) y los pasos en orden", "Explain how a dish is made with «se» (se pela, se pelan, se le echa) and the steps in order", "Explicar como se prepara um prato com «se» (se pela, se pelan, se le echa) e os passos em ordem"),

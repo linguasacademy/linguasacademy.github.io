@@ -7,6 +7,7 @@
   var m = function (s) { return t(s, s, s); };
 
   (window.PRACTICA = window.PRACTICA || {})["c2-frases-hechas"] = {
+    repasoTipo: "escucha",
     estilo: "libro",
     tematica: "relatos",
     objetivo: t("Usar frases hechas y refranes en su registro: entenderlas, conjugarlas y saber cuándo no usarlas", "Use idioms and sayings in the right register: understand them, conjugate them and know when not to use them", "Usar expressões e ditados no registro certo: entendê-los, conjugá-los e saber quando não usá-los"),

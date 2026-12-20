@@ -13,6 +13,7 @@
   };
 
   (window.PRACTICA = window.PRACTICA || {})["a1-en-la-plaza"] = {
+    repasoTipo: "escucha",
     estilo: "libro",
     tematica: "compras",
     objetivo: t("Pedir frutas y verduras en la plaza, preguntar el precio con «vale / valen» y pagar", "Ask for fruit and vegetables at the market, ask the price with «vale / valen» and pay", "Pedir frutas e verduras na feira, perguntar o preço com «vale / valen» e pagar"),

@@ -7,6 +7,7 @@
   var F = { jugos: U("1760623681430-9224e69d9683"), termo: U("1561667600-3475b32d30b8"), arepas: U("1619683909099-03814b162136"), datafono: U("1753351055179-3aeb172826f4"), mesero: U("1753351055117-f24d8baa682e") };
 
   (window.PRACTICA = window.PRACTICA || {})["a1-en-el-cafe"] = {
+    repasoTipo: "tarjetas",
     estilo: "libro",
     tematica: "comida",
     objetivo: t("Pedir en un café, preguntar si hay algo, preguntar el precio y pagar", "Order at a café, ask if they have something, ask the price and pay", "Pedir num café, perguntar se tem algo, perguntar o preço e pagar"),

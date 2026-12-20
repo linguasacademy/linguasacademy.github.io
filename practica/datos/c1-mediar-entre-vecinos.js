@@ -7,6 +7,7 @@
   var m = function (s) { return t(s, s, s); };
 
   (window.PRACTICA = window.PRACTICA || {})["c1-mediar-entre-vecinos"] = {
+    repasoTipo: "huecos",
     estilo: "libro",
     tematica: "casa",
     objetivo: t("Mediar entre dos personas: reformular lo que dice cada una, atenuar y proponer un acuerdo", "Mediate between two people: rephrase what each one says, soften and propose an agreement", "Mediar entre duas pessoas: reformular o que cada uma diz, atenuar e propor um acordo"),

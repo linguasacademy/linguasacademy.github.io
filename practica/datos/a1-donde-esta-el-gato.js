@@ -8,6 +8,7 @@
   var LUGAR = t("Para un lugar: «está», no «es».", "For a place: «está», not «es».", "Para um lugar: «está», não «es».");
 
   (window.PRACTICA = window.PRACTICA || {})["a1-donde-esta-el-gato"] = {
+    repasoTipo: "escucha",
     estilo: "libro",
     tematica: "animales",
     objetivo: t("Decir dónde está algo: está encima de, debajo de, dentro de, detrás de, al lado de, en", "Say where something is: está encima de, debajo de, dentro de, detrás de, al lado de, en", "Dizer onde algo está: está encima de, debajo de, dentro de, detrás de, al lado de, en"),

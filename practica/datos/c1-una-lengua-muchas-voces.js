@@ -13,6 +13,7 @@
   };
 
   (window.PRACTICA = window.PRACTICA || {})["c1-una-lengua-muchas-voces"] = {
+    repasoTipo: "tarjetas",
     estilo: "libro",
     tematica: "viajes",
     objetivo: t("Reconocer palabras y formas de otras variedades del español (voseo, léxico por país) y pasarlas al español de Colombia", "Recognise words and forms from other varieties of Spanish (voseo, vocabulary by country) and put them into Colombian Spanish", "Reconhecer palavras e formas de outras variedades do espanhol (voseo, vocabulário por país) e passá-las para o espanhol da Colômbia"),

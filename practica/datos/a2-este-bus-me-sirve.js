@@ -13,6 +13,7 @@
   };
 
   (window.PRACTICA = window.PRACTICA || {})["a2-este-bus-me-sirve"] = {
+    repasoTipo: "parejas",
     estilo: "libro",
     tematica: "ciudad",
     objetivo: t("Moverte en bus por la ciudad (¿me sirve?, me deja en…, me bajo…) y comparar transportes con más / menos… que, tan… como, mejor / peor", "Get around town by bus (¿me sirve?, me deja en…, me bajo…) and compare transport with más / menos… que, tan… como, mejor / peor", "Andar de ônibus pela cidade (¿me sirve?, me deja en…, me bajo…) e comparar transportes com más / menos… que, tan… como, mejor / peor"),

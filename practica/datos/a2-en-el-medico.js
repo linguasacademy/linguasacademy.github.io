@@ -7,6 +7,7 @@
   var F = { cabeza: U("1758524945747-0048fb8e1e81"), parque: U("1730062339832-4891197a0f58"), medico: U("1758691461990-03b49d969495") };
 
   (window.PRACTICA = window.PRACTICA || {})["a2-en-el-medico"] = {
+    repasoTipo: "huecos",
     estilo: "libro",
     tematica: "salud",
     objetivo: t("Decir qué te duele, contar tus síntomas y dar o pedir consejos en el médico y en la droguería", "Say what hurts, describe your symptoms and give or ask for advice at the doctor's and the pharmacy", "Dizer o que dói, contar os sintomas e dar ou pedir conselhos no médico e na farmácia"),
