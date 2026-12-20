@@ -937,7 +937,17 @@
     if (!fase || !D.body.classList.contains('pr-v2') || ac.parentNode !== fase) return;
     fase.classList.add('pr-fase--fbflota');
     var pon = function () {
-      if (W.innerWidth >= 560) { fb.style.bottom = ''; return; }
+      if (W.innerWidth >= 560) {
+        /* el aviso no tapa los botones de la barra: termina antes del primero (en la sopa están a media pantalla) */
+        fb.style.bottom = ''; fb.style.right = '';
+        var fr = fase.getBoundingClientRect(), izq = Infinity;
+        [].forEach.call(ac.querySelectorAll('button'), function (b) { var r = b.getBoundingClientRect(); if (r.width && b.style.visibility !== 'hidden') izq = Math.min(izq, r.left); });
+        if (izq < Infinity && fr.right - izq + 12 > 300) {
+          if (izq - fr.left - 12 >= 280) fb.style.right = Math.round(fr.right - izq + 12) + 'px';
+          else fb.style.bottom = Math.round(fr.bottom - ac.getBoundingClientRect().top + 8) + 'px';
+        }
+        return;
+      }
       var pb = ac.querySelector('.pr-pista-btn');
       /* en el celular la pista ocupa la fila de su botón (ya oculto); si no hay, va encima de la barra */
       fb.style.bottom = pb && pb.offsetParent === fase ? (fase.clientHeight - pb.offsetTop - pb.offsetHeight) + 'px' : (ac.offsetHeight + 8) + 'px';
