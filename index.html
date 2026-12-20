@@ -175,9 +175,23 @@
   .mapa__chip { right: 10px; bottom: 10px; padding: 7px 11px; font-size: 13px; }
   .mapa__paso h3 { font-size: 22px; } .mapa__paso p:not(.mapa__quien) { font-size: 15px; }
   .mapa__nodo { width: 30px; height: 30px; font-size: 13px; }
-  .mapa__fin { padding: 22px; }
-  .mapa.final .mapa__fin { position: absolute; }
+  /* celular: la invitación final ocupa toda la pantalla fija, sin montarse sobre nada */
+  .mapa__escena { position: static; }
+  .mapa__fin { position: absolute; inset: 18px 16px; z-index: 3; padding: 28px 22px; justify-content: center; border-radius: 18px; background: radial-gradient(120% 90% at 0% 0%, rgba(255,210,122,.25), rgba(255,210,122,.05) 60%), #222; }
+  .mapa__btns { flex-direction: column; align-items: stretch; width: 100%; }
+  .mapa__btns .btn { justify-content: center; }
+  .mapa.final .mapa__izq > *, .mapa.final .mapa__ventana { opacity: 0 !important; transition: opacity .3s; }
+  /* pasos más vivos: la imagen y el texto entran de lado, como un carrusel */
+  .mapa__foto { transform: translateX(70%) rotate(4deg) scale(.92); transition: opacity .45s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
+  .mapa__foto.antes { transform: translateX(-70%) rotate(-4deg) scale(.92); }
+  .mapa__foto.on { transform: none; }
+  .mapa__ventana { overflow: hidden; }
+  .mapa__paso { transform: translateX(48px); transition: opacity .35s ease .1s, transform .5s cubic-bezier(.2,.8,.2,1) .1s; }
+  .mapa__paso.antes { transform: translateX(-48px); transition-delay: 0s; }
+  .mapa__paso[aria-current] { transform: none; }
+  .mapa__nodo.ahora { animation: nodoLate .5s cubic-bezier(.2,.8,.2,1.4); }
 }
+@keyframes nodoLate { 0% { transform: scale(.7); } 60% { transform: scale(1.35); } 100% { transform: scale(1.18); } }
 @media (prefers-reduced-motion: reduce) { .mapa__paso, .mapa__foto, .mapa__chip, .mapa__fin, .mapa__ventana, .mapa__nodo { transition: none !important; } }
 
 /* una clase por dentro */
