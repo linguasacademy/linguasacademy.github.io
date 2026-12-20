@@ -74,17 +74,3 @@ class FrenoProduccion(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-
-import salas  # noqa: E402
-
-
-class SalasVencidas(unittest.TestCase):
-    def test_elige_solo_las_vencidas(self):
-        ahora = 10_000_000
-        s = {"viva": {"dueno": "p", "latido": ahora - 60_000},
-             "vieja": {"dueno": "p", "latido": ahora - 11 * 60_000},
-             "legado": {"dueno": "p"},
-             "cerrada": {"dueno": "p", "cerrada": True},
-             "sin_dueno": {"latido": 1}}
-        self.assertEqual(salas.vencidas(s, ahora), ["legado", "vieja"])

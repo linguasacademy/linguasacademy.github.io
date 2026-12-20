@@ -17,9 +17,6 @@
      dueno               uid del profe que la abrió (no se puede cambiar)
      clave               clave del tablero cifrado (se borra al cerrar)
      cerrada             true cuando el profe cierra la sala (no se deshace)
-     latido              hora del servidor que el profe renueva cada minuto mientras está en la
-                         sala; 10 min sin latido = sala vencida: nadie la lee, cualquiera la borra
-                         y no se puede reabrir (Arley, 20 dic. 2026)
      ajustes/menuOculto  menú lateral del estudiante oculto (por defecto, sí)
      d/…  pres/…  ev/…   estado guardado, presencia y mensajes
    ===================================================================== */
@@ -94,11 +91,6 @@
 
   /* Estado global de la sala en esta pestaña */
   let CERRADA = false;          // la sala se cerró: no se vuelve a tocar nada
-  const VENCE = 10 * 60 * 1000; // sin latido del profe durante 10 min, la sala se cierra sola
-  const LATIDO_CADA = 60 * 1000;
-  let DESFASE = 0;              // reloj del servidor menos el de este equipo (.info/serverTimeOffset)
-  const ahoraServidor = () => Date.now() + DESFASE;
-  const vencida = latido => typeof latido !== 'number' || ahoraServidor() - latido > VENCE;
   let MENU_BLOQ = false;        // el estudiante no puede abrir el menú lateral
   const escuchas = [];          // [ref, evento, función]: todo lo que se apaga al cerrar
   const escucha = (ref, evento, fn, err) => { ref.on(evento, fn, err); escuchas.push([ref, evento, fn]); return fn; };
@@ -171,21 +163,11 @@
     _sala = (async () => {
       const F = await firebaseListo();
       const raiz = F.db.ref('salas/' + SALA);
-      const [dueno, cerrada, latido, desfase] = await Promise.all([
+      const [dueno, cerrada] = await Promise.all([
         leer2(raiz.child('dueno')),
-        leer2(raiz.child('cerrada')).catch(() => null),
-        leer2(raiz.child('latido')).catch(() => null),
-        leer2(F.db.ref('.info/serverTimeOffset')).catch(() => 0)
+        leer2(raiz.child('cerrada')).catch(() => null)
       ]);
-      DESFASE = typeof desfase === 'number' ? desfase : 0;
-      const S = Object.assign({ raiz, profe: !!dueno && dueno === F.uid, existe: !!dueno, cerrada: cerrada === true }, F);
-      /* sala vencida (el profe salió hace más de 10 min, o sala de antes del latido): queda cerrada
-         y se borra lo que tenga; las reglas ya no dejan leerla ni reabrirla */
-      if (S.existe && !S.cerrada && vencida(latido)) {
-        S.cerrada = true;
-        cerrarSalaEnFirebase(S).catch(() => {});
-      }
-      return S;
+      return Object.assign({ raiz, profe: !!dueno && dueno === F.uid, existe: !!dueno, cerrada: cerrada === true }, F);
     })();
     _sala.catch(() => { _sala = null; });
     return _sala;
@@ -291,7 +273,7 @@
     const onEvErr = e => { if (!CERRADA) evErrs.slice().forEach(f => f(e)); };
     escucha(ev, 'child_added', s => { if (listo) oye(s); }, onEvErr);
     escucha(ev, 'child_changed', oye, onEvErr);
-    ev.once('value').then(() => { listo = true; }, onEvErr);
+    ev.once('value', () => { listo = true; }, onEvErr);
     escucha(S.db.ref('.info/connected'), 'value', s => {
       if (!s.val() || CERRADA) return;
       yo.onDisconnect().remove(); miEv.onDisconnect().remove();
@@ -609,32 +591,6 @@
         cerrarPantalla(true);
       }
     }, () => {});
-    /* 1b · latido: el profe lo renueva cada minuto; el estudiante vigila que no venza */
-    if (S.profe) {
-      const late = () => {
-        if (CERRADA) return;
-        S.raiz.child('latido').set(S.TS).catch(e => {
-          if (CERRADA || !FB.denegado(e)) return;
-          /* las reglas ya no dejan renovarlo: la sala venció mientras este equipo dormía o estaba sin red */
-          CERRADA = true; apagarEscuchas();
-          ses.set('la-vivo-aviso', 'La sala se cerró sola: pasaron más de 10 minutos sin conexión.');
-          location.href = sinSala();
-        });
-      };
-      late();
-      const t = setInterval(() => { if (CERRADA) clearInterval(t); else late(); }, LATIDO_CADA);
-    } else {
-      let ultimo = null;
-      escucha(S.raiz.child('latido'), 'value', s => { ultimo = s.val(); }, () => {});
-      const t = setInterval(() => {
-        if (CERRADA) { clearInterval(t); return; }
-        if (ultimo !== null && vencida(ultimo)) {
-          clearInterval(t);
-          cerrarSalaEnFirebase(S).catch(() => {});
-          cerrarPantalla(true);
-        }
-      }, 30 * 1000);
-    }
     /* 2 · menú lateral del estudiante (el valor llega enseguida; mientras, vale el bloqueo previo) */
     let primera = true;
     escucha(S.raiz.child('ajustes').child('menuOculto'), 'value', s => {
@@ -736,7 +692,6 @@
           try {
             const F = await firebaseListo(), id = idNuevo();
             await F.db.ref('salas/' + id + '/dueno').set(F.uid);
-            await F.db.ref('salas/' + id + '/latido').set(F.TS);
             /* tablero protegido: la sala recibe la clave para que el estudiante pueda abrirlo */
             const k = window.LA_CLAVE || ses.get('la-clave:' + NOMBRE);
             if (k) await F.db.ref('salas/' + id + '/clave').set(k);

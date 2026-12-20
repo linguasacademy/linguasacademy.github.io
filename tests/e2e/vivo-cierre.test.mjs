@@ -26,7 +26,7 @@ const base = (sala = {}) => ({
     profe1: { nombre: 'Ana', correo: 'a@x.co', estado: 'aprobado' },
     profe2: { nombre: 'Bea', correo: 'b@x.co', estado: 'aprobado' }
   },
-  salas: { [SALA]: { dueno: 'profe1', latido: Date.now(), clave: CLAVE, ...sala } }
+  salas: { [SALA]: { dueno: 'profe1', clave: CLAVE, ...sala } }
 });
 const cerrada = () => base({ cerrada: true });
 const P = sub => `salas/${SALA}/${sub}`;
@@ -276,83 +276,4 @@ test('Lógica · si falla el cierre, la sala sigue abierta y se avisa', async ()
   assert.ok(env.document.querySelector('#vivoChip button.sale'), 'vuelve la barra normal');
   assert.match(env.document.getElementById('vivoAviso').textContent, /No se pudo cerrar la sala/);
   assert.notEqual(env.window.location.href, '/a1-mucho-gusto.html');
-});
-
-/* ------------------------------------------------- cierre automático (Arley, 20 dic. 2026)
-   Una sala que el profe no cerró con el botón se cierra sola 10 min después de que su
-   latido deja de llegar, y ese enlace no se puede volver a abrir. */
-
-const MIN = 60 * 1000;
-const conLatido = (hace, extra = {}) => ({
-  profes: base().profes,
-  salas: { [SALA]: { dueno: 'profe1', clave: CLAVE, latido: Date.now() - hace, ajustes: { menuOculto: true },
-    d: { 'sesion~estado': { j: '{}', t: 1 } }, pres: { anon1: { j: '{}', t: 1 } }, ev: { anon1: { n: 'x', de: 'anon1', k: 1, t: 1 } }, ...extra } }
-});
-
-test('Reglas · sala viva (latido reciente): se lee; solo el dueño renueva el latido y solo con la hora actual', () => {
-  const db = conLatido(2 * MIN);
-  for (const sub of ['clave', 'd', 'pres', 'ev', 'ajustes/menuOculto', 'latido']) {
-    assert.equal(rules.canRead(P(sub), ALUMNO, db).allowed, true, `el estudiante lee ${sub}`);
-  }
-  assert.equal(rules.canWrite(P('latido'), Date.now(), PROFE, db).allowed, true, 'el dueño renueva el latido');
-  assert.equal(rules.canWrite(P('latido'), Date.now(), ALUMNO, db).allowed, false, 'el estudiante no lo renueva');
-  assert.equal(rules.canWrite(P('latido'), Date.now(), OTRO_PROFE, db).allowed, false, 'otro profe no lo renueva');
-  assert.equal(rules.canWrite(P('latido'), Date.now() + 60 * MIN, PROFE, db).allowed, false, 'no se adelanta el reloj');
-  assert.equal(rules.canWrite(P('latido'), Date.now() - 5 * MIN, PROFE, db).allowed, false, 'ni se pone una hora vieja');
-  assert.equal(rules.canWrite(P('cerrada'), true, ALUMNO, db).allowed, false, 'el estudiante no cierra una sala viva');
-  assert.equal(rules.canWrite(P('clave'), null, ALUMNO, db).allowed, false, 'ni borra su clave');
-});
-
-test('Reglas · sala vencida (11 min sin latido): nadie la lee, el dueño no la reabre y cualquiera la borra', () => {
-  const db = conLatido(11 * MIN);
-  for (const quien of [ALUMNO, PROFE, OTRO_PROFE]) {
-    for (const sub of ['clave', 'd', 'pres', 'ev', 'ajustes', 'ajustes/menuOculto']) {
-      assert.equal(rules.canRead(P(sub), quien, db).allowed, false, `${quien.uid} no lee ${sub}`);
-    }
-  }
-  assert.equal(rules.canWrite(P('latido'), Date.now(), PROFE, db).allowed, false, 'el dueño no revive la sala con un latido nuevo');
-  assert.equal(rules.canWrite(P('clave'), CLAVE, PROFE, db).allowed, false, 'ni vuelve a publicar la clave');
-  assert.equal(rules.canWrite(P('d/sesion~estado'), { j: '{}', t: 1 }, PROFE, db).allowed, false, 'ni guarda estado');
-  assert.equal(rules.canWrite(P('pres/anon1'), { j: '{}', t: 1 }, ALUMNO, db).allowed, false, 'el estudiante no publica presencia');
-  assert.equal(rules.canWrite(P('cerrada'), true, ALUMNO, db).allowed, true, 'el estudiante sí puede marcarla cerrada');
-  for (const sub of ['clave', 'd', 'pres', 'ev', 'ajustes']) {
-    assert.equal(rules.canWrite(P(sub), null, ALUMNO, db).allowed, true, `el estudiante borra ${sub}`);
-  }
-  assert.equal(rules.canWrite(P('cerrada'), true, null, db).allowed, false, 'sin sesión no se toca nada');
-});
-
-test('Reglas · sala de antes del latido: no se lee y solo el dueño la cierra', () => {
-  const db = base(); delete db.salas[SALA].latido;
-  assert.equal(rules.canRead(P('clave'), ALUMNO, db).allowed, false, 'no se lee la clave');
-  assert.equal(rules.canRead(P('d'), ALUMNO, db).allowed, false, 'ni el estado');
-  assert.equal(rules.canWrite(P('cerrada'), true, ALUMNO, db).allowed, false, 'el estudiante no la cierra');
-  assert.equal(rules.canWrite(P('cerrada'), true, PROFE, db).allowed, true, 'el dueño sí');
-});
-
-test('Lógica · el profe renueva el latido al entrar a su sala', async () => {
-  const store = createFirebaseStore(conLatido(1 * MIN));
-  const { fb } = abrir({ store, user: PROFE, profe: true });
-  const antes = fb.getRaw(P('latido'));
-  await espera(80);
-  assert.ok(fb.getRaw(P('latido')) > antes, 'el latido se actualiza');
-});
-
-test('Lógica · el estudiante que abre una sala vencida ve el fin y la sala queda borrada', async () => {
-  const store = createFirebaseStore(conLatido(11 * MIN));
-  const { env, fb } = abrir({ store, user: ALUMNO });
-  await espera(80);
-  assert.ok(env.document.getElementById('vivoFin'), 've la pantalla de fin');
-  assert.match(texto(env), /Esta sala ya cerró/);
-  assert.equal(fb.getRaw(P('cerrada')), true, 'la sala queda cerrada');
-  for (const sub of ['clave', 'd', 'pres', 'ev', 'ajustes']) assert.equal(fb.getRaw(P(sub)), null, `se borró ${sub}`);
-});
-
-test('Lógica · el profe que vuelve a su enlace vencido no lo reabre', async () => {
-  const store = createFirebaseStore(conLatido(11 * MIN));
-  const { env, fb } = abrir({ store, user: PROFE, profe: true });
-  await espera(80);
-  assert.match(texto(env), /Esta sala ya cerró/);
-  assert.equal(env.document.querySelector('#vivoChip button.sale'), null, 'no hay «Cerrar sala»: no hay sala');
-  assert.equal(fb.getRaw(P('cerrada')), true);
-  assert.equal(fb.getRaw(P('clave')), null);
 });

@@ -48,7 +48,7 @@ const db = () => ({
   notas: { profe1: { m000000001: 'nota privada' }, profe9: { m000000009: 'nota' } },
   grupos: { profe9: { g000000001: { nombre: 'Martes' } } },
   clases: { profe9: { c000000001: { inicio: 1, zona: 'America/Bogota', tablero: 'x', estudiantes: { m000000009: true } } } },
-  salas: { [SALA]: { dueno: 'profe1', latido: Date.now() }, [SALA9]: { dueno: 'profe9', latido: Date.now() } }
+  salas: { [SALA]: { dueno: 'profe1' }, [SALA9]: { dueno: 'profe9' } }
 });
 
 const lee = (ruta, quien) => rules.canRead(ruta, quien, db()).allowed;

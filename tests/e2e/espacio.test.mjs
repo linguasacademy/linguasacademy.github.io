@@ -220,8 +220,6 @@ test('clases() ordena por inicio y filtra con desde', async () => {
 
 test('abrirClase abre la sala del tablero y la guarda en la clase', async () => {
   const fb = conAlumnos();
-  const real = Date.now; Date.now = () => fb.reloj;   // el reloj del falso es el del «servidor»
-  test.after(() => { Date.now = real; });
   const E = cargarEspacio(fb, PROFE);
   const id = await E.guardarClase(null, clase({ estudiantes: ['est1'] }));
   const url = await E.abrirClase(id);
@@ -231,11 +229,6 @@ test('abrirClase abre la sala del tablero y la guarda en la clase', async () => 
   assert.equal(fb.leer('salas/' + sala + '/dueno'), 'profe1');
   assert.equal(fb.leer('salas/' + sala + '/clave'), CLAVE);
   assert.equal(await E.abrirClase(id), url, 'la misma sala si sigue abierta');
-  assert.equal(typeof fb.leer('salas/' + sala + '/latido'), 'number', 'la sala nace con latido');
-  fb.reloj += 11 * 60 * 1000;   // el profe salió hace 11 min: la sala venció
-  const otra = await E.abrirClase(id);
-  assert.notEqual(otra, url, 'una sala vencida no se reutiliza: se abre una nueva');
-  Date.now = real;
 });
 
 test('fechaLocal muestra la hora de quien mira: 18:00 en Bogotá son 20:00 en São Paulo', () => {

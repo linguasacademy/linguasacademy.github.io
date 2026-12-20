@@ -215,14 +215,9 @@
     const c = await leer(f, 'clases/' + uid + '/' + id);
     if (!c) throw new Error('sin-clase');
     const url = s => new URL(c.tablero + '.html?sala=' + s, location.href).href;
-    if (c.sala && await leer(f, 'salas/' + c.sala + '/cerrada').catch(() => true) !== true) {
-      /* se reutiliza solo si sigue viva: 10 min sin latido del profe = vencida (vivo.js) */
-      const latido = await leer(f, 'salas/' + c.sala + '/latido').catch(() => null);
-      if (typeof latido === 'number' && Date.now() - latido < 10 * 60 * 1000) return url(c.sala);
-    }
+    if (c.sala && await leer(f, 'salas/' + c.sala + '/cerrada').catch(() => true) !== true) return url(c.sala);
     const sala = id10();
     await f.db.ref('salas/' + sala + '/dueno').set(uid);
-    await f.db.ref('salas/' + sala + '/latido').set(f.TS);
     const clave = await leer(f, 'claves/' + c.tablero).catch(() => null);
     if (clave) await f.db.ref('salas/' + sala + '/clave').set(clave);
     await f.db.ref('clases/' + uid + '/' + id + '/sala').set(sala);

@@ -16,7 +16,6 @@ Regla central: **ninguna cuenta ni automatización puede borrar a la vez la base
 | Copias inborrables | Bucket en **otro proyecto de Google Cloud**, con retención bloqueada; la automatización solo puede crear | consola de Google Cloud (pasos en `recuperacion.md`) |
 | Monitoreo | Cada copia se compara con la anterior; si un nodo pierde >30 % o desaparece, se abre un aviso en GitHub | `respaldo.py vigilar` |
 | Simulacro | Cada lunes y con cada cambio de reglas: copia → desastre → alerta → restauración completa en el emulador → verificación | `herramientas/ensayo_recuperacion.py` |
-| Salas en vivo que caducan | Sin latido del profe 10 min, la sala no se lee ni se reabre; se borra al visitarla y cada 15 min | `vivo.js`, reglas `salas/$sala/latido`, `herramientas/salas.py`, workflow `salas.yml` |
 | Rama protegida | `main` no se puede borrar ni reescribir con force push | ajuste de GitHub (ruleset) |
 
 ## Separación de cuentas (mínimo privilegio)
