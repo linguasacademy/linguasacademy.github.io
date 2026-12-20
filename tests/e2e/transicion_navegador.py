@@ -2,7 +2,7 @@
 """Fundido entre páginas (site.css, @view-transition) sin errores en la consola.
 
 Uso: python3 tests/e2e/transicion_navegador.py
-Un profe con sesión que abre entrar.html es llevado al instante a tableros.html. A veces el
+Un profe con sesión que abre entrar.html es llevado al instante a su Inicio (panel.html#inicio). A veces el
 navegador cancela el fundido y, si nadie atiende esa cancelación, queda un error en la página
 («Transition was aborted…»). Se repite 20 veces porque solo pasa a veces.
 Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
@@ -35,7 +35,7 @@ def main() -> int:
                 page = ctx.new_page()
                 page.on("pageerror", lambda e: errores.append(str(e)))
                 page.goto(base + "/entrar.html")
-                page.wait_for_url("**/tableros.html")
+                page.wait_for_url("**/panel.html*")   # tras entrar va al Inicio del profe (revisión de perfiles, 20 dic. 2026)
                 page.wait_for_timeout(400)
                 ctx.close()
             nav.close()

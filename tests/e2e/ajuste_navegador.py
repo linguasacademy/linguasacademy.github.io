@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Fase 6 · ajuste automático del tablero al tamaño de pantalla (assets/tablero-ajustes.js).
+"""Tablero siempre al 100 %: tablero-ajustes.js no aplica zoom, escala ni encogido (regla de Arley, v13 §0.6).
+
+Antes (fase 6) la lámina crecía con la ventana; Arley lo prohibió. Esta prueba ahora comprueba lo contrario:
+en todos los tamaños el zoom de la lámina es 1, no hay desborde a lo ancho y el zoom del navegador se respeta.
+Texto original de la fase 6, como historial:
 
 Uso: python3 tests/e2e/ajuste_navegador.py
 Solo en los tableros que lo piden (<body data-ajuste="pantalla">, los hechos con la plantilla nueva):
@@ -35,9 +39,9 @@ html,body{height:100%;margin:0}body{overflow:hidden}
 CASOS = [  # (ancho, alto, zoom esperado, tolerancia)
     (1366, 768, 1.0, 0.001),
     (1366, 650, 1.0, 0.001),   # portátil común: la ventana útil es más baja que la pantalla
-    (1920, 1080, 1.406, 0.01),
-    (1920, 950, 1.406, 0.01),
-    (2560, 1440, 1.6, 0.001),
+    (1920, 1080, 1.0, 0.001),
+    (1920, 950, 1.0, 0.001),
+    (2560, 1440, 1.0, 0.001),
     (1280, 650, 1.0, 0.001),   # nunca encoge
     (1024, 500, 1.0, 0.001),
     (390, 844, 1.0, 0.001),
@@ -65,8 +69,8 @@ def main() -> int:
                 page.set_viewport_size({"width": 2560, "height": 1440})
                 page.wait_for_timeout(200)
                 z2 = page.evaluate("parseFloat(getComputedStyle(document.getElementById('lamina')).zoom || '1')")
-                if abs(z2 - 1.6) > 0.001:
-                    fallos.append(f"al agrandar la ventana: zoom {z2:.3f}, se esperaba 1.6")
+                if abs(z2 - 1.0) > 0.001:
+                    fallos.append(f"al agrandar la ventana: zoom {z2:.3f}, se esperaba 1 (sin zoom)")
             page.close()
         # Ctrl + del navegador: baja la ventana en píxeles CSS y sube devicePixelRatio en la misma proporción;
         # el tablero no debe deshacer el zoom de la persona
@@ -77,8 +81,8 @@ def main() -> int:
         page.set_viewport_size({"width": 1536, "height": 864})
         page.wait_for_timeout(200)
         z = page.evaluate("parseFloat(getComputedStyle(document.getElementById('lamina')).zoom || '1')")
-        if abs(z - 1.406) > 0.01:
-            fallos.append(f"con Ctrl + (125 %): zoom {z:.3f}, se esperaba 1.406 (el del tablero no cambia; agranda el navegador)")
+        if abs(z - 1.0) > 0.001:
+            fallos.append(f"con Ctrl + (125 %): zoom {z:.3f}, se esperaba 1 (agranda el navegador, no el tablero)")
         page.close()
         # un tablero publicado sin data-ajuste no cambia
         page = b.new_page(viewport={"width": 2560, "height": 1440})
@@ -102,7 +106,7 @@ def main() -> int:
     if fallos:
         print("FALLA:\n  " + "\n  ".join(fallos))
         return 1
-    print("OK: ajuste automático del tablero al tamaño de pantalla")
+    print("OK: el tablero se ve siempre al 100 % (sin zoom)")
     return 0
 
 
