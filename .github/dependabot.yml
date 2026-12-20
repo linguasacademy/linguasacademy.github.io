@@ -1,0 +1,9 @@
+# Auditoría SEG-08: avisos y PR automáticos cuando una acción de GitHub usada en los workflows tiene versión nueva o fallo de seguridad.
+# El sitio no usa paquetes npm en producción (Firebase se carga por <script> con versión fija), así que solo se vigilan las acciones.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
