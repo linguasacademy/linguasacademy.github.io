@@ -935,6 +935,8 @@
   function flotarFb(ctx) {
     var fb = ctx.fb, ac = ctx.acciones, fase = fb && fb.parentNode;
     if (!fase || !D.body.classList.contains('pr-v2') || ac.parentNode !== fase) return;
+    /* en la columna de al lado (crucigrama, sopa) el aviso tiene su sitio reservado en el CSS: no flota */
+    if (fase.classList.contains('pr-lado')) return;
     fase.classList.add('pr-fase--fbflota');
     var pon = function () {
       if (W.innerWidth >= 560) {

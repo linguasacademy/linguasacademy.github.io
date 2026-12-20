@@ -743,3 +743,6 @@ body.pr-v2 .pr-fase--fbflota > .pr-fb .pr-fb__ico { width: 26px; height: 26px; }
   body.pr-v2 .pr-reto > .pr-fase__cab { grid-column: 1 / -1; }
   body.pr-v2 .pr-reto > .pr-acciones { flex-wrap: wrap; }
 }
+/* columna de al lado (crucigrama, sopa): el aviso ocupa un sitio fijo y no empuja la barra (20-dic) */
+body.pr-v2 .pr-lado > .pr-fb { min-height: 58px; }
+body.pr-v2 .pr-lado > .pr-fb:empty { display: block; visibility: hidden; }
