@@ -2118,7 +2118,9 @@
       if (!area.isConnected) { window.removeEventListener('resize', altoTexto); return; }
       area.style.height = '';
       if (window.innerWidth <= 760) return;
-      var libre = window.innerHeight - (area.getBoundingClientRect().top + window.scrollY) - contador.getBoundingClientRect().height - 40;
+      var fase = area.closest('.pr-fase'), barra = fase && fase.querySelector(':scope > .pr-acciones');
+      var abajo = fase && getComputedStyle(fase).overflowY === 'auto' ? fase.getBoundingClientRect().bottom - (barra ? barra.getBoundingClientRect().height : 0) - 16 : window.innerHeight - 40;
+      var libre = abajo - area.getBoundingClientRect().top - contador.getBoundingClientRect().height - 8;
       area.style.height = Math.max(96, Math.floor(libre)) + 'px';
     }
     window.addEventListener('resize', altoTexto);

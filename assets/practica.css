@@ -841,3 +841,84 @@ body.pr-v2 .pr-cru__pista .pr-cru__num { width: 22px; min-width: 22px; height: 2
   .pr-cru__lado > .pr-cru__lista { order: 0; }
   .pr-cru__activa .pr-cru__def { font-size: 16px; }
 }
+/* 20-dic: la práctica como página de libro (Arley: «cada ejercicio mueve toda la pantalla»).
+   En computador: un marco del alto de la ventana que nunca crece ni se encoge; la barra de
+   acciones queda siempre abajo y el ejercicio se centra en el espacio que sobra. */
+@media (min-width: 761px) and (min-height: 480px) {
+  body.pr-v2:has(.pr-practica) { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+  body.pr-v2:has(.pr-practica) .pr-pie { display: none; }
+  body.pr-v2 .pr-main:has(> .pr-practica) { flex: 1 1 auto; min-height: 0; padding: 70px 0 12px; display: flex; flex-direction: column; align-items: center; }
+  body.pr-v2 .pr-practica { flex: 1 1 auto; height: auto; min-height: 0; overflow: hidden; }
+  body.pr-v2 .pr-practica > .pr-fase { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  body.pr-v2 .pr-practica > .pr-fase > .pr-item { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; justify-content: safe center; scrollbar-width: thin; }
+  body.pr-v2 .pr-practica > .pr-fase > .pr-item > * { flex: 0 0 auto; }
+}
+@media (min-width: 761px) and (min-height: 480px) {
+  body.pr-v2 .pr-practica { padding-top: 14px; gap: 10px; }
+  body.pr-v2 .pr-pcab { display: flex; align-items: center; gap: 18px; }
+  body.pr-v2 .pr-pcab__fila { display: contents; }
+  body.pr-v2 .pr-pcab .pr-pasos { order: 1; flex: 1 1 auto; }
+  body.pr-v2 .pr-pcab .pr-pcab__titulo { order: 2; }
+  body.pr-v2 .pr-pcab .pr-nivel-tag { order: 3; }
+}
+/* Crucigrama: la cuadrícula a su medida y las pistas con todo el ancho que sobra (una línea cada una) */
+@media (min-width: 761px) {
+  body.pr-v2 .pr-cru { grid-template-columns: auto minmax(340px, 1fr); align-items: start; }
+  body.pr-v2 .pr-cru__tablero { --cel: min(44px, calc((100dvh - 290px) / var(--f)), calc((min(880px, 100vw - 2 * var(--gut)) - 400px) / var(--c))); }
+}
+/* 20-dic: letra del libro (Arial 16 en todo; solo el enunciado va a 20) y medidas que salen del marco */
+@media (min-width: 761px) and (min-height: 480px) {
+  body.pr-v2 .pr-practica :is(p, span, a, button, li, label, input, textarea, select, strong, b, em, div, h3, h4, figcaption, small, td, th):not(.pr-celda):not(.pr-celda *):not(.pr-cru__celda):not(.pr-cru__celda *):not(.pr-cru__num):not(.pr-nivel-tag):not(.pr-num):not(.pi) { font-size: 16px !important; }
+  body.pr-v2 .pr-practica :is(h1, h2) { font-size: 20px !important; line-height: 1.25; }
+  body.pr-v2 .pr-practica > .pr-fase > .pr-item { container-type: size; }
+  body.pr-v2 .pr-practica .pr-vf__foto img { height: clamp(90px, calc(100cqh - 150px), 260px); }
+  body.pr-v2 .pr-sopa__tablero { --cel: clamp(22px, calc((100cqh - 6px) / var(--n) - 3px), 46px); }
+  body.pr-v2 .pr-cru__tablero { --cel: min(44px, calc((100cqh - 6px) / var(--f)), calc((min(880px, 100vw - 2 * var(--gut)) - 400px) / var(--c))); }
+}
+/* fases sin .pr-item (repaso, reto, final): la fase se desplaza por dentro y su barra de botones queda siempre a la vista */
+@media (min-width: 761px) and (min-height: 480px) {
+  body.pr-v2 .pr-practica > .pr-fase { overflow-y: auto; overflow-x: hidden; margin: 0 -40px; padding: 0 40px; scrollbar-width: thin; }
+  body.pr-v2 .pr-practica > .pr-fase > * { flex-shrink: 0; }
+  body.pr-v2 .pr-practica > .pr-fase > .pr-item { flex-shrink: 1; }
+  body.pr-v2 .pr-practica > .pr-fase > .pr-acciones { position: sticky; bottom: 0; z-index: 3; margin-top: auto; }
+}
+@media (min-width: 761px) and (min-height: 480px) {
+  body.pr-v2 .pr-practica > .pr-fase > .pr-acciones { background: #fff; border-top: 2px solid #e6e6e6; margin: auto -40px 0; padding: 12px 40px; justify-content: flex-end; }
+}
+@media (min-width: 761px) and (min-height: 480px) {
+  body.pr-v2 .pr-practica > .pr-reto { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); column-gap: 24px; row-gap: 8px; align-content: start; }
+  body.pr-v2 .pr-practica > .pr-reto > * { grid-column: 1; min-width: 0; margin-top: 0; margin-bottom: 0; }
+  body.pr-v2 .pr-practica > .pr-reto > .pr-fase__cab { grid-column: 1 / -1; }
+  body.pr-v2 .pr-practica > .pr-reto > .pr-revisa { grid-column: 2; grid-row: 2 / span 4; align-self: start; padding: 10px 14px; }
+  body.pr-v2 .pr-practica > .pr-reto > .pr-acciones { grid-column: 1 / -1; align-self: end; margin-top: 8px; }
+}
+@media (min-width: 761px) and (min-height: 480px) {
+  body.pr-v2 .pr-reto .pr-ruta__chips { gap: 6px; }
+  body.pr-v2 .pr-reto .pr-chip { min-height: 32px; padding: 4px 12px; }
+  body.pr-v2 .pr-reto .pr-check li { min-height: 0; }
+  body.pr-v2 .pr-reto .pr-texto { min-height: 0; }
+}
+@media (min-width: 761px) and (min-height: 480px) {
+  body.pr-v2 .pr-practica > .pr-reto { grid-template-areas: "cab cab" "lab ruta" "area ruta" "area rev" "cont rev" "acc acc"; grid-template-rows: auto auto auto 1fr auto auto; }
+  body.pr-v2 .pr-practica > .pr-reto > .pr-fase__cab { grid-area: cab; }
+  body.pr-v2 .pr-practica > .pr-reto > label.pr-mini { grid-area: lab; }
+  body.pr-v2 .pr-practica > .pr-reto > .pr-texto { grid-area: area; }
+  body.pr-v2 .pr-practica > .pr-reto > .pr-conteo { grid-area: cont; }
+  body.pr-v2 .pr-practica > .pr-reto > .pr-ruta { grid-area: ruta; }
+  body.pr-v2 .pr-practica > .pr-reto > .pr-revisa { grid-area: rev; }
+  body.pr-v2 .pr-practica > .pr-reto > .pr-acciones { grid-area: acc; }
+  body.pr-v2 .pr-practica .pr-reto .pr-chip { min-height: 30px !important; padding: 3px 10px !important; }
+}
+/* crucigrama en el marco: una pista resuelta ocupa una línea (nunca crece) y la columna de pistas se desplaza por dentro si son muchas */
+@media (min-width: 761px) and (min-height: 480px) {
+  body.pr-v2 .pr-cru__pista.es-ok .pr-cru__ptxt { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.pr-v2 .pr-practica .pr-cru__lado { max-height: 100cqh; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; padding-right: 4px; }
+}
+@media (min-width: 761px) and (min-height: 480px) {
+  body.pr-v2 .pr-practica .pr-par { min-height: 36px; padding: 5px 14px; }
+  body.pr-v2 .pr-practica .pr-parejas, body.pr-v2 .pr-practica .pr-parejas__col { gap: 6px; }
+}
+/* la barra de botones tiene siempre el mismo alto, haya botones o no (así el ejercicio no cambia de tamaño) */
+@media (min-width: 761px) and (min-height: 480px) {
+  body.pr-v2 .pr-practica > .pr-fase > .pr-acciones { min-height: 74px; padding-top: 12px; padding-bottom: 12px; align-items: center; box-sizing: border-box; }
+}
