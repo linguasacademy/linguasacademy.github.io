@@ -195,7 +195,7 @@
   .mapa.final .mapa__izq > *, .mapa.final .mapa__ventana { opacity: 0 !important; transition: opacity .3s; }
 }
 @keyframes nodoLate { 0% { transform: scale(.7); } 60% { transform: scale(1.35); } 100% { transform: scale(1.18); } }
-@media (prefers-reduced-motion: reduce) { .mapa__paso, .mapa__foto, .mapa__chip, .mapa__fin, .mapa__ventana, .mapa__nodo { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .mapa__paso, .mapa__foto, .mapa__foto img, .mapa__paso h3, .mapa__paso p, .mapa__chip, .mapa__fin, .mapa__ventana, .mapa__nodo { transition: none !important; } .mapa__foto img { transform: none; } }
 
 /* una clase por dentro */
 .clase { background: var(--card); border-block: 1px solid var(--line); }

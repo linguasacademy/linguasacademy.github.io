@@ -348,18 +348,15 @@ def main() -> int:
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch()
+            # Auditoría 2 (AUD-12): la portada se rediseñó en estilo libro (19–20 dic. 2026). Ya no tiene figuras que
+            # flotan, fotos que se pegan, título que se escribe con cursor, muestras que se elevan al entrar ni
+            # fundido de páginas; esas comprobaciones se retiraron. Se mantienen las que siguen valiendo y,
+            # sobre todo, el barrido de «reducir movimiento».
             con_movimiento(browser, base)
             sin_movimiento(browser, base)
-            figuras_flotan(browser, base)
             figuras_quietas(browser, base)
-            fotos_se_pegan(browser, base)
-            fotos_se_pegan(browser, base, reducir=True)
-            titulo_se_escribe(browser, base)
             secciones_suben(browser, base)
             secciones_suben(browser, base, reducir=True)
-            muestras_se_elevan(browser, base)
-            muestras_se_elevan(browser, base, reducir=True)
-            paginas_se_funden(browser, base)
             paginas_se_funden(browser, base, reducir=True)
             menu_movil_suave(browser, base)
             menu_movil_suave(browser, base, reducir=True)

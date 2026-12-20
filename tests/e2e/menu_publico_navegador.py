@@ -10,7 +10,8 @@ Uso: python3 tests/e2e/menu_publico_navegador.py
   menú del teléfono (el logo ya lleva al inicio).
 - En todas las páginas, el botón del menú del teléfono es el ícono (tres rayas), sin la palabra «Menú»,
   y cabe en su caja también a 320 px; al abrirlo cambia su etiqueta para el lector de pantalla.
-- El lado profe tiene una sola fila arriba: Tableros · Estudiantes · Avance · Tareas (en el teléfono, en el menú).
+- El lado profe tiene una sola fila arriba: Inicio · Tableros · Estudiantes · Tareas (en el teléfono, en el menú).
+  Estudiantes absorbe Avance (revisión de perfiles, 20 dic. 2026).
 Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
 """
 from __future__ import annotations
@@ -95,15 +96,15 @@ def boton_del_menu(browser, base):
 
 
 def fila_del_profe(browser, base):
-    """Tableros · Estudiantes · Avance · Tareas arriba, la pestaña actual marcada, y el hash cambia la vista."""
+    """Inicio · Tableros · Estudiantes · Tareas arriba, la pestaña actual marcada, y el hash cambia la vista."""
     ctx = tn.contexto(browser, base, usuario=tn.PROFE, ancho=1366, alto=800, movil=False)
     page = ctx.new_page()
-    for ruta, actual in (("/tableros.html", "Tableros"), ("/panel.html", "Estudiantes"), ("/panel.html#avance", "Avance"), ("/panel.html#tareas", "Tareas")):
+    for ruta, actual in (("/tableros.html", "Tableros"), ("/panel.html", "Inicio"), ("/panel.html#estudiantes", "Estudiantes"), ("/panel.html#tareas", "Tareas")):
         page.goto(base + ruta)
         fila = page.locator(".nav__links a[data-fila]")
         expect(fila.nth(3)).to_be_visible(timeout=6000)
         textos = [a.inner_text().strip() for a in fila.all() if a.is_visible()]
-        assert textos == ["Tableros", "Estudiantes", "Avance", "Tareas"], f"{ruta}: fila {textos}"
+        assert textos == ["Inicio", "Tableros", "Estudiantes", "Tareas"], f"{ruta}: fila {textos}"
         expect(page.locator(".nav__links a[aria-current]")).to_have_text(actual)
         if ruta.startswith("/panel.html#"):
             expect(page.locator("#p-" + ruta.split("#")[1])).to_be_visible()
@@ -114,7 +115,7 @@ def fila_del_profe(browser, base):
         page.goto(base + "/panel.html")
         page.locator(".menu-btn").click()
         textos = [a.inner_text().strip() for a in page.locator("#menu a[data-fila]").all() if a.is_visible()]
-        assert textos == ["Tableros", "Estudiantes", "Avance", "Tareas"], f"menú {ancho}: {textos}"
+        assert textos == ["Inicio", "Tableros", "Estudiantes", "Tareas"], f"menú {ancho}: {textos}"
         ctx.close()
 
 
