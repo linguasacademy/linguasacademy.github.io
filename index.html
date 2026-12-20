@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="google-site-verification" content="VzM1T6LrRsMMRICHce7AuIflXr4_vywhsIDhrazkZRs" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* Con sesión abierta no se ve la portada (Arley 19-dic-2026): el profe va directo a Tableros y el estudiante a su perfil */
+<script>/* Con sesión abierta no se ve la portada (Arley 19-dic-2026): el profe va directo a Inicio de su panel (Arley 20-dic) y el estudiante a su perfil */
 (() => { try {
   const p = JSON.parse(localStorage.getItem('la-perfil') || 'null');
-  if (p && (p.estado === 'aprobado' || p.admin === true)) location.replace('tableros.html' + location.search);
+  if (p && (p.estado === 'aprobado' || p.admin === true)) location.replace('panel.html' + location.search + '#inicio');
   else if (localStorage.getItem('la-estudiante')) location.replace('estudiantes.html?perfil=1');
 } catch (e) {} })();</script>
 <script>document.documentElement.classList.add('js');</script>
