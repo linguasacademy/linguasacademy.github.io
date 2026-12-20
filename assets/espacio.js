@@ -112,7 +112,8 @@
   async function actualizarAlumno(uidEst, cambios) {
     const { f, uid } = await yo();
     const o = {};
-    for (const k of ['idioma', 'nivel']) if (k in (cambios || {})) o[k] = cambios[k] || null;
+    for (const k of ['idioma', 'nivel', 'lm']) if (k in (cambios || {})) o[k] = cambios[k] ? String(cambios[k]).slice(0, 40) : null;
+    if (cambios && typeof cambios.nombre === 'string' && cambios.nombre.trim()) o.nombre = cambios.nombre.replace(/\s+/g, ' ').trim().slice(0, 80);
     await f.db.ref('alumnos/' + uid + '/' + uidEst).update(o);
   }
   /* El estudiante deja la lista, los grupos y las clases de este profe; lo de otros profes sigue */
@@ -327,6 +328,37 @@
     if (!cod || !quien) return null;
     const { f } = await yo();
     return (await leer(f, 'audios/' + cod + '/' + quien + '/d').catch(() => null)) || null;
+  }
+  /* Notas por apartados de la ficha (revisión 20-dic-2026, §7): fichaNotas/<profe>/<estudiante>
+     { objetivo, intereses, dificultades, proxima (texto), obs/<id> {t, x} (observaciones con fecha),
+       err/<clave> (1 = ya trabajado en clase, 2 = para la próxima clase), mod (última modificación) }.
+     Privadas del profe: el estudiante no las lee y no salen en el informe. */
+  const NOTA_CAMPOS = ['objetivo', 'intereses', 'dificultades', 'proxima'];
+  async function notasFicha(uidEst) {
+    const { f, uid } = await yo();
+    return (await leer(f, 'fichaNotas/' + uid + '/' + uidEst)) || {};
+  }
+  async function guardarNotaCampo(uidEst, campo, texto) {
+    if (!NOTA_CAMPOS.includes(campo)) throw new Error('campo');
+    const { f, uid } = await yo();
+    const v = String(texto || '').slice(0, 1500);
+    await f.db.ref('fichaNotas/' + uid + '/' + uidEst).update({ [campo]: v.trim() ? v : null, mod: f.TS });
+  }
+  async function agregarObs(uidEst, texto) {
+    const { f, uid } = await yo();
+    const v = String(texto || '').trim().slice(0, 1500);
+    if (!v) return null;
+    const id = id10();
+    await f.db.ref('fichaNotas/' + uid + '/' + uidEst).update({ ['obs/' + id]: { t: f.TS, x: v }, mod: f.TS });
+    return { id, t: Date.now(), x: v };
+  }
+  async function borrarObs(uidEst, id) {
+    const { f, uid } = await yo();
+    await f.db.ref('fichaNotas/' + uid + '/' + uidEst + '/obs/' + id).remove();
+  }
+  async function marcarError(uidEst, clave, v) {
+    const { f, uid } = await yo();
+    await f.db.ref('fichaNotas/' + uid + '/' + uidEst + '/err/' + clave).set(v === 1 || v === 2 ? v : null);
   }
   async function guardarNota(uidEst, texto) {
     const { f, uid } = await yo();
@@ -584,6 +616,6 @@
 
   window.LA_ESPACIO = { id10, norm, crearAlumno, aMedias, quitarAMedias, miAvance, miRepaso, guardarRepaso, tareasPorEstudiante, invitacion, nuevaInvitacion, enlaceDe, cambiarEnlace, alumnos, actualizarAlumno, quitarAlumno,
     grupos, guardarGrupo, borrarGrupo, clases, guardarClase, borrarClase, marcarHecha, abrirClase, fechaLocal,
-    ficha, avance, nota, guardarNota, comentarTarea, audioDe, RUBRICA,
+    ficha, avance, nota, guardarNota, notasFicha, guardarNotaCampo, agregarObs, borrarObs, marcarError, comentarTarea, audioDe, RUBRICA,
     unirse, unirseConEnlace, miPerfil, dejarProfe, miAgenda, misTareas };
 })();

@@ -607,3 +607,32 @@ test('Favoritos · el profe aprobado marca y lee favoritos/<uid>/<tablero>; nadi
   assert.equal(ok(rules.canWrite('favoritos/profe1/Hola', true, PROFE, db)), false, 'clave rara');
   assert.equal(ok(rules.canWrite('favoritos/profe1/a2-en-el-medico', 'si', PROFE, db)), false, 'solo true');
 });
+
+test('Notas por apartados · fichaNotas/<profe>/<est>: solo el profe aprobado; campos, observaciones con fecha y errores 1/2', () => {
+  const db = base();
+  const ruta = 'fichaNotas/profe1/est1';
+  assert.equal(ok(rules.canWrite(ruta + '/objetivo', 'Viajar a Colombia', PROFE, db)), true, 'objetivo');
+  assert.equal(ok(rules.canWrite(ruta + '/mod', AHORA, PROFE, db)), true, 'mod = now');
+  assert.equal(ok(rules.canWrite(ruta + '/mod', AHORA - 5, PROFE, db)), false, 'mod viejo');
+  assert.equal(ok(rules.canWrite(ruta + '/obs/abcdefghij', { t: AHORA, x: 'Buena clase' }, PROFE, db)), true, 'observación');
+  assert.equal(ok(rules.canWrite(ruta + '/obs/abcdefghij', { t: AHORA, x: 'Buena', y: 1 }, PROFE, db)), false, 'campo de más');
+  assert.equal(ok(rules.canWrite(ruta + '/obs/ABC', { t: AHORA, x: 'Buena' }, PROFE, db)), false, 'id raro');
+  assert.equal(ok(rules.canWrite(ruta + '/err/abc123', 2, PROFE, db)), true, 'error para la próxima clase');
+  assert.equal(ok(rules.canWrite(ruta + '/err/abc123', 3, PROFE, db)), false, 'solo 1 o 2');
+  assert.equal(ok(rules.canWrite(ruta + '/otra', 'x', PROFE, db)), false, 'campo desconocido');
+  assert.equal(ok(rules.canWrite(ruta + '/objetivo', 'x'.repeat(1501), PROFE, db)), false, 'muy largo');
+  const con = paso(db, ruta + '/objetivo', 'Viajar');
+  assert.equal(ok(rules.canRead('fichaNotas/profe1', PROFE, con)), true, 'el profe lee');
+  assert.equal(ok(rules.canRead('fichaNotas/profe1', EST, con)), false, 'el estudiante no lee');
+  assert.equal(ok(rules.canRead('fichaNotas/profe1', OTRO_PROFE, con)), false, 'otro profe no lee');
+  assert.equal(ok(rules.canWrite(ruta + '/objetivo', 'x', OTRO_PROFE, db)), false, 'otro profe no escribe');
+  assert.equal(ok(rules.canWrite(ruta + '/objetivo', 'x', RECHAZADO, db)), false, 'rechazado no');
+});
+
+test('Ficha · el profe guarda la lengua materna (lm) del estudiante, texto corto', () => {
+  const db = unido();
+  assert.equal(ok(rules.canWrite('alumnos/profe1/est1/lm', 'inglés', PROFE, db)), true, 'guarda');
+  assert.equal(ok(rules.canWrite('alumnos/profe1/est1/lm', 'x'.repeat(41), PROFE, db)), false, 'muy larga');
+  assert.equal(ok(rules.canWrite('alumnos/profe1/est1/lm', 'inglés', OTRO_PROFE, db)), false, 'otro profe');
+  assert.equal(ok(rules.canWrite('alumnos/profe1/est1/nombre', 'Valentina Ruiz', PROFE, db)), true, 'cambia el nombre');
+});

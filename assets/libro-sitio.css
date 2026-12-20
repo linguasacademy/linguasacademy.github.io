@@ -231,7 +231,7 @@ body:not(.pr-libro) .pr-kicker { font: 700 16px/1.3 Arial, Helvetica, sans-serif
   .app__head > div { grid-column: 1 / -1 !important; }
 }
 .panel { --r-card: 6px; --fondo-suave: #fff; }
-.al__card, .fs, .gf, .grupo { border-top: 6px solid var(--lb-amarillo) !important; }
+.al__card, .gf, .grupo { border-top: 6px solid var(--lb-amarillo) !important; }
 
 /* ===================== lado profe: una sola fila arriba (19-dic-2026) ===================== */
 .nav__links a[aria-current] { color: #111 !important; background: var(--lb-amarillo); border-radius: 15px; }
@@ -266,7 +266,7 @@ html:not([data-sesion]) [data-solo-con-sesion] { display: none !important; }
 .panel .al__card, .panel .fs, .panel .grupo, .panel .gf { border-radius: 0 !important; box-shadow: none !important; border: 1px solid var(--lb-linea); }
 .panel .tb, .panel .tk, .panel .vacio, .panel .hist li { border-radius: 0 !important; box-shadow: none !important; }
 .panel .tk { background: #f5f9fc; }
-.panel .fs__h { color: var(--lb-azul); font: 700 14px/1.3 Arial, Helvetica, sans-serif; text-transform: uppercase; letter-spacing: .06em; }
+.panel .fs__h { color: var(--lb-tinta); font: 600 18px/1.35 var(--font-ui, Arial, Helvetica, sans-serif); text-transform: none; letter-spacing: 0; }
 .panel .fs__h .ico { color: var(--lb-azul); }
 /* cabecera de la ficha: como el encabezado de una página del libro, sin caja */
 .panel .fi__cab { background: none; border: 0; border-bottom: 2px solid var(--lb-tinta); border-radius: 0; box-shadow: none; padding: 0 0 18px; }
@@ -297,8 +297,6 @@ html:not([data-sesion]) [data-solo-con-sesion] { display: none !important; }
 .panel .tk__com textarea { width: 100%; font: 16px/1.4 Arial, Helvetica, sans-serif; padding: 8px 10px; resize: vertical; }
 .panel .tk__com .btn { justify-self: start; }
 .panel .tb--sug { background: #fff6cc; border-left: 6px solid var(--lb-amarillo); padding: 12px 14px; }
-.panel .fi__cols { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
-@media (max-width: 899px) { .panel .fi__cols { grid-template-columns: minmax(0, 1fr); } }
 .panel .tb--sug { grid-template-columns: auto minmax(0, 1fr); } .panel .tb--sug .tb__acc { grid-column: 1 / -1; justify-self: start; grid-row: auto; order: 3; }
 .panel .tk__voz { display: grid; gap: 6px; } .panel .tk__voz audio { width: 100%; max-width: 420px; }
 .panel .tk__hecho { display: grid; gap: 6px; padding: 10px 12px; background: var(--lb-azul-suave); border-left: 4px solid var(--lb-azul); }

@@ -1,0 +1,51 @@
+/* tipografia.css · Lingua's Academy: escala tipográfica única de la interfaz (perfiles, panel, formularios).
+   Revisión tipográfica del 20-dic-2026. Los tableros y las prácticas NO usan este archivo: siguen en Arial 12 pt (16 px).
+   La familia de la interfaz es --font-ui. Por ahora es Arial; Inter (variable, alojada aquí, licencia SIL OFL 1.1,
+   ver fuentes/Inter-OFL.txt) solo se activa con html[data-fuente="inter"] hasta que Arley la compare y la apruebe. */
+@font-face {
+  font-family: "Inter";
+  src: url("fuentes/inter-variable-latin.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+:root {
+  --font-ui: Arial, Helvetica, sans-serif;
+  --font-learning: Arial, Helvetica, sans-serif;
+  --text-xs: 0.8125rem;  /* 13 px */
+  --text-sm: 0.875rem;   /* 14 px */
+  --text-md: 1rem;       /* 16 px */
+  --text-lg: 1.125rem;   /* 18 px */
+  --text-xl: 1.375rem;   /* 22 px */
+  --text-2xl: 1.625rem;  /* 26 px */
+  --text-3xl: 1.875rem;  /* 30 px */
+  --text-4xl: 2.5rem;    /* 40 px */
+  --weight-regular: 400; --weight-medium: 500; --weight-semibold: 600; --weight-bold: 700;
+  --leading-title: 1.2; --leading-ui: 1.4; --leading-body: 1.5; --leading-reading: 1.65;
+  --texto-titulo: #171A1F; --texto: #292D32; --texto-sec: #525D69;
+}
+html[data-fuente="inter"] { --font-ui: "Inter", Arial, Helvetica, sans-serif; }
+
+/* ---- panel del profe ---- */
+.panel { font-family: var(--font-ui); color: var(--texto); }
+.panel .esp__h, .panel h2, .panel h3, .panel h4 { font-family: var(--font-ui); color: var(--texto-titulo); }
+.panel .sec-cab .esp__h { font: var(--weight-bold) clamp(1.625rem, 1vw + 1rem, var(--text-3xl))/var(--leading-title) var(--font-ui); letter-spacing: -.01em; }
+.panel .btn { font-family: var(--font-ui); font-weight: var(--weight-semibold); }
+.panel .btn--sm { font-size: var(--text-sm); }
+.panel .ftabs__tab, .panel .seg__op { font-family: var(--font-ui); font-weight: var(--weight-medium); font-size: var(--text-md); }
+.panel .ftabs__tab[aria-selected="true"], .panel .seg__op[aria-checked="true"] { font-weight: var(--weight-semibold); }
+.panel .chip, .panel .etapa { font: var(--weight-medium) var(--text-sm)/var(--leading-ui) var(--font-ui); }
+.panel .nv-tag { font: var(--weight-bold) var(--text-xs)/1 var(--font-ui); }
+.panel .seg__n, .panel .errs__n { font: var(--weight-medium) var(--text-xs)/1 var(--font-ui); }
+.panel .guardado { font: var(--weight-medium) var(--text-sm)/var(--leading-ui) var(--font-ui); }
+.panel input, .panel select, .panel textarea { font-family: var(--font-ui); font-size: var(--text-md); }
+.panel .stat b, .panel .fx-cifra b { font-variant-numeric: tabular-nums; }
+.panel label { font-family: var(--font-ui); }
+/* menos mayúsculas en la gestión: solo los códigos de nivel van en mayúsculas */
+.panel .fs__h, .panel .fx-h, .panel .hi__mes { text-transform: none; letter-spacing: 0; }
+@media (max-width: 639px) {
+  .panel .sec-cab .esp__h { font-size: var(--text-2xl); }
+  .panel .fi__cab .esp__h { font-size: 1.5rem; }
+  .panel .fx-h, .panel .fs__h { font-size: 1.0625rem; }
+  .panel .seg__op { font-size: var(--text-sm); }
+  .panel .seg__n { font-size: var(--text-xs); }
+}
