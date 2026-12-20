@@ -936,3 +936,8 @@ body.pr-v2 .pr-cru__pista .pr-cru__num { width: 22px; min-width: 22px; height: 2
   body.pr-v2 .pr-practica > .pr-fin > .pr-fin__cols { grid-column: 2; grid-row: 1 / span 12; display: grid; grid-template-columns: 1fr; gap: 10px; }
   body.pr-v2 .pr-practica > .pr-fin > .pr-acciones { grid-column: 1 / -1; grid-row: 30; margin: auto -40px 0; justify-content: flex-start; }
 }
+@media (min-width: 761px) and (min-height: 480px) {
+  body.pr-v2 .pr-cru__lista { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  body.pr-v2 .pr-cru__grupo, body.pr-v2 .pr-cru__pistas, body.pr-v2 .pr-cru__pistas li, body.pr-v2 .pr-cru__pista { min-width: 0; max-width: 100%; }
+  body.pr-v2 .pr-cru__lado { min-width: 0; }
+}
