@@ -120,7 +120,10 @@
 
   /* El audio del estudiante (data URL, máx. ~1 minuto) va aparte de la entrega: audios/<cod>/<uid> */
   async function audio(cod, uid, datos) {
-    if (!COD_RE.test(cod || '') || !uid || !/^data:audio\//.test(datos || '') || datos.length > 420000) return;
+    /* Auditoría 2 (AUD-01): nunca se descarta en silencio; quien llama muestra el error y deja reintentar */
+    if (!COD_RE.test(cod || '') || !uid) throw new Error('audio-destino');
+    if (!/^data:audio\//.test(datos || '')) throw new Error('audio-formato');
+    if (datos.length > 420000) throw new Error('audio-grande');
     const { conTiempo } = window.LA_FB;
     const app = firebase.apps.find(a => a.name === '[DEFAULT]');
     await conTiempo(app.database().ref('audios/' + cod + '/' + uid).set({ d: datos, fecha: firebase.database.ServerValue.TIMESTAMP }), 30000);

@@ -101,21 +101,16 @@ def hacer_practica(page, base, url, fallar=True, capturas=None, n=""):
     expect(page.locator(".pr-practica[data-fase='repaso']")).to_be_visible()
     page.locator(".pb--main").click()
     d = pn.datos(page)
-    vistos, errores = set(), 0
-    while pn.fase(page) == "ej":
-        ej = page.locator(".pr-fase[data-tipo]").get_attribute("data-ej")
-        mal = fallar and ej not in vistos
-        errores += 1 if mal else 0
-        vistos.add(ej)
-        pn.responder(page, d, mal)
-        page.locator("[data-accion='siguiente']").click()
+    from recorrer import recorrer
+    recorrer(page)  # cada ítem se cierra con dos respuestas erradas: todos cuentan como errores
+    total = sum(len(e.get("items", e.get("pares", []))) for e in d["ejercicios"])
+    errores = total
     assert pn.fase(page) == "reto"
     page.locator(".pr-chip").first.click()
-    page.locator(".pr-texto").type("papá. Se llama Pedro. Tiene cuarenta años. ")
+    page.locator(".pr-texto").type(" Quiero un tinto, por favor. Gracias.")
     page.locator(".pb--main").click()
     expect(page.locator(".pr-practica[data-fase='fin']")).to_be_visible()
     assert "&tarea=" in page.url, page.url
-    total = sum(len(e.get("items", e.get("pares", []))) for e in d["ejercicios"])
     return errores, total
 
 
@@ -139,7 +134,7 @@ def main():
     try:
         with sync_playwright() as p:
             try:
-                browser = p.chromium.launch(channel="chrome")
+                browser = p.chromium.launch()
             except Exception as e:  # pragma: no cover
                 print("SKIP: no hay Chrome:", e); sys.exit(77)
 

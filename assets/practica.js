@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026121910';
+  var VERSION = '2026122130';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -119,6 +119,7 @@
       'fin.compartido': 'Listo.',
       'fin.no_copia': 'No se pudo copiar. Selecciona el texto y cópialo.',
       'ent.entregar': 'Entregar a mi profe', 'ent.otra_vez': 'Volver a entregar', 'ent.entregando': 'Entregando…',
+'grab.grabando': 'Grabación en curso…', 'grab.preparando': 'Estamos preparando tu audio…', 'grab.larga': 'La grabación quedó demasiado pesada para enviarla. Graba una más corta.', 'grab.error': 'No se pudo preparar la grabación. Graba otra vez.', 'ent.enviando': 'Estamos enviando tu actividad…', 'ent.enviando_audio': 'Estamos enviando tu grabación…', 'ent.lista_audio': 'Tu actividad y tu grabación se enviaron correctamente.', 'ent.parcial': 'Tu actividad se guardó, pero falta enviar el audio. Pulsa «Reintentar el audio».', 'ent.audio_grande': 'Tu actividad se guardó, pero la grabación es demasiado pesada. Graba una más corta y vuelve a entregar.', 'ent.reintentar_audio': 'Reintentar el audio', 'ent.audio_espera': 'Tu audio todavía se está grabando o preparando. Espera un momento o entrégala sin audio.', 'ent.sin_audio': 'Entregar sin audio',
 'grab.t': 'Graba tu voz para tu profe (opcional, máximo 1 minuto). Di tu texto en voz alta.', 'grab.empezar': 'Grabar', 'grab.parar': 'Parar', 'grab.otra': 'Grabar de nuevo', 'grab.lista': 'Audio listo: se envía con tu tarea.', 'grab.sin': 'Este navegador no deja grabar. Puedes entregar sin audio.', 'grab.permiso': 'Permite el micrófono para grabar.',
       'ent.nombre': 'Tu nombre', 'ent.nombre_falta': 'Escribe tu nombre para que tu profe sepa de quién es.',
       'ent.lista': 'Entregada.', 'ent.lista_el': 'Entregada el {f}. Si la repites, puedes volver a entregarla.',
@@ -199,6 +200,7 @@
       'fin.compartido': 'Done.',
       'fin.no_copia': "Couldn't copy. Select the text and copy it.",
       'ent.entregar': 'Hand in to my teacher', 'ent.otra_vez': 'Hand in again', 'ent.entregando': 'Handing in…',
+'grab.grabando': 'Recording…', 'grab.preparando': 'Getting your audio ready…', 'grab.larga': 'The recording is too large to send. Record a shorter one.', 'grab.error': "Couldn't prepare the recording. Record again.", 'ent.enviando': 'Sending your activity…', 'ent.enviando_audio': 'Sending your recording…', 'ent.lista_audio': 'Your activity and your recording were sent.', 'ent.parcial': "Your activity was saved, but the audio still hasn't been sent. Tap «Retry the audio».", 'ent.audio_grande': 'Your activity was saved, but the recording is too large. Record a shorter one and hand in again.', 'ent.reintentar_audio': 'Retry the audio', 'ent.audio_espera': 'Your audio is still recording or getting ready. Wait a moment or hand in without audio.', 'ent.sin_audio': 'Hand in without audio',
 'grab.t': 'Record your voice for your teacher (optional, 1 minute max). Say your text out loud.', 'grab.empezar': 'Record', 'grab.parar': 'Stop', 'grab.otra': 'Record again', 'grab.lista': 'Audio ready: it goes with your homework.', 'grab.sin': 'This browser can\'t record. You can hand in without audio.', 'grab.permiso': 'Allow the microphone to record.',
       'ent.nombre': 'Your name', 'ent.nombre_falta': 'Write your name so your teacher knows who it is from.',
       'ent.lista': 'Handed in.', 'ent.lista_el': 'Handed in on {f}. If you redo it, you can hand it in again.',
@@ -279,6 +281,7 @@
       'fin.compartido': 'Pronto.',
       'fin.no_copia': 'Não foi possível copiar. Selecione o texto e copie.',
       'ent.entregar': 'Entregar ao meu professor', 'ent.otra_vez': 'Entregar de novo', 'ent.entregando': 'Entregando…',
+'grab.grabando': 'Gravando…', 'grab.preparando': 'Estamos preparando o seu áudio…', 'grab.larga': 'A gravação ficou grande demais para enviar. Grave uma mais curta.', 'grab.error': 'Não foi possível preparar a gravação. Grave de novo.', 'ent.enviando': 'Estamos enviando a sua atividade…', 'ent.enviando_audio': 'Estamos enviando a sua gravação…', 'ent.lista_audio': 'A sua atividade e a sua gravação foram enviadas.', 'ent.parcial': 'A sua atividade foi salva, mas falta enviar o áudio. Toque em «Tentar o áudio de novo».', 'ent.audio_grande': 'A sua atividade foi salva, mas a gravação é grande demais. Grave uma mais curta e entregue de novo.', 'ent.reintentar_audio': 'Tentar o áudio de novo', 'ent.audio_espera': 'O seu áudio ainda está gravando ou sendo preparado. Espere um momento ou entregue sem áudio.', 'ent.sin_audio': 'Entregar sem áudio',
 'grab.t': 'Grave sua voz para o seu professor (opcional, no máximo 1 minuto). Diga seu texto em voz alta.', 'grab.empezar': 'Gravar', 'grab.parar': 'Parar', 'grab.otra': 'Gravar de novo', 'grab.lista': 'Áudio pronto: vai com a sua tarefa.', 'grab.sin': 'Este navegador não deixa gravar. Você pode entregar sem áudio.', 'grab.permiso': 'Permita o microfone para gravar.',
       'ent.nombre': 'Seu nome', 'ent.nombre_falta': 'Escreva seu nome para seu professor saber de quem é.',
       'ent.lista': 'Entregue.', 'ent.lista_el': 'Entregue em {f}. Se refizer, pode entregar de novo.',
@@ -346,6 +349,7 @@
     'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
     'mic': '<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
     'square': '<rect width="18" height="18" x="3" y="3" rx="2"/>',
+    'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
     'send': '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
     'pencil': '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
     'chevron-right': '<path d="m9 18 6-6-6-6"/>',
@@ -2440,39 +2444,46 @@
     try { return new Date(iso).toLocaleString(AP === 'pt' ? 'pt-BR' : AP, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
     catch (e) { return String(iso).slice(0, 10); }
   }
-  /* Grabación de voz para el profe (Arley 19-dic-2026): opcional, 1 minuto, va con la entrega */
-  var MAX_AUDIO = 60000;
+  /* Grabación de voz para el profe (Arley 19-dic-2026): opcional, 1 minuto, va con la entrega.
+     Auditoría 2 (AUD-01): estados visibles (grabando, preparando, lista, demasiado larga) y nunca se pierde en silencio. */
+  var MAX_AUDIO = 60000, MAX_AUDIO_DATOS = 420000;
   function grabador() {
-    var listo = null, rec = null, trozos = [], tope = null;
+    var listo = null, rec = null, trozos = [], tope = null, fase = 'nada';
     var nota = h('p', { class: 'pr-grab__nota', role: 'status' });
     var oir = h('audio', { class: 'pr-grab__oir', controls: true, hidden: true });
     var puede = !!(W.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
     var btn = boton(t('grab.empezar'), 'pb--sec', null, 'mic');
     btn.type = 'button'; btn.setAttribute('data-accion', 'grabar');
     function rot(k, ic) { btn.querySelector('span:last-child').textContent = t(k); var i = btn.querySelector('.pi'); if (i) i.replaceWith(icono(ic)); }
-    function parar() { if (rec && rec.state === 'recording') rec.stop(); }
+    function parar() { if (rec && rec.state === 'recording') { fase = 'preparando'; nota.textContent = t('grab.preparando'); rec.stop(); } }
     btn.addEventListener('click', function () {
+      if (fase === 'preparando') return;
       if (rec && rec.state === 'recording') return parar();
       navigator.mediaDevices.getUserMedia({ audio: true }).then(function (flujo) {
-        trozos = []; listo = null; nota.textContent = '';
+        trozos = []; listo = null; oir.hidden = true;
         try { rec = new MediaRecorder(flujo, { audioBitsPerSecond: 24000 }); } catch (e) { rec = new MediaRecorder(flujo); }
         rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) trozos.push(ev.data); };
         rec.onstop = function () {
           clearTimeout(tope); flujo.getTracks().forEach(function (x) { x.stop(); });
           var b = new Blob(trozos, { type: rec.mimeType || 'audio/webm' });
           var fr = new FileReader();
-          fr.onload = function () { listo = String(fr.result); oir.src = listo; oir.hidden = false; nota.textContent = t('grab.lista'); };
+          fr.onload = function () {
+            var d = String(fr.result);
+            if (d.length > MAX_AUDIO_DATOS) { listo = null; fase = 'nada'; oir.hidden = true; nota.textContent = t('grab.larga'); }
+            else { listo = d; fase = 'lista'; oir.src = listo; oir.hidden = false; nota.textContent = t('grab.lista'); }
+          };
+          fr.onerror = function () { listo = null; fase = 'nada'; nota.textContent = t('grab.error'); };
           fr.readAsDataURL(b);
           rot('grab.otra', 'mic');
         };
-        rec.start(); rot('grab.parar', 'square');
+        rec.start(); fase = 'grabando'; nota.textContent = t('grab.grabando'); rot('grab.parar', 'square');
         tope = setTimeout(parar, MAX_AUDIO);
       }, function () { nota.textContent = t('grab.permiso'); });
     });
     var caja = h('div', { class: 'pr-grab', 'data-grabar': '' },
       h('p', { class: 'pr-mini', text: t('grab.t') }),
       puede ? btn : h('p', { class: 'pr-grab__nota', text: t('grab.sin') }), oir, nota);
-    return { caja: caja, audio: function () { return listo; } };
+    return { caja: caja, audio: function () { return listo; }, ocupado: function () { return fase === 'grabando' || fase === 'preparando'; }, parar: parar };
   }
   function bloqueEntrega(estado, caja, copiarBtn) {
     var voz = grabador();
@@ -2485,12 +2496,34 @@
     var btn = boton(t(previa ? 'ent.otra_vez' : 'ent.entregar'), 'pb--pri pb--main', null, 'send');
     btn.type = 'submit';
     btn.setAttribute('data-accion', 'entregar');
+    /* «Entregar sin audio»: solo aparece si el audio aún se graba o se prepara; es la decisión explícita del estudiante */
+    var sinAudio = false;
+    var btnSinAudio = boton(t('ent.sin_audio'), 'pb--ghost', function () { sinAudio = true; voz.parar(); form.requestSubmit ? form.requestSubmit() : form.onsubmit(new Event('submit')); }, 'send');
+    btnSinAudio.type = 'button'; btnSinAudio.hidden = true; btnSinAudio.setAttribute('data-accion', 'entregar-sin-audio');
+    /* Reintentar solo el audio: la entrega escrita ya está guardada (mismo uid), no se duplica */
+    var pendiente = null;
+    var btnAudio = boton(t('ent.reintentar_audio'), 'pb--sec', function () { subirAudio(); }, 'refresh-cw');
+    btnAudio.type = 'button'; btnAudio.hidden = true; btnAudio.setAttribute('data-accion', 'reintentar-audio');
     function rotulo(k) { btn.querySelector('span:last-child').textContent = t(k); }
     function marcar(ok, msg) {
       estado.textContent = '';
       estado.classList.toggle('pr-enviado--mal', !ok);
       if (ok) estado.appendChild(icono('circle-check'));
       estado.appendChild(h('span', { text: msg }));
+    }
+    function ocupar(si, k) { enviando = si; btn.disabled = si; btnAudio.disabled = si; if (si) { btn.setAttribute('aria-busy', 'true'); if (k) rotulo(k); } else btn.removeAttribute('aria-busy'); }
+    function subirAudio() {
+      if (!pendiente) return Promise.resolve();
+      ocupar(true); marcar(true, t('ent.enviando_audio'));
+      return W.LA_TAREAS.audio(pendiente.cod, pendiente.uid, pendiente.datos).then(function () {
+        pendiente = null; btnAudio.hidden = true;
+        marcar(true, t('ent.lista_audio')); anunciar(t('ent.lista_audio'));
+      }, function (e) {
+        console.warn(e);
+        btnAudio.hidden = false;
+        marcar(false, t(e && e.message === 'audio-grande' ? 'ent.audio_grande' : 'ent.parcial'));
+        anunciar(t('ent.parcial'));
+      }).then(function () { ocupar(false); rotulo('ent.otra_vez'); });
     }
     if (previa) marcar(true, t('ent.lista_el', { f: fechaCorta(previa) }));
     var enviando = false;
@@ -2504,27 +2537,30 @@
         campo.focus();
         return;
       }
-      campo.removeAttribute('aria-invalid'); error.hidden = true;
+      if (voz.ocupado() && !sinAudio) {
+        error.textContent = t('ent.audio_espera'); error.hidden = false; btnSinAudio.hidden = false;
+        return;
+      }
+      campo.removeAttribute('aria-invalid'); error.hidden = true; btnSinAudio.hidden = true;
       EST.nombre = nombre.slice(0, 60); guardar();
-      enviando = true; btn.disabled = true; btn.setAttribute('aria-busy', 'true'); rotulo('ent.entregando');
+      var datosAudio = sinAudio ? null : voz.audio();
+      sinAudio = false; pendiente = null; btnAudio.hidden = true;
+      ocupar(true, 'ent.entregando'); marcar(true, t('ent.enviando'));
       cargarTareas().then(function () { return W.LA_TAREAS.entregar(cod, datosEntrega(nombre)); }).then(function (uid) {
-        var a = voz.audio();
-        return a && W.LA_TAREAS.audio ? W.LA_TAREAS.audio(cod, uid, a).catch(function (e) { console.warn(e); }) : null;
-      }).then(function () {
         EST.entregas[cod] = new Date().toISOString(); guardar();
-        marcar(true, t('ent.lista'));
-        anunciar(t('ent.lista'));
         rotulo('ent.otra_vez');
+        if (datosAudio && W.LA_TAREAS.audio) { pendiente = { cod: cod, uid: uid, datos: datosAudio }; ocupar(false); return subirAudio(); }
+        marcar(true, t('ent.lista')); anunciar(t('ent.lista'));
       }, function (err) {
         var cerrada = W.LA_FB && W.LA_FB.denegado && W.LA_FB.denegado(err);
         marcar(false, t(cerrada ? 'ent.cerrada' : 'ent.fallo'));
         rotulo(EST.entregas[cod] ? 'ent.otra_vez' : 'ent.entregar');
         copiarBtn.hidden = false;
-      }).then(function () { enviando = false; btn.disabled = false; btn.removeAttribute('aria-busy'); });
+      }).then(function () { if (!pendiente) ocupar(false); });
     } },
       h('div', { class: 'pr-entrega__campo' }, h('label', { class: 'pr-mini', for: 'pr-ent-nombre', text: t('ent.nombre') }), campo),
       btn);
-    return h('div', { class: 'pr-entrega__caja' }, voz.caja, form, error);
+    return h('div', { class: 'pr-entrega__caja' }, voz.caja, form, error, btnSinAudio, btnAudio);
   }
 
   function faseFin(cont) {

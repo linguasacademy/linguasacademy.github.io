@@ -35,8 +35,27 @@ jobs:
       - name: Pruebas automáticas
         run: node --test tests/e2e/*.test.mjs
 
+  # Auditoría 2 (AUD-12): las pruebas en navegador real también deciden la publicación.
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar Playwright y Chromium
+        run: |
+          pip install playwright==1.63.0
+          python -m playwright install --with-deps chromium
+      - name: Pruebas en navegador
+        run: python3 tests/navegador.py --exigir
+
   desplegar:
-    needs: verificar
+    needs: [verificar, navegador]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
