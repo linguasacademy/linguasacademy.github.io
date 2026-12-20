@@ -7,8 +7,15 @@
   'use strict';
   if (window.firebase && window.firebase.__falso) return;
   var API = location.origin + '/__rtdb/';
+  /* Firefox y WebKit rechazan los fetch que quedan a medias cuando la página navega (Chromium no):
+     ese rechazo es del falso, no del sitio, así que al salir la promesa queda pendiente en vez de fallar. */
+  var saliendo = false;
+  addEventListener('pagehide', function () { saliendo = true; });
+  addEventListener('beforeunload', function () { saliendo = true; });
+  addEventListener('pageshow', function () { saliendo = false; });
   function post(p, b) {
-    return fetch(API + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.json(); });
+    return fetch(API + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) })
+      .then(function (r) { return r.json(); }, function (e) { if (saliendo) return new Promise(function () {}); throw e; });
   }
   function leerJSON(st, k) { try { return JSON.parse(st.getItem(k) || 'null'); } catch (e) { return null; } }
   var usuario = leerJSON(sessionStorage, '__fb_usuario') || leerJSON(localStorage, '__fb_anon');
