@@ -12,7 +12,7 @@
 <script>document.documentElement.classList.add('js');
 /* El título entra palabra por palabra; si algo falla, a los 2,5 s se muestra igual */
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('escribe'); setTimeout(() => document.documentElement.classList.remove('escribe'), 2500); }</script>
-<script src="assets/i18n.js?v=2026121922"></script>
+<script src="assets/i18n.js?v=2026122001"></script>
 <title data-i18n="meta.titulo">Lingua's Academy · La clase de mañana ya está lista</title>
 <meta name="description" content="Tableros interactivos para profes de idiomas: abres uno, compartes un enlace y empieza la clase, con actividades, juego y tarea." data-i18n-content="meta.descripcion">
 <meta name="theme-color" content="#111111">
@@ -244,7 +244,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
   .momento { padding: 22px; }
 }
 </style>
-<link rel="stylesheet" href="assets/libro-sitio.css?v=2026121922">
+<link rel="stylesheet" href="assets/libro-sitio.css?v=2026122001">
 </head>
 <body>
 <header class="nav">
@@ -290,46 +290,26 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
       <figure class="mesa escena" data-escena>
         <div class="esc" data-esc>
           <div class="esc__tablero">
-            <div class="esc__barra"><span class="esc__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="esc__titulo">Español A1 · En el café</span><span class="esc__vivo" data-i18n="esc.vivo">En vivo</span></div>
+            <div class="esc__barra"><span class="esc__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="esc__titulo">Español A1 · En el café</span><span class="esc__vivo" data-i18n="esc.prueba">Pruébalo aquí</span></div>
             <div class="esc__doble">
               <div class="esc__foto">
                 <img src="https://images.unsplash.com/photo-1753351055117-f24d8baa682e?auto=format&amp;fit=crop&amp;w=700&amp;h=760&amp;q=80" srcset="https://images.unsplash.com/photo-1753351055117-f24d8baa682e?auto=format&amp;fit=crop&amp;w=700&amp;h=760&amp;q=80 1x, https://images.unsplash.com/photo-1753351055117-f24d8baa682e?auto=format&amp;fit=crop&amp;w=1400&amp;h=1520&amp;q=80 2x" width="700" height="760" alt="Un mesero anota el pedido de dos amigas en un café" data-i18n-alt="esc.foto_alt" fetchpriority="high">
-                <span class="esc__c" style="--x:76%;--y:18%">1</span>
-                <span class="esc__c esc__c--meta" data-esc-meta="circulo" style="--x:79%;--y:50%">2</span>
-                <span class="esc__c" style="--x:40%;--y:40%">3</span>
-                <span class="esc__glosa" style="--x:79%;--y:50%">la libreta</span>
+                <button type="button" class="esc__c" style="--x:76%;--y:18%" aria-expanded="false">1<span class="esc__glosa">el mesero</span></button>
+                <button type="button" class="esc__c" style="--x:79%;--y:50%" aria-expanded="false">2<span class="esc__glosa">la libreta</span></button>
+                <button type="button" class="esc__c" style="--x:40%;--y:40%" aria-expanded="false">3<span class="esc__glosa">la clienta</span></button>
               </div>
               <div class="esc__pag">
                 <p class="esc__kicker">EN EL CAFÉ</p>
                 <p class="esc__h"><span class="esc__n">2</span>¿Quién lo dice?</p>
-                <div class="esc__fila"><span>«¿Qué desea?»</span><i class="esc__op" data-esc-meta="op">el mesero</i><i class="esc__op">la clienta</i></div>
-                <div class="esc__fila"><span>«Un tinto, por favor.»</span><i class="esc__op">el mesero</i><i class="esc__op">la clienta</i></div>
-                <div class="esc__fila"><span>«¿Cuánto es?»</span><i class="esc__op">el mesero</i><i class="esc__op">la clienta</i></div>
+                <div class="esc__fila"><span>«¿Qué desea?»</span><button type="button" class="esc__op" data-bien>el mesero</button><button type="button" class="esc__op">la clienta</button></div>
+                <div class="esc__fila"><span>«Un tinto, por favor.»</span><button type="button" class="esc__op">el mesero</button><button type="button" class="esc__op" data-bien>la clienta</button></div>
+                <div class="esc__fila"><span>«¿Cuánto es?»</span><button type="button" class="esc__op">el mesero</button><button type="button" class="esc__op" data-bien>la clienta</button></div>
                 <p class="esc__globo">Yo pido un tinto.</p>
               </div>
             </div>
           </div>
-          <div class="esc__cel" aria-hidden="true">
-            <div class="esc__cel-in">
-              <div class="esc__prog"><i></i></div>
-              <p class="esc__q" data-i18n="esc.cel_q">Escucha y arma la frase.</p>
-              <div class="esc__linea"><b>¿Me</b><b>regala</b><b>un</b><b>tinto?</b></div>
-              <div class="esc__banco"><b>¿Me</b><b>regala</b><b>un</b><b>tinto?</b></div>
-              <p class="esc__bien" data-i18n="esc.cel_bien">¡Bien!</p>
-            </div>
-          </div>
-          <div class="esc__aviso">
-            <span class="esc__av">CT</span>
-            <span class="esc__aviso-t"><b>Camila Torres</b><span class="esc__a1" data-i18n="esc.aviso1">entró a tu sala</span><span class="esc__a2" data-i18n="esc.aviso2">entregó su tarea · 26/28</span></span>
-          </div>
-          <svg class="esc__cursor" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 3 L5 23 L10.2 18.2 L13.6 25.6 L17 24.1 L13.7 16.9 L20.6 16.9 Z" fill="#1d1d1f" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>
         </div>
-        <ol class="esc__pasos">
-          <li><button type="button" data-esc-paso="1"><span>1</span><span data-i18n="esc.p1">Abres el tablero</span></button></li>
-          <li><button type="button" data-esc-paso="2"><span>2</span><span data-i18n="esc.p2">Tu estudiante entra</span></button></li>
-          <li><button type="button" data-esc-paso="3"><span>3</span><span data-i18n="esc.p3">Practica en el celular</span></button></li>
-          <li><button type="button" data-esc-paso="4"><span>4</span><span data-i18n="esc.p4">Revisas y corriges</span></button></li>
-        </ol>
+        <figcaption class="esc__pie" data-i18n="esc.pie">Toca los círculos de la foto y elige quién dice cada frase. Así se ve una clase.</figcaption>
       </figure>
     </div>
   </section>
@@ -472,44 +452,21 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 (() => {
   'use strict';
 
-  /* Escena de la portada (19-dic-2026, Arley: «algo que realmente represente a la plataforma»): en bucle,
-     1 abres el tablero y tocas un círculo, 2 tu estudiante entra y responde, 3 practica en el celular,
-     4 te llega su entrega. Con el mouse la escena se inclina; los pasos de abajo llevan a cada momento. */
+  /* Portada (20-dic-2026, Arley: la escena animada «parece un video más»): un pedazo de tablero
+     que el visitante prueba. Nada se mueve solo; los círculos muestran su palabra y la respuesta
+     se pinta verde o roja, como en clase. */
   (() => {
-    const fig = document.querySelector('[data-escena]'), esc = fig && fig.querySelector('[data-esc]');
+    const esc = document.querySelector('[data-esc]');
     if (!esc) return;
-    const cur = esc.querySelector('.esc__cursor'), botones = [...fig.querySelectorAll('[data-esc-paso]')];
-    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let paso = 0, reloj = null, visible = true;
-    const apuntar = sel => {
-      const el = esc.querySelector(sel); if (!el) return;
-      const a = esc.getBoundingClientRect(), b = el.getBoundingClientRect();
-      cur.style.transform = `translate(${b.left - a.left + b.width * .5}px, ${b.top - a.top + b.height * .55}px)`;
-    };
-    const pintar = n => {
-      paso = n;
-      for (let k = 1; k <= 4; k++) esc.classList.toggle('p' + k, n >= k);
-      esc.classList.toggle('toca', false);
-      botones.forEach(b => b.setAttribute('aria-current', String(+b.dataset.escPaso === n)));
-      const meta = { 1: '[data-esc-meta="circulo"]', 2: '[data-esc-meta="op"]', 3: '.esc__cel .esc__linea', 4: '.esc__aviso' }[n];
-      if (meta) { apuntar(meta); setTimeout(() => esc.classList.add('toca'), quieto ? 0 : 750); }
-    };
-    const avanzar = () => pintar(paso >= 4 ? 1 : paso + 1);
-    const correr = () => { clearInterval(reloj); if (!quieto && visible) reloj = setInterval(avanzar, 2900); };
-    botones.forEach(b => b.addEventListener('click', () => { pintar(+b.dataset.escPaso); correr(); }));
-    if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; correr(); }).observe(fig);
-    document.addEventListener('visibilitychange', () => { visible = document.visibilityState === 'visible'; correr(); });
-    /* inclinación suave con el mouse */
-    if (!quieto) {
-      fig.addEventListener('pointermove', e => {
-        if (e.pointerType !== 'mouse') return;
-        const r = fig.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-        esc.style.setProperty('--ry', (x * 9).toFixed(2) + 'deg'); esc.style.setProperty('--rx', (-y * 7).toFixed(2) + 'deg');
-      });
-      fig.addEventListener('pointerleave', () => { esc.style.setProperty('--ry', '0deg'); esc.style.setProperty('--rx', '0deg'); });
-    }
-    addEventListener('resize', () => pintar(paso || 1));
-    setTimeout(() => { pintar(1); correr(); }, quieto ? 0 : 500);
+    esc.querySelectorAll('.esc__c').forEach(c => c.addEventListener('click', () => {
+      const abrir = c.getAttribute('aria-expanded') !== 'true';
+      esc.querySelectorAll('.esc__c').forEach(o => o.setAttribute('aria-expanded', 'false'));
+      c.setAttribute('aria-expanded', String(abrir));
+    }));
+    esc.querySelectorAll('.esc__op').forEach(o => o.addEventListener('click', () => {
+      o.parentElement.querySelectorAll('.esc__op').forEach(x => x.classList.remove('bien', 'mal'));
+      o.classList.add(o.hasAttribute('data-bien') ? 'bien' : 'mal');
+    }));
   })();
 
   /* El título entra palabra por palabra (después de que i18n.js ponga el texto del idioma).
