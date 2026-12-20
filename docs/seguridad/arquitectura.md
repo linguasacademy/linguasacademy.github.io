@@ -38,3 +38,6 @@ solo para reglas; mientras tanto, las copias inborrables cubren ese riesgo.
 - La prueba gratis anónima (`prueba/<uid>`) entrega una clave de tablero por cada sesión anónima nueva: alguien
   podría juntar claves abriendo sesiones nuevas. Es una decisión de producto; queda para hablarla.
 - `invitaciones` es de lectura pública (el enlace de invitación funciona sin sesión).
+
+
+Estado de toda la auditoría del 20-dic-2026 (fases 1 a 6): `docs/auditoria/estado.md`.
