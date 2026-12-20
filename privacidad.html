@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>document.documentElement.classList.add('js')</script>
+<script src="assets/i18n.js?v=2026122002"></script>
+<title data-i18n="priv.meta.titulo">Política de privacidad · Lingua's Academy</title>
+<meta name="description" content="Qué datos personales trata Lingua's Academy, para qué, dónde se guardan y cómo puedes conocerlos, corregirlos o borrarlos." data-i18n-content="priv.meta.desc">
+<meta name="theme-color" content="#111111">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lingua's Academy">
+<meta property="og:title" content="Política de privacidad · Lingua's Academy" data-i18n-content="priv.meta.titulo">
+<meta property="og:url" content="https://linguasacademy.github.io/privacidad.html">
+<link rel="canonical" href="https://linguasacademy.github.io/privacidad.html">
+<link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/logo/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/site.css?v=2026120902">
+<style>
+.priv { padding: clamp(32px, 5vw, 72px) 0 clamp(56px, 7vw, 104px); }
+.priv .wrap { max-width: 860px; }
+.priv__cab { display: flex; flex-direction: column; gap: 14px; margin-bottom: 36px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+.priv h1 { font-size: var(--t-h1, 40px); }
+.priv__lead { font-size: 18px; color: var(--ink-2); max-width: 40em; }
+.priv__fecha { color: var(--muted); }
+.priv__breve { margin: 0 0 40px; padding: 22px 26px; background: var(--lb-azul-suave, #d6ecf8); border-radius: 10px; }
+.priv__breve h2 { font-size: 20px; margin-bottom: 10px; }
+.priv__breve ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.priv section { margin: 0 0 34px; }
+.priv section h2 { display: flex; align-items: center; gap: 12px; font-size: 22px; margin-bottom: 12px; }
+.priv__n { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--lb-verde, #43a047); color: #fff; font: 700 16px/1 Arial, Helvetica, sans-serif; }
+.priv p, .priv li { color: var(--ink-2); max-width: 44em; }
+.priv p + p { margin-top: 10px; }
+.priv ul { padding-left: 1.2em; display: grid; gap: 6px; margin: 8px 0 0; }
+.priv a { color: var(--action-ink); text-underline-offset: 3px; }
+.priv table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+.priv th, .priv td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); color: var(--ink-2); }
+.priv th { font: 700 14px/1.3 Arial, Helvetica, sans-serif; text-transform: uppercase; letter-spacing: .04em; color: var(--lb-azul, #1565b0); }
+.priv td:first-child { font-weight: 700; color: var(--ink); width: 28%; }
+.priv code { font: 15px/1.4 Consolas, Menlo, monospace; background: #f2f4f6; padding: 1px 5px; border-radius: 4px; }
+[data-lengua] { display: none; }
+html[lang="es"] [data-lengua="es"], html[lang="en"] [data-lengua="en"], html[lang="pt-BR"] [data-lengua="pt"] { display: block; }
+@media (max-width: 639px) {
+  .priv table, .priv tbody, .priv tr, .priv td { display: block; width: auto; }
+  .priv thead { display: none; }
+  .priv td { border: 0; padding: 4px 0; }
+  .priv tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .priv__breve { padding: 18px; }
+}
+</style>
+<link rel="stylesheet" href="assets/libro-sitio.css?v=2026122001">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="skip-link" href="#top" data-i18n="nav.saltar">Saltar al contenido</a>
+    <a class="brand" href="./" aria-label="Lingua's Academy, inicio" data-i18n-aria="nav.inicio_aria"><img src="assets/logo/logo-animado.svg" alt="" width="40" height="40"><span>Lingua's Academy</span></a>
+    <nav aria-label="Principal" data-i18n-aria="nav.principal_aria">
+      <ul class="nav__links">
+        <li data-solo-con-sesion><a href="tableros.html" data-i18n="nav.tableros">Tableros</a></li>
+      </ul>
+    </nav>
+    <div class="nav__actions">
+      <div class="nav__idioma" data-selector-idioma></div>
+      <a class="nav__entrar" href="entrar.html" data-cuenta-link data-solo-sin-sesion data-i18n="nav.entrar">Entrar</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir el menú" data-i18n-aria="nav.menu_abrir_aria" data-txt-abrir-aria="Abrir el menú" data-txt-cerrar-aria="Cerrar el menú" data-i18n-txt-abrir-aria="nav.menu_abrir_aria" data-i18n-txt-cerrar-aria="nav.menu_cerrar_aria"><svg class="menu-btn__ico" viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<nav class="sheet" id="menu" aria-label="Menú" data-i18n-aria="nav.menu" hidden>
+  <a href="tableros.html" data-solo-con-sesion data-i18n="nav.tableros">Tableros</a>
+  <a class="sheet__sec" href="entrar.html" data-cuenta-link data-solo-sin-sesion data-i18n="nav.entrar_largo">Entrar con mi cuenta</a>
+</nav>
+
+<main id="top" class="priv">
+<div class="wrap">
+
+<!-- ═══════════════════════════ ESPAÑOL ═══════════════════════════ -->
+<article data-lengua="es" lang="es">
+  <header class="priv__cab">
+    <p class="mano">política de tratamiento de datos personales</p>
+    <h1>Tu privacidad en Lingua's Academy</h1>
+    <p class="priv__lead">Aquí te contamos, sin letra pequeña, qué datos tuyos guardamos, para qué, dónde quedan y cómo puedes verlos, corregirlos o borrarlos. Seguimos la ley colombiana de protección de datos (Ley 1581 de 2012 y Decreto 1377 de 2013).</p>
+    <p class="priv__fecha">Vigente desde el 20 de diciembre de 2026.</p>
+  </header>
+
+  <div class="priv__breve">
+    <h2>Lo esencial</h2>
+    <ul>
+      <li>Solo guardamos lo que hace falta para dar las clases: tu nombre, tu correo si eres profe, y el trabajo que haces en los tableros y las prácticas.</li>
+      <li>No vendemos tus datos, no mostramos publicidad y no usamos herramientas de analítica ni de rastreo.</li>
+      <li>Los datos se guardan en Google Firebase. Del inicio de sesión con Google solo usamos tu nombre, tu correo y un identificador.</li>
+      <li>Puedes pedirnos en cualquier momento ver, corregir o borrar tus datos escribiendo a <a href="mailto:johany0507arley@gmail.com">johany0507arley@gmail.com</a>.</li>
+    </ul>
+  </div>
+
+  <section>
+    <h2><span class="priv__n">1</span>Quién responde por tus datos</h2>
+    <p><strong>Lingua's Academy</strong>, proyecto de Arley, profesor de idiomas, con domicilio en San Gil, Santander, Colombia.</p>
+    <ul>
+      <li>Sitio: <a href="https://linguasacademy.github.io/">linguasacademy.github.io</a></li>
+      <li>Correo para todo lo relacionado con tus datos: <a href="mailto:johany0507arley@gmail.com">johany0507arley@gmail.com</a></li>
+    </ul>
+    <p>Cuando otro profe usa la plataforma con sus propios estudiantes, ese profe decide qué datos de sus estudiantes registra y responde por ellos ante sus estudiantes; Lingua's Academy los guarda por encargo suyo y solo para que la plataforma funcione.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">2</span>Qué datos tratamos</h2>
+    <table>
+      <thead><tr><th>Quién</th><th>Qué datos</th></tr></thead>
+      <tbody>
+        <tr><td>Profes con cuenta</td><td>Nombre, correo electrónico, identificador de la cuenta, idiomas que enseña, el mensaje que escribe al pedir acceso y el estado de su solicitud. Si entra con correo y contraseña, la contraseña la guarda Google Firebase de forma cifrada: nosotros nunca la vemos.</td></tr>
+        <tr><td>Estudiantes</td><td>Nombre (o el apodo que el profe o el estudiante escriba), idioma y nivel, grupo, fechas y zona horaria de las clases, tableros vistos, respuestas y puntajes de las prácticas, las palabras que escribió mal y la forma correcta, y las grabaciones de voz que el estudiante decida hacer en la práctica.</td></tr>
+        <tr><td>Lo que escribe el profe</td><td>Correcciones escritas u orales de cada tarea y notas sobre el estudiante o la clase.</td></tr>
+        <tr><td>Sala en vivo</td><td>Mientras la sala está abierta: el nombre con que entra el estudiante, quién está conectado y lo que toca o escribe en el tablero. Para entrar a la sala no hace falta cuenta.</td></tr>
+      </tbody>
+    </table>
+    <p>No pedimos datos sensibles (salud, origen, religión, opiniones políticas, datos biométricos). Te pedimos no escribirlos en las notas ni en las respuestas.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">3</span>Para qué los usamos</h2>
+    <ul>
+      <li>Darte acceso a tu cuenta y a los tableros.</li>
+      <li>Conectar al profe con sus estudiantes en la sala en vivo y en las tareas.</li>
+      <li>Guardar las entregas de las prácticas para que el profe las corrija y vea el avance.</li>
+      <li>Responder tus mensajes y solicitudes.</li>
+    </ul>
+    <p>No usamos tus datos para publicidad, no hacemos perfiles comerciales y no tomamos decisiones automáticas sobre ti.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">4</span>Si entras con Google</h2>
+    <p>Al entrar con tu cuenta de Google, Google nos comparte tu nombre, tu dirección de correo y un identificador único. Los usamos solo para crear tu cuenta, reconocerte cuando vuelves y mostrarte tu nombre en la plataforma. No leemos tu correo, tus contactos, tus archivos ni ningún otro dato de tu cuenta de Google, y no se lo pasamos a nadie.</p>
+    <p>El uso que Lingua's Academy hace de la información recibida de las API de Google cumple la <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Política de datos de usuario de los servicios de API de Google</a>, incluidos los requisitos de uso limitado.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">5</span>Dónde se guardan y quién más interviene</h2>
+    <p>Los datos de las cuentas, clases y prácticas se guardan en <strong>Google Firebase</strong> (Authentication y Realtime Database), un servicio de Google con servidores en Estados Unidos. Por eso, al usar la plataforma tus datos se transfieren a ese país; Google los trata como encargado, según sus propios términos. El sitio está publicado en <strong>GitHub Pages</strong>.</p>
+    <p>Algunas páginas cargan contenido de otros servicios, que reciben datos técnicos de tu conexión (como tu dirección IP) al mostrarlo:</p>
+    <ul>
+      <li>Google Fonts, para las letras de la página.</li>
+      <li>Unsplash, para las fotos de los tableros.</li>
+      <li>YouTube, en modo de privacidad mejorada (youtube-nocookie.com), para los videos de las prácticas.</li>
+    </ul>
+    <p>No compartimos tus datos con nadie más, salvo que una autoridad lo exija por ley.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">6</span>Lo que se guarda en tu navegador</h2>
+    <p>No usamos cookies de publicidad ni de seguimiento. Para que las páginas abran rápido y recuerden tus preferencias, el sitio guarda unos datos pequeños en el almacenamiento de tu propio navegador (<code>localStorage</code> y <code>sessionStorage</code>): el idioma elegido, tu perfil para no esperar al cargar, el avance de la práctica que estás haciendo y la clave de los tableros abiertos. Google Firebase también guarda ahí tu sesión para que no tengas que entrar cada vez.</p>
+    <p>Al cerrar sesión se borra lo de tu cuenta. También puedes borrarlo todo desde la configuración de tu navegador.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">7</span>Niños, niñas y adolescentes</h2>
+    <p>Algunos estudiantes son menores de edad. Sus datos solo se tratan para su clase, respetando su interés superior y sus derechos fundamentales, como pide la ley. Para que un menor use la plataforma, su madre, padre o representante legal debe autorizarlo, después de escuchar la opinión del menor. Pedimos usar solo el nombre de pila o un apodo, y no escribir otros datos del menor.</p>
+    <p>Si eres representante de un menor y quieres ver o borrar sus datos, escríbenos.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">8</span>Cuánto tiempo los guardamos</h2>
+    <p>Mientras tu cuenta o la relación con tu profe siga activa. El profe puede borrar en cualquier momento las tareas, entregas y grabaciones; el estudiante puede borrar sus propias grabaciones y salir de la lista de su profe. Cuando nos pidas borrar tu cuenta, eliminamos tus datos, salvo lo que una ley nos obligue a conservar.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">9</span>Tus derechos</h2>
+    <p>Como titular de tus datos puedes:</p>
+    <ul>
+      <li>Conocer, actualizar y corregir tus datos.</li>
+      <li>Pedir prueba de la autorización que nos diste.</li>
+      <li>Saber cómo hemos usado tus datos.</li>
+      <li>Revocar tu autorización o pedir que borremos tus datos.</li>
+      <li>Consultar gratis tus datos.</li>
+      <li>Presentar quejas ante la Superintendencia de Industria y Comercio (SIC), después de habernos hecho primero tu consulta o reclamo.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">10</span>Cómo ejercerlos</h2>
+    <p>Escríbenos a <a href="mailto:johany0507arley@gmail.com">johany0507arley@gmail.com</a> con tu nombre, el correo de tu cuenta (o el nombre con que te registró tu profe) y lo que necesitas. Si escribes por un menor, dinos que eres su representante.</p>
+    <ul>
+      <li><strong>Consultas</strong> (ver tus datos): te respondemos en máximo 10 días hábiles. Si necesitamos más tiempo, te avisamos el motivo y respondemos en máximo 5 días hábiles más.</li>
+      <li><strong>Reclamos</strong> (corregir, borrar, revocar o señalar un incumplimiento): te respondemos en máximo 15 días hábiles. Si necesitamos más tiempo, te avisamos el motivo y respondemos en máximo 8 días hábiles más. Si al reclamo le falta información, te la pedimos en los 5 días siguientes.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">11</span>Cómo protegemos tus datos</h2>
+    <p>La conexión al sitio va cifrada (HTTPS). La base de datos tiene reglas de acceso: cada profe solo ve a sus estudiantes y cada estudiante solo ve lo suyo. Ninguna medida es perfecta; si ocurriera un incidente que afecte tus datos, te avisaremos.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">12</span>Cambios a esta política</h2>
+    <p>Si cambiamos algo importante, lo avisaremos en el sitio antes de aplicarlo y cambiaremos la fecha de arriba. Esta política rige desde el 20 de diciembre de 2026, y las bases de datos se mantienen mientras Lingua's Academy siga funcionando.</p>
+  </section>
+</article>
+
+<!-- ═══════════════════════════ ENGLISH ═══════════════════════════ -->
+<article data-lengua="en" lang="en">
+  <header class="priv__cab">
+    <p class="mano">personal data policy</p>
+    <h1>Your privacy at Lingua's Academy</h1>
+    <p class="priv__lead">Here we explain, with no fine print, which of your data we keep, why, where it is stored and how you can see, correct or delete it. We follow Colombian data protection law (Law 1581 of 2012 and Decree 1377 of 2013).</p>
+    <p class="priv__fecha">In force since December 20, 2026.</p>
+  </header>
+
+  <div class="priv__breve">
+    <h2>The essentials</h2>
+    <ul>
+      <li>We only keep what is needed to teach: your name, your email if you are a teacher, and the work you do on the boards and practice pages.</li>
+      <li>We don't sell your data, show ads or use analytics or tracking tools.</li>
+      <li>Data is stored in Google Firebase. From Google sign-in we only use your name, your email and an identifier.</li>
+      <li>You can ask us at any time to see, correct or delete your data by writing to <a href="mailto:johany0507arley@gmail.com">johany0507arley@gmail.com</a>.</li>
+    </ul>
+  </div>
+
+  <section>
+    <h2><span class="priv__n">1</span>Who is responsible for your data</h2>
+    <p><strong>Lingua's Academy</strong>, a project by Arley, a language teacher based in San Gil, Santander, Colombia.</p>
+    <ul>
+      <li>Website: <a href="https://linguasacademy.github.io/">linguasacademy.github.io</a></li>
+      <li>Email for anything about your data: <a href="mailto:johany0507arley@gmail.com">johany0507arley@gmail.com</a></li>
+    </ul>
+    <p>When another teacher uses the platform with their own students, that teacher decides which student data to enter and is accountable for it to their students; Lingua's Academy stores it on their behalf and only so the platform works.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">2</span>What data we handle</h2>
+    <table>
+      <thead><tr><th>Who</th><th>What data</th></tr></thead>
+      <tbody>
+        <tr><td>Teachers with an account</td><td>Name, email address, account identifier, languages taught, the message written when requesting access and the status of that request. If they sign in with email and password, the password is stored encrypted by Google Firebase: we never see it.</td></tr>
+        <tr><td>Students</td><td>Name (or the nickname the teacher or student types), language and level, group, class dates and time zone, boards viewed, practice answers and scores, misspelled words and their correct form, and the voice recordings the student chooses to make in the practice.</td></tr>
+        <tr><td>What the teacher writes</td><td>Written or spoken corrections for each assignment and notes about the student or the class.</td></tr>
+        <tr><td>Live room</td><td>While the room is open: the name the student joins with, who is connected and what they tap or type on the board. No account is needed to join the room.</td></tr>
+      </tbody>
+    </table>
+    <p>We don't ask for sensitive data (health, ethnic origin, religion, political opinions, biometric data). Please don't write it in notes or answers.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">3</span>What we use it for</h2>
+    <ul>
+      <li>Giving you access to your account and the boards.</li>
+      <li>Connecting teachers with their students in the live room and in assignments.</li>
+      <li>Saving practice submissions so the teacher can correct them and see progress.</li>
+      <li>Answering your messages and requests.</li>
+    </ul>
+    <p>We don't use your data for advertising, build commercial profiles or make automated decisions about you.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">4</span>If you sign in with Google</h2>
+    <p>When you sign in with your Google account, Google shares your name, your email address and a unique identifier with us. We use them only to create your account, recognize you when you come back and show your name on the platform. We don't read your email, contacts, files or any other data in your Google account, and we don't pass it on to anyone.</p>
+    <p>Lingua's Academy's use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">5</span>Where it is stored and who else is involved</h2>
+    <p>Account, class and practice data is stored in <strong>Google Firebase</strong> (Authentication and Realtime Database), a Google service with servers in the United States. So when you use the platform your data is transferred to that country; Google handles it as a processor under its own terms. The site is published on <strong>GitHub Pages</strong>.</p>
+    <p>Some pages load content from other services, which receive technical data about your connection (such as your IP address) when they display it:</p>
+    <ul>
+      <li>Google Fonts, for the page typefaces.</li>
+      <li>Unsplash, for the photos on the boards.</li>
+      <li>YouTube, in privacy-enhanced mode (youtube-nocookie.com), for the practice videos.</li>
+    </ul>
+    <p>We don't share your data with anyone else, unless an authority requires it by law.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">6</span>What is stored in your browser</h2>
+    <p>We don't use advertising or tracking cookies. So pages open quickly and remember your preferences, the site keeps small pieces of data in your own browser's storage (<code>localStorage</code> and <code>sessionStorage</code>): the language you chose, your profile so you don't wait while it loads, your progress in the current practice and the key of boards you opened. Google Firebase also keeps your session there so you don't have to sign in every time.</p>
+    <p>Signing out deletes your account data from the browser. You can also clear everything from your browser settings.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">7</span>Children and teenagers</h2>
+    <p>Some students are minors. Their data is used only for their class, respecting their best interests and fundamental rights, as the law requires. For a minor to use the platform, their parent or legal guardian must authorize it, after hearing the minor's opinion. We ask that only a first name or nickname is used, and that no other details about the minor are written.</p>
+    <p>If you are a minor's guardian and want to see or delete their data, write to us.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">8</span>How long we keep it</h2>
+    <p>While your account or your relationship with your teacher is active. Teachers can delete assignments, submissions and recordings at any time; students can delete their own recordings and leave their teacher's list. When you ask us to delete your account, we erase your data, except what a law requires us to keep.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">9</span>Your rights</h2>
+    <p>As the owner of your data you can:</p>
+    <ul>
+      <li>Know, update and correct your data.</li>
+      <li>Ask for proof of the authorization you gave us.</li>
+      <li>Find out how we have used your data.</li>
+      <li>Withdraw your authorization or ask us to delete your data.</li>
+      <li>Access your data free of charge.</li>
+      <li>File complaints with Colombia's Superintendence of Industry and Commerce (SIC), after first sending us your request or claim.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">10</span>How to exercise them</h2>
+    <p>Write to <a href="mailto:johany0507arley@gmail.com">johany0507arley@gmail.com</a> with your name, your account email (or the name your teacher registered you with) and what you need. If you are writing for a minor, tell us you are their guardian.</p>
+    <ul>
+      <li><strong>Requests</strong> (to see your data): we answer within 10 business days at most. If we need more time, we tell you why and answer within 5 more business days at most.</li>
+      <li><strong>Claims</strong> (to correct, delete, withdraw consent or report non-compliance): we answer within 15 business days at most. If we need more time, we tell you why and answer within 8 more business days at most. If a claim is missing information, we ask for it within the next 5 days.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">11</span>How we protect your data</h2>
+    <p>The connection to the site is encrypted (HTTPS). The database has access rules: each teacher only sees their own students and each student only sees their own work. No measure is perfect; if an incident affected your data, we would let you know.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">12</span>Changes to this policy</h2>
+    <p>If we change anything important, we will announce it on the site before it applies and update the date above. This policy has been in force since December 20, 2026, and the databases are kept while Lingua's Academy is running.</p>
+  </section>
+</article>
+
+<!-- ═══════════════════════════ PORTUGUÊS ═══════════════════════════ -->
+<article data-lengua="pt" lang="pt-BR">
+  <header class="priv__cab">
+    <p class="mano">política de tratamento de dados pessoais</p>
+    <h1>Sua privacidade na Lingua's Academy</h1>
+    <p class="priv__lead">Aqui contamos, sem letras miúdas, quais dados seus guardamos, para quê, onde ficam e como você pode vê-los, corrigi-los ou apagá-los. Seguimos a lei colombiana de proteção de dados (Lei 1581 de 2012 e Decreto 1377 de 2013).</p>
+    <p class="priv__fecha">Em vigor desde 20 de dezembro de 2026.</p>
+  </header>
+
+  <div class="priv__breve">
+    <h2>O essencial</h2>
+    <ul>
+      <li>Só guardamos o necessário para dar as aulas: seu nome, seu e-mail se você é professor, e o trabalho que você faz nos quadros e nas práticas.</li>
+      <li>Não vendemos seus dados, não mostramos publicidade e não usamos ferramentas de análise nem de rastreamento.</li>
+      <li>Os dados ficam no Google Firebase. Do login com o Google usamos só seu nome, seu e-mail e um identificador.</li>
+      <li>Você pode nos pedir a qualquer momento para ver, corrigir ou apagar seus dados escrevendo para <a href="mailto:johany0507arley@gmail.com">johany0507arley@gmail.com</a>.</li>
+    </ul>
+  </div>
+
+  <section>
+    <h2><span class="priv__n">1</span>Quem responde pelos seus dados</h2>
+    <p><strong>Lingua's Academy</strong>, projeto de Arley, professor de idiomas, com domicílio em San Gil, Santander, Colômbia.</p>
+    <ul>
+      <li>Site: <a href="https://linguasacademy.github.io/">linguasacademy.github.io</a></li>
+      <li>E-mail para tudo o que tiver a ver com seus dados: <a href="mailto:johany0507arley@gmail.com">johany0507arley@gmail.com</a></li>
+    </ul>
+    <p>Quando outro professor usa a plataforma com os próprios alunos, é ele quem decide quais dados dos alunos registra e responde por eles perante os alunos; a Lingua's Academy os guarda a pedido dele e só para que a plataforma funcione.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">2</span>Quais dados tratamos</h2>
+    <table>
+      <thead><tr><th>Quem</th><th>Quais dados</th></tr></thead>
+      <tbody>
+        <tr><td>Professores com conta</td><td>Nome, e-mail, identificador da conta, idiomas que ensina, a mensagem escrita ao pedir acesso e a situação do pedido. Se entra com e-mail e senha, a senha fica guardada de forma criptografada pelo Google Firebase: nós nunca a vemos.</td></tr>
+        <tr><td>Alunos</td><td>Nome (ou o apelido que o professor ou o aluno escrever), idioma e nível, grupo, datas e fuso horário das aulas, quadros vistos, respostas e pontuações das práticas, as palavras escritas errado e a forma correta, e as gravações de voz que o aluno decidir fazer na prática.</td></tr>
+        <tr><td>O que o professor escreve</td><td>Correções escritas ou orais de cada tarefa e anotações sobre o aluno ou a aula.</td></tr>
+        <tr><td>Sala ao vivo</td><td>Enquanto a sala está aberta: o nome com que o aluno entra, quem está conectado e o que toca ou escreve no quadro. Para entrar na sala não é preciso ter conta.</td></tr>
+      </tbody>
+    </table>
+    <p>Não pedimos dados sensíveis (saúde, origem, religião, opiniões políticas, dados biométricos). Pedimos que você não os escreva nas anotações nem nas respostas.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">3</span>Para que os usamos</h2>
+    <ul>
+      <li>Dar acesso à sua conta e aos quadros.</li>
+      <li>Conectar o professor com os alunos na sala ao vivo e nas tarefas.</li>
+      <li>Guardar as entregas das práticas para que o professor as corrija e veja o progresso.</li>
+      <li>Responder suas mensagens e pedidos.</li>
+    </ul>
+    <p>Não usamos seus dados para publicidade, não fazemos perfis comerciais e não tomamos decisões automáticas sobre você.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">4</span>Se você entra com o Google</h2>
+    <p>Ao entrar com sua conta do Google, o Google nos compartilha seu nome, seu e-mail e um identificador único. Usamos esses dados só para criar sua conta, reconhecer você quando volta e mostrar seu nome na plataforma. Não lemos seus e-mails, contatos, arquivos nem nenhum outro dado da sua conta do Google, e não os passamos a ninguém.</p>
+    <p>O uso que a Lingua's Academy faz das informações recebidas das APIs do Google segue a <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Política de dados do usuário dos serviços de API do Google</a>, incluindo os requisitos de uso limitado.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">5</span>Onde ficam e quem mais participa</h2>
+    <p>Os dados das contas, aulas e práticas ficam no <strong>Google Firebase</strong> (Authentication e Realtime Database), um serviço do Google com servidores nos Estados Unidos. Por isso, ao usar a plataforma seus dados são transferidos para esse país; o Google os trata como operador, segundo seus próprios termos. O site está publicado no <strong>GitHub Pages</strong>.</p>
+    <p>Algumas páginas carregam conteúdo de outros serviços, que recebem dados técnicos da sua conexão (como seu endereço IP) ao exibi-lo:</p>
+    <ul>
+      <li>Google Fonts, para as letras da página.</li>
+      <li>Unsplash, para as fotos dos quadros.</li>
+      <li>YouTube, em modo de privacidade avançada (youtube-nocookie.com), para os vídeos das práticas.</li>
+    </ul>
+    <p>Não compartilhamos seus dados com mais ninguém, a não ser que uma autoridade exija por lei.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">6</span>O que fica guardado no seu navegador</h2>
+    <p>Não usamos cookies de publicidade nem de rastreamento. Para que as páginas abram rápido e lembrem suas preferências, o site guarda pequenos dados no armazenamento do seu próprio navegador (<code>localStorage</code> e <code>sessionStorage</code>): o idioma escolhido, seu perfil para não esperar o carregamento, o progresso da prática que você está fazendo e a chave dos quadros abertos. O Google Firebase também guarda ali sua sessão para você não precisar entrar toda vez.</p>
+    <p>Ao sair da conta, apaga-se o que é da sua conta. Você também pode apagar tudo nas configurações do navegador.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">7</span>Crianças e adolescentes</h2>
+    <p>Alguns alunos são menores de idade. Os dados deles só são tratados para a aula, respeitando seu interesse superior e seus direitos fundamentais, como exige a lei. Para que um menor use a plataforma, a mãe, o pai ou o representante legal deve autorizar, depois de ouvir a opinião do menor. Pedimos usar só o primeiro nome ou um apelido e não escrever outros dados do menor.</p>
+    <p>Se você é representante de um menor e quer ver ou apagar os dados dele, escreva para nós.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">8</span>Por quanto tempo os guardamos</h2>
+    <p>Enquanto sua conta ou a relação com seu professor estiver ativa. O professor pode apagar a qualquer momento as tarefas, entregas e gravações; o aluno pode apagar as próprias gravações e sair da lista do professor. Quando você pedir para apagar sua conta, eliminamos seus dados, exceto o que uma lei nos obrigue a manter.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">9</span>Seus direitos</h2>
+    <p>Como titular dos seus dados, você pode:</p>
+    <ul>
+      <li>Conhecer, atualizar e corrigir seus dados.</li>
+      <li>Pedir prova da autorização que nos deu.</li>
+      <li>Saber como usamos seus dados.</li>
+      <li>Revogar sua autorização ou pedir que apaguemos seus dados.</li>
+      <li>Consultar seus dados gratuitamente.</li>
+      <li>Apresentar queixas à Superintendência de Indústria e Comércio da Colômbia (SIC), depois de nos enviar primeiro sua consulta ou reclamação.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">10</span>Como exercê-los</h2>
+    <p>Escreva para <a href="mailto:johany0507arley@gmail.com">johany0507arley@gmail.com</a> com seu nome, o e-mail da sua conta (ou o nome com que seu professor registrou você) e o que precisa. Se escreve por um menor, diga que é o representante dele.</p>
+    <ul>
+      <li><strong>Consultas</strong> (ver seus dados): respondemos em no máximo 10 dias úteis. Se precisarmos de mais tempo, avisamos o motivo e respondemos em no máximo mais 5 dias úteis.</li>
+      <li><strong>Reclamações</strong> (corrigir, apagar, revogar ou apontar um descumprimento): respondemos em no máximo 15 dias úteis. Se precisarmos de mais tempo, avisamos o motivo e respondemos em no máximo mais 8 dias úteis. Se faltar informação na reclamação, pedimos nos 5 dias seguintes.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">11</span>Como protegemos seus dados</h2>
+    <p>A conexão com o site é criptografada (HTTPS). O banco de dados tem regras de acesso: cada professor só vê os próprios alunos e cada aluno só vê o que é dele. Nenhuma medida é perfeita; se acontecer um incidente que afete seus dados, avisaremos você.</p>
+  </section>
+
+  <section>
+    <h2><span class="priv__n">12</span>Mudanças nesta política</h2>
+    <p>Se mudarmos algo importante, avisaremos no site antes de aplicar e atualizaremos a data lá em cima. Esta política vale desde 20 de dezembro de 2026, e os bancos de dados são mantidos enquanto a Lingua's Academy estiver funcionando.</p>
+  </section>
+</article>
+
+</div>
+</main>
+
+<footer class="pie">
+  <div class="wrap">
+    <span><img src="assets/logo/nuevo/logo.svg" alt="" width="28" height="28">© 2026 Lingua's Academy. <span data-i18n="pie.derechos">Todos los derechos reservados.</span></span>
+    <p class="pie__correo"><span data-i18n="pie.sugerencias">¿Tienes una sugerencia o una idea? Escríbeme a</span> <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=johany0507arley@gmail.com&amp;su=Sugerencia%20para%20Lingua%27s%20Academy" target="_blank" rel="noopener">johany0507arley@gmail.com</a></p>
+    <nav class="pie__enlaces" aria-label="Legal" data-i18n-aria="pie.legal_aria"><a href="privacidad.html" aria-current="page" data-i18n="pie.privacidad">Política de privacidad</a></nav>
+  </div>
+</footer>
+
+<script src="assets/site.js?v=2026120101"></script>
+<script src="assets/fb.js?v=2026111802"></script>
+<script src="assets/auth.js?v=2026121901"></script>
+</body>
+</html>

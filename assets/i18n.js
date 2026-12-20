@@ -129,6 +129,10 @@ addEventListener('unhandledrejection', e => {
     "esc.pie": "Toca los círculos de la foto y elige quién dice cada frase. Así se ve una clase.",
     "esc.foto_alt": "Un mesero anota el pedido de dos amigas en un café",
     "pie.sugerencias": "¿Tienes una sugerencia o una idea? Escríbeme a",
+    "pie.privacidad": "Política de privacidad",
+    "pie.legal_aria": "Legal",
+    "priv.meta.titulo": "Política de privacidad · Lingua's Academy",
+    "priv.meta.desc": "Qué datos personales trata Lingua's Academy, para qué, dónde se guardan y cómo puedes conocerlos, corregirlos o borrarlos.",
     "entrar.meta.titulo": "Entrar · Lingua's Academy",
     "entrar.meta.descripcion": "Entrada al catálogo de tableros de Lingua's Academy.",
     "nav.probar": "Ver una clase de muestra",
@@ -730,6 +734,10 @@ addEventListener('unhandledrejection', e => {
     "esc.pie": "Tap the circles on the photo and choose who says each line. This is what a lesson looks like.",
     "esc.foto_alt": "A waiter takes the order of two friends in a café",
     "pie.sugerencias": "Got a suggestion or an idea? Write to me at",
+    "pie.privacidad": "Privacy policy",
+    "pie.legal_aria": "Legal",
+    "priv.meta.titulo": "Privacy policy · Lingua's Academy",
+    "priv.meta.desc": "Which personal data Lingua's Academy handles, why, where it is stored and how you can see, correct or delete it.",
     "entrar.meta.titulo": "Log in · Lingua's Academy",
     "entrar.meta.descripcion": "Log in to the Lingua's Academy board catalog.",
     "nav.probar": "See a sample lesson",
@@ -1331,6 +1339,10 @@ addEventListener('unhandledrejection', e => {
     "esc.pie": "Toque nos círculos da foto e escolha quem diz cada frase. É assim que uma aula fica.",
     "esc.foto_alt": "Um garçom anota o pedido de duas amigas num café",
     "pie.sugerencias": "Tem uma sugestão ou uma ideia? Escreva para",
+    "pie.privacidad": "Política de privacidade",
+    "pie.legal_aria": "Legal",
+    "priv.meta.titulo": "Política de privacidade · Lingua's Academy",
+    "priv.meta.desc": "Quais dados pessoais a Lingua's Academy trata, para quê, onde ficam e como você pode vê-los, corrigi-los ou apagá-los.",
     "entrar.meta.titulo": "Entrar · Lingua's Academy",
     "entrar.meta.descripcion": "Entrada no catálogo de quadros da Lingua's Academy.",
     "nav.probar": "Ver uma aula de exemplo",
@@ -1850,7 +1862,7 @@ addEventListener('unhandledrejection', e => {
   const t = k => { const d = D[lang] || D.es; return k in d ? d[k] : D.es[k]; };
 
   /* Enlaces internos con ?lang= (inicio, entrar, tableros, muestra, suscripción, admin, 404, estudiantes, panel) */
-  const PAGINAS = /^(?:\.\/|\/)?(?:(?:index|entrar|tableros|muestra|suscripcion|admin|404|estudiantes|panel)\.html)?$/;
+  const PAGINAS = /^(?:\.\/|\/)?(?:(?:index|entrar|tableros|muestra|suscripcion|privacidad|admin|404|estudiantes|panel)\.html)?$/;
   function enlace(href) {
     if (!href || /^(#|[a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) return href;
     if (lang === 'es' && !explicito) return href;
