@@ -126,6 +126,16 @@
     if (a && COD16.test(a.enlace || '')) await f.db.ref('enlaces/' + a.enlace).remove().catch(() => {});
     await f.db.ref('alumnos/' + uid + '/' + uidEst).remove();
     await f.db.ref('clasesDe/' + uidEst + '/' + uid).remove().catch(() => {});
+    /* auditoría P0-02: sin registros huérfanos. Sus tareas dirigidas (con entregas, comentarios y
+       grabaciones), el índice que leía su cuenta y tus notas privadas sobre él */
+    const indice = await leer(f, 'tareasPorProfe/' + uid).catch(() => null) || {};
+    for (const c of Object.keys(indice)) {
+      const t = await leer(f, 'tareas/' + c).catch(() => null);
+      if (t && t.para === uidEst && window.LA_TAREAS) await f.db.ref().update(LA_TAREAS.rutasBorrado(Object.assign({ cod: c }, t), uid)).catch(e => console.warn(e));
+    }
+    const para = await leer(f, 'tareasPara/' + uid + '/' + uidEst).catch(() => null) || {};
+    if (Object.keys(para).length) await f.db.ref('tareasPara/' + uid + '/' + uidEst).update(Object.fromEntries(Object.keys(para).map(c => [c, null]))).catch(e => console.warn(e));
+    await f.db.ref('notas/' + uid + '/' + uidEst).remove().catch(() => {});
     const gs = await leer(f, 'grupos/' + uid).catch(() => null) || {};
     for (const [g, v] of Object.entries(gs)) if (v.estudiantes && v.estudiantes[uidEst]) await f.db.ref('grupos/' + uid + '/' + g + '/estudiantes/' + uidEst).remove();
     /* sale de las clases que aún no se dan (las hechas quedan en su historial); una clase sin nadie se borra */

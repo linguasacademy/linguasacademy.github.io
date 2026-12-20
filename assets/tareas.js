@@ -126,5 +126,18 @@
     await conTiempo(app.database().ref('audios/' + cod + '/' + uid).set({ d: datos, fecha: firebase.database.ServerValue.TIMESTAMP }), 30000);
   }
 
-  window.LA_TAREAS = { COD_RE, LIM, codigo, url, crear, limpiar, entregar, audio };
+  /* Borrado completo de una tarea (auditoría P0-02): la tarea con sus entregas y comentarios,
+     sus grabaciones (audios/<cod>, ruta aparte) y los índices del profe y del estudiante.
+     Devuelve las rutas para un único update() atómico. */
+  function rutasBorrado(t, uidProfe) {
+    const r = { ['tareas/' + t.cod]: null, ['audios/' + t.cod]: null, ['tareasPorProfe/' + uidProfe + '/' + t.cod]: null };
+    if (t.para) { r['tareasDe/' + t.para + '/' + t.cod] = null; r['tareasPara/' + uidProfe + '/' + t.para + '/' + t.cod] = null; }
+    return r;
+  }
+  /* Borrado de una entrega: la entrega y su grabación */
+  function rutasBorradoEntrega(cod, u) {
+    return { ['tareas/' + cod + '/entregas/' + u]: null, ['audios/' + cod + '/' + u]: null };
+  }
+
+  window.LA_TAREAS = { COD_RE, LIM, codigo, url, crear, limpiar, entregar, audio, rutasBorrado, rutasBorradoEntrega };
 })();

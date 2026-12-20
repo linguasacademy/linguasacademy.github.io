@@ -201,6 +201,34 @@ test('Borrar · el dueño borra una entrega o la tarea entera; nadie más', () =
   assert.equal(rules.canWrite(T(), null, ALUMNO2, db).allowed, false, 'ni un estudiante');
 });
 
+test('Borrar (P0-02) · el dueño borra también las grabaciones de la tarea y los índices, sin huérfanos', () => {
+  const audio = { d: 'data:audio/webm;base64,AAAA', fecha: AHORA - 100 };
+  const db = conTarea(tarea({ para: 'est1', entregas: { anon1: entrega() } }));
+  db.audios = { [COD]: { anon1: audio, anon2: audio } };
+  db.tareasDe = { est1: { [COD]: true } };
+  db.tareasPara = { profe1: { est1: { [COD]: true } } };
+  /* cada ruta del update() atómico de LA_TAREAS.rutasBorrado(), evaluada sobre los datos de antes */
+  for (const ruta of [T(), `audios/${COD}`, `tareasPorProfe/profe1/${COD}`, `tareasDe/est1/${COD}`, `tareasPara/profe1/est1/${COD}`]) {
+    assert.equal(rules.canWrite(ruta, null, PROFE, db).allowed, true, `el dueño borra ${ruta}`);
+  }
+  assert.equal(rules.canWrite(`audios/${COD}`, null, OTRO_PROFE, db).allowed, false, 'otro profe no borra las grabaciones');
+  assert.equal(rules.canWrite(`audios/${COD}`, null, ALUMNO, db).allowed, false, 'un estudiante no borra las de todos');
+  assert.equal(rules.canWrite(`audios/${COD}`, { anon1: audio }, PROFE, db).allowed, false, 'borrar, no reescribir');
+  /* borrar una entrega: la entrega y su grabación (LA_TAREAS.rutasBorradoEntrega) */
+  assert.equal(rules.canWrite(E('anon1'), null, PROFE, db).allowed, true);
+  assert.equal(rules.canWrite(`audios/${COD}/anon1`, null, PROFE, db).allowed, true);
+  assert.equal(rules.canWrite(`audios/${COD}/anon1`, null, ALUMNO, db).allowed, true, 'el estudiante borra su propia grabación');
+  assert.equal(rules.canWrite(`audios/${COD}/anon2`, null, ALUMNO, db).allowed, false, 'pero no la de otro');
+});
+
+test('Borrar (P0-02) · grabaciones huérfanas (la tarea ya no existe) se pueden limpiar; nadie las lee', () => {
+  const audio = { d: 'data:audio/webm;base64,AAAA', fecha: AHORA - 100 };
+  const db = base({ audios: { [COD]: { anon1: audio } } });
+  assert.equal(rules.canWrite(`audios/${COD}`, null, PROFE, db).allowed, true, 'limpieza de huérfanas');
+  assert.equal(rules.canWrite(`audios/${COD}`, null, null, db).allowed, false, 'sin sesión, no');
+  assert.equal(rules.canRead(`audios/${COD}`, PROFE, db).allowed, false, 'nadie las lee');
+});
+
 test('Reglas existentes intactas · salas, claves y profes siguen como antes', () => {
   const db = base({ salas: { sala1: { dueno: 'profe1', clave: 'k'.repeat(43) } }, claves: { a1: 'k'.repeat(43) } });
   assert.equal(rules.canRead('claves/a1', PROFE, db).allowed, true);

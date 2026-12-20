@@ -553,6 +553,7 @@
     "audios": {
       "$c": {
         ".read": "auth != null && root.child('tareas').child($c).child('dueno').val() === auth.uid",
+        ".write": "auth != null && !newData.exists() && (root.child('tareas').child($c).child('dueno').val() === auth.uid || !root.child('tareas').child($c).exists())",
         "$u": {
           ".read": "auth != null && (auth.uid === $u || root.child('tareas').child($c).child('dueno').val() === auth.uid)",
           ".write": "auth != null && ((newData.exists() && auth.uid === $u && root.child('tareas').child($c).child('dueno').exists()) || (!newData.exists() && (auth.uid === $u || root.child('tareas').child($c).child('dueno').val() === auth.uid)))",

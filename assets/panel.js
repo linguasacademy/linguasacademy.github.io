@@ -156,6 +156,8 @@
     /* la tarea ya no existe (o no es tuya): fuera del índice */
     subs.delete(c); datos.delete(c); cargadas.add(c);
     F.db.ref('tareasPorProfe/' + uid + '/' + c).remove().catch(() => {});
+    /* sin tarea no quedan grabaciones huérfanas (las reglas lo permiten si la tarea ya no existe) */
+    F.db.ref('audios/' + c).remove().catch(() => {});
     pedirPintar();
   }
   function escucharTarea(c) {
@@ -183,9 +185,9 @@
   async function borrarTarea(t) {
     const n = Object.keys(t.entregas || {}).length;
     if (!await confirmar(T('panel.borrar.titulo'), T('panel.borrar.texto', { n }), T('panel.borrar.si'))) return;
-    /* una tarea dirigida sale también del perfil del estudiante (primero: las reglas piden que la tarea exista) */
-    const quitar = t.para ? { ['tareasDe/' + t.para + '/' + t.cod]: null } : {};
-    F.db.ref().update(Object.assign(quitar, { ['tareas/' + t.cod]: null, ['tareasPorProfe/' + uid + '/' + t.cod]: null })).then(() => {
+    /* todo en un solo update atómico: tarea, entregas, grabaciones e índices del profe y del estudiante
+       (las reglas se evalúan sobre los datos de antes, así que la tarea aún «existe» para cada ruta) */
+    F.db.ref().update(LA_TAREAS.rutasBorrado(t, uid)).then(() => {
       if (sel === t.cod) { sel = null; quitarHash(); }
       avisar(T('panel.borrada'), true);
       pedirPintar(() => { const p = document.querySelector('.tl__btn'); (p || $('h1')).focus({ preventScroll: true }); });
@@ -193,7 +195,7 @@
   }
   async function borrarEntrega(t, u, e) {
     if (!await confirmar(T('panel.borrarEntrega.titulo', { nombre: e.nombre || '' }), T('panel.borrarEntrega.texto'), T('panel.borrarEntrega.si'))) return;
-    F.db.ref('tareas/' + t.cod + '/entregas/' + u).remove().then(() => {
+    F.db.ref().update(LA_TAREAS.rutasBorradoEntrega(t.cod, u)).then(() => {
       abiertas.delete(t.cod + '/' + u);
       avisar(T('panel.entregaBorrada'), true);
     }, fallo);
