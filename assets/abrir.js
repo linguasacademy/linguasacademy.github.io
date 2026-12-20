@@ -9,7 +9,7 @@
    ===================================================================== */
 (() => {
   'use strict';
-  const VERSION_VIVO = '2026121401';   // súbela cada vez que cambie vivo.js
+  const VERSION_VIVO = '2026122020';   // súbela cada vez que cambie vivo.js
   const { CFG, SDK, carga, conTiempo, denegado, leer2 } = window.LA_FB;
   const NOMBRE = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
   const q = new URLSearchParams(location.search);
@@ -126,7 +126,7 @@
       chip.appendChild(volver);
       document.body.appendChild(chip);
       document.body.classList.add('con-sala');
-      ventanaEstudiante(chip);
+      /* sin botón «Estudiante» (Arley, 20 dic. 2026): ventanaEstudiante ya no se monta */
     }
 
     /* Los scripts se ejecutan EN ORDEN, esperando a que cargue cada uno con src antes de seguir.

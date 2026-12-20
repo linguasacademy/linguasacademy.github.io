@@ -29,6 +29,7 @@
     'link': '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
     'layout-grid': '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
     'clipboard-check': '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+    'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
     'chart-line': '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>'
   });
   const ico = P.icono;
@@ -379,7 +380,7 @@
       stat(r.entregadas + '/' + r.tareas, T('esp.fi.statTareas'), 'tareas'),
       stat(r.completos + '/' + r.tableros, T('esp.fi.statTableros'), 'avance'),
       r.errores ? h('button.stat.stat--ir', { type: 'button', 'aria-label': T('esp.fi.errIr'), onclick: () => {
-        const s = document.getElementById('fs-revision'); if (s) s.scrollIntoView({ block: 'start', behavior: quieto.matches ? 'auto' : 'smooth' }); } },
+        const s = document.getElementById('fs-retomar') || document.getElementById('fs-revision'); if (s) s.scrollIntoView({ block: 'start', behavior: quieto.matches ? 'auto' : 'smooth' }); } },
         h('b', { text: String(r.errores) }), h('span', { text: T('esp.fi.statErrores') }), ico('chevron-right'))
         : stat('0', T('esp.fi.statErrores')));
 
@@ -416,7 +417,7 @@
         h('span.tb__niv', { text: nivelDe(sug.tablero) || '·', 'aria-hidden': 'true' }),
         h('div.tb__que', null, tituloTablero(sug.tablero, null, { class: 'tb__t' }), h('span.tb__meta', { text: sug.porque })),
         h('div.tb__acc', null, h('a.btn.btn--primary.btn--sm', { href: sug.tablero + '.html?con=' + encodeURIComponent(uid) },
-          ico('play'), h('span', { text: T('esp.fi.sugAbrir') })),
+          ico('play'), h('span', { text: T(sug.continuar ? 'esp.med.continuar' : 'esp.fi.sugAbrir') })),
           (window.PRACTICA_INDICE || []).includes(sug.tablero) ? h('a.btn.btn--secondary.btn--sm', { href: '#tareas', 'data-sug-tarea': '',
             onclick: () => { enfocar = uid; tareaPre = sug.tablero; } }, ico('clipboard-check'), h('span', { text: T('esp.fi.sugTarea') })) : null)) : h('p.fs__ayuda', { text: sug.porque }),
       h('h4.fs__sub', { text: T('esp.fi.dados') }),
@@ -426,6 +427,26 @@
         v.completo != null ? h('span.hist__nota', { text: v.completo ? T('esp.av.completo') : T('esp.av.sinCompletar') }) : null)))
         : h('p.fs__vacio', { text: T('esp.fi.dadosVacio') }));
 
+    /* para retomar en clase: sus errores más recientes, sin repetir la misma corrección (llena la columna) */
+    const vistosErr = new Set(), errs = [];
+    entregadas.slice().sort((x, y) => (y.fecha || 0) - (x.fecha || 0)).forEach(x => (x.errores || []).forEach(e => {
+      const k = String(e.correcto || '').trim().toLowerCase() + '|' + String(e.escrito || '').trim().toLowerCase();
+      if (!e.correcto || vistosErr.has(k)) return;
+      vistosErr.add(k); errs.push({ e, x });
+    }));
+    const MAX_ERR = 8;
+    const retomar = seccion('retomar', 'rotate-ccw', T('esp.fi.retomar'),
+      errs.length ? h('p.fs__ayuda', { text: T('esp.fi.retomarAyuda') }) : null,
+      errs.length ? h('ul.errs.errs--retomar', null, errs.slice(0, MAX_ERR).map(({ e, x }) => {
+        const lengua = x.lengua || lenguaDe(x.tablero);
+        return h('li', null,
+          h('p.errs__p', { text: tituloDe(x.tablero) + (e.p ? ' · ' + e.p : '') }),
+          h('p.errs__fila', null,
+            h('span.errs__mal', null, ico('x'), h('span.visually-hidden', { text: T('panel.escribio') + ': ' }), h('span', { lang: lengua, text: e.escrito || '—' })),
+            h('span.errs__bien', null, ico('check'), h('span.visually-hidden', { text: T('panel.correcto') + ': ' }), h('span', { lang: lengua, text: e.correcto }))));
+      })) : h('p.fs__vacio', { text: T('esp.fi.retomarVacio') }),
+      errs.length > MAX_ERR ? h('p.fs__ayuda', { text: T('esp.fi.retomarMas', { n: errs.length - MAX_ERR }) }) : null);
+
     caja.textContent = '';
     caja.append(h('div.fi', { 'data-ficha': uid },
       h('button.volver', { type: 'button', 'data-fi-volver': '', onclick: () => verFicha(null, true) },
@@ -433,8 +454,7 @@
       cab, stats,
       h('div.fi__cols', null,
         h('div.fi__col', null, revision),
-        h('div.fi__col', null, tableros, enlace)),
-      graficos(ficha.av),
+        h('div.fi__col', null, tableros, enlace, retomar, graficos(ficha.av))),
       h('div.fi__pie', null,
         boton('btn--ghost btn--sm btn--peligro-t', 'user-minus', T('esp.al.quitar'),
           { 'aria-label': T('esp.al.quitar_aria', { nombre: a.nombre || '' }), onclick: () => quitar(a) }))));
@@ -454,6 +474,10 @@
   const NIV = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   function sugerir(a, d) {
     const uid = a.uid, r = resumen(uid), vistos = vistosDe(uid, d);
+    /* si hay un tablero empezado y sin terminar, se sigue con ese antes de abrir uno nuevo (Arley, 20 dic. 2026) */
+    const abierto = tablerosDe(uid).find(x => !x.completo && x.guardado && P.CAT[x.tablero]);
+    if (abierto) return { tablero: abierto.tablero, continuar: true, porque: abierto.paso && abierto.de
+      ? T('esp.fi.sugContinuar', { a: Math.min(abierto.paso, abierto.de), b: abierto.de }) : T('esp.fi.sugContinuar0') };
     const ya = new Set(vistos.map(v => v.tablero));
     const cat = P.CAT[(vistos[0] || {}).tablero] || {};
     const idioma = IDIOMAS.includes(a.idioma) ? a.idioma : (cat.idioma || 'es');

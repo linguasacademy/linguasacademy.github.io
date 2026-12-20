@@ -271,3 +271,8 @@ a.grupo__nombre:hover { text-decoration: underline; text-underline-offset: 4px; 
 .gf__datos table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 6px; }
 .gf__datos th, .gf__datos td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
 .gf__datos th { font-weight: 600; color: var(--muted); }
+
+/* Ficha (20 dic. 2026): el avance y «Para retomar» van en la columna derecha, que ya no queda vacía */
+.fi__col .fi__graficos { grid-template-columns: minmax(0, 1fr); }
+.fi__col .fi__avance { gap: 12px; }
+.errs--retomar { margin: 0; }

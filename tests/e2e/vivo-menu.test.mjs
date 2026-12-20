@@ -97,58 +97,21 @@ test('Lógica · por defecto el menú del estudiante está oculto y no se abre c
   assert.equal(dispara('keydown', { key: 'ArrowRight', target: env.document.body }).frenado, false, 'las flechas no se tocan');
 });
 
-test('Lógica · el profe ve «Mostrar menú al estudiante» y su barra no se bloquea', async () => {
+test('Lógica · sin «Mostrar menú al estudiante»: el profe no tiene ese botón y su barra no se bloquea', async () => {
   const store = createFirebaseStore(base());
   const { env, dispara } = abrir({ store, user: PROFE, profe: true });
   await espera(80);
-  const b = env.document.querySelector('#vivoChip button.menu');
-  assert.ok(b, 'botón del menú del estudiante en la barra del profe');
-  assert.equal(b.textContent, 'Mostrar menú al estudiante');
-  assert.equal(b.getAttribute('aria-pressed'), 'true');
+  assert.equal(env.document.querySelector('#vivoChip button.menu'), null, 'ya no existe el botón (Arley, 20 dic. 2026)');
+  assert.doesNotMatch(env.document.body.textContent, /menú al estudiante/);
   assert.equal(bloqueado(env), false, 'el menú del profe no se bloquea');
-  assert.equal(app(env).classList.contains('plegado'), false);
   assert.equal(dispara('keydown', { key: 's', target: env.document.body }).frenado, false, 'la S del profe funciona');
 });
 
-test('Lógica · el profe muestra y vuelve a ocultar el menú; el estudiante lo ve al instante', async () => {
-  const store = createFirebaseStore(base());
-  const profe = abrir({ store, user: PROFE, profe: true });
-  const alumno = abrir({ store, user: ALUMNO });
-  await espera(80);
-  assert.equal(bloqueado(alumno.env), true);
-
-  const b = () => profe.env.document.querySelector('#vivoChip button.menu');
-  b().click();
-  await espera(40);
-  assert.equal(profe.fb.getRaw(P('ajustes/menuOculto')), false, 'se guarda en la sala');
-  assert.equal(b().textContent, 'Ocultar menú al estudiante');
-  assert.equal(b().getAttribute('aria-pressed'), 'false');
-  assert.equal(bloqueado(alumno.env), false, 'el estudiante ya puede usar el menú');
-  assert.equal(app(alumno.env).classList.contains('plegado'), false, 'el menú se le abre una vez');
-  assert.equal(alumno.env.document.getElementById('bMenu').getAttribute('aria-disabled'), null);
-  assert.equal(alumno.env.document.getElementById('bMenu').getAttribute('title'), 'Menú', 'se devuelve el título original del logo');
-  assert.equal(alumno.dispara('keydown', { key: 's', target: alumno.env.document.body }).frenado, false);
-  assert.equal(alumno.dispara('click', { target: alumno.env.document.getElementById('bMenu') }).frenado, false);
-
-  b().click();
-  await espera(40);
-  assert.equal(profe.fb.getRaw(P('ajustes/menuOculto')), true);
-  assert.equal(b().textContent, 'Mostrar menú al estudiante');
-  assert.equal(bloqueado(alumno.env), true);
-  assert.equal(app(alumno.env).classList.contains('plegado'), true, 'se le vuelve a cerrar');
-  assert.equal(alumno.dispara('keydown', { key: 's', target: alumno.env.document.body }).frenado, true);
-});
-
-test('Lógica · el estado del menú persiste si el estudiante recarga', async () => {
+test('Lógica · el menú del estudiante queda oculto aunque una sala vieja diga lo contrario', async () => {
   const visible = abrir({ store: createFirebaseStore(base({ ajustes: { menuOculto: false } })), user: ALUMNO });
   await espera(80);
-  assert.equal(bloqueado(visible.env), false, 'si el profe lo dejó visible, sigue visible');
-  assert.equal(app(visible.env).classList.contains('plegado'), false, 'al cargar no se fuerza a abrir ni a cerrar');
-
-  const oculto = abrir({ store: createFirebaseStore(base({ ajustes: { menuOculto: true } })), user: ALUMNO });
-  await espera(80);
-  assert.equal(bloqueado(oculto.env), true);
-  assert.equal(app(oculto.env).classList.contains('plegado'), true);
+  assert.equal(bloqueado(visible.env), true, 'menuOculto=false guardado de antes ya no lo muestra');
+  assert.equal(app(visible.env).classList.contains('plegado'), true);
 });
 
 test('Lógica · el estudiante que llega por el cargador empieza con el menú cerrado sin esperar a Firebase', () => {
@@ -183,5 +146,4 @@ test('Lógica · el dueño de la sala nunca queda con el menú bloqueado, aunque
   await espera(80);
   assert.equal(bloqueado(env), false, 'al saberse dueño se libera');
   assert.equal(app(env).classList.contains('plegado'), false, 'y el menú vuelve a como estaba');
-  assert.ok(env.document.querySelector('#vivoChip button.menu'));
 });

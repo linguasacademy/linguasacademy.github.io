@@ -444,7 +444,7 @@
   /* Por defecto, oculto: el profe conduce la clase (pestañas, páginas, secciones) y
      el estudiante solo resuelve los ejercicios; además gana pantalla en el celular. */
   const MENU_DEFECTO_OCULTO = true;
-  const menuOculto = v => (v === true || v === false) ? v : MENU_DEFECTO_OCULTO;
+  const menuOculto = () => MENU_DEFECTO_OCULTO;   // el menú del estudiante ya no se muestra (Arley, 20 dic. 2026)
   let _plegadoPorVivo = false;   // el menú estaba abierto y lo cerró vivo.js
   function plegarLado() {
     const app = document.getElementById('app');
@@ -736,7 +736,6 @@
         '<span class="txt">Sala <b>' + SALA + '</b></span>' +
         '<button class="ok cp" type="button">' + ico('copy') + 'Copiar enlace del estudiante</button>' +
         '<button class="prueba" type="button" title="Abre en otra pestaña lo que ve el estudiante">' + ico('eye') + 'Ver como estudiante</button>' +
-        '<button class="menu" type="button"></button>' +
         '<button class="sale" type="button" title="Termina la clase: el estudiante sale y el enlace deja de funcionar">Cerrar sala</button>' +
         cerrarX;
       c.querySelector('.cp').onclick = async e => {
@@ -747,27 +746,7 @@
         clearTimeout(b._t); b._t = setTimeout(() => { b.innerHTML = ico('copy') + 'Copiar enlace del estudiante'; b.classList.remove('hecho'); }, 3000);
       };
       c.querySelector('.prueba').onclick = () => window.open(enlaceAlumno(SALA) + '&como=estudiante', '_blank');
-      /* menú del estudiante */
-      const bm = c.querySelector('.menu');
-      const rotula = oculto => {
-        bm.innerHTML = oculto ? ico('abrirPanel') + 'Mostrar menú al estudiante' : ico('cerrarPanel') + 'Ocultar menú al estudiante';
-        bm.setAttribute('aria-pressed', oculto ? 'true' : 'false');
-        bm.title = oculto ? 'Ahora el estudiante no puede abrir el menú lateral' : 'Ahora el estudiante puede abrir el menú lateral';
-      };
-      rotula(MENU_OCULTO);
-      alCambiarMenu.length = 0; alCambiarMenu.push(rotula);
-      bm.onclick = async () => {
-        const nuevo = !MENU_OCULTO;
-        bm.disabled = true;
-        try {
-          await conTiempo(S.raiz.child('ajustes').child('menuOculto').set(nuevo), 12000);
-          MENU_OCULTO = nuevo; rotula(nuevo);
-          avisar(nuevo ? 'Menú oculto para el estudiante.' : 'Menú visible para el estudiante.', 2500);
-        } catch (err) {
-          console.error(err); avisar('No se pudo cambiar el menú del estudiante. Revisa la conexión.');
-        }
-        bm.disabled = false;
-      };
+      /* sin «Mostrar menú al estudiante» (Arley, 20 dic. 2026): su menú queda siempre oculto */
       c.querySelector('.sale').onclick = () => confirmaCierre(S);
       c.querySelector('.x').onclick = plegar;
     }
