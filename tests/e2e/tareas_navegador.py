@@ -75,7 +75,8 @@ def botones_proporcionados(page, donde, selector=".btn, .pb"):
 def contexto(browser, base, usuario=None, ancho=1366, alto=860, movil=False, zona=None):
     ctx = browser.new_context(viewport={"width": ancho, "height": alto}, device_scale_factor=1, is_mobile=movil, has_touch=movil, locale="es-CO",
                               **({"timezone_id": zona} if zona else {}))
-    ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=base)
+    if browser.browser_type.name == "chromium":   # Firefox y WebKit no conocen estos permisos
+        ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=base)
 
     def sdk(route):
         route.fulfill(status=200, content_type="text/javascript", body=FALSO if "app-compat" in route.request.url else "")
