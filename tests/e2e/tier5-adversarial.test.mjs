@@ -397,8 +397,8 @@ test('Tier 5 assets/auth.js: solicitar truncation/fallback, salir sessionStorage
     url: 'https://linguasacademy.github.io/entrar.html',
     firebaseMock: fbMock,
     preloadFirebase: true,
-    localStorageData: { 'la-perfil': '{}', 'la-clave:a1': 'abc', keep: '1' },
-    sessionStorageData: { 'la-clave:a1': 'abc', 'la-clave:b2': 'xyz', other: '2' }
+    localStorageData: { 'la-perfil': '{}', 'la-clave:a1': 'abc', keep: '1', 'la-practica': '{"p":{"a1":1}}', 'la-com:k3x9a0b7zq': 'borrador', 'la-estudiante': 'x', 'la-prueba': 'a1-en-el-cafe', 'la-panel': '{}', 'la-lang': 'en', 'la-libro-on': '1' },
+    sessionStorageData: { 'la-clave:a1': 'abc', 'la-clave:b2': 'xyz', other: '2', 'la-union-pendiente': 'x', 'la-clase-hoy:a1-en-el-cafe': '{}' }
   });
   env.runFile('assets/fb.js');
   env.runFile('assets/auth.js');
@@ -451,6 +451,11 @@ test('Tier 5 assets/auth.js: solicitar truncation/fallback, salir sessionStorage
   assert.equal(env.sessionStorage.getItem('la-clave:a1'), null);
   assert.equal(env.sessionStorage.getItem('la-clave:b2'), null);
   assert.equal(env.sessionStorage.getItem('other'), '2');
+  // P0-04: lo personal se borra (práctica, borradores, pista, prueba, panel, clase); las preferencias quedan
+  for (const k of ['la-practica', 'la-com:k3x9a0b7zq', 'la-estudiante', 'la-prueba', 'la-panel']) assert.equal(env.localStorage.getItem(k), null, `salir() borra ${k}`);
+  for (const k of ['la-union-pendiente', 'la-clase-hoy:a1-en-el-cafe']) assert.equal(env.sessionStorage.getItem(k), null, `salir() borra ${k}`);
+  assert.equal(env.localStorage.getItem('la-lang'), 'en', 'el idioma de la interfaz se conserva');
+  assert.equal(env.localStorage.getItem('la-libro-on'), '1', 'la vista del libro se conserva');
 
   // motivo()
   assert.match(LA.motivo({ code: 'auth/wrong-password' }), /no coinciden/);

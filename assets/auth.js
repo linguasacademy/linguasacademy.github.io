@@ -37,7 +37,18 @@
   /* El usuario actual, sin crear ninguna sesión anónima */
   async function usuario() {
     const F = await app();
-    return new Promise(ok => { let fin; let ya = false; fin = F.auth.onAuthStateChanged(u => { if (ya) return; ya = true; if (fin) fin(); ok(u); }); if (ya && fin) fin(); });
+    const u = await new Promise(ok => { let fin; let ya = false; fin = F.auth.onAuthStateChanged(u => { if (ya) return; ya = true; if (fin) fin(); ok(u); }); if (ya && fin) fin(); });
+    cambioDeCuenta(u);
+    return u;
+  }
+  /* Dispositivo compartido: si entra una cuenta distinta de la última, lo personal de la anterior se borra */
+  function cambioDeCuenta(u) {
+    if (!u || u.isAnonymous) return;
+    try {
+      const antes = localStorage.getItem('la-cuenta');
+      if (antes && antes !== u.uid) limpiarPersonales(localStorage, PERSONALES_LOCAL), limpiarPersonales(sessionStorage, PERSONALES_SESION);
+      if (antes !== u.uid) localStorage.setItem('la-cuenta', u.uid);
+    } catch (e) {}
   }
 
 
@@ -130,18 +141,25 @@
     }
   }
 
+  /* Al cerrar sesión no queda nada personal en este navegador (auditoría P0-04: dispositivos compartidos).
+     Se borran: perfil y caché del panel, claves de tableros, progreso y borradores de la práctica,
+     borradores de corrección del profe, la pista del estudiante, la prueba gratis y la clase en curso.
+     Se conservan solo preferencias sin datos personales (idioma, vista del libro, consignas, catálogo). */
+  const PERSONALES_LOCAL = [CK, 'la-panel', 'la-practica', 'la-estudiante', 'la-prueba', 'la-cuenta'];
+  const PREFIJOS_PERSONALES = ['la-clave:', 'la-com:', 'la-clase-hoy:', 'la-practica:'];
+  const PERSONALES_SESION = ['la-union-pendiente'];
+  function limpiarPersonales(st, exactas) {
+    const borrar = [];
+    for (let i = 0; i < st.length; i++) {
+      const k = st.key(i);
+      if (k && (exactas.includes(k) || PREFIJOS_PERSONALES.some(p => k.indexOf(p) === 0))) borrar.push(k);
+    }
+    borrar.forEach(k => st.removeItem(k));
+  }
   async function salir() {
-    const limpiarClaves = (st, incPerfil) => {
-      const borrar = [];
-      for (let i = 0; i < st.length; i++) {
-        const k = st.key(i);
-        if (k && ((incPerfil && (k === CK || k === 'la-panel')) || k.indexOf('la-clave:') === 0)) borrar.push(k);
-      }
-      borrar.forEach(k => st.removeItem(k));
-    };
-    try { limpiarClaves(localStorage, true); } catch (e) {}
+    try { limpiarPersonales(localStorage, PERSONALES_LOCAL); } catch (e) {}
     marcarSesion(false);
-    try { limpiarClaves(sessionStorage, false); } catch (e) {}
+    try { limpiarPersonales(sessionStorage, PERSONALES_SESION); } catch (e) {}
     const F = await app(); await F.auth.signOut();
   }
 
@@ -179,5 +197,5 @@
     return 'Algo falló. Inténtalo otra vez en un momento.';
   }
 
-  window.LA = { app, usuario, estado, entrar, conGoogle, crearFicha, solicitar, salir, restablecer, solicitudes, decidir, motivo };
+  window.LA = { app, usuario, estado, entrar, conGoogle, crearFicha, solicitar, salir, limpiarPersonales: () => { try { limpiarPersonales(localStorage, PERSONALES_LOCAL); limpiarPersonales(sessionStorage, PERSONALES_SESION); } catch (e) {} }, restablecer, solicitudes, decidir, motivo };
 })();
