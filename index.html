@@ -10,10 +10,10 @@
   if (p && (p.estado === 'aprobado' || p.admin === true)) location.replace('tableros.html' + location.search);
   else if (localStorage.getItem('la-estudiante')) location.replace('estudiantes.html?perfil=1');
 } catch (e) {} })();</script>
-<script>document.documentElement.classList.add('js');
-/* El título entra palabra por palabra; si algo falla, a los 2,5 s se muestra igual */
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('escribe'); setTimeout(() => document.documentElement.classList.remove('escribe'), 2500); }</script>
-<script src="assets/i18n.js?v=2026122095"></script>
+<script>document.documentElement.classList.add('js');</script>
+<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('escribe'); setTimeout(() => document.documentElement.classList.remove('escribe'), 6000); }</script>
+<style>.escribe [data-escribir]:not(.escrito) { visibility: hidden; }</style>
+<script src="assets/i18n.js?v=2026122099"></script>
 <title data-i18n="meta.titulo">Lingua's Academy · La clase de mañana ya está lista</title>
 <meta name="description" content="Tableros interactivos para profes de idiomas: abres uno, compartes un enlace y empieza la clase, con actividades, juego y tarea." data-i18n-content="meta.descripcion">
 <meta name="theme-color" content="#111111">
@@ -87,49 +87,98 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 .momento__desc { color: var(--ink-2); }
 
 
-/* Mapa «así funciona» (20-dic-2026, Arley): ocho paradas en un riel; aparecen al bajar */
-.mapa { background: var(--night); color: var(--on-night); }
-.mapa .wrap { display: flex; flex-direction: column; gap: 56px; }
-.mapa__cab { display: flex; flex-direction: column; gap: 16px; align-items: center; text-align: center; max-width: 40em; margin: 0 auto; }
-.mapa__cab .mano { font-size: 32px; color: #FFD27A; }
-.mapa__cab p:not(.mano) { color: var(--on-night-2); }
-.mapa__lista { position: relative; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 72px; }
-.mapa__riel { position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; border-radius: 2px; background: rgba(243,239,230,.14); }
-.mapa__riel span { position: absolute; inset: 0; border-radius: 2px; background: linear-gradient(#8EC1EE, #FFD27A 50%, #7FD3B4); transform-origin: top; transform: scaleY(0); }
-.mapa__e { --c: #8EC1EE; position: relative; display: grid; grid-template-columns: 1fr 72px 1fr; align-items: center; }
-.mapa__e--est { --c: #FFD27A; } .mapa__e--juntos { --c: #7FD3B4; }
-.mapa__n { grid-column: 2; grid-row: 1; justify-self: center; z-index: 1; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #0B1322; font: 700 20px/1 Arial, Helvetica, sans-serif; box-shadow: 0 0 0 8px var(--night); }
-.mapa__txt { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: 10px; text-align: right; align-items: flex-end; padding-right: 16px; }
-.mapa__foto { grid-column: 3; grid-row: 1; margin: 0; padding-left: 16px; }
-.mapa__e:nth-child(odd) .mapa__txt { grid-column: 3; text-align: left; align-items: flex-start; padding: 0 0 0 16px; }
-.mapa__e:nth-child(odd) .mapa__foto { grid-column: 1; padding: 0 16px 0 0; }
-.mapa__quien { margin: 0; display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--c); color: #0B1322; font-weight: 700; font-size: 14px; }
-.mapa__txt h3 { margin: 0; font: 700 26px/1.15 Arial, Helvetica, sans-serif; color: #fff; }
-.mapa__txt p:not(.mapa__quien) { margin: 0; color: var(--on-night-2); max-width: 24em; }
-.mapa__foto img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid rgba(243,239,230,.2); box-shadow: 0 24px 50px -20px rgba(0,0,0,.7); }
-.mapa__foto--cel { display: flex; justify-content: center; }
-.mapa__e:nth-child(odd) .mapa__foto--cel { justify-content: flex-end; } .mapa__e:nth-child(even) .mapa__foto--cel { justify-content: flex-start; }
-.mapa__foto--cel img { width: 220px; border-radius: 26px; border: 8px solid #0d0d0d; }
-.mapa__fin { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; padding: 44px 24px; border-radius: 20px; background: rgba(255,210,122,.1); border: 1.5px solid rgba(255,210,122,.45); }
-.mapa__fin h3 { margin: 0; font: 700 clamp(26px, 2.4vw, 34px)/1.15 Arial, Helvetica, sans-serif; color: #fff; }
-.mapa__fin p { margin: 0; color: var(--on-night-2); max-width: 34em; }
-.mapa__btns { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-/* aparecer al llegar: el número crece, el texto y la imagen suben desde su lado */
-.mapa-js .mapa__e .mapa__n { transform: scale(.4); opacity: 0; transition: transform .5s cubic-bezier(.2,.8,.2,1.3), opacity .3s; }
-.mapa-js .mapa__e .mapa__txt, .mapa-js .mapa__e .mapa__foto, .mapa-js .mapa__fin { opacity: 0; transform: translateY(28px); transition: opacity .6s ease, transform .7s cubic-bezier(.2,.8,.2,1); }
-.mapa-js .mapa__e .mapa__foto { transition-delay: .15s; }
-.mapa-js .mapa__e.esta .mapa__n { transform: none; opacity: 1; }
-.mapa-js .mapa__e.esta .mapa__txt, .mapa-js .mapa__e.esta .mapa__foto, .mapa-js .mapa__fin.esta { opacity: 1; transform: none; }
+/* Portada (20-dic-2026, Arley): piezas reales de una clase que entran una tras otra, ágiles, y se mueven con el mouse */
+.collage { flex: 1 1 540px; }
+.col__in { --mx: 0; --my: 0; position: relative; width: 100%; aspect-ratio: 10 / 7.9; }
+.pz { position: absolute; margin: 0; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 26px 50px -22px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.06);
+  translate: calc(var(--mx) * var(--d) * 1px) calc(var(--my) * var(--d) * 1px); transition: translate .5s cubic-bezier(.2,.8,.2,1); }
+.pz img { display: block; width: 100%; height: auto; }
+.pz--base { left: 4%; top: 9%; width: 70%; z-index: 1; }
+.pz__barra { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: #111; color: #fff; font: 700 13px/1 Arial, Helvetica, sans-serif; }
+.pz__barra i { width: 9px; height: 9px; border-radius: 50%; background: #555; } .pz__barra span { margin-left: 8px; }
+.pz--carta { right: 0; top: 0; width: 42%; z-index: 3; rotate: 2.5deg; border-radius: 10px; }
+.pz--gram { left: 0; bottom: 17%; width: 50%; z-index: 4; rotate: -2deg; }
+.pz--corr { right: 2%; bottom: 2%; width: 50%; z-index: 5; rotate: 1.5deg; }
+.pz--sug { right: 6%; top: 34%; width: 38%; z-index: 4; rotate: -1.5deg; }
+.pz--chip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; font: 700 15px/1 Arial, Helvetica, sans-serif; color: #111; white-space: nowrap; overflow: visible; z-index: 6; }
+.pz--vivo { left: 8%; top: 2%; }
+.pz__punto { width: 10px; height: 10px; border-radius: 50%; background: #43a047; box-shadow: 0 0 0 4px rgba(67,160,71,.2); }
+.pz--bien { left: 6%; bottom: 3%; background: #e8f5e9; color: #1b5e20; }
+.pz--bien b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #2e7d32; color: #fff; font-size: 12px; }
+/* entrada: una pieza cada 180 ms */
+.js .collage .pz { opacity: 0; }
+.collage.entra .pz { animation: pzEntra .6s cubic-bezier(.2,.8,.2,1.15) both; animation-delay: calc(var(--i) * 180ms + 150ms); }
+@keyframes pzEntra { from { opacity: 0; transform: translateY(34px) scale(.9); } to { opacity: 1; transform: none; } }
+@media (max-width: 700px) { .pz--chip { font-size: 13px; padding: 8px 12px; } .pz__barra { font-size: 11px; padding: 6px 9px; } }
+@media (prefers-reduced-motion: reduce) { .js .collage .pz { opacity: 1; } .collage.entra .pz { animation: none; } .pz { transition: none; } }
+/* Mapa «así funciona» (20-dic-2026, Arley): la sección se queda quieta en pantalla y, al bajar,
+   cada paso aparece en el mismo espacio (texto, imagen y avance del camino); al final, la invitación. */
+.mapa { --fondo: #1b1b1b; position: relative; height: 900vh; background: var(--fondo); color: #f3efe6; }
+.mapa__fijo { position: sticky; top: var(--alto-nav, 60px); height: calc(100vh - var(--alto-nav, 60px)); overflow: hidden; display: flex; align-items: center; }
+.mapa__rejilla { width: 100%; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; }
+.mapa__izq { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.mapa__izq .mano { margin: 0; font-size: 28px; color: var(--lb-amarillo, #FFD27A); }
+.mapa__izq .t2 { margin: 0; color: #fff; font-size: clamp(26px, 2.2vw, 34px) !important; }
+.mapa__nodos { position: relative; list-style: none; margin: 4px 0 0; padding: 0; display: flex; justify-content: space-between; }
+.mapa__riel { position: absolute; left: 17px; right: 17px; top: 50%; height: 3px; margin-top: -1.5px; background: rgba(243,239,230,.16); border-radius: 2px; }
+.mapa__riel span { position: absolute; inset: 0; border-radius: 2px; background: linear-gradient(90deg, #8EC1EE, #FFD27A 55%, #7FD3B4); transform-origin: left; transform: scaleX(0); }
+.mapa__nodos li:not(.mapa__riel) { position: relative; }
+.mapa__nodo { --c: #8EC1EE; width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(243,239,230,.3); background: var(--fondo); color: rgba(243,239,230,.7); font: 700 14px/1 Arial, Helvetica, sans-serif; cursor: pointer; transition: background .3s, color .3s, border-color .3s, transform .3s; }
+.mapa__nodo--est { --c: #FFD27A; } .mapa__nodo--juntos { --c: #7FD3B4; }
+.mapa__nodo.hecho { border-color: var(--c); color: var(--c); }
+.mapa__nodo.ahora { background: var(--c); border-color: var(--c); color: #111; transform: scale(1.18); }
+.mapa__nodo:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.mapa__pasos { position: relative; list-style: none; margin: 0; padding: 0; min-height: 210px; }
+.mapa__paso { --c: #8EC1EE; position: absolute; inset: 0 0 auto 0; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; opacity: 0; transform: translateY(26px); pointer-events: none; transition: opacity .45s ease, transform .55s cubic-bezier(.2,.8,.2,1); }
+.mapa__paso--est { --c: #FFD27A; } .mapa__paso--juntos { --c: #7FD3B4; }
+.mapa__paso[aria-current] { opacity: 1; transform: none; pointer-events: auto; }
+.mapa__paso.antes { transform: translateY(-26px); }
+.mapa__quien { margin: 0; padding: 3px 12px; border-radius: 999px; background: var(--c); color: #111; font: 700 14px/1.4 Arial, Helvetica, sans-serif; }
+.mapa__paso h3 { margin: 0; font: 700 clamp(26px, 2.4vw, 36px)/1.12 Arial, Helvetica, sans-serif; color: #fff; }
+.mapa__paso p:not(.mapa__quien) { margin: 0; color: rgba(243,239,230,.82); font-size: 17px; line-height: 1.55; max-width: 30em; }
+.mapa__pista { margin: 0; color: rgba(243,239,230,.55); font-size: 14px; transition: opacity .4s; }
+.mapa.movido .mapa__pista { opacity: 0; }
+/* escena: ventana de navegador con las imágenes que se relevan */
+.mapa__escena { position: relative; min-width: 0; }
+.mapa__ventana { position: relative; border-radius: 14px; overflow: hidden; background: #0f0f10; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(243,239,230,.14); transform: perspective(1600px) rotateY(var(--ry, -5deg)) rotateX(var(--rx, 2deg)); transition: transform .6s cubic-bezier(.2,.8,.2,1), opacity .5s, filter .5s; }
+.mapa__barra { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: #2a2a2c; color: rgba(243,239,230,.6); font: 12px/1 Arial, Helvetica, sans-serif; }
+.mapa__barra i { width: 10px; height: 10px; border-radius: 50%; background: #555; }
+.mapa__barra span { margin-left: 12px; padding: 5px 12px; border-radius: 999px; background: #1b1b1b; }
+.mapa__fotos { position: relative; aspect-ratio: 16 / 9; }
+.mapa__foto { --c: #8EC1EE; position: absolute; inset: 0; margin: 0; opacity: 0; transform: scale(1.06) translateY(18px); transition: opacity .55s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
+.mapa__foto--est { --c: #FFD27A; } .mapa__foto--juntos { --c: #7FD3B4; }
+.mapa__foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.mapa__foto.on { opacity: 1; transform: none; }
+.mapa__foto.antes { transform: scale(.96) translateY(-18px); }
+.mapa__chip { position: absolute; right: 18px; bottom: 18px; padding: 10px 16px; border-radius: 12px; background: #fff; color: #111; font: 700 15px/1 Arial, Helvetica, sans-serif; box-shadow: 0 14px 30px -8px rgba(0,0,0,.45); border-left: 5px solid var(--c); opacity: 0; transform: translateY(14px) scale(.94); transition: opacity .35s .35s, transform .5s .35s cubic-bezier(.2,.8,.2,1.3); }
+.mapa__foto.on .mapa__chip { opacity: 1; transform: none; }
+/* final: la invitación ocupa la escena */
+.mapa__fin { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px; padding: 40px; border-radius: 14px; background: radial-gradient(120% 120% at 0% 0%, rgba(255,210,122,.22), rgba(255,210,122,.05) 60%), #222; border: 1.5px solid rgba(255,210,122,.5); opacity: 0; transform: translateY(30px) scale(.97); pointer-events: none; transition: opacity .5s, transform .6s cubic-bezier(.2,.8,.2,1); }
+.mapa__fin h3 { margin: 0; font: 700 clamp(26px, 2.6vw, 38px)/1.12 Arial, Helvetica, sans-serif; color: #fff; }
+.mapa__fin p { margin: 0; color: rgba(243,239,230,.82); max-width: 30em; }
+.mapa__btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.mapa.final .mapa__fin { opacity: 1; transform: none; pointer-events: auto; }
+.mapa.final .mapa__ventana { opacity: .12; filter: blur(2px); }
+.mapa.final .mapa__paso[aria-current] { opacity: .35; }
 @media (max-width: 860px) {
-  .mapa__lista { gap: 48px; }
-  .mapa__riel { left: 26px; }
-  .mapa__e, .mapa__e:nth-child(n) { grid-template-columns: 52px 1fr; column-gap: 16px; row-gap: 16px; align-items: start; }
-  .mapa__n { grid-column: 1; grid-row: 1; }
-  .mapa__e:nth-child(n) .mapa__txt { grid-column: 2; grid-row: 1; text-align: left; align-items: flex-start; padding: 6px 0 0; }
-  .mapa__e:nth-child(n) .mapa__foto { grid-column: 2; grid-row: 2; padding: 0; justify-content: flex-start; }
-  .mapa__txt h3 { font-size: 22px; }
-  .mapa__foto--cel img { width: 180px; }
+  .mapa { height: 820vh; }
+  .mapa__rejilla { grid-template-columns: 1fr; gap: 18px; align-content: center; }
+  .mapa__izq { display: contents; }
+  .mapa__izq .mano { display: none; }
+  .mapa__izq .t2 { order: 1; font-size: 22px !important; }
+  .mapa__nodos { order: 2; }
+  .mapa__escena { order: 3; }
+  .mapa__pasos { order: 4; min-height: 190px; }
+  .mapa__pista { order: 5; }
+  .mapa__ventana { transform: none; }
+  .mapa__barra { padding: 7px 10px; } .mapa__barra span { display: none; }
+  .mapa__chip { right: 10px; bottom: 10px; padding: 7px 11px; font-size: 13px; }
+  .mapa__paso h3 { font-size: 22px; } .mapa__paso p:not(.mapa__quien) { font-size: 15px; }
+  .mapa__nodo { width: 30px; height: 30px; font-size: 13px; }
+  .mapa__fin { padding: 22px; }
+  .mapa.final .mapa__fin { position: absolute; }
 }
+@media (prefers-reduced-motion: reduce) { .mapa__paso, .mapa__foto, .mapa__chip, .mapa__fin, .mapa__ventana, .mapa__nodo { transition: none !important; } }
 
 /* una clase por dentro */
 .clase { background: var(--card); border-block: 1px solid var(--line); }
@@ -202,6 +251,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 /* aparecer al bajar: una vez, 450 ms, escalonado de a 60 ms (máximo tres pasos) */
 .js [data-ver] { opacity: 0; transform: translateY(28px) scale(.985); transition: opacity 900ms var(--ease-out), transform 1200ms var(--ease-out); }
 .js [data-ver].visto { opacity: 1; transform: none; }
+.js .cierre .wrap > [data-ver]:nth-child(2) { transition-delay: 100ms; } .js .cierre .wrap > [data-ver]:nth-child(3) { transition-delay: 200ms; } .js .cierre .wrap > [data-ver]:nth-child(4) { transition-delay: 300ms; }
 /* en las muestras, el retraso de la entrada no toca la elevación (translate, sombra y borde van sin esperar) */
 .js .muestra[data-ver] { transition: opacity 900ms var(--ease-out), transform 1200ms var(--ease-out), translate var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out), border-color var(--dur-ui) var(--ease-out); }
 .js :is(.momentos, .muestras__lista) > [data-ver]:nth-child(2) { transition-delay: 120ms, 120ms, 0s, 0s, 0s; }
@@ -227,7 +277,6 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 .chip-ui--vivo { animation-delay: 800ms; }
 .nota--1 { animation-delay: 950ms; }
 /* el título entra palabra por palabra: sube un poco y se aclara */
-.escribe #h1:not([data-escrito]) { visibility: hidden; }
 #h1 .palabra { display: inline-block; animation: palabra 900ms var(--ease-out) both; }
 @keyframes palabra { from { opacity: 0; translate: 0 .25em; filter: blur(6px); } }
 /* el pájaro del logo saluda una vez al cargar la portada, cuando ya entró el héroe.
@@ -274,7 +323,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
   .momento { padding: 22px; }
 }
 </style>
-<link rel="stylesheet" href="assets/libro-sitio.css?v=2026122090">
+<link rel="stylesheet" href="assets/libro-sitio.css?v=2026122099">
 <link rel="preload" href="assets/fuentes/inter-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/tipografia.css?v=2026122090">
 </head>
@@ -305,9 +354,9 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
     <div class="hero__formas" aria-hidden="true"><span class="forma--circulo"></span><span class="forma--cuadro"></span><span class="forma--aro"></span><span class="forma--triangulo"></span></div>
     <div class="wrap">
       <div class="hero__text">
-        <p class="mano hero__para" data-i18n="hero.para">para profes de español, inglés y portugués</p>
-        <h1 id="h1" data-i18n-html="hero.titulo">La clase de mañana <em>ya está lista.</em></h1>
-        <p class="hero__lead" data-i18n="hero.lead">Actividades, lectura, un juego y la tarea, en un tablero listo para abrir. Tú te quedas con lo mejor del oficio: conversar con tu estudiante.</p>
+        <p class="mano hero__para" data-i18n="hero.para" data-escribir data-escribir-vel="22">para profes de español, inglés y portugués</p>
+        <h1 id="h1" data-i18n-html="hero.titulo" data-escribir data-escribir-espera="650" data-escribir-vel="40">La clase de mañana <em>ya está lista.</em></h1>
+        <p class="hero__lead" data-i18n="hero.lead" data-escribir data-escribir-espera="1900" data-escribir-vel="12">Actividades, lectura, un juego y la tarea, en un tablero listo para abrir. Tú te quedas con lo mejor del oficio: conversar con tu estudiante.</p>
         <div class="puertas">
           <div class="puerta puerta--profe">
             <p class="mano puerta__quien" data-i18n="hero.puerta_profe">si enseñas</p>
@@ -319,121 +368,96 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
           </div>
         </div>
       </div>
-      <figure class="mesa escena" data-escena>
-        <div class="esc" data-esc>
-          <div class="esc__tablero">
-            <div class="esc__barra"><span class="esc__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="esc__titulo">Español A1 · En el café</span><span class="esc__vivo" data-i18n="esc.prueba">Pruébalo aquí</span></div>
-            <div class="esc__doble">
-              <div class="esc__foto">
-                <img src="https://images.unsplash.com/photo-1753351055117-f24d8baa682e?auto=format&amp;fit=crop&amp;w=700&amp;h=760&amp;q=80" srcset="https://images.unsplash.com/photo-1753351055117-f24d8baa682e?auto=format&amp;fit=crop&amp;w=400&amp;h=434&amp;q=75 400w, https://images.unsplash.com/photo-1753351055117-f24d8baa682e?auto=format&amp;fit=crop&amp;w=700&amp;h=760&amp;q=75 700w, https://images.unsplash.com/photo-1753351055117-f24d8baa682e?auto=format&amp;fit=crop&amp;w=1000&amp;h=1086&amp;q=75 1000w" sizes="(min-width: 1024px) 22vw, (min-width: 700px) 46vw, 92vw" width="700" height="760" alt="Un mesero anota el pedido de dos amigas en un café" data-i18n-alt="esc.foto_alt" fetchpriority="high">
-                <button type="button" class="esc__c" style="--x:76%;--y:18%" aria-expanded="false">1<span class="esc__glosa">el mesero</span></button>
-                <button type="button" class="esc__c" style="--x:79%;--y:50%" aria-expanded="false">2<span class="esc__glosa">la libreta</span></button>
-                <button type="button" class="esc__c" style="--x:40%;--y:40%" aria-expanded="false">3<span class="esc__glosa">la clienta</span></button>
-              </div>
-              <div class="esc__pag">
-                <p class="esc__kicker">EN EL CAFÉ</p>
-                <p class="esc__h"><span class="esc__n">2</span>¿Quién lo dice?</p>
-                <div class="esc__fila"><span>«¿Qué desea?»</span><button type="button" class="esc__op" data-bien>el mesero</button><button type="button" class="esc__op">la clienta</button></div>
-                <div class="esc__fila"><span>«Un tinto, por favor.»</span><button type="button" class="esc__op">el mesero</button><button type="button" class="esc__op" data-bien>la clienta</button></div>
-                <div class="esc__fila"><span>«¿Cuánto es?»</span><button type="button" class="esc__op">el mesero</button><button type="button" class="esc__op" data-bien>la clienta</button></div>
-                <p class="esc__globo">Yo pido un tinto.</p>
-              </div>
-            </div>
-          </div>
+      <figure class="mesa collage" data-collage aria-label="Piezas de una clase en Lingua's Academy" data-i18n-aria="col.aria">
+        <div class="col__in">
+          <div class="pz pz--base" style="--i:0;--d:10"><div class="pz__barra" aria-hidden="true"><i></i><i></i><i></i><span>Español A1 · En el café</span></div><img src="assets/img/portada/foto.jpg?v=1" width="900" height="701" alt="Página del tablero En el café, con una foto y círculos de palabras" data-i18n-alt="col.foto" fetchpriority="high"></div>
+          <div class="pz pz--carta" style="--i:1;--d:26"><img src="assets/img/portada/carta.jpg?v=1" width="900" height="357" alt="La carta del café con precios" data-i18n-alt="col.carta"></div>
+          <div class="pz pz--gram" style="--i:2;--d:34"><img src="assets/img/portada/gramatica.jpg?v=1" width="900" height="187" alt="Recuadro de gramática: para pedir, preguntar y pagar" data-i18n-alt="col.gram"></div>
+          <span class="pz pz--chip pz--vivo" style="--i:3;--d:48"><b class="pz__punto" aria-hidden="true"></b><span data-i18n="col.vivo">Estudiante en línea</span></span>
+          <div class="pz pz--corr" style="--i:4;--d:22"><img src="assets/img/portada/correccion.jpg?v=1" width="900" height="209" alt="Corrección del profe enviada al estudiante" data-i18n-alt="col.corr"></div>
+          <div class="pz pz--sug" style="--i:5;--d:40"><img src="assets/img/portada/sugerido.jpg?v=1" width="900" height="251" alt="El tablero que sigue, sugerido para el estudiante" data-i18n-alt="col.sug"></div>
+          <span class="pz pz--chip pz--bien" style="--i:6;--d:56"><b aria-hidden="true">✓</b><span data-i18n="col.bien">¡Correcto!</span></span>
         </div>
-        <figcaption class="esc__pie" data-i18n="esc.pie">Toca los círculos de la foto y elige quién dice cada frase. Así se ve una clase.</figcaption>
       </figure>
     </div>
   </section>
 
-  <section class="mapa pad" id="en-vivo" aria-labelledby="h-mapa">
-    <div class="wrap">
-      <div class="mapa__cab" data-ver>
-        <p class="mano" data-i18n="mapa.kicker">así funciona</p>
-        <h2 class="t2" id="h-mapa" data-i18n="mapa.titulo">De la idea a la corrección, en ocho pasos</h2>
-        <p data-i18n="mapa.lead">Baja y mira cómo se arma una clase completa, y lo que pasa después.</p>
-      </div>
-      <ol class="mapa__lista" data-mapa>
-        <li class="mapa__riel" aria-hidden="true"><span></span></li>
-        <li class="mapa__e mapa__e--profe" data-mapa-e>
-          <span class="mapa__n" aria-hidden="true">1</span>
-          <div class="mapa__txt">
-            <p class="mapa__quien" data-i18n="mapa.q.profe">Tú</p>
-            <h3 data-i18n="mapa.1.t">Eliges un tablero</h3>
-            <p data-i18n="mapa.1.d">Buscas por nivel, habilidad o idioma de tu estudiante. Cada tablero ya trae fotos, gramática, juego y tarea: no hay nada que imprimir ni que armar.</p>
+  <section class="mapa" id="en-vivo" aria-labelledby="h-mapa" data-mapa>
+    <div class="mapa__fijo">
+      <div class="wrap mapa__rejilla">
+        <div class="mapa__izq">
+          <p class="mano" data-i18n="mapa.kicker">así funciona</p>
+          <h2 class="t2" id="h-mapa" data-i18n="mapa.titulo">De la idea a la corrección, en ocho pasos</h2>
+          <ol class="mapa__nodos" aria-label="Pasos">
+            <li class="mapa__riel" aria-hidden="true"><span></span></li>
+            <li><button type="button" class="mapa__nodo mapa__nodo--profe" data-ir="1" aria-label="Eliges un tablero" data-i18n-aria="mapa.1.t">1</button></li><li><button type="button" class="mapa__nodo mapa__nodo--profe" data-ir="2" aria-label="Abres la sala en vivo" data-i18n-aria="mapa.2.t">2</button></li><li><button type="button" class="mapa__nodo mapa__nodo--est" data-ir="3" aria-label="Tu estudiante entra sin cuenta" data-i18n-aria="mapa.3.t">3</button></li><li><button type="button" class="mapa__nodo mapa__nodo--juntos" data-ir="4" aria-label="Hacen la clase juntos" data-i18n-aria="mapa.4.t">4</button></li><li><button type="button" class="mapa__nodo mapa__nodo--profe" data-ir="5" aria-label="Le dejas la tarea" data-i18n-aria="mapa.5.t">5</button></li><li><button type="button" class="mapa__nodo mapa__nodo--est" data-ir="6" aria-label="Practica desde donde esté" data-i18n-aria="mapa.6.t">6</button></li><li><button type="button" class="mapa__nodo mapa__nodo--profe" data-ir="7" aria-label="Revisas y corriges" data-i18n-aria="mapa.7.t">7</button></li><li><button type="button" class="mapa__nodo mapa__nodo--est" data-ir="8" aria-label="Lee tu corrección, y tú sigues" data-i18n-aria="mapa.8.t">8</button></li>
+          </ol>
+          <ol class="mapa__pasos" aria-live="polite">
+            <li class="mapa__paso mapa__paso--profe" data-paso="1" aria-current="step">
+              <p class="mapa__quien" data-i18n="mapa.q.profe">Tú</p>
+              <h3 data-i18n="mapa.1.t">Eliges un tablero</h3>
+              <p data-i18n="mapa.1.d">Buscas por nivel, habilidad o idioma de tu estudiante. Cada tablero ya trae fotos, gramática, juego y tarea: no hay nada que imprimir ni que armar.</p>
+            </li>
+            <li class="mapa__paso mapa__paso--profe" data-paso="2">
+              <p class="mapa__quien" data-i18n="mapa.q.profe">Tú</p>
+              <h3 data-i18n="mapa.2.t">Abres la sala en vivo</h3>
+              <p data-i18n="mapa.2.d">Un clic y copias el enlace. Lo pegas en el chat de tu clase, en Zoom, Meet o WhatsApp.</p>
+            </li>
+            <li class="mapa__paso mapa__paso--est" data-paso="3">
+              <p class="mapa__quien" data-i18n="mapa.q.est">Tu estudiante</p>
+              <h3 data-i18n="mapa.3.t">Tu estudiante entra sin cuenta</h3>
+              <p data-i18n="mapa.3.d">Abre el enlace y ya está dentro. Cuando tú pasas de página, su pantalla pasa contigo.</p>
+            </li>
+            <li class="mapa__paso mapa__paso--juntos" data-paso="4">
+              <p class="mapa__quien" data-i18n="mapa.q.juntos">Los dos</p>
+              <h3 data-i18n="mapa.4.t">Hacen la clase juntos</h3>
+              <p data-i18n="mapa.4.d">Tú conduces; tu estudiante toca, escribe y habla. Cada respuesta se pinta de verde o de rojo, y tú explicas el porqué.</p>
+            </li>
+            <li class="mapa__paso mapa__paso--profe" data-paso="5">
+              <p class="mapa__quien" data-i18n="mapa.q.profe">Tú</p>
+              <h3 data-i18n="mapa.5.t">Le dejas la tarea</h3>
+              <p data-i18n="mapa.5.d">Eliges a tu estudiante y el tablero, y le mandas el enlace de la práctica. Ves al momento qué falta por entregar.</p>
+            </li>
+            <li class="mapa__paso mapa__paso--est" data-paso="6">
+              <p class="mapa__quien" data-i18n="mapa.q.est">Tu estudiante</p>
+              <h3 data-i18n="mapa.6.t">Practica desde donde esté</h3>
+              <p data-i18n="mapa.6.d">Ejercicios cortos que se corrigen solos, en el computador o en el celular. Al final escribe, graba un audio y te lo entrega.</p>
+            </li>
+            <li class="mapa__paso mapa__paso--profe" data-paso="7">
+              <p class="mapa__quien" data-i18n="mapa.q.profe">Tú</p>
+              <h3 data-i18n="mapa.7.t">Revisas y corriges</h3>
+              <p data-i18n="mapa.7.d">Ves cada error, lees lo que escribió y escuchas su voz. Le dejas tu corrección en un minuto.</p>
+            </li>
+            <li class="mapa__paso mapa__paso--est" data-paso="8">
+              <p class="mapa__quien" data-i18n="mapa.q.est">Tu estudiante</p>
+              <h3 data-i18n="mapa.8.t">Lee tu corrección, y tú sigues</h3>
+              <p data-i18n="mapa.8.d">Tu estudiante la encuentra en su perfil. A ti la ficha te sugiere el tablero que sigue para la próxima clase.</p>
+            </li>
+          </ol>
+          <p class="mapa__pista" data-i18n="mapa.lead">Baja despacio: en este mismo espacio vas a ver una clase completa, paso a paso.</p>
+        </div>
+        <div class="mapa__escena">
+          <div class="mapa__ventana">
+            <div class="mapa__barra" aria-hidden="true"><i></i><i></i><i></i><span>linguasacademy.github.io</span></div>
+            <div class="mapa__fotos">
+              <figure class="mapa__foto mapa__foto--profe" data-foto="1" class="on"><img src="assets/img/mapa/1-tablero.jpg?v=2" width="1440" height="810" loading="lazy" decoding="async" alt="El catálogo de tableros, con filtros por nivel y habilidad" data-i18n-alt="mapa.1.alt"><span class="mapa__chip" data-i18n="mapa.1.chip">De A1 a C2</span></figure>
+              <figure class="mapa__foto mapa__foto--profe" data-foto="2"><img src="assets/img/mapa/2-sala.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="El tablero En el café con la sala en vivo abierta" data-i18n-alt="mapa.2.alt"><span class="mapa__chip" data-i18n="mapa.2.chip">Enlace copiado</span></figure>
+              <figure class="mapa__foto mapa__foto--est" data-foto="3"><img src="assets/img/mapa/3-entra.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="La pantalla del estudiante, que sigue al profe" data-i18n-alt="mapa.3.alt"><span class="mapa__chip" data-i18n="mapa.3.chip">Estudiante en línea</span></figure>
+              <figure class="mapa__foto mapa__foto--juntos" data-foto="4"><img src="assets/img/mapa/4-clase.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="Una página del tablero con foto, círculos de palabras y ejercicios" data-i18n-alt="mapa.4.alt"><span class="mapa__chip" data-i18n="mapa.4.chip">¡Correcto!</span></figure>
+              <figure class="mapa__foto mapa__foto--profe" data-foto="5"><img src="assets/img/mapa/5-tarea.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="La pestaña Tareas con una tarea creada" data-i18n-alt="mapa.5.alt"><span class="mapa__chip" data-i18n="mapa.5.chip">Tarea creada</span></figure>
+              <figure class="mapa__foto mapa__foto--est" data-foto="6"><img src="assets/img/mapa/6-practica.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="Un repaso de la práctica en la pantalla del estudiante" data-i18n-alt="mapa.6.alt"><span class="mapa__chip" data-i18n="mapa.6.chip">Tarea entregada</span></figure>
+              <figure class="mapa__foto mapa__foto--profe" data-foto="7"><img src="assets/img/mapa/7-revision.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="La ficha del estudiante con errores, audio y corrección" data-i18n-alt="mapa.7.alt"><span class="mapa__chip" data-i18n="mapa.7.chip">Corrección enviada</span></figure>
+              <figure class="mapa__foto mapa__foto--est" data-foto="8"><img src="assets/img/mapa/8-sigue.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="La ficha del estudiante con la corrección enviada y el tablero que sigue" data-i18n-alt="mapa.8.alt"><span class="mapa__chip" data-i18n="mapa.8.chip">El que sigue: A2</span></figure>
+            </div>
           </div>
-          <figure class="mapa__foto"><img src="assets/img/mapa/1-tablero.jpg?v=1" width="1200" height="675" loading="lazy" decoding="async" alt="El catálogo de tableros, con filtros por nivel y habilidad" data-i18n-alt="mapa.1.alt"></figure>
-        </li>
-        <li class="mapa__e mapa__e--profe" data-mapa-e>
-          <span class="mapa__n" aria-hidden="true">2</span>
-          <div class="mapa__txt">
-            <p class="mapa__quien" data-i18n="mapa.q.profe">Tú</p>
-            <h3 data-i18n="mapa.2.t">Abres la sala en vivo</h3>
-            <p data-i18n="mapa.2.d">Un clic y copias el enlace. Lo pegas en el chat de tu clase, en Zoom, Meet o WhatsApp.</p>
+          <div class="mapa__fin" data-fin>
+            <h3 data-i18n="mapa.fin_t">Tu próxima clase puede estar lista hoy.</h3>
+            <p data-i18n="mapa.fin_d">Crea tu cuenta de profe con Google, en un paso. Cuando la aprobemos, abres todos los tableros, gratis.</p>
+            <div class="mapa__btns">
+              <a class="btn btn--primary" href="entrar.html#crear"><span data-i18n="mapa.fin_cta">Crear mi cuenta de profe</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+              <a class="btn btn--secondary" href="#muestras" data-i18n="mapa.fin_cta2">Probar un tablero</a>
+            </div>
           </div>
-          <figure class="mapa__foto"><img src="assets/img/mapa/2-sala.jpg?v=1" width="1200" height="675" loading="lazy" decoding="async" alt="El tablero En el café con la sala en vivo abierta" data-i18n-alt="mapa.2.alt"></figure>
-        </li>
-        <li class="mapa__e mapa__e--est" data-mapa-e>
-          <span class="mapa__n" aria-hidden="true">3</span>
-          <div class="mapa__txt">
-            <p class="mapa__quien" data-i18n="mapa.q.est">Tu estudiante</p>
-            <h3 data-i18n="mapa.3.t">Tu estudiante entra sin cuenta</h3>
-            <p data-i18n="mapa.3.d">Abre el enlace y ya está dentro. Cuando tú pasas de página, su pantalla pasa contigo.</p>
-          </div>
-          <figure class="mapa__foto"><img src="assets/img/mapa/3-entra.jpg?v=1" width="1200" height="675" loading="lazy" decoding="async" alt="La pantalla del estudiante, que sigue al profe" data-i18n-alt="mapa.3.alt"></figure>
-        </li>
-        <li class="mapa__e mapa__e--juntos" data-mapa-e>
-          <span class="mapa__n" aria-hidden="true">4</span>
-          <div class="mapa__txt">
-            <p class="mapa__quien" data-i18n="mapa.q.juntos">Los dos</p>
-            <h3 data-i18n="mapa.4.t">Hacen la clase juntos</h3>
-            <p data-i18n="mapa.4.d">Tú conduces; tu estudiante toca, escribe y habla. Cada respuesta se pinta de verde o de rojo, y tú explicas el porqué.</p>
-          </div>
-          <figure class="mapa__foto"><img src="assets/img/mapa/4-clase.jpg?v=1" width="1200" height="675" loading="lazy" decoding="async" alt="Una página del tablero con foto, círculos de palabras y ejercicios" data-i18n-alt="mapa.4.alt"></figure>
-        </li>
-        <li class="mapa__e mapa__e--profe" data-mapa-e>
-          <span class="mapa__n" aria-hidden="true">5</span>
-          <div class="mapa__txt">
-            <p class="mapa__quien" data-i18n="mapa.q.profe">Tú</p>
-            <h3 data-i18n="mapa.5.t">Le dejas la tarea</h3>
-            <p data-i18n="mapa.5.d">Eliges a tu estudiante y el tablero, y le mandas el enlace de la práctica. Ves al momento qué falta por entregar.</p>
-          </div>
-          <figure class="mapa__foto"><img src="assets/img/mapa/5-tarea.jpg?v=1" width="1200" height="675" loading="lazy" decoding="async" alt="La pestaña Tareas con una tarea creada" data-i18n-alt="mapa.5.alt"></figure>
-        </li>
-        <li class="mapa__e mapa__e--est" data-mapa-e>
-          <span class="mapa__n" aria-hidden="true">6</span>
-          <div class="mapa__txt">
-            <p class="mapa__quien" data-i18n="mapa.q.est">Tu estudiante</p>
-            <h3 data-i18n="mapa.6.t">Practica desde el celular</h3>
-            <p data-i18n="mapa.6.d">Ejercicios cortos, uno por pantalla, que se corrigen solos. Al final escribe, graba un audio y te lo entrega.</p>
-          </div>
-          <figure class="mapa__foto mapa__foto--cel"><img src="assets/img/mapa/6-practica.jpg?v=1" width="390" height="700" loading="lazy" decoding="async" alt="La práctica en un celular" data-i18n-alt="mapa.6.alt"></figure>
-        </li>
-        <li class="mapa__e mapa__e--profe" data-mapa-e>
-          <span class="mapa__n" aria-hidden="true">7</span>
-          <div class="mapa__txt">
-            <p class="mapa__quien" data-i18n="mapa.q.profe">Tú</p>
-            <h3 data-i18n="mapa.7.t">Revisas y corriges</h3>
-            <p data-i18n="mapa.7.d">Ves cada error, lees lo que escribió y escuchas su voz. Le dejas tu corrección en un minuto.</p>
-          </div>
-          <figure class="mapa__foto"><img src="assets/img/mapa/7-revision.jpg?v=1" width="1200" height="675" loading="lazy" decoding="async" alt="La ficha del estudiante con errores, audio y corrección" data-i18n-alt="mapa.7.alt"></figure>
-        </li>
-        <li class="mapa__e mapa__e--est" data-mapa-e>
-          <span class="mapa__n" aria-hidden="true">8</span>
-          <div class="mapa__txt">
-            <p class="mapa__quien" data-i18n="mapa.q.est">Tu estudiante</p>
-            <h3 data-i18n="mapa.8.t">Lee tu corrección y sigue</h3>
-            <p data-i18n="mapa.8.d">La encuentra en su perfil. Y la ficha te sugiere el tablero que sigue para la próxima clase.</p>
-          </div>
-          <figure class="mapa__foto mapa__foto--cel"><img src="assets/img/mapa/8-correccion.jpg?v=1" width="390" height="700" loading="lazy" decoding="async" alt="El perfil del estudiante con la corrección del profe" data-i18n-alt="mapa.8.alt"></figure>
-        </li>
-      </ol>
-      <div class="mapa__fin" data-mapa-e>
-        <h3 data-i18n="mapa.fin_t">Tu próxima clase puede estar lista hoy.</h3>
-        <p data-i18n="mapa.fin_d">Crea tu cuenta de profe con Google, en un paso. Cuando la aprobemos, abres todos los tableros, gratis.</p>
-        <div class="mapa__btns">
-          <a class="btn btn--primary" href="entrar.html#crear"><span data-i18n="mapa.fin_cta">Crear mi cuenta de profe</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-          <a class="btn btn--secondary" href="#muestras" data-i18n="mapa.fin_cta2">Probar un tablero</a>
         </div>
       </div>
     </div>
@@ -529,10 +553,10 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 
   <section class="cierre pad" aria-labelledby="h-cierre">
     <div class="wrap">
-      <p class="mano" data-i18n="cierre.mano">¿te gustó lo que viste?</p>
-      <h2 id="h-cierre" data-i18n="cierre.titulo">Entra y usa cada tablero completo, gratis.</h2>
-      <p class="lead" data-i18n="cierre.lead">Con tu cuenta guardas a tus estudiantes, les mandas tareas y ves cómo avanza cada uno.</p>
-      <div class="cierre__cta">
+      <p class="mano" data-ver data-i18n="cierre.mano">¿te gustó lo que viste?</p>
+      <h2 id="h-cierre" data-ver data-i18n="cierre.titulo">Entra y usa cada tablero completo, gratis.</h2>
+      <p class="lead" data-ver data-i18n="cierre.lead">Con tu cuenta guardas a tus estudiantes, les mandas tareas y ves cómo avanza cada uno.</p>
+      <div class="cierre__cta" data-ver>
         <a class="btn btn--primary" href="entrar.html" data-cuenta-cierre><span data-i18n="cierre.cta">Entrar con Google</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </div>
     </div>
@@ -548,6 +572,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 </footer>
 
 <script src="assets/catalogo.js?v=2026122065" defer></script>
+<script src="assets/escribir.js?v=2026122002"></script>
 <script src="assets/site.js?v=2026120101"></script>
 <script src="assets/fb.js?v=2026111802"></script>
 <script src="assets/auth.js?v=2026122010"></script>
@@ -555,58 +580,28 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 (() => {
   'use strict';
 
-  /* Portada (20-dic-2026, Arley: la escena animada «parece un video más»): un pedazo de tablero
-     que el visitante prueba. Nada se mueve solo; los círculos muestran su palabra y la respuesta
-     se pinta verde o roja, como en clase. */
+  /* Portada (20-dic-2026, Arley): las piezas entran una tras otra y siguen al mouse (parallax) */
   (() => {
-    const esc = document.querySelector('[data-esc]');
-    if (!esc) return;
-    esc.querySelectorAll('.esc__c').forEach(c => c.addEventListener('click', () => {
-      const abrir = c.getAttribute('aria-expanded') !== 'true';
-      esc.querySelectorAll('.esc__c').forEach(o => o.setAttribute('aria-expanded', 'false'));
-      c.setAttribute('aria-expanded', String(abrir));
-    }));
-    esc.querySelectorAll('.esc__op').forEach(o => o.addEventListener('click', () => {
-      o.parentElement.querySelectorAll('.esc__op').forEach(x => x.classList.remove('bien', 'mal'));
-      o.classList.add(o.hasAttribute('data-bien') ? 'bien' : 'mal');
-    }));
+    const col = document.querySelector('[data-collage]'); if (!col) return;
+    const inn = col.querySelector('.col__in');
+    setTimeout(() => col.classList.add('entra'), 30);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const hero = col.closest('.hero') || col;
+    hero.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      const r = col.getBoundingClientRect();
+      inn.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5).toFixed(3));
+      inn.style.setProperty('--my', ((e.clientY - r.top) / r.height - .5).toFixed(3));
+    });
+    hero.addEventListener('pointerleave', () => { inn.style.setProperty('--mx', 0); inn.style.setProperty('--my', 0); });
   })();
 
-  /* El título entra palabra por palabra (después de que i18n.js ponga el texto del idioma).
-     El lector de pantalla lee el título entero (copia oculta); las palabras van con aria-hidden.
-     Si luego cambia el idioma, i18n.js reemplaza el contenido y el título queda quieto. */
-  const escribir = () => {
-    const h = document.getElementById('h1');
-    if (!document.documentElement.classList.contains('escribe')) { h.setAttribute('data-escrito', ''); return; }
-    const vista = h.cloneNode(true);
-    let i = 0;
-    const partir = n => [...n.childNodes].forEach(c => {
-      if (c.nodeType !== 3) return partir(c);
-      const f = document.createDocumentFragment();
-      c.textContent.split(/(\s+)/).forEach(p => {
-        if (!p) return;
-        if (/^\s+$/.test(p)) return f.append(' ');
-        const w = document.createElement('span'); w.className = 'palabra'; w.textContent = p;
-        w.style.animationDelay = (200 + i++ * 110) + 'ms';
-        f.append(w);
-      });
-      c.replaceWith(f);
-    });
-    partir(vista);
-    const oculto = document.createElement('span'); oculto.className = 'visually-hidden'; oculto.innerHTML = h.innerHTML;
-    const palabras = document.createElement('span'); palabras.setAttribute('aria-hidden', 'true');
-    palabras.append(...vista.childNodes);
-    h.replaceChildren(oculto, palabras);
-    h.setAttribute('data-escrito', '');
-  };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', escribir); else escribir();
 
   /* Las secciones aparecen al bajar (la clase .js ya está puesta desde el <head>) */
   const vistos = document.querySelectorAll('[data-ver]');
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-    vistos.forEach(el => io.observe(el));
-  } else vistos.forEach(el => el.classList.add('visto'));
+  const ioVer = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); ioVer.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
+  const observarVer = el => { if (ioVer) ioVer.observe(el); else el.classList.add('visto'); };
+  vistos.forEach(observarVer);
 
   /* Qué niveles hay y cuáles faltan, según el catálogo (respuesta de la FAQ).
      Sin catálogo quedan los textos fijos de la página (respaldo). */
@@ -633,20 +628,46 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
 
   document.addEventListener('la:idioma', niveles);
 
-  /* Mapa «así funciona» (20-dic-2026, Arley): cada parada aparece al llegar a ella con el scroll
-     y el riel se va llenando. Con «reducir movimiento» todo se ve de una vez. */
+  /* Mapa «así funciona» (20-dic-2026, Arley): la sección queda fija y el scroll elige el paso.
+     900vh de recorrido: 8 tramos de paso y uno final con la invitación. Inclinación suave con el mouse. */
   (() => {
-    const lista = document.querySelector('[data-mapa]'); if (!lista) return;
-    const paradas = [...document.querySelectorAll('[data-mapa-e]')], riel = lista.querySelector('.mapa__riel span');
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { paradas.forEach(e => e.classList.add('esta')); riel.style.transform = 'scaleY(1)'; return; }
-    document.documentElement.classList.add('mapa-js');
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('esta'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -18% 0px' });
-    paradas.forEach(e => io.observe(e));
-    let pend = false;
-    const llenar = () => { pend = false; const r = lista.getBoundingClientRect(), v = innerHeight * .6;
-      riel.style.transform = 'scaleY(' + Math.max(0, Math.min(1, (v - r.top) / r.height)).toFixed(3) + ')'; };
-    addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(llenar); } }, { passive: true });
-    addEventListener('resize', llenar); llenar();
+    const sec = document.querySelector('[data-mapa]'); if (!sec || typeof sec.getBoundingClientRect !== 'function') return;
+    const pasos = [...sec.querySelectorAll('[data-paso]')], fotos = [...sec.querySelectorAll('[data-foto]')], nodos = [...sec.querySelectorAll('[data-ir]')];
+    const riel = sec.querySelector('.mapa__riel span'), ven = sec.querySelector('.mapa__ventana');
+    const N = pasos.length; let actual = 0, pend = false;
+    const alto = () => { const nav = document.querySelector('.nav, header'); const h = nav ? nav.getBoundingClientRect().height : 60; sec.style.setProperty('--alto-nav', h + 'px'); return h; };
+    const pintar = n => {   /* n: 1..N, o N+1 = final */
+      if (n === actual) return; actual = n;
+      const k = Math.min(n, N);
+      pasos.forEach((p, i) => { const s = i + 1; if (s === k) p.setAttribute('aria-current', 'step'); else p.removeAttribute('aria-current'); p.classList.toggle('antes', s < k); });
+      fotos.forEach((f, i) => { const s = i + 1; f.classList.toggle('on', s === k); f.classList.toggle('antes', s < k); });
+      nodos.forEach((b, i) => { const s = i + 1; b.classList.toggle('hecho', s < k || n > N); b.classList.toggle('ahora', s === k && n <= N); });
+      riel.style.transform = 'scaleX(' + ((n > N ? N : k) - 1) / (N - 1) + ')';
+      sec.classList.toggle('final', n > N);
+      const img = fotos[Math.min(k, N - 1)] && fotos[Math.min(k, N - 1)].querySelector('img'); if (img) img.loading = 'eager';
+    };
+    const medir = () => {
+      pend = false;
+      const r = sec.getBoundingClientRect(), nav = alto(), recorrido = sec.offsetHeight - (innerHeight - nav);
+      const p = Math.max(0, Math.min(.9999, (nav - r.top) / recorrido));
+      sec.classList.toggle('movido', p > .02);
+      pintar(Math.floor(p * (N + 1)) + 1);
+    };
+    addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(medir); } }, { passive: true });
+    addEventListener('resize', medir);
+    nodos.forEach((b, i) => b.addEventListener('click', () => {
+      const nav = alto(), recorrido = sec.offsetHeight - (innerHeight - nav);
+      scrollTo({ top: sec.offsetTop - nav + recorrido * (i + .5) / (N + 1), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }));
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      sec.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse') return;
+        const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+        ven.style.setProperty('--ry', (-5 + x * 8).toFixed(2) + 'deg'); ven.style.setProperty('--rx', (2 - y * 5).toFixed(2) + 'deg');
+      });
+    }
+    document.addEventListener('la:idioma', () => { const n = actual; actual = 0; pintar(n || 1); });
+    medir();
   })();
 
   /* Tableros de muestra: los del catálogo (uno por nivel); cada tarjeta lleva a SU tablero dentro del catálogo (UX-03) */
@@ -660,7 +681,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
     const vistos = new Set();
     const lista = C.filter(x => x.idioma === 'es' && !vistos.has(x.nivel) && vistos.add(x.nivel)).slice(0, 6);
     ul.replaceChildren(...lista.map(x => {
-      const li = document.createElement('li'); li.className = 'muestra visto'; li.dataset.nivel = x.nivel;
+      const li = document.createElement('li'); li.className = 'muestra'; li.setAttribute('data-ver', ''); li.dataset.nivel = x.nivel;
       const nota = lang === 'en' ? (x.notaEn || x.nota) : lang === 'pt' ? (x.notaPt || x.nota) : x.nota;
       const foto = x.foto ? '<img src="' + x.foto + '?auto=format&amp;fit=crop&amp;w=800&amp;h=600&amp;q=70" width="800" height="600" loading="lazy" alt="">' : '';
       li.innerHTML = '<div class="muestra__foto">' + foto + '<span class="muestra__nivel"></span></div>' +
@@ -674,6 +695,8 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.document
       const a = li.querySelector('a'); a.href = en('tableros.html?nivel=' + x.nivel + '#t-' + String(x.archivo || '').replace(/\.html$/, '')); a.textContent = t('muestras.cta', 'Probar este tablero');
       return li;
     }));
+    const ya = ul.dataset.pintado; ul.dataset.pintado = '1';
+    ul.querySelectorAll('.muestra').forEach(li => ya ? li.classList.add('visto') : observarVer(li));
   }
   addEventListener('DOMContentLoaded', muestras);
   document.addEventListener('la:idioma', muestras);

@@ -318,41 +318,6 @@ html:not([data-sesion]) [data-solo-con-sesion] { display: none !important; }
 .panel .tb__acc .btn--peligro-t { margin-left: 8px; }
 .panel .tk__pt .chip { margin-left: 4px; }
 .panel .tb--sug .tb__acc { flex-wrap: wrap; }
-/* ---------- Portada: pedazo de tablero para probar (20 dic. 2026) ---------- */
-.hero .escena { background: radial-gradient(120% 90% at 30% 20%, #3a3a3c 0%, #232325 70%); display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 30px 26px 22px; }
-.esc { position: relative; flex: 1; display: flex; min-height: 400px; }
-.esc__tablero { flex: 1; background: #fff; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 30px 60px rgba(0,0,0,.45); }
-.esc__barra { display: flex; align-items: center; gap: 10px; background: #111; color: #fff; font: 700 13px/1 var(--font-ui, Arial, Helvetica, sans-serif); padding: 10px 12px; }
-.esc__dots { display: flex; gap: 5px; } .esc__dots i { width: 9px; height: 9px; border-radius: 50%; background: #555; }
-.esc__titulo { flex: 1; }
-.esc__vivo { padding: 4px 10px; border-radius: 999px; background: var(--lb-amarillo); color: var(--lb-tinta); }
-.esc__doble { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 0; border-top: 5px solid var(--lb-amarillo); }
-.esc__foto { position: relative; overflow: hidden; }
-.esc__foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.esc__c { position: absolute; left: var(--x); top: var(--y); width: 32px; height: 32px; margin: -16px 0 0 -16px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
-  background: var(--lb-azul); color: #fff; font: 700 15px/32px var(--font-ui, Arial, Helvetica, sans-serif); box-shadow: 0 0 0 3px #fff, 0 3px 8px rgba(0,0,0,.35); transition: background .2s, color .2s; }
-.esc__c:hover, .esc__c[aria-expanded="true"] { background: #fff; color: var(--lb-azul); }
-.esc__c:focus-visible { outline: 3px solid var(--lb-amarillo); outline-offset: 3px; }
-.esc__glosa { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); white-space: nowrap; background: #fff; color: var(--lb-tinta);
-  font: 700 15px/1 var(--font-ui, Arial, Helvetica, sans-serif); padding: 8px 11px; border-radius: 6px; box-shadow: 0 6px 16px rgba(0,0,0,.3); opacity: 0; pointer-events: none; transition: opacity .2s; }
-.esc__c[aria-expanded="true"] .esc__glosa { opacity: 1; }
-.esc__c[style*="--x:79%"] .esc__glosa, .esc__c[style*="--x:76%"] .esc__glosa { left: auto; right: -8px; transform: none; }
-.esc__pag { padding: 16px; display: flex; flex-direction: column; gap: 12px; font: 15px/1.3 var(--font-ui, Arial, Helvetica, sans-serif); color: var(--lb-tinta); }
-.esc__kicker { margin: 0; color: var(--lb-azul); font-weight: 700; font-size: 13px; letter-spacing: .06em; }
-.esc__h { margin: 0; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-.esc__n { width: 22px; height: 22px; border-radius: 50%; background: #43a047; color: #fff; display: grid; place-items: center; font-size: 12px; }
-.esc__fila { display: grid; grid-template-columns: 1fr; gap: 6px; }
-.esc__fila > span { grid-column: 1 / -1; }
-.esc__fila { grid-template-columns: auto auto 1fr; }
-.esc__op { font: 14px/1 var(--font-ui, Arial, Helvetica, sans-serif); color: var(--lb-tinta); background: #fff; border: 1.5px solid #cfd8dc; border-radius: 999px; padding: 7px 12px; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
-.esc__op:hover { border-color: var(--lb-azul); }
-.esc__op.bien { background: #e8f5e9; border-color: #2e7d32; color: #1b5e20; }
-.esc__op.mal { background: #fdecea; border-color: #c62828; color: #b71c1c; }
-.esc__globo { margin: auto 0 0; align-self: flex-start; border: 2px solid #b5cc5c; border-radius: 14px; padding: 7px 13px; }
-.esc__pie { margin: 0; color: #ddd; font-size: 15px; text-align: center; }
-@media (max-width: 899px) { .hero .escena { padding: 20px 14px 16px; } .esc { min-height: 360px; } }
-@media (max-width: 560px) { .esc__doble { grid-template-columns: 1fr; grid-template-rows: 220px auto; } .esc__globo { display: none; } }
-.esc__c[style*="--x:79%"] .esc__glosa { bottom: auto; top: calc(100% + 10px); }
 /* rúbrica sencilla de la corrección (auditoría PED-08): criterio a la izquierda, tres niveles en pastilla */
 .panel .rub { margin: 0; padding: 8px 0 0; border: 0; display: grid; gap: 6px; }
 .panel .rub legend { padding: 0; font: 700 13px/1.3 var(--font-ui, Arial, Helvetica, sans-serif); color: var(--lb-tinta); opacity: .8; }
@@ -403,4 +368,4 @@ body:not(.pr-libro) > main { min-height: calc(100svh - var(--barra) - 32px); }
 }
 /* Mapa «así funciona» con la piel de libro (20 dic. 2026) */
 .mapa { background: #1b1b1b; --night: #1b1b1b; }
-.mapa .mapa__cab .mano.mano { color: var(--lb-amarillo) !important; }
+.mapa .mapa__izq .mano.mano { color: var(--lb-amarillo) !important; }
