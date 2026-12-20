@@ -1,7 +1,8 @@
 /* fila-profe.js · Lingua's Academy
    Fila de arriba del lado profe (tableros.html, panel.html, admin.html), pedida por Arley el 19-dic-2026:
-   Tableros · Estudiantes · Avance · Tareas (· Solicitudes, solo administración). Marca con aria-current
-   la pestaña de la página o del hash (#e=… es Estudiantes, #t=… es Tareas, #agenda es Avance). */
+   Inicio · Tableros · Estudiantes · Tareas (· Solicitudes, solo administración). Avance pasó a Estudiantes
+   (revisión del 20-dic-2026). Marca con aria-current la pestaña de la página o del hash
+   (#e=… y #avance son Estudiantes, #t=… es Tareas, sin hash es Inicio). */
 (() => {
   'use strict';
   const pagina = (location.pathname.split('/').pop() || '').replace('.html', '');
@@ -10,8 +11,8 @@
     if (pagina === 'admin') return 'solicitudes';
     const h = location.hash || '';
     if (/^#(t=|tareas$)/.test(h)) return 'tareas';
-    if (/^#(avance|agenda)$/.test(h)) return 'avance';
-    return 'estudiantes';
+    if (/^#(e=|estudiantes$|avance$|agenda$)/.test(h)) return 'estudiantes';
+    return 'inicio';
   };
   const marcar = () => {
     const a = actual();

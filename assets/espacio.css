@@ -286,3 +286,76 @@ a.grupo__nombre:hover { text-decoration: underline; text-underline-offset: 4px; 
   .fi__ajustes select { appearance: none; border: 0; background: none; padding: 0; }
   a.stat { text-decoration: none; color: inherit; }
 }
+
+/* =====================================================================
+   Revisión de los perfiles (20-dic-2026): Inicio, filtros de Estudiantes,
+   ficha en pestañas con ruta visible y Tareas en cuatro vistas.
+   Misma identidad: Arial, amarillo y azul del libro.
+   ===================================================================== */
+.stats--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 759px) { .stats--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .stats--3 .stat { padding: 12px 10px; } .stats--3 .stat--ir { padding-right: 10px; } .stats--3 .stat--ir svg { display: none; } }
+.enlace-btn { justify-self: start; display: inline-flex; align-items: center; gap: 4px; padding: 6px 0; border: 0; background: none;
+  font: 700 15px/1.2 Arial, Helvetica, sans-serif; color: var(--lb-azul, #1565c0); cursor: pointer; text-decoration: none; }
+.enlace-btn .ico { width: 16px; height: 16px; }
+@media (hover: hover) and (pointer: fine) { .enlace-btn:hover span { text-decoration: underline; } }
+.ini-vacio { justify-items: start; max-width: 640px; }
+.ini-vacio__t { font: 700 22px/1.2 Arial, Helvetica, sans-serif; margin: 0; }
+.tbs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.tb > .avatar { width: 40px; height: 40px; font-size: 14px; }
+
+/* Estudiantes: buscador y filtros */
+.al-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.al-filtros__q { position: relative; flex: 1 1 220px; min-width: 0; }
+.al-filtros__q .ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.al-filtros__q input { width: 100%; min-height: 42px; padding: 0 12px 0 38px; font: 400 16px/1.2 Arial, Helvetica, sans-serif; border: 1.5px solid #b8c4cc; border-radius: 6px; background: #f5f9fc; }
+.al-filtros__q input:focus { outline: none; border-color: var(--en); box-shadow: 0 0 0 3px rgba(43, 110, 155, .18); }
+.al-filtros select { min-height: 42px; font-size: 15px; }
+.al-filtros .campo-mini { flex: 0 0 auto; }
+@media (max-width: 639px) { .al-filtros .campo-mini { flex: 1 1 40%; } .al-filtros .seg, .te-seg { flex-wrap: wrap; border-radius: 18px; } }
+.al__item { position: relative; display: grid; }
+.al__item:has(.al__seguir) .al__card { padding-bottom: 62px; }
+.al__seguir { position: absolute; left: 76px; bottom: 14px; }
+.al__datos .muted { color: var(--muted); }
+
+/* ficha: ruta, pestañas internas y notas */
+.ruta ol { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; padding: 0; font: 400 15px/1.3 Arial, Helvetica, sans-serif; color: var(--muted); }
+.ruta li + li::before { content: "›"; margin: 0 6px 0 2px; color: var(--muted); }
+.ruta a { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; color: var(--lb-azul, #1565c0); font-weight: 700; text-decoration: none; }
+.ruta a .ico { width: 16px; height: 16px; }
+.ruta [aria-current] { color: var(--ink); font-weight: 700; }
+.ftabs { display: flex; gap: 4px; border-bottom: 2px solid var(--lb-linea, #d9dee2); overflow-x: auto; scrollbar-width: none; }
+.ftabs__tab { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; background: none;
+  font: 700 16px/1 Arial, Helvetica, sans-serif; color: var(--muted); cursor: pointer; white-space: nowrap; transition: color 200ms var(--ease-out); }
+.ftabs__tab::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -2px; height: 4px; background: var(--lb-amarillo, #ffd633); transform: scaleX(0); transition: transform 260ms var(--curva); }
+.ftabs__tab[aria-selected="true"] { color: var(--ink); }
+.ftabs__tab[aria-selected="true"]::after { transform: scaleX(1); }
+.ftabs__tab:focus-visible { outline: 3px solid var(--en); outline-offset: -3px; }
+@media (hover: hover) and (pointer: fine) { .ftabs__tab:not([aria-selected="true"]):hover { color: var(--ink); } }
+@media (prefers-reduced-motion: reduce) { .ftabs__tab::after { transition: none; } }
+.fpanel { display: grid; gap: 18px; min-width: 0; }
+.panel .fi__cols--65 { grid-template-columns: minmax(0, 65fr) minmax(0, 35fr); }
+.fi__nota-corta { white-space: pre-line; margin: 0; }
+.fs__fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fs__nota textarea { min-height: 260px; }
+.guardado { font: 700 14px/1 Arial, Helvetica, sans-serif; color: var(--muted); min-height: 1em; }
+.guardado[data-e="ok"] { color: #1F5A2A; }
+.guardado[data-e="mal"] { color: #A3261B; }
+.errs__p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.errs__n { min-height: 22px; font-size: 12.5px; }
+.tb__prep summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--lb-azul, #1565c0); }
+
+/* Tareas: cuatro vistas y el bloque de corrección compartido */
+.te-seg { flex-wrap: wrap; }
+.te-vista { display: grid; gap: 14px; min-width: 0; }
+.te-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.tk__quien { justify-self: start; font: 700 14px/1.3 Arial, Helvetica, sans-serif; color: var(--lb-azul, #1565c0); text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .tk__quien:hover { text-decoration: underline; } }
+.tk--foco { outline: 3px solid var(--lb-amarillo, #ffd633); outline-offset: 2px; }
+.tk__otra { padding-top: 6px; }
+.te-vista .tk { border-top: 6px solid var(--lb-amarillo, #ffd633); }
+@media (max-width: 639px) {
+  .ftabs { gap: 0; }
+  .ftabs__tab { flex: 1 1 auto; justify-content: center; padding: 0 8px; font-size: 15px; gap: 4px; }
+  .fi__pie { flex-wrap: wrap; justify-content: flex-start; gap: 8px; }
+  .al__seguir { left: 16px; }
+}
