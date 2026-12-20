@@ -2,11 +2,12 @@
 """Enlace personal y panel «Mi progreso» del estudiante (plan 2026-12-08, Tasks 2 a 6).
 
 Uso: python3 tests/e2e/enlace_navegador.py
-- profe():      la ficha de Mi espacio tiene «Copiar su enlace», «Cambiar enlace» y el estado de registro;
+- profe():      el menú «Más opciones» de la ficha copia el enlace de invitación y lo cambia;
                 una tarea dirigida al estudiante cuenta aunque la entregara sin cuenta.
 - estudiante(): el enlace sin sesión saluda; con Google se une la cuenta a la ficha; otra cuenta ve «ya se usó»;
                 un enlace cambiado ya no funciona; quien ya estaba en la lista entra sin duplicar nada.
-- datos() y panel(): el panel muestra cifras, tareas, clases, tableros vistos, lo que ya maneja y para mejorar.
+- panel(): ya registrado, la ficha no ofrece invitación; Tareas muestra sus entregas; su perfil (Inicio, Mis tareas,
+                Mi progreso) muestra cifras, tareas, tablero en curso, tableros vistos, lo que ya maneja y para mejorar.
 Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
 """
 from __future__ import annotations
@@ -62,7 +63,7 @@ def arbol(base, ruta=""):
 def abrir_ficha(b, base, ancho=1366, alto=860, movil=False):
     ctx = tn.contexto(b, base, usuario=tn.PROFE, ancho=ancho, alto=alto, movil=movil)
     page = ctx.new_page()
-    page.goto(base + "/panel.html")
+    page.goto(base + "/panel.html#estudiantes")
     page.get_by_role("button", name="Ver la ficha de Julián Pérez").click()
     expect(page.locator("[data-ficha] h2").first).to_have_text("Julián Pérez")
     return ctx, page
@@ -72,18 +73,21 @@ def profe(b, base):
     semilla(base)
     ctx, page = abrir_ficha(b, base)
     f = page.locator("[data-ficha]")
-    expect(f.locator("[data-fi-enlace]")).to_contain_text("Aún no se registra")
-    # tareas y tableros ya no se repiten en la ficha: sus números llevan a la pestaña (19 dic. 2026)
-    assert f.locator("[data-fi-entregas]").count() == 0
-    expect(f.locator(".stat--ir[data-ir='tareas']").first).to_be_visible()
+    # con historial, el enlace de invitación está en el menú «Más opciones» de la ficha (revisión del 20-dic-2026)
+    def menu(opcion):
+        f.locator(".fmenu__btn").click()
+        f.get_by_role("menuitem", name=opcion).click()
     # al abrir la ficha, sus tareas dirigidas de antes quedan en el índice que lee la cuenta unida
-    page.wait_for_function("true")
     for _ in range(20):
         if arbol(base, "tareasPara/profe1/" + MANUAL + "/t000000001"):
             break
         page.wait_for_timeout(250)
     assert arbol(base, "tareasPara/profe1/" + MANUAL + "/t000000001") is True
-    f.get_by_role("button", name="Copiar su enlace").click()
+    for _ in range(20):
+        if arbol(base, "alumnos/profe1/" + MANUAL + "/enlace"):
+            break
+        page.wait_for_timeout(250)
+    menu("Copiar enlace de invitación")
     expect(page.locator("[data-aviso]").filter(has_text="copiado")).to_be_visible()
     url = page.evaluate("navigator.clipboard.readText()")
     m = re.search(r"estudiantes\.html\?enlace=([0-9a-z]{16})$", url)
@@ -93,10 +97,13 @@ def profe(b, base):
     assert arbol(base, "alumnos/profe1/" + MANUAL + "/enlace") == cod
     tn.sin_desborde(page, "ficha con enlace 1366")
 
-    f.get_by_role("button", name="Cambiar enlace").click()
+    menu("Cambiar enlace")
     page.locator("#dlg-confirmar").get_by_role("button", name="Cambiar enlace").click()
-    page.wait_for_function("(c) => document.querySelector('[data-fi-enlace]') && document.querySelector('[data-fi-enlace]').dataset.codigo && document.querySelector('[data-fi-enlace]').dataset.codigo !== c", arg=cod)
-    nuevo = arbol(base, "alumnos/profe1/" + MANUAL + "/enlace")
+    for _ in range(20):
+        nuevo = arbol(base, "alumnos/profe1/" + MANUAL + "/enlace")
+        if nuevo and nuevo != cod:
+            break
+        page.wait_for_timeout(250)
     assert nuevo and nuevo != cod
     assert arbol(base, "enlaces/" + cod) is None, "el enlace viejo sigue vivo"
     ctx.close()
@@ -151,9 +158,11 @@ def estudiante(b, base):
     assert arbol(base, "cuentaEn/est1/profe1") == MANUAL
     pf = page.locator("[data-perfil]")
     expect(pf).to_contain_text("En el café")
-    expect(pf).to_contain_text("6")
+    expect(pf).to_contain_text("Tienes una tarea por hacer")   # la t000000002, sin entregar
+    # «Mis tareas» (perfil por vistas, 20-dic-2026): la pendiente y la entregada sin cuenta (6 de 8)
+    page.goto(base + "/estudiantes.html?perfil=1&v=tareas")
     expect(pf.locator("[data-pf-tarea='t000000002']")).to_be_visible()
-    expect(pf).to_contain_text("En el café")
+    expect(pf.locator("[data-pf-tarea='t000000001']")).to_contain_text("6")
     ctx.close()
 
     # otra cuenta con el mismo enlace: ya se usó, y no se escribe nada
@@ -215,29 +224,25 @@ def panel(b, base):
     a = arbol(base)
     a["avance"] = {"profe1": {MANUAL: {"a1-en-el-cafe": {"t": AHORA - 3600000, "titulo": "En el café", "paso": 3, "de": 8}}}}
     tn.api(base, "semilla", {"arbol": a})
-    # en Mi espacio ya no dice «Sin cuenta»: se registró
+    # en Mi espacio, ya registrado: el menú de la ficha ya no ofrece el enlace de invitación
     ctx, page = abrir_ficha(b, base)
-    expect(page.locator("[data-ficha] .fi__cab")).not_to_contain_text("Sin cuenta")
-    expect(page.locator("[data-ficha] .fi__cab")).to_contain_text("Registrado")
+    f = page.locator("[data-ficha]")
+    f.locator(".fmenu__btn").click()
+    expect(f.get_by_role("menuitem", name="Editar estudiante")).to_be_visible()
+    assert f.get_by_role("menuitem", name="Copiar enlace de invitación").count() == 0, "registrado y aún ofrece el enlace"
     assert page.locator("[data-nombre]").count() == 0, "el nombre de la persona ya no va en la barra de arriba"
-    # Avance: el tablero con su barra
-    page.locator('.nav__links a[data-fila="avance"]').click()
-    grupo = page.locator("[data-av='" + MANUAL + "']")
-    expect(grupo).to_contain_text("Julián Pérez")
-    expect(grupo.locator("[data-avance]").filter(has_text="En el café")).to_contain_text("Va en la 3 de 8")
-    assert "medias" not in page.locator("[data-esp-avance]").inner_text()
-    # Tareas: cada estudiante con lo que ha entregado y lo que le falta
-    page.locator('.nav__links a[data-fila="tareas"]').click()
-    suyo = page.locator("[data-te='" + MANUAL + "']")
-    expect(suyo).to_contain_text("Julián Pérez")
-    expect(suyo).to_contain_text("2 de 3 entregadas")
-    expect(suyo).to_contain_text("6/8")
-    expect(suyo).to_contain_text("Sin entregar")
-    assert page.locator("[data-te='est9']").count() == 0, "quien no tiene tareas no ocupa sitio"
-    tn.sin_desborde(page, "tareas por estudiante 1366")
+    # Tareas: sus entregas por corregir, con el puntaje y el error
+    page.goto(base + "/panel.html#tareas")
+    t = page.locator("#p-tareas")
+    expect(t).to_contain_text("Julián Pérez")
+    expect(t).to_contain_text("6/8")
+    expect(t).to_contain_text("Yo soy de Brasil")
+    tn.sin_desborde(page, "tareas 1366")
     page.set_viewport_size({"width": 390, "height": 844})
-    tn.sin_desborde(page, "tareas por estudiante 390")
+    page.wait_for_timeout(500)   # la página se reacomoda al nuevo ancho
+    tn.sin_desborde(page, "tareas 390")
     ctx.close()
+    # el perfil del estudiante, por vistas (revisión del 20-dic-2026): Inicio · Mis tareas · Mi progreso
     for ancho, alto, movil in ((1366, 860, False), (390, 844, True), (320, 640, True)):
         ctx = tn.contexto(b, base, usuario=EST, ancho=ancho, alto=alto, movil=movil)
         ctx.add_init_script("localStorage.setItem('la-estudiante', 'est1')")
@@ -246,24 +251,28 @@ def panel(b, base):
         page.on("pageerror", lambda e: errores.append(str(e)))
         page.goto(base + "/estudiantes.html")
         pf = page.locator("[data-perfil]")
-        expect(pf).to_be_visible()
+        expect(pf.locator("[data-pf-sigue]")).to_contain_text("Actividad 3 de 8")
+        expect(pf.locator("[data-pf-pendiente]")).to_contain_text("Hacer la tarea")
+        expect(pf.locator("[data-pf-repaso]")).to_be_visible()
+        tn.sin_desborde(page, f"inicio {ancho}"); tn.sin_emojis(page, f"inicio {ancho}")
+        page.goto(base + "/estudiantes.html?perfil=1&v=tareas")
+        expect(pf.locator("[data-pf-porhacer] [data-pf-tarea='t000000002']")).to_contain_text("Hacer")
+        expect(pf.locator("[data-pf-hechas]")).to_contain_text("6/8")
+        expect(pf.locator("[data-pf-hechas]")).to_contain_text("7/8")
+        tn.sin_desborde(page, f"mis tareas {ancho}")
+        page.goto(base + "/estudiantes.html?perfil=1&v=progreso")
         c = pf.locator("[data-pf-cifras]")
         expect(c.locator("[data-cifra=clases]")).to_contain_text("1")
         expect(c.locator("[data-cifra=tareas]")).to_contain_text("2 de 3")
         expect(c.locator("[data-cifra=aciertos]")).to_contain_text("81")
-        expect(pf.locator("[data-pf-tareas] [data-pf-tarea='t000000002']")).to_contain_text("Hacer")
         expect(pf.locator("[data-pf-manejas]")).to_contain_text("tinto")
         expect(pf.locator("[data-pf-mejorar]")).to_contain_text("Yo soy de Brasil")
         expect(pf.locator("[data-pf-mejorar]")).to_contain_text("Soy de Brasil")
         expect(pf.locator("[data-pf-serie] svg")).to_be_visible()
         expect(pf.locator("[data-pf-encurso]")).to_contain_text("Vas en la 3 de 8")
-        expect(pf.locator("[data-pf-encurso]").get_by_role("img", name="Vas en la 3 de 8")).to_be_visible()
-        expect(pf.locator("[data-pf-vistos]")).to_contain_text("A1")
         expect(pf.locator("[data-pf-vistos]")).to_contain_text("En el café")
-        # «siguiente» depende de que el catálogo tenga otro tablero del nivel para adultos; hoy solo hay uno por nivel
-        expect(pf.locator("[data-pf-clases]")).to_contain_text("En el café")
-        tn.sin_desborde(page, f"panel {ancho}")
-        tn.sin_emojis(page, f"panel {ancho}")
+        tn.sin_desborde(page, f"mi progreso {ancho}")
+        tn.sin_emojis(page, f"mi progreso {ancho}")
         assert not errores, errores
         ctx.close()
 
@@ -278,11 +287,14 @@ def panel(b, base):
     ctx = tn.contexto(b, base, usuario=EST, ancho=390, alto=844, movil=True)
     ctx.add_init_script("localStorage.setItem('la-estudiante', 'est1')")
     page = ctx.new_page()
-    page.goto(base + "/estudiantes.html")
+    page.goto(base + "/estudiantes.html?perfil=1&v=progreso")
     pf = page.locator("[data-perfil]")
-    expect(pf.locator("[data-pf-tareas]")).to_contain_text("Cuando tu profe te deje una tarea")
     expect(pf.locator("[data-pf-cifras] [data-cifra=aciertos]")).to_contain_text("—")
     assert pf.locator("[data-pf-serie] svg").count() == 0
+    assert "undefined" not in pf.inner_text() and "NaN" not in pf.inner_text()
+    page.goto(base + "/estudiantes.html?perfil=1&v=tareas")
+    expect(pf.locator("[data-pf-tareas]")).to_be_visible()
+    assert "undefined" not in pf.inner_text()
     tn.sin_desborde(page, "panel vacío 390")
     ctx.close()
 
