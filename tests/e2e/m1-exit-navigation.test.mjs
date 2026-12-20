@@ -127,7 +127,8 @@ test('M1: Teacher on non-vivo board gets #vivoChip with ← Catálogo pointing t
 
   env.runFile('assets/fb.js');
   env.runFile('assets/abrir.js');
-  await flush(60);
+  /* en CI el descifrado puede tardar más de 60 ms: se espera a que el tablero quede montado (máx. 3 s) */
+  for (let i = 0; i < 60 && !(env.window.LA_PROFE && env.document.querySelector('#vivoChip')); i++) await flush(50);
 
   assert.equal(env.window.LA_PROFE, true);
   assert.equal(env.window.LA_CATALOGO, 'tableros.html?nivel=A1&vivo=1');
