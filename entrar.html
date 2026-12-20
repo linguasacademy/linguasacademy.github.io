@@ -237,7 +237,8 @@
     if (crear !== (location.hash === '#crear')) history.replaceState(null, '', location.pathname + location.search + (crear ? '#crear' : ''));
     const t = document.querySelector('[data-modo="' + m + '"] h1'); t.tabIndex = -1;
     /* el panel nuevo aparece con una transición: el foco se pone cuando ya se ve (si no, se perdía en <body>) */
-    const enfoca = (n = 0) => { t.focus(); if (document.activeElement !== t && n < 12) setTimeout(() => enfoca(n + 1), 50); };
+    const perdido = () => !document.activeElement || document.activeElement === document.body;
+    const enfoca = (n = 0) => { if (n && !perdido()) return; t.focus(); if (document.activeElement !== t && n < 12) setTimeout(() => enfoca(n + 1), 50); };
     if (foco) enfoca();
   };
   document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => {
