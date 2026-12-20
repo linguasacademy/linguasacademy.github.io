@@ -14,7 +14,7 @@
 
   (window.PRACTICA = window.PRACTICA || {})["b2-fue-de-chiripa"] = {
     estilo: "libro",
-    tematica: "relatos",
+    tematica: "hipotesis",
     objetivo: t("Imaginar un pasado distinto con «si + hubiera + participio» y «habría + participio», y contar una casualidad", "Imagine a different past with «si + hubiera + participle» and «habría + participle», and tell a story of chance", "Imaginar um passado diferente com «si + hubiera + particípio» e «habría + particípio», e contar um acaso"),
     repaso: [
       t("Si lo hubiera sabido, habría venido.", "If I had known, I would have come.", "Se eu tivesse sabido, teria vindo."),
