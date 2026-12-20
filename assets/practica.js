@@ -1238,7 +1238,11 @@
     else ctx.tarjeta.appendChild(frasePrompt(it.p, lengua));
     var g = glosa(it); if (g) ctx.tarjeta.appendChild(g);
     ctx.tarjeta.appendChild(opciones);
-    (it.o || []).forEach(function (o, i) {
+    /* el orden de las opciones se baraja en cada intento: la correcta no queda siempre en el mismo sitio */
+    var ordenOps = (it.o || []).map(function (_, i) { return i; });
+    if (!conf.fijo) ordenOps = mezclar(ordenOps, semillaDe(P.nombre + ':op:' + P.ej + ':' + ctx.idx + ':' + (P.sem || 0)));
+    ordenOps.forEach(function (i) {
+      var o = it.o[i];
       var b = h('button', { type: 'button', class: 'pr-op', lang: lengua, 'data-i': i });
       if (conf.boton) conf.boton(b, o, i); else b.textContent = txt(o);
       b.addEventListener('click', function () {
@@ -1253,7 +1257,7 @@
           b.classList.add('es-mal'); b.disabled = true;
           var fin = fallo(ctx, { correcta: correcta }, et(i));
           if (fin) {
-            opciones.querySelectorAll('.pr-op').forEach(function (x, j) { x.disabled = true; if (j === it.k) x.classList.add('es-sol'); });
+            opciones.querySelectorAll('.pr-op').forEach(function (x) { x.disabled = true; if (+x.getAttribute('data-i') === it.k) x.classList.add('es-sol'); });
           }
         }
       });
@@ -1282,7 +1286,7 @@
     var it = ctx.it, lengua = idiomaDe(P.nombre);
     ctx.it = Object.assign({}, it, { o: (VF[AP] || VF.es).slice() });
     pintarElige(ctx, {
-      clase: 'pr-ops--vf', sinHueco: true,
+      clase: 'pr-ops--vf', sinHueco: true, fijo: true,
       cabeza: [h('div', { class: 'pr-vf__foto' }, imagen(it.f, txt(it.alt))), h('p', { class: 'pr-frase', lang: lengua, text: it.p })]
     });
     ctx.it = it;
@@ -2045,8 +2049,9 @@
       var ops = h('div', { class: 'pr-ops pr-ops--col', role: 'group' });
       qbox.appendChild(h('p', { class: 'pr-video__p', lang: typeof it.p === 'string' ? lengua : null, text: txt(it.p) }));
       qbox.appendChild(ops);
-      (it.o || []).forEach(function (o, i) {
-        var b = h('button', { type: 'button', class: 'pr-op', lang: typeof o === 'string' ? lengua : null, text: txt(o) });
+      mezclar((it.o || []).map(function (_, i) { return i; }), semillaDe(P.nombre + ':vop:' + idx + ':' + (P.sem || 0))).forEach(function (i) {
+        var o = it.o[i];
+        var b = h('button', { type: 'button', class: 'pr-op', lang: typeof o === 'string' ? lengua : null, text: txt(o), 'data-i': i });
         b.addEventListener('click', function () {
           if (V.cerrado || b.disabled) return;
           var correcta = txt(it.o[it.k]);
@@ -2065,7 +2070,7 @@
               var pb0 = ctx.acciones.querySelector('.pr-pista-btn'); if (pb0) pb0.remove();
               if (it.seg != null) ctx.fb.querySelector('.pr-fb__txt').appendChild(h('p', null, boton(t('video.ir', { t: mmss(it.seg) }), 'pb--ghost', function () { irA(it.seg); }, 'rotate-ccw')));
             } else {
-              ops.querySelectorAll('.pr-op').forEach(function (x, j) { x.disabled = true; if (j === it.k) x.classList.add('es-sol'); });
+              ops.querySelectorAll('.pr-op').forEach(function (x) { x.disabled = true; if (+x.getAttribute('data-i') === it.k) x.classList.add('es-sol'); });
               registrar(P.ej, idx, false, txt(o), correcta, true);
               terminarPreg(false, correcta);
             }

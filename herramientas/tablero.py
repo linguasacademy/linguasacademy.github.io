@@ -76,6 +76,15 @@ CAMPOS = ["archivo", "idioma", "nivel", "habilidad", "titulo", "desc", "consigna
 EN_GHA = os.environ.get("GITHUB_ACTIONS") == "true"
 
 
+def _cargar_patrones():
+    """herramientas/patrones.py (se carga por ruta: con python -I la carpeta del script no está en sys.path)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("patrones", Path(__file__).with_name("patrones.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 class Fallo(Exception):
     """Error con un mensaje pensado para la persona (sin datos secretos)."""
 
@@ -302,6 +311,10 @@ def cmd_agregar(a) -> None:
         raise Fallo("Ese archivo es un cargador (ya protegido), no el tablero original.")
     if not re.search(r"<html|<!doctype html", texto[:2000], re.I):
         raise Fallo("El archivo no parece un documento HTML.")
+    patrones = _cargar_patrones().revisar_tablero(texto, origen.stem)
+    if patrones:
+        raise Fallo("Las respuestas correctas siguen un patrón (regla de Arley, 20-dic-2026): "
+                    "baraja su posición o iguala los distractores.\n  - " + "\n  - ".join(patrones))
 
     idioma, nivel = a.idioma, a.nivel.upper()
     if nivel not in NIVELES:

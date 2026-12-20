@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "c2-que-maravilla",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "ClkchvpqweYto8Hiu3wnoMEOvIxq3xpCAhxI4Lfi9kY2s7/PyDdiOs2iLnwhjBcp24T/yHczwpi107ILNQBlEMNk7glacY1rvjQTgM3gDwbdpK0907baRgxiXRNI9zN/abJLJVypixN//v3Tjj3Isc3o5ee65l1sjUytKSHJ+puSqOYeL920bf27OMPzEomH/3oisGwF4U2k2w8jsQGRRrt5hgpw01mQYwpR8eTRBYbQO4cxYMnJ9toZS3eeuE9sukqatY5r57IjnRJJGKK/FAyaqTRNK5lB+8FUeL7ViNJt9qoHMJthnNHNL8WFhCeOTEocNLHMg/L6s5ftHdSgsIhGMQZIbmC5wELhwJ2wLPJCp0Fy65S1g+1qNtSvDPjMnPh14Eb7ltCh/rAMIYdKXi7lwjjun7aeoZJRjAcbY3IMzlKGMOcokoKoXQb+NqK3RL1DM/nVK/4fdJ1hfwWnsoi3uscCZVdwZfL05sDtmZ4h98/DMWGL9hKzsIjCvqhpsTukH+cmIPmROzL1tW9q5bBUYVxGGza5qrqIf1njmsgjDeyBPYoyJzYTMaoojqbKQkoWDn3ecIBSZsdFG7YFl3UT2TU8UpK2kYWr6KHTNcg65Vkt0nbFH2JipclQ6ZVB8YbVk5V0qWczHS2R+uR9hBPKcl8GBXffq1btbQl14r8=",
+ "bin_sha256": "7eadd929bfc36af67f9d449a903f675cb63cd0ef2f8a5c92f4ee2a12992c805a"
+}

@@ -45,7 +45,7 @@
         tipo: "mezcla",
         consigna: t("Mira, toca y arma.", "Look, tap and build.", "Olhe, toque e monte."),
         items: [
-          { tipo: "vf", f: F.pica, alt: A.pica, p: "Aquí se pica el cilantro con un cuchillo.", k: 0, e: t("Sí: las manos pican cilantro.", "Yes: the hands are chopping coriander.", "Sim: as mãos picam coentro.") },
+          { tipo: "vf", f: F.pica, alt: A.pica, p: "Aquí se pelan las papas con un cuchillo.", k: 1, e: t("No: aquí se pica el cilantro.", "No: here the coriander is being chopped.", "Não: aqui se pica o coentro.") },
           { tipo: "dialogo", l: [["Laura", "¿Cómo se hace el hogao?"], ["Mateo", "Primero se ___ los tomates y la cebolla."]], o: [m("pican"), m("pica"), m("picamos")], k: 0, e: t("Los tomates (plural) → se pican.", "Los tomates (plural) → se pican.", "Los tomates (plural) → se pican.") },
           { tipo: "foto", p: "Se sirve caliente, en plato hondo.", f: [F.zana, F.sopa, F.mesa], alt: [A.zana, A.sopa, A.mesa], k: 1, e: t("Es la sopa.", "It's the soup.", "É a sopa.") },
           { tipo: "ordena", p: t("Explica cómo se cocina la sopa.", "Explain how the soup is cooked.", "Explique como se cozinha a sopa."), k: "La sopa se cocina a fuego lento.", x: ["cocinan", "en"], e: t("Una cosa (la sopa) → se cocina.", "One thing (la sopa) → se cocina.", "Uma coisa (la sopa) → se cocina.") },

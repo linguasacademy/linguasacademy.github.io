@@ -38,7 +38,7 @@
         tipo: "mezcla",
         consigna: t("Mira, toca y arma.", "Look, tap and build.", "Olhe, toque e monte."),
         items: [
-          { tipo: "vf", f: F.esquina, alt: t("Una mujer espera en la esquina", "A woman waits on the corner", "Uma mulher espera na esquina"), p: "Hay un semáforo en la esquina.", k: 0, e: t("Sí: el semáforo está al lado de la mujer.", "Yes: the traffic light is next to the woman.", "Sim: o semáforo está ao lado da mulher.") },
+          { tipo: "vf", f: F.esquina, alt: t("Una mujer espera en la esquina", "A woman waits on the corner", "Uma mulher espera na esquina"), p: "Hay un parque en la esquina.", k: 1, e: t("No: en la esquina hay un semáforo.", "No: there is a traffic light on the corner.", "Não: na esquina há um semáforo.") },
           { tipo: "foto", p: "Una amiga le muestra el camino a otra.", f: [F.barrio, F.amigas, F.esquina], alt: [t("Calles vistas desde arriba", "Streets seen from above", "Ruas vistas de cima"), t("Dos amigas con un mapa", "Two friends with a map", "Duas amigas com um mapa"), t("Una mujer en la esquina", "A woman on the corner", "Uma mulher na esquina")], k: 1, e: t("Una señala el camino en el mapa.", "One points the way on the map.", "Uma aponta o caminho no mapa.") },
           { tipo: "dialogo", l: [["Turista", "Disculpe, ¿___ un banco por aquí?"], ["Señora", "Sí, en la esquina."]], o: [m("hay"), m("queda"), m("está")], k: 0, e: t("¿Existe? → «¿Hay un…?».", "Does it exist? → «¿Hay un…?».", "Existe? → «¿Hay un…?».") },
           { tipo: "ordena", p: t("Preguntas dónde está el museo.", "Where is the museum?", "Onde fica o museu?"), k: "¿Dónde queda el museo?", x: ["hay", "un"], e: t("«¿Dónde queda» + el / la?", "«¿Dónde queda» + el / la?", "«¿Dónde queda» + el / la?") },

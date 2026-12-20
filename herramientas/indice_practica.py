@@ -256,6 +256,14 @@ def validar(nombre: str, d, temas: set[str], nivel: str) -> tuple[list[str], lis
     malos = sorted({t for t in textos(d) if EMOJI_RE.search(t)})
     for t in malos[:3]:
         err.append(f"emoticón o símbolo decorativo en {t[:60]!r}")
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("patrones", Path(__file__).with_name("patrones.py"))
+        patrones = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(patrones)
+        err.extend(f"patrón en las respuestas: {e}" for e in patrones.revisar_practica(d))
+    except FileNotFoundError:
+        pass
     return err, avisos
 
 
