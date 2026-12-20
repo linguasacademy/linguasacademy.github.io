@@ -646,7 +646,6 @@
 
   function preparar(t) {
     const fuentes = (Array.isArray(t.fuentes) ? t.fuentes : []).filter(f => f && f.texto);
-    if (t.foto && t.fotoAutor) fuentes.push({ texto: tr('cat.prep.foto', 'Foto de portada') + ': ' + t.fotoAutor + ' · Unsplash', url: t.fotoPagina || '' });
     if (!t.objetivo && !t.paraProfe && !fuentes.length) return null;
     const d = el('details', 't__prep');
     d.appendChild(el('summary', null, tr('cat.prep.titulo', 'Para preparar la clase')));
