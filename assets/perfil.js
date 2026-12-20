@@ -990,7 +990,7 @@
             h('span.pf-est', { 'data-e': e, text: dest[k][e] + ' ' + t('est_' + e).toLowerCase() })))))),
         h('details.pf-ayuda', null, h('summary', { text: t('est_que') }), h('p.pr-muted', { text: t('est_ayuda') }))) : null,
       puedo.length ? bloque('puedo', t('puedo'), h('ul.pf__frases', null, puedo.map(n => h('li.pf__frase.pf__frase--ok', null,
-        h('span', { lang: lenguaDe(n), text: CAT[n].objetivo.charAt(0).toUpperCase() + CAT[n].objetivo.slice(1) }),
+        h('span', { lang: lenguaDe(n), text: (x => x.charAt(0).toUpperCase() + x.slice(1))(CAT[n].puedo || CAT[n].objetivo) }),
         h('span.pf__ok', { text: titulo(n) }))))) : null,
       serie.length >= 2 ? bloque('serie', t('avance'), grafica(serie)) : null,
       bloque('manejas', t('manejas'), manejas.length
