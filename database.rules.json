@@ -240,12 +240,18 @@
           },
           "rubrica": {
             "e": {
-              "$k": { ".validate": "($k === 'claro' || $k === 'gram' || $k === 'voc') && (newData.val() === 1 || newData.val() === 2 || newData.val() === 3)" }
+              "$k": {
+                ".validate": "($k === 'claro' || $k === 'gram' || $k === 'voc') && (newData.val() === 1 || newData.val() === 2 || newData.val() === 3)"
+              }
             },
             "o": {
-              "$k": { ".validate": "($k === 'fluidez' || $k === 'gram' || $k === 'pron') && (newData.val() === 1 || newData.val() === 2 || newData.val() === 3)" }
+              "$k": {
+                ".validate": "($k === 'fluidez' || $k === 'gram' || $k === 'pron') && (newData.val() === 1 || newData.val() === 2 || newData.val() === 3)"
+              }
             },
-            "$other": { ".validate": false }
+            "$other": {
+              ".validate": false
+            }
           },
           "fecha": {
             ".validate": "newData.val() === now"
@@ -340,6 +346,20 @@
         },
         "enlace": {
           ".validate": "newData.isString() && newData.val().matches(/^[0-9a-z]{16}$/)"
+        },
+        "repaso": {
+          "$k": {
+            ".validate": "$k.matches(/^[a-z0-9]{4,16}$/) && newData.hasChildren(['n', 't'])",
+            "n": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 50"
+            },
+            "t": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "$o": {
+              ".validate": false
+            }
+          }
         },
         "$other": {
           ".validate": false

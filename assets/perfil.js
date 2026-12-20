@@ -77,6 +77,25 @@
       aviso_vencida: 'Ese enlace ya no sirve, pero ya estás en la clase.',
       mi_perfil: 'Mi clase',
       practicar_nav: 'Practicar',
+      rep_titulo: 'Repasa tus errores',
+      rep_lead: 'Salen de tus tareas. Cuando aciertas uno en tres días distintos, queda consolidado.',
+      rep_cifras: '{a} para hoy · {c} consolidados',
+      rep_elige: '¿Cuál es la forma correcta?',
+      rep_escribe: 'Escribe la forma correcta',
+      rep_comprobar: 'Comprobar',
+      rep_siguiente: 'Siguiente',
+      rep_bien: 'Correcto.',
+      rep_mal: 'Era: {c}',
+      rep_fin: 'Acertaste {a} de {b}',
+      rep_fin_texto: 'Los que aún no están consolidados vuelven en los próximos días.',
+      rep_volver: 'Volver al inicio',
+      rep_nada: 'Hoy no tienes errores por repasar. Vuelve mañana.',
+      rep_sin: 'Cuando entregues tareas, aquí repasarás tus errores.',
+      rep_ir: 'Repasar mis errores',
+      rep_inicio: 'Tienes {n} errores para repasar hoy.',
+      rep_inicio1: 'Tienes un error para repasar hoy.',
+      rep_paso: '{a} de {b}',
+      rep_de: 'De «{t}»',
       nav_inicio: 'Inicio',
       nav_tareas: 'Mis tareas',
       nav_progreso: 'Mi progreso',
@@ -213,6 +232,25 @@
       aviso_vencida: 'That link no longer works, but you’re already in the class.',
       mi_perfil: 'My class',
       practicar_nav: 'Practice',
+      rep_titulo: 'Review your mistakes',
+      rep_lead: 'They come from your homework. Get one right on three different days and it is consolidated.',
+      rep_cifras: '{a} for today · {c} consolidated',
+      rep_elige: 'Which one is correct?',
+      rep_escribe: 'Write the correct form',
+      rep_comprobar: 'Check',
+      rep_siguiente: 'Next',
+      rep_bien: 'Correct.',
+      rep_mal: 'It was: {c}',
+      rep_fin: 'You got {a} out of {b}',
+      rep_fin_texto: 'The ones not yet consolidated come back over the next few days.',
+      rep_volver: 'Back to home',
+      rep_nada: 'No mistakes to review today. Come back tomorrow.',
+      rep_sin: 'Once you hand in homework, you will review your mistakes here.',
+      rep_ir: 'Review my mistakes',
+      rep_inicio: 'You have {n} mistakes to review today.',
+      rep_inicio1: 'You have one mistake to review today.',
+      rep_paso: '{a} of {b}',
+      rep_de: 'From “{t}”',
       nav_inicio: 'Home',
       nav_tareas: 'My homework',
       nav_progreso: 'My progress',
@@ -324,6 +362,25 @@
       aviso_vencida: 'Esse link não funciona mais, mas você já está na turma.',
       mi_perfil: 'Minha aula',
       practicar_nav: 'Praticar',
+      rep_titulo: 'Revise seus erros',
+      rep_lead: 'Eles vêm das suas tarefas. Quando você acerta um em três dias diferentes, ele fica consolidado.',
+      rep_cifras: '{a} para hoje · {c} consolidados',
+      rep_elige: 'Qual é a forma correta?',
+      rep_escribe: 'Escreva a forma correta',
+      rep_comprobar: 'Verificar',
+      rep_siguiente: 'Próximo',
+      rep_bien: 'Certo.',
+      rep_mal: 'Era: {c}',
+      rep_fin: 'Você acertou {a} de {b}',
+      rep_fin_texto: 'Os que ainda não estão consolidados voltam nos próximos dias.',
+      rep_volver: 'Voltar ao início',
+      rep_nada: 'Hoje você não tem erros para revisar. Volte amanhã.',
+      rep_sin: 'Quando você entregar tarefas, vai revisar seus erros aqui.',
+      rep_ir: 'Revisar meus erros',
+      rep_inicio: 'Você tem {n} erros para revisar hoje.',
+      rep_inicio1: 'Você tem um erro para revisar hoje.',
+      rep_paso: '{a} de {b}',
+      rep_de: 'De «{t}»',
       nav_inicio: 'Início',
       nav_tareas: 'Minhas tarefas',
       nav_progreso: 'Meu progresso',
@@ -543,9 +600,9 @@
     const p = await W.LA_ESPACIO.miPerfil();
     if (!p) return PEDIR ? vistaSinPerfil() : soltar();
     ponerPista(u.uid);
-    const [agenda, tareas, enCurso] = await Promise.all([W.LA_ESPACIO.miAgenda(), W.LA_ESPACIO.misTareas(),
-      W.LA_ESPACIO.miAvance().catch(() => [])]);
-    Object.assign(p, { agenda, tareas, enCurso });
+    const [agenda, tareas, enCurso, repaso] = await Promise.all([W.LA_ESPACIO.miAgenda(), W.LA_ESPACIO.misTareas(),
+      W.LA_ESPACIO.miAvance().catch(() => []), W.LA_ESPACIO.miRepaso ? W.LA_ESPACIO.miRepaso().catch(() => ({})) : {}]);
+    Object.assign(p, { agenda, tareas, enCurso, repaso });
     /* las frases de «lo que ya manejas» salen de la práctica de cada tablero visto */
     const pr = W.LA_PROGRESO ? W.LA_PROGRESO.calcular({ agenda, tareas, catalogo: W.CATALOGO || [], ahora: Date.now() }) : null;
     if (pr) await Promise.all(pr.vistos.filter(conPractica).map(cargarPractica));
@@ -639,7 +696,8 @@
      Inicio muestra solo lo que tiene algo que hacer; Mis tareas reúne entregas y correcciones;
      Mi progreso reúne cifras, avance, lo que ya maneja, lo que debe mejorar y sus clases. */
   const VISTAS = ['inicio', 'tareas', 'progreso', 'cuenta'];
-  let vista = VISTAS.includes(q.get('v')) ? q.get('v') : 'inicio';
+  const VALIDAS = VISTAS.concat('repaso');   /* el repaso de errores se abre desde Inicio y Mi progreso */
+  let vista = VALIDAS.includes(q.get('v')) ? q.get('v') : 'inicio';
   const urlVista = v => 'estudiantes.html?perfil=1' + (v === 'inicio' ? '' : '&v=' + v);
   /* correcciones ya vistas: se guarda la fecha de la última que abrió (se borra al salir, prefijo la-practica:) */
   const VISTO = 'la-practica:com-visto';
@@ -647,13 +705,14 @@
   const marcarComVisto = ms => { try { if (ms) localStorage.setItem(VISTO, String(ms)); } catch (e) {} };
   const fechaCom = x => (x.comentario && x.comentario.fecha) || x.fecha || x.creada || 0;
   function irVista(v, empujar) {
-    if (!VISTAS.includes(v)) v = 'inicio';
+    if (!VALIDAS.includes(v)) v = 'inicio';
+    if (v === 'repaso' && vista !== 'repaso') sesionRep = null;
     vista = v;
     if (empujar) { try { history.pushState({ pf: v }, '', urlVista(v)); } catch (e) {} }
     if (activo && pintarVista) { main.textContent = ''; pintarVista(); const t1 = main.querySelector('h1'); if (t1) { t1.tabIndex = -1; t1.focus({ preventScroll: true }); } W.scrollTo(0, 0); }
     rotularEnlace();
   }
-  W.addEventListener('popstate', () => { if (!activo) return; const v = new URLSearchParams(location.search).get('v'); irVista(VISTAS.includes(v) ? v : 'inicio', false); });
+  W.addEventListener('popstate', () => { if (!activo) return; const v = new URLSearchParams(location.search).get('v'); irVista(VALIDAS.includes(v) ? v : 'inicio', false); });
   /* los enlaces de la fila de arriba cambian de vista sin recargar cuando el perfil ya está en pantalla */
   D.addEventListener('click', e => {
     const a = e.target.closest('[data-pf-v]');
@@ -662,6 +721,97 @@
   });
   const bloque = (clave, titulo, ...cuerpo) => h('section.pf__sec.pf__bloque', { ['data-pf-' + clave]: '' }, h('h2.pf__h', { text: titulo }), ...cuerpo);
   const enlaceVista = (v, texto) => h('a.pb.pb--sec', { href: urlVista(v), 'data-pf-v': v, text: texto });
+
+  /* ===== Repaso de sus errores (paso 6 de la revisión, 20-dic-2026) =====
+     Cada error de sus tareas entregadas es una tarjeta. Sale hoy si nunca la acertó; tras acertarla un día vuelve
+     al día siguiente, y tras acertarla en dos días distintos, a los tres días. Acertada en tres días distintos queda
+     consolidada y no vuelve. Un fallo la devuelve a cero. Se guarda en estudiantes/<uid>/repaso (espacio.js). */
+  const REP_META = 3, REP_ESPERA = [0, 1, 3], DIA = 86400000;
+  const claveRep = s => { let a = 5381, b = 52711; for (const ch of s) { const c = ch.codePointAt(0); a = Math.imul(a, 33) ^ c; b = Math.imul(b, 31) ^ c; } return ((a >>> 0).toString(36) + (b >>> 0).toString(36)).slice(0, 14); };
+  const diaDe = ms => { const d = new Date(ms); return d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate(); };
+  function tarjetasRepaso(tareas, guardado, ahora) {
+    const m = {}, nrm = W.LA_ESPACIO.norm;
+    (tareas || []).filter(x => x.entregada).forEach(x => (x.errores || []).forEach(e => {
+      const correcto = String((e && e.correcto) || '').trim();
+      if (!correcto || correcto.length > 120) return;
+      const p = String(e.p || '').trim(), escrito = String(e.escrito || '').trim();
+      const k = claveRep(nrm(p) + '|' + nrm(correcto));
+      const it = m[k] || (m[k] = { k, p, correcto, escrito: '', tablero: x.tablero, veces: 0, fecha: 0 });
+      it.veces++;
+      if ((x.fecha || 0) >= it.fecha) { it.fecha = x.fecha || 0; if (escrito && nrm(escrito) !== nrm(correcto)) it.escrito = escrito; }
+    }));
+    return Object.values(m).map(it => {
+      const g = (guardado || {})[it.k] || {};
+      it.n = Math.max(0, +g.n || 0); it.t = +g.t || 0;
+      it.consolidada = it.n >= REP_META;
+      it.toca = !it.consolidada && (!it.t || it.n === 0 || ahora - it.t >= REP_ESPERA[it.n] * DIA - 3 * 3600000);
+      return it;
+    }).sort((x, y) => (y.toca - x.toca) || (y.veces - x.veces) || (y.fecha - x.fecha));
+  }
+  const repasoHoy = p => tarjetasRepaso(p.tareas, p.repaso, Date.now()).filter(x => x.toca);
+  let sesionRep = null;   /* { lista, i, bien, resp } mientras repasa */
+  function vistaRepaso(p, cab) {
+    const todas = tarjetasRepaso(p.tareas, p.repaso, Date.now());
+    const cons = todas.filter(x => x.consolidada).length;
+    if (!sesionRep) sesionRep = { lista: todas.filter(x => x.toca).slice(0, 8), i: 0, bien: 0, resp: null };
+    const S = sesionRep, it = S.lista[S.i];
+    const sec = h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '', 'data-pf-vista': 'repaso' }, ...cab(t('rep_titulo')));
+    main.append(sec);
+    if (!todas.length) { sec.append(h('p.pr-muted', { 'data-pf-repaso': '', text: t('rep_sin') }), h('div.perfil__acc', null, enlaceVista('inicio', t('rep_volver')))); return; }
+    if (!S.lista.length || S.i >= S.lista.length) {
+      sec.append(h('div.pf__bloque', { 'data-pf-repaso': 'fin' },
+        S.lista.length ? h('h2.pf__h', { text: t('rep_fin', { a: S.bien, b: S.lista.length }) }) : null,
+        h('p.pr-muted', { text: S.lista.length ? t('rep_fin_texto') : t('rep_nada') }),
+        h('p.pr-muted', { text: t('rep_cifras', { a: todas.filter(x => x.toca).length, c: cons }) }),
+        h('div.perfil__acc', null, h('a.pb.pb--pri', { href: urlVista('inicio'), 'data-pf-v': 'inicio', text: t('rep_volver'), onclick: () => { sesionRep = null; } }))));
+      return;
+    }
+    sec.append(h('p.pr-muted', { text: t('rep_lead') }));
+    const tarjeta = h('div.pf-rep', { 'data-pf-repaso': it.k },
+      h('p.pf-rep__paso', { text: t('rep_paso', { a: S.i + 1, b: S.lista.length }) + ' · ' + t('rep_de', { t: titulo(it.tablero) }) }),
+      it.p ? h('p.pf-rep__p', { lang: lenguaDe(it.tablero), text: it.p }) : null);
+    const estado = h('p.pf-rep__estado', { role: 'status' });
+    const sig = h('button.pb.pb--pri', { type: 'button', text: t('rep_siguiente'), hidden: S.resp == null,
+      onclick: () => { S.i++; S.resp = null; main.textContent = ''; pintarVista(); const b = main.querySelector('.pf-rep button, .pf-rep input, .pb--pri'); if (b) b.focus(); } });
+    function responder(ok, texto) {
+      if (S.resp != null) return;
+      S.resp = { ok, texto }; if (ok) S.bien++;
+      const nuevo = ok ? (it.t && diaDe(it.t) === diaDe(Date.now()) ? it.n : it.n + 1) : 0;
+      it.n = nuevo; it.t = Date.now();
+      p.repaso = Object.assign({}, p.repaso, { [it.k]: { n: nuevo, t: it.t } });
+      W.LA_ESPACIO.guardarRepaso(it.k, nuevo).catch(e => console.warn(e));
+      estado.textContent = ok ? t('rep_bien') : t('rep_mal', { c: it.correcto });
+      estado.dataset.ok = ok ? '1' : '0';
+      sig.hidden = false; sig.focus();
+    }
+    if (it.escrito) {
+      /* su respuesta de entonces frente a la correcta: elige */
+      const ops = claveRep(it.k + 'o') < 'm' ? [it.correcto, it.escrito] : [it.escrito, it.correcto];
+      tarjeta.append(h('p.pf-rep__q', { text: t('rep_elige') }), h('div.pf-rep__ops', { role: 'group', 'aria-label': t('rep_elige') }, ops.map(o => {
+        const b = h('button.pf-rep__op', { type: 'button', lang: lenguaDe(it.tablero), text: o, onclick: () => {
+          const ok = o === it.correcto;
+          b.dataset.r = ok ? 'bien' : 'mal';
+          if (!ok) tarjeta.querySelectorAll('.pf-rep__op').forEach(x => { if (x.textContent === it.correcto) x.dataset.r = 'bien'; });
+          tarjeta.querySelectorAll('.pf-rep__op').forEach(x => { x.disabled = true; });
+          responder(ok, o);
+        } });
+        return b;
+      })));
+    } else {
+      const campo = h('input.pf-rep__campo', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', lang: lenguaDe(it.tablero), 'aria-label': t('rep_escribe') });
+      const comprobar = h('button.pb.pb--sec', { type: 'button', text: t('rep_comprobar'), onclick: () => {
+        const v = campo.value.trim(); if (!v) { campo.focus(); return; }
+        const C = W.LinguasPractica && W.LinguasPractica.comparar;
+        const ok = C ? C(v, it.correcto).ok : W.LA_ESPACIO.norm(v) === W.LA_ESPACIO.norm(it.correcto);
+        campo.dataset.r = ok ? 'bien' : 'mal'; campo.readOnly = true; comprobar.hidden = true;
+        responder(ok, v);
+      } });
+      campo.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); comprobar.click(); } });
+      tarjeta.append(h('label.pf-rep__q', { text: t('rep_escribe') }), h('div.pf-rep__fila', null, campo, comprobar));
+    }
+    tarjeta.append(estado, h('div.perfil__acc', null, sig));
+    sec.append(tarjeta);
+  }
 
   function vistaPerfil(p) {
     const pila = (p.nombre || '').split(' ')[0];
@@ -695,6 +845,12 @@
       h('a', { href: urlVista(v), 'data-pf-v': v, 'aria-current': v === vista ? 'page' : null, text: t(NAVV[v]) })));
     const cab = titulo1 => [navVistas(), aviso ? h('p.perfil__aviso', { role: 'status', 'data-perfil-aviso': '', text: aviso }) : null, h('h1.pr-h1', { text: titulo1 })];
 
+    if (vista === 'repaso') return vistaRepaso(p, cab);
+    const hoyRep = repasoHoy(p).length;
+    const bloqueRep = () => bloque('repaso', t('rep_titulo'),
+      h('p.pr-muted', { text: hoyRep === 1 ? t('rep_inicio1') : t('rep_inicio', { n: hoyRep }) }),
+      h('div.perfil__acc', null, h('a.pb.pb--pri', { href: urlVista('repaso'), 'data-pf-v': 'repaso', text: t('rep_ir') })));
+
     /* ---------- Inicio: solo lo que pide algo ---------- */
     if (vista === 'inicio') {
       const curso = (p.enCurso || []).filter(x => x.paso && x.de && x.paso < x.de).sort((a, b) => (b.t || 0) - (a.t || 0))[0];
@@ -717,10 +873,11 @@
           pend.length > 1 ? h('div.perfil__acc', null, enlaceVista('tareas', t('ini_verTareas'))) : null) : null,
         nuevas.length ? bloque('correccion', t('ini_correccion'),
           h('p.pr-muted', { text: nuevas.length === 1 ? t('ini_correccion1', { tablero: titulo(nuevas[0].tablero) }) : t('ini_correccionN', { n: nuevas.length }) }),
-          h('div.perfil__acc', null, enlaceVista('tareas', t('ini_verCom')))) : null
+          h('div.perfil__acc', null, enlaceVista('tareas', t('ini_verCom')))) : null,
+        hoyRep ? bloqueRep() : null
       ].filter(Boolean);
       /* sin nada pendiente: una recomendación para practicar */
-      if (!pend.length && !curso) {
+      if (!pend.length && !curso && !hoyRep) {
         const sig = P.siguiente && conPractica(P.siguiente) ? P.siguiente : vistos.find(conPractica);
         bloques.push(bloque('practica', t('ini_recom'),
           h('p.pr-muted', { text: sig ? t('ini_recomTexto', { titulo: titulo(sig) }) : t('ini_recomLibre') }),
@@ -786,7 +943,8 @@
            mej.errores.length ? h('ul.pf__errores', null, mej.errores.map(e => h('li.pf__error', null,
              h('span.pf__mal', null, h('span.visually-hidden', { text: t('escribiste') + ': ' }), h('del', { lang: lenguaDe(e.tablero), text: e.escrito || '—' })),
              h('span.pf__bien', null, h('span.visually-hidden', { text: t('correcto') + ': ' }), h('ins', { lang: lenguaDe(e.tablero), text: e.correcto }))))) : null,
-           mej.tipo ? h('p.pf__cuesta', { text: t('cuesta', { tipo: TX.es['tipo_' + mej.tipo.tipo] ? t('tipo_' + mej.tipo.tipo) : mej.tipo.tipo, pct: mej.tipo.pct }) }) : null]
+           mej.tipo ? h('p.pf__cuesta', { text: t('cuesta', { tipo: TX.es['tipo_' + mej.tipo.tipo] ? t('tipo_' + mej.tipo.tipo) : mej.tipo.tipo, pct: mej.tipo.pct }) }) : null,
+           hoyRep ? h('div.perfil__acc', null, enlaceVista('repaso', t('rep_ir'))) : null]
         : h('p.pr-muted', { text: t('sin_mejorar') })),
       /* Mis clases: los tableros que va trabajando (lo guarda avance.js) y los que ya vio, en un solo bloque */
       bloque('clases-vistas', t('mis_clases'), vistos.length || enCursoL.length
@@ -832,7 +990,7 @@
     if (b) { b.textContent = t('practicar_nav'); b.removeAttribute('aria-current'); }
     if (x) { x.textContent = t('salir'); x.hidden = !pista(); }
     const cu = D.querySelector('.pr-nav [data-pf-v="cuenta"]'); if (cu) cu.hidden = !pista();
-    const en = activo ? D.querySelector('.pr-nav [data-pf-v="' + vista + '"]') || a : b;
+    const en = activo && vista !== 'repaso' ? D.querySelector('.pr-nav [data-pf-v="' + vista + '"]') || a : b;
     if (en) en.setAttribute('aria-current', 'page');
   }
   D.addEventListener('click', async e => {

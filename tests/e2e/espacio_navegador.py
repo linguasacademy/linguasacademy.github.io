@@ -487,6 +487,42 @@ def errores_y_avance(browser, base):
         ctx.close()
 
 
+def repaso(browser, base):
+    """Paso 6 de la revisión (20-dic-2026): repaso con los errores reales de sus tareas; se guarda en estudiantes/<uid>/repaso."""
+    errs = [{"p": "___ de Brasil.", "escrito": "Yo soy", "correcto": "Soy"}, {"p": "¿Me regala un tinto, ___?", "escrito": "", "correcto": "por favor"},
+            {"p": "Ella ___ médica.", "escrito": "está", "correcto": "es"}]
+    ent = {"nombre": "Vale", "clave": "vale", "fecha": 1795100000000, "puntaje": {"aciertos": 5, "total": 8}, "lengua": "es", "errores": errs}
+    semilla(base,
+            alumnos={"profe1": {"est1": {"nombre": "Valentina Ríos", "unido": 1}}},
+            estudiantes={"est1": {"nombre": "Valentina Ríos", "creado": 1, "profes": {"profe1": "Ana Gómez"}}},
+            tareas={"t000000001": {"dueno": "profe1", "tablero": "a1-en-el-cafe", "creada": 5, "para": "est1", "entregas": {"est1": ent}}},
+            tareasDe={"est1": {"t000000001": True}})
+    ctx = tn.contexto(browser, base, EST)
+    ctx.add_init_script("localStorage.setItem('la-estudiante', 'est1')")
+    page = ctx.new_page()
+    page.goto(base + "/estudiantes.html?perfil=1")
+    expect(page.locator("[data-pf-vista=inicio]")).to_contain_text("Tienes 3 errores para repasar hoy")
+    page.get_by_role("link", name="Repasar mis errores").click()
+    expect(page.locator(".pr-nav [data-practicar-link]")).to_have_attribute("aria-current", "page")
+    page.locator(".pf-rep__op", has_text=re.compile("^Soy$")).click()          # su respuesta de entonces frente a la correcta
+    expect(page.locator(".pf-rep__estado")).to_have_text("Correcto.")
+    page.get_by_role("button", name="Siguiente").click()
+    page.locator(".pf-rep__campo").fill("por favor"); page.keyboard.press("Enter")   # sin respuesta guardada: se escribe
+    expect(page.locator(".pf-rep__estado")).to_have_text("Correcto.")
+    page.get_by_role("button", name="Siguiente").click()
+    page.locator(".pf-rep__op", has_text=re.compile("^está$")).click()
+    expect(page.locator(".pf-rep__estado")).to_have_text("Era: es")
+    expect(page.locator(".pf-rep__op", has_text=re.compile("^es$"))).to_have_attribute("data-r", "bien")
+    page.get_by_role("button", name="Siguiente").click()
+    expect(page.locator("[data-pf-repaso=fin]")).to_contain_text("Acertaste 2 de 3")
+    rep = arbol(base, "estudiantes/est1/repaso")
+    assert len(rep) == 3 and sorted(v["n"] for v in rep.values()) == [0, 1, 1], rep
+    page.reload()   # el mismo día solo vuelve el que falló
+    expect(page.locator(".pf-rep__paso")).to_contain_text("1 de 1")
+    sin_desborde(page, "repaso 1366")
+    ctx.close()
+
+
 def main():
     global CAPTURAS
     if "--capturas" in sys.argv:
@@ -504,6 +540,7 @@ def main():
             ficha(browser, base)
             errores_y_avance(browser, base)
             perfil(browser, base)
+            repaso(browser, base)
             browser.close()
         print("OK · espacio del profe y perfil del estudiante")
     finally:

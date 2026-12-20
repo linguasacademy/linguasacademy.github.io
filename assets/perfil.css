@@ -109,3 +109,21 @@
   .pf-vistas a:focus-visible { outline: 3px solid var(--en); outline-offset: -3px; }
 }
 [data-pf-tareas] { display: grid; gap: 20px; }
+
+/* repaso de sus errores: una tarjeta a la vez; el acierto o el fallo se ve por color en la misma opción */
+.pf-rep { display: grid; gap: 14px; padding: 20px; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--card); }
+.pf-rep__paso { margin: 0; font-size: 14px; color: var(--muted); }
+.pf-rep__p { margin: 0; font-size: 20px; font-weight: 600; overflow-wrap: anywhere; }
+.pf-rep__q { margin: 0; font-weight: 500; }
+.pf-rep__ops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+.pf-rep__op { min-height: 48px; padding: 10px 16px; font: inherit; font-size: 17px; text-align: left; color: var(--ink); background: var(--card); border: 2px solid var(--line-2, #ccc); border-radius: var(--r-md); cursor: pointer; overflow-wrap: anywhere; }
+.pf-rep__op:hover:not(:disabled) { border-color: var(--ink); }
+.pf-rep__op:focus-visible, .pf-rep__campo:focus-visible { outline: 3px solid var(--en); outline-offset: 2px; }
+.pf-rep__op:disabled { cursor: default; }
+.pf-rep__fila { display: flex; flex-wrap: wrap; gap: 10px; }
+.pf-rep__campo { flex: 1 1 220px; min-height: 48px; padding: 8px 14px; font: inherit; font-size: 17px; border: 2px solid var(--line-2, #ccc); border-radius: var(--r-md); background: var(--card); color: var(--ink); }
+.pf-rep [data-r="bien"] { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--card)); }
+.pf-rep [data-r="mal"] { border-color: var(--error, #c62828); background: color-mix(in srgb, var(--error, #c62828) 8%, var(--card)); }
+.pf-rep__estado { margin: 0; min-height: 1.5em; font-weight: 600; }
+.pf-rep__estado[data-ok="1"] { color: var(--ok); }
+.pf-rep__estado[data-ok="0"] { color: var(--error, #c62828); }

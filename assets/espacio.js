@@ -502,6 +502,16 @@
     return out.sort((a, b) => b.t - a.t);
   }
   /* El estudiante con cuenta unida ve por dónde va en cada tablero (el índice de su ficha) */
+  /* Repaso de sus errores (20-dic-2026): estudiantes/<uid>/repaso/<clave> = { n: aciertos en días distintos, t: último intento } */
+  async function miRepaso() {
+    const { f, uid } = await yo();
+    return await leer(f, 'estudiantes/' + uid + '/repaso').catch(() => null) || {};
+  }
+  async function guardarRepaso(k, n) {
+    const { f, uid } = await yo();
+    if (!/^[a-z0-9]{4,16}$/.test(k)) throw new Error('clave');
+    await f.db.ref('estudiantes/' + uid + '/repaso/' + k).set({ n: Math.max(0, Math.min(50, n | 0)), t: f.TS });
+  }
   async function miAvance() {
     const { f, uid } = await yo();
     const est = await leer(f, 'estudiantes/' + uid).catch(() => null);
@@ -572,7 +582,7 @@
     await f.db.ref('avance/' + uid + '/' + ficha + '/' + tablero).remove();
   }
 
-  window.LA_ESPACIO = { id10, norm, crearAlumno, aMedias, quitarAMedias, miAvance, tareasPorEstudiante, invitacion, nuevaInvitacion, enlaceDe, cambiarEnlace, alumnos, actualizarAlumno, quitarAlumno,
+  window.LA_ESPACIO = { id10, norm, crearAlumno, aMedias, quitarAMedias, miAvance, miRepaso, guardarRepaso, tareasPorEstudiante, invitacion, nuevaInvitacion, enlaceDe, cambiarEnlace, alumnos, actualizarAlumno, quitarAlumno,
     grupos, guardarGrupo, borrarGrupo, clases, guardarClase, borrarClase, marcarHecha, abrirClase, fechaLocal,
     ficha, avance, nota, guardarNota, comentarTarea, audioDe, RUBRICA,
     unirse, unirseConEnlace, miPerfil, dejarProfe, miAgenda, misTareas };

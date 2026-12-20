@@ -574,3 +574,21 @@ test('Avance · la barra (paso, de) y la cuenta unida a la ficha lee su índice,
   assert.equal(ok(rules.canWrite(`avance/profe1/${MANUAL}/a1-mucho-gusto`, ind, EST, con)), false, 'la cuenta unida no escribe');
   assert.equal(ok(rules.canWrite(`avance/profe1/${MANUAL}`, null, EST, con)), false, 'ni borra');
 });
+
+/* ------------------------------------------------------------ repaso de sus errores (20 dic. 2026) */
+test('Repaso · el estudiante guarda y lee estudiantes/<uid>/repaso; nadie más; solo n (0–50) y t', () => {
+  const db = paso(base(), 'estudiantes/est1', est());
+  const r = { n: 1, t: AHORA };
+  assert.equal(ok(rules.canWrite('estudiantes/est1/repaso/abc123', r, EST, db)), true, 'guarda uno');
+  const con = paso(db, 'estudiantes/est1/repaso/abc123', r);
+  assert.equal(ok(rules.canRead('estudiantes/est1/repaso', EST, con)), true, 'lo lee');
+  assert.equal(ok(rules.canWrite('estudiantes/est1/repaso/abc123', { n: 2, t: AHORA }, EST, con)), true, 'lo sube');
+  assert.equal(ok(rules.canRead('estudiantes/est1/repaso', EST2, con)), false, 'otro estudiante no lo lee');
+  assert.equal(ok(rules.canRead('estudiantes/est1/repaso', PROFE, con)), false, 'el profe no lo lee');
+  assert.equal(ok(rules.canWrite('estudiantes/est1/repaso/abc123', r, EST2, db)), false, 'otro no escribe');
+  assert.equal(ok(rules.canWrite('estudiantes/est1/repaso/abc123', r, ANON, db)), false, 'anónimo no escribe');
+  assert.equal(ok(rules.canWrite('estudiantes/est1/repaso/ABC', r, EST, db)), false, 'clave rara');
+  assert.equal(ok(rules.canWrite('estudiantes/est1/repaso/abc123', { n: 51, t: AHORA }, EST, db)), false, 'n > 50');
+  assert.equal(ok(rules.canWrite('estudiantes/est1/repaso/abc123', { n: 1, t: AHORA + 99999 }, EST, db)), false, 't en el futuro');
+  assert.equal(ok(rules.canWrite('estudiantes/est1/repaso/abc123', { ...r, x: 1 }, EST, db)), false, 'campo de más');
+});
