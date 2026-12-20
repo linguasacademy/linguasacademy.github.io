@@ -57,6 +57,7 @@ jobs:
           RESPALDO_BUCKET: ${{ secrets.RESPALDO_BUCKET }}
         run: |
           python3 herramientas/respaldo.py exportar --salida respaldos
+          python3 herramientas/respaldo.py sin_escritura
           lar=$(ls respaldos/*.lar); man=$(ls respaldos/*.manifiesto.json)
           python3 herramientas/respaldo.py comprobar "$lar"
           set +e; python3 herramientas/respaldo.py vigilar "$man" | tee vigilar.txt; codigo=${PIPESTATUS[0]}; set -e

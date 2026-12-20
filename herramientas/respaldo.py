@@ -272,6 +272,26 @@ def caidas(nuevo: dict, anterior: dict) -> list[str]:
     return avisos
 
 
+def cmd_sin_escritura(a) -> int:
+    """Comprueba que la cuenta de la copia NO puede escribir en la base (mínimo privilegio).
+    Intenta escribir un valor inofensivo; si lo logra, lo borra y falla para que se note."""
+    if not os.environ.get("FIREBASE_RESPALDO_SA", "").strip():
+        print("Sin FIREBASE_RESPALDO_SA: no hay cuenta de solo lectura que comprobar.")
+        return 0
+    base = Base.produccion_lectura()
+    ruta = "zz_prueba_escritura_respaldo.json"
+    try:
+        base.pedir("PUT", ruta, True)
+    except Fallo as e:
+        if "HTTP 401" in str(e) or "HTTP 403" in str(e):
+            print("Bien: la cuenta de la copia no puede escribir en la base.")
+            return 0
+        raise
+    base.pedir("DELETE", ruta)
+    print("PELIGRO: la cuenta de la copia PUEDE escribir en la base. Quítale permisos (debe ser solo Realtime Database Viewer).")
+    return 1
+
+
 def cmd_vigilar(a) -> int:
     nuevo = json.loads(Path(a.nuevo).read_text())
     anterior = json.loads(Path(a.anterior).read_text()) if a.anterior else ultimo_manifiesto_del_bucket(Path(a.nuevo).name)
@@ -323,6 +343,7 @@ def main() -> int:
     s = sub.add_parser("exportar"); s.add_argument("--salida", default="respaldos"); s.set_defaults(f=cmd_exportar)
     s = sub.add_parser("subir"); s.add_argument("archivos", nargs="+"); s.set_defaults(f=cmd_subir)
     s = sub.add_parser("vigilar"); s.add_argument("nuevo"); s.add_argument("anterior", nargs="?"); s.set_defaults(f=cmd_vigilar)
+    s = sub.add_parser("sin_escritura"); s.set_defaults(f=cmd_sin_escritura)
     s = sub.add_parser("comprobar"); s.add_argument("archivo"); s.set_defaults(f=cmd_comprobar)
     s = sub.add_parser("restaurar"); s.add_argument("archivo"); s.add_argument("--privada", required=True)
     s.add_argument("--destino", required=True); s.add_argument("--produccion", action="store_true")
