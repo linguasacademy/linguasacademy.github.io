@@ -1908,7 +1908,7 @@ addEventListener('unhandledrejection', e => {
     cont.textContent = ''; cont.appendChild(g);
   }
   function montar() {
-    document.querySelectorAll('[data-selector-idioma]').forEach(c => selector(c));
+    document.querySelectorAll('[data-selector-idioma]:not([data-montado])').forEach(c => { c.setAttribute('data-montado', ''); selector(c); });
     const hoja = document.querySelector('.sheet');
     if (hoja && !hoja.querySelector('.idioma-sel')) {
       const id = 'idioma-hoja-' + (++nSel);
@@ -1938,8 +1938,15 @@ addEventListener('unhandledrejection', e => {
     aplicar();
     raiz.classList.remove('i18n-pendiente');
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
-  else iniciar();
+  if (document.readyState === 'loading') {
+    /* El selector ES · EN · PT se pone en cuanto el menú existe, antes de la primera pintura:
+       al pasar de una página a otra (Tableros, Estudiantes, Solicitudes…) no desaparece ni vuelve a aparecer */
+    const temprano = new MutationObserver(() => {
+      document.querySelectorAll('[data-selector-idioma]:not([data-montado])').forEach(c => { c.setAttribute('data-montado', ''); selector(c); });
+    });
+    temprano.observe(document.documentElement, { childList: true, subtree: true });
+    document.addEventListener('DOMContentLoaded', () => { temprano.disconnect(); iniciar(); });
+  } else iniciar();
 
   window.I18N = D;
   /* Textos de la interfaz del catálogo (tableros.html lee I18N_UI[lang][clave]) */

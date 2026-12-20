@@ -415,6 +415,9 @@ main { display: block; }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; animation-timing-function: var(--ease-out); }
+  /* La barra de arriba no se funde: queda quieta al cambiar de página (Arley, 20-dic-2026) */
+  .nav { view-transition-name: la-nav; }
+  ::view-transition-group(la-nav), ::view-transition-old(la-nav), ::view-transition-new(la-nav) { animation: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .brand img, .menu-btn__ico path { transition: none !important; }
