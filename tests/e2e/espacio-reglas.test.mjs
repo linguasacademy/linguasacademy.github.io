@@ -592,3 +592,18 @@ test('Repaso · el estudiante guarda y lee estudiantes/<uid>/repaso; nadie más;
   assert.equal(ok(rules.canWrite('estudiantes/est1/repaso/abc123', { n: 1, t: AHORA + 99999 }, EST, db)), false, 't en el futuro');
   assert.equal(ok(rules.canWrite('estudiantes/est1/repaso/abc123', { ...r, x: 1 }, EST, db)), false, 'campo de más');
 });
+
+test('Favoritos · el profe aprobado marca y lee favoritos/<uid>/<tablero>; nadie más', () => {
+  const db = base();
+  assert.equal(ok(rules.canWrite('favoritos/profe1/a2-en-el-medico', true, PROFE, db)), true, 'marca uno');
+  const con = paso(db, 'favoritos/profe1/a2-en-el-medico', true);
+  assert.equal(ok(rules.canRead('favoritos/profe1', PROFE, con)), true, 'los lee');
+  assert.equal(ok(rules.canWrite('favoritos/profe1/a2-en-el-medico', null, PROFE, con)), true, 'lo quita');
+  assert.equal(ok(rules.canRead('favoritos/profe1', OTRO_PROFE, con)), false, 'otro profe no los lee');
+  assert.equal(ok(rules.canWrite('favoritos/profe1/a2-en-el-medico', true, OTRO_PROFE, db)), false, 'otro profe no escribe');
+  assert.equal(ok(rules.canWrite('favoritos/profe4/a2-en-el-medico', true, RECHAZADO, db)), false, 'rechazado no');
+  assert.equal(ok(rules.canWrite('favoritos/est1/a2-en-el-medico', true, EST, db)), false, 'estudiante no');
+  assert.equal(ok(rules.canWrite('favoritos/anon1/a2-en-el-medico', true, ANON, db)), false, 'anónimo no');
+  assert.equal(ok(rules.canWrite('favoritos/profe1/Hola', true, PROFE, db)), false, 'clave rara');
+  assert.equal(ok(rules.canWrite('favoritos/profe1/a2-en-el-medico', 'si', PROFE, db)), false, 'solo true');
+});
