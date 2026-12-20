@@ -961,3 +961,18 @@ body.pr-v2 .pr-cru__pista .pr-cru__num { width: 22px; min-width: 22px; height: 2
   body.pr-v2 .pr-practica .pr-rp__lista { gap: 6px; }
   body.pr-v2 .pr-practica .pr-rp__fila { padding: 8px 14px; gap: 2px; }
 }
+
+/* Segunda auditoría (AUD-10/11): retomar con una acción y los dos idiomas dichos claramente (solo el menú, no la práctica) */
+.pr-seguir { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 0 20px; padding: 14px 18px;
+  background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--azul, #1d4ed8); border-radius: var(--r-lg); color: var(--ink); text-decoration: none; }
+.pr-seguir:hover, .pr-seguir:focus-visible { border-color: var(--azul, #1d4ed8); }
+.pr-seguir__k { flex-basis: 100%; font-size: 14px; color: var(--muted, #5b6770); }
+.pr-seguir__t { flex: 1 1 auto; font-size: 18px; font-weight: 600; }
+.pr-seguir__b { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--azul, #1d4ed8); }
+.pr-seguir__b svg { width: 18px; height: 18px; }
+.pr-prefs { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 18px; font-size: 15px; }
+.pr-prefs > div { display: flex; align-items: baseline; gap: 8px; }
+.pr-prefs dt { color: var(--muted, #5b6770); }
+.pr-prefs dd { margin: 0; font-weight: 600; display: inline-flex; align-items: baseline; gap: 10px; }
+.pr-prefs__cambiar { font: inherit; font-weight: 400; background: none; border: 0; padding: 0; color: var(--azul, #1d4ed8); text-decoration: underline; cursor: pointer; }
+.pr-fila__desc b { font-weight: 600; }

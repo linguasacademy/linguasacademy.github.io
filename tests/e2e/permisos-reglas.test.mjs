@@ -131,6 +131,9 @@ test('Rúbrica (PED-08) · el profe dueño guarda criterios conocidos con nivel 
   const com = r => ({ escrito: 'Bien', fecha: AHORA, rubrica: r });
   assert.equal(escribe(`tareas/${COD}/comentario`, com({ e: { claro: 3, gram: 2, voc: 1 }, o: { fluidez: 2, gram: 3, pron: 1 } }), DUENO), true, 'rúbrica completa');
   assert.equal(escribe(`tareas/${COD}/comentario`, { fecha: AHORA, rubrica: { o: { pron: 2 } } }, DUENO), true, 'solo rúbrica, sin texto');
+  assert.equal(escribe(`tareas/${COD}/comentario`, { fecha: AHORA, consolida: true }, DUENO), true, 'validación explícita del profe (AUD-02)');
+  assert.equal(escribe(`tareas/${COD}/comentario`, { fecha: AHORA, consolida: 'si' }, DUENO), false, 'consolida solo true');
+  assert.equal(escribe(`tareas/${COD}/comentario`, { fecha: AHORA, consolida: true }, OTRO), false, 'otro profe no valida');
   assert.equal(escribe(`tareas/${COD}/comentario`, com({ e: { claro: 4 } }), DUENO), false, 'nivel fuera de 1–3');
   assert.equal(escribe(`tareas/${COD}/comentario`, com({ e: { claro: '3' } }), DUENO), false, 'nivel en texto');
   assert.equal(escribe(`tareas/${COD}/comentario`, com({ e: { pron: 2 } }), DUENO), false, 'criterio de otra destreza');

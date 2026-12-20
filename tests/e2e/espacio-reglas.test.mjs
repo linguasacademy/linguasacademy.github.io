@@ -620,6 +620,11 @@ test('Notas por apartados · fichaNotas/<profe>/<est>: solo el profe aprobado; c
   assert.equal(ok(rules.canWrite(ruta + '/err/abc123', 2, PROFE, db)), true, 'error para la próxima clase');
   assert.equal(ok(rules.canWrite(ruta + '/err/abc123', 3, PROFE, db)), false, 'solo 1 o 2');
   assert.equal(ok(rules.canWrite(ruta + '/otra', 'x', PROFE, db)), false, 'campo desconocido');
+  /* AUD-13: preparar la próxima clase */
+  assert.equal(ok(rules.canWrite(ruta + '/prep', { tablero: 'a2-en-el-medico', objetivo: 'Explicar síntomas', actividad: 'Simulación', nota: 'x', t: AHORA }, PROFE, db)), true, 'clase preparada');
+  assert.equal(ok(rules.canWrite(ruta + '/prep', { objetivo: 'sin tablero', t: AHORA }, PROFE, db)), false, 'sin tablero no');
+  assert.equal(ok(rules.canWrite(ruta + '/prep', { tablero: 'a2-en-el-medico', otra: 1, t: AHORA }, PROFE, db)), false, 'campo de más');
+  assert.equal(ok(rules.canWrite(ruta + '/prep', { tablero: 'a2-en-el-medico', t: AHORA }, OTRO_PROFE, db)), false, 'otro profe no prepara');
   assert.equal(ok(rules.canWrite(ruta + '/objetivo', 'x'.repeat(1501), PROFE, db)), false, 'muy largo');
   const con = paso(db, ruta + '/objetivo', 'Viajar');
   assert.equal(ok(rules.canRead('fichaNotas/profe1', PROFE, con)), true, 'el profe lee');

@@ -163,3 +163,8 @@
 /* acción principal en azul, como en todo el sitio (la práctica conserva los suyos) */
 .perfil .pb--pri { background: #1565b0; border-color: #1565b0; color: #fff; }
 .perfil .pb--pri:hover { background: #0f4f8c; border-color: #0f4f8c; }
+
+/* Segunda auditoría: dos acciones distintas en cada tarea con errores, y «Explorar» discreto al final del Inicio */
+.pf__tarea .pf__repasar + .pf__repasar { grid-column: 1; }
+.pf__explorar { margin: 8px 0 0; font-size: 15px; }
+.pf__explorar a { color: var(--ink-2); text-underline-offset: 3px; }

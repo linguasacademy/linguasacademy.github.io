@@ -116,26 +116,38 @@
        presentado    lo vio en clase (o lo está trabajando con su profe), sin evidencia propia todavía
        practicado    entregó una tarea de ese tablero
        consolidacion además, una evidencia de que le sale bien: la tarea sin errores, o ya acertó en el repaso alguno de sus errores
-       consolidado   evidencia repetida: todos sus errores de ese tablero acertados en tres días distintos del repaso,
-                     o su profe lo validó (rúbrica con todos los criterios en «Logrado», 3)
+       consolidado   competencia demostrada de forma autónoma, con evidencia suficiente:
+                     · todos sus errores de ese tablero acertados en tres días distintos del repaso, o
+                     · su profe lo validó de forma explícita (casilla «Doy este tema por consolidado», comentario.consolida), o
+                     · rúbrica COMPLETA en «Logrado» (todos los criterios de cada destreza valorada) MÁS una evidencia propia
+                       (tarea sin errores o acierto en el repaso).
+                     Una rúbrica parcial sigue siendo parcial: nunca consolida (segunda auditoría, AUD-02, 20-dic-2026).
      tarjetas: las del repaso de errores ({ tablero, n }), opcional (el profe no las tiene). */
   var ESTADOS = ['presentado', 'practicado', 'consolidacion', 'consolidado'];
-  function validada(t) {
-    var r = t && t.comentario && t.comentario.rubrica, v = [];
+  var CRITERIOS = { e: ['claro', 'gram', 'voc'], o: ['fluidez', 'gram', 'pron'] };
+  /* rúbrica completa y toda en 3: cada destreza valorada tiene sus tres criterios, y todos están en «Logrado» */
+  function rubricaLograda(t) {
+    var r = t && t.comentario && t.comentario.rubrica, hay = 0, ok = true;
     if (!r) return false;
-    ['e', 'o'].forEach(function (d) { if (r[d]) Object.keys(r[d]).forEach(function (k) { v.push(+r[d][k]); }); });
-    return v.length > 0 && v.every(function (x) { return x === 3; });
+    Object.keys(CRITERIOS).forEach(function (d) {
+      if (!r[d] || !Object.keys(r[d]).length) return;
+      hay++;
+      CRITERIOS[d].forEach(function (k) { if (+r[d][k] !== 3) ok = false; });
+    });
+    return hay > 0 && ok;
   }
+  function validadaProfe(t) { return !!(t && t.comentario && t.comentario.consolida === true); }
   function estados(vs, tareas, tarjetas) {
     var ent = entregadas(tareas), r = {};
     (vs || []).forEach(function (n) {
       var de = ent.filter(function (t) { return t.tablero === n; });
       var tj = (tarjetas || []).filter(function (x) { return x && x.tablero === n; });
       var sinErr = de.some(function (t) { return !(t.errores || []).length && +t.total > 0 && +t.aciertos === +t.total; });
+      var propia = sinErr || tj.some(function (x) { return x.n >= 1; });
       var e = 'presentado';
       if (de.length) e = 'practicado';
-      if (de.length && (sinErr || tj.some(function (x) { return x.n >= 1; }))) e = 'consolidacion';
-      if (de.some(validada) || (de.length && tj.length && tj.every(function (x) { return x.n >= 3; }))) e = 'consolidado';
+      if (de.length && (propia || de.some(rubricaLograda))) e = 'consolidacion';
+      if (de.some(validadaProfe) || (propia && de.some(rubricaLograda)) || (de.length && tj.length && tj.every(function (x) { return x.n >= 3; }))) e = 'consolidado';
       r[n] = e;
     });
     return r;

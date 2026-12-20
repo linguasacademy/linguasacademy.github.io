@@ -59,6 +59,16 @@
       'nivel.A1': 'Estoy empezando', 'nivel.A2': 'Me defiendo en el día a día', 'nivel.B1': 'Cuento, explico y opino',
       'nivel.B2': 'Argumento y matizo', 'nivel.C1': 'Juego con el registro', 'nivel.C2': 'Casi como en mi lengua',
       'temas.titulo': '¿Qué repasamos hoy?',
+      'cont.titulo': 'Continuar donde lo dejaste',
+      'cont.ir': 'Continuar',
+      'pref.aprendo': 'Estoy aprendiendo',
+      'pref.expl': 'Explicaciones en',
+      'pref.cambiar': 'Cambiar',
+      'fila.practica': 'Lo que practica',
+      'todas': 'Ver todas las prácticas',
+      'lengua.es': 'Español',
+      'lengua.en': 'Inglés',
+      'lengua.pt': 'Portugués',
       'temas.vacio': 'Todavía no hay prácticas de este nivel. Prueba con otro.',
       'tema.volver': 'Temáticas',
       'estado.hecho': 'Hecha', 'estado.repasar': 'Para repasar', 'estado.pendiente': 'Por hacer',
@@ -129,6 +139,16 @@
       'nivel.A1': "I'm just starting", 'nivel.A2': 'I can handle everyday things', 'nivel.B1': 'I can tell stories and give opinions',
       'nivel.B2': 'I can argue and nuance', 'nivel.C1': 'I play with register and tone', 'nivel.C2': 'Almost like my own language',
       'temas.titulo': 'What shall we review today?',
+      'cont.titulo': 'Pick up where you left off',
+      'cont.ir': 'Continue',
+      'pref.aprendo': 'I am learning',
+      'pref.expl': 'Explanations in',
+      'pref.cambiar': 'Change',
+      'fila.practica': 'What it practises',
+      'todas': 'See all practices',
+      'lengua.es': 'Spanish',
+      'lengua.en': 'English',
+      'lengua.pt': 'Portuguese',
       'temas.vacio': 'There are no practices at this level yet. Try another one.',
       'tema.volver': 'Topics',
       'estado.hecho': 'Done', 'estado.repasar': 'To review', 'estado.pendiente': 'To do',
@@ -199,6 +219,16 @@
       'nivel.A1': 'Estou começando', 'nivel.A2': 'Me viro no dia a dia', 'nivel.B1': 'Conto, explico e opino',
       'nivel.B2': 'Argumento e matizo', 'nivel.C1': 'Brinco com o registro', 'nivel.C2': 'Quase como na minha língua',
       'temas.titulo': 'O que vamos revisar hoje?',
+      'cont.titulo': 'Continuar de onde parou',
+      'cont.ir': 'Continuar',
+      'pref.aprendo': 'Estou aprendendo',
+      'pref.expl': 'Explicações em',
+      'pref.cambiar': 'Mudar',
+      'fila.practica': 'O que pratica',
+      'todas': 'Ver todas as práticas',
+      'lengua.es': 'Espanhol',
+      'lengua.en': 'Inglês',
+      'lengua.pt': 'Português',
       'temas.vacio': 'Ainda não há práticas deste nível. Tente outro.',
       'tema.volver': 'Temas',
       'estado.hecho': 'Feita', 'estado.repasar': 'Para revisar', 'estado.pendiente': 'A fazer',
@@ -606,19 +636,39 @@
       for (var i = 0; i < g.lista.length; i++) if (CAT[g.lista[i]] && CAT[g.lista[i]].foto) { conFoto = CAT[g.lista[i]]; break; }
       var c = resumenEstados(g.lista);
       var nombre = g.tm[AP] || g.tm.es;
+      /* AUD-15: una temática con una sola práctica abre esa práctica directamente (sin pantalla intermedia) */
+      var unica = g.lista.length === 1 ? g.lista[0] : null;
       grid.appendChild(h('li', null, h('a', {
-        class: 'pr-tema', href: '?tema=' + encodeURIComponent(g.tm.id) + '&nivel=' + nivel, 'data-tema': g.tm.id, 'data-nivel': nivel,
-        onclick: function (ev) { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); ir({ tema: g.tm.id, nivel: nivel }); }
+        class: 'pr-tema', href: unica ? '?t=' + encodeURIComponent(unica) : '?tema=' + encodeURIComponent(g.tm.id) + '&nivel=' + nivel, 'data-tema': g.tm.id, 'data-nivel': nivel, 'data-unica': unica || null,
+        onclick: function (ev) { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); ir(unica ? { t: unica } : { tema: g.tm.id, nivel: nivel }); }
       },
         h('span', { class: 'pr-tema__foto' }, conFoto ? h('img', { src: fotoUrl(conFoto, 640), alt: '', loading: 'lazy', width: 640, height: 427, onerror: function () { this.remove(); } }) : null),
         h('span', { class: 'pr-tema__cuerpo' },
           h('span', { class: 'pr-tema__nombre', text: nombre }),
           lineaEstados(c)))));
     });
+    /* AUD-10: el estudiante que vuelve retoma con una sola acción */
+    var ult = EST.ult && EST.ult.t && INDICE.indexOf(EST.ult.t) >= 0 && estadoDe(EST.ult.t) !== 'hecho' ? EST.ult.t : null;
+    var seguir = ult ? h('a', { class: 'pr-seguir', href: '?t=' + encodeURIComponent(ult), 'data-continuar': ult,
+      onclick: function (ev) { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); ir({ t: ult }); } },
+      h('span', { class: 'pr-seguir__k', text: t('cont.titulo') }),
+      h('span', { class: 'pr-seguir__t', lang: idiomaDe(ult), text: tituloDe(ult) }),
+      h('span', { class: 'pr-seguir__b' }, h('span', { text: t('cont.ir') }), icono('arrow-right'))) : null;
+    /* AUD-11: dos idiomas distintos, dichos claramente: el que aprende (contenido) y el de las explicaciones (apoyo) */
+    var meta = {}; disponibles().forEach(function (n) { meta[idiomaDe(n)] = 1; });
+    var aprende = Object.keys(meta).map(function (l) { return t('lengua.' + l); }).join(' · ');
+    var NOMBRE_AP = { es: 'Español', en: 'English', pt: 'Português' };
+    var prefs = h('dl', { class: 'pr-prefs', 'data-prefs': '' },
+      h('div', null, h('dt', { text: t('pref.aprendo') }), h('dd', { text: aprende || t('lengua.es') })),
+      h('div', null, h('dt', { text: t('pref.expl') }), h('dd', null, h('span', { lang: AP, text: NOMBRE_AP[AP] || AP }),
+        h('button', { type: 'button', class: 'pr-prefs__cambiar', 'data-cambiar-apoyo': '', text: t('pref.cambiar'),
+          onclick: function () { EST.apoyo = null; guardar(); vistaApoyo(); } }))));
     main.appendChild(h('section', { class: 'pr-wrap' },
+      seguir,
       h('div', { class: 'pr-barra' },
         cabeza(null, t('temas.titulo')),
         selectorNivel(nivel, function (l) { ir({ nivel: l }); })),
+      prefs,
       grupos.length ? grid : h('p', { class: 'pr-vacio', text: t('temas.vacio') })));
   }
 
@@ -647,7 +697,7 @@
         h('span', { class: 'pr-fila__cuerpo' },
           notaDe(c) ? h('span', { class: 'pr-fila__nota mano', text: notaDe(c) }) : null,
           h('span', { class: 'pr-fila__titulo', lang: idiomaDe(n), text: tituloDe(n) }),
-          c.desc ? h('span', { class: 'pr-fila__desc', lang: 'es', text: c.desc }) : null),
+          c.desc ? h('span', { class: 'pr-fila__desc' }, h('b', { text: t('fila.practica') + ': ' }), h('span', { lang: 'es', text: String(c.desc).replace(/^Lo que practica:\s*/, '') })) : null),
         h('span', { class: 'pr-estado pr-estado--' + est },
           icono(est === 'hecho' ? 'circle-check' : est === 'repasar' ? 'repeat-2' : 'circle-dashed'),
           h('span', { text: t('estado.' + est) }),
@@ -679,6 +729,7 @@
       enfocarTitulo();
       return;
     }
+    EST.ult = { t: nombre, f: Date.now() }; guardar();   /* AUD-10: para «Continuar donde lo dejaste» */
     main.appendChild(h('div', { class: 'pr-wrap pr-col pr-cargando', 'aria-busy': 'true' }, h('div', { class: 'pr-esqueleto' })));
     cargarDatos(nombre).then(function (datos) {
       if (!VISTA || VISTA.p.t !== nombre) return;

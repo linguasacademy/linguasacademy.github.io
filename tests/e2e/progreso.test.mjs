@@ -106,13 +106,19 @@ test('estados · presentado, practicado, en consolidación y consolidado según 
     tarea('a1-dos', 5, 8, AHORA, { errores: err }),                       // practicado: errores sin repasar
     tarea('a1-tres', 8, 8, AHORA, { errores: [] }),                        // en consolidación: sin errores
     tarea('a2-cuatro', 4, 8, AHORA, { errores: err }),                     // consolidado: errores acertados 3 días
-    tarea('en-a1-one', 2, 8, AHORA, { errores: err, comentario: { rubrica: { e: { claro: 3, gram: 3 } } } })   // validado por el profe
+    tarea('en-a1-one', 2, 8, AHORA, { errores: err, comentario: { consolida: true, rubrica: { e: { claro: 3, gram: 3 } } } })   // validado por el profe (casilla explícita)
   ];
   const tj = [{ tablero: 'a1-dos', n: 0 }, { tablero: 'a2-cuatro', n: 3 }];
   const e = plano(P.estados(vs, tareas, tj));
   assert.deepEqual(e, { 'a1-uno': 'presentado', 'a1-dos': 'practicado', 'a1-tres': 'consolidacion', 'a2-cuatro': 'consolidado', 'en-a1-one': 'consolidado' });
   assert.equal(P.estados(['a1-dos'], tareas, [{ tablero: 'a1-dos', n: 1 }])['a1-dos'], 'consolidacion', 'un acierto en el repaso');
   assert.equal(P.estados(['en-a1-one'], [tarea('en-a1-one', 2, 8, AHORA, { comentario: { rubrica: { e: { claro: 3, gram: 2 } } } })], [])['en-a1-one'], 'practicado', 'rúbrica sin todo en 3');
+  /* AUD-02 (segunda auditoría): 2 de 8 y un solo criterio en «Logrado» NO es consolidado; la rúbrica parcial sigue parcial */
+  const err2 = [{ p: 'x', escrito: 'a', correcto: 'b' }];
+  assert.equal(P.estados(['en-a1-one'], [tarea('en-a1-one', 2, 8, AHORA, { errores: err2, comentario: { rubrica: { e: { claro: 3 } } } })], [])['en-a1-one'], 'practicado', 'un solo criterio en Logrado no consolida');
+  assert.equal(P.estados(['en-a1-one'], [tarea('en-a1-one', 2, 8, AHORA, { errores: err2, comentario: { rubrica: { e: { claro: 3, gram: 3, voc: 3 } } } })], [])['en-a1-one'], 'consolidacion', 'rúbrica completa sin evidencia propia: en consolidación');
+  assert.equal(P.estados(['en-a1-one'], [tarea('en-a1-one', 2, 8, AHORA, { errores: err2, comentario: { rubrica: { e: { claro: 3, gram: 3, voc: 3 } } } })], [{ tablero: 'en-a1-one', n: 1 }])['en-a1-one'], 'consolidado', 'rúbrica completa + acierto en el repaso');
+  assert.equal(P.estados(['en-a1-one'], [tarea('en-a1-one', 8, 8, AHORA, { errores: [], comentario: { rubrica: { e: { claro: 3, gram: 3, voc: 3 }, o: { fluidez: 3 } } } })], [])['en-a1-one'], 'consolidacion', 'oral parcial impide consolidar');
   const CATH = CAT.map(c => Object.assign({}, c, { habilidad: c.nivel === 'A2' ? 'expresion-oral' : 'interaccion-oral' }));
   const d = plano(P.destrezas(e, CATH));
   assert.deepEqual(d['expresion-oral'], { temas: 1, presentado: 0, practicado: 0, consolidacion: 0, consolidado: 1 });

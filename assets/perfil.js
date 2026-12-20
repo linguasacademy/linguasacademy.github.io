@@ -148,7 +148,12 @@
       de: '{a} de {b}',
       por_hacer: 'Por hacer',
       hechas: 'Hechas',
-      repasar_fallos: 'Repasar lo que fallé',
+      repasar_fallos: 'Repasar mis errores',
+      repetir_act: 'Repetir actividad',
+      ini_seguirP: 'Continúa donde lo dejaste',
+      ini_seguirBtn: 'Continuar la práctica',
+      ini_explorar: 'Explorar otras prácticas',
+      rep_solo: 'Solo los errores de «{t}».',
       sin_tareas_det: 'Cuando tu profe te deje una tarea, aparece aquí.',
       avance: 'Tu avance',
       avance_una: 'Tu primera tarea: {a} %.',
@@ -207,6 +212,11 @@
       por_hacer: 'To do',
       hechas: 'Done',
       repasar_fallos: 'Review my mistakes',
+      repetir_act: 'Do the activity again',
+      ini_seguirP: 'Pick up where you left off',
+      ini_seguirBtn: 'Continue the practice',
+      ini_explorar: 'Explore other practices',
+      rep_solo: 'Only your mistakes from “{t}”.',
       sin_tareas_det: 'When your teacher gives you homework, it shows up here.',
       avance: 'Your progress',
       avance_una: 'Your first homework: {a} %.',
@@ -351,7 +361,12 @@
       de: '{a} de {b}',
       por_hacer: 'A fazer',
       hechas: 'Feitas',
-      repasar_fallos: 'Revisar o que errei',
+      repasar_fallos: 'Revisar meus erros',
+      repetir_act: 'Repetir a atividade',
+      ini_seguirP: 'Continue de onde parou',
+      ini_seguirBtn: 'Continuar a prática',
+      ini_explorar: 'Explorar outras práticas',
+      rep_solo: 'Só os erros de “{t}”.',
       sin_tareas_det: 'Quando seu professor deixar uma tarefa, ela aparece aqui.',
       avance: 'Seu progresso',
       avance_una: 'Sua primeira tarefa: {a} %.',
@@ -752,6 +767,7 @@
   function irVista(v, empujar) {
     if (!VALIDAS.includes(v)) v = 'inicio';
     if (v === 'repaso' && vista !== 'repaso') sesionRep = null;
+    if (v !== 'repaso') repTarea = null;
     vista = v;
     if (empujar) { try { history.pushState({ pf: v }, '', urlVista(v)); } catch (e) {} }
     if (activo && pintarVista) { main.textContent = ''; pintarVista(); const t1 = main.querySelector('h1'); if (t1) { t1.tabIndex = -1; t1.focus({ preventScroll: true }); } W.scrollTo(0, 0); }
@@ -795,12 +811,22 @@
   }
   const repasoHoy = p => tarjetasRepaso(p.tareas, p.repaso, Date.now()).filter(x => x.toca);
   let sesionRep = null;   /* { lista, i, bien, resp } mientras repasa */
+  /* AUD-06 (segunda auditoría): «Repasar mis errores» de una tarea abre SOLO los errores de esa entrega (?v=repaso&rt=<tarea>),
+     aunque hoy no les toque; «Repetir actividad» es otra acción (la práctica completa). */
+  let repTarea = /^[0-9a-z]{10}$/.test(q.get('rt') || '') ? q.get('rt') : null;
+  function clavesDeTarea(p, cod) {
+    const x = (p.tareas || []).find(y => y.tarea === cod), nrm = W.LA_ESPACIO.norm, ks = new Set();
+    if (x) (x.errores || []).forEach(e => { const c = String((e && e.correcto) || '').trim(); if (c && c.length <= 120) ks.add(claveRep(nrm(String(e.p || '').trim()) + '|' + nrm(c))); });
+    return { x, ks };
+  }
   function vistaRepaso(p, cab) {
     const todas = tarjetasRepaso(p.tareas, p.repaso, Date.now());
     const cons = todas.filter(x => x.consolidada).length;
-    if (!sesionRep) sesionRep = { lista: todas.filter(x => x.toca).slice(0, 8), i: 0, bien: 0, resp: null };
+    const solo = repTarea ? clavesDeTarea(p, repTarea) : null;
+    if (!sesionRep) sesionRep = { lista: solo && solo.x ? todas.filter(x => solo.ks.has(x.k) && !x.consolidada).slice(0, 12) : todas.filter(x => x.toca).slice(0, 8), i: 0, bien: 0, resp: null };
     const S = sesionRep, it = S.lista[S.i];
-    const sec = h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '', 'data-pf-vista': 'repaso' }, ...cab(t('rep_titulo')));
+    const sec = h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '', 'data-pf-vista': 'repaso', 'data-pf-rt': solo && solo.x ? repTarea : null }, ...cab(t('rep_titulo')));
+    if (solo && solo.x) sec.append(h('p.pr-muted', { 'data-pf-rep-solo': '', text: t('rep_solo', { t: titulo(solo.x.tablero) }) }));
     main.append(sec);
     if (!todas.length) { sec.append(h('p.pr-muted', { 'data-pf-repaso': '', text: t('rep_sin') }), h('div.perfil__acc', null, enlaceVista('inicio', t('rep_volver')))); return; }
     if (!S.lista.length || S.i >= S.lista.length) {
@@ -881,8 +907,12 @@
         /* EST-07: pendiente (botón), entregada, o revisada cuando el profe ya dejó su corrección */
         ? h('span.pf__hecha', { 'data-estado': x.comentario ? 'revisada' : 'entregada', text: t(x.comentario ? 'revisada' : 'entregada', { a: x.aciertos, b: x.total }) })
         : h('a.pb.pb--pri.pf__hacer', { href: 'estudiantes.html?t=' + x.tablero + '&tarea=' + x.tarea, text: t('hacer') }),
-      x.entregada && conPractica(x.tablero) && x.total > x.aciertos
-        ? h('a.pf__repasar', { href: 'estudiantes.html?t=' + x.tablero, text: t('repasar_fallos') }) : null,
+      x.entregada && (x.errores || []).some(e => e && e.correcto)
+        ? h('a.pf__repasar', { href: urlVista('repaso') + '&rt=' + x.tarea, 'data-pf-rep-tarea': x.tarea,
+            onclick: e => { if (!activo || !pintarVista || e.metaKey || e.ctrlKey) return; e.preventDefault(); repTarea = x.tarea; sesionRep = null; vista = 'tareas'; irVista('repaso', false); try { history.pushState({ pf: 'repaso' }, '', urlVista('repaso') + '&rt=' + x.tarea); } catch (er) {} },
+            text: t('repasar_fallos') }) : null,
+      x.entregada && conPractica(x.tablero)
+        ? h('a.pf__repasar', { href: 'estudiantes.html?t=' + x.tablero, 'data-pf-repetir': x.tablero, text: t('repetir_act') }) : null,
       x.comentario ? comentario(x) : null);
     /* en el celular la fila de arriba solo cabe con Inicio y Practicar: las vistas van también aquí, arriba del título */
     const NAVV = { inicio: 'nav_inicio', tareas: 'nav_tareas', progreso: 'nav_progreso', cuenta: 'nav_cuenta' };
@@ -901,11 +931,15 @@
       const curso = (p.enCurso || []).filter(x => x.paso && x.de && x.paso < x.de).sort((a, b) => (b.t || 0) - (a.t || 0))[0];
       const pend = P.porHacer;
       const nuevas = p.tareas.filter(x => x.comentario && fechaCom(x) > comVisto());
+      /* Segunda auditoría §3.3: «¿Qué tengo que hacer ahora?» en este orden: 1 continuar mi actividad (la práctica que dejó a
+         medias o el tablero de clase), 2 la tarea asignada, 3 la corrección de su profe, 4 el repaso de errores, 5 explorar.
+         Cada bloque solo aparece si tiene algo. */
+      let ultP = null; try { const ep = JSON.parse(localStorage.getItem('la-practica') || '{}'); const u = ep && ep.ult && ep.ult.t; const r = u && ep.p && ep.p[u];
+        if (u && conPractica(u) && !(r && r.estado === 'hecho') && !pend.some(x => x.tablero === u)) ultP = u; } catch (e) {}
       const bloques = [
-        /* las clases las agenda Preply: el bloque solo aparece si hay alguna próxima en la plataforma */
-        proximas.length ? bloque('clases', t('proxima'), clase(proximas[0], true),
-          proximas.length > 1 ? h('h3.pf__sub', { text: t('siguientes') }) : null,
-          proximas.length > 1 ? h('ul.pf__lista', null, proximas.slice(1).map(x => clase(x, false))) : null) : null,
+        ultP ? bloque('seguirPractica', t('ini_seguirP'),
+          h('div.pf__curso', null, h('span.pf__curso-t', { lang: lenguaDe(ultP), text: titulo(ultP) + (CAT[ultP] ? ' · ' + CAT[ultP].nivel : '') }),
+            h('div.perfil__acc', null, h('a.pb.pb--pri', { href: 'estudiantes.html?t=' + ultP, 'data-pf-seguir': ultP, text: t('ini_seguirBtn') })))) : null,
         curso ? bloque('sigue', t('ini_sigue'),
           h('div.pf__curso.pf__curso--grande', null,
             h('span.pf__curso-t', { lang: lenguaDe(curso.tablero), text: titulo(curso.tablero) + (CAT[curso.tablero] ? ' · ' + CAT[curso.tablero].nivel : '') }),
@@ -919,7 +953,10 @@
         nuevas.length ? bloque('correccion', t('ini_correccion'),
           h('p.pr-muted', { text: nuevas.length === 1 ? t('ini_correccion1', { tablero: titulo(nuevas[0].tablero) }) : t('ini_correccionN', { n: nuevas.length }) }),
           h('div.perfil__acc', null, enlaceVista('tareas', t('ini_verCom')))) : null,
-        hoyRep ? bloqueRep() : null
+        hoyRep ? bloqueRep() : null,
+        proximas.length ? bloque('clases', t('proxima'), clase(proximas[0], true),
+          proximas.length > 1 ? h('h3.pf__sub', { text: t('siguientes') }) : null,
+          proximas.length > 1 ? h('ul.pf__lista', null, proximas.slice(1).map(x => clase(x, false))) : null) : null
       ].filter(Boolean);
       /* sin nada pendiente: una recomendación para practicar */
       if (!pend.length && !curso && !hoyRep) {
@@ -928,7 +965,9 @@
           h('p.pr-muted', { text: sig ? t('ini_recomTexto', { titulo: titulo(sig) }) : t('ini_recomLibre') }),
           h('div.perfil__acc', null, h('a.pb.pb--pri', { href: sig ? 'estudiantes.html?t=' + sig : 'estudiantes.html?repaso=1', text: t('ini_practicar') }))));
       }
-      main.append(h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '', 'data-pf-vista': 'inicio' }, ...cab(t('hola', { nombre: pila })), ...bloques));
+      /* 5. explorar: un enlace discreto, nunca un segundo catálogo dentro del perfil */
+      const explorar = h('p.pf__explorar', null, h('a', { href: 'estudiantes.html?repaso=1', 'data-pf-explorar': '', text: t('ini_explorar') }));
+      main.append(h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '', 'data-pf-vista': 'inicio' }, ...cab(t('hola', { nombre: pila })), ...bloques, explorar));
       return;
     }
 

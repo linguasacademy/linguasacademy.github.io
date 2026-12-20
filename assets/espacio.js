@@ -314,13 +314,14 @@
     }
     return Object.keys(out).length ? out : null;
   }
-  async function comentarTarea(cod, escrito, oral, rubrica) {
+  async function comentarTarea(cod, escrito, oral, rubrica, consolida) {
     const { f } = await yo();
     const ref = f.db.ref('tareas/' + cod + '/comentario');
     const e = String(escrito || '').trim().slice(0, 1500), o = String(oral || '').trim().slice(0, 1500);
     const r = limpiaRubrica(rubrica);
-    if (!e && !o && !r) return ref.remove();
+    if (!e && !o && !r && consolida !== true) return ref.remove();
     const v = { fecha: f.TS }; if (e) v.escrito = e; if (o) v.oral = o; if (r) v.rubrica = r;
+    if (consolida === true) v.consolida = true; /* validación explícita del profe (AUD-02): el tema queda Consolidado */
     return ref.set(v);
   }
   /* Audio que el estudiante grabó con su entrega (o null) */
@@ -343,6 +344,17 @@
     const { f, uid } = await yo();
     const v = String(texto || '').slice(0, 1500);
     await f.db.ref('fichaNotas/' + uid + '/' + uidEst).update({ [campo]: v.trim() ? v : null, mod: f.TS });
+  }
+  /* Preparar la próxima clase (AUD-13): tablero elegido, objetivo comunicativo, actividad complementaria y nota privada.
+     Los errores para retomar son los ya marcados «para la próxima clase» (err/<k> = 2). Vacío = se borra. */
+  async function guardarPrep(uidEst, prep) {
+    const { f, uid } = await yo();
+    const ref = f.db.ref('fichaNotas/' + uid + '/' + uidEst);
+    const tb = String((prep && prep.tablero) || '').trim().slice(0, 80);
+    if (!tb) return ref.update({ prep: null, mod: f.TS });
+    const v = { tablero: tb, t: f.TS };
+    [['objetivo', 500], ['actividad', 500], ['nota', 1500]].forEach(([k, n]) => { const x = String((prep && prep[k]) || '').trim().slice(0, n); if (x) v[k] = x; });
+    return ref.update({ prep: v, mod: f.TS });
   }
   async function agregarObs(uidEst, texto) {
     const { f, uid } = await yo();
@@ -493,7 +505,7 @@
         r.errores = Object.values(e.errores || {}); r.ejercicios = Object.values(e.ejercicios || {});
         if (e.reto) r.reto = String(e.reto);
       }
-      if (t.comentario && (t.comentario.escrito || t.comentario.oral || t.comentario.rubrica)) r.comentario = { escrito: String(t.comentario.escrito || ''), oral: String(t.comentario.oral || ''), rubrica: limpiaRubrica(t.comentario.rubrica), fecha: +t.comentario.fecha || 0 };
+      if (t.comentario && (t.comentario.escrito || t.comentario.oral || t.comentario.rubrica)) r.comentario = { escrito: String(t.comentario.escrito || ''), oral: String(t.comentario.oral || ''), rubrica: limpiaRubrica(t.comentario.rubrica), consolida: t.comentario.consolida === true, fecha: +t.comentario.fecha || 0 };
       return r;
     }));
     return l.filter(Boolean).sort((a, b) => b.creada - a.creada);
@@ -583,7 +595,7 @@
           errores: e ? Object.values(e.errores || {}) : [], ejercicios: e ? Object.values(e.ejercicios || {}) : [],
           reto: e && e.reto ? String(e.reto) : '', lengua: e && e.lengua ? e.lengua : '',
           quien: e ? (Object.keys(ents).find(k => ents[k] === e) || '') : '',
-          comentario: t.comentario ? { escrito: String(t.comentario.escrito || ''), oral: String(t.comentario.oral || ''), rubrica: limpiaRubrica(t.comentario.rubrica), fecha: t.comentario.fecha || 0 } : null });
+          comentario: t.comentario ? { escrito: String(t.comentario.escrito || ''), oral: String(t.comentario.oral || ''), rubrica: limpiaRubrica(t.comentario.rubrica), consolida: t.comentario.consolida === true, fecha: t.comentario.fecha || 0 } : null });
       }
       suyas.sort((x, y) => (y.fecha || y.creada) - (x.fecha || x.creada));
       return { uid: id, nombre: (a && a.nombre) || '', tareas: suyas };
@@ -616,6 +628,6 @@
 
   window.LA_ESPACIO = { id10, norm, crearAlumno, aMedias, quitarAMedias, miAvance, miRepaso, guardarRepaso, tareasPorEstudiante, invitacion, nuevaInvitacion, enlaceDe, cambiarEnlace, alumnos, actualizarAlumno, quitarAlumno,
     grupos, guardarGrupo, borrarGrupo, clases, guardarClase, borrarClase, marcarHecha, abrirClase, fechaLocal,
-    ficha, avance, nota, guardarNota, notasFicha, guardarNotaCampo, agregarObs, borrarObs, marcarError, comentarTarea, audioDe, RUBRICA,
+    ficha, avance, nota, guardarNota, notasFicha, guardarNotaCampo, guardarPrep, agregarObs, borrarObs, marcarError, comentarTarea, audioDe, RUBRICA,
     unirse, unirseConEnlace, miPerfil, dejarProfe, miAgenda, misTareas };
 })();

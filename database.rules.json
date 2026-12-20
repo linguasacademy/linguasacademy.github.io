@@ -238,6 +238,9 @@
           "oral": {
             ".validate": "newData.isString() && newData.val().length <= 1500"
           },
+          "consolida": {
+            ".validate": "newData.val() === true"
+          },
           "rubrica": {
             "e": {
               "$k": {
@@ -512,6 +515,15 @@
           "objetivo": { ".validate": "newData.isString() && newData.val().length <= 1500" },
           "intereses": { ".validate": "newData.isString() && newData.val().length <= 1500" },
           "dificultades": { ".validate": "newData.isString() && newData.val().length <= 1500" },
+          "prep": {
+            ".validate": "newData.hasChildren(['tablero'])",
+            "tablero": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
+            "objetivo": { ".validate": "newData.isString() && newData.val().length <= 500" },
+            "actividad": { ".validate": "newData.isString() && newData.val().length <= 500" },
+            "nota": { ".validate": "newData.isString() && newData.val().length <= 1500" },
+            "t": { ".validate": "newData.val() === now" },
+            "$other": { ".validate": false }
+          },
           "proxima": { ".validate": "newData.isString() && newData.val().length <= 1500" },
           "mod": { ".validate": "newData.val() === now" },
           "obs": {

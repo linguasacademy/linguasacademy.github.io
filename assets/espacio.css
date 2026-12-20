@@ -604,3 +604,32 @@ main.panel .alr__acc .btn .ico { width: 15px; height: 15px; }
 /* contador del título en texto secundario, sin pastilla (Arley: «ese número quedó feo») */
 .al-cab .esp__h { align-items: baseline; gap: var(--e3); }
 .al-cuenta { font: 400 var(--text-md, 16px)/1.2 var(--font-ui, Arial, sans-serif); color: var(--sec); letter-spacing: 0; }
+
+/* ===== Segunda auditoría (20-dic noche): validación explícita, pendientes por grupo, volver a la ficha, preparar clase, Inicio ===== */
+.tk__validar { display: flex; align-items: flex-start; gap: 10px; margin: var(--e2, 8px) 0; padding: 10px 12px; border: 1px solid var(--line, #d7dde2); border-radius: 10px; }
+.tk__validar input { width: 18px; height: 18px; margin-top: 2px; flex: none; accent-color: var(--ok, #2e7d32); }
+.tk__validar label { font-size: 15px; line-height: 1.4; }
+.tk__valida { display: flex; align-items: center; gap: 8px; color: var(--ok, #2e7d32); font-weight: 600; }
+.tk__valida svg { width: 18px; height: 18px; }
+.fx-grupo + .fx-grupo { margin-top: var(--e3, 12px); }
+.fx-sub { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font: 600 15px/1.3 var(--font-ui, Arial, sans-serif); color: var(--sec); }
+.fx-filas li[hidden] { display: none; }
+.te-volver { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 6px; }
+.fx-prep { display: grid; gap: var(--e2, 8px); }
+.fx-prep textarea { min-height: 0; }
+.fx-prep-errs ul { margin: 4px 0 0; padding-left: 20px; }
+.fx-prep-errs li { margin: 2px 0; }
+.ini-buscar__fila { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--e2, 8px) var(--e3, 12px); }
+.ini-buscar__fila .field { flex: 1 1 240px; margin: 0; position: relative; }
+.ini-buscar { margin: 0 0 var(--e4, 20px); }
+.ini-buscar__l { display: block; font-weight: 600; margin-bottom: 6px; }
+.ini-buscar__tab { flex: none; }
+.ini-res { list-style: none; margin: var(--e2, 8px) 0 0; padding: 0; display: grid; gap: 6px; }
+.ini-res:empty { display: none; }
+.ini-res__f { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line, #d7dde2); border-radius: 10px; }
+.ini-res__n { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-weight: 600; color: var(--ink); text-decoration: none; }
+.ini-res__n span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ini-res__f .btn { max-width: 240px; }
+.ini-res__f .btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 520px) { .ini-res__f { grid-template-columns: auto minmax(0, 1fr); } .ini-res__f .btn { grid-column: 1 / -1; max-width: none; } }
+.ini-stats { margin-top: var(--e4, 20px); opacity: .92; }
