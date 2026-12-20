@@ -220,7 +220,7 @@
   }));
   const revisa = n => n === 1 ? T('entrar.msg.revisa_uno', 'Revisa el campo marcado.') : T('entrar.msg.revisa_varios', 'Revisa los {n} campos marcados.').replace('{n}', n);
   const q = new URLSearchParams(location.search);
-  const volver = /^[a-z0-9-]+\.html(\?[a-z0-9=&-]*)?$/i.test(q.get('volver') || '') ? q.get('volver') : 'tableros.html';
+  const volver = /^[a-z0-9-]+\.html(\?[a-z0-9=&-]*)?$/i.test(q.get('volver') || '') ? q.get('volver') : 'panel.html#inicio';
   /* el visitante ya usó su tablero de prueba (abrir.js): el subtítulo lo explica */
   if (q.get('motivo') === 'prueba') {
     const lead = document.querySelector('[data-modo="entrar"] .lead');

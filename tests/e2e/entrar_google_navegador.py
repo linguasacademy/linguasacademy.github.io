@@ -122,7 +122,7 @@ def main() -> int:
             arbol = api(base, "arbol"); arbol["profes"]["g1"]["estado"] = "aprobado"
             api(base, "semilla", {"arbol": arbol})
             page.goto(base + "/entrar.html")
-            page.wait_for_url("**/tableros.html")
+            page.wait_for_url("**/panel.html*")
             ctx.close()
 
             # 1d · Un solo idioma: idioma = ese idioma
@@ -160,7 +160,7 @@ def main() -> int:
             ctx = contexto(nav, base, VIEJO)
             page = ctx.new_page(); page.on("pageerror", lambda e: errores.append(str(e)))
             page.goto(base + "/entrar.html")
-            page.wait_for_url("**/tableros.html")
+            page.wait_for_url("**/panel.html*")
             ctx.close()
 
             assert not errores, errores
