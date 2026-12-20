@@ -61,16 +61,16 @@
         tipo: "mezcla",
         consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
-          { tipo: "escucha", k: ["¿Cuánto vale el pasaje?", "Cuánto vale el pasaje?", "¿Cuanto vale el pasaje?"], modo: "escribe", e: t("el pasaje = lo que pagas.", "el pasaje = the fare.", "el pasaje = a passagem.") },
-          { tipo: "escucha", k: "Me bajo en el próximo paradero.", x: ["salgo", "parada"], e: t("bajarse + en + el paradero.", "bajarse + en + el paradero.", "bajarse + en + el paradero.") },
-          { tipo: "escucha", k: ["El bus es más barato que el taxi.", "El bus es más barato que el taxi"], modo: "escribe", e: t("más… que.", "más… que.", "más… que.") },
+          { tipo: "ordena", pista: "e", k: ["¿Cuánto vale el pasaje?", "Cuánto vale el pasaje?", "¿Cuanto vale el pasaje?"], e: t("el pasaje = lo que pagas.", "el pasaje = the fare.", "el pasaje = a passagem.") },
+          { tipo: "ordena", pista: "e", k: "Me bajo en el próximo paradero.", x: ["salgo", "parada"], e: t("bajarse + en + el paradero.", "bajarse + en + el paradero.", "bajarse + en + el paradero.") },
+          { tipo: "ordena", pista: "e", k: ["El bus es más barato que el taxi.", "El bus es más barato que el taxi"], e: t("más… que.", "más… que.", "más… que.") },
           { tipo: "dialogo", l: [["Señora", "¿Cuánto se ___ el bus al centro?"], ["Señor", "Unos cuarenta minutos."]], o: [m("demora"), m("tarda de"), m("dura de")], k: 0, e: t("«¿Cuánto se demora?» = ¿cuánto tiempo?", "«¿Cuánto se demora?» = how long?", "«¿Cuánto se demora?» = quanto tempo?") },
-          { tipo: "escucha", k: "¿Me avisa cuando lleguemos al museo?", x: ["llegamos", "avisas"], e: t("Con usted: «¿Me avisa…?».", "Polite: «¿Me avisa…?».", "Formal: «¿Me avisa…?».") },
-          { tipo: "escucha", k: ["Me pasé del paradero.", "Me pasé del paradero", "Me pase del paradero."], modo: "escribe", e: t("No te bajaste a tiempo.", "You missed your stop.", "Você passou do ponto.") },
-          { tipo: "escucha", k: "La bici es tan rápida como el bus.", x: ["más", "que"], e: t("tan… como: igual.", "tan… como: the same.", "tan… como: igual.") },
-          { tipo: "escucha", k: ["Hay mucho tráfico.", "Hay mucho tráfico", "Hay mucho trafico."], modo: "escribe", e: t("tráfico, con tilde.", "tráfico, with an accent.", "tráfico = trânsito.") },
+          { tipo: "ordena", pista: "e", k: "¿Me avisa cuando lleguemos al museo?", x: ["llegamos", "avisas"], e: t("Con usted: «¿Me avisa…?».", "Polite: «¿Me avisa…?».", "Formal: «¿Me avisa…?».") },
+          { tipo: "ordena", pista: "e", k: ["Me pasé del paradero.", "Me pasé del paradero", "Me pase del paradero."], e: t("No te bajaste a tiempo.", "You missed your stop.", "Você passou do ponto.") },
+          { tipo: "ordena", pista: "e", k: "La bici es tan rápida como el bus.", x: ["más", "que"], e: t("tan… como: igual.", "tan… como: the same.", "tan… como: igual.") },
+          { tipo: "ordena", pista: "e", k: ["Hay mucho tráfico.", "Hay mucho tráfico", "Hay mucho trafico."], e: t("tráfico, con tilde.", "tráfico, with an accent.", "tráfico = trânsito.") },
           { tipo: "dialogo", l: [["Turista", "¿Pasa por el parque?"], ["Conductor", "No, ___ el bus 12."]], o: [m("coja"), m("coge"), m("cogí")], k: 0, e: t("A un desconocido: «coja» (usted).", "To a stranger: «coja» (usted).", "Para um desconhecido: «coja» (usted).") },
-          { tipo: "escucha", k: ["El metro es mejor que el bus.", "El metro es mejor que el bus"], modo: "escribe", e: t("bueno → mejor.", "good → better.", "bom → melhor.") }
+          { tipo: "ordena", pista: "e", k: ["El metro es mejor que el bus.", "El metro es mejor que el bus"], e: t("bueno → mejor.", "good → better.", "bom → melhor.") }
         ]
       },
       {

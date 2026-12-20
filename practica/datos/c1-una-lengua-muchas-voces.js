@@ -62,14 +62,14 @@
         tipo: "mezcla",
         consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
-          { tipo: "escucha", k: ["Vos tenés razón.", "Vos tenés razón"], modo: "escribe", e: t("vos tenés = tú tienes.", "vos tenés = tú tienes.", "vos tenés = tú tienes.") },
-          { tipo: "escucha", k: "En México el bus se llama camión.", x: ["colectivo", "dice"], e: t("camión = bus (México).", "camión = bus (Mexico).", "camión = ônibus (México).") },
-          { tipo: "escucha", k: ["Me toca camellar todo el fin de semana.", "Me toca camellar todo el fin de semana"], modo: "escribe", e: t("camellar = trabajar mucho (Colombia).", "camellar = to work hard (Colombia).", "camellar = trabalhar muito (Colômbia).") },
-          { tipo: "escucha", k: "Mirá lo que encontré en la vereda.", x: ["Mira", "acera"], e: t("mirá (vos) · vereda (andén).", "mirá (vos) · vereda (pavement).", "mirá (vos) · vereda (calçada).") },
+          { tipo: "ordena", pista: "e", k: ["Vos tenés razón.", "Vos tenés razón"], e: t("vos tenés = tú tienes.", "vos tenés = tú tienes.", "vos tenés = tú tienes.") },
+          { tipo: "ordena", pista: "e", k: "En México el bus se llama camión.", x: ["colectivo", "dice"], e: t("camión = bus (México).", "camión = bus (Mexico).", "camión = ônibus (México).") },
+          { tipo: "ordena", pista: "e", k: ["Me toca camellar todo el fin de semana.", "Me toca camellar todo el fin de semana"], e: t("camellar = trabajar mucho (Colombia).", "camellar = to work hard (Colombia).", "camellar = trabalhar muito (Colômbia).") },
+          { tipo: "ordena", pista: "e", k: "Mirá lo que encontré en la vereda.", x: ["Mira", "acera"], e: t("mirá (vos) · vereda (andén).", "mirá (vos) · vereda (pavement).", "mirá (vos) · vereda (calçada).") },
           { tipo: "dialogo", l: [["Martín", "Anoche tomé mucho y hoy tengo una resaca…"], ["Lucía", "Ah, estás ___. Tómate un caldo."]], o: [m("enguayabado"), m("bravo"), m("fresco")], k: 0, e: t("enguayabado = con resaca.", "enguayabado = hungover.", "enguayabado = de ressaca.") },
-          { tipo: "escucha", k: ["Fresco, no pasa nada.", "Fresco, no pasa nada"], modo: "escribe", e: t("fresco = tranquilo.", "fresco = relax, don't worry.", "fresco = tranquilo.") },
-          { tipo: "escucha", k: "El diccionario describe cómo se habla.", x: ["corrige", "debe"], e: t("Describe, no corrige.", "It describes, it doesn't correct.", "Descreve, não corrige.") },
-          { tipo: "escucha", k: ["Ustedes son de Cali, ¿cierto?", "Ustedes son de Cali, ¿cierto?", "Ustedes son de Cali, cierto"], modo: "escribe", e: t("En América: ustedes.", "In Latin America: ustedes.", "Na América: ustedes.") }
+          { tipo: "ordena", pista: "e", k: ["Fresco, no pasa nada.", "Fresco, no pasa nada"], e: t("fresco = tranquilo.", "fresco = relax, don't worry.", "fresco = tranquilo.") },
+          { tipo: "ordena", pista: "e", k: "El diccionario describe cómo se habla.", x: ["corrige", "debe"], e: t("Describe, no corrige.", "It describes, it doesn't correct.", "Descreve, não corrige.") },
+          { tipo: "ordena", pista: "e", k: ["Ustedes son de Cali, ¿cierto?", "Ustedes son de Cali, ¿cierto?", "Ustedes son de Cali, cierto"], e: t("En América: ustedes.", "In Latin America: ustedes.", "Na América: ustedes.") }
         ]
       },
       {

@@ -38,15 +38,15 @@
         tipo: "mezcla",
         consigna: t("Lee, mira y arma.", "Read, look and build.", "Leia, olhe e monte."),
         items: [
-          { tipo: "escucha", k: "Me duele mucho la cabeza.", x: ["duelen", "mi"], e: t("«Me duele» + la parte del cuerpo.", "«Me duele» + the body part.", "«Me duele» + a parte do corpo.") },
+          { tipo: "ordena", pista: "e", k: "Me duele mucho la cabeza.", x: ["duelen", "mi"], e: t("«Me duele» + la parte del cuerpo.", "«Me duele» + the body part.", "«Me duele» + a parte do corpo.") },
           { tipo: "vf", f: F.cabeza, alt: t("Un hombre en la cama se toca la cabeza", "A man in bed touches his head", "Um homem na cama põe a mão na cabeça"), p: "Le duele la cabeza.", k: 0, e: t("Sí: se toca la cabeza.", "Yes: he is touching his head.", "Sim: ele põe a mão na cabeça.") },
           { tipo: "ordena", p: t("Le dices a la doctora que te duele la espalda.", "My back hurts.", "Estou com dor nas costas."), k: "Me duele la espalda.", x: ["mi", "duelen"], e: t("Sin «mi»: «Me duele la espalda».", "No «mi»: «Me duele la espalda».", "Sem «mi»: «Me duele la espalda»."), h: t("Empieza con «Me».", "Start with «Me».", "Comece com «Me».") },
           { tipo: "dialogo", l: [["Médico", "¿Qué le pasa?"], ["Paciente", "___ fiebre y tos."]], o: [m("Tengo"), m("Estoy"), m("Me duele")], k: 0, e: t("Síntomas: «tengo» fiebre, «tengo» tos.", "Symptoms: «tengo» fiebre, «tengo» tos.", "Sintomas: «tengo» fiebre, «tengo» tos.") },
-          { tipo: "escucha", k: "Me duelen los pies.", x: ["duele", "mis"], e: t("Los pies son dos: «duelen».", "Feet are two: «duelen».", "Os pés são dois: «duelen».") },
+          { tipo: "ordena", pista: "e", k: "Me duelen los pies.", x: ["duele", "mis"], e: t("Los pies son dos: «duelen».", "Feet are two: «duelen».", "Os pés são dois: «duelen».") },
           { tipo: "foto", p: "Hay que caminar todos los días.", f: [F.parque, F.cabeza, F.medico], alt: [t("Dos señoras caminan en un parque", "Two women walk in a park", "Duas senhoras caminham num parque"), t("Un hombre se toca la cabeza", "A man touches his head", "Um homem põe a mão na cabeça"), t("Un médico escribe", "A doctor writes", "Um médico escreve")], k: 0, e: t("caminar = andar a pie.", "caminar = to walk.", "caminar = caminhar.") },
           { tipo: "ordena", p: t("Dices que estás muy cansado.", "I'm very tired.", "Estou muito cansado."), k: "Estoy muy cansado.", x: ["soy", "mucho"], e: t("Cómo estás hoy: «estoy».", "How you are today: «estoy».", "Como você está hoje: «estoy»."), h: t("Empieza con «Estoy».", "Start with «Estoy».", "Comece com «Estoy».") },
           { tipo: "dialogo", l: [["Amigo", "Me duelen mucho las piernas."], ["Tú", "___ que descansar."]], o: [m("Tienes"), m("Tengo"), m("Debes")], k: 0, e: t("«Tienes que» + infinitivo; «debes» va sin «que».", "«Tienes que» + infinitive; «debes» goes without «que».", "«Tienes que» + infinitivo; «debes» vai sem «que».") },
-          { tipo: "escucha", k: "Tienes que descansar.", x: ["tengo", "de"], e: t("Consejo fuerte: «tienes que» + infinitivo.", "Strong advice: «tienes que» + infinitive.", "Conselho forte: «tienes que» + infinitivo.") },
+          { tipo: "ordena", pista: "e", k: "Tienes que descansar.", x: ["tengo", "de"], e: t("Consejo fuerte: «tienes que» + infinitivo.", "Strong advice: «tienes que» + infinitive.", "Conselho forte: «tienes que» + infinitivo.") },
           { tipo: "ordena", p: t("Le dices a un amigo que no debe tomar café.", "You shouldn't drink coffee.", "Você não deve tomar café."), k: "No debes tomar café.", x: ["tiene", "hay"], e: t("«No» va antes de «debes».", "«No» goes before «debes».", "«No» vai antes de «debes»."), h: t("Empieza con «No».", "Start with «No».", "Comece com «No».") }
         ]
       },
@@ -54,16 +54,16 @@
         tipo: "mezcla",
         consigna: t("Lee, arma y contesta.", "Read, build and answer.", "Leia, monte e responda."),
         items: [
-          { tipo: "escucha", k: ["¿Qué le pasa?", "Qué le pasa"], modo: "escribe", e: t("Lo pregunta el médico.", "The doctor asks it.", "O médico pergunta.") },
+          { tipo: "ordena", pista: "e", k: ["¿Qué le pasa?", "Qué le pasa"], e: t("Lo pregunta el médico.", "The doctor asks it.", "O médico pergunta.") },
           { tipo: "dialogo", l: [["Paciente", "Me ___ los oídos."], ["Doctora", "Tome estas gotas."]], o: [m("duelen"), m("duele"), m("tengo")], k: 0, e: t("«los oídos» son dos: «duelen».", "«los oídos» are two: «duelen».", "«los oídos» são dois: «duelen».") },
-          { tipo: "escucha", k: ["Me duele la garganta.", "Me duele la garganta"], modo: "escribe", e: t("«garganta» con g.", "«garganta» with g.", "«garganta» com g.") },
+          { tipo: "ordena", pista: "e", k: ["Me duele la garganta.", "Me duele la garganta"], e: t("«garganta» con g.", "«garganta» with g.", "«garganta» com g.") },
           { tipo: "vf", f: F.parque, alt: t("Dos señoras caminan por un parque", "Two women walk in a park", "Duas senhoras caminham num parque"), p: "Las señoras están en el consultorio.", k: 1, e: t("No: están en un parque.", "No: they are in a park.", "Não: estão num parque.") },
-          { tipo: "escucha", k: ["Tienes que descansar.", "Tienes que descansar"], modo: "escribe", e: t("«Tienes que» + infinitivo.", "«Tienes que» + infinitive.", "«Tienes que» + infinitivo.") },
+          { tipo: "ordena", pista: "e", k: ["Tienes que descansar.", "Tienes que descansar"], e: t("«Tienes que» + infinitivo.", "«Tienes que» + infinitive.", "«Tienes que» + infinitivo.") },
           { tipo: "ordena", p: t("Preguntas si necesitas fórmula.", "Do I need a prescription?", "Preciso de receita?"), k: "¿Necesito fórmula médica?", x: ["necesita", "receto"], e: t("En Colombia: «la fórmula médica».", "In Colombia: «la fórmula médica».", "Na Colômbia: «la fórmula médica»."), h: t("Empieza con «¿Necesito».", "Start with «¿Necesito».", "Comece com «¿Necesito».") },
           { tipo: "dialogo", l: [["Cliente", "¿Tiene algo ___ la tos?"], ["Farmaceuta", "Sí, este jarabe."]], o: [m("para"), m("por"), m("de")], k: 0, e: t("En la droguería: «algo para…».", "At the pharmacy: «algo para…».", "Na farmácia: «algo para…».") },
-          { tipo: "escucha", k: ["¿Tiene algo para la fiebre?", "Tiene algo para la fiebre"], modo: "escribe", e: t("«fiebre» con ie.", "«fiebre» with ie.", "«fiebre» com ie.") },
-          { tipo: "escucha", k: "Tome una pastilla cada ocho horas.", x: ["todos", "días"], e: t("El médico habla de usted: «tome».", "The doctor uses «usted»: «tome».", "O médico fala de «usted»: «tome».") },
-          { tipo: "escucha", k: ["Debe tomar este jarabe.", "Debe tomar este jarabe"], modo: "escribe", e: t("«jarabe» con j.", "«jarabe» with j.", "«jarabe» com j.") }
+          { tipo: "ordena", pista: "e", k: ["¿Tiene algo para la fiebre?", "Tiene algo para la fiebre"], e: t("«fiebre» con ie.", "«fiebre» with ie.", "«fiebre» com ie.") },
+          { tipo: "ordena", pista: "e", k: "Tome una pastilla cada ocho horas.", x: ["todos", "días"], e: t("El médico habla de usted: «tome».", "The doctor uses «usted»: «tome».", "O médico fala de «usted»: «tome».") },
+          { tipo: "ordena", pista: "e", k: ["Debe tomar este jarabe.", "Debe tomar este jarabe"], e: t("«jarabe» con j.", "«jarabe» with j.", "«jarabe» com j.") }
         ]
       },
       {

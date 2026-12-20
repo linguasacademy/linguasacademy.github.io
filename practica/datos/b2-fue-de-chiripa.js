@@ -60,16 +60,16 @@
         tipo: "mezcla",
         consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
-          { tipo: "escucha", k: ["Si lo hubiera sabido, habría venido.", "Si lo hubiera sabido, habría venido"], modo: "escribe", e: t("si + hubiera…, habría…", "si + hubiera…, habría…", "si + hubiera…, habría…") },
-          { tipo: "escucha", k: "Fleming no lavó las placas antes de irse.", x: ["lavaba", "después"], e: t("Lo que pasó: pretérito.", "What happened: preterite.", "O que aconteceu: pretérito.") },
-          { tipo: "escucha", k: ["Por poco no lo veo.", "Por poco no lo veo"], modo: "escribe", e: t("por poco + presente = casi.", "por poco + present = almost.", "por poco + presente = quase.") },
-          { tipo: "escucha", k: "Si no hubiera llovido, habríamos salido.", x: ["habría", "llovía"], e: t("nosotros → habríamos.", "nosotros → habríamos.", "nosotros → habríamos.") },
+          { tipo: "ordena", pista: "e", k: ["Si lo hubiera sabido, habría venido.", "Si lo hubiera sabido, habría venido"], e: t("si + hubiera…, habría…", "si + hubiera…, habría…", "si + hubiera…, habría…") },
+          { tipo: "ordena", pista: "e", k: "Fleming no lavó las placas antes de irse.", x: ["lavaba", "después"], e: t("Lo que pasó: pretérito.", "What happened: preterite.", "O que aconteceu: pretérito.") },
+          { tipo: "ordena", pista: "e", k: ["Por poco no lo veo.", "Por poco no lo veo"], e: t("por poco + presente = casi.", "por poco + present = almost.", "por poco + presente = quase.") },
+          { tipo: "ordena", pista: "e", k: "Si no hubiera llovido, habríamos salido.", x: ["habría", "llovía"], e: t("nosotros → habríamos.", "nosotros → habríamos.", "nosotros → habríamos.") },
           { tipo: "dialogo", l: [["Locutor", "¿Y cómo descubrió el lugar?"], ["Invitada", "Por pura ___: se me varó el carro al frente."]], o: [m("casualidad"), m("acaso"), m("caso")], k: 0, e: t("por pura casualidad.", "por pura casualidad = purely by chance.", "por pura casualidad = por puro acaso.") },
-          { tipo: "escucha", k: ["Menos mal que no me devolví.", "Menos mal que no me devolví"], modo: "escribe", e: t("menos mal que = por suerte.", "menos mal que = luckily.", "menos mal que = ainda bem que.") },
-          { tipo: "escucha", k: "Si no se me hubiera roto el celular, no habría hablado con él.", x: ["rompido", "habló"], e: t("romper → roto.", "romper → roto.", "romper → roto.") },
-          { tipo: "escucha", k: ["Si me hubieras dicho la verdad, te habría ayudado.", "Si me hubieras dicho la verdad, te habría ayudado"], modo: "escribe", e: t("decir → dicho.", "decir → dicho.", "decir → dicho.") },
+          { tipo: "ordena", pista: "e", k: ["Menos mal que no me devolví.", "Menos mal que no me devolví"], e: t("menos mal que = por suerte.", "menos mal que = luckily.", "menos mal que = ainda bem que.") },
+          { tipo: "ordena", pista: "e", k: "Si no se me hubiera roto el celular, no habría hablado con él.", x: ["rompido", "habló"], e: t("romper → roto.", "romper → roto.", "romper → roto.") },
+          { tipo: "ordena", pista: "e", k: ["Si me hubieras dicho la verdad, te habría ayudado.", "Si me hubieras dicho la verdad, te habría ayudado"], e: t("decir → dicho.", "decir → dicho.", "decir → dicho.") },
           { tipo: "dialogo", l: [["Jefe", "Si Fry no hubiera cantado en el coro…"], ["Ingeniera", "…hoy no ___ esas notas amarillas."]], o: [m("tendríamos"), m("hubiéramos"), m("tuvimos")], k: 0, e: t("Efecto hoy: condicional simple.", "Effect today: simple conditional.", "Efeito hoje: condicional simples.") },
-          { tipo: "escucha", k: ["De haberlo sabido, te habría avisado.", "De haberlo sabido, te habría avisado"], modo: "escribe", e: t("de haberlo sabido = si lo hubiera sabido.", "de haberlo sabido = if I had known.", "de haberlo sabido = se eu tivesse sabido.") }
+          { tipo: "ordena", pista: "e", k: ["De haberlo sabido, te habría avisado.", "De haberlo sabido, te habría avisado"], e: t("de haberlo sabido = si lo hubiera sabido.", "de haberlo sabido = if I had known.", "de haberlo sabido = se eu tivesse sabido.") }
         ]
       },
       {

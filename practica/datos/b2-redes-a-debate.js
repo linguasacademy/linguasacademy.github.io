@@ -56,15 +56,15 @@
         tipo: "mezcla",
         consigna: t("Lee, arma y opina.", "Read, build and give your view.", "Leia, monte e opine."),
         items: [
-          { tipo: "escucha", k: ["No estoy de acuerdo.", "No estoy de acuerdo"], modo: "escribe", e: t("«de acuerdo», dos palabras.", "«de acuerdo», two words.", "«de acuerdo», duas palavras.") },
+          { tipo: "ordena", pista: "e", k: ["No estoy de acuerdo.", "No estoy de acuerdo"], e: t("«de acuerdo», dos palabras.", "«de acuerdo», two words.", "«de acuerdo», duas palavras.") },
           { tipo: "foto", p: "Tres amigas miran el celular en la calle.", f: [F.anden, F.sofa, F.mesa], alt: [t("Tres jóvenes en el andén con sus celulares", "Three young women on the sidewalk with their phones", "Três jovens na calçada com o celular"), t("Un joven en un sofá con su celular", "A young man on a sofa with his phone", "Um jovem no sofá com o celular"), t("Cuatro personas conversan en una mesa", "Four people talk at a table", "Quatro pessoas conversam numa mesa")], k: 0, e: t("el andén = la acera de la calle.", "el andén = the sidewalk.", "el andén = a calçada.") },
-          { tipo: "escucha", k: ["No creo que sea justo.", "No creo que sea justo"], modo: "escribe", e: t("«sea», subjuntivo de «ser».", "«sea», subjunctive of «ser».", "«sea», subjuntivo de «ser».") },
-          { tipo: "escucha", k: ["Aunque sea difícil, vale la pena.", "Aunque sea difícil vale la pena"], modo: "escribe", e: t("«vale la pena» = merece el esfuerzo.", "«vale la pena» = it's worth it.", "«vale la pena» = vale a pena.") },
+          { tipo: "ordena", pista: "e", k: ["No creo que sea justo.", "No creo que sea justo"], e: t("«sea», subjuntivo de «ser».", "«sea», subjunctive of «ser».", "«sea», subjuntivo de «ser».") },
+          { tipo: "ordena", pista: "e", k: ["Aunque sea difícil, vale la pena.", "Aunque sea difícil vale la pena"], e: t("«vale la pena» = merece el esfuerzo.", "«vale la pena» = it's worth it.", "«vale la pena» = vale a pena.") },
           { tipo: "dialogo", l: [["A", "¿Crees que la ley va a funcionar?"], ["B", "Me parece que no ___: muchos mienten sobre su edad."]], o: [m("funciona"), m("funcione"), m("funcionara")], k: 0, e: t("«Me parece que» + indicativo, aunque haya «no» después.", "«Me parece que» + indicative, even with «no» after it.", "«Me parece que» + indicativo, mesmo com «no» depois.") },
-          { tipo: "escucha", k: ["Es verdad que distraen.", "Es verdad que distraen"], modo: "escribe", e: t("«distraen», con «ae».", "«distraen», with «ae».", "«distraen», com «ae».") },
-          { tipo: "escucha", k: ["Por lo tanto, hay que educar.", "Por lo tanto hay que educar"], modo: "escribe", e: t("«hay que» + infinitivo.", "«hay que» + infinitive.", "«hay que» + infinitivo.") },
+          { tipo: "ordena", pista: "e", k: ["Es verdad que distraen.", "Es verdad que distraen"], e: t("«distraen», con «ae».", "«distraen», with «ae».", "«distraen», com «ae».") },
+          { tipo: "ordena", pista: "e", k: ["Por lo tanto, hay que educar.", "Por lo tanto hay que educar"], e: t("«hay que» + infinitivo.", "«hay que» + infinitive.", "«hay que» + infinitivo.") },
           { tipo: "ordena", p: t("Acepta los riesgos con «a pesar de».", "Despite the risks, I use social media.", "Apesar dos riscos, eu uso as redes."), k: "A pesar de los riesgos, uso las redes.", x: ["que", "aunque"], e: t("«A pesar de» + nombre, sin «que».", "«A pesar de» + noun, no «que».", "«A pesar de» + substantivo, sem «que»."), h: t("Empieza con «A».", "Start with «A».", "Comece com «A».") },
-          { tipo: "escucha", k: ["En conclusión, prefiero educar.", "En conclusión prefiero educar"], modo: "escribe", e: t("«conclusión» lleva tilde.", "«conclusión» has an accent.", "«conclusión» tem acento.") }
+          { tipo: "ordena", pista: "e", k: ["En conclusión, prefiero educar.", "En conclusión prefiero educar"], e: t("«conclusión» lleva tilde.", "«conclusión» has an accent.", "«conclusión» tem acento.") }
         ]
       },
       {

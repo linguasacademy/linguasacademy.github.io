@@ -54,16 +54,16 @@
         tipo: "mezcla",
         consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
-          { tipo: "escucha", k: ["¿Ya supiste lo de Camilo?", "Ya supiste lo de Camilo"], modo: "escribe", e: t("«supiste», de «saber».", "«supiste», from «saber».", "«supiste», de «saber».") },
-          { tipo: "escucha", k: "Resulta que la reunión ya había terminado.", x: ["terminó", "habían"], e: t("había + terminado.", "había + terminado.", "había + terminado.") },
-          { tipo: "escucha", k: ["¡No me digas!", "No me digas"], modo: "escribe", e: t("Sorpresa: «¡No me digas!».", "Surprise: «¡No me digas!».", "Surpresa: «¡No me digas!».") },
-          { tipo: "escucha", k: ["No había puesto la alarma.", "No había puesto la alarma"], modo: "escribe", e: t("poner → puesto (irregular).", "poner → puesto (irregular).", "poner → puesto (irregular).") },
+          { tipo: "ordena", pista: "e", k: ["¿Ya supiste lo de Camilo?", "Ya supiste lo de Camilo"], e: t("«supiste», de «saber».", "«supiste», from «saber».", "«supiste», de «saber».") },
+          { tipo: "ordena", pista: "e", k: "Resulta que la reunión ya había terminado.", x: ["terminó", "habían"], e: t("había + terminado.", "había + terminado.", "había + terminado.") },
+          { tipo: "ordena", pista: "e", k: ["¡No me digas!", "No me digas"], e: t("Sorpresa: «¡No me digas!».", "Surprise: «¡No me digas!».", "Surpresa: «¡No me digas!».") },
+          { tipo: "ordena", pista: "e", k: ["No había puesto la alarma.", "No había puesto la alarma"], e: t("poner → puesto (irregular).", "poner → puesto (irregular).", "poner → puesto (irregular).") },
           { tipo: "dialogo", l: [["Juan", "Se fue a vivir a la playa y dejó todo."], ["Lina", "¿Cómo ___? ¿Y el trabajo?"]], o: [m("así"), m("asá"), m("es")], k: 0, e: t("En Colombia: «¿Cómo así?».", "In Colombia: «¿Cómo así?» = what do you mean?", "Na Colômbia: «¿Cómo así?» = como assim?") },
-          { tipo: "escucha", k: "Cuando llegamos, los niños ya habían comido.", x: ["comieron", "llegaron"], e: t("Ellos → habían comido.", "They → habían comido.", "Eles → habían comido.") },
-          { tipo: "escucha", k: ["Me di cuenta de que había dejado el celular.", "Me di cuenta de que había dejado el celular"], modo: "escribe", e: t("darse cuenta de que…", "darse cuenta de que… = to realise that…", "darse cuenta de que… = perceber que…") },
-          { tipo: "escucha", k: "Imagínate que se ganó un viaje.", x: ["imagina", "ganaron"], e: t("Para empezar: «Imagínate que…».", "To start: «Imagínate que…».", "Para começar: «Imagínate que…».") },
-          { tipo: "escucha", k: ["¡Qué pesar!", "Qué pesar"], modo: "escribe", e: t("Algo triste: «¡Qué pesar!».", "Something sad: «¡Qué pesar!».", "Algo triste: «¡Qué pesar!».") },
-          { tipo: "escucha", k: ["Nunca había estado en Cartagena.", "Nunca había estado en Cartagena"], modo: "escribe", e: t("estar → estado.", "estar → estado.", "estar → estado.") }
+          { tipo: "ordena", pista: "e", k: "Cuando llegamos, los niños ya habían comido.", x: ["comieron", "llegaron"], e: t("Ellos → habían comido.", "They → habían comido.", "Eles → habían comido.") },
+          { tipo: "ordena", pista: "e", k: ["Me di cuenta de que había dejado el celular.", "Me di cuenta de que había dejado el celular"], e: t("darse cuenta de que…", "darse cuenta de que… = to realise that…", "darse cuenta de que… = perceber que…") },
+          { tipo: "ordena", pista: "e", k: "Imagínate que se ganó un viaje.", x: ["imagina", "ganaron"], e: t("Para empezar: «Imagínate que…».", "To start: «Imagínate que…».", "Para começar: «Imagínate que…».") },
+          { tipo: "completa", p: "¡Qué ___!", k: ["pesar"], e: t("Algo triste: «¡Qué pesar!».", "Something sad: «¡Qué pesar!».", "Algo triste: «¡Qué pesar!»."), h: t("Algo triste: «¡Qué pesar!».", "Something sad: «¡Qué pesar!».", "Algo triste: «¡Qué pesar!».") },
+          { tipo: "ordena", pista: "e", k: ["Nunca había estado en Cartagena.", "Nunca había estado en Cartagena"], e: t("estar → estado.", "estar → estado.", "estar → estado.") }
         ]
       },
       {

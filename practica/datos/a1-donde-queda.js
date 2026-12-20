@@ -52,13 +52,13 @@
         tipo: "mezcla",
         consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
-          { tipo: "escucha", k: ["Siga derecho.", "Siga derecho"], modo: "escribe", e: t("derecho = recto. derecha = el lado.", "derecho = straight on. derecha = right.", "derecho = em frente. derecha = direita.") },
-          { tipo: "escucha", k: "Voltee a la derecha en la esquina.", x: ["izquierda", "derecho"], e: t("a la derecha: el lado.", "a la derecha: to the right.", "a la derecha: à direita.") },
-          { tipo: "escucha", k: ["Cruce la calle.", "Cruce la calle"], modo: "escribe", e: t("cruce, con c.", "cruce, with c.", "cruce, com c.") },
+          { tipo: "completa", p: "Siga ___.", k: ["derecho"], e: t("derecho = recto. derecha = el lado.", "derecho = straight on. derecha = right.", "derecho = em frente. derecha = direita."), h: t("derecho = recto. derecha = el lado.", "derecho = straight on. derecha = right.", "derecho = em frente. derecha = direita.") },
+          { tipo: "ordena", pista: "e", k: "Voltee a la derecha en la esquina.", x: ["izquierda", "derecho"], e: t("a la derecha: el lado.", "a la derecha: to the right.", "a la derecha: à direita.") },
+          { tipo: "ordena", pista: "e", k: ["Cruce la calle.", "Cruce la calle"], e: t("cruce, con c.", "cruce, with c.", "cruce, com c.") },
           { tipo: "dialogo", l: [["Turista", "¿El parque queda lejos?"], ["Señora", "No, queda ___. A una cuadra."]], o: [m("cerca"), m("perto"), m("lejos")], k: 0, e: t("Lo contrario de «lejos»: «cerca».", "The opposite of «lejos»: «cerca».", "«cerca» = perto.") },
-          { tipo: "escucha", k: ["Camine dos cuadras.", "Camine dos cuadras", "Camine 2 cuadras."], modo: "escribe", e: t("camine (usted) + cuadras.", "camine (usted) + cuadras.", "camine (usted) + cuadras.") },
-          { tipo: "escucha", k: "Disculpe, ¿dónde queda la biblioteca?", x: ["hay", "una"], e: t("Para llamar a alguien: «Disculpe».", "To stop someone: «Disculpe».", "Para chamar alguém: «Disculpe».") },
-          { tipo: "escucha", k: ["Muchas gracias.", "Muchas gracias"], modo: "escribe", e: t("Y te dicen: «Con gusto».", "And they say: «Con gusto».", "E respondem: «Con gusto».") },
+          { tipo: "ordena", pista: "e", k: ["Camine dos cuadras.", "Camine dos cuadras", "Camine 2 cuadras."], e: t("camine (usted) + cuadras.", "camine (usted) + cuadras.", "camine (usted) + cuadras.") },
+          { tipo: "ordena", pista: "e", k: "Disculpe, ¿dónde queda la biblioteca?", x: ["hay", "una"], e: t("Para llamar a alguien: «Disculpe».", "To stop someone: «Disculpe».", "Para chamar alguém: «Disculpe».") },
+          { tipo: "completa", p: "Muchas ___.", k: ["gracias"], e: t("Y te dicen: «Con gusto».", "And they say: «Con gusto».", "E respondem: «Con gusto»."), h: t("Y te dicen: «Con gusto».", "And they say: «Con gusto».", "E respondem: «Con gusto».") },
           { tipo: "dialogo", l: [["Turista", "Muchas gracias."], ["Señor", "Con ___."]], o: [m("gusto"), m("nada"), m("gracias")], k: 0, e: t("En Colombia: «Con gusto».", "In Colombia: «Con gusto».", "Na Colômbia: «Con gusto».") }
         ]
       },

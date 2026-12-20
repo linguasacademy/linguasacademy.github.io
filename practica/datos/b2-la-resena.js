@@ -53,16 +53,16 @@
         tipo: "mezcla",
         consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
-          { tipo: "escucha", k: ["Vale la pena verla.", "Vale la pena verla"], modo: "escribe", e: t("«Vale la pena» + infinitivo.", "«Vale la pena» + infinitive.", "«Vale la pena» + infinitivo.") },
-          { tipo: "escucha", k: "Me gustó que la historia pasara en Colombia.", x: ["pasó", "gusta"], e: t("pasaron → pasara.", "pasaron → pasara.", "pasaron → pasara.") },
-          { tipo: "escucha", k: ["La banda sonora es preciosa.", "La banda sonora es preciosa"], modo: "escribe", e: t("la banda sonora = la música.", "la banda sonora = the soundtrack.", "la banda sonora = a trilha sonora.") },
-          { tipo: "escucha", k: ["No me convenció el desenlace.", "No me convenció el desenlace"], modo: "escribe", e: t("el desenlace = el final.", "el desenlace = the ending.", "el desenlace = o desfecho.") },
+          { tipo: "ordena", pista: "e", k: ["Vale la pena verla.", "Vale la pena verla"], e: t("«Vale la pena» + infinitivo.", "«Vale la pena» + infinitive.", "«Vale la pena» + infinitivo.") },
+          { tipo: "ordena", pista: "e", k: "Me gustó que la historia pasara en Colombia.", x: ["pasó", "gusta"], e: t("pasaron → pasara.", "pasaron → pasara.", "pasaron → pasara.") },
+          { tipo: "ordena", pista: "e", k: ["La banda sonora es preciosa.", "La banda sonora es preciosa"], e: t("la banda sonora = la música.", "la banda sonora = the soundtrack.", "la banda sonora = a trilha sonora.") },
+          { tipo: "ordena", pista: "e", k: ["No me convenció el desenlace.", "No me convenció el desenlace"], e: t("el desenlace = el final.", "el desenlace = the ending.", "el desenlace = o desfecho.") },
           { tipo: "dialogo", l: [["Juan", "¿Qué te pareció la actuación?"], ["Lina", "Me sorprendió que una actriz tan joven lo ___ tan bien."]], o: [m("hiciera"), m("hizo"), m("hace")], k: 0, e: t("hicieron → hiciera.", "hicieron → hiciera.", "hicieron → hiciera.") },
-          { tipo: "escucha", k: "Lo que más me gustó fue la fotografía.", x: ["mejor", "gusta"], e: t("Para destacar: «Lo que más me gustó fue…».", "To highlight: «Lo que más me gustó fue…».", "Para destacar: «Lo que más me gustó fue…».") },
-          { tipo: "escucha", k: ["Se me hizo un poco larga.", "Se me hizo un poco larga"], modo: "escribe", e: t("«Se me hizo larga»: sentiste que duraba mucho.", "«Se me hizo larga» = it felt long.", "«Se me hizo larga» = pareceu longo.") },
-          { tipo: "escucha", k: "Me molestó que el final fuera predecible.", x: ["fue", "era"], e: t("fueron → fuera.", "fueron → fuera.", "fueron → fuera.") },
-          { tipo: "escucha", k: ["Te la recomiendo.", "Te la recomiendo"], modo: "escribe", e: t("te + la (la película).", "te + la (= it, the film).", "te + la (= a, o filme).") },
-          { tipo: "escucha", k: ["El reparto es excelente.", "El reparto es excelente"], modo: "escribe", e: t("el reparto = todos los actores.", "el reparto = the cast.", "el reparto = o elenco.") }
+          { tipo: "ordena", pista: "e", k: "Lo que más me gustó fue la fotografía.", x: ["mejor", "gusta"], e: t("Para destacar: «Lo que más me gustó fue…».", "To highlight: «Lo que más me gustó fue…».", "Para destacar: «Lo que más me gustó fue…».") },
+          { tipo: "ordena", pista: "e", k: ["Se me hizo un poco larga.", "Se me hizo un poco larga"], e: t("«Se me hizo larga»: sentiste que duraba mucho.", "«Se me hizo larga» = it felt long.", "«Se me hizo larga» = pareceu longo.") },
+          { tipo: "ordena", pista: "e", k: "Me molestó que el final fuera predecible.", x: ["fue", "era"], e: t("fueron → fuera.", "fueron → fuera.", "fueron → fuera.") },
+          { tipo: "ordena", pista: "e", k: ["Te la recomiendo.", "Te la recomiendo"], e: t("te + la (la película).", "te + la (= it, the film).", "te + la (= a, o filme).") },
+          { tipo: "ordena", pista: "e", k: ["El reparto es excelente.", "El reparto es excelente"], e: t("el reparto = todos los actores.", "el reparto = the cast.", "el reparto = o elenco.") }
         ]
       },
       {

@@ -61,14 +61,14 @@
         tipo: "mezcla",
         consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
-          { tipo: "escucha", k: ["¡Qué maravilla, otra vez sin agua!", "Qué maravilla, otra vez sin agua", "¡Qué maravilla! Otra vez sin agua."], modo: "escribe", e: t("Ironía: dice lo contrario.", "Irony: the opposite.", "Ironia: o contrário.") },
-          { tipo: "escucha", k: "Me miró como si me hubiera visto antes.", x: ["había", "viera"], e: t("como si + pluscuamperfecto de subjuntivo.", "como si + pluperfect subjunctive.", "como si + mais-que-perfeito do subjuntivo.") },
-          { tipo: "escucha", k: ["Ni que fuera tan difícil.", "Ni que fuera tan difícil", "¡Ni que fuera tan difícil!"], modo: "escribe", e: t("ni que + fuera.", "ni que + fuera.", "ni que + fuera.") },
-          { tipo: "escucha", k: "Deja de mamarme gallo, que es en serio.", x: ["mamando", "broma"], e: t("mamar gallo = tomar el pelo.", "mamar gallo = to tease.", "mamar gallo = zoar.") },
+          { tipo: "ordena", pista: "e", k: ["¡Qué maravilla, otra vez sin agua!", "Qué maravilla, otra vez sin agua", "¡Qué maravilla! Otra vez sin agua."], e: t("Ironía: dice lo contrario.", "Irony: the opposite.", "Ironia: o contrário.") },
+          { tipo: "ordena", pista: "e", k: "Me miró como si me hubiera visto antes.", x: ["había", "viera"], e: t("como si + pluscuamperfecto de subjuntivo.", "como si + pluperfect subjunctive.", "como si + mais-que-perfeito do subjuntivo.") },
+          { tipo: "ordena", pista: "e", k: ["Ni que fuera tan difícil.", "Ni que fuera tan difícil", "¡Ni que fuera tan difícil!"], e: t("ni que + fuera.", "ni que + fuera.", "ni que + fuera.") },
+          { tipo: "ordena", pista: "e", k: "Deja de mamarme gallo, que es en serio.", x: ["mamando", "broma"], e: t("mamar gallo = tomar el pelo.", "mamar gallo = to tease.", "mamar gallo = zoar.") },
           { tipo: "dialogo", l: [["Locutora", "¿Y el estudio qué encontró?"], ["Invitado", "Que el sarcasmo aumentaba la creatividad, pero también el ___."]], o: [m("conflicto"), m("cariño"), m("silencio")], k: 0, e: t("Más creatividad y más conflicto.", "More creativity and more conflict.", "Mais criatividade e mais conflito.") },
-          { tipo: "escucha", k: ["Sí, claro, y yo soy la reina de Inglaterra.", "Sí, claro, y yo soy la reina de Inglaterra"], modo: "escribe", e: t("Hipérbole irónica: no te creo.", "Ironic hyperbole: I don't believe you.", "Hipérbole irônica: não acredito.") },
-          { tipo: "escucha", k: "Gasta como si tuviera una mina de oro.", x: ["tiene", "tenga"], e: t("como si + tuviera.", "como si + tuviera.", "como si + tuviera.") },
-          { tipo: "escucha", k: ["Lo que faltaba: ahora llueve.", "Lo que faltaba: ahora llueve", "Lo que faltaba, ahora llueve."], modo: "escribe", e: t("«Lo que faltaba» = otro problema.", "«Lo que faltaba» = just what I needed.", "«Lo que faltaba» = só faltava essa.") }
+          { tipo: "ordena", pista: "e", k: ["Sí, claro, y yo soy la reina de Inglaterra.", "Sí, claro, y yo soy la reina de Inglaterra"], e: t("Hipérbole irónica: no te creo.", "Ironic hyperbole: I don't believe you.", "Hipérbole irônica: não acredito.") },
+          { tipo: "ordena", pista: "e", k: "Gasta como si tuviera una mina de oro.", x: ["tiene", "tenga"], e: t("como si + tuviera.", "como si + tuviera.", "como si + tuviera.") },
+          { tipo: "ordena", pista: "e", k: ["Lo que faltaba: ahora llueve.", "Lo que faltaba: ahora llueve", "Lo que faltaba, ahora llueve."], e: t("«Lo que faltaba» = otro problema.", "«Lo que faltaba» = just what I needed.", "«Lo que faltaba» = só faltava essa.") }
         ]
       },
       {

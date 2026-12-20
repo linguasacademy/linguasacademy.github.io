@@ -63,14 +63,14 @@
         tipo: "mezcla",
         consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
-          { tipo: "escucha", k: "El gato está dentro de la caja.", x: ["es", "debajo"], e: t("dentro de la caja", "dentro de la caja = inside the box", "dentro de la caja = dentro da caixa") },
+          { tipo: "ordena", pista: "e", k: "El gato está dentro de la caja.", x: ["es", "debajo"], e: t("dentro de la caja", "dentro de la caja = inside the box", "dentro de la caja = dentro da caixa") },
           { tipo: "completa", p: "La pelota está ___ la mesa. (abajo)", k: ["debajo de"], e: t("debajo de = abajo", "debajo de = under", "debajo de = embaixo de") },
-          { tipo: "escucha", k: "La pelota está debajo de la mesa.", x: ["encima", "el"], e: t("debajo de = abajo", "debajo de = under", "debajo de = embaixo de") },
+          { tipo: "ordena", pista: "e", k: "La pelota está debajo de la mesa.", x: ["encima", "el"], e: t("debajo de = abajo", "debajo de = under", "debajo de = embaixo de") },
           { tipo: "ordena", k: "Mi oso está encima de la cama.", p: t("Mi oso está arriba de la cama.", "My teddy is on the bed.", "Meu urso está em cima da cama."), x: ["es", "dentro"], e: LUGAR },
-          { tipo: "escucha", modo: "escribe", k: ["El perro está detrás de la puerta.", "El perro está detrás de la puerta"], e: t("detrás de = atrás", "detrás de = behind", "detrás de = atrás de") },
+          { tipo: "ordena", pista: "e", k: ["El perro está detrás de la puerta.", "El perro está detrás de la puerta"], e: t("detrás de = atrás", "detrás de = behind", "detrás de = atrás de") },
           { tipo: "completa", p: "El libro está al lado ___ sofá.", k: ["del"], e: t("de + el = del", "de + el = del", "de + el = del") },
           { tipo: "ordena", k: "El libro está al lado del sofá.", p: t("El libro está junto al sofá.", "The book is next to the sofa.", "O livro está ao lado do sofá."), x: ["de", "el"], e: t("de + el = del", "de + el = del", "de + el = del") },
-          { tipo: "escucha", k: "¿Dónde está el gato?", x: ["es", "qué"], e: t("Para preguntar: «¿Dónde está…?».", "To ask: «¿Dónde está…?».", "Para perguntar: «¿Dónde está…?».") }
+          { tipo: "ordena", pista: "e", k: "¿Dónde está el gato?", x: ["es", "qué"], e: t("Para preguntar: «¿Dónde está…?».", "To ask: «¿Dónde está…?».", "Para perguntar: «¿Dónde está…?».") }
         ]
       },
       {

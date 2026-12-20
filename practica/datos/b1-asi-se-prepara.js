@@ -61,16 +61,16 @@
         tipo: "mezcla",
         consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
-          { tipo: "escucha", k: ["Se pelan las papas.", "Se pelan las papas"], modo: "escribe", e: t("las papas → se pelan.", "las papas → se pelan.", "las papas → se pelan.") },
-          { tipo: "escucha", k: "Se le echa sal al gusto.", x: ["lo", "echan"], e: t("al gusto = como te guste.", "al gusto = to taste.", "al gusto = a gosto.") },
-          { tipo: "escucha", k: ["Se cocina a fuego lento.", "Se cocina a fuego lento"], modo: "escribe", e: t("a fuego lento = con poco fuego.", "a fuego lento = on a low heat.", "a fuego lento = em fogo baixo.") },
-          { tipo: "escucha", k: "Se desmecha el pollo y se vuelve a echar a la olla.", x: ["desmechan", "sartén"], e: t("desmechar = separar en tiras.", "desmechar = shred.", "desmechar = desfiar.") },
+          { tipo: "ordena", pista: "e", k: ["Se pelan las papas.", "Se pelan las papas"], e: t("las papas → se pelan.", "las papas → se pelan.", "las papas → se pelan.") },
+          { tipo: "ordena", pista: "e", k: "Se le echa sal al gusto.", x: ["lo", "echan"], e: t("al gusto = como te guste.", "al gusto = to taste.", "al gusto = a gosto.") },
+          { tipo: "ordena", pista: "e", k: ["Se cocina a fuego lento.", "Se cocina a fuego lento"], e: t("a fuego lento = con poco fuego.", "a fuego lento = on a low heat.", "a fuego lento = em fogo baixo.") },
+          { tipo: "ordena", pista: "e", k: "Se desmecha el pollo y se vuelve a echar a la olla.", x: ["desmechan", "sartén"], e: t("desmechar = separar en tiras.", "desmechar = shred.", "desmechar = desfiar.") },
           { tipo: "dialogo", l: [["Ana", "¿Y la crema de leche?"], ["Carlos", "Se ___ en la mesa, aparte."]], o: [m("pone"), m("ponen"), m("pongo")], k: 0, e: t("la crema → se pone.", "la crema → se pone.", "la crema → se pone.") },
-          { tipo: "escucha", k: ["Se baten los huevos.", "Se baten los huevos"], modo: "escribe", e: t("los huevos → se baten.", "los huevos → se baten.", "los huevos → se baten.") },
-          { tipo: "escucha", k: "Primero se calienta el aceite en la sartén.", x: ["calientan", "olla"], e: t("el aceite → se calienta.", "el aceite → se calienta.", "el aceite → se calienta.") },
-          { tipo: "escucha", k: ["Se revuelve de vez en cuando.", "Se revuelve de vez en cuando"], modo: "escribe", e: t("de vez en cuando = a veces.", "de vez en cuando = from time to time.", "de vez en cuando = de vez em quando.") },
+          { tipo: "ordena", pista: "e", k: ["Se baten los huevos.", "Se baten los huevos"], e: t("los huevos → se baten.", "los huevos → se baten.", "los huevos → se baten.") },
+          { tipo: "ordena", pista: "e", k: "Primero se calienta el aceite en la sartén.", x: ["calientan", "olla"], e: t("el aceite → se calienta.", "el aceite → se calienta.", "el aceite → se calienta.") },
+          { tipo: "ordena", pista: "e", k: ["Se revuelve de vez en cuando.", "Se revuelve de vez en cuando"], e: t("de vez en cuando = a veces.", "de vez en cuando = from time to time.", "de vez en cuando = de vez em quando.") },
           { tipo: "dialogo", l: [["Turista", "¿Los patacones se hacen con papa?"], ["Señora", "No, se hacen con plátano ___."]], o: [m("verde"), m("maduro"), m("frito")], k: 0, e: t("Patacones: plátano verde.", "Patacones: green plantain.", "Patacones: banana-da-terra verde.") },
-          { tipo: "escucha", k: ["Al final se sirven calientes.", "Al final se sirven calientes"], modo: "escribe", e: t("Al final = en el último paso.", "Al final = finally.", "Al final = no final.") }
+          { tipo: "ordena", pista: "e", k: ["Al final se sirven calientes.", "Al final se sirven calientes"], e: t("Al final = en el último paso.", "Al final = finally.", "Al final = no final.") }
         ]
       },
       {

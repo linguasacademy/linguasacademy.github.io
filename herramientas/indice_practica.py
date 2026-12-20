@@ -219,6 +219,8 @@ def validar(nombre: str, d, temas: set[str], nivel: str) -> tuple[list[str], lis
                         avisos.append(f"{di}: {n} palabras para ordenar (muchas para una pantalla)")
                 if "p" in it and not es_texto(it["p"]):
                     err.append(f"{di}: «p» (frase en la lengua del estudiante) debe ser un texto T")
+                if "pista" in it and it["pista"] != "e":
+                    err.append(f"{di}: «pista» solo admite \"e\" (la explicación se muestra arriba como pista)")
                 if "x" in it and not (isinstance(it["x"], list) and all(isinstance(w, str) and w.strip() and " " not in w.strip() for w in it["x"])):
                     err.append(f"{di}: «x» debe ser una lista de fichas sobrantes (una palabra cada una)")
             elif ti == "escucha":

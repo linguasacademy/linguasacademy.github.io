@@ -24,11 +24,11 @@
         consigna: t("Mira, lee y arma.", "Look, read and build.", "Olhe, leia e monte."),
         items: [
           { tipo: "foto", p: "Un jugo, por favor.", f: [F.jugos, F.termo, F.arepas], alt: [t("Dos jugos en la mesa", "Two juices on the table", "Dois sucos na mesa"), t("Café de un termo", "Coffee from a flask", "Café de uma garrafa térmica"), t("Dos arepas", "Two arepas", "Duas arepas")], k: 0, e: t("un jugo = bebida de fruta.", "un jugo = a fruit juice.", "un jugo = um suco.") },
-          { tipo: "escucha", k: "Quiero un tinto, por favor.", x: ["quieres", "jugo"], e: t("Para pedir: «Quiero» + lo que quieres + «por favor».", "To order: «Quiero» + what you want + «por favor».", "Para pedir: «Quiero» + o que você quer + «por favor».") },
+          { tipo: "ordena", pista: "e", k: "Quiero un tinto, por favor.", x: ["quieres", "jugo"], e: t("Para pedir: «Quiero» + lo que quieres + «por favor».", "To order: «Quiero» + what you want + «por favor».", "Para pedir: «Quiero» + o que você quer + «por favor».") },
           { tipo: "vf", f: F.datafono, alt: t("Una clienta paga con tarjeta", "A customer pays by card", "Uma cliente paga com cartão"), p: "La clienta paga la cuenta.", k: 0, e: t("Sí: paga con el datáfono.", "Yes: she pays with the card machine.", "Sim: ela paga com a maquininha.") },
           { tipo: "ordena", p: t("Pides un café con leche con amabilidad.", "I'd like a coffee with milk, please.", "Quero um café com leite, por favor."), k: "Quiero un café con leche, por favor.", x: ["tengo", "agua"], e: t("café con leche = café + leche.", "café con leche = coffee with milk.", "café con leche = café com leite."), h: t("Empieza con «Quiero».", "Start with «Quiero».", "Comece com «Quiero».") },
           { tipo: "dialogo", l: [["Mesero", "¿Qué desea?"], ["Cliente", "___ un tinto, por favor."]], o: [m("Quiero"), m("Quieres"), m("Tiene")], k: 0, e: t("Tú pides: «Quiero».", "You order: «Quiero».", "Você pede: «Quiero».") },
-          { tipo: "escucha", k: "¿Tiene empanadas hoy?", x: ["tengo", "hay"], e: t("Le preguntas al mesero: «¿Tiene…?».", "You ask the waiter: «¿Tiene…?».", "Você pergunta ao garçom: «¿Tiene…?».") },
+          { tipo: "ordena", pista: "e", k: "¿Tiene empanadas hoy?", x: ["tengo", "hay"], e: t("Le preguntas al mesero: «¿Tiene…?».", "You ask the waiter: «¿Tiene…?».", "Você pergunta ao garçom: «¿Tiene…?».") },
           { tipo: "ordena", p: t("Preguntas el precio de todo.", "How much is everything?", "Quanto é tudo?"), k: "¿Cuánto es todo?", x: ["son", "cuántos"], e: t("«¿Cuánto es?» y «todo» al final.", "«¿Cuánto es?» and «todo» at the end.", "«¿Cuánto es?» e «todo» no final."), h: t("Tres palabras.", "Three words.", "Três palavras.") },
           { tipo: "vf", f: F.termo, alt: t("Una persona sirve café de un termo", "Someone pours coffee from a flask", "Uma pessoa serve café de uma garrafa térmica"), p: "Es un jugo de mora.", k: 1, e: t("No: es café, un tinto.", "No: it is coffee, a tinto.", "Não: é café, um tinto.") }
         ]
@@ -49,14 +49,14 @@
         tipo: "mezcla",
         consigna: t("Lee, arma y contesta.", "Read, build and answer.", "Leia, monte e responda."),
         items: [
-          { tipo: "escucha", k: ["¿Cuánto es?", "Cuánto es"], modo: "escribe", e: t("«Cuánto» lleva tilde.", "«Cuánto» has an accent.", "«Cuánto» leva acento.") },
+          { tipo: "completa", p: "¿___ es?", k: ["Cuánto"], e: t("«Cuánto» lleva tilde.", "«Cuánto» has an accent.", "«Cuánto» leva acento."), h: t("«Cuánto» lleva tilde.", "«Cuánto» has an accent.", "«Cuánto» leva acento.") },
           { tipo: "dialogo", l: [["Cliente", "¿Cuánto es?"], ["Mesero", "___ cuatro mil pesos."]], o: [m("Son"), m("Es"), m("Hay")], k: 0, e: t("Para el precio: «Son… mil pesos».", "For the price: «Son… mil pesos».", "Para o preço: «Son… mil pesos».") },
-          { tipo: "escucha", k: ["Para llevar.", "Para llevar"], modo: "escribe", e: t("«llevar» se escribe con ll.", "«llevar» is spelled with ll.", "«llevar» se escreve com ll.") },
+          { tipo: "completa", p: "Para ___.", k: ["llevar"], e: t("«llevar» se escribe con ll.", "«llevar» is spelled with ll.", "«llevar» se escreve com ll."), h: t("«llevar» se escribe con ll.", "«llevar» is spelled with ll.", "«llevar» se escreve com ll.") },
           { tipo: "ordena", p: t("Te quedas en el café para tomarlo.", "For here, please.", "Para consumir aqui, por favor."), k: "Para tomar aquí, por favor.", x: ["llevar", "allá"], e: t("«Para tomar aquí»: te quedas en el café.", "«Para tomar aquí»: you stay at the café.", "«Para tomar aquí»: você fica no café."), h: t("Empieza con «Para».", "Start with «Para».", "Comece com «Para».") },
           { tipo: "dialogo", l: [["Mesero", "¿Algo más?"], ["Cliente", "No, gracias, ___ más."]], o: [m("nada"), m("algo"), m("todo")], k: 0, e: t("«Nada más» = no quieres otra cosa.", "«Nada más» = nothing else.", "«Nada más» = mais nada.") },
-          { tipo: "escucha", k: ["Son dos mil pesos.", "Son dos mil pesos", "Son 2000 pesos", "Son 2.000 pesos"], modo: "escribe", e: t("Son + número + mil pesos.", "Son + number + mil pesos.", "Son + número + mil pesos.") },
+          { tipo: "ordena", pista: "e", k: ["Son dos mil pesos.", "Son dos mil pesos", "Son 2000 pesos", "Son 2.000 pesos"], e: t("Son + número + mil pesos.", "Son + number + mil pesos.", "Son + número + mil pesos.") },
           { tipo: "foto", p: "¿Me regala una arepa?", f: [F.termo, F.arepas, F.mesero], alt: [t("Café de un termo", "Coffee from a flask", "Café de uma garrafa térmica"), t("Dos arepas", "Two arepas", "Duas arepas"), t("Un mesero anota", "A waiter writes", "Um garçom anota")], k: 1, e: t("una arepa = pan redondo de maíz.", "una arepa = round corn bread.", "una arepa = pão redondo de milho.") },
-          { tipo: "escucha", k: ["¿Tiene jugo de mora?", "Tiene jugo de mora"], modo: "escribe", e: t("¿Tiene + lo que buscas?", "¿Tiene + what you want?", "¿Tiene + o que você procura?") }
+          { tipo: "ordena", pista: "e", k: ["¿Tiene jugo de mora?", "Tiene jugo de mora"], e: t("¿Tiene + lo que buscas?", "¿Tiene + what you want?", "¿Tiene + o que você procura?") }
         ]
       },
       {

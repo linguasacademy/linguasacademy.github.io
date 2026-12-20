@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026122130';
+  var VERSION = '2026122140';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -1135,6 +1135,12 @@
     else if (tipo === 'vf') pintarVf(ctx);
     else if (tipo === 'dialogo') pintarDialogo(ctx);
     else if (tipo === 'completa' || tipo === 'transforma') pintarEscribe(ctx);
+    /* Auditoría 2 (AUD-05): los antiguos ítems «escucha» se reclasificaron como «ordena» con la explicación como
+       pista arriba (pista: "e"); practican construir la frase, no la comprensión auditiva, hasta que haya audios reales. */
+    else if (tipo === 'ordena' && it.pista === 'e' && txt(it.e)) {
+      tarjeta.appendChild(h('p', { class: 'pr-frase pr-frase--l1 pr-pista-arriba', text: txt(it.e) }));
+      pintarOrdena(ctx);
+    }
     else if (tipo === 'ordena') pintarOrdena(ctx);
     /* Arley 20-dic-2026: «no me gustaron los audios, suenan muy robóticos, quítalos». Sin voz: el ítem de escuchar
        se vuelve «lee la pista y arma la frase» (fichas), con la explicación del ítem como pista. */

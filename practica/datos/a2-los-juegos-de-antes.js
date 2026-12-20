@@ -53,16 +53,16 @@
         tipo: "mezcla",
         consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
-          { tipo: "escucha", k: ["Jugaba golosa con mis primas.", "Jugaba golosa con mis primas"], modo: "escribe", e: t("jugaba: -aba con b.", "jugaba: -aba with b.", "jugaba: -aba com b.") },
-          { tipo: "escucha", k: "Todas las tardes salíamos a jugar.", x: ["salimos", "jugábamos"], e: t("salir → salíamos.", "salir → salíamos.", "salir → salíamos.") },
-          { tipo: "escucha", k: ["Elevábamos cometa en agosto.", "Elevábamos cometa en agosto"], modo: "escribe", e: t("elevábamos lleva tilde.", "elevábamos has an accent.", "elevábamos leva acento.") },
+          { tipo: "ordena", pista: "e", k: ["Jugaba golosa con mis primas.", "Jugaba golosa con mis primas"], e: t("jugaba: -aba con b.", "jugaba: -aba with b.", "jugaba: -aba com b.") },
+          { tipo: "ordena", pista: "e", k: "Todas las tardes salíamos a jugar.", x: ["salimos", "jugábamos"], e: t("salir → salíamos.", "salir → salíamos.", "salir → salíamos.") },
+          { tipo: "ordena", pista: "e", k: ["Elevábamos cometa en agosto.", "Elevábamos cometa en agosto"], e: t("elevábamos lleva tilde.", "elevábamos has an accent.", "elevábamos leva acento.") },
           { tipo: "dialogo", l: [["Sofía", "¿Tú veías dibujos animados?"], ["Pedro", "Sí, los ___ todos los sábados."]], o: [m("veía"), m("vía"), m("vi")], k: 0, e: t("ver → veía (irregular).", "ver → veía (irregular).", "ver → veía (irregular).") },
-          { tipo: "escucha", k: ["Mis hermanos jugaban trompo.", "Mis hermanos jugaban trompo"], modo: "escribe", e: t("ellos → jugaban.", "they → jugaban.", "eles → jugaban.") },
-          { tipo: "escucha", k: "Mi mamá nos llamaba a comer.", x: ["llamó", "comíamos"], e: t("Costumbre: «llamaba».", "Habit: «llamaba».", "Costume: «llamaba».") },
-          { tipo: "escucha", k: ["Yo iba al colegio a pie.", "Yo iba al colegio a pie"], modo: "escribe", e: t("ir → iba.", "ir → iba.", "ir → iba.") },
+          { tipo: "ordena", pista: "e", k: ["Mis hermanos jugaban trompo.", "Mis hermanos jugaban trompo"], e: t("ellos → jugaban.", "they → jugaban.", "eles → jugaban.") },
+          { tipo: "ordena", pista: "e", k: "Mi mamá nos llamaba a comer.", x: ["llamó", "comíamos"], e: t("Costumbre: «llamaba».", "Habit: «llamaba».", "Costume: «llamaba».") },
+          { tipo: "ordena", pista: "e", k: ["Yo iba al colegio a pie.", "Yo iba al colegio a pie"], e: t("ir → iba.", "ir → iba.", "ir → iba.") },
           { tipo: "dialogo", l: [["Abuela", "Jugábamos en la calle hasta la noche."], ["Nieta", "¡Qué ___!"]], o: [m("chévere"), m("bueno"), m("cool")], k: 0, e: t("En Colombia: «¡Qué chévere!».", "In Colombia: «¡Qué chévere!» = how cool!", "Na Colômbia: «¡Qué chévere!» = que legal!") },
-          { tipo: "escucha", k: ["No teníamos internet.", "No teníamos internet"], modo: "escribe", e: t("tener → teníamos.", "tener → teníamos.", "tener → teníamos.") },
-          { tipo: "escucha", k: "Los domingos íbamos al parque con mi abuelo.", x: ["vamos", "fuimos"], e: t("Los domingos = siempre los domingos.", "Los domingos = every Sunday.", "Los domingos = todo domingo.") }
+          { tipo: "ordena", pista: "e", k: ["No teníamos internet.", "No teníamos internet"], e: t("tener → teníamos.", "tener → teníamos.", "tener → teníamos.") },
+          { tipo: "ordena", pista: "e", k: "Los domingos íbamos al parque con mi abuelo.", x: ["vamos", "fuimos"], e: t("Los domingos = siempre los domingos.", "Los domingos = every Sunday.", "Los domingos = todo domingo.") }
         ]
       },
       {

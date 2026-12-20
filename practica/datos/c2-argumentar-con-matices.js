@@ -54,16 +54,16 @@
         tipo: "mezcla",
         consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
-          { tipo: "escucha", k: ["Hasta cierto punto, tienes razón.", "Hasta cierto punto, tienes razón", "Hasta cierto punto tienes razón."], modo: "escribe", e: t("Acuerdo con límite.", "Agreement with a limit.", "Concordância com limite.") },
-          { tipo: "escucha", k: "No es que sea caro, sino que no alcanza.", x: ["es", "pero"], e: t("No es que + subjuntivo, sino que + indicativo.", "No es que + subjunctive, sino que + indicative.", "No es que + subjuntivo, sino que + indicativo.") },
-          { tipo: "escucha", k: ["Yo no lo veo tan claro.", "Yo no lo veo tan claro", "No lo veo tan claro."], modo: "escribe", e: t("Rebatir con tacto.", "Disagree tactfully.", "Rebater com tato.") },
-          { tipo: "escucha", k: ["Ahora bien, el riesgo sigue.", "Ahora bien, el riesgo sigue", "Ahora bien el riesgo sigue."], modo: "escribe", e: t("«Ahora bien» introduce un matiz.", "«Ahora bien» = that said.", "«Ahora bien» = dito isso.") },
+          { tipo: "ordena", pista: "e", k: ["Hasta cierto punto, tienes razón.", "Hasta cierto punto, tienes razón", "Hasta cierto punto tienes razón."], e: t("Acuerdo con límite.", "Agreement with a limit.", "Concordância com limite.") },
+          { tipo: "ordena", pista: "e", k: "No es que sea caro, sino que no alcanza.", x: ["es", "pero"], e: t("No es que + subjuntivo, sino que + indicativo.", "No es que + subjunctive, sino que + indicative.", "No es que + subjuntivo, sino que + indicativo.") },
+          { tipo: "ordena", pista: "e", k: ["Yo no lo veo tan claro.", "Yo no lo veo tan claro", "No lo veo tan claro."], e: t("Rebatir con tacto.", "Disagree tactfully.", "Rebater com tato.") },
+          { tipo: "ordena", pista: "e", k: ["Ahora bien, el riesgo sigue.", "Ahora bien, el riesgo sigue", "Ahora bien el riesgo sigue."], e: t("«Ahora bien» introduce un matiz.", "«Ahora bien» = that said.", "«Ahora bien» = dito isso.") },
           { tipo: "dialogo", l: [["Julián", "La CAR no estaba de acuerdo."], ["Marta", "Es ___ que la CAR se opuso, pero el nivel subió."]], o: [m("cierto"), m("cierta"), m("certero")], k: 0, e: t("«Es cierto que…» concede un dato.", "«Es cierto que…» = it's true that…", "«Es cierto que…» = é verdade que…") },
-          { tipo: "escucha", k: "Por mucho que ahorremos, falta agua.", x: ["ahorramos", "aunque"], e: t("«Por mucho que» + subjuntivo.", "«Por mucho que» + subjunctive.", "«Por mucho que» + subjuntivo.") },
-          { tipo: "escucha", k: ["En cierta medida, sirvió.", "En cierta medida, sirvió", "En cierta medida sirvió."], modo: "escribe", e: t("Matiza el resultado.", "Qualifies the result.", "Matiza o resultado.") },
-          { tipo: "escucha", k: "Si bien es cierto, no es todo.", x: ["sea", "aunque"], e: t("«Si bien» + indicativo.", "«Si bien» + indicative.", "«Si bien» + indicativo.") },
-          { tipo: "escucha", k: ["Ni fracaso ni triunfo, sino un aviso.", "Ni fracaso ni triunfo, sino un aviso", "Ni fracaso ni triunfo sino un aviso."], modo: "escribe", e: t("Cierre con punto medio.", "A middle-ground close.", "Fechamento com meio-termo.") },
-          { tipo: "escucha", k: ["Ni tanto que queme al santo.", "Ni tanto que queme al santo", "Ni tanto que queme al santo, ni tanto que no lo alumbre."], modo: "escribe", e: t("Refrán del punto medio.", "Saying about the middle ground.", "Ditado do meio-termo.") }
+          { tipo: "ordena", pista: "e", k: "Por mucho que ahorremos, falta agua.", x: ["ahorramos", "aunque"], e: t("«Por mucho que» + subjuntivo.", "«Por mucho que» + subjunctive.", "«Por mucho que» + subjuntivo.") },
+          { tipo: "ordena", pista: "e", k: ["En cierta medida, sirvió.", "En cierta medida, sirvió", "En cierta medida sirvió."], e: t("Matiza el resultado.", "Qualifies the result.", "Matiza o resultado.") },
+          { tipo: "ordena", pista: "e", k: "Si bien es cierto, no es todo.", x: ["sea", "aunque"], e: t("«Si bien» + indicativo.", "«Si bien» + indicative.", "«Si bien» + indicativo.") },
+          { tipo: "ordena", pista: "e", k: ["Ni fracaso ni triunfo, sino un aviso.", "Ni fracaso ni triunfo, sino un aviso", "Ni fracaso ni triunfo sino un aviso."], e: t("Cierre con punto medio.", "A middle-ground close.", "Fechamento com meio-termo.") },
+          { tipo: "ordena", pista: "e", k: ["Ni tanto que queme al santo.", "Ni tanto que queme al santo", "Ni tanto que queme al santo, ni tanto que no lo alumbre."], e: t("Refrán del punto medio.", "Saying about the middle ground.", "Ditado do meio-termo.") }
         ]
       },
       {

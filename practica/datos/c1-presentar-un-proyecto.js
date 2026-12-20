@@ -54,16 +54,16 @@
         tipo: "mezcla",
         consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
-          { tipo: "escucha", k: ["A grandes rasgos, queremos una huerta.", "A grandes rasgos, queremos una huerta", "A grandes rasgos queremos una huerta."], modo: "escribe", e: t("«A grandes rasgos» = en general.", "«A grandes rasgos» = broadly speaking.", "«A grandes rasgos» = em linhas gerais.") },
-          { tipo: "escucha", k: "Proponemos la limpieza del lote.", x: ["limpiar", "limpio"], e: t("limpiar → la limpieza.", "limpiar → la limpieza.", "limpiar → la limpieza.") },
-          { tipo: "escucha", k: ["Quedo atenta a sus preguntas.", "Quedo atenta a sus preguntas"], modo: "escribe", e: t("Para cerrar e invitar a preguntar.", "To close and invite questions.", "Para fechar e convidar a perguntar.") },
-          { tipo: "escucha", k: ["Por otra parte, el costo es bajo.", "Por otra parte, el costo es bajo", "Por otra parte el costo es bajo."], modo: "escribe", e: t("«Por otra parte» añade una idea.", "«Por otra parte» adds an idea.", "«Por otra parte» acrescenta uma ideia.") },
+          { tipo: "ordena", pista: "e", k: ["A grandes rasgos, queremos una huerta.", "A grandes rasgos, queremos una huerta", "A grandes rasgos queremos una huerta."], e: t("«A grandes rasgos» = en general.", "«A grandes rasgos» = broadly speaking.", "«A grandes rasgos» = em linhas gerais.") },
+          { tipo: "ordena", pista: "e", k: "Proponemos la limpieza del lote.", x: ["limpiar", "limpio"], e: t("limpiar → la limpieza.", "limpiar → la limpieza.", "limpiar → la limpieza.") },
+          { tipo: "ordena", pista: "e", k: ["Quedo atenta a sus preguntas.", "Quedo atenta a sus preguntas"], e: t("Para cerrar e invitar a preguntar.", "To close and invite questions.", "Para fechar e convidar a perguntar.") },
+          { tipo: "ordena", pista: "e", k: ["Por otra parte, el costo es bajo.", "Por otra parte, el costo es bajo", "Por otra parte el costo es bajo."], e: t("«Por otra parte» añade una idea.", "«Por otra parte» adds an idea.", "«Por otra parte» acrescenta uma ideia.") },
           { tipo: "dialogo", l: [["Vecina", "¿Y quién va a regar?"], ["Valentina", "Si me ___, vuelvo a eso al final."]], o: [m("permiten"), m("permitan"), m("permito")], k: 0, e: t("«Si me permiten…» para ordenar las preguntas.", "«Si me permiten…» = if you'll allow me…", "«Si me permiten…» = se me permitem…") },
-          { tipo: "escucha", k: "Necesitamos la participación de los vecinos.", x: ["participar", "participan"], e: t("participar → la participación.", "participar → la participación.", "participar → la participación.") },
-          { tipo: "escucha", k: ["El mantenimiento es semanal.", "El mantenimiento es semanal"], modo: "escribe", e: t("mantener → el mantenimiento.", "mantener → el mantenimiento.", "mantener → el mantenimiento.") },
-          { tipo: "escucha", k: "En cuanto al dinero, tenemos apoyo.", x: ["cuanto", "plata"], e: t("«En cuanto a» + tema.", "«En cuanto a» + topic.", "«En cuanto a» + tema.") },
-          { tipo: "escucha", k: ["Vamos por partes.", "Vamos por partes"], modo: "escribe", e: t("Para ordenar una explicación.", "To take things one at a time.", "Para ir por partes.") },
-          { tipo: "escucha", k: ["En pocas palabras, vale la pena.", "En pocas palabras, vale la pena", "En pocas palabras vale la pena."], modo: "escribe", e: t("Para resumir al final.", "To sum up at the end.", "Para resumir no final.") }
+          { tipo: "ordena", pista: "e", k: "Necesitamos la participación de los vecinos.", x: ["participar", "participan"], e: t("participar → la participación.", "participar → la participación.", "participar → la participación.") },
+          { tipo: "ordena", pista: "e", k: ["El mantenimiento es semanal.", "El mantenimiento es semanal"], e: t("mantener → el mantenimiento.", "mantener → el mantenimiento.", "mantener → el mantenimiento.") },
+          { tipo: "ordena", pista: "e", k: "En cuanto al dinero, tenemos apoyo.", x: ["cuanto", "plata"], e: t("«En cuanto a» + tema.", "«En cuanto a» + topic.", "«En cuanto a» + tema.") },
+          { tipo: "ordena", pista: "e", k: ["Vamos por partes.", "Vamos por partes"], e: t("Para ordenar una explicación.", "To take things one at a time.", "Para ir por partes.") },
+          { tipo: "ordena", pista: "e", k: ["En pocas palabras, vale la pena.", "En pocas palabras, vale la pena", "En pocas palabras vale la pena."], e: t("Para resumir al final.", "To sum up at the end.", "Para resumir no final.") }
         ]
       },
       {

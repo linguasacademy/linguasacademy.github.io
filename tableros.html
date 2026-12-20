@@ -826,6 +826,8 @@
     guardarUrl(f);
 
     const delIdioma = C.filter(t => t.idioma === idioma);
+    /* Auditoría 2 (AUD-05/AUD-18): una habilidad sin ningún tablero no se ofrece como filtro (salvo si ya está elegida) */
+    for (const o of $('#b-habilidad').querySelectorAll('option')) if (o.value) o.hidden = o.disabled = o.value !== f.habilidad && !delIdioma.some(t => t.habilidad === o.value);
     document.querySelectorAll('[data-pronto]').forEach(p => {
       p.hidden = delIdioma.some(t => t.nivel === p.dataset.pronto);
       p.textContent = tr('cat.pronto', 'pronto');
@@ -872,7 +874,14 @@
     if (nivelVacio) $('[data-resumen]').textContent = fmt(tr('cat.pronto.resumen', 'Los tableros de {nivel} llegan pronto.'), { nivel: f.nivel });
     if (!hay.length && !nivelVacio) {
       if (f.fav && !favs.size) { lista.appendChild(el('p', 'lead', tr('cat.fav.vacio', 'Aún no tienes favoritos. Toca la estrella de un tablero para guardarlo aquí.'))); return; }
-      lista.appendChild(el('p', 'lead', tr('cat.sinResultados', 'Ningún tablero coincide con estos filtros. Prueba con otro nivel o quita la búsqueda.')));
+      /* Auditoría 2 (AUD-18): decir qué filtro deja la lista vacía y ofrecer quitarlo de un toque */
+      const vacio = el('div', 'cat-sin');
+      vacio.appendChild(el('p', 'lead', tr('cat.sinResultados', 'Ningún tablero coincide con estos filtros. Prueba con otro nivel o quita la búsqueda.')));
+      const quitar = el('button', 'btn btn--secondary', tr('cat.f.quitar', 'Quitar los filtros'));
+      quitar.type = 'button';
+      quitar.addEventListener('click', () => $('[data-limpiar]').click());
+      const fila = el('div', 'btn-row'); fila.appendChild(quitar); vacio.appendChild(fila);
+      lista.appendChild(vacio);
       return;
     }
     for (const n of Object.keys(NIVELES)) {
