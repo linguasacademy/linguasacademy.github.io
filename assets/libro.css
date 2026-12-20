@@ -173,3 +173,5 @@ body.alumno .solo-profe{display:none!important}
 .pag.ap2 .amarillo{padding:8px 12px}
 .pag.ap2 .sn .op{min-height:28px}
 .pag.ap2 .hueco{height:28px}
+/* Celular (20-dic): en filas «frase + 2 opciones» la frase va arriba y las opciones debajo, para que nada se corte a la derecha */
+@media (max-width:560px){ .sn{grid-template-columns:auto auto !important} .sn>span{grid-column:1/-1} .lista2,.d3 .lista2{grid-template-columns:1fr !important} .frase{flex-wrap:wrap !important;white-space:normal !important} .tiles{flex-wrap:wrap !important} .tile{flex:1 1 40% !important} .elige{grid-template-columns:1fr !important} }
