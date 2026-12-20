@@ -1,7 +1,8 @@
 /* tipografia.css · Lingua's Academy: escala tipográfica única de la interfaz (perfiles, panel, formularios).
    Revisión tipográfica del 20-dic-2026. Los tableros y las prácticas NO usan este archivo: siguen en Arial 12 pt (16 px).
-   La familia de la interfaz es --font-ui. Por ahora es Arial; Inter (variable, alojada aquí, licencia SIL OFL 1.1,
-   ver fuentes/Inter-OFL.txt) solo se activa con html[data-fuente="inter"] hasta que Arley la compare y la apruebe. */
+   La familia de la interfaz es --font-ui = Inter (variable, alojada aquí, licencia SIL OFL 1.1, ver fuentes/Inter-OFL.txt),
+   elegida por Arley el 20-dic-2026 tras comparar con Arial. html[data-fuente="arial"] vuelve a Arial: lo usa
+   estudiantes.html fuera del perfil (las prácticas siguen en Arial). */
 @font-face {
   font-family: "Inter";
   src: url("fuentes/inter-variable-latin.woff2") format("woff2");
@@ -9,7 +10,7 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 :root {
-  --font-ui: Arial, Helvetica, sans-serif;
+  --font-ui: "Inter", Arial, Helvetica, sans-serif;
   --font-learning: Arial, Helvetica, sans-serif;
   --text-xs: 0.8125rem;  /* 13 px */
   --text-sm: 0.875rem;   /* 14 px */
@@ -23,7 +24,7 @@
   --leading-title: 1.2; --leading-ui: 1.4; --leading-body: 1.5; --leading-reading: 1.65;
   --texto-titulo: #171A1F; --texto: #292D32; --texto-sec: #525D69;
 }
-html[data-fuente="inter"] { --font-ui: "Inter", Arial, Helvetica, sans-serif; }
+html[data-fuente="arial"] { --font-ui: Arial, Helvetica, sans-serif; }
 
 /* ---- panel del profe ---- */
 .panel { --f-text: var(--font-ui); --f-display: var(--font-ui); --f-mono: var(--font-ui); --f-titulo: var(--font-ui); --f-texto: var(--font-ui);
