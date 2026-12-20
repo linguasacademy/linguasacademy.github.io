@@ -120,6 +120,8 @@
 .t__body { display: grid; gap: 8px; padding: 18px 20px 6px; min-width: 0; }
 .t h3 { font: 500 25px/1.12 var(--f-display); font-variation-settings: 'opsz' 30; overflow-wrap: anywhere; }
 .t__desc { color: var(--ink-2); font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+/* Arley 20-dic: tarjetas parejas; lo que practica cabe en 3 líneas (el texto entero queda en el título al pasar el ratón) */
+.t__desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .mano { font-family: 'Caveat', cursive; font-weight: 600; line-height: 1; }
 .t__nota { font-size: 25px; line-height: 1.05; color: var(--lvl, var(--ink)); transform: rotate(-1.5deg); transform-origin: left center; margin-top: 2px; overflow-wrap: anywhere; }
 .t__meta { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px 4px; margin-top: auto; }
@@ -705,7 +707,8 @@
     /* texto */
     const body = el('div', 't__body');
     const h = el('h3', null, t.titulo); h.id = id;
-    body.append(h, el('p', 't__desc', t.desc));
+    const desc = el('p', 't__desc', t.desc); desc.title = t.desc;
+    body.append(h, desc);
     const nota = notaDe(t);
     if (nota) body.appendChild(el('p', 'mano t__nota', nota));
     art.appendChild(body);
