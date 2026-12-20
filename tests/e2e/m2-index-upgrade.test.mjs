@@ -62,12 +62,14 @@ test('M2: Asset & reference integrity in index.html and assets/site.css (srcset,
 
 
   // Check <video> src and poster
+  // (la portada ya no lleva video desde el 20-dic-2026; si vuelve a tener uno, sus archivos deben existir)
   const videoMatch = indexHtml.match(/<video\b[^>]*>/i);
-  assert.ok(videoMatch, 'Expected <video> element in index.html');
-  const vSrc = videoMatch[0].match(/\bsrc="([^"]+)"/i)?.[1];
-  const vPoster = videoMatch[0].match(/\bposter="([^"]+)"/i)?.[1];
-  assert.equal(fs.existsSync(path.join(REPO, vSrc.split(/[?#]/)[0])), true, `Missing video src: ${vSrc}`);
-  assert.equal(fs.existsSync(path.join(REPO, vPoster.split(/[?#]/)[0])), true, `Missing video poster: ${vPoster}`);
+  if (videoMatch) {
+    const vSrc = videoMatch[0].match(/\bsrc="([^"]+)"/i)?.[1];
+    const vPoster = videoMatch[0].match(/\bposter="([^"]+)"/i)?.[1];
+    assert.equal(fs.existsSync(path.join(REPO, vSrc.split(/[?#]/)[0])), true, `Missing video src: ${vSrc}`);
+    assert.equal(fs.existsSync(path.join(REPO, vPoster.split(/[?#]/)[0])), true, `Missing video poster: ${vPoster}`);
+  }
 
   // Check CSS url(...) in index.html and assets/site.css
   for (const [label, css] of [['index.html', indexHtml], ['assets/site.css', siteCss]]) {
@@ -152,6 +154,7 @@ test('M2: Interactive & Auth behavior in index.html (menu, video toggle, [data-v
 
   // Patch HTMLMediaElement-like methods on <video>
   const vid = env.document.querySelector('[data-video]');
+  if (vid) {
   vid.paused = true;
   vid.play = async () => {
     vid.paused = false;
@@ -161,6 +164,7 @@ test('M2: Interactive & Auth behavior in index.html (menu, video toggle, [data-v
     vid.paused = true;
     vid.dispatchEvent(new env.window.Event('pause'));
   };
+  }
 
   env.runFile('assets/site.js');
   env.runFile('assets/fb.js');
@@ -189,6 +193,7 @@ test('M2: Interactive & Auth behavior in index.html (menu, video toggle, [data-v
 
   // 3. [data-video-btn] toggles play/pause and aria-label
   const vBtn = env.document.querySelector('[data-video-btn]');
+  if (vid && vBtn) {
   assert.equal(vBtn.getAttribute('aria-label'), 'Reproducir el video');
   vBtn.click();
   await flush(10);
@@ -200,6 +205,7 @@ test('M2: Interactive & Auth behavior in index.html (menu, video toggle, [data-v
   assert.equal(vid.paused, true);
   assert.equal(vBtn.textContent, 'Reproducir');
   assert.equal(vBtn.getAttribute('aria-label'), 'Reproducir el video');
+  }
 
   // 4. .menu-btn opens the sheet (data-abierto, background inert) and Escape closes it
   //    (the sheet is no longer [hidden]: CSS hides it with visibility so it can animate out)
