@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026122170';
+  var VERSION = '2026122175';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -876,7 +876,16 @@
     grupos = grupos.filter(function (g) { return g && g.length; });
     var todos = [].concat.apply([], grupos);
     todos.forEach(function (e) { e.classList.remove('pr-oculta'); });
-    function cabe() { return zona.scrollHeight <= zona.clientHeight + 1; }
+    /* además de no desbordar, nada puede quedar debajo de la barra de acciones cuando esta va encima del contenido
+       (reto a 1280×585: «Antes de terminar, revisa» quedaba cortado sin ‹ 1/n ›) */
+    function cabe() {
+      if (zona.scrollHeight > zona.clientHeight + 1) return false;
+      var bar = nav && nav.classList.contains('pr-acciones') ? nav : zona.querySelector(':scope > .pr-acciones');
+      if (!bar) return true;
+      var tope = bar.getBoundingClientRect().top;
+      var cajas = [].slice.call(zona.querySelectorAll('.pr-revisa')).filter(function (c) { return c.offsetParent; });
+      return todos.concat(cajas).every(function (e) { return e.classList.contains('pr-oculta') || e.getBoundingClientRect().bottom <= tope + 1; });
+    }
     if (cabe() || grupos.length < 2) return;
     var barra = h('div', { class: 'pr-pags', role: 'group' });
     (nav || zona).appendChild(barra);
@@ -926,8 +935,8 @@
     else if (f.classList.contains('pr-reto')) {
       var g = [], ch = f.querySelectorAll('.pr-ruta__chips > *');
       [].forEach.call(ch, function (e, j) { g.push(j === 0 ? [f.querySelector('.pr-ruta > .pr-mini'), e].filter(Boolean) : [e]); });
-      var rv = f.querySelector('.pr-revisa');
-      if (rv) { var gr2 = [rv]; if (ch.length) gr2.salto = true; g.push(gr2); }
+      /* la lista de revisión se parte por puntos (con el rótulo siempre a la vista) para que nunca quede cortada */
+      [].forEach.call(f.querySelectorAll('.pr-revisa .pr-check > li'), function (li, j) { var gr2 = [li]; if (j === 0 && ch.length) gr2.salto = true; g.push(gr2); });
       paginar(f, g, bar);
     } else if (f.classList.contains('pr-fin')) {
       var gf = [];

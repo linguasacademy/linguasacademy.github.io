@@ -943,6 +943,7 @@ body.pr-v2 .pr-cru__pista .pr-cru__num { width: 22px; min-width: 22px; height: 2
 }
 /* páginas ‹ 1/n › (en vez de desplazarse) */
 .pr-oculta { display: none !important; }
+.pr-revisa:not(:has(.pr-check > li:not(.pr-oculta))) { display: none; }   /* página sin puntos de revisión: sin caja vacía */
 .pr-pags { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; font: 700 16px/1 Arial, sans-serif; color: #1565c0; }
 .pr-pags__n { min-width: 46px; text-align: center; }
 .pr-pags__b { width: 36px; height: 36px; border-radius: 50%; border: 2px solid #1565c0; background: #fff; color: #1565c0; display: grid; place-items: center; padding: 0; cursor: pointer; }
