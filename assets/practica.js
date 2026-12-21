@@ -593,7 +593,7 @@
     selApoyo.setAttribute('aria-label', t('apoyo.aria'));
     [['es', 'ES', 'Español'], ['en', 'EN', 'English'], ['pt', 'PT', 'Português']].forEach(function (o) {
       selApoyo.appendChild(h('button', {
-        type: 'button', 'aria-pressed': AP === o[0] ? 'true' : 'false', lang: o[0], title: o[2], 'aria-label': o[2], text: o[1],
+        type: 'button', 'aria-pressed': AP === o[0] ? 'true' : 'false', lang: o[0], title: o[2], 'aria-label': o[1] + ' · ' + o[2], text: o[1],
         onclick: function () { elegirApoyo(o[0]); }
       }));
     });

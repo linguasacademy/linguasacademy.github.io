@@ -88,7 +88,7 @@ test('M2: Asset & reference integrity in index.html and assets/site.css (srcset,
   assert.equal(/\.idiomas\s*\{/.test(siteCss), false, 'assets/site.css must NOT define .idiomas layout rules');
 });
 
-test('M2: UI sections in index.html (hero scene with two doors, no board counts, previews filled from the catalog, #clase 1-2-3)', () => {
+test('M2: UI sections in index.html (portada 21-dic-2026: tablero real, probar directo, 3 momentos, cifras del catálogo)', () => {
   const { html } = extractInlineScript('index.html');
   const env = createBrowserEnv({ url: 'https://linguasacademy.github.io/index.html', html });
   const doc = env.document;
@@ -98,37 +98,30 @@ test('M2: UI sections in index.html (hero scene with two doors, no board counts,
   const authIdx = html.indexOf('assets/auth.js');
   assert.ok(fbIdx > -1 && authIdx > fbIdx, 'assets/fb.js must appear before assets/auth.js');
 
-  // Hero: the board scene (.mesa) and the primary button to the previews
-  assert.ok(doc.querySelector('.hero .mesa'), 'Hero scene .mesa missing');
-  assert.equal(doc.querySelector('.hero a.btn--primary').getAttribute('href'), '#muestras');
-  assert.equal(doc.querySelectorAll('.hero .puertas .puerta').length, 2, 'Expected two doors in the hero');
-
-  // No board counts and nothing offered as a number of boards
+  // Hero (Arley, 21-dic-2026): one real board view, no tilted collage, no letter-by-letter typing
   const mainChildren = Array.from(doc.querySelector('main').children);
   assert.ok(mainChildren[0].classList.contains('hero'), 'First main section should be .hero');
-  assert.equal(doc.querySelectorAll('.metricas').length, 0, 'The metrics strip must stay removed');
-  assert.doesNotMatch(doc.querySelector('main').textContent, /\b\d+\s+tableros\b/, 'No board counts on the home page');
+  assert.ok(doc.querySelector('.hero .vista img'), 'Hero shows one real board view');
+  assert.equal(doc.querySelectorAll('.hero .pz, [data-collage], [data-escribir], [data-mapa]').length, 0, 'No collage, typing or pinned scroll map');
+  // «Probar una clase gratis» opens the sample board directly
+  assert.match(doc.querySelector('.hero a.btn--primary').getAttribute('href'), /^a1-en-el-cafe\.html\?probar=1$/);
 
-  // #muestras: the list is filled by the page script from assets/catalogo.js
-  assert.ok(doc.querySelector('#muestras [data-muestras]'), '#muestras keeps its list container');
+  // Sections right after the hero: real classes, how it works (3 moments), two experiences, content, FAQ, closing
+  const ids = mainChildren.map(s => s.id).filter(Boolean);
+  assert.deepEqual(ids, ['muestras', 'como', 'experiencias', 'contenido', 'preguntas']);
+  assert.ok(doc.querySelector('#muestras [data-muestras]'), '#muestras keeps its list container (filled from the catalog)');
+  const momentos = doc.querySelectorAll('#como .momento');
+  assert.equal(momentos.length, 3, 'Expected 3 moments in #como');
+  momentos.forEach((m, i) => assert.equal(m.querySelector('.momento__num').textContent.trim(), '0' + (i + 1)));
+  // The numbers come from the catalog (the HTML only holds a fallback)
+  assert.equal(doc.querySelectorAll('#contenido [data-cifra]').length, 4);
 
   // No photo is used twice on the home page
   const fotos = [...doc.querySelectorAll('main img')].map(i => i.getAttribute('src').split('?')[0]);
   assert.equal(new Set(fotos).size, fotos.length, 'Each photo appears once on the home page');
 
-  // #clase: 3 numbered cards (1, 2, 3) with .momento__ui
-  const momentos = doc.querySelectorAll('#clase .momento');
-  assert.equal(momentos.length, 3, 'Expected 3 .momento cards in #clase');
-  momentos.forEach((card, idx) => {
-    assert.equal(card.querySelector('.momento__num').textContent.trim(), String(idx + 1));
-    assert.ok(card.querySelector('.momento__ui'), `Card ${idx + 1} missing .momento__ui`);
-  });
-
-  // FAQ keeps only questions no other section answers
-  assert.equal(doc.querySelectorAll('#preguntas details').length, 4);
-
-  // Closing call to action: sign in (an approved teacher is sent to the catalog by the script)
-  assert.equal(doc.querySelector('[data-cuenta-cierre]').getAttribute('href'), 'entrar.html');
+  assert.equal(doc.querySelectorAll('#preguntas details').length, 7);
+  assert.equal(doc.querySelector('[data-cuenta-cierre]').getAttribute('href'), 'a1-en-el-cafe.html?probar=1');
 });
 
 test('M2: Interactive & Auth behavior in index.html (menu, video toggle, [data-ver] fallback, LA.estado())', async () => {

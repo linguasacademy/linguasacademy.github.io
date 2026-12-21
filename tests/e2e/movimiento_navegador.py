@@ -178,9 +178,8 @@ def secciones_suben(browser, base, reducir=False):
     if reducir:
         assert t == {"y": 0, "escala": 1}, f"con «reducir movimiento» solo se desvanecen: {t}"
     else:
-        assert t["y"] >= 24 and t["escala"] < 1, f"antes de verse deberían esperar más abajo y algo menores: {t}"
-        foto = page.evaluate("() => getComputedStyle(document.querySelector('.muestra__foto img')).scale")
-        assert foto not in ("none", "1"), f"las fotos de las muestras deberían asentarse: {foto}"
+        # Portada nueva (Arley, 21-dic-2026): apariciones suaves, un poco más abajo, sin cambiar de tamaño
+        assert t["y"] >= 8 and t["escala"] == 1, f"antes de verse deberían esperar un poco más abajo: {t}"
         page.locator(".momento").first.scroll_into_view_if_needed()
         page.wait_for_timeout(1400)
         t = page.evaluate(TRANSFORMA, ".momento")

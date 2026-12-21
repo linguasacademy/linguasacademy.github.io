@@ -124,13 +124,17 @@ def main():
             expect(page.locator("[data-modo='entrar'] .lead")).to_contain_text("Ya usaste tu tablero de prueba")
             tn.sin_desborde(page, "entrar con aviso 390")
             page.goto(base + "/")
-            ctas = page.locator(".muestra__cta")
+            # Portada nueva (Arley, 21-dic-2026): «Probar una clase gratis» abre directo la clase de muestra;
+            # de las tarjetas, la de A1 también se prueba directo y las demás llevan a su tarjeta en el catálogo
+            assert page.locator(".hero a.btn--primary").get_attribute("href") == "a1-en-el-cafe.html?probar=1"
+            ctas = page.locator(".muestra a")
+            expect(ctas.first).to_be_attached()
             assert ctas.count() >= 1
             for i in range(ctas.count()):
                 href = ctas.nth(i).get_attribute("href") or ""
-                assert re.fullmatch(r"tableros\.html\?nivel=[ABC][12](&lang=\w+)?#t-[a-z0-9-]+", href), href
+                assert re.fullmatch(r"[a-z0-9-]+\.html\?probar=1|tableros\.html\?nivel=[ABC][12](&lang=\w+)?#t-[a-z0-9-]+", href), href
                 assert ctas.nth(i).is_hidden() is False
-            expect(ctas.first).to_contain_text("Probar este tablero")
+            expect(ctas.first).to_contain_text("Probar esta clase")
             tn.sin_desborde(page, "portada 390")
             ctx.close()
             browser.close()

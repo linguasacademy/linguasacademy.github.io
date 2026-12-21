@@ -11,17 +11,15 @@
   else if (localStorage.getItem('la-estudiante')) location.replace('estudiantes.html?perfil=1');
 } catch (e) {} })();</script>
 <script>document.documentElement.classList.add('js');</script>
-<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('escribe'); setTimeout(() => document.documentElement.classList.remove('escribe'), 6000); }</script>
-<style>.escribe [data-escribir]:not(.escrito) { visibility: hidden; }</style>
-<script src="assets/i18n.js?v=2026122180"></script>
-<title data-i18n="meta.titulo">Lingua's Academy · La clase de mañana ya está lista</title>
+<script src="assets/i18n.js?v=2026122190"></script>
+<title data-i18n="p.meta.titulo">Lingua's Academy · Menos tiempo preparando, más tiempo enseñando</title>
 <meta name="description" content="Tableros interactivos para profes de idiomas: abres uno, compartes un enlace y empieza la clase, con actividades, juego y tarea." data-i18n-content="meta.descripcion">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_LA" data-i18n-content="meta.og_locale">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="pt_BR">
-<meta property="og:title" content="Lingua's Academy · La clase de mañana ya está lista" data-i18n-content="meta.titulo">
+<meta property="og:title" content="Lingua's Academy · Menos tiempo preparando, más tiempo enseñando" data-i18n-content="p.meta.titulo">
 <meta property="og:description" content="Tableros interactivos para profes de idiomas, organizados por habilidad: actividades, juego y tarea, para proyectar o abrir en sala en vivo." data-i18n-content="meta.og_descripcion">
 <meta property="og:image" content="https://images.unsplash.com/photo-1730343464372-77500ccd307a?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=70">
 <meta property="og:image:width" content="1200">
@@ -30,598 +28,389 @@
 <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/logo/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="assets/site.css?v=2026122170">
-<style>
-.mano { font-family: 'Caveat', cursive; font-weight: 600; line-height: 1; }
-.pad { padding-top: clamp(56px, 7vw, 104px); padding-bottom: clamp(56px, 7vw, 104px); }
-.t2 { font: 400 clamp(36px, 4vw, 60px)/1.05 var(--f-display); letter-spacing: -.015em; }
-.sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 48px; }
-.sec-head p:not(.mano) { color: var(--ink-2); max-width: 26em; }
-
-/* entrada */
-.hero { padding-top: calc(var(--nav) + clamp(32px, 5vw, 72px)); padding-bottom: clamp(56px, 7vw, 104px); }
-.hero .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 48px 56px; }
-.hero__text { flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
-.hero__para { font-size: 30px; color: var(--en); transform: rotate(-2deg); transform-origin: left center; }
-.hero h1 { font: 400 clamp(48px, 6.2vw, 92px)/.98 var(--f-display); letter-spacing: -.02em; }
-.hero h1 em { color: var(--action); }
-.hero__lead { font-size: clamp(18px, 1.5vw, 21px); color: var(--ink-2); max-width: 30em; }
-
-/* dos puertas: quien enseña y quien estudia, separadas por un filete; nada de casillas */
-.puertas { display: flex; flex-wrap: wrap; align-items: stretch; gap: 20px 0; margin-top: 4px; }
-.puerta { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.puerta--profe { padding-right: 32px; }
-.puerta--estudiante { padding-left: 32px; border-left: 1px solid var(--line-2); }
-.puerta__quien { font-size: 24px; transform: rotate(-2deg); transform-origin: left center; }
-.puerta--profe .puerta__quien { color: var(--action-ink); }
-.puerta--estudiante .puerta__quien { color: var(--pt); }
-
-.mesa { flex: 1 1 520px; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
-.mesa__in { position: relative; width: 100%; aspect-ratio: 10 / 8.8; }
-.mesa__board { position: absolute; aspect-ratio: 16 / 10; height: auto; object-fit: cover; object-position: center; border-radius: 12px; border: 1px solid var(--line-2); box-shadow: 0 22px 44px -22px rgba(30, 63, 47,.6); transition: transform 450ms var(--ease-out); background: var(--paper-2); }
-.mesa__board--back { left: 2%; top: 8%; width: 64%; transform: rotate(-2.5deg); z-index: 1; }
-.mesa__board--front { left: 24%; top: 24%; width: 72%; transform: rotate(1.5deg); z-index: 2; }
-.mesa__foto { position: absolute; aspect-ratio: 4 / 3; height: auto; object-fit: cover; border-radius: 14px; border: 3px solid var(--card); box-shadow: 0 18px 36px -18px rgba(30, 63, 47,.55); transition: transform 450ms var(--ease-out); z-index: 3; background: var(--paper-2); }
-.mesa__foto--profe { left: 0; bottom: 4%; width: 38%; transform: rotate(-2deg); }
-.mesa__foto--estudiante { right: 0; top: 0; width: 34%; transform: rotate(2.5deg); }
-@media (hover: hover) and (pointer: fine) {
-  .mesa:hover .mesa__board--back { transform: rotate(-3.5deg) translate(-4px, -4px); }
-  .mesa:hover .mesa__board--front { transform: rotate(1deg) translate(4px, 4px); }
-  .mesa:hover .mesa__foto--profe { transform: rotate(-1deg) translate(-3px, 3px); }
-  .mesa:hover .mesa__foto--estudiante { transform: rotate(1.5deg) translate(3px, -3px); }
-}
-.chip-ui { position: absolute; z-index: 4; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(255, 253, 248, .96); border: 1px solid var(--line-2); box-shadow: 0 12px 24px -12px rgba(30, 63, 47,.32); font: 600 13px/1.2 var(--f-text); color: var(--ink); white-space: nowrap; }
-.chip-ui__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; box-shadow: 0 0 0 3px var(--pt-soft); }
-.chip-ui--vivo { left: 4%; top: 0; }
-.nota { position: absolute; z-index: 4; padding: 6px 14px 8px; font-size: clamp(17px, 1.8vw, 24px); line-height: 1.1; box-shadow: 0 6px 14px -8px rgba(30, 63, 47,.5); }
-.nota--1 { left: 36%; bottom: 4%; background: #FFE9A8; transform: rotate(-3deg); }
-
-/* tarjetas .momento: número en cuadrito, nota manuscrita y borde superior del mismo color */
-.momento { min-width: 0; display: flex; flex-direction: column; gap: 14px; background: var(--paper); border: 1.5px solid var(--line-2); border-top: 4px solid var(--c); border-radius: var(--r-lg); padding: 26px; }
-.momento__head { display: flex; align-items: center; gap: 12px; }
-.momento__num { width: 34px; height: 34px; border-radius: 10px; background: var(--c); color: #fff; display: grid; place-items: center; font: 600 16px/1 var(--f-mono); flex: none; }
-.momento .mano { font-size: 26px; color: var(--c); }
-.momento h3 { font: 500 28px/1.15 var(--f-display); }
-.momento__desc { color: var(--ink-2); }
-
-
-/* Portada (20-dic-2026, Arley): piezas reales de una clase que entran una tras otra, ágiles, y se mueven con el mouse */
-.collage { flex: 1.5 1 620px; }
-.hero .hero__text { flex: 1 1 380px; }
-.col__in { --mx: 0; --my: 0; container-type: inline-size; position: relative; width: 100%; max-width: max(560px, calc((100vh - 110px) * 10 / 7.6)); margin: 0 auto; aspect-ratio: 10 / 7.6; }
-.pz { position: absolute; margin: 0; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 26px 50px -22px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.06);
-  translate: calc(var(--mx) * var(--d) * 1px) calc(var(--my) * var(--d) * 1px); transform-origin: 0 0;
-  transition: translate .35s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1.05), rotate .7s cubic-bezier(.2,.8,.2,1), scale .3s ease, box-shadow .3s; }
-/* con el mouse ENCIMA, las piezas se reordenan: la página del tablero a la izquierda y las demás en columna a la derecha */
-.col__in.orden .pz { rotate: 0deg; }
-.col__in.orden .pz--base { transform: translate(-2cqw, 5.9cqw) scale(.7); }
-.col__in.orden .pz--carta { transform: translate(3cqw, 12cqw) scale(.896); }
-.col__in.orden .pz--sug { transform: translate(3cqw, 6.4cqw) scale(.935); }
-.col__in.orden .pz--gram { transform: translate(59cqw, -6.1cqw) scale(.717); }
-.col__in.orden .pz--corr { transform: translate(16cqw, -3.8cqw) scale(.717); }
-.col__in.orden .pz--vivo { transform: translate(-7cqw, 3cqw); }
-.col__in.orden .pz--bien { transform: translate(-5cqw, -9cqw); }
-.col__in.orden .pz:not(.pz--chip):hover { scale: 1.045; z-index: 9; box-shadow: 0 34px 60px -20px rgba(0,0,0,.6), 0 0 0 2px var(--lb-amarillo, #ffd23f); }
-.pz img { display: block; width: 100%; height: auto; }
-.pz--base { left: 2%; top: 8%; width: 78%; z-index: 1; }
-.pz__barra { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: #111; color: #fff; font: 700 13px/1 Arial, Helvetica, sans-serif; }
-.pz__barra i { width: 9px; height: 9px; border-radius: 50%; background: #555; } .pz__barra span { margin-left: 8px; }
-.pz--carta { right: -2%; top: 0; width: 48%; z-index: 3; rotate: 2.5deg; border-radius: 10px; }
-.pz--gram { left: -2%; bottom: 15%; width: 60%; z-index: 4; rotate: -2deg; }
-.pz--corr { right: -1%; bottom: 1%; width: 60%; z-index: 5; rotate: 1.5deg; }
-.pz--sug { right: 0; top: 33%; width: 46%; z-index: 4; rotate: -1.5deg; }
-.pz--chip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; font: 700 17px/1 Arial, Helvetica, sans-serif; color: #111; white-space: nowrap; overflow: visible; z-index: 6; }
-.pz--vivo { left: 8%; top: 2%; }
-.pz__punto { width: 10px; height: 10px; border-radius: 50%; background: #43a047; box-shadow: 0 0 0 4px rgba(67,160,71,.2); }
-.pz--bien { left: 6%; bottom: 3%; background: #e8f5e9; color: #1b5e20; }
-.pz--bien b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #2e7d32; color: #fff; font-size: 12px; }
-/* entrada: una pieza cada 180 ms */
-.js .collage .pz { opacity: 0; } .js .collage.entra .pz { opacity: 1; }
-.collage.entra .pz { animation: pzEntra .6s cubic-bezier(.2,.8,.2,1.15) backwards; animation-delay: calc(var(--i) * 180ms + 150ms); }
-@keyframes pzEntra { from { opacity: 0; transform: translateY(34px) scale(.9); } to { opacity: 1; transform: none; } }
-@media (max-width: 700px) { .pz--chip { font-size: 13px; padding: 8px 12px; } .pz__barra { font-size: 11px; padding: 6px 9px; } }
-@media (prefers-reduced-motion: reduce) { .js .collage .pz { opacity: 1; } .collage.entra .pz { animation: none; } .pz { transition: none; } }
-/* Mapa «así funciona» (20-dic-2026, Arley): la sección se queda quieta en pantalla y, al bajar,
-   cada paso aparece en el mismo espacio (texto, imagen y avance del camino); al final, la invitación. */
-.mapa { --fondo: #1b1b1b; position: relative; height: 480vh; background: var(--fondo); color: #f3efe6; overflow-x: clip; }
-.mapa__fijo { position: sticky; top: var(--alto-nav, 60px); height: calc(100vh - var(--alto-nav, 60px)); height: calc(100dvh - var(--alto-nav, 60px)); overflow: hidden; display: flex; align-items: center; }
-.mapa__rejilla { width: 100%; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; }
-.mapa__izq { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
-.mapa__izq .mano { margin: 0; font-size: 28px; color: var(--lb-amarillo, #FFD27A); }
-.mapa__izq .t2 { margin: 0; color: #fff; font-size: clamp(26px, 2.2vw, 34px) !important; }
-.mapa__nodos { position: relative; list-style: none; margin: 4px 0 0; padding: 0; display: flex; justify-content: space-between; }
-.mapa__riel { position: absolute; left: 17px; right: 17px; top: 50%; height: 3px; margin-top: -1.5px; background: rgba(243,239,230,.16); border-radius: 2px; }
-.mapa__riel span { position: absolute; inset: 0; border-radius: 2px; background: linear-gradient(90deg, #8EC1EE, #FFD27A 55%, #7FD3B4); transform-origin: left; transform: scaleX(0); }
-.mapa__nodos li:not(.mapa__riel) { position: relative; }
-.mapa__nodo { --c: #8EC1EE; width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(243,239,230,.3); background: var(--fondo); color: rgba(243,239,230,.7); font: 700 14px/1 Arial, Helvetica, sans-serif; cursor: pointer; transition: background .3s, color .3s, border-color .3s, transform .3s; }
-.mapa__nodo--est { --c: #FFD27A; } .mapa__nodo--juntos { --c: #7FD3B4; }
-.mapa__nodo.hecho { border-color: var(--c); color: var(--c); }
-.mapa__nodo.ahora { background: var(--c); border-color: var(--c); color: #111; transform: scale(1.18); }
-.mapa__nodo:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.mapa__pasos { position: relative; list-style: none; margin: 0; padding: 0; min-height: 210px; }
-.mapa__paso { --c: #8EC1EE; position: absolute; inset: 0 0 auto 0; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; opacity: 0; transform: translateY(26px); pointer-events: none; transition: opacity .45s ease, transform .55s cubic-bezier(.2,.8,.2,1); }
-.mapa__paso--est { --c: #FFD27A; } .mapa__paso--juntos { --c: #7FD3B4; }
-.mapa__paso[aria-current] { opacity: 1; transform: none; pointer-events: auto; }
-.mapa__quien { margin: 0; padding: 3px 12px; border-radius: 999px; background: var(--c); color: #111; font: 700 14px/1.4 Arial, Helvetica, sans-serif; }
-.mapa__paso h3 { margin: 0; font: 700 clamp(26px, 2.4vw, 36px)/1.12 Arial, Helvetica, sans-serif; color: #fff; }
-.mapa__paso p:not(.mapa__quien) { margin: 0; color: rgba(243,239,230,.82); font-size: 17px; line-height: 1.55; max-width: 30em; }
-.mapa__pista { margin: 0; color: rgba(243,239,230,.55); font-size: 14px; transition: opacity .4s; }
-.mapa.movido .mapa__pista { opacity: 0; }
-/* escena: ventana de navegador con las imágenes que se relevan */
-.mapa__escena { position: relative; min-width: 0; }
-.mapa__ventana { position: relative; border-radius: 14px; overflow: hidden; background: #0f0f10; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(243,239,230,.14); transform: perspective(1400px) rotateY(var(--ry, -5deg)) rotateX(var(--rx, 2deg)) translate(var(--tx, 0px), var(--ty, 0px)); transition: transform .25s cubic-bezier(.2,.8,.2,1), opacity .5s, filter .5s; }
-.mapa__ventana::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 4; opacity: var(--luz, 0); transition: opacity .3s; background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.16), transparent 60%); }
-.mapa__chip { translate: calc(var(--cx, 0) * 1px) calc(var(--cy, 0) * 1px); }
-.mapa__barra { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: #2a2a2c; color: rgba(243,239,230,.6); font: 12px/1 Arial, Helvetica, sans-serif; }
-.mapa__barra i { width: 10px; height: 10px; border-radius: 50%; background: #555; }
-.mapa__barra span { margin-left: 12px; padding: 5px 12px; border-radius: 999px; background: #1b1b1b; }
-.mapa__fotos { position: relative; aspect-ratio: 16 / 9; }
-.mapa__foto { --c: #8EC1EE; position: absolute; inset: 0; margin: 0; opacity: 0; transform: scale(1.06) translateY(18px); transition: opacity .55s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
-.mapa__foto--est { --c: #FFD27A; } .mapa__foto--juntos { --c: #7FD3B4; }
-.mapa__foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.mapa__foto.on { opacity: 1; }
-.mapa__lupa, .mapa__marco { display: none; }
-.mapa__chip { position: absolute; right: 18px; bottom: 18px; padding: 10px 16px; border-radius: 12px; background: #fff; color: #111; font: 700 15px/1 Arial, Helvetica, sans-serif; box-shadow: 0 14px 30px -8px rgba(0,0,0,.45); border-left: 5px solid var(--c); opacity: 0; transform: translateY(14px) scale(.94); transition: opacity .35s .35s, transform .5s .35s cubic-bezier(.2,.8,.2,1.3); }
-.mapa__foto.on .mapa__chip { opacity: 1; transform: none; }
-/* final: la invitación ocupa la escena */
-.mapa__fin { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px; padding: 40px; border-radius: 14px; background: radial-gradient(120% 120% at 0% 0%, rgba(255,210,122,.22), rgba(255,210,122,.05) 60%), #222; border: 1.5px solid rgba(255,210,122,.5); opacity: 0; transform: translateY(30px) scale(.97); pointer-events: none; transition: opacity .5s, transform .6s cubic-bezier(.2,.8,.2,1); }
-.mapa__fin h3 { margin: 0; font: 700 clamp(26px, 2.6vw, 38px)/1.12 Arial, Helvetica, sans-serif; color: #fff; }
-.mapa__fin p { margin: 0; color: rgba(243,239,230,.82); max-width: 30em; }
-.mapa__btns { display: flex; flex-wrap: wrap; gap: 12px; }
-.mapa.final .mapa__fin { opacity: 1; transform: none; pointer-events: auto; }
-.mapa.final .mapa__ventana { opacity: .12; filter: blur(2px); }
-.mapa.final .mapa__paso[aria-current] { opacity: .35; }
-/* pasos vivos (también en computador): la imagen y el texto entran de lado, como un carrusel, y el número late */
-.mapa__foto { transform: translateX(70%) rotate(4deg) scale(.92); transition: opacity .45s ease, transform .65s cubic-bezier(.2,.8,.2,1); }
-.mapa__foto.antes { transform: translateX(-70%) rotate(-4deg) scale(.92); }
-.mapa__foto.on { transform: none; }
-.mapa__foto img { transition: transform 1.2s cubic-bezier(.2,.8,.2,1); transform: scale(1.08); }
-.mapa__foto.on img { transform: none; }
-.mapa__paso { transform: translateX(60px); transition: opacity .35s ease .12s, transform .55s cubic-bezier(.2,.8,.2,1) .12s; }
-.mapa__paso.antes { transform: translateX(-60px); transition-delay: 0s; }
-.mapa__paso[aria-current] { transform: none; }
-.mapa__paso h3, .mapa__paso p:not(.mapa__quien) { transition: opacity .4s ease, transform .5s cubic-bezier(.2,.8,.2,1); }
-.mapa__paso:not([aria-current]) h3 { transform: translateY(10px); } .mapa__paso[aria-current] h3 { transition-delay: .18s; }
-.mapa__paso:not([aria-current]) p:not(.mapa__quien) { transform: translateY(14px); opacity: 0; } .mapa__paso[aria-current] p:not(.mapa__quien) { transition-delay: .26s; }
-.mapa__nodo.ahora { animation: nodoLate .5s cubic-bezier(.2,.8,.2,1.4); }
-@media (max-width: 860px) {
-  .mapa { height: 460vh; }
-  .mapa__rejilla { grid-template-columns: 1fr; gap: 18px; align-content: center; }
-  .mapa__izq { display: contents; }
-  .mapa__izq .mano { display: none; }
-  .mapa__izq .t2 { order: 1; font-size: 22px !important; }
-  .mapa__nodos { order: 2; }
-  .mapa__escena { order: 3; }
-  .mapa__pasos { order: 4; min-height: 190px; }
-  .mapa__pista { order: 5; }
-  .mapa__ventana { transform: none; }
-  .mapa__barra { padding: 7px 10px; } .mapa__barra span { display: none; }
-  .mapa__chip { right: 10px; bottom: 10px; padding: 7px 11px; font-size: 13px; }
-  .mapa__paso h3 { font-size: 22px; } .mapa__paso p:not(.mapa__quien) { font-size: 15px; }
-  .mapa__nodo { width: 30px; height: 30px; font-size: 13px; }
-  /* celular: todo el alto de la pantalla, sin hueco abajo; la imagen crece para llenar */
-  .mapa__fijo { align-items: stretch; }
-  .mapa__rejilla { display: flex; flex-direction: column; align-items: stretch; gap: 14px; height: 100%; padding-top: 16px; padding-bottom: 18px; }
-  .mapa__rejilla > *, .mapa__izq > * { width: 100%; align-self: stretch; }
-  .mapa__escena { flex: 1 1 auto; min-height: 0; display: flex; }
-  .mapa__ventana { flex: 1; display: flex; flex-direction: column; }
-  .mapa__fotos { flex: 1; aspect-ratio: auto; min-height: 0; }
-  /* celular (21-dic, Arley: «las fotos se ven cortadas»): la pantalla entera arriba y, debajo, la parte importante ampliada */
-  .mapa__foto { display: flex; flex-direction: column; }
-  .mapa__foto > img { flex: none; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
-  .mapa__marco { position: absolute; border: 2px solid var(--c); border-radius: 4px; box-shadow: 0 0 0 3px rgba(0,0,0,.35), 0 0 18px rgba(255,255,255,.35); pointer-events: none; }
-  .mapa__lupa { position: relative; flex: 1 1 auto; min-height: 0; border-top: 3px solid var(--c); background-color: #fff; background-repeat: no-repeat; }
-  .mapa__pasos { flex: none; min-height: 205px; }
-  .mapa__pista { display: none; }
-  /* celular: la invitación final ocupa toda la pantalla fija, sin montarse sobre nada */
-  .mapa__escena { position: static; }
-  .mapa__fin { position: absolute; inset: 18px 16px; z-index: 3; padding: 28px 22px; justify-content: center; border-radius: 18px; background: radial-gradient(120% 90% at 0% 0%, rgba(255,210,122,.25), rgba(255,210,122,.05) 60%), #222; }
-  .mapa__btns { flex-direction: column; align-items: stretch; width: 100%; }
-  .mapa__btns .btn { justify-content: center; }
-  .mapa.final .mapa__izq > *, .mapa.final .mapa__ventana { opacity: 0 !important; transition: opacity .3s; }
-}
-@keyframes nodoLate { 0% { transform: scale(.7); } 60% { transform: scale(1.35); } 100% { transform: scale(1.18); } }
-@media (prefers-reduced-motion: reduce) { .mapa__paso, .mapa__foto, .mapa__foto img, .mapa__paso h3, .mapa__paso p, .mapa__chip, .mapa__fin, .mapa__ventana, .mapa__nodo { transition: none !important; } .mapa__foto img { transform: none; } }
-
-/* una clase por dentro */
-.clase { background: var(--card); border-block: 1px solid var(--line); }
-.clase .wrap { display: flex; flex-direction: column; gap: 56px; }
-.clase h2 { max-width: 14em; }
-.momentos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-.momento__ui { margin-top: auto; padding: 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); display: grid; gap: 10px; font-size: 13px; color: var(--ink); }
-.ui-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.ui-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); font: 600 12px/1 var(--f-text); }
-.ui-pill--cta { background: var(--es-soft); color: #7D2416; }
-.ui-title { font: 500 16px/1.2 var(--f-display); color: var(--ink); }
-.ui-title u { text-decoration-color: var(--pt); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-.ui-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.ui-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); font-size: 12px; font-weight: 500; }
-.ui-chip svg { width: 13px; height: 13px; flex: none; }
-.ui-chip--sel { background: var(--en-soft); border-color: var(--en); color: var(--ink); font-weight: 600; }
-.ui-prog { height: 6px; border-radius: 999px; background: var(--pt-soft); overflow: hidden; }
-.ui-prog i { display: block; width: 75%; height: 100%; background: var(--pt); border-radius: 999px; }
-
-/* en vivo */
-
-/* tableros de muestra: cada uno es un lugar */
-.muestras { background: var(--card); border-block: 1px solid var(--line); }
-.muestras .wrap { display: flex; flex-direction: column; gap: 40px; }
-.muestras .sec-head .mano { font-size: 28px; color: var(--es); transform: rotate(-2deg); transform-origin: left center; margin-bottom: 10px; }
-.muestras__lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-.muestra { min-width: 0; display: flex; flex-direction: column; background: var(--paper); border: 1.5px solid var(--line-2); border-top: 4px solid var(--lvl); border-radius: var(--r-lg); overflow: hidden; }
-.muestra__foto { margin: 0; position: relative; }
-.muestra__foto img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: var(--lvl-bg); }
-.muestra__nivel { position: absolute; top: 12px; left: 12px; display: inline-grid; place-items: center; min-width: 34px; height: 28px; padding: 0 6px; border-radius: 8px; background: var(--lvl); color: #fff; font: 600 13px/1 var(--f-mono); box-shadow: 0 0 0 2px var(--paper); }
-.muestra__body { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 18px; }
-.muestra__lugar { font-size: 23px; color: var(--lvl); transform: rotate(-1.5deg); transform-origin: left center; }
-.muestra h3 { font: 500 24px/1.15 var(--f-display); }
-.muestra__desc { color: var(--ink-2); font-size: 15.5px; line-height: 1.5; }
-.muestra__meta { font-size: 13.5px; color: var(--muted); }
-.muestra__acc { margin-top: auto; padding-top: 8px; display: flex; }
-.muestra__cta svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.muestras__pie { display: flex; justify-content: center; }
-.muestras__idiomas { margin-top: 8px; font-size: 15px; color: var(--muted); }
-/* la tarjeta se eleva un poco al pasar el cursor y toda ella abre la prueba, como en el catálogo */
-.muestra { position: relative; transition: translate var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out), border-color var(--dur-ui) var(--ease-out); }
-.muestra__cta::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: var(--r-lg); }
-/* al presionar se hunde la tarjeta, no el botón: si el botón se encogiera, su ::after también y el clic se perdería */
-.muestra__cta:active { transform: none; }
-.muestra:has(.muestra__cta:active) { translate: 0 2px; box-shadow: none; transition-duration: 100ms; }
-@media (hover: hover) and (pointer: fine) {
-  .muestra:hover { translate: 0 -3px; border-color: var(--lvl); box-shadow: 0 16px 32px -24px rgba(30, 63, 47,.45); }
-}
-
-/* preguntas */
-.preguntas .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 64px; align-items: start; }
-.preguntas__head { display: flex; flex-direction: column; gap: 16px; }
-.preguntas__head .mano { font-size: 28px; color: var(--pt); transform: rotate(-2deg); transform-origin: left center; }
-.preguntas__head p:not(.mano) { color: var(--ink-2); max-width: 24em; }
-.faq { border-top: 1px solid var(--line-2); }
-.faq details { border-bottom: 1px solid var(--line-2); }
-.faq summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 14px 0; font: 400 clamp(20px, 1.6vw, 24px)/1.25 var(--f-display); color: var(--ink); }
-.faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: ''; flex: none; width: 14px; height: 14px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-3px) rotate(45deg); transition: transform var(--dur-ui) var(--ease-out); }
-.faq details[open] summary::after { transform: translateY(3px) rotate(-135deg); }
-.faq details p { padding: 0 0 22px; max-width: 36em; color: var(--ink-2); }
-
-/* cierre */
-.cierre .wrap { display: flex; flex-direction: column; align-items: center; gap: 28px; text-align: center; }
-.cierre .mano { font-size: 34px; color: var(--pt); transform: rotate(-2deg); }
-.cierre h2 { font: 400 clamp(40px, 5vw, 76px)/1 var(--f-display); letter-spacing: -.02em; max-width: 12em; }
-.cierre .lead { max-width: 32em; }
-.cierre__cta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 24px; }
-
-/* aparecer al bajar: una vez, 450 ms, escalonado de a 60 ms (máximo tres pasos) */
-.js [data-ver] { opacity: 0; transform: translateY(28px) scale(.985); transition: opacity 900ms var(--ease-out), transform 1200ms var(--ease-out); }
-.js [data-ver].visto { opacity: 1; transform: none; }
-.js .cierre .wrap > [data-ver]:nth-child(2) { transition-delay: 100ms; } .js .cierre .wrap > [data-ver]:nth-child(3) { transition-delay: 200ms; } .js .cierre .wrap > [data-ver]:nth-child(4) { transition-delay: 300ms; }
-/* en las muestras, el retraso de la entrada no toca la elevación (translate, sombra y borde van sin esperar) */
-.js .muestra[data-ver] { transition: opacity 900ms var(--ease-out), transform 1200ms var(--ease-out), translate var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out), border-color var(--dur-ui) var(--ease-out); }
-.js :is(.momentos, .muestras__lista) > [data-ver]:nth-child(2) { transition-delay: 120ms, 120ms, 0s, 0s, 0s; }
-.js :is(.momentos, .muestras__lista) > [data-ver]:nth-child(3) { transition-delay: 240ms, 240ms, 0s, 0s, 0s; }
-.js :is(.momentos, .muestras__lista) > [data-ver]:nth-child(n+4) { transition-delay: 360ms, 360ms, 0s, 0s, 0s; }
-/* la foto de cada muestra se asienta dentro de su tarjeta mientras la tarjeta sube */
-.js .muestra[data-ver] .muestra__foto img { scale: 1.05; transition: scale 1600ms var(--ease-out); transition-delay: inherit; }
-.js .muestra[data-ver].visto .muestra__foto img { scale: 1; }
-/* entrada del héroe: escalonada de a 60 ms; «translate» deja intacta la rotación de la letra a mano */
-@keyframes hero-entra { from { opacity: 0; translate: 0 12px; } }
-.hero__text > * { animation: hero-entra var(--dur-reveal) var(--ease-out) both; }
-.hero__text > :nth-child(2) { animation-delay: 60ms; }
-.hero__text > :nth-child(3) { animation-delay: 120ms; }
-.hero__text > :nth-child(4) { animation-delay: 180ms; }
-/* las fotos se asientan en el tablero una tras otra, despacio y sin rebote.
-   «scale» y «translate» no pisan la rotación (transform) de cada foto */
-@keyframes pegar { from { opacity: 0; scale: 1.04; translate: 0 10px; } }
-.mesa__in > * { animation: pegar 1100ms var(--ease-out) both; }
-.mesa__board--back { animation-delay: 200ms; }
-.mesa__board--front { animation-delay: 350ms; }
-.mesa__foto--profe { animation-delay: 500ms; }
-.mesa__foto--estudiante { animation-delay: 650ms; }
-.chip-ui--vivo { animation-delay: 800ms; }
-.nota--1 { animation-delay: 950ms; }
-/* el título entra palabra por palabra: sube un poco y se aclara */
-#h1 .palabra { display: inline-block; animation: palabra 900ms var(--ease-out) both; }
-@keyframes palabra { from { opacity: 0; translate: 0 .25em; filter: blur(6px); } }
-/* el pájaro del logo saluda una vez al cargar la portada, cuando ya entró el héroe.
-   «rotate» y «translate» no pisan el giro (transform) que hace al pasar el cursor */
-@keyframes saluda { 20% { rotate: -14deg; translate: 0 -2px; } 45% { rotate: 8deg; } 68% { rotate: -6deg; } 85% { rotate: 2deg; } }
-.nav .brand img { transform-origin: 50% 85%; animation: saluda 1000ms var(--ease-out) 450ms 1 both; }
-/* figuras de la paleta que flotan lento detrás del héroe */
-.hero { position: relative; isolation: isolate; overflow-x: clip; }
-.hero__formas { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.hero__formas > * { position: absolute; pointer-events: none; animation: flota 16s ease-in-out infinite; }
-@keyframes flota { 50% { translate: 0 -18px; rotate: 10deg; } }
-.forma--circulo { width: clamp(90px, 11vw, 160px); aspect-ratio: 1; border-radius: 50%; background: var(--en-soft); top: 14%; left: -40px; }
-.forma--cuadro { width: clamp(56px, 6vw, 88px); aspect-ratio: 1; border-radius: 14px; background: var(--pt-soft); bottom: 12%; left: 38%; rotate: 12deg; animation-duration: 19s; animation-delay: -6s; }
-.forma--aro { width: clamp(70px, 8vw, 120px); aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--action); opacity: .22; top: calc(var(--nav) + 16px); right: 4%; animation-duration: 22s; animation-delay: -11s; }
-@media (max-width: 639px) { .forma--aro { display: none; } }
-.forma--triangulo { width: clamp(48px, 5vw, 76px); aspect-ratio: 1; background: var(--es-soft); clip-path: polygon(50% 0, 100% 100%, 0 100%); bottom: 6%; right: 30%; animation-duration: 17s; animation-delay: -3s; }
-@media (prefers-reduced-motion: reduce) {
-  .hero__text > *, .hero__formas > *, .mesa__in > *, .nav .brand img { animation: none !important; }
-  .js .muestra[data-ver] .muestra__foto img { scale: none; transition: none; }
-  .js [data-ver] { transform: none; transition: opacity 150ms ease; transition-delay: 0s !important; }
-  .js .muestra[data-ver] { transition: opacity 150ms ease, box-shadow 150ms ease, border-color 150ms ease; }
-  .muestra:hover, .muestra:has(.muestra__cta:active) { translate: none; }
-  .mesa__board, .mesa__foto, .vivo__play, .faq summary::after { transition-property: opacity, color, background-color, border-color, box-shadow !important; transition-duration: 150ms !important; }
-  .mesa:hover * { transform: none; }
-}
-
-@media (max-width: 1099px) {
-  .muestras__lista { grid-template-columns: 1fr 1fr; }
-}
-@media (max-width: 959px) {
-  .momentos { grid-template-columns: 1fr; }
-  .preguntas .wrap { grid-template-columns: 1fr; }
-}
-@media (max-width: 639px) {
-  .hero__para { font-size: 26px; }
-  /* en el teléfono las puertas se apilan; la del profe es la acción principal y va a lo ancho */
-  .puertas { flex-direction: column; gap: 0; }
-  .puerta--profe { padding: 0 0 20px; }
-  .puerta--profe .btn { align-self: stretch; }
-  .puerta--estudiante { padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--line-2); }
-  .chip-ui { padding: 6px 11px; font-size: 12px; }
-  .nota--1 { display: none; }
-  .muestras__lista { grid-template-columns: 1fr; }
-  .momento { padding: 22px; }
-}
-</style>
 <link rel="stylesheet" href="assets/libro-sitio.css?v=2026122099">
 <link rel="preload" href="assets/fuentes/inter-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/tipografia.css?v=2026122090">
 <style>
-/* Cuarta auditoría, sección 9: título principal 32–38 px, títulos de sección 22–26 px (sin tocar la composición) */
-main #h1 { font-size: clamp(32px, 2.8vw, 38px) !important; }
-main h2.t2, .mapa .mapa__izq .t2 { font-size: clamp(22px, 1.9vw, 26px) !important; }
-.mapa__paso h3, .mapa__fin h3 { font-size: clamp(22px, 1.9vw, 26px) !important; }
-/* Auditoría móvil (21-dic): menos espacio antes de las acciones principales y toques de 44 px */
-@media (max-width: 899px) {
-  .hero .mesa.collage { min-height: 0; padding-top: 8px; }
-  .hero .hero__text { padding: 18px 20px 30px; gap: 14px; }
-  main #h1 { font-size: clamp(28px, 8vw, 32px) !important; }
-  .hero__lead { font-size: 17px; }
+/* ============================================================================
+   Portada nueva (Arley, 21-dic-2026): dirección «editorial educativa + plataforma».
+   Solo esta página: barra blanca, presentación con un tablero real, tres momentos,
+   dos experiencias, contenido desde el catálogo, preguntas y cierre azul.
+   Sin escritura progresiva, sin piezas inclinadas, sin seguir al mouse y sin
+   secciones que inmovilizan el scroll.
+   ============================================================================ */
+body.portada {
+  --p-azul: #1769AA; --p-azul-dk: #12568C; --p-noche: #102A43; --p-amarillo: #FFD83D;
+  --p-claro: #F2F7FC; --p-gris: #526174; --p-verde: #23856D; --p-linea: #DCE5EE;
+  --nav: 68px; --barra: 68px;
+  background: #fff; color: var(--p-noche); padding: var(--barra) 0 0 !important;
+  font: 400 17px/1.6 var(--font-ui, Arial, Helvetica, sans-serif);
 }
-.btn { min-height: 44px; }
-.mapa__nodo { position: relative; }
-.mapa__nodo::after { content: ""; position: absolute; inset: -7px -2px; }
-.idioma-sel button { position: relative; }
-.idioma-sel button::after { content: ""; position: absolute; inset: -7px -2px; }
+html:has(body.portada) { background: #fff; }
+body.portada > main { width: 100%; max-width: none; margin: 0; border: 0; box-shadow: none; background: #fff; }
+.portada .wrap { max-width: 1240px; }
+.portada h1, .portada h2, .portada h3 { color: var(--p-noche); }
+.portada h1 em, .portada h2 em { color: var(--p-azul); font-style: normal; }
+
+/* ---------- barra blanca ---------- */
+.portada .nav { background: #fff !important; border-bottom: 1px solid var(--p-linea); height: var(--barra); }
+.portada .brand { color: var(--p-noche); }
+.portada .brand img { background: none; }
+.portada .nav .wrap { gap: 28px; }
+.portada .nav__links { display: flex; gap: 4px; align-items: center; }
+.portada .nav__links a { color: var(--p-noche) !important; font-weight: 600; font-size: 16px; min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 8px; background: none !important; }
+.portada .nav__links a::after { display: none; }
+@media (hover: hover) and (pointer: fine) { .portada .nav__links a:hover { color: var(--p-azul) !important; background: var(--p-claro) !important; } }
+.portada .nav__actions { margin-left: auto; gap: 12px; }
+.portada .idioma-sel button { color: var(--p-noche); border-color: #B9C6D3; }
+.portada .idioma-sel button[aria-pressed="true"] { background: var(--p-amarillo); border-color: var(--p-amarillo); color: #111; }
+@media (hover: hover) and (pointer: fine) { .portada .idioma-sel button:hover { background: var(--p-claro); color: var(--p-noche); } .portada .idioma-sel button[aria-pressed="true"]:hover { background: var(--p-amarillo); } }
+.portada .nav__entrar { color: #fff !important; background: var(--p-azul); border-radius: 999px; padding: 0 18px; text-decoration: none; font-weight: 600; font-size: 16px; }
+@media (hover: hover) and (pointer: fine) { .portada .nav__entrar:hover { background: var(--p-azul-dk); } }
+.portada .menu-btn { color: var(--p-noche); border-color: #B9C6D3; }
+@media (max-width: 1023px) {
+  .portada .nav__links, .portada .nav__idioma { display: none; }
+}
+@media (max-width: 639px) {
+  body.portada { --barra: 60px; --nav: 60px; }
+  html:not([data-sesion]) .portada .nav__entrar { display: inline-flex !important; } .portada .nav__entrar { min-height: 40px; padding: 0 14px; font-size: 15px; }
+  .portada .brand span { font-size: 17px; }
+  .portada .nav .wrap { gap: 10px; }
+  .portada .nav__actions { gap: 8px; }
+}
+@media (max-width: 379px) { .portada .brand span { display: none; } }
+
+/* el pie va a lo ancho, sin la mesa oscura alrededor */
+body.portada > .pie { width: 100%; max-width: none; margin: 0; }
+/* ---------- comunes ---------- */
+.portada .sec { padding: clamp(56px, 7vw, 96px) 0; }
+.portada .sec--claro { background: var(--p-claro); }
+.portada .rotulo { margin: 0 0 12px; font: 700 14px/1.3 var(--font-ui, Arial, sans-serif); letter-spacing: .08em; text-transform: uppercase; color: var(--p-azul); }
+.portada .t2 { font-size: clamp(26px, 3.2vw, 42px) !important; line-height: 1.15 !important; margin: 0; max-width: 22em; }
+.portada .sec__cab { margin-bottom: clamp(28px, 3.5vw, 44px); }
+.portada .btn { min-height: 48px; padding: 0 24px; border-radius: 999px; font-size: 16px !important; }
+.portada .btn--primary { background: var(--p-azul); border-color: var(--p-azul); color: #fff; }
+@media (hover: hover) and (pointer: fine) { .portada .btn--primary:hover { background: var(--p-azul-dk); border-color: var(--p-azul-dk); } }
+.portada .enlace-flecha { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; color: var(--p-azul); text-decoration: none; }
+.portada .enlace-flecha:hover { text-decoration: underline; text-underline-offset: 4px; }
+.portada .enlace-flecha svg { width: 18px; height: 18px; flex: none; }
+
+/* ---------- presentación ---------- */
+.portada .hero { padding: clamp(36px, 5vw, 72px) 0 clamp(56px, 6vw, 96px); background: linear-gradient(180deg, #fff 0%, #fff 55%, var(--p-claro) 100%); }
+.portada .hero .wrap { padding: 0 var(--gut); display: grid; grid-template-columns: 45fr 55fr; gap: clamp(32px, 4vw, 64px); align-items: center; }
+.portada .hero__text { padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; min-width: 0; }
+.portada .hero__para { margin: 0; }
+.portada main #h1 { font-size: clamp(34px, 4.3vw, 60px) !important; line-height: 1.06 !important; margin: 0; }
+.portada main #h1 em { display: block; background: none; padding: 0; box-shadow: none; -webkit-box-decoration-break: initial; box-decoration-break: initial; }
+.portada main #h1 em::after { content: ""; display: block; width: 64px; height: 6px; margin-top: 16px; background: var(--p-amarillo); border-radius: 3px; }
+.portada .hero__lead { margin: 0; color: var(--p-gris); font-size: clamp(17px, 1.4vw, 19px); max-width: 30em; }
+.portada .puertas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 6px; }
+.portada .hero__nota { margin: 0; color: var(--p-gris); font-size: 15px; }
+.portada .hero__est { margin: 0; font-size: 16px; color: var(--p-noche); }
+.portada .hero__est a { color: var(--p-azul); font-weight: 600; text-underline-offset: 3px; display: inline-block; min-height: 24px; }
+.portada .vista { margin: 0; min-width: 0; position: relative; }
+.portada .vista__marco { border-radius: 14px; overflow: hidden; background: #fff; border: 1px solid var(--p-linea); box-shadow: 0 30px 60px -30px rgba(16, 42, 67, .45), 0 2px 6px rgba(16, 42, 67, .08); }
+.portada .vista__barra { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; background: #F5F8FB; border-bottom: 1px solid var(--p-linea); }
+.portada .vista__barra i { width: 10px; height: 10px; border-radius: 50%; background: #D3DCE5; flex: none; }
+.portada .vista__barra span { margin-left: 10px; flex: 1; max-width: 60%; height: 20px; border-radius: 10px; background: #fff; border: 1px solid var(--p-linea); font-size: 12px; line-height: 18px; color: var(--p-gris); padding: 0 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.portada .vista img { display: block; width: 100%; height: auto; }
+.portada .vista__vivo { position: absolute; left: clamp(12px, 3%, 24px); bottom: -18px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--p-linea); box-shadow: 0 8px 20px -10px rgba(16, 42, 67, .4); font-size: 14px; font-weight: 600; color: var(--p-noche); }
+.portada .vista__vivo b { width: 9px; height: 9px; border-radius: 50%; background: var(--p-verde); box-shadow: 0 0 0 3px rgba(35, 133, 109, .2); }
+/* entrada: suave y corta, una pieza tras otra (sin escritura progresiva) */
+@keyframes p-entra { from { opacity: 0; translate: 0 10px; } }
+.portada .hero__text > * { animation: p-entra 520ms cubic-bezier(.2, .7, .2, 1) both; }
+.portada .hero__text > :nth-child(2) { animation-delay: 70ms; }
+.portada .hero__text > :nth-child(3) { animation-delay: 140ms; }
+.portada .hero__text > :nth-child(4) { animation-delay: 210ms; }
+.portada .hero__text > :nth-child(5) { animation-delay: 260ms; }
+.portada .hero__text > :nth-child(6) { animation-delay: 300ms; }
+.portada .vista { animation: p-entra 700ms cubic-bezier(.2, .7, .2, 1) 160ms both; }
+
+/* ---------- explora una clase ---------- */
+.portada .clases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); margin: 0; padding: 0; list-style: none; }
+.portada .muestra { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--p-linea); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(16, 42, 67, .05); transition: box-shadow .2s ease, border-color .2s ease; }
+@media (hover: hover) and (pointer: fine) { .portada .muestra:hover { border-color: #B9C6D3; box-shadow: 0 16px 34px -22px rgba(16, 42, 67, .45); } }
+.portada .muestra__foto { position: relative; aspect-ratio: 16 / 10; background: var(--p-claro); }
+.portada .muestra__foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.portada .muestra__nivel { position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: 6px; background: var(--p-amarillo); color: #111; font-weight: 700; font-size: 15px; }
+.portada .muestra__body { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px 20px; flex: 1; }
+.portada .muestra__hab { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--p-azul); }
+.portada .muestra h3 { margin: 0; font-size: 22px !important; line-height: 1.2 !important; }
+.portada .muestra__desc { margin: 0 0 8px; color: var(--p-gris); font-size: 16px; }
+.portada .muestra__acc { margin-top: auto; }
+.portada .clases__mas { margin: 20px 0 0; }
+
+/* ---------- cómo funciona ---------- */
+.portada .momentos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); margin: 0; padding: 0; list-style: none; }
+.portada .momento { background: #fff; border: 1px solid var(--p-linea); border-radius: 14px; padding: clamp(22px, 2.4vw, 32px); }
+.portada .momento__num { display: block; width: auto; height: auto; background: none !important; border-radius: 0; color: var(--p-azul); box-shadow: none; line-height: 1.2; text-align: left; font-size: 15px; font-weight: 700; letter-spacing: .08em; color: var(--p-azul); }
+.portada .momento__num::after { content: ""; display: block; width: 36px; height: 4px; margin-top: 10px; background: var(--p-amarillo); border-radius: 2px; }
+.portada .momento h3 { margin: 18px 0 8px; font-size: clamp(20px, 1.7vw, 24px) !important; }
+.portada .momento p { margin: 0; color: var(--p-gris); }
+.portada .detalle { margin-top: 28px; border-top: 1px solid var(--p-linea); }
+.portada .detalle > summary { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-top: 12px; cursor: pointer; font-weight: 600; color: var(--p-azul); list-style: none; }
+.portada .detalle > summary::-webkit-details-marker { display: none; }
+.portada .detalle > summary svg { width: 18px; height: 18px; transition: rotate .2s ease; }
+.portada .detalle[open] > summary svg { rotate: 90deg; }
+.portada .pasos8 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 20px; margin: 16px 0 0; padding: 0; list-style: none; }
+.portada .pasos8 li { display: flex; flex-direction: column; gap: 6px; }
+.portada .pasos8 img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--p-linea); display: block; margin-bottom: 4px; }
+.portada .pasos8 h3 { margin: 0; font-size: 17px !important; }
+.portada .pasos8 h3 b { color: var(--p-azul); margin-right: 6px; }
+.portada .pasos8 p { margin: 0; font-size: 15px; color: var(--p-gris); }
+
+/* ---------- dos experiencias ---------- */
+.portada .dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 32px); }
+.portada .lado { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--p-linea); border-radius: 16px; overflow: hidden; }
+.portada .lado__foto { background: var(--p-claro); padding: 20px 20px 0; display: flex; justify-content: center; align-items: flex-start; aspect-ratio: 1230 / 640; overflow: hidden; }
+.portada .lado__foto img { display: block; width: 100%; height: auto; border-radius: 10px 10px 0 0; border: 1px solid var(--p-linea); border-bottom: 0; }
+/* la práctica se ve en un celular que asoma: el estudiante la hace desde el teléfono */
+.portada .lado--est .lado__foto img { width: min(46%, 230px); border: 7px solid var(--p-noche); border-bottom: 0; border-radius: 24px 24px 0 0; }
+.portada .lado__body { padding: clamp(22px, 2.4vw, 32px); display: flex; flex-direction: column; gap: 14px; flex: 1; }
+.portada .lado h3 { margin: 0; font-size: clamp(22px, 1.9vw, 26px) !important; }
+.portada .lado ul { margin: 0 0 8px; padding: 0; list-style: none; display: grid; gap: 8px; }
+.portada .lado li { display: flex; gap: 10px; align-items: flex-start; }
+.portada .lado li svg { flex: none; width: 20px; height: 20px; margin-top: 3px; color: var(--p-azul); }
+.portada .lado .btn { align-self: flex-start; margin-top: auto; }
+.portada .lado--est .btn { background: #fff; color: var(--p-azul); border-color: var(--p-azul); }
+@media (hover: hover) and (pointer: fine) { .portada .lado--est .btn:hover { background: var(--p-claro); } }
+
+/* ---------- contenido disponible ---------- */
+.portada .cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); margin: 0; }
+.portada .cifra { padding: clamp(20px, 2.4vw, 30px); border-radius: 14px; background: #fff; border: 1px solid var(--p-linea); }
+.portada .cifra dt { font-size: clamp(40px, 4.6vw, 60px); font-weight: 700; line-height: 1; color: var(--p-noche); }
+.portada .cifra dd { margin: 10px 0 0; color: var(--p-gris); }
+.portada .cifra dd b { display: block; color: var(--p-noche); font-size: 18px; }
+.portada .cifras__nota { margin: 18px 0 0; color: var(--p-gris); font-size: 15px; }
+
+/* ---------- preguntas ---------- */
+.portada .faq { max-width: 820px; border-top: 1px solid var(--p-linea); }
+.portada .faq details { border-bottom: 1px solid var(--p-linea); }
+.portada .faq summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 60px; padding: 12px 0; cursor: pointer; font-weight: 600; font-size: 18px; color: var(--p-noche); list-style: none; }
+.portada .faq summary::-webkit-details-marker { display: none; }
+.portada .faq summary::after { content: "+"; flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--p-claro); color: var(--p-azul); font-size: 22px; line-height: 1; }
+.portada .faq details[open] summary::after { content: "−"; }
+.portada .faq details p { margin: 0 0 18px; color: var(--p-gris); max-width: 46em; }
+.portada .faq details p a { color: var(--p-azul); font-weight: 600; }
+
+/* ---------- cierre azul ---------- */
+.portada .cierre { background: var(--p-azul); color: #fff; text-align: center; padding: clamp(56px, 7vw, 96px) 0; }
+.portada .cierre h2 { color: #fff; font-size: clamp(28px, 3.4vw, 44px) !important; margin: 0 auto; max-width: 18em; }
+.portada .cierre p { margin: 14px auto 28px; max-width: 36em; color: #fff; font-size: clamp(16px, 1.4vw, 19px); }
+.portada .cierre .btn { background: #fff; color: var(--p-azul); border-color: #fff; }
+@media (hover: hover) and (pointer: fine) { .portada .cierre .btn:hover { background: var(--p-amarillo); border-color: var(--p-amarillo); color: #111; } }
+.portada .cierre :focus-visible { outline-color: var(--p-amarillo); }
+
+/* ---------- aparecer al bajar (suave, una vez) ---------- */
+.js .portada [data-ver] { opacity: 0; transform: translateY(16px); transition: opacity 600ms ease, transform 700ms cubic-bezier(.2, .7, .2, 1); }
+.js .portada [data-ver].visto { opacity: 1; transform: none; }
+.js .portada :is(.clases, .momentos, .cifras, .dos) > [data-ver]:nth-child(2) { transition-delay: 90ms; }
+.js .portada :is(.clases, .momentos, .cifras, .dos) > [data-ver]:nth-child(3) { transition-delay: 180ms; }
+/* el pájaro del logo saluda una vez al cargar (discreto) */
+@keyframes saluda { 20% { rotate: -14deg; translate: 0 -2px; } 45% { rotate: 8deg; } 68% { rotate: -6deg; } 85% { rotate: 2deg; } }
+.portada .nav .brand img { transform-origin: 50% 85%; animation: saluda 1000ms ease-out 450ms 1 both; }
+@media (prefers-reduced-motion: reduce) {
+  .portada .hero__text > *, .portada .vista, .portada .nav .brand img { animation: none !important; }
+  .js .portada [data-ver] { transform: none; transition: opacity 150ms ease; transition-delay: 0s !important; }
+  .portada .detalle > summary svg { transition: none; }
+}
+
+/* ---------- tablet y celular ---------- */
+@media (max-width: 1023px) {
+  .portada .pasos8 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 899px) {
+  .portada .hero .wrap { grid-template-columns: 1fr; gap: 36px; }
+  .portada .clases, .portada .momentos, .portada .dos { grid-template-columns: 1fr; }
+  .portada .clases { gap: 16px; }
+  .portada .muestra { flex-direction: row; }
+  .portada .muestra__foto { flex: 0 0 38%; aspect-ratio: auto; }
+}
+@media (max-width: 639px) {
+  .portada .hero { padding-top: 28px; }
+  .portada main #h1 { font-size: clamp(32px, 9.4vw, 40px) !important; }
+  .portada .puertas { flex-direction: column; align-items: stretch; width: 100%; }
+  .portada .puertas .btn { width: 100%; }
+  .portada .puertas .enlace-flecha { justify-content: center; }
+  .portada .muestra { flex-direction: column; }
+  .portada .muestra__foto { flex: none; aspect-ratio: 16 / 9; }
+  .portada .cifras { grid-template-columns: 1fr; }
+  .portada .cifra { display: flex; align-items: center; gap: 18px; }
+  .portada .cifra dd { margin: 0; }
+  .portada .cifra dt { min-width: 2.2ch; font-size: 40px; }
+  .portada .pasos8 { grid-template-columns: 1fr; }
+  .portada .lado .btn { align-self: stretch; }
+  .portada .cierre .btn { width: 100%; }
+}
 </style>
 </head>
-<body>
+<body class="portada">
 <header class="nav">
   <div class="wrap">
     <a class="skip-link" href="#top" data-i18n="nav.saltar">Saltar al contenido</a>
     <a class="brand" href="./" aria-label="Lingua's Academy, inicio" data-i18n-aria="nav.inicio_aria"><img src="assets/logo/logo-animado.svg" alt="" width="40" height="40"><span>Lingua's Academy</span></a>
     <nav aria-label="Principal" data-i18n-aria="nav.principal_aria">
       <ul class="nav__links">
-        <li data-solo-con-sesion><a href="tableros.html" data-i18n="nav.tableros">Tableros</a></li>
+        <li><a href="#como" data-i18n="p.nav.como">Cómo funciona</a></li>
+        <li><a href="tableros.html" data-i18n="p.nav.explorar">Explorar clases</a></li>
+        <li><a href="estudiantes.html" data-i18n="p.nav.estudiantes">Para estudiantes</a></li>
       </ul>
     </nav>
     <div class="nav__actions">
       <div class="nav__idioma" data-selector-idioma></div>
-      <a class="nav__entrar" href="entrar.html" data-cuenta-link data-solo-sin-sesion data-i18n="nav.entrar">Entrar</a>
+      <a class="nav__entrar" href="entrar.html" data-cuenta-link data-solo-sin-sesion data-i18n="p.nav.entrar">Iniciar sesión</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir el menú" data-i18n-aria="nav.menu_abrir_aria" data-txt-abrir-aria="Abrir el menú" data-txt-cerrar-aria="Cerrar el menú" data-i18n-txt-abrir-aria="nav.menu_abrir_aria" data-i18n-txt-cerrar-aria="nav.menu_cerrar_aria"><svg class="menu-btn__ico" viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
     </div>
   </div>
 </header>
 <nav class="sheet" id="menu" aria-label="Menú" data-i18n-aria="nav.menu" hidden>
-  <a href="tableros.html" data-solo-con-sesion data-i18n="nav.tableros">Tableros</a>
+  <a href="#como" data-i18n="p.nav.como">Cómo funciona</a>
+  <a href="tableros.html" data-i18n="p.nav.explorar">Explorar clases</a>
+  <a href="estudiantes.html" data-i18n="p.nav.estudiantes">Para estudiantes</a>
   <a class="sheet__sec" href="entrar.html" data-cuenta-link data-solo-sin-sesion data-i18n="nav.entrar_largo">Entrar con mi cuenta</a>
 </nav>
 
 <main id="top">
   <section class="hero" aria-labelledby="h1">
-    <div class="hero__formas" aria-hidden="true"><span class="forma--circulo"></span><span class="forma--cuadro"></span><span class="forma--aro"></span><span class="forma--triangulo"></span></div>
     <div class="wrap">
       <div class="hero__text">
-        <p class="mano hero__para" data-i18n="hero.para" data-escribir data-escribir-vel="14">para profes de español, inglés y portugués</p>
-        <h1 id="h1" data-i18n-html="hero.titulo" data-escribir data-escribir-espera="350" data-escribir-vel="24">La clase de mañana <em>ya está lista.</em></h1>
-        <p class="hero__lead" data-i18n="hero.lead" data-escribir data-escribir-espera="1000" data-escribir-vel="7">Actividades, lectura, un juego y la tarea, en un tablero listo para abrir. Tú te quedas con lo mejor del oficio: conversar con tu estudiante.</p>
+        <p class="rotulo hero__para" data-i18n="p.hero.rotulo">Recursos interactivos para profes de idiomas</p>
+        <h1 id="h1" data-i18n-html="p.hero.titulo">Menos tiempo preparando. <em>Más tiempo enseñando.</em></h1>
+        <p class="hero__lead" data-i18n="p.hero.lead">Clases interactivas listas para compartir con tus estudiantes. Enseña en vivo, deja tareas y acompaña su progreso desde un mismo lugar.</p>
         <div class="puertas">
-          <div class="puerta puerta--profe">
-            <p class="mano puerta__quien" data-i18n="hero.puerta_profe">si enseñas</p>
-            <a class="btn btn--primary" href="#muestras"><span data-i18n="hero.cta">Ver una clase de muestra</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-          </div>
-          <div class="puerta puerta--estudiante">
-            <p class="mano puerta__quien" data-i18n="hero.puerta_estudiante">si estudias</p>
-            <a class="btn btn--secondary" href="estudiantes.html"><span data-i18n="hero.cta_estudiante">Repasar la clase</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-          </div>
+          <a class="btn btn--primary" href="a1-en-el-cafe.html?probar=1" data-probar data-i18n="p.cta.probar">Probar una clase gratis</a>
+          <a class="enlace-flecha" href="tableros.html"><span data-i18n="p.cta.explorar">Explorar tableros</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </div>
+        <p class="hero__nota" data-i18n="p.hero.nota">La clase de muestra se abre sin registro.</p>
+        <p class="hero__est"><span data-i18n="p.hero.est">¿Eres estudiante?</span> <a href="estudiantes.html" data-i18n="p.hero.est_cta">Ir a mis prácticas</a></p>
       </div>
-      <figure class="mesa collage" data-collage aria-label="Piezas de una clase en Lingua's Academy" data-i18n-aria="col.aria">
-        <div class="col__in">
-          <div class="pz pz--base" style="--i:0;--d:10"><div class="pz__barra" aria-hidden="true"><i></i><i></i><i></i><span>Español A1 · En el café</span></div><img src="assets/img/portada/foto.jpg?v=1" width="900" height="701" alt="Página del tablero En el café, con una foto y círculos de palabras" data-i18n-alt="col.foto" fetchpriority="high"></div>
-          <div class="pz pz--carta" style="--i:1;--d:26"><img src="assets/img/portada/carta.jpg?v=1" width="900" height="357" alt="La carta del café con precios" data-i18n-alt="col.carta"></div>
-          <div class="pz pz--gram" style="--i:2;--d:34"><img src="assets/img/portada/gramatica.jpg?v=1" width="900" height="187" alt="Recuadro de gramática: para pedir, preguntar y pagar" data-i18n-alt="col.gram"></div>
-          <span class="pz pz--chip pz--vivo" style="--i:3;--d:48"><b class="pz__punto" aria-hidden="true"></b><span data-i18n="col.vivo">Estudiante en línea</span></span>
-          <div class="pz pz--corr" style="--i:4;--d:22"><img src="assets/img/portada/correccion.jpg?v=1" width="900" height="209" alt="Corrección del profe enviada al estudiante" data-i18n-alt="col.corr"></div>
-          <div class="pz pz--sug" style="--i:5;--d:40"><img src="assets/img/portada/sugerido.jpg?v=1" width="900" height="251" alt="El tablero que sigue, sugerido para el estudiante" data-i18n-alt="col.sug"></div>
-          <span class="pz pz--chip pz--bien" style="--i:6;--d:56"><b aria-hidden="true">✓</b><span data-i18n="col.bien">¡Correcto!</span></span>
+      <figure class="vista">
+        <div class="vista__marco">
+          <div class="vista__barra" aria-hidden="true"><i></i><i></i><i></i><span>linguasacademy.github.io · En el café</span></div>
+          <img src="assets/img/portada/tablero.jpg?v=1" width="1440" height="810" fetchpriority="high" alt="La primera página del tablero En el café: una foto con círculos de palabras y el ejercicio ¿Quién lo dice?, con una respuesta marcada en verde" data-i18n-alt="p.hero.alt">
         </div>
+        <span class="vista__vivo"><b aria-hidden="true"></b><span data-i18n="col.vivo">Estudiante en línea</span></span>
       </figure>
     </div>
   </section>
 
-  <section class="mapa" id="en-vivo" aria-labelledby="h-mapa" data-mapa>
-    <div class="mapa__fijo">
-      <div class="wrap mapa__rejilla">
-        <div class="mapa__izq">
-          <p class="mano" data-i18n="mapa.kicker">así funciona</p>
-          <h2 class="t2" id="h-mapa" data-i18n="mapa.titulo">De la idea a la corrección, en ocho pasos</h2>
-          <ol class="mapa__nodos" aria-label="Pasos">
-            <li class="mapa__riel" aria-hidden="true"><span></span></li>
-            <li><button type="button" class="mapa__nodo mapa__nodo--profe" data-ir="1" aria-label="Eliges un tablero" data-i18n-aria="mapa.1.t">1</button></li><li><button type="button" class="mapa__nodo mapa__nodo--profe" data-ir="2" aria-label="Abres la sala en vivo" data-i18n-aria="mapa.2.t">2</button></li><li><button type="button" class="mapa__nodo mapa__nodo--est" data-ir="3" aria-label="Tu estudiante entra sin cuenta" data-i18n-aria="mapa.3.t">3</button></li><li><button type="button" class="mapa__nodo mapa__nodo--juntos" data-ir="4" aria-label="Hacen la clase juntos" data-i18n-aria="mapa.4.t">4</button></li><li><button type="button" class="mapa__nodo mapa__nodo--profe" data-ir="5" aria-label="Le dejas la tarea" data-i18n-aria="mapa.5.t">5</button></li><li><button type="button" class="mapa__nodo mapa__nodo--est" data-ir="6" aria-label="Practica desde donde esté" data-i18n-aria="mapa.6.t">6</button></li><li><button type="button" class="mapa__nodo mapa__nodo--profe" data-ir="7" aria-label="Revisas y corriges" data-i18n-aria="mapa.7.t">7</button></li><li><button type="button" class="mapa__nodo mapa__nodo--est" data-ir="8" aria-label="Lee tu corrección, y tú sigues" data-i18n-aria="mapa.8.t">8</button></li>
-          </ol>
-          <ol class="mapa__pasos" aria-live="polite">
-            <li class="mapa__paso mapa__paso--profe" data-paso="1" aria-current="step">
-              <p class="mapa__quien" data-i18n="mapa.q.profe">Tú</p>
-              <h3 data-i18n="mapa.1.t">Eliges un tablero</h3>
-              <p data-i18n="mapa.1.d">Buscas por nivel, habilidad o idioma de tu estudiante. Cada tablero ya trae fotos, gramática, juego y tarea: no hay nada que imprimir ni que armar.</p>
-            </li>
-            <li class="mapa__paso mapa__paso--profe" data-paso="2">
-              <p class="mapa__quien" data-i18n="mapa.q.profe">Tú</p>
-              <h3 data-i18n="mapa.2.t">Abres la sala en vivo</h3>
-              <p data-i18n="mapa.2.d">Un clic y copias el enlace. Lo pegas en el chat de tu clase, en Zoom, Meet o WhatsApp.</p>
-            </li>
-            <li class="mapa__paso mapa__paso--est" data-paso="3">
-              <p class="mapa__quien" data-i18n="mapa.q.est">Tu estudiante</p>
-              <h3 data-i18n="mapa.3.t">Tu estudiante entra sin cuenta</h3>
-              <p data-i18n="mapa.3.d">Abre el enlace y ya está dentro. Cuando tú pasas de página, su pantalla pasa contigo.</p>
-            </li>
-            <li class="mapa__paso mapa__paso--juntos" data-paso="4">
-              <p class="mapa__quien" data-i18n="mapa.q.juntos">Los dos</p>
-              <h3 data-i18n="mapa.4.t">Hacen la clase juntos</h3>
-              <p data-i18n="mapa.4.d">Tú conduces; tu estudiante toca, escribe y habla. Cada respuesta se pinta de verde o de rojo, y tú explicas el porqué.</p>
-            </li>
-            <li class="mapa__paso mapa__paso--profe" data-paso="5">
-              <p class="mapa__quien" data-i18n="mapa.q.profe">Tú</p>
-              <h3 data-i18n="mapa.5.t">Le dejas la tarea</h3>
-              <p data-i18n="mapa.5.d">Eliges a tu estudiante y el tablero, y le mandas el enlace de la práctica. Ves al momento qué falta por entregar.</p>
-            </li>
-            <li class="mapa__paso mapa__paso--est" data-paso="6">
-              <p class="mapa__quien" data-i18n="mapa.q.est">Tu estudiante</p>
-              <h3 data-i18n="mapa.6.t">Practica desde donde esté</h3>
-              <p data-i18n="mapa.6.d">Ejercicios cortos que se corrigen solos, en el computador o en el celular. Al final escribe, graba un audio y te lo entrega.</p>
-            </li>
-            <li class="mapa__paso mapa__paso--profe" data-paso="7">
-              <p class="mapa__quien" data-i18n="mapa.q.profe">Tú</p>
-              <h3 data-i18n="mapa.7.t">Revisas y corriges</h3>
-              <p data-i18n="mapa.7.d">Ves cada error, lees lo que escribió y escuchas su voz. Le dejas tu corrección en un minuto.</p>
-            </li>
-            <li class="mapa__paso mapa__paso--est" data-paso="8">
-              <p class="mapa__quien" data-i18n="mapa.q.est">Tu estudiante</p>
-              <h3 data-i18n="mapa.8.t">Lee tu corrección, y tú sigues</h3>
-              <p data-i18n="mapa.8.d">Tu estudiante la encuentra en su perfil. A ti la ficha te sugiere el tablero que sigue para la próxima clase.</p>
-            </li>
-          </ol>
-          <p class="mapa__pista" data-i18n="mapa.lead">Baja despacio: en este mismo espacio vas a ver una clase completa, paso a paso.</p>
-        </div>
-        <div class="mapa__escena">
-          <div class="mapa__ventana">
-            <div class="mapa__barra" aria-hidden="true"><i></i><i></i><i></i><span>linguasacademy.github.io</span></div>
-            <div class="mapa__fotos">
-              <figure class="mapa__foto mapa__foto--profe" data-foto="1" data-lupa=".17 .3" class="on"><img src="assets/img/mapa/1-tablero.jpg?v=2" width="1440" height="810" loading="lazy" decoding="async" alt="El catálogo de tableros, con filtros por nivel y habilidad" data-i18n-alt="mapa.1.alt"><span class="mapa__chip" data-i18n="mapa.1.chip">De A1 a C2</span></figure>
-              <figure class="mapa__foto mapa__foto--profe" data-foto="2" data-lupa=".22 .97"><img src="assets/img/mapa/2-sala.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="El tablero En el café con la sala en vivo abierta" data-i18n-alt="mapa.2.alt"><span class="mapa__chip" data-i18n="mapa.2.chip">Enlace copiado</span></figure>
-              <figure class="mapa__foto mapa__foto--est" data-foto="3" data-lupa=".2 .38"><img src="assets/img/mapa/3-entra.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="La pantalla del estudiante, que sigue al profe" data-i18n-alt="mapa.3.alt"><span class="mapa__chip" data-i18n="mapa.3.chip">Estudiante en línea</span></figure>
-              <figure class="mapa__foto mapa__foto--juntos" data-foto="4" data-lupa=".83 .45"><img src="assets/img/mapa/4-clase.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="Una página del tablero con foto, círculos de palabras y ejercicios" data-i18n-alt="mapa.4.alt"><span class="mapa__chip" data-i18n="mapa.4.chip">¡Correcto!</span></figure>
-              <figure class="mapa__foto mapa__foto--profe" data-foto="5" data-lupa=".3 .38 .6"><img src="assets/img/mapa/5-tarea.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="La pestaña Tareas con una tarea creada" data-i18n-alt="mapa.5.alt"><span class="mapa__chip" data-i18n="mapa.5.chip">Tarea creada</span></figure>
-              <figure class="mapa__foto mapa__foto--est" data-foto="6" data-lupa=".38 .36"><img src="assets/img/mapa/6-practica.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="Un repaso de la práctica en la pantalla del estudiante" data-i18n-alt="mapa.6.alt"><span class="mapa__chip" data-i18n="mapa.6.chip">Tarea entregada</span></figure>
-              <figure class="mapa__foto mapa__foto--profe" data-foto="7" data-lupa=".2 .62"><img src="assets/img/mapa/7-revision.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="La ficha del estudiante con errores, audio y corrección" data-i18n-alt="mapa.7.alt"><span class="mapa__chip" data-i18n="mapa.7.chip">Corrección enviada</span></figure>
-              <figure class="mapa__foto mapa__foto--est" data-foto="8" data-lupa=".6 .28 .75"><img src="assets/img/mapa/8-sigue.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="La ficha del estudiante con la corrección enviada y el tablero que sigue" data-i18n-alt="mapa.8.alt"><span class="mapa__chip" data-i18n="mapa.8.chip">El que sigue: A2</span></figure>
-            </div>
-          </div>
-          <div class="mapa__fin" data-fin>
-            <h3 data-i18n="mapa.fin_t">Tu próxima clase puede estar lista hoy.</h3>
-            <p data-i18n="mapa.fin_d">Crea tu cuenta de profe con Google, en un paso. Cuando la aprobemos, abres todos los tableros, gratis.</p>
-            <div class="mapa__btns">
-              <a class="btn btn--primary" href="entrar.html#crear"><span data-i18n="mapa.fin_cta">Crear mi cuenta de profe</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-              <a class="btn btn--secondary" href="#muestras" data-i18n="mapa.fin_cta2">Probar un tablero</a>
-            </div>
-          </div>
-        </div>
+  <section class="sec" id="muestras" aria-labelledby="h-muestras">
+    <div class="wrap">
+      <div class="sec__cab" data-ver>
+        <p class="rotulo" data-i18n="p.clases.rotulo">Explora una clase real</p>
+        <h2 class="t2" id="h-muestras" data-i18n="p.clases.titulo">Descubre lo que puedes enseñar hoy</h2>
       </div>
+      <ul class="clases" data-muestras></ul>
+      <p class="clases__mas"><a class="enlace-flecha" href="tableros.html"><span data-i18n="p.clases.todas">Ver todas las clases</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
     </div>
   </section>
 
-  <section class="muestras pad" id="muestras" aria-labelledby="h-muestras">
+  <section class="sec sec--claro" id="como" aria-labelledby="h-como">
     <div class="wrap">
-      <div class="sec-head" data-ver>
-        <div>
-          <p class="mano" data-i18n="muestras.mano">sin cuenta, desde aquí</p>
-          <h2 class="t2" id="h-muestras" data-i18n="muestras.titulo">Cada tablero es un lugar</h2>
-        </div>
-        <p data-i18n="muestras.lead">Una escena, no una lista de ejercicios: tu estudiante habla porque tiene algo que resolver ahí. Prueba uno completo, gratis y sin cuenta.</p>
-        <p class="muestras__idiomas" data-i18n="muestras.idiomas">Por ahora los tableros enseñan español, de A1 a C2. Los de inglés y portugués están en preparación.</p>
+      <div class="sec__cab" data-ver>
+        <p class="rotulo" data-i18n="p.como.rotulo">Cómo funciona</p>
+        <h2 class="t2" id="h-como" data-i18n="p.como.titulo">Tres momentos, una sola plataforma</h2>
       </div>
-      <ul class="muestras__lista" data-muestras></ul>
+      <ol class="momentos">
+        <li class="momento" data-ver><span class="momento__num">01</span><h3 data-i18n="p.como.1.t">Elige tu clase</h3><p data-i18n="p.como.1.d">Encuentra un tablero según el nivel y el objetivo de tu estudiante.</p></li>
+        <li class="momento" data-ver><span class="momento__num">02</span><h3 data-i18n="p.como.2.t">Enseña en vivo</h3><p data-i18n="p.como.2.d">Comparte un enlace y trabajen juntos en tiempo real.</p></li>
+        <li class="momento" data-ver><span class="momento__num">03</span><h3 data-i18n="p.como.3.t">Acompaña el progreso</h3><p data-i18n="p.como.3.d">Deja prácticas, revisa resultados y envía tu corrección.</p></li>
+      </ol>
+      <details class="detalle">
+        <summary><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.como.ver">Ver cómo funciona, paso a paso</span></summary>
+        <ol class="pasos8">
+          <li><img src="assets/img/mapa/1-tablero.jpg?v=2" width="1440" height="810" loading="lazy" decoding="async" alt="El catálogo de tableros, con filtros por nivel y habilidad" data-i18n-alt="mapa.1.alt"><h3><b>1</b><span data-i18n="mapa.1.t">Eliges un tablero</span></h3><p data-i18n="mapa.1.d"></p></li>
+          <li><img src="assets/img/mapa/2-sala.jpg?v=2" width="1440" height="810" loading="lazy" decoding="async" alt="El tablero En el café con la sala en vivo abierta" data-i18n-alt="mapa.2.alt"><h3><b>2</b><span data-i18n="mapa.2.t">Abres la sala en vivo</span></h3><p data-i18n="mapa.2.d"></p></li>
+          <li><img src="assets/img/mapa/3-entra.jpg?v=2" width="1440" height="810" loading="lazy" decoding="async" alt="La pantalla del estudiante, que sigue al profe" data-i18n-alt="mapa.3.alt"><h3><b>3</b><span data-i18n="mapa.3.t">Tu estudiante entra sin cuenta</span></h3><p data-i18n="mapa.3.d"></p></li>
+          <li><img src="assets/img/mapa/4-clase.jpg?v=2" width="1440" height="810" loading="lazy" decoding="async" alt="Una página del tablero con foto, círculos de palabras y ejercicios" data-i18n-alt="mapa.4.alt"><h3><b>4</b><span data-i18n="mapa.4.t">Hacen la clase juntos</span></h3><p data-i18n="mapa.4.d"></p></li>
+          <li><img src="assets/img/mapa/5-tarea.jpg?v=2" width="1440" height="810" loading="lazy" decoding="async" alt="La pestaña Tareas con una tarea creada" data-i18n-alt="mapa.5.alt"><h3><b>5</b><span data-i18n="mapa.5.t">Le dejas la tarea</span></h3><p data-i18n="mapa.5.d"></p></li>
+          <li><img src="assets/img/mapa/6-practica.jpg?v=2" width="1440" height="810" loading="lazy" decoding="async" alt="Un repaso de la práctica en la pantalla del estudiante" data-i18n-alt="mapa.6.alt"><h3><b>6</b><span data-i18n="mapa.6.t">Practica desde donde esté</span></h3><p data-i18n="mapa.6.d"></p></li>
+          <li><img src="assets/img/mapa/7-revision.jpg?v=2" width="1440" height="810" loading="lazy" decoding="async" alt="La ficha del estudiante con errores, audio y corrección" data-i18n-alt="mapa.7.alt"><h3><b>7</b><span data-i18n="mapa.7.t">Revisas y corriges</span></h3><p data-i18n="mapa.7.d"></p></li>
+          <li><img src="assets/img/mapa/8-sigue.jpg?v=2" width="1440" height="810" loading="lazy" decoding="async" alt="La ficha del estudiante con la corrección enviada y el tablero que sigue" data-i18n-alt="mapa.8.alt"><h3><b>8</b><span data-i18n="mapa.8.t">Lee tu corrección, y tú sigues</span></h3><p data-i18n="mapa.8.d"></p></li>
+        </ol>
+      </details>
     </div>
   </section>
 
-  <section class="clase pad" id="clase" aria-labelledby="h-clase">
+  <section class="sec" id="experiencias" aria-labelledby="h-dos">
     <div class="wrap">
-      <h2 class="t2" id="h-clase" data-ver data-i18n="clase.titulo">Así se vive una clase con un tablero</h2>
-      <div class="momentos">
-        <article class="momento" style="--c: var(--es)" data-ver>
-          <div class="momento__head">
-            <span class="momento__num" aria-hidden="true">1</span>
-            <p class="mano" data-i18n="clase.1.mano">cinco minutos antes</p>
-          </div>
-          <h3 data-i18n="clase.1.titulo">Eliges el tablero</h3>
-          <p class="momento__desc" data-i18n="clase.1.desc">Buscas por tema, por habilidad, por nivel o por el idioma de tu estudiante. No hay nada que imprimir ni que armar.</p>
-          <div class="momento__ui" aria-hidden="true">
-            <div class="ui-row"><span class="ui-pill" data-i18n="clase.1.ui1">A2 · Adultos</span><span class="ui-pill" data-i18n="hab.interaccion-oral">Interacción oral</span></div>
-            <div class="ui-title">¿A cómo está la piña?</div>
-            <div class="ui-row"><span class="muted">«Me da dos libras, por favor»</span><span class="ui-pill ui-pill--cta" data-i18n="clase.1.ui2">Abrir</span></div>
-          </div>
-        </article>
-        <article class="momento" style="--c: var(--en)" data-ver>
-          <div class="momento__head">
-            <span class="momento__num" aria-hidden="true">2</span>
-            <p class="mano" data-i18n="clase.2.mano">durante la clase</p>
-          </div>
-          <h3 data-i18n="clase.2.titulo">Tu estudiante habla más que tú</h3>
-          <p class="momento__desc" data-i18n="clase.2.desc">Cada actividad termina en algo que decir: vota, ordena, destapa una palabra y lo cuenta con sus propias frases.</p>
-          <div class="momento__ui" aria-hidden="true">
-            <div class="ui-row"><span class="tag tag--live" data-i18n="clase.2.ui1">Sala en vivo</span><span class="muted" data-i18n="clase.2.ui2">Ahora</span></div>
-            <div class="ui-title">¿Qué prefieres hacer?</div>
-            <div class="ui-chips"><span class="ui-chip ui-chip--sel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Ir al mercado</span><span class="ui-chip">Pedir a domicilio</span></div>
+      <div class="sec__cab" data-ver>
+        <p class="rotulo" data-i18n="p.dos.rotulo">Para cada lado de la clase</p>
+        <h2 class="t2" id="h-dos" data-i18n="p.dos.titulo">Una plataforma, dos experiencias</h2>
+      </div>
+      <div class="dos">
+        <article class="lado lado--profe" data-ver>
+          <div class="lado__foto"><img src="assets/img/portada/ficha-profe.jpg?v=1" width="1230" height="592" loading="lazy" decoding="async" alt="La ficha de un estudiante en el espacio del profe, con sus errores y la corrección" data-i18n-alt="p.dos.profe.alt"></div>
+          <div class="lado__body">
+            <h3 data-i18n="p.dos.profe.t">Para profes</h3>
+            <ul>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.profe.1">Clases listas para enseñar</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.profe.2">Tableros interactivos con sala en vivo</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.profe.3">Tus estudiantes y sus tareas en un solo lugar</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.profe.4">Seguimiento de lo que aprende cada uno</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.profe.5">Correcciones personalizadas, escritas y orales</span></li>
+            </ul>
+            <a class="btn btn--primary" href="entrar.html#crear" data-i18n="p.dos.profe.cta">Crear cuenta de profe</a>
           </div>
         </article>
-        <article class="momento" style="--c: var(--pt)" data-ver>
-          <div class="momento__head">
-            <span class="momento__num" aria-hidden="true">3</span>
-            <p class="mano" data-i18n="clase.3.mano">después de la clase</p>
-          </div>
-          <h3 data-i18n="clase.3.titulo">La tarea sigue sin ti</h3>
-          <p class="momento__desc" data-i18n="clase.3.desc">Le mandas un enlace y practica lo del día, también desde el celular. Tú ves sus errores, escuchas su audio y le dejas tu corrección.</p>
-          <div class="momento__ui" aria-hidden="true">
-            <div class="ui-row"><span class="ui-pill" data-i18n="clase.3.ui1">Tarea</span><span class="muted">6 / 8</span></div>
-            <div class="ui-title">Me <u>da</u> dos libras, por favor.</div>
-            <div class="ui-prog"><i></i></div>
+        <article class="lado lado--est" data-ver>
+          <div class="lado__foto"><img src="assets/img/portada/practica-est.jpg?v=1" width="780" height="1160" loading="lazy" decoding="async" alt="Una práctica en la pantalla del estudiante" data-i18n-alt="p.dos.est.alt"></div>
+          <div class="lado__body">
+            <h3 data-i18n="p.dos.est.t">Para estudiantes</h3>
+            <ul>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.est.1">Clase en vivo con tu profe, sin crear cuenta</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.est.2">Práctica a tu ritmo, también desde el celular</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.est.3">Actividades interactivas: escuchar, ordenar, escribir y hablar</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.est.4">Las correcciones de tu profe en tu perfil</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.est.5">Tus tareas y tu avance a la vista</span></li>
+            </ul>
+            <a class="btn" href="estudiantes.html" data-i18n="p.hero.est_cta">Ir a mis prácticas</a>
           </div>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="preguntas pad" id="preguntas" aria-labelledby="h-preguntas">
+  <section class="sec sec--claro" id="contenido" aria-labelledby="h-contenido">
     <div class="wrap">
-      <div class="preguntas__head" data-ver>
-        <p class="mano" data-i18n="faq.mano">lo que más nos preguntan</p>
-        <h2 class="t2" id="h-preguntas" data-i18n="faq.titulo">Antes de tu primera clase</h2>
+      <div class="sec__cab" data-ver>
+        <p class="rotulo" data-i18n="p.cifras.rotulo">Contenido disponible</p>
+        <h2 class="t2" id="h-contenido" data-i18n="p.cifras.titulo">Lo que ya puedes usar en tus clases</h2>
       </div>
-      <div class="faq" data-ver>
-        <details>
-          <summary data-i18n="faq.2.q">¿Sirve para la primera clase con alguien nuevo?</summary>
-          <p data-i18n="faq.2.a">Sí. Abre el tablero del nivel que creas que tiene. En pocos minutos notas si le queda fácil o difícil, y después de su primera tarea la plataforma te sugiere con cuál seguir.</p>
-        </details>
-        <details>
-          <summary data-i18n="faq.3.q">¿Qué niveles hay?</summary>
-          <p data-i18n="faq.3.a" data-faq-niveles>Los niveles van de A1 a C2. En español ya hay tableros de A1 a B2, para adultos y para niños; C1 y C2 llegan pronto. Los de inglés y portugués vienen en camino.</p>
-        </details>
-        <details>
-          <summary data-i18n="faq.4.q">¿En qué idioma están las consignas?</summary>
-          <p data-i18n="faq.4.a">Arriba de cada tablero están los botones ES · EN · PT. Con ellos pasas las instrucciones a la lengua de tu estudiante; lo que practica sigue en español.</p>
-        </details>
-        <details>
-          <summary data-i18n="faq.5.q">¿Puedo añadir mi propio material?</summary>
-          <p data-i18n="faq.5.a">Sí. Con el botón «Añadir» llevas al tablero un video de YouTube, una imagen, un cuento o una pregunta tuya, y tu estudiante lo ve al instante.</p>
-        </details>
+      <dl class="cifras">
+        <div class="cifra" data-ver><dt data-cifra="tableros">25</dt><dd><b data-i18n="p.cifras.tableros">Tableros interactivos</b> <span data-i18n="p.cifras.tableros_d">para enseñar en vivo</span></dd></div>
+        <div class="cifra" data-ver><dt data-cifra="practicas">25</dt><dd><b data-i18n="p.cifras.practicas">Prácticas autónomas</b> <span data-i18n="p.cifras.practicas_d">para dejar de tarea</span></dd></div>
+        <div class="cifra" data-ver><dt data-cifra="niveles">6</dt><dd><b data-i18n="p.cifras.niveles">Niveles de español</b> <span data-cifra="rango">A1–C2</span></dd></div>
+      </dl>
+      <p class="cifras__nota" data-i18n="muestras.idiomas">Por ahora los tableros enseñan español, de A1 a C2. Los de inglés y portugués están en preparación.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="preguntas" aria-labelledby="h-preguntas">
+    <div class="wrap">
+      <div class="sec__cab" data-ver>
+        <p class="rotulo" data-i18n="p.faq.rotulo">Preguntas frecuentes</p>
+        <h2 class="t2" id="h-preguntas" data-i18n="p.faq.titulo">Antes de tu primera clase</h2>
+      </div>
+      <div class="faq">
+        <details><summary data-i18n="p.faq.1.q">¿Necesito instalar algún programa?</summary><p data-i18n="p.faq.1.a">No. Todo funciona en el navegador: abres el tablero y compartes un enlace.</p></details>
+        <details><summary data-i18n="p.faq.2.q">¿Mis estudiantes necesitan una cuenta?</summary><p data-i18n="p.faq.2.a">No. Entran a la sala en vivo con el enlace que les mandas, desde el computador o el celular.</p></details>
+        <details><summary data-i18n="p.faq.3.q">¿Puedo usar Lingua's Academy con Zoom o Google Meet?</summary><p data-i18n="p.faq.3.a">Sí. Copias el enlace de la sala y lo pegas en el chat de tu clase, en Zoom, Meet o WhatsApp. Siguen hablando por ahí mientras trabajan en el tablero.</p></details>
+        <details><summary data-i18n="p.faq.4.q">¿Puedo usarla desde una tablet?</summary><p data-i18n="p.faq.4.a">Sí. Los tableros se abren en computador o tablet. Las prácticas de tus estudiantes funcionan también en el celular.</p></details>
+        <details><summary data-i18n="p.faq.5.q">¿Qué idiomas están disponibles?</summary><p data-i18n="p.faq.5.a">Por ahora los tableros enseñan español, de A1 a C2, con las instrucciones en español, inglés o portugués según tu estudiante. Los tableros de inglés y portugués están en preparación.</p></details>
+        <details><summary data-i18n="p.faq.6.q">¿Cómo puedo empezar a enseñar?</summary><p data-i18n="p.faq.6.a">Prueba la clase de muestra desde esta página. Cuando quieras usarlas todas, crea tu cuenta de profe con Google; cuando la aprobemos, abres el catálogo completo.</p></details>
+        <details><summary data-i18n="p.faq.7.q">¿Cuánto cuesta usar la plataforma?</summary><p><span data-i18n="p.faq.7.a">Pruebas un tablero completo gratis y sin cuenta. Para conocer los planes,</span> <a href="suscripcion.html" data-i18n="p.faq.7.cta">escríbenos</a>.</p></details>
       </div>
     </div>
   </section>
 
-  <section class="cierre pad" aria-labelledby="h-cierre">
+  <section class="cierre" aria-labelledby="h-cierre">
     <div class="wrap">
-      <p class="mano" data-ver data-i18n="cierre.mano">¿te gustó lo que viste?</p>
-      <h2 id="h-cierre" data-ver data-i18n="cierre.titulo">Entra y usa cada tablero completo, gratis.</h2>
-      <p class="lead" data-ver data-i18n="cierre.lead">Con tu cuenta guardas a tus estudiantes, les mandas tareas y ves cómo avanza cada uno.</p>
-      <div class="cierre__cta" data-ver>
-        <a class="btn btn--primary" href="entrar.html" data-cuenta-cierre><span data-i18n="cierre.cta">Entrar con Google</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      </div>
+      <h2 id="h-cierre" data-ver data-i18n="p.cierre.titulo">Tu próxima clase puede estar lista hoy.</h2>
+      <p data-ver data-i18n="p.cierre.lead">Descubre una forma más sencilla de preparar, enseñar y acompañar a tus estudiantes.</p>
+      <div data-ver><a class="btn" href="a1-en-el-cafe.html?probar=1" data-probar data-cuenta-cierre data-i18n="p.cta.probar">Probar una clase gratis</a></div>
     </div>
   </section>
 </main>
@@ -633,179 +422,87 @@ main h2.t2, .mapa .mapa__izq .t2 { font-size: clamp(22px, 1.9vw, 26px) !importan
     <nav class="pie__enlaces" aria-label="Legal" data-i18n-aria="pie.legal_aria"><a href="privacidad.html" data-i18n="pie.privacidad">Política de privacidad</a></nav>
   </div>
 </footer>
-
 <script src="assets/catalogo.js?v=2026122065" defer></script>
-<script src="assets/escribir.js?v=2026122102"></script>
+<script src="practica/indice.js?v=2026122170" defer></script>
 <script src="assets/site.js?v=2026122150"></script>
 <script src="assets/fb.js?v=2026111802"></script>
 <script src="assets/auth.js?v=2026122010"></script>
 <script>
 (() => {
   'use strict';
-
-  /* Portada (20-dic-2026, Arley): las piezas entran una tras otra y siguen al mouse (parallax) */
-  (() => {
-    const col = document.querySelector('[data-collage]'); if (!col) return;
-    const inn = col.querySelector('.col__in');
-    setTimeout(() => col.classList.add('entra'), 30);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    /* solo con el cursor ENCIMA de la composición: se reordenan y siguen al mouse; al salir vuelven al collage */
-    inn.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') inn.classList.add('orden'); });
-    inn.addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse') return;
-      const r = inn.getBoundingClientRect();
-      inn.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5).toFixed(3));
-      inn.style.setProperty('--my', ((e.clientY - r.top) / r.height - .5).toFixed(3));
-    });
-    inn.addEventListener('pointerleave', () => { inn.classList.remove('orden'); inn.style.setProperty('--mx', 0); inn.style.setProperty('--my', 0); });
-  })();
-
+  const I = window.LAi18n;
+  const t = (k, d) => (I && I.t(k) !== k ? I.t(k) : d);
+  const en = h => (I ? I.enlace(h) : h);
 
   /* Las secciones aparecen al bajar (la clase .js ya está puesta desde el <head>) */
-  const vistos = document.querySelectorAll('[data-ver]');
   const ioVer = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); ioVer.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
   const observarVer = el => { if (ioVer) ioVer.observe(el); else el.classList.add('visto'); };
-  vistos.forEach(observarVer);
+  document.querySelectorAll('[data-ver]').forEach(observarVer);
 
-  /* Qué niveles hay y cuáles faltan, según el catálogo (respuesta de la FAQ).
-     Sin catálogo quedan los textos fijos de la página (respaldo). */
-  const I = window.LAi18n;
-  const NIV = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-  const lista = arr => {
-    try { return new Intl.ListFormat(I ? I.lang : 'es', { style: 'long', type: 'conjunction' }).format(arr); }
-    catch (e) { return arr.length < 2 ? arr.join('') : arr.slice(0, -1).join(', ') + ' ' + (I ? I.t('comun.y') : 'y') + ' ' + arr[arr.length - 1]; }
-  };
-  const fmt = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
-  function niveles() {
-    const C = Array.isArray(window.CATALOGO) ? window.CATALOGO : null;
-    if (!C || !I) return;
-    const faq = document.querySelector('[data-faq-niveles]');
-    const conEs = NIV.filter(n => C.some(t => t.idioma === 'es' && t.nivel === n));
-    if (faq && conEs.length) {
-      const faltan = NIV.filter(n => !conEs.includes(n));
-      const pronto = faltan.length ? fmt(I.t(faltan.length === 1 ? 'faq.3.pronto_uno' : 'faq.3.pronto_varios'), { niveles: lista(faltan) }) : '';
-      faq.removeAttribute('data-i18n');
-      faq.textContent = fmt(I.t('faq.3.plantilla'), { desde: conEs[0], hasta: conEs[conEs.length - 1], pronto });
-    }
-  }
-  addEventListener('DOMContentLoaded', niveles);
-
-  document.addEventListener('la:idioma', niveles);
-
-  /* Mapa «así funciona» (20-dic-2026, Arley): la sección queda fija y el scroll elige el paso.
-     480vh de recorrido (460vh en celular; AUD4-25, antes 900vh): 8 tramos de paso y uno final con la invitación. Inclinación suave con el mouse. */
-  (() => {
-    const sec = document.querySelector('[data-mapa]'); if (!sec || typeof sec.getBoundingClientRect !== 'function') return;
-    const pasos = [...sec.querySelectorAll('[data-paso]')], fotos = [...sec.querySelectorAll('[data-foto]')], nodos = [...sec.querySelectorAll('[data-ir]')];
-    const riel = sec.querySelector('.mapa__riel span'), ven = sec.querySelector('.mapa__ventana');
-    const N = pasos.length; let actual = 0, pend = false;
-    const alto = () => { const nav = document.querySelector('.nav, header'); const h = nav ? nav.getBoundingClientRect().height : 60; sec.style.setProperty('--alto-nav', h + 'px'); return h; };
-    const pintar = n => {   /* n: 1..N, o N+1 = final */
-      if (n === actual) return; actual = n;
-      const k = Math.min(n, N);
-      pasos.forEach((p, i) => { const s = i + 1; if (s === k) p.setAttribute('aria-current', 'step'); else p.removeAttribute('aria-current'); p.classList.toggle('antes', s < k); });
-      fotos.forEach((f, i) => { const s = i + 1; f.classList.toggle('on', s === k); f.classList.toggle('antes', s < k); });
-      nodos.forEach((b, i) => { const s = i + 1; b.classList.toggle('hecho', s < k || n > N); b.classList.toggle('ahora', s === k && n <= N); });
-      riel.style.transform = 'scaleX(' + ((n > N ? N : k) - 1) / (N - 1) + ')';
-      sec.classList.toggle('final', n > N);
-      const img = fotos[Math.min(k, N - 1)] && fotos[Math.min(k, N - 1)].querySelector('img'); if (img) img.loading = 'eager';
-    };
-    const medir = () => {
-      pend = false;
-      const r = sec.getBoundingClientRect(), nav = alto(), recorrido = sec.offsetHeight - (innerHeight - nav);
-      const p = Math.max(0, Math.min(.9999, (nav - r.top) / recorrido));
-      sec.classList.toggle('movido', p > .02);
-      pintar(Math.floor(p * (N + 1)) + 1);
-    };
-    addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(medir); } }, { passive: true });
-    addEventListener('resize', medir);
-    nodos.forEach((b, i) => b.addEventListener('click', () => {
-      const nav = alto(), recorrido = sec.offsetHeight - (innerHeight - nav);
-      scrollTo({ top: sec.offsetTop - nav + recorrido * (i + .5) / (N + 1), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    }));
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      /* más sensible al mouse: inclina, se desplaza un poco, el chip flota y una luz sigue el cursor */
-      sec.addEventListener('pointermove', e => {
-        if (e.pointerType !== 'mouse' || innerWidth <= 860) return;
-        const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5, r = ven.getBoundingClientRect();
-        ven.style.setProperty('--ry', (-4 + x * 18).toFixed(2) + 'deg'); ven.style.setProperty('--rx', (2 - y * 12).toFixed(2) + 'deg');
-        ven.style.setProperty('--tx', (x * 14).toFixed(1) + 'px'); ven.style.setProperty('--ty', (y * 10).toFixed(1) + 'px');
-        ven.style.setProperty('--cx', (x * -26).toFixed(1)); ven.style.setProperty('--cy', (y * -18).toFixed(1));
-        ven.style.setProperty('--gx', (e.clientX - r.left).toFixed(0) + 'px'); ven.style.setProperty('--gy', (e.clientY - r.top).toFixed(0) + 'px');
-        ven.style.setProperty('--luz', 1);
-      });
-      sec.addEventListener('pointerleave', () => { ['--ry', '--rx', '--tx', '--ty', '--cx', '--cy'].forEach(k => ven.style.removeProperty(k)); ven.style.setProperty('--luz', 0); });
-    }
-    /* celular: pantalla entera + detalle ampliado (data-lupa = centro x y, en fracciones de la imagen) */
-    const Z0 = .45;
-    const lupas = () => {
-      const movil = innerWidth <= 860;
-      fotos.forEach(f => {
-        const img = f.querySelector('img'), d = (f.dataset.lupa || '.5 .5').split(' ').map(Number);
-        const Z = d[2] || Z0;
-        let lu = f.querySelector('.mapa__lupa'), ma = f.querySelector('.mapa__marco');
-        if (!movil) { lu && lu.remove(); ma && ma.remove(); return; }
-        if (!lu) { lu = document.createElement('div'); lu.className = 'mapa__lupa'; lu.setAttribute('aria-hidden', 'true'); img.after(lu); lu.style.backgroundImage = 'url("' + img.getAttribute('src') + '")'; }
-        if (!ma) { ma = document.createElement('div'); ma.className = 'mapa__marco'; ma.setAttribute('aria-hidden', 'true'); f.append(ma); }
-        lu.style.display = ma.style.display = 'block';
-        const w = lu.clientWidth || f.clientWidth, h = lu.clientHeight || 1, bw = w / Z, bh = bw * 810 / 1440;
-        const px = Math.max(0, Math.min(bw - w, d[0] * bw - w / 2)), py = Math.max(0, Math.min(bh - h, d[1] * bh - h / 2));
-        lu.style.backgroundSize = bw + 'px ' + bh + 'px'; lu.style.backgroundPosition = -px + 'px ' + -py + 'px';
-        const iw = img.clientWidth || w, ih = iw * 9 / 16;
-        Object.assign(ma.style, { left: (px / bw * iw) + 'px', top: (py / bh * ih) + 'px', width: (Z * iw) + 'px', height: Math.min(ih, h / bh * ih) + 'px' });
-      });
-    };
-    addEventListener('resize', lupas);
-    document.addEventListener('la:idioma', () => { const n = actual; actual = 0; pintar(n || 1); });
-    medir(); if (document.readyState === 'complete') lupas(); else addEventListener('load', lupas);
-  })();
-
-  /* Tableros de muestra: los del catálogo (uno por nivel); cada tarjeta lleva a SU tablero dentro del catálogo (UX-03) */
+  /* «Explora una clase real»: tres tableros del catálogo (A1 En el café, A2 En el médico, B1 ¿Ya supiste?).
+     El de A1 se prueba directo (la clase de muestra, sin cuenta); los otros llevan a su tarjeta en el catálogo. */
+  const ELEGIDOS = ['a1-en-el-cafe.html', 'a2-en-el-medico.html', 'b1-ya-supiste.html'];
+  const PRUEBA = 'a1-en-el-cafe.html';
   function muestras() {
     const ul = document.querySelector('[data-muestras]');
     const C = Array.isArray(window.CATALOGO) ? window.CATALOGO : [];
-    if (!ul) return;
+    if (!ul || !C.length) return;
     const lang = I ? I.lang : 'es';
-    const t = (k, d) => (I && I.t(k) !== k ? I.t(k) : d);
-    const en = h => (I ? I.enlace(h) : h);
-    const vistos = new Set();
-    const lista = C.filter(x => x.idioma === 'es' && !vistos.has(x.nivel) && vistos.add(x.nivel)).slice(0, 6);
+    let lista = ELEGIDOS.map(a => C.find(x => x.archivo === a)).filter(Boolean);
+    if (lista.length < 3) { const ya = new Set(lista.map(x => x.nivel)); lista = lista.concat(C.filter(x => x.idioma === 'es' && !ya.has(x.nivel) && ya.add(x.nivel))).slice(0, 3); }
     ul.replaceChildren(...lista.map(x => {
       const li = document.createElement('li'); li.className = 'muestra'; li.setAttribute('data-ver', ''); li.dataset.nivel = x.nivel;
       const nota = lang === 'en' ? (x.notaEn || x.nota) : lang === 'pt' ? (x.notaPt || x.nota) : x.nota;
-      const foto = x.foto ? '<img src="' + x.foto + '?auto=format&amp;fit=crop&amp;w=800&amp;h=600&amp;q=70" width="800" height="600" loading="lazy" alt="">' : '';
-      li.innerHTML = '<div class="muestra__foto">' + foto + '<span class="muestra__nivel"></span></div>' +
-        '<div class="muestra__body"><p class="mano muestra__lugar"></p><h3 lang="es"></h3><p class="muestra__desc"></p>' +
-        '<div class="muestra__acc"><a class="btn btn--secondary btn--sm muestra__cta"></a></div></div>';
-      li.querySelector('img') && (li.querySelector('img').alt = x.fotoAlt || '');
+      li.innerHTML = '<div class="muestra__foto"><span class="muestra__nivel"></span></div>' +
+        '<div class="muestra__body"><p class="muestra__hab"></p><h3 lang="es"></h3><p class="muestra__desc"></p>' +
+        '<div class="muestra__acc"><a class="enlace-flecha"><span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div>';
+      if (x.foto) {
+        const img = document.createElement('img');
+        Object.assign(img, { width: 800, height: 500, loading: 'lazy', decoding: 'async', src: x.foto + '?auto=format&fit=crop&w=800&h=500&q=70', alt: x.fotoAlt || '' });
+        li.querySelector('.muestra__foto').prepend(img);
+      }
       li.querySelector('.muestra__nivel').textContent = x.nivel;
-      li.querySelector('.muestra__lugar').textContent = t('hab.' + x.habilidad, x.habilidad);
+      li.querySelector('.muestra__hab').textContent = t('hab.' + x.habilidad, x.habilidad);
       li.querySelector('h3').textContent = x.titulo;
       li.querySelector('.muestra__desc').textContent = nota || '';
-      const a = li.querySelector('a'); a.href = en('tableros.html?nivel=' + x.nivel + '#t-' + String(x.archivo || '').replace(/\.html$/, '')); a.textContent = t('muestras.cta', 'Probar este tablero');
-      /* Auditoría 2 (AUD-14): seis enlaces iguales se distinguen por el tablero para los lectores de pantalla */
+      const a = li.querySelector('a');
+      const probar = x.archivo === PRUEBA;
+      a.href = probar ? x.archivo + '?probar=1' : en('tableros.html?nivel=' + x.nivel + '#t-' + String(x.archivo || '').replace(/\.html$/, ''));
+      a.querySelector('span').textContent = probar ? t('p.clases.probar', 'Probar esta clase') : t('p.clases.explorar', 'Verla en el catálogo');
+      /* enlaces parecidos se distinguen por el tablero para los lectores de pantalla */
       const quien = document.createElement('span'); quien.className = 'visually-hidden'; quien.textContent = ': ' + x.titulo; a.append(quien);
       return li;
     }));
     const ya = ul.dataset.pintado; ul.dataset.pintado = '1';
     ul.querySelectorAll('.muestra').forEach(li => ya ? li.classList.add('visto') : observarVer(li));
   }
-  addEventListener('DOMContentLoaded', muestras);
-  document.addEventListener('la:idioma', muestras);
 
-  /* Con sesión de profe, el cierre lleva directo al catálogo */
-  const revisar = () => LA.estado().then(({ perfil }) => {
-    if (perfil && (perfil.estado === 'aprobado' || perfil.admin)) {
-      const en = h => (window.LAi18n ? LAi18n.enlace(h) : h);
-      /* El cierre invita a pedir acceso; con acceso ya aprobado, lleva al catálogo */
-      document.querySelectorAll('[data-cuenta-cierre]').forEach(a => {
-        a.href = en('tableros.html');
-        const sp = a.querySelector('[data-i18n]'); sp.setAttribute('data-i18n', 'cierre.cta_sesion');
-        sp.textContent = window.LAi18n ? LAi18n.t('cierre.cta_sesion') : 'Ir a mis tableros';
-      });
-    }
+  /* «Contenido disponible»: las cifras salen del catálogo y del índice de prácticas (sin catálogo quedan las del HTML) */
+  const NIV = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  function cifras() {
+    const C = Array.isArray(window.CATALOGO) ? window.CATALOGO.filter(x => x.idioma === 'es') : null;
+    if (!C || !C.length) return;
+    const P = new Set(Array.isArray(window.PRACTICA_INDICE) ? window.PRACTICA_INDICE : []);
+    const niveles = NIV.filter(n => C.some(x => x.nivel === n));
+    const pon = (k, v) => { const el = document.querySelector('[data-cifra="' + k + '"]'); if (el) el.textContent = v; };
+    pon('tableros', C.length);
+    if (P.size) pon('practicas', C.filter(x => P.has(String(x.archivo).replace(/\.html$/, ''))).length);
+    pon('niveles', niveles.length);
+    pon('rango', niveles.length > 1 ? niveles[0] + '–' + niveles[niveles.length - 1] : (niveles[0] || ''));
+  }
+
+  addEventListener('DOMContentLoaded', () => { muestras(); cifras(); });
+
+  /* Con sesión abierta se marca <html data-sesion> (esconde «Iniciar sesión»); a un profe aprobado el cierre lo lleva al catálogo */
+  const revisar = () => window.LA && LA.estado().then(({ perfil }) => {
+    if (!(perfil && (perfil.estado === 'aprobado' || perfil.admin))) return;
+    document.querySelectorAll('[data-cuenta-cierre]').forEach(a => {
+      a.href = en('tableros.html'); a.removeAttribute('data-probar');
+      a.setAttribute('data-i18n', 'cierre.cta_sesion'); a.textContent = t('cierre.cta_sesion', 'Ir a mis tableros');
+    });
   }).catch(() => {});
   ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(revisar);
+  document.addEventListener('la:idioma', muestras);
 })();
 </script>
 </body>
