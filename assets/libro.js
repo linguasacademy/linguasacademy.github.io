@@ -360,10 +360,57 @@
     fijarFotos(d);
     d.querySelectorAll('.pag').forEach(function (p) {
       p.classList.remove('ap1', 'ap2');
+      p.style.gap = ''; p.style.justifyContent = ''; desrepartir(p);
       if (p.scrollHeight > p.clientHeight + 1) p.classList.add('ap1');
       if (p.scrollHeight > p.clientHeight + 1) p.classList.add('ap2');
+      repartir(p);
     });
   }
+  /* 21-dic (Arley: «algunos tableros dejan espacios en blanco hacia abajo»): si a una página le
+     sobra alto, ese espacio se reparte entre sus bloques (más aire entre ejercicios) en vez de
+     quedar todo abajo. No cambia letra, tamaños ni orden; solo en el computador (páginas lado a lado). */
+  function repartir(p) {
+    if (p.classList.contains('ap1')) return;
+    const cs = getComputedStyle(p);
+    if (cs.display !== 'flex' || cs.flexDirection.indexOf('column') !== 0) return;
+    if (/center|end|between|around|evenly/.test(cs.justifyContent)) return;
+    const d = p.closest('.doble'); if (!d || getComputedStyle(d).flexDirection.indexOf('row') !== 0) return;
+    const hijos = Array.prototype.filter.call(p.children, function (c) {
+      const s = getComputedStyle(c);
+      return s.display !== 'none' && s.position !== 'absolute' && s.position !== 'fixed' && c.getBoundingClientRect().height > 0;
+    });
+    if (!hijos.length) return;
+    const fondo = p.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom);
+    const libre = function () { let u = 0; hijos.forEach(function (c) { u = Math.max(u, c.getBoundingClientRect().bottom); }); return fondo - u; };
+    let L = libre(); if (L < 30) return;
+    /* 1) el cuadro de escritura crece */
+    const ta = p.querySelector('textarea');
+    if (ta && ta.offsetHeight) { ta.setAttribute('data-rep', ta.style.rowGap + '|' + ta.style.height); ta.style.height = Math.round(ta.offsetHeight + Math.min(L * 0.7, 160)) + 'px'; L = libre(); }
+    /* 2) más aire entre las filas de las listas (opciones, frases, verdadero o falso) */
+    if (L >= 30) {
+      const listas = Array.prototype.filter.call(p.querySelectorAll('div,ul,ol'), function (e) {
+        const s = getComputedStyle(e); if (e.closest('.pz,.foto')) return false;
+        const col = (s.display === 'grid' && s.gridTemplateRows.split(' ').length >= 3) || (s.display === 'flex' && s.flexDirection.indexOf('column') === 0 && e.children.length >= 3);
+        return col && e.offsetHeight > 0;
+      });
+      let filas = 0; listas.forEach(function (e) { filas += getComputedStyle(e).display === 'grid' ? getComputedStyle(e).gridTemplateRows.split(' ').length - 1 : e.children.length - 1; });
+      if (filas > 0) {
+        const ex = Math.min(L * 0.5 / filas, 8);
+        if (ex >= 1) listas.forEach(function (e) { if (!e.hasAttribute('data-rep')) e.setAttribute('data-rep', e.style.rowGap + '|' + e.style.height); e.style.rowGap = Math.round((parseFloat(getComputedStyle(e).rowGap) || 0) + ex) + 'px'; });
+        L = libre();
+      }
+    }
+    /* 3) lo que sobra, entre los bloques */
+    if (L >= 30) {
+      if (hijos.length === 1) p.style.justifyContent = 'center';
+      else p.style.gap = Math.round((parseFloat(cs.rowGap) || 0) + Math.min(L * 0.7 / (hijos.length - 1), 28)) + 'px ' + cs.columnGap;
+    }
+    if (p.scrollHeight > p.clientHeight + 1) { p.style.gap = ''; p.style.justifyContent = ''; desrepartir(p); }
+  }
+  function desrepartir(p) {
+    p.querySelectorAll('[data-rep]').forEach(function (e) { const o = e.getAttribute('data-rep').split('|'); e.style.rowGap = o[0]; e.style.height = o[1] || ''; e.removeAttribute('data-rep'); });
+  }
+
   Dc.addEventListener('libro:pintado', function () { requestAnimationFrame(apretar); });
   W.addEventListener('resize', apretar);
   W.addEventListener('load', apretar);
