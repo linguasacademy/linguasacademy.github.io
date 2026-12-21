@@ -174,12 +174,13 @@
   let fichaDe = fichaDeHash();
 
   async function cargarTodo() {
-    const [lista, tareas, medias, clases] = await Promise.all([
+    const [lista, tareas, medias, clases, preps] = await Promise.all([
       E.alumnos(),
       E.tareasPorEstudiante().catch(e => { console.warn(e); return []; }),
       E.aMedias().catch(e => { console.warn(e); return []; }),
-      E.clases().catch(e => { console.warn(e); return []; })]);
-    Object.assign(S, { lista, tareas, medias, clases, listo: true });
+      E.clases().catch(e => { console.warn(e); return []; }),
+      E.preps ? E.preps().catch(e => { console.warn(e); return {}; }) : Promise.resolve({})]);
+    Object.assign(S, { lista, tareas, medias, clases, preps: preps || {}, listo: true });
   }
   const alumno = uid => S.lista.find(a => a.uid === uid);
   const tareasDe = uid => (S.tareas.find(x => x.uid === uid) || { tareas: [] }).tareas;
@@ -305,6 +306,17 @@
   const DIAS14 = 14 * 864e5;
   /* el tablero que tiene a medias (para «Continuar») y lo último que hizo, tablero o tarea */
   const enCurso = uid => tablerosDe(uid).find(x => !x.completo && x.guardado && P.CAT[x.tablero]) || null;
+  /* Tablero asignado (Arley, 21-dic: «cuando le doy asignar tablero, que efectivamente quede asignado a ese estudiante»).
+     La clase preparada manda sobre el tablero sin terminar y sobre la sugerencia en la ficha y en la lista, hasta que ese
+     tablero se termina después de asignarlo. Al cambiarla, el nuevo tablero reemplaza al anterior. */
+  function asignadoDe(uid) {
+    const p = ficha && ficha.uid === uid && ficha.notas && 'prep' in ficha.notas ? ficha.notas.prep : (S.preps || {})[uid];
+    if (!p || !p.tablero) return null;
+    const hecho = tablerosDe(uid).some(x => x.tablero === p.tablero && x.completo && (x.t || 0) >= (p.t || 0));
+    return hecho ? null : p;
+  }
+  /* «Preparar clase» abre en la ficha la ventana para elegir el tablero (con el sugerido ya puesto) */
+  let prepAbrir = null;
   const ultimaActividad = uid => Math.max(0, ...tablerosDe(uid).map(x => x.t || 0), ...tareasDe(uid).map(x => x.fecha || x.creada || 0));
   const VER = [['', 'esp2.f.todos'], ['corregir', 'esp2.f.corregir'], ['curso', 'esp2.f.curso'], ['reciente', 'esp2.f.reciente']];
   function pasaFiltro(a) {
@@ -396,13 +408,16 @@
       ? h('a.chip.chip--corregir.chip--ir', { href: '#t=' + encodeURIComponent(primeraPend.tarea), 'aria-label': T('esp3.al.verPend_aria', { nombre: nombreA }) }, ico('clipboard-check'), h('span', { text: est.txt }))
       : chip(est.txt, est.tono, est.icono);
     let accion = null;
-    if (curso) accion = h('a.btn.btn--primary.btn--sm', { href: curso.tablero + '.html?con=' + encodeURIComponent(a.uid),
+    const asig = asignadoDe(a.uid);
+    if (asig) accion = h('a.btn.btn--primary.btn--sm', { href: asig.tablero + '.html?con=' + encodeURIComponent(a.uid), 'data-al-asignado': asig.tablero,
+      'aria-label': T('esp3.prep.comenzar') + ': ' + tituloDe(asig.tablero) + ' · ' + nombreA }, ico('play'), h('span', { text: T('esp3.prep.comenzar') }));
+    else if (curso) accion = h('a.btn.btn--primary.btn--sm', { href: curso.tablero + '.html?con=' + encodeURIComponent(a.uid),
       'aria-label': T('esp.med.continuar_aria', { tablero: tituloDe(curso.tablero, curso.titulo), nombre: nombreA }) }, ico('play'), h('span', { text: T('esp.med.continuar') }));
     else if (primeraPend) accion = h('a.btn.btn--secondary.btn--sm', { href: '#t=' + encodeURIComponent(primeraPend.tarea),
       'aria-label': T('esp3.al.verPend_aria', { nombre: nombreA }) }, h('span', { text: T('esp3.revisar') }));
     else {
       const sug = sugerir(a, {}, true).tablero;
-      if (sug) accion = h('a.btn.btn--secondary.btn--sm', { href: sug + '.html?con=' + encodeURIComponent(a.uid), 'data-al-preparar': sug,
+      if (sug) accion = h('a.btn.btn--secondary.btn--sm', { href: '#e=' + encodeURIComponent(a.uid), 'data-al-preparar': sug, onclick: () => { prepAbrir = a.uid; },
         'aria-label': T('esp3.al.preparar_aria', { tablero: tituloDe(sug), nombre: nombreA }) }, h('span', { text: T('esp3.preparar') }));
     }
     const va = tb && tb.paso && tb.de ? Math.min(tb.paso, tb.de) : 0;
@@ -683,10 +698,11 @@
        (Arley, 21-dic: antes llevaba al catálogo y había que elegir al estudiante otra vez). */
     const curso = enCurso(uid), pend = tareasDe(uid).filter(x => x.entregada && !hayComentario(x)).sort((x, y) => (x.fecha || 0) - (y.fecha || 0));
     const sug = sugerir(a, d, true);
-    const principal = curso ? h('a.btn.btn--primary.btn--sm', { href: curso.tablero + '.html?con=' + encodeURIComponent(uid), 'data-fi-principal': 'continuar' }, ico('play'), h('span', { text: T('esp2.continuarClase') }))
-      : ficha && ficha.uid === uid && ficha.notas && ficha.notas.prep && ficha.notas.prep.tablero ? h('a.btn.btn--primary.btn--sm', { href: ficha.notas.prep.tablero + '.html?con=' + encodeURIComponent(uid), 'data-fi-principal': 'preparada' }, ico('play'), h('span', { text: T('esp3.prep.comenzar') }))
+    const asig = asignadoDe(uid);
+    const principal = asig ? h('a.btn.btn--primary.btn--sm', { href: asig.tablero + '.html?con=' + encodeURIComponent(uid), 'data-fi-principal': 'preparada' }, ico('play'), h('span', { text: T('esp3.prep.comenzar') }))
+      : curso ? h('a.btn.btn--primary.btn--sm', { href: curso.tablero + '.html?con=' + encodeURIComponent(uid), 'data-fi-principal': 'continuar' }, ico('play'), h('span', { text: T('esp2.continuarClase') }))
       : pend.length ? h('a.btn.btn--primary.btn--sm', { href: '#t=' + encodeURIComponent(pend[0].tarea), 'data-fi-principal': 'revisar' }, ico('clipboard-check'), h('span', { text: T('esp3.revisarEntregas') }))
-        : sug.tablero ? h('a.btn.btn--primary.btn--sm', { href: sug.tablero + '.html?con=' + encodeURIComponent(uid), 'data-fi-principal': 'preparar' }, h('span', { text: T('esp3.prepararClase') })) : null;
+        : sug.tablero ? h('button.btn.btn--primary.btn--sm', { type: 'button', 'data-fi-principal': 'preparar', onclick: () => abrirPrepFicha(a, sug.tablero) }, h('span', { text: T('esp3.prepararClase') })) : null;
     const ultAct = ultimaActividad(uid);
     const meta = [a.idioma ? may(T('cat.idioma.' + a.idioma)) : null, a.lm ? T('esp3.lm', { lm: a.lm }) : null].filter(Boolean);
     const cab = h('header.fi__cab', null,
@@ -710,6 +726,16 @@
     cuerpo.append(...({ resumen: resumenFicha, historial: historialFicha, progreso: progresoFicha, notas: notasFicha }[fichaTab])(a, d));
     caja.textContent = '';
     caja.append(h('div.fi', { 'data-ficha': uid, 'data-ftab': fichaTab }, ruta, cab, tabsF, cuerpo));
+    if (prepAbrir === uid) { prepAbrir = null; abrirPrepFicha(a, sug.tablero); }
+  }
+  /* abre «Preparar esta clase» en la tarjeta de la próxima clase (pestaña Resumen) con el tablero dado */
+  function abrirPrepFicha(a, tablero) {
+    if (fichaTab !== 'resumen') irTabFicha('resumen', true);
+    const t = caja.querySelector('[data-fi-proxima]') || caja.querySelector('[data-fi-primeros]');
+    if (!t) return;
+    const pre = asignadoDe(a.uid) || { tablero: tablero || '' };
+    abrirPrep(a, t, pre);
+    const sel = t.querySelector('select'); if (sel) { sel.focus({ preventScroll: true }); t.scrollIntoView({ block: 'nearest', behavior: quieto.matches ? 'auto' : 'smooth' }); }
   }
   function irTabFicha(k, empujar, foco) {
     if (!fichaDe) return;
@@ -724,7 +750,11 @@
   /* ---------- Resumen (§4 y §10) ---------- */
   function resumenFicha(a, d) {
     const uid = a.uid, tbs = tablerosDe(uid), ts = tareasDe(uid);
-    if (!tbs.length && !ts.length && !vistosDe(uid, d).length) return [h('div.fx', null, primerosPasos(a, d))];
+    if (!tbs.length && !ts.length && !vistosDe(uid, d).length) {
+      /* estudiante nuevo: el tablero asignado para la primera clase se ve arriba (antes no aparecía y parecía no guardarse) */
+      const asig = asignadoDe(uid);
+      return [h('div.fx', null, asig ? tarjetaPrep(a, asig) : null, primerosPasos(a, d))];
+    }
     const curso = enCurso(uid), clase = curso || tbs[0];
     const ultAct = ultimaActividad(uid), dormido = ultAct && Date.now() - ultAct > DIAS30;
     /* A. última clase: tablero, objetivo, fecha, actividad y avance (sin repetir «Continuar»: está arriba) */
@@ -766,7 +796,7 @@
     } else proxima = tarjetaFx('proxima', 6, T('esp2.proxima'), h('p.fx-meta', { text: op.nada }),
       h('div.fx-acc', null, h('button.btn.btn--secondary.btn--sm', { type: 'button', 'data-prep-abrir': '', onclick: ev => abrirPrep(a, ev.currentTarget.closest('.fx-c'), {}) }, ico('pencil'), h('span', { text: T('esp3.prep.preparar') }))));
     /* AUD-13: si el profe ya preparó la próxima clase, eso manda sobre la sugerencia */
-    const prep = ficha && ficha.uid === uid && ficha.notas && ficha.notas.prep;
+    const prep = asignadoDe(uid);
     if (prep && prep.tablero) proxima = tarjetaPrep(a, prep);
     /* pendientes: entregas por corregir (las más antiguas primero) y la última tarea sin entregar; hasta tres */
     const porCor = ts.filter(x => x.entregada && !hayComentario(x)).sort((x, y) => (x.fecha || 0) - (y.fecha || 0));
@@ -832,10 +862,12 @@
           selector(a, 'nivel', NIVELES.map(n => [n, n]), T('esp.al.nivel')))) : null,
       h('div.pp__fila', null, h('b', { text: T('esp3.notas.objetivo') }), obj ? h('p', { text: obj }) : null,
         enlaceFx(obj ? T('esp3.editar') : T('esp3.pp.objetivo'), () => { irTabFicha('notas', true); focoEn('#fn-objetivo'); })),
-      sug.tablero ? h('div.pp__fila', { 'data-sugerido': sug.tablero }, h('b', { text: T('esp3.pp.primera') }),
+      sug.tablero && !asignadoDe(a.uid) ? h('div.pp__fila', { 'data-sugerido': sug.tablero }, h('b', { text: T('esp3.pp.primera') }),
         h('p', null, h('span', { lang: lenguaDe(sug.tablero), text: tituloDe(sug.tablero) + ' ' }), P.CAT[sug.tablero] ? h('span.nv-tag', { 'data-nv': P.CAT[sug.tablero].nivel, text: P.CAT[sug.tablero].nivel }) : null),
         P.CAT[sug.tablero] && P.CAT[sug.tablero].objetivo ? h('p.fx-obj', { text: P.CAT[sug.tablero].objetivo }) : null,
-        h('p.fx-meta', { text: sug.porque })) : null,
+        h('p.fx-meta', { text: sug.porque }),
+        asignadoDe(a.uid) ? null : h('div.fx-acc', null, h('button.btn.btn--secondary.btn--sm', { type: 'button', 'data-prep-abrir': sug.tablero,
+          onclick: () => abrirPrepFicha(a, sug.tablero) }, ico('pencil'), h('span', { text: T('esp3.prep.preparar') })))) : null,
       registrado(a) ? null : h('div.pp__fila', { 'data-fi-enlace': '', 'data-codigo': ficha.enlace ? ficha.enlace.codigo : '' }, h('b', { text: T('esp.fi.enlace') }),
         h('p.fx-meta', { 'data-fi-registro': '', text: T('esp.fi.enlaceTexto') }),
         h('div.fx-acc', null,
@@ -866,7 +898,7 @@
       prep.nota ? h('p.fx-meta', null, h('b', { text: T('esp3.prep.nota') + ': ' }), h('span', { text: prep.nota })) : null,
       h('div.fx-acc', null,
         /* una sola acción principal por estudiante: si no hay clase en curso, «Comenzar la clase» ya está en la cabecera */
-        enCurso(uid) ? h('a.btn.btn--secondary.btn--sm', { href: prep.tablero + '.html?con=' + encodeURIComponent(uid), 'data-prep-comenzar': '' }, ico('play'), h('span', { text: T('esp3.prep.comenzar') })) : null,
+        /* «Comenzar la clase» con este tablero está en la cabecera: una sola acción principal */
         h('button.btn.btn--ghost.btn--sm', { type: 'button', 'data-prep-editar': '', onclick: ev => abrirPrep(a, ev.currentTarget.closest('.fx-c'), prep) }, ico('pencil'), h('span', { text: T('esp3.prep.editar') }))));
   }
   function abrirPrep(a, tarjeta, pre) {
@@ -886,6 +918,7 @@
         if (!v.tablero) { avisar(T('esp.ag.err.tablero'), false); selT.focus(); return; }
         btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
         try { await E.guardarPrep(uid, v); avisar(T('esp3.prep.guardada'), true);
+          S.preps = Object.assign({}, S.preps, { [uid]: Object.assign({}, v, { t: Date.now() }) });
           /* AUD5-06: si mientras se guardaba el profe abrió a otro estudiante, no se toca la ficha que está viendo */
           if (ficha && ficha.uid === uid) { ficha.notas = Object.assign({}, ficha.notas, { prep: Object.assign({}, v, { t: Date.now() }) }); if (fichaDe === uid) { construirFicha(a); focoEn('[data-prep-comenzar], [data-fi-principal]'); } } }
         catch (e) { fallo(e); } finally { btn.removeAttribute('aria-busy'); btn.disabled = false; }
@@ -898,7 +931,7 @@
       campo('nota', 1500, 2),
       h('div.fx-acc', null, btn,
         h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => construirFicha(a) }, h('span', { text: T('esp3.prep.cancelar') })),
-        pre.t ? h('button.enlace-btn', { type: 'button', 'data-prep-quitar': '', onclick: async () => { try { await E.guardarPrep(uid, null); if (ficha && ficha.uid === uid) { ficha.notas = Object.assign({}, ficha.notas, { prep: null }); if (fichaDe === uid) construirFicha(a); } } catch (e) { fallo(e); } } }, h('span', { text: T('esp3.prep.quitar') })) : null));
+        pre.t ? h('button.enlace-btn', { type: 'button', 'data-prep-quitar': '', onclick: async () => { try { await E.guardarPrep(uid, null); if (S.preps) delete S.preps[uid]; if (ficha && ficha.uid === uid) { ficha.notas = Object.assign({}, ficha.notas, { prep: null }); if (fichaDe === uid) construirFicha(a); } } catch (e) { fallo(e); } } }, h('span', { text: T('esp3.prep.quitar') })) : null));
     const hh = tarjeta.querySelector('.fx-h'); if (hh) hh.textContent = T('esp3.prep.preparar');
     const cuerpo = [...tarjeta.children].filter(n => !n.classList.contains('fx-h'));
     cuerpo.forEach(n => n.remove());

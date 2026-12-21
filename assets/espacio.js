@@ -356,6 +356,14 @@
     [['objetivo', 500], ['actividad', 500], ['nota', 1500]].forEach(([k, n]) => { const x = String((prep && prep[k]) || '').trim().slice(0, n); if (x) v[k] = x; });
     return ref.update({ prep: v, mod: f.TS });
   }
+  /* Tablero asignado (preparado) de cada estudiante del profe, para la lista: { <uidEst>: prep } */
+  async function preps() {
+    const { f, uid } = await yo();
+    const v = (await leer(f, 'fichaNotas/' + uid)) || {};
+    const out = {};
+    for (const e in v) if (v[e] && v[e].prep && v[e].prep.tablero) out[e] = v[e].prep;
+    return out;
+  }
   async function agregarObs(uidEst, texto) {
     const { f, uid } = await yo();
     const v = String(texto || '').trim().slice(0, 1500);
@@ -628,6 +636,6 @@
 
   window.LA_ESPACIO = { id10, norm, crearAlumno, aMedias, quitarAMedias, miAvance, miRepaso, guardarRepaso, tareasPorEstudiante, invitacion, nuevaInvitacion, enlaceDe, cambiarEnlace, alumnos, actualizarAlumno, quitarAlumno,
     grupos, guardarGrupo, borrarGrupo, clases, guardarClase, borrarClase, marcarHecha, abrirClase, fechaLocal,
-    ficha, avance, nota, guardarNota, notasFicha, guardarNotaCampo, guardarPrep, agregarObs, borrarObs, marcarError, comentarTarea, audioDe, RUBRICA,
+    ficha, avance, nota, guardarNota, notasFicha, guardarNotaCampo, guardarPrep, preps, agregarObs, borrarObs, marcarError, comentarTarea, audioDe, RUBRICA,
     unirse, unirseConEnlace, miPerfil, dejarProfe, miAgenda, misTareas };
 })();
