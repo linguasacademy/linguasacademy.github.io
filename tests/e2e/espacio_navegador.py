@@ -331,6 +331,32 @@ def ficha(browser, base):
     page.goto(base + "/panel.html#e=est2")
     expect(page.locator("[data-ficha] h2").first).to_have_text("Bruno")
     assert page.locator("[data-ficha] figure[data-graf]").count() == 0, "gráficos vacíos"
+
+    # Arley, 21-dic: al volver de editar un estudiante la lista quedaba sin responder hasta recargar.
+    # Editar desde el menú ⋯ (con una puesta al día mientras la ventana está abierta), guardar, volver por la ruta
+    # y abrir la ficha de OTRO estudiante con un clic real.
+    page.goto(base + "/panel.html#e=est1")
+    f = page.locator("[data-ficha]")
+    expect(f.locator("h2").first).to_have_text("Valentina Ríos")
+    f.locator(".fmenu__btn").click()
+    f.get_by_role("menuitem", name="Editar estudiante").click()
+    dlg = page.locator("dialog[open]")
+    expect(dlg).to_be_visible()
+    page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    dlg.locator("#ed-nivel").select_option("B1")
+    dlg.locator(".btn--primary").click()
+    expect(page.locator("dialog[open]")).to_have_count(0)
+    expect(page.locator("[data-aviso]")).to_contain_text("Guardado")
+    assert (arbol(base, "alumnos/profe1/est1") or {}).get("nivel") == "B1", arbol(base, "alumnos/profe1")
+    f.get_by_role("link", name="Estudiantes").first.click()
+    page.wait_for_url("**#estudiantes")
+    boton = page.get_by_role("button", name="Ver la ficha de Bruno")
+    expect(boton).to_be_visible()
+    encima = page.evaluate("""() => { const b = [...document.querySelectorAll('button')].find(x => x.getAttribute('aria-label') === 'Ver la ficha de Bruno');
+        const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!e && b.contains(e); }""")
+    assert encima, "la lista no recibe clics tras editar"
+    boton.click()
+    expect(page.locator("[data-ficha] h2").first).to_have_text("Bruno")
     ctx.close()
 
     ctx = tn.contexto(browser, base, PROFE, ancho=390, alto=844, movil=True)

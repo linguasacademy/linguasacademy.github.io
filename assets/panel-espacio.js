@@ -456,6 +456,7 @@
     salir(caja).then(() => {
       if (fichaDe) return;
       pintarLista(false);
+      refrescarClics();
       entrar(caja, -18, 0);
       /* vuelve a la misma altura de la lista que tenía al abrir la ficha */
       let y = null; try { y = sessionStorage.getItem(POS_LISTA); } catch (e) {}
@@ -469,6 +470,8 @@
     const a = alumno(uid);
     if (!a) { fichaDe = null; pintarLista(false); return; }
     if (animar) await salir(caja);
+    /* si mientras se desvanecía se volvió a la lista (o se abrió otra ficha), esta ya no se pinta */
+    if (fichaDe !== uid) return;
     if (!ficha || ficha.uid !== uid) {
       caja.textContent = '';
       caja.append(h('div.cargando', { role: 'status' }, h('span.giro', { 'aria-hidden': 'true' }), h('span', { text: T('panel.cargando') })));
@@ -613,6 +616,23 @@
   }
   /* editar estudiante: nombre, idioma, nivel y lengua materna, en una ventana */
   const LMS = ['español', 'inglés', 'portugués', 'francés', 'alemán', 'italiano', 'neerlandés', 'turco', 'ruso', 'polaco', 'árabe', 'chino', 'japonés', 'coreano'];
+  /* Cerrar una ventana modal sin dejar la página «congelada» (Arley, 21-dic: al volver de editar un estudiante la lista
+     quedaba sin responder hasta recargar). En Chrome, quitar el <dialog> en su propio evento close dejó a veces la página
+     sin recibir clics hasta el siguiente recálculo de estilos. Se quita en el cuadro siguiente y se fuerza ese recálculo;
+     lo que había que repintar mientras la ventana estaba abierta se repinta ahora. */
+  let trasVentana = null;
+  const ventanaAbierta = () => !!document.querySelector('dialog[open]');
+  function refrescarClics() {
+    const r = document.documentElement;
+    r.classList.add('sin-modal'); void r.offsetHeight; r.classList.remove('sin-modal'); void r.offsetHeight;
+  }
+  function soltarVentana(dlg) {
+    requestAnimationFrame(() => {
+      dlg.remove();
+      refrescarClics();
+      if (trasVentana && !ventanaAbierta()) { const f = trasVentana; trasVentana = null; f(); }
+    });
+  }
   function editarAlumno(a) {
     const nom = h('input', { id: 'ed-nombre', type: 'text', maxlength: 80, required: '', autocomplete: 'off', value: a.nombre || '' });
     const idi = h('select', { id: 'ed-idioma' }, h('option', { value: '', text: T('esp.al.sin') }), IDIOMAS.map(l => h('option', { value: l, text: may(T('cat.idioma.' + l)) })));
@@ -635,7 +655,7 @@
     const antes = document.activeElement;
     dlg.addEventListener('close', async () => {
       const si = dlg.returnValue === 'si';
-      dlg.remove();
+      soltarVentana(dlg);
       if (antes && document.contains(antes)) antes.focus();
       if (!si) return;
       const cambios = { nombre: nom.value.replace(/\s+/g, ' ').trim() || a.nombre, idioma: idi.value || null, nivel: niv.value || null, lm: lm.value.trim() || null };
@@ -1714,6 +1734,8 @@
   const escribiendoTareas = () => !!te && [...te.querySelectorAll('textarea')].some(t => t.value.trim() || t === document.activeElement);
   function ponerAlDia() {
     if (!S.listo || alDia) return alDia;
+    /* con una ventana abierta no se repinta nada debajo: se espera a que se cierre */
+    if (ventanaAbierta()) { trasVentana = ponerAlDia; return Promise.resolve(); }
     const antes = datos();
     alDia = cargarTodo().then(() => {
       if (datos() === antes) return;
