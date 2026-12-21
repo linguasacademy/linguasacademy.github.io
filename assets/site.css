@@ -217,8 +217,8 @@ p { margin: 0; text-wrap: pretty; }
 .sheet[hidden] { display: none; }
 .sheet .sheet__sec { min-height: 48px; font: 500 16px/1 var(--f-text); color: var(--muted); border-bottom: 0; justify-content: flex-start; }
 .sheet a:not(.btn) {
-  display: flex; align-items: center; min-height: 56px; border-bottom: 1px solid var(--line);
-  font: 400 26px/1 var(--f-display); text-decoration: none;
+  display: flex; align-items: center; min-height: 48px; border-bottom: 1px solid var(--line);
+  font: 500 18px/1.2 var(--f-text); text-decoration: none;
 }
 .sheet .btn { margin-top: 16px; }
 .sheet a[aria-current]:not(.btn) { color: var(--action-ink); }

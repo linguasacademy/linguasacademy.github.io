@@ -194,3 +194,10 @@
 .pf-camino__ver summary { cursor: pointer; font-size: 14px; font-weight: 600; color: #1f5fa8; }
 .pf-camino__prev { margin-top: 6px; font-size: 14px; color: var(--ink-2); display: grid; gap: 4px; }
 .pf-camino__prev p { margin: 0; }
+
+/* Cuarta auditoría §9 y AUD4-08: título principal 28–36 px, títulos de sección 20–24 px, menos aire entre bloques */
+.perfil .pr-h1 { font-size: clamp(28px, 1vw + 20px, 36px); line-height: 1.1; }
+.perfil .pf__h { font-size: clamp(20px, .4vw + 17px, 24px); }
+.perfil .pf__bloque { margin-top: 0; }
+.perfil.pr-col { gap: 20px; }
+@media (max-width: 559px) { .perfil .pr-h1 { font-size: 26px; } .perfil .pf__h { font-size: 19px; } }
