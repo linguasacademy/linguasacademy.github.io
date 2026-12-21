@@ -63,10 +63,9 @@ def main():
             expect(card).to_contain_text("Continuar de onde parou")
             expect(card.locator("[data-donde]")).to_contain_text("Pergunta 2 de")
             expect(card.locator("[data-donde]")).to_contain_text("Exercício 1 de")
-            card.click()
-            expect(page.locator("[data-retomar]")).to_contain_text("Você parou aqui")
-            expect(page.get_by_role("button", name="Começar de novo")).to_be_visible()
-            page.get_by_role("button", name="Continuar").click()
+            card.click()                                   # AUD4-11: sin una segunda confirmación
+            expect(page.locator(".pr-practica[data-fase='ej']")).to_be_visible()
+            expect(page.locator("[data-retomar]")).to_have_count(0)
             despues = pregunta(page)
             assert despues == antes, f"no volvió a la misma pregunta:\nantes {antes}\ndespués {despues}"
 
@@ -83,7 +82,8 @@ def main():
             expect(page.locator(".pr-campo")).to_have_value("Quiero un tin")
 
             # «Começar de novo» borra lo guardado y empieza por el repaso
-            page.goto(base + f"/estudiantes.html?t={PR}")
+            page.goto(base + f"/estudiantes.html?t={PR}")      # por enlace directo sí se ofrece empezar de nuevo
+            expect(page.locator("[data-retomar]")).to_contain_text("Você parou aqui")
             page.get_by_role("button", name="Começar de novo").click()
             expect(page.locator(".pr-practica[data-fase='repaso']")).to_be_visible()
             page.locator(".pb--main").click()

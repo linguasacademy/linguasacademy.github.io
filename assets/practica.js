@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026122200';
+  var VERSION = '2026122210';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -508,7 +508,13 @@
     var u = new URLSearchParams(W.location.search);
     return { t: u.get('t') || '', tema: u.get('tema') || '', nivel: (u.get('nivel') || '').toUpperCase() };
   }
+  /* AUD4-10: posición de cada lista (temáticas de un nivel, prácticas de una temática), para volver al mismo sitio */
+  var POS = {};
+  function claveLista(p) { p = p || {}; return p.t ? '' : (p.tema ? 'tema:' + p.tema : 'temas') + ':' + (p.nivel || EST.nivel || ''); }
+  function recordarPos() { var k = VISTA && !P && claveLista(VISTA.p); if (k) POS[k] = W.scrollY || 0; }
+  function volverPos(p) { var y = POS[claveLista(p)]; if (y) W.requestAnimationFrame(function () { W.scrollTo(0, y); }); }
   function ir(p, reemplazar) {
+    recordarPos();
     var u = new URLSearchParams();
     if (p.t) {
       u.set('t', p.t);
@@ -539,8 +545,8 @@
       if (EST.nivel && niveles.indexOf(EST.nivel) >= 0 && !p.nivel) nivel = EST.nivel;
       else return vistaNivel();
     }
-    if (p.tema && temaPorId(p.tema)) return vistaTema(p.tema, nivel);
-    return vistaTemas(nivel);
+    if (p.tema && temaPorId(p.tema)) { vistaTema(p.tema, nivel); if (!P) volverPos({ tema: p.tema, nivel: nivel }); return; }
+    vistaTemas(nivel); volverPos({ nivel: nivel });
   }
   function repintar() {
     if (W.LA_PERFIL && W.LA_PERFIL.activo()) return W.LA_PERFIL.repintar();
@@ -564,7 +570,8 @@
     if (P && P.fase === 'ej') {
       var campo = main.querySelector('.pr-campo');
       if (campo && !P.cerrado) P.borrador = campo.value;
-      P.cerrado = false; P.intento = 0;
+      /* AUD4-12: cambiar la lengua de apoyo no devuelve intentos ni reabre la pregunta ya respondida */
+      if (P.cerrado) { AP = l; EST.apoyo = l; guardar(); D.documentElement.lang = l === 'pt' ? 'pt-BR' : l; siguiente(); pintarSelector(); return; }
     }
     AP = l; EST.apoyo = l; guardar();
     D.documentElement.lang = l === 'pt' ? 'pt-BR' : l;
@@ -648,7 +655,7 @@
     D.title = "Lingua's Academy · " + t('temas.titulo');
     var grupos = TEMAS.map(function (tm) { return { tm: tm, lista: practicasDe(tm.id, nivel) }; })
       .filter(function (g) { return g.lista.length; });
-    var grid = h('ul', { class: 'pr-temas', role: 'list' });
+    var grid = h('ul', { class: 'pr-temas', role: 'list', 'data-n': String(Math.min(grupos.length, 7)) });   /* AUD4-09: columnas según cuántas hay */
     grupos.forEach(function (g) {
       var conFoto = null;
       for (var i = 0; i < g.lista.length; i++) if (CAT[g.lista[i]] && CAT[g.lista[i]].foto) { conFoto = CAT[g.lista[i]]; break; }
@@ -668,7 +675,7 @@
     /* AUD-10: el estudiante que vuelve retoma con una sola acción */
     var ult = EST.ult && EST.ult.t && INDICE.indexOf(EST.ult.t) >= 0 && estadoDe(EST.ult.t) !== 'hecho' ? EST.ult.t : null;
     var seguir = ult ? h('a', { class: 'pr-seguir', href: '?t=' + encodeURIComponent(ult), 'data-continuar': ult,
-      onclick: function (ev) { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); ir({ t: ult }); } },
+      onclick: function (ev) { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); ir({ t: ult, seguir: 1 }); } },
       h('span', { class: 'pr-seguir__k', text: t('cont.titulo') }),
       h('span', { class: 'pr-seguir__t', lang: idiomaDe(ult), text: tituloDe(ult) }),
       dondeVa(ult) ? h('span', { class: 'pr-seguir__d', 'data-donde': '', text: dondeVa(ult) }) : null,
@@ -703,6 +710,7 @@
     var nombre = nombreTema(tema);
     D.title = "Lingua's Academy · " + nombre;
     var lista = practicasDe(tema, nivel);
+    if (lista.length === 1) { ir({ t: lista[0] }, true); return; }   /* AUD4-10: sin pantalla intermedia de una opción */
     var ul = h('ul', { class: 'pr-lista', role: 'list' });
     lista.forEach(function (n) {
       var c = CAT[n] || {};
@@ -741,6 +749,8 @@
   function vistaPractica(nombre) {
     vaciar();
     var volverP = { tema: tematicaDe(nombre), nivel: nivelDe(nombre) };
+    /* AUD4-10: si la temática tiene una sola práctica, volver va a la lista de temáticas (no a una pantalla de una opción) */
+    if (volverP.tema && practicasDe(volverP.tema, volverP.nivel).length < 2) volverP = { nivel: volverP.nivel };
     if (!NOMBRE_RE.test(nombre) || INDICE.indexOf(nombre) < 0) {
       main.appendChild(h('section', { class: 'pr-wrap pr-col' },
         cabeza(null, t('pr.no_esta')),
@@ -753,6 +763,11 @@
     cargarDatos(nombre).then(function (datos) {
       if (!VISTA || VISTA.p.t !== nombre) return;
       P = nuevaPractica(nombre, datos, volverP);
+      /* AUD4-10/11: «Continuar» de la portada lleva directo al punto guardado, sin pedir otra confirmación
+         (salvo que falte subir el audio de una tarea: ese aviso está en el inicio) */
+      var ses = VISTA.p.seguir ? sesionDe(nombre, datos) : null;
+      var faltaAudio = TAREA && TAREA.t === nombre && EST.parciales && EST.parciales[TAREA.codigo];
+      if (ses && !faltaAudio) { retomar(ses); return; }
       pintarFase();
     }, function () {
       if (!VISTA || VISTA.p.t !== nombre) return;
@@ -774,8 +789,8 @@
      Cada cambio de pantalla, cada respuesta y la salida de la página guardan en EST.ses[práctica] la fase, el ejercicio,
      la pregunta, las respuestas (con sus intentos), el orden barajado, la semilla, las marcas del reto y el borrador
      del campo. Al volver, el inicio ofrece «Continuar» (va a esa pregunta) o «Empezar de nuevo» (borra lo guardado).
-     «forma» (ítems por ejercicio) invalida lo guardado si la práctica cambió. En las pantallas completas (sopa,
-     crucigrama, parejas, clasifica, video) se vuelve al comienzo de esa pantalla. */
+     «forma» (ítems por ejercicio) invalida lo guardado si la práctica cambió. Desde AUD4-11 también se guarda lo
+     resuelto a medias en las pantallas completas (sopa, crucigrama, parejas, clasifica, video). */
   var FASES_RETOMABLES = ['repaso', 'ej', 'reto'];
   function formaDe(datos) { return (datos.ejercicios || []).map(nItems).join(','); }
   function guardarSesion() {
@@ -788,7 +803,14 @@
       fase: P.fase, ej: P.ej, item: P.item, cerrado: !!P.cerrado,
       pant: P.fase === 'ej' && (esPantalla(P.datos.ejercicios[P.ej]) || P.datos.ejercicios[P.ej].tipo === 'empareja'),
       res: P.res, sem: P.sem, ordenes: P.ordenes || null, marcas: P.marcas || [],
-      borrador: campo && campo.value ? campo.value : null
+      borrador: campo && campo.value ? campo.value : null,
+      /* AUD4-11: el estado completo de la respuesta: fichas puestas, intento usado, último error y su aviso,
+         y lo ya resuelto de las pantallas completas (parejas, sopa, crucigrama, clasifica, video) */
+      orden: P.fase === 'ej' && !P.cerrado ? P.orden || null : null,
+      intento: P.fase === 'ej' && !P.cerrado ? P.intento || 0 : 0,
+      ultimoMal: P.fase === 'ej' && !P.cerrado ? P.ultimoMal || null : null,
+      fbCasi: P.fase === 'ej' && !P.cerrado ? P.fbCasi || null : null,
+      pantalla: P.fase === 'ej' ? { emp: P.emp || null, sopa: P.sopa || null, cru: P.cru || null, cla: P.cla || null, vid: P.vid || null } : null
     };
     guardar();
   }
@@ -812,7 +834,7 @@
   function retomar(s) {
     P.fase = s.fase; P.ej = +s.ej || 0; P.item = +s.item || 0;
     P.res = s.res; P.sem = s.sem; P.ordenes = s.ordenes || null; P.marcas = s.marcas || [];
-    P.intento = 0; P.cerrado = false; P.orden = null; P.ultimoMal = null;
+    P.intento = 0; P.cerrado = false; P.orden = null; P.ultimoMal = null; P.fbCasi = null;
     P.emp = null; P.sopa = null; P.cru = null; P.vid = null; P.cla = null;
     if (P.fase === 'ej') {
       var e = P.datos.ejercicios[P.ej];
@@ -820,6 +842,10 @@
       else if (P.item >= itemsActivos(P.ej).length) P.item = 0;
       if (s.cerrado) { siguiente(); return; }   /* ya la había respondido: la siguiente */
       if (s.borrador) P.borrador = s.borrador;
+      /* AUD4-11: fichas, intento, último error y aviso; lo resuelto de una pantalla completa */
+      P.orden = s.orden || null; P.intento = +s.intento || 0; P.ultimoMal = s.ultimoMal || null; P.fbCasi = s.fbCasi || null;
+      var pa = s.pantalla || {};
+      if (esPantalla(e) || e.tipo === 'empareja') { P.emp = pa.emp || null; P.sopa = pa.sopa || null; P.cru = pa.cru || null; P.cla = pa.cla || null; P.vid = pa.vid || null; }
     }
     pintarFase(); enfocarTitulo();
   }
@@ -863,7 +889,7 @@
     }
     return h('div', { class: 'pr-pcab', 'data-nivel': nivel },
       h('div', { class: 'pr-pcab__fila' },
-        tema ? enlaceVolver(nombreTema(tema), { href: '?tema=' + tema + '&nivel=' + nivel, p: P.volver }) : enlaceVolver(t('tema.volver'), { href: '?', p: {} }),
+        P.volver.tema ? enlaceVolver(nombreTema(tema), { href: '?tema=' + tema + '&nivel=' + nivel, p: P.volver }) : enlaceVolver(t('tema.volver'), { href: '?nivel=' + nivel, p: P.volver }),
         h('span', { class: 'pr-pcab__titulo', lang: idiomaDe(nombre), text: tituloDe(nombre) }),
         h('span', { class: 'pr-nivel-tag', 'data-nivel': nivel, text: nivel })),
       P.fase !== 'inicio' && P.fase !== 'fin' && !P.cola ? bar : null);
@@ -1127,7 +1153,7 @@
 
   /* ---------- ejercicios ---------- */
   function irEjercicio(ej, item) {
-    P.fase = 'ej'; P.ej = ej; P.item = item; P.intento = 0; P.cerrado = false; P.orden = null; P.emp = null; P.sopa = null; P.cru = null; P.vid = null; P.cla = null;
+    P.fase = 'ej'; P.ej = ej; P.item = item; P.intento = 0; P.cerrado = false; P.orden = null; P.ultimoMal = null; P.fbCasi = null; P.emp = null; P.sopa = null; P.cru = null; P.vid = null; P.cla = null;
     pintarFase();
   }
   function totalItems(e) { return esPantalla(e) ? 1 : (e.items || []).length; }
@@ -1174,7 +1200,7 @@
     var e = P.datos.ejercicios[P.ej];
     var activos = itemsActivos(P.ej);
     if (!esPantalla(e) && P.item + 1 < activos.length) {
-      P.item++; P.intento = 0; P.cerrado = false; P.orden = null;
+      P.item++; P.intento = 0; P.cerrado = false; P.orden = null; P.ultimoMal = null; P.fbCasi = null;
       pintarFase();
       return;
     }
@@ -1242,6 +1268,18 @@
       pintarOrdena(ctx);
     }
     else { tarjeta.appendChild(h('p', { text: e.tipo })); acciones.appendChild(boton(t('b.siguiente'), 'pb--pri', siguiente, 'arrow-right', true)); }
+    /* AUD4-11: al volver (o al cambiar la lengua de apoyo) tras un primer error, se ve otra vez el aviso, en la lengua
+       actual, y la opción ya descartada sigue marcada; el intento gastado no se devuelve */
+    if (P.intento === 1 && P.fbCasi && !P.cerrado) {
+      var info = { correcta: P.fbCasi.correcta };
+      try { info.diag = diagnosticar(P.fbCasi.resp, it, P.fbCasi.correcta); } catch (er) { info.diag = ''; }
+      var norma = String(P.fbCasi.resp).trim().replace(/\s+/g, ' ').toLowerCase();
+      tarjeta.querySelectorAll('.pr-op').forEach(function (b) {
+        if (String(b.textContent).trim().replace(/\s+/g, ' ').toLowerCase() === norma) { b.classList.add('es-mal'); b.disabled = true; }
+      });
+      mostrarFb(ctx, 'casi', info);
+      var pb = acciones.querySelector('.pr-pista-btn'); if (pb) { pb.disabled = true; pb.style.visibility = 'hidden'; }
+    }
   }
 
   function frasePrompt(p, lengua, hueco) {
@@ -1412,7 +1450,7 @@
     /* Auditoría 2 (AUD-08): después de ver la solución y la explicación se puede volver a intentar (no cuenta a la primera) */
     if (!ok && !P.cola && esItemSimple(ctx)) {
       var otra = boton(t('b.otra_vez'), 'pb--ghost', function () {
-        P.intento = 0; P.cerrado = false; P.orden = null; P.ultimoMal = null;
+        P.intento = 0; P.cerrado = false; P.orden = null; P.ultimoMal = null; P.fbCasi = null;
         pintarFase();
       }, 'refresh-cw');
       otra.setAttribute('data-accion', 'reintentar-item');
@@ -1439,6 +1477,8 @@
     if (P.intento === 0) {
       registrar(P.ej, ctx.idx, false, resp, info.correcta, false);
       P.intento = 1;
+      P.fbCasi = { correcta: info.correcta, resp: String(resp == null ? '' : resp) };   /* AUD4-11: se recupera al volver */
+      guardarSesion();
       mostrarFb(ctx, 'casi', info);
       var pb = ctx.acciones.querySelector('.pr-pista-btn'); if (pb) { pb.disabled = true; pb.style.visibility = 'hidden'; }
       return false;
@@ -2867,7 +2907,8 @@
     var acciones = h('div', { class: 'pr-acciones' },
       enTarea ? null : boton(t('fin.enviar'), 'pb--pri pb--main', function () { enviar(estado, caja); }, 'send'),
       c.errores.length ? boton(t('fin.repetir'), 'pb--sec', repetirFallos, 'repeat-2') : null,
-      P.volver.tema ? boton(t('fin.volver', { t: nombreTema(P.volver.tema) }), 'pb--ghost', function () { ir(P.volver); }, 'arrow-left') : null,
+      P.volver.tema ? boton(t('fin.volver', { t: nombreTema(P.volver.tema) }), 'pb--ghost', function () { ir(P.volver); }, 'arrow-left')
+        : boton(t('tema.volver'), 'pb--ghost', function () { ir(P.volver); }, 'arrow-left'),
       copiarBtn);
     if (!enTarea) acciones.querySelector('.pb--pri').setAttribute('data-accion', 'enviar');
     cont.appendChild(h('section', { class: 'pr-fase pr-fin' },
@@ -2907,7 +2948,7 @@
     if (!main) return;
     D.documentElement.lang = AP === 'pt' ? 'pt-BR' : AP;
     pintarSelector();
-    W.addEventListener('popstate', function () { if (W.LA_PERFIL && W.LA_PERFIL.activo()) return; pintar(params()); });
+    W.addEventListener('popstate', function () { if (W.LA_PERFIL && W.LA_PERFIL.activo()) return; recordarPos(); pintar(params()); });
     /* Enter fuera de un campo: avanza si ya hay respuesta */
     D.addEventListener('keydown', function (ev) {
       if (ev.key !== 'Enter' || !P || P.fase !== 'ej' || !P.cerrado) return;

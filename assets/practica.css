@@ -1036,3 +1036,23 @@ body.pr-v2 .pr-cru__pista .pr-cru__num { width: 22px; min-width: 22px; height: 2
   body.pr-v2:has(.pr-practica > .pr-fase[data-tipo]) .pr-pie,
   body.pr-v2:has(.pr-practica > .pr-reto) .pr-pie { display: none; }
 }
+
+/* Cuarta auditoría (AUD4-09): la cuadrícula de temáticas se ajusta a cuántas hay, sin columnas vacías.
+   1: tarjeta compacta · 2: dos columnas · 3: tres · 4: cuatro · 5: cinco si caben, si no 3 + 2 centradas · 6: dos filas de tres.
+   En celular y tableta, la cuadrícula automática de siempre. */
+.pr-temas[data-n="1"] { grid-template-columns: minmax(0, 340px); }
+@media (min-width: 900px) {
+  .pr-temas[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pr-temas[data-n="2"] .pr-tema__foto { aspect-ratio: 16 / 7; }
+  .pr-temas[data-n="3"], .pr-temas[data-n="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pr-temas[data-n="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pr-temas[data-n="4"] .pr-tema__nombre { font-size: 22px; }
+  .pr-temas[data-n="5"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .pr-temas[data-n="5"] > li { grid-column: span 2; }
+  .pr-temas[data-n="5"] > li:nth-child(4) { grid-column: 2 / span 2; }
+}
+@media (min-width: 1240px) {
+  .pr-temas[data-n="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .pr-temas[data-n="5"] > li, .pr-temas[data-n="5"] > li:nth-child(4) { grid-column: auto; }
+  .pr-temas[data-n="5"] .pr-tema__nombre { font-size: 21px; }
+}
