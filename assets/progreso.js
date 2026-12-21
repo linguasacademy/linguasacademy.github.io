@@ -217,6 +217,7 @@
          → redes a debate (creo / no creo que + subjuntivo presente) → la reseña (me gustó que + imperfecto de subjuntivo)
          → fue de chiripa (si + hubiera + participio, la forma más compleja).
      C1  una lengua, muchas voces (reconocer variedades: receptiva) → presentar un proyecto (monólogo con marcadores)
+         → estaba perdida (conjeturas con subjuntivo y futuro/condicional de probabilidad, sobre un caso real)
          → mediar entre vecinos (reformular y proponer con subjuntivo en interacción: la más exigente).
      C2  frases hechas (léxico y registro) → qué maravilla (la ironía juega con esas expresiones y con como si / ni que)
          → argumentar con matices (escrito argumentativo que lo reúne todo).
@@ -226,7 +227,7 @@
     'a2-los-juegos-de-antes': 'G14', 'a2-me-lo-prestas': 'G18', 'a2-este-bus-me-sirve': 'S10', 'a2-en-el-medico': 'S11',
     'b1-asi-se-prepara': 'G28', 'b1-para-donde-va': 'G29', 'b1-la-entrevista': 'S19', 'b1-ya-supiste': 'S24',
     'b2-fue-de-chiripa': 'G34', 'b2-redes-a-debate': 'S26', 'b2-la-resena': 'S27', 'b2-se-estima-que': 'S30',
-    'c1-una-lengua-muchas-voces': 'G46', 'c1-presentar-un-proyecto': 'S31', 'c1-mediar-entre-vecinos': 'S32',
+    'c1-una-lengua-muchas-voces': 'G46', 'c1-estaba-perdida': 'G42', 'c1-presentar-un-proyecto': 'S31', 'c1-mediar-entre-vecinos': 'S32',
     'c2-que-maravilla': 'G41', 'c2-frases-hechas': 'G44', 'c2-argumentar-con-matices': 'S33'
   };
   var ORDEN = [
@@ -235,7 +236,7 @@
     'a2-en-el-medico', 'a2-este-bus-me-sirve', 'a2-me-lo-prestas', 'a2-los-juegos-de-antes',
     'b1-asi-se-prepara', 'b1-para-donde-va', 'b1-la-entrevista', 'b1-ya-supiste',
     'b2-se-estima-que', 'b2-redes-a-debate', 'b2-la-resena', 'b2-fue-de-chiripa',
-    'c1-una-lengua-muchas-voces', 'c1-presentar-un-proyecto', 'c1-mediar-entre-vecinos',
+    'c1-una-lengua-muchas-voces', 'c1-presentar-un-proyecto', 'c1-estaba-perdida', 'c1-mediar-entre-vecinos',
     'c2-frases-hechas', 'c2-que-maravilla', 'c2-argumentar-con-matices'
   ];
   var PRERREQ = {
