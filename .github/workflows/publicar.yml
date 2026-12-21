@@ -73,7 +73,7 @@ jobs:
         run: |
           python3 herramientas/versionar.py _site
           python3 herramientas/versionar.py _site --comprobar
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
