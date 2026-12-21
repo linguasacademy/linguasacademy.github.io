@@ -189,3 +189,8 @@ body.alumno .solo-profe{display:none!important}
  .op::after,.tile::after,.marca-si::after,.comp::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:calc(100% + 6px);transform:translate(-50%,-50%)}
  .pto::after,.mas::after,.menos::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
 }
+/* AUD5-10 (21-dic): en el celular el marcador del juego pasa a dos líneas si no cabe (antes se cortaba el botón «−») */
+@media (max-width:560px){ .marcador{flex-wrap:wrap;gap:8px 12px} }
+/* AUD5-10: filas «pregunta + opciones» (.quien) en el celular: la pregunta arriba y las opciones debajo, como ya se hace con .sn */
+@media (max-width:560px){ .quien{grid-template-columns:repeat(3,auto) !important;justify-content:start} .quien>span,.quien>.ops{grid-column:1/-1} .quien .ops{flex-wrap:wrap} }
+@media (max-width:560px){ .dpal .tiles{flex-wrap:wrap} .dpal .pag{padding:20px 16px} }
