@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "a1-que-te-gusta-hacer",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "V51CqYBKeX6PcMOM8Z71yIyPgJmKPVVJhYnGucdYcMvBzP/Qp4/kEqQi3Rz2hBDSRwlHBIPAs5g0vgZVlEDl6j/0RniIAcyDeicCQJ3JPwlQxRy5qb/G05rzC5g+r9ocllcop+Gwoix0r4OhhvOcxxNV4LkwYqtoaXVjzh9sQu7WtQ+blNgU3usVCdjeyoQCxYxDeeoQ90w/00RHd5OTl+Opp/kBiVUb1ecXktQvQA/p6mgKB+WOUJ7KsDk/6wHa92p4K9clcdKtwtI6xX+iV4s2qKziItymcZNqPrV5Vnb8w71I8Ztg+Ph1TndcJrL7sPKvPyw0LNtKLUwhiC8YE4uYrK+tb8TeyjyRmCUiLS0TDAzmyLUA4jsX3XvmT2o6Ww59TiHsmXvbcD8Eby5stc0nORv/qLKuSMHIEJehiBBCXBQGrNG9FMFT0+OipY8nSFddHsHo2SemDW9varfMspbdL4YLA5GapAcwFj8MlrotkJXpGiF6T84dkuzbu4meEwz7yaqEFCycU/3VbmcGFoT3NGv8JCgEAQNBHecwDiJ8GD6o0hmEbeHNSoL+UyViSTjtgXEQfUkaJvYPvW+ZEwe6TehscndUh1dfseGe1Yd+i5kXn/7X3Un3tBSCDTGbt3gfe8y68dNUX1grsL4IY9ZcjVDDGZFyg7yND4xQXsA=",
+ "bin_sha256": "2593ce607ef3498e42c284d49a774524fc9a8693fe8671101d47fde71050c5e6"
+}
