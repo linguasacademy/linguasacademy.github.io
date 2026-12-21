@@ -402,7 +402,7 @@
       'aria-label': T('esp3.al.verPend_aria', { nombre: nombreA }) }, h('span', { text: T('esp3.revisar') }));
     else {
       const sug = sugerir(a, {}, true).tablero;
-      if (sug) accion = h('a.btn.btn--secondary.btn--sm', { href: 'tableros.html#t-' + sug,
+      if (sug) accion = h('a.btn.btn--secondary.btn--sm', { href: sug + '.html?con=' + encodeURIComponent(a.uid), 'data-al-preparar': sug,
         'aria-label': T('esp3.al.preparar_aria', { tablero: tituloDe(sug), nombre: nombreA }) }, h('span', { text: T('esp3.preparar') }));
     }
     const va = tb && tb.paso && tb.de ? Math.min(tb.paso, tb.de) : 0;
@@ -678,13 +678,15 @@
         h('li', null, h('a', { href: '#estudiantes', 'data-fi-volver': '', onclick: ev => { ev.preventDefault(); verFicha(null, true); } }, ico('arrow-left'), h('span', { text: T('esp.tab.estudiantes') }))),
         h('li', null, h('span', { text: a.nombre || '—' })),
         h('li', { 'aria-current': 'page' }, h('span', { text: T('esp2.ft.' + fichaTab) }))));
-    /* acción principal según el momento: seguir la clase, revisar lo entregado o preparar la próxima */
+    /* acción principal según el momento: seguir la clase, revisar lo entregado o preparar la próxima.
+       «Preparar clase» abre el tablero sugerido ya vinculado a este estudiante (?con=), que deja listo su enlace de tarea
+       (Arley, 21-dic: antes llevaba al catálogo y había que elegir al estudiante otra vez). */
     const curso = enCurso(uid), pend = tareasDe(uid).filter(x => x.entregada && !hayComentario(x)).sort((x, y) => (x.fecha || 0) - (y.fecha || 0));
     const sug = sugerir(a, d, true);
     const principal = curso ? h('a.btn.btn--primary.btn--sm', { href: curso.tablero + '.html?con=' + encodeURIComponent(uid), 'data-fi-principal': 'continuar' }, ico('play'), h('span', { text: T('esp2.continuarClase') }))
       : ficha && ficha.uid === uid && ficha.notas && ficha.notas.prep && ficha.notas.prep.tablero ? h('a.btn.btn--primary.btn--sm', { href: ficha.notas.prep.tablero + '.html?con=' + encodeURIComponent(uid), 'data-fi-principal': 'preparada' }, ico('play'), h('span', { text: T('esp3.prep.comenzar') }))
       : pend.length ? h('a.btn.btn--primary.btn--sm', { href: '#t=' + encodeURIComponent(pend[0].tarea), 'data-fi-principal': 'revisar' }, ico('clipboard-check'), h('span', { text: T('esp3.revisarEntregas') }))
-        : sug.tablero ? h('a.btn.btn--primary.btn--sm', { href: 'tableros.html#t-' + sug.tablero, 'data-fi-principal': 'preparar' }, h('span', { text: T('esp3.prepararClase') })) : null;
+        : sug.tablero ? h('a.btn.btn--primary.btn--sm', { href: sug.tablero + '.html?con=' + encodeURIComponent(uid), 'data-fi-principal': 'preparar' }, h('span', { text: T('esp3.prepararClase') })) : null;
     const ultAct = ultimaActividad(uid);
     const meta = [a.idioma ? may(T('cat.idioma.' + a.idioma)) : null, a.lm ? T('esp3.lm', { lm: a.lm }) : null].filter(Boolean);
     const cab = h('header.fi__cab', null,

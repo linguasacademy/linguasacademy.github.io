@@ -355,8 +355,16 @@ def ficha(browser, base):
     encima = page.evaluate("""() => { const b = [...document.querySelectorAll('button')].find(x => x.getAttribute('aria-label') === 'Ver la ficha de Bruno');
         const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!e && b.contains(e); }""")
     assert encima, "la lista no recibe clics tras editar"
+    # «Preparar» de la lista abre el tablero ya vinculado al estudiante (?con=<uid>), nunca el catálogo
+    malos = page.evaluate("""() => [...document.querySelectorAll('[data-al-preparar], [data-fi-principal="preparar"]')]
+        .map(x => x.getAttribute('href')).filter(h => !/\\.html\\?con=/.test(h))""")
+    assert not malos, malos
     boton.click()
     expect(page.locator("[data-ficha] h2").first).to_have_text("Bruno")
+    prep = page.locator('[data-fi-principal="preparar"]')
+    if prep.count():
+        assert "?con=est2" in prep.get_attribute("href"), prep.get_attribute("href")
+    print("preparar:", page.locator("[data-al-preparar]").count(), prep.count())
     ctx.close()
 
     ctx = tn.contexto(browser, base, PROFE, ancho=390, alto=844, movil=True)
