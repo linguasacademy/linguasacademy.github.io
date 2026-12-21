@@ -76,11 +76,11 @@ body.portada > main { width: 100%; max-width: none; margin: 0; border: 0; box-sh
 @media (max-width: 639px) {
   body.portada { --barra: 60px; --nav: 60px; }
   html:not([data-sesion]) .portada .nav__entrar { display: inline-flex !important; } .portada .nav__entrar { min-height: 40px; padding: 0 14px; font-size: 15px; }
-  .portada .brand span { font-size: 17px; }
+  .portada .brand span { display: none; }
   .portada .nav .wrap { gap: 10px; }
   .portada .nav__actions { gap: 8px; }
 }
-@media (max-width: 379px) { .portada .brand span { display: none; } }
+
 
 /* el pie va a lo ancho, sin la mesa oscura alrededor */
 body.portada > .pie { width: 100%; max-width: none; margin: 0; }
