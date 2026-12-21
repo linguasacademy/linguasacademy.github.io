@@ -47,7 +47,14 @@
       rub_n3: 'Logrado',
       com_escrito: 'Tu profe sobre tu escritura',
       com_oral: 'Tu profe sobre tu expresión oral',
+      app_titulo: 'Abre tu clase en el navegador',
       app_aviso: 'Estás dentro de otra aplicación (Instagram, Facebook, TikTok…). Ahí Google no deja entrar. Copia el enlace y ábrelo en Chrome o Safari.',
+      app_reintentar: 'Volver a intentar',
+      app_como: 'Cómo abrirlo en el navegador',
+      app_paso1: 'Toca el menú de la aplicación (los tres puntos ⋯ o ⋮, arriba o abajo).',
+      app_paso2: 'Elige «Abrir en el navegador», «Abrir en Chrome» o «Abrir en Safari».',
+      app_paso3: 'Si no aparece esa opción, copia el enlace, abre Chrome o Safari y pégalo en la barra de direcciones.',
+      bloqueada: 'Tu navegador bloqueó la ventana de Google. Pulsa otra vez el botón; si vuelve a pasar, permite las ventanas emergentes para esta página.',
       app_copiar: 'Copiar el enlace',
       app_copiado: 'Enlace copiado. Pégalo en Chrome o Safari.',
       enl_otra: 'Tu cuenta ya está unida a otra ficha de {profe}. Pídele que te dé un solo enlace.',
@@ -57,6 +64,9 @@
       hola: 'Hola, {nombre}',
       tu_profe: 'Tu profe: {nombre}',
       proxima: 'Tu próxima clase',
+      vivo_titulo: 'Tu clase está abierta',
+      vivo_texto: '{tablero} con {profe}. Tu profe ya abrió la sala.',
+      vivo_entrar: 'Entrar a la clase',
       con: 'con {profe}',
       entrar: 'Entrar a la clase',
       siguientes: 'Después',
@@ -228,7 +238,14 @@
       rub_n3: 'Achieved',
       com_escrito: 'Your teacher on your writing',
       com_oral: 'Your teacher on your speaking',
+      app_titulo: 'Open your lesson in the browser',
       app_aviso: 'You are inside another app (Instagram, Facebook, TikTok…). Google sign-in does not work there. Copy the link and open it in Chrome or Safari.',
+      app_reintentar: 'Try again',
+      app_como: 'How to open it in the browser',
+      app_paso1: 'Tap the app menu (the three dots ⋯ or ⋮, at the top or bottom).',
+      app_paso2: 'Choose “Open in browser”, “Open in Chrome” or “Open in Safari”.',
+      app_paso3: 'If that option is not there, copy the link, open Chrome or Safari and paste it in the address bar.',
+      bloqueada: 'Your browser blocked the Google window. Press the button again; if it happens again, allow pop-ups for this page.',
       app_copiar: 'Copy the link',
       app_copiado: 'Link copied. Paste it in Chrome or Safari.',
       enl_otra: 'Your account is already linked to another record of {profe}. Ask them for a single link.',
@@ -283,6 +300,9 @@
       hola: 'Hi, {nombre}',
       tu_profe: 'Your teacher: {nombre}',
       proxima: 'Your next lesson',
+      vivo_titulo: 'Your lesson is open',
+      vivo_texto: '{tablero} with {profe}. Your teacher has opened the room.',
+      vivo_entrar: 'Join the lesson',
       con: 'with {profe}',
       entrar: 'Join the lesson',
       siguientes: 'After that',
@@ -409,7 +429,14 @@
       rub_n3: 'Conseguiu',
       com_escrito: 'Seu professor sobre a sua escrita',
       com_oral: 'Seu professor sobre a sua fala',
+      app_titulo: 'Abra sua aula no navegador',
       app_aviso: 'Você está dentro de outro aplicativo (Instagram, Facebook, TikTok…). Ali o Google não deixa entrar. Copie o link e abra no Chrome ou no Safari.',
+      app_reintentar: 'Tentar de novo',
+      app_como: 'Como abrir no navegador',
+      app_paso1: 'Toque no menu do aplicativo (os três pontos ⋯ ou ⋮, em cima ou embaixo).',
+      app_paso2: 'Escolha “Abrir no navegador”, “Abrir no Chrome” ou “Abrir no Safari”.',
+      app_paso3: 'Se essa opção não aparecer, copie o link, abra o Chrome ou o Safari e cole na barra de endereço.',
+      bloqueada: 'Seu navegador bloqueou a janela do Google. Toque no botão de novo; se acontecer outra vez, permita janelas pop-up para esta página.',
       app_copiar: 'Copiar o link',
       app_copiado: 'Link copiado. Cole no Chrome ou no Safari.',
       enl_otra: 'Sua conta já está unida a outra ficha de {profe}. Peça um link só.',
@@ -464,6 +491,9 @@
       hola: 'Olá, {nombre}',
       tu_profe: 'Seu professor: {nombre}',
       proxima: 'Sua próxima aula',
+      vivo_titulo: 'Sua aula está aberta',
+      vivo_texto: '{tablero} com {profe}. Seu professor já abriu a sala.',
+      vivo_entrar: 'Entrar na aula',
       con: 'com {profe}',
       entrar: 'Entrar na aula',
       siguientes: 'Depois',
@@ -595,7 +625,7 @@
     if (t1) { t1.tabIndex = -1; t1.focus({ preventScroll: true }); }
   }
   function soltar() {
-    activo = false; pintarVista = null; ponerPista(null);
+    activo = false; pintarVista = null; ponerPista(null); soltarOyentes(); firma = '';
     rotularEnlace();
     main.textContent = '';
     if (W.LinguasPractica) W.LinguasPractica.pintar();
@@ -609,20 +639,33 @@
       h('h1.pr-h1', { text: t('error') }),
       h('p', null, h('button.pb.pb--pri', { type: 'button', text: t('reintentar'), onclick: reintento })))));
   }
+  /* Auditoría de acceso 4.4: solo un permiso negado quiere decir «no existe / no es tuyo»; cualquier otro fallo de lectura
+     sube como error (vista «No se pudo cargar» + «Volver a intentarlo»), nunca como invitación vencida o cuenta sin vincular */
+  const soloNegado = valor => e => { if (/permission/i.test((e && (e.code || e.message)) || '')) return valor; throw e; };
+  const leerUna = (ref, ms = 15000) => Promise.race([ref.once('value'),
+    new Promise((ok, ko) => setTimeout(() => ko(new Error('sin-conexion')), ms))]);
   const sinInvita = () => { try { history.replaceState(null, '', location.pathname); } catch (e) {} };
 
   /* Navegadores dentro de otras apps (Instagram, Facebook, TikTok, vistas web de Android): Google no deja entrar
      ahí (error disallowed_useragent en su propia página, que la nuestra no ve). Se avisa antes de intentarlo. */
   const EN_APP = /FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly|Snapchat|Pinterest|; wv\)/i.test(navigator.userAgent || '');
-  function avisoApp() {
-    if (!EN_APP) return null;
+  /* Auditoría de acceso 4.3: solo si hay una incompatibilidad real (vista web de otra app detectada, o Firebase dice que
+     este navegador no sirve para entrar). Copiar enlace, Volver a intentar y los pasos para abrirlo en el navegador. */
+  function avisoApp(forzar) {
+    if (!EN_APP && !forzar) return null;
     const nota = h('p.perfil__app-ok', { role: 'status' });
     return h('div.perfil__app', { 'data-en-app': '' },
+      h('p', null, h('b', { text: t('app_titulo') })),
       h('p', { text: t('app_aviso') }),
-      h('button.pb.pb--sec', { type: 'button', text: t('app_copiar'), onclick: () => {
-        const url = location.href;
-        (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => { nota.textContent = t('app_copiado'); }, () => { nota.textContent = url; });
-      } }), nota);
+      h('div.perfil__acc', null,
+        h('button.pb.pb--pri', { type: 'button', 'data-app-copiar': '', text: t('app_copiar'), onclick: () => {
+          const url = location.href;
+          (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => { nota.textContent = t('app_copiado'); }, () => { nota.textContent = url; });
+        } }),
+        h('button.pb.pb--sec', { type: 'button', 'data-app-reintentar': '', text: t('app_reintentar'), onclick: () => location.reload() })),
+      nota,
+      h('details', null, h('summary', { text: t('app_como') }),
+        h('ol', null, ['app_paso1', 'app_paso2', 'app_paso3'].map(k => h('li', { text: t(k) })))));
   }
   /* Si Google tuvo que usar la redirección (ventana bloqueada, frecuente en celulares), al volver se termina
      sola la unión que el estudiante ya había pedido: antes tenía que pulsar otra vez y creía que había fallado */
@@ -639,10 +682,10 @@
     const F = await W.LA.app();
     const errG = await volvioDeGoogle(F);
     const u = await W.LA.usuario();
-    const inv = /^[0-9a-z]{12}$/.test(INVITA) ? await F.db.ref('invitaciones/' + INVITA).once('value').then(s => s.val()).catch(() => null) : null;
+    const inv = /^[0-9a-z]{12}$/.test(INVITA) ? await leerUna(F.db.ref('invitaciones/' + INVITA)).then(s => s.val()).catch(soloNegado(null)) : null;
     if (!inv || !inv.profe) return vencida(u);
     const conCuenta = !!u && !u.isAnonymous;
-    if (conCuenta && await F.db.ref('alumnos/' + inv.profe + '/' + u.uid).once('value').then(s => s.exists()).catch(() => false)) {
+    if (conCuenta && await leerUna(F.db.ref('alumnos/' + inv.profe + '/' + u.uid)).then(s => s.exists()).catch(soloNegado(false))) {
       await W.LA_ESPACIO.unirse(INVITA);
       sinInvita();
       return perfil();
@@ -687,7 +730,7 @@
     const errG = await volvioDeGoogle(F);
     let u = await W.LA.usuario();
     if (!u) { await F.auth.signInAnonymously().catch(() => null); u = await W.LA.usuario(); }
-    const en = /^[0-9a-z]{16}$/.test(ENLACE) ? await F.db.ref('enlaces/' + ENLACE).once('value').then(s => s.val()).catch(() => null) : null;
+    const en = /^[0-9a-z]{16}$/.test(ENLACE) ? await leerUna(F.db.ref('enlaces/' + ENLACE)).then(s => s.val()).catch(soloNegado(null)) : null;
     if (!en || !en.profe) {
       return poner(() => main.append(h('section.pr-wrap.pr-col.perfil', null,
         h('h1.pr-h1', { text: t('enl_vencido') }),
@@ -737,7 +780,7 @@
   let aviso = '';
   async function vencida(u) {
     if (u === undefined) u = await W.LA.usuario().catch(() => null);
-    if (u && !u.isAnonymous && await W.LA_ESPACIO.miPerfil().catch(() => null)) {
+    if (u && !u.isAnonymous && await W.LA_ESPACIO.miPerfil()) {
       aviso = t('aviso_vencida'); sinInvita();
       return perfil();
     }
@@ -753,14 +796,77 @@
     const p = await W.LA_ESPACIO.miPerfil();
     if (!p) return PEDIR ? vistaSinPerfil() : soltar();
     ponerPista(u.uid);
+    await completar(p);
+    poner(() => vistaPerfil(p));
+    firma = firmaDe(p);
+    vigilar(u.uid, p);
+  }
+  async function completar(p) {
     const [agenda, tareas, enCurso, repaso] = await Promise.all([W.LA_ESPACIO.miAgenda(), W.LA_ESPACIO.misTareas(),
       W.LA_ESPACIO.miAvance().catch(() => []), W.LA_ESPACIO.miRepaso ? W.LA_ESPACIO.miRepaso().catch(() => ({})) : {}]);
     Object.assign(p, { agenda, tareas, enCurso, repaso });
     /* las frases de «lo que ya manejas» salen de la práctica de cada tablero visto */
     const pr = W.LA_PROGRESO ? W.LA_PROGRESO.calcular({ agenda, tareas, catalogo: W.CATALOGO || [], ahora: Date.now() }) : null;
     if (pr) await Promise.all(pr.vistos.filter(conPractica).map(cargarPractica));
-    poner(() => vistaPerfil(p));
+    return p;
   }
+
+  /* ---------- Auditoría de acceso 5.3: el perfil se pone al día solo ----------
+     Escucha lo que cambia cuando el profe abre o cierra la sala (clasesDe, clases/<p>/<id>/sala, salas/<id>/cerrada), deja o
+     archiva una tarea (tareasDe, tareasPara) o publica una corrección (tareas/<cod>/comentario), y vuelve a leer al volver a
+     la pestaña. Solo se repinta si algo cambió de verdad, sin mover el foco ni la altura de la página, y nunca mientras el
+     estudiante escribe o hace el repaso (queda pendiente para cuando termine). Si la lectura falla, se conserva lo que se ve. */
+  let firma = '', oyentes = [], pendienteAlDia = false, temporizadorAlDia = null, alDiaEnCurso = false;
+  const firmaDe = p => JSON.stringify([p.nombre, (p.profes || []).map(x => x.uid + x.ficha),
+    (p.agenda || []).map(c => [c.id, c.tablero, c.inicio, c.hecha, c.sala, c.salaAbierta]),
+    (p.tareas || []).map(x => [x.tarea, x.entregada, x.comentario ? x.comentario.fecha || 1 : 0, x.aciertos])]);
+  function soltarOyentes() { oyentes.forEach(off => { try { off(); } catch (e) {} }); oyentes = []; }
+  async function vigilar(uid, p) {
+    soltarOyentes();
+    let F; try { F = await W.LA.app(); } catch (e) { return; }
+    const oir = ruta => {
+      const ref = F.db.ref(ruta);
+      let primera = true;
+      const cb = () => { if (primera) { primera = false; return; } alDia(); };
+      ref.on('value', cb, () => {});
+      oyentes.push(() => ref.off('value', cb));
+    };
+    oir('tareasDe/' + uid);
+    (p.profes || []).forEach(x => {
+      oir('clasesDe/' + x.ficha + '/' + x.uid);
+      if (x.ficha !== uid) oir('tareasPara/' + x.uid + '/' + x.ficha);
+    });
+    const ahora = Date.now();
+    (p.agenda || []).filter(c => c.profe && c.id && (c.salaAbierta || Math.abs(ahora - (c.inicio || 0)) < 12 * 3600 * 1000))
+      .forEach(c => { oir('clases/' + c.profe + '/' + c.id + '/sala'); if (c.sala) oir('salas/' + c.sala + '/cerrada'); });
+    (p.tareas || []).filter(x => x.entregada && !x.comentario).slice(0, 20).forEach(x => oir('tareas/' + x.tarea + '/comentario'));
+  }
+  function alDia() { clearTimeout(temporizadorAlDia); temporizadorAlDia = setTimeout(ponerAlDia, 700); }
+  const escribiendo = () => { const a = D.activeElement; return !!(a && main && main.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
+  async function ponerAlDia() {
+    if (!activo || !main || alDiaEnCurso) return;
+    if (D.visibilityState === 'hidden' || escribiendo() || vista === 'repaso') { pendienteAlDia = true; return; }
+    pendienteAlDia = false; alDiaEnCurso = true;
+    try {
+      const u = await W.LA.usuario();
+      if (!u || u.isAnonymous) return;
+      const p = await W.LA_ESPACIO.miPerfil();
+      if (!p) return;
+      await completar(p);
+      const f = firmaDe(p);
+      if (f === firma || !activo || escribiendo() || vista === 'repaso') return;
+      firma = f;
+      const y = W.scrollY, enMain = main.contains(D.activeElement);
+      pintarVista = () => vistaPerfil(p);
+      main.textContent = ''; pintarVista();
+      W.scrollTo(0, y);
+      if (enMain) { const t1 = main.querySelector('h1'); if (t1) { t1.tabIndex = -1; t1.focus({ preventScroll: true }); } }
+      vigilar(u.uid, p);
+    } catch (e) { console.warn(e); }
+    finally { alDiaEnCurso = false; }
+  }
+  D.addEventListener('visibilitychange', () => { if (D.visibilityState === 'visible' && firma) alDia(); });
+  D.addEventListener('focusout', () => { if (pendienteAlDia) setTimeout(() => { if (pendienteAlDia && !escribiendo()) alDia(); }, 300); });
   /* practica/datos/<n>.js define window.PRACTICA[n]; si no llega en 8 s, el panel sigue sin esas frases */
   function cargarPractica(n) {
     if (W.PRACTICA && W.PRACTICA[n]) return Promise.resolve();
@@ -781,12 +887,14 @@
   const EN_CURSO = 2 * 3600 * 1000;   /* una clase empezada hace menos de 2 h sigue siendo «la próxima» */
   let dejando = null;                 /* uid del profe con la confirmación de «Dejar» abierta */
 
+  /* La clase con la sala abierta va arriba, en su bloque; su tarjeta no repite «Entrar» */
+  let vivaActual = null;
   function clase(c, grande) {
     return h(grande ? 'div.pf__proxima' : 'li.pf__clase', grande ? { 'data-pf-proxima': '' } : null,
       h('span.pf__cuando', { text: cuando(c) }),
       h('span.pf__tablero', { lang: lenguaDe(c.tablero), text: titulo(c.tablero) }),
       h('span.pf__con', { text: t('con', { profe: c.nombreProfe || '—' }) }),
-      c.sala ? h('a.pb.pb--pri.pf__entrar', { href: c.tablero + '.html?sala=' + c.sala, text: t('entrar') }) : null);
+      c.sala && c.salaAbierta && c !== vivaActual ? h('a.pb.pb--pri.pf__entrar', { href: c.tablero + '.html?sala=' + c.sala, text: t('entrar') }) : null);
   }
   function seccion(titulo, attr, cuerpo) {
     return h('section.pf__sec', { [attr]: '' }, h('h2.pf__h', { text: titulo }), cuerpo);
@@ -797,7 +905,14 @@
       btn = h('button.pb.pb--pri.perfil__google', { type: 'button', onclick: async () => {
         btn.disabled = true; estado.textContent = '';
         try { await W.LA.conGoogle(); await perfil(); }
-        catch (e) { btn.disabled = false; console.warn(e); estado.textContent = W.LA.motivo ? W.LA.motivo(e) : t('error'); }
+        catch (e) {
+          btn.disabled = false; console.warn(e);
+          const c = (e && e.code) || '';
+          if (/operation-not-supported-in-this-environment|web-storage-unsupported/.test(c) && !main.querySelector('[data-en-app]')) {
+            estado.textContent = ''; btn.closest('.perfil__acc').before(avisoApp(true)); return;
+          }
+          estado.textContent = /popup-blocked/.test(c) ? t('bloqueada') : W.LA.motivo ? W.LA.motivo(e) : t('error');
+        }
       } });
       btn.insertAdjacentHTML('afterbegin', GOOGLE);
       btn.append(h('span', { text: t('entrar_google') }));
@@ -862,6 +977,7 @@
     if (v === 'repaso' && vista !== 'repaso') sesionRep = null;
     if (v !== 'repaso') repTarea = null;
     vista = v;
+    if (pendienteAlDia && v !== 'repaso') alDia();
     if (empujar) { try { history.pushState({ pf: v }, '', urlVista(v)); } catch (e) {} }
     if (activo && pintarVista) { main.textContent = ''; pintarVista(); const t1 = main.querySelector('h1'); if (t1) { t1.tabIndex = -1; t1.focus({ preventScroll: true }); } W.scrollTo(0, 0); }
     rotularEnlace();
@@ -1060,7 +1176,12 @@
          Cada bloque solo aparece si tiene algo. */
       let ultP = null; try { const ep = JSON.parse(localStorage.getItem('la-practica') || '{}'); const u = ep && ep.ult && ep.ult.t; const r = u && ep.p && ep.p[u];
         if (u && conPractica(u) && !(r && r.estado === 'hecho') && !pend.some(x => x.tablero === u)) ultP = u; } catch (e) {}
+      /* Auditoría de acceso 5.1/5.3: la clase con la sala abierta va primero, con «Entrar a la clase»; se va al cerrarla */
+      const viva = vivaActual = (p.agenda || []).filter(x => x.sala && x.salaAbierta).sort((a, b) => (b.inicio || 0) - (a.inicio || 0))[0] || null;
       const bloques = [
+        viva ? bloque('envivo', t('vivo_titulo'),
+          h('p.pr-muted', { text: t('vivo_texto', { tablero: titulo(viva.tablero), profe: viva.nombreProfe || '—' }) }),
+          h('div.perfil__acc', null, h('a.pb.pb--pri', { href: viva.tablero + '.html?sala=' + viva.sala, 'data-pf-entrar-sala': viva.sala, text: t('vivo_entrar') }))) : null,
         ultP ? bloque('seguirPractica', t('ini_seguirP'),
           h('div.pf__curso', null, h('span.pf__curso-t', { lang: lenguaDe(ultP), text: titulo(ultP) + (CAT[ultP] ? ' · ' + CAT[ultP].nivel : '') }),
             h('div.perfil__acc', null, h('a.pb.pb--pri', { href: 'estudiantes.html?t=' + ultP, 'data-pf-seguir': ultP, text: t('ini_seguirBtn') })))) : null,

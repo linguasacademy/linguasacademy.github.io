@@ -480,53 +480,72 @@
     return r;
   }
 
+  /* Auditoría de acceso 4.4 (21-dic): del lado del estudiante, una lectura que falla NO es «no hay nada». Solo un permiso
+     negado significa «no está vinculado / ya no lo está»; cualquier otro fallo, o no tener respuesta en 15 s (sin red, la
+     lectura espera), sube como error 'sin-conexion' para que el perfil ofrezca reintentar y nunca diga «sin vincular». */
+  const leerE = (f, ruta, ms = 15000) => Promise.race([leer(f, ruta),
+    new Promise((ok, ko) => setTimeout(() => ko(new Error('sin-conexion')), ms))]);
+  const oNulo = e => { if (denegado(e)) return null; throw e; };
   /* Sus profes, con la ficha que tiene con cada uno: la unida por enlace (cuentaEn) o su propio uid */
   async function misProfes(f, uid, est) {
-    const unidas = await leer(f, 'cuentaEn/' + uid).catch(() => null) || {};
+    const unidas = await leerE(f, 'cuentaEn/' + uid).catch(oNulo) || {};
     const l = await Promise.all(Object.entries((est && est.profes) || {}).map(async ([p, v]) => {
       const nombre = typeof v === 'string' ? v : '';
       if (unidas[p]) return { uid: p, nombre, ficha: unidas[p] };
-      return (await leer(f, 'alumnos/' + p + '/' + uid).catch(() => null)) ? { uid: p, nombre, ficha: uid } : null;
+      return (await leerE(f, 'alumnos/' + p + '/' + uid).catch(oNulo)) ? { uid: p, nombre, ficha: uid } : null;
     }));
     return ordenar(l.filter(Boolean), 'nombre');
   }
   async function miPerfil() {
     const { f, uid } = await yo();
-    const est = await leer(f, 'estudiantes/' + uid).catch(() => null);
+    const est = await leerE(f, 'estudiantes/' + uid).catch(oNulo);
     if (!est) return null;
     return { nombre: est.nombre || '', profes: await misProfes(f, uid, est) };
   }
   /* Sus clases con los profes que lo siguen teniendo, ordenadas por inicio */
   async function miAgenda() {
     const { f, uid } = await yo();
-    const est = await leer(f, 'estudiantes/' + uid).catch(() => null);
+    const est = await leerE(f, 'estudiantes/' + uid).catch(oNulo);
     const profes = await misProfes(f, uid, est);
     const l = [];
     await Promise.all(profes.map(async p => {
-      const ids = await leer(f, 'clasesDe/' + p.ficha + '/' + p.uid).catch(() => null);
+      const ids = await leerE(f, 'clasesDe/' + p.ficha + '/' + p.uid).catch(oNulo);
       await Promise.all(Object.keys(ids || {}).map(async id => {
-        const c = await leer(f, 'clases/' + p.uid + '/' + id).catch(() => null);
-        if (c) l.push(Object.assign(deClase(id, c), { profe: p.uid, nombreProfe: p.nombre }));
+        const c = await leerE(f, 'clases/' + p.uid + '/' + id).catch(oNulo);
+        if (!c) return;
+        const x = Object.assign(deClase(id, c), { profe: p.uid, nombreProfe: p.nombre });
+        if (c.sala) x.salaAbierta = await salaAbierta(f, c.sala);
+        l.push(x);
       }));
     }));
     return l.sort((a, b) => a.inicio - b.inicio);
+  }
+  /* Auditoría de acceso 5.1: la sala de una clase cuenta como abierta con la misma regla que usan vivo.js y abrirClase
+     (LA_FB.sala.abierta: con dueño, sin cerrar y antes de que venza). Sin respuesta a tiempo o con otro error: null
+     (no se muestra «Entrar», pero tampoco se dice que terminó). */
+  async function salaAbierta(f, sala) {
+    if (!/^[0-9a-zA-Z]{6,40}$/.test(String(sala))) return false;
+    try {
+      return await Promise.race([window.LA_FB.sala.abierta(f.db, sala),
+        new Promise((_, no) => setTimeout(() => no(new Error('sin-conexion')), 8000))]);
+    } catch (e) { return denegado(e) ? false : null; }
   }
   /* Tareas que sus profes le dejaron (tareasDe/<uid> y, de cada ficha unida, tareasPara/<profe>/<ficha>):
      pendientes y entregadas, las más nuevas primero. Una tarea dirigida a su ficha es suya: cuenta la entrega
      de su cuenta y, si no la hay, la más reciente (la pudo hacer sin cuenta). */
   async function misTareas() {
     const { f, uid } = await yo();
-    const est = await leer(f, 'estudiantes/' + uid).catch(() => null);
+    const est = await leerE(f, 'estudiantes/' + uid).catch(oNulo);
     const profes = await misProfes(f, uid, est);
     const nombres = Object.fromEntries(profes.map(p => [p.uid, p.nombre]));
     const fichas = Object.fromEntries(profes.map(p => [p.uid, p.ficha]));
     const codigos = new Set();
-    Object.keys(await leer(f, 'tareasDe/' + uid).catch(() => null) || {}).forEach(c => codigos.add(c));
+    Object.keys(await leerE(f, 'tareasDe/' + uid).catch(oNulo) || {}).forEach(c => codigos.add(c));
     for (const p of profes.filter(x => x.ficha !== uid)) {
-      Object.keys(await leer(f, 'tareasPara/' + p.uid + '/' + p.ficha).catch(() => null) || {}).forEach(c => codigos.add(c));
+      Object.keys(await leerE(f, 'tareasPara/' + p.uid + '/' + p.ficha).catch(oNulo) || {}).forEach(c => codigos.add(c));
     }
     const l = await Promise.all([...codigos].map(async c => {
-      const t = await leer(f, 'tareas/' + c).catch(() => null);
+      const t = await leerE(f, 'tareas/' + c).catch(oNulo);
       if (!t || t.archivada || !(t.dueno in nombres)) return null;
       const e = t.entregas
         ? (t.entregas[uid] || (t.para && t.para === fichas[t.dueno]

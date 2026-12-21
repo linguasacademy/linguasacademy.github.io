@@ -388,6 +388,8 @@ def perfil(browser, base):
                                "c000000003": {"inicio": 1795186800000, "zona": "America/Bogota", "tablero": "a2-en-el-medico", "estudiantes": {"est1": True}, "hecha": True}},
                     "profe2": {"c000000002": {"inicio": PROX2, "zona": "America/Sao_Paulo", "tablero": "b1-la-entrevista", "estudiantes": {"est1": True}}}},
             clasesDe={"est1": {"profe1": {"c000000001": True, "c000000003": True}, "profe2": {"c000000002": True}}},
+            # auditoría de acceso 5.1: «Entrar a la clase» solo si la sala sigue abierta (dueño, sin cerrar, menos de 12 h)
+            salas={"sala000001": {"dueno": "profe1", "creada": int(datetime.now(timezone.utc).timestamp() * 1000)}},
             tareas={"t000000001": {"dueno": "profe1", "tablero": "a1-en-el-cafe", "creada": 5, "para": "est1"},
                     "t000000002": {"dueno": "profe2", "tablero": "a2-en-el-medico", "creada": 6, "para": "est1", "entregas": {"est1": entrega}}},
             tareasDe={"est1": {"t000000001": True, "t000000002": True}})
@@ -401,7 +403,7 @@ def perfil(browser, base):
     expect(proxima).to_contain_text("20:00")          # 18:00 en Bogotá = 20:00 en São Paulo
     expect(proxima).to_contain_text("Ana Gómez")
     entrar = p.get_by_role("link", name=re.compile("Entrar a la clase"))
-    expect(entrar).to_have_count(1)
+    expect(entrar).to_have_count(1)   # la sala abierta va arriba (auditoría de acceso 5.1); la tarjeta no repite el botón
     assert entrar.get_attribute("href").endswith("a1-en-el-cafe.html?sala=sala000001"), entrar.get_attribute("href")
     expect(p.locator("[data-pf-clases]")).to_contain_text("Bea")
     pend = p.locator("[data-pf-tarea='t000000001']")

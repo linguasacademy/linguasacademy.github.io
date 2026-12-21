@@ -53,7 +53,7 @@ def libre(boton):
 
 def recorrer(page, base, ancho, alto):
     page.set_viewport_size({"width": ancho, "height": alto})
-    page.goto(base + "/entrar.html?lang=es")
+    page.goto(base + "/entrar.html?rol=profe&lang=es")
     page.wait_for_function("window.LA && window.Forma")
     page.evaluate(ESPERA)
 

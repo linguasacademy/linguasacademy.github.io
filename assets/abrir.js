@@ -365,6 +365,13 @@
       }
       try { sessionStorage.setItem(CK_CLASE, JSON.stringify({ id, t: Date.now() })); } catch (e) {}
       await db.ref('clasesDe/' + est + '/' + uid + '/' + id).set(true);
+      /* Auditoría de acceso 5.1 (21-dic): con la sala en vivo abierta, la clase la apunta para que el estudiante vea
+         «Entrar a la clase» en su perfil (perfil.js lo quita al cerrarse la sala o a las 12 h). Solo el dueño de la sala. */
+      if (SALA) {
+        try {
+          if ((await db.ref('salas/' + SALA + '/dueno').once('value')).val() === uid) await db.ref('clases/' + uid + '/' + id + '/sala').set(SALA);
+        } catch (e) { console.warn('[abrir] sala en la clase:', e); }
+      }
       return quien;
     }
     /* Otra clase, con otro estudiante, en la misma pestaña: el tablero se abre de nuevo para él

@@ -121,19 +121,30 @@
     return r.user;
   }
 
-  /* Entrar o crear la cuenta con Google.
-     Abre la ventana de Google; si el navegador la bloquea, usa la redirección. */
+  /* Entrar o crear la cuenta con Google (auditoría de acceso 4.2, 21-dic).
+     El sitio (github.io) y el dominio de acceso de Firebase (firebaseapp.com) son distintos: en Safari (Mac, iPad, iPhone,
+     y todos los navegadores de iOS) y en Firefox, que aíslan el almacenamiento entre sitios, la redirección de Google puede
+     volver SIN sesión (guía de Firebase «Best practices for using signInWithRedirect on browsers that block third-party
+     storage access»). Por eso: siempre la ventana de Google (signInWithPopup, la opción 2 de esa guía), abierta en cuanto
+     se pulsa, sin esperas antes (Safari bloquea la ventana si pasa tiempo desde el clic). Si se bloquea en esos navegadores,
+     se pide pulsar otra vez (error auth/popup-blocked, con su mensaje), nunca una redirección que fallaría en silencio.
+     La redirección queda solo para Chrome/Edge/Android cuando la ventana no es posible. Una sesión anónima se reemplaza sola. */
+  const AISLADO = (() => {
+    const ua = navigator.userAgent || '';
+    const ios = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const safari = /Safari\//.test(ua) && !/Chrome\/|Chromium\/|CriOS|Android|Edg\//.test(ua);
+    return ios || safari || /Firefox\/|FxiOS/.test(ua);
+  })();
   async function conGoogle() {
-    const F = await app();
+    const F = _app ? await _app : await app();
     const p = new firebase.auth.GoogleAuthProvider();
     p.setCustomParameters({ prompt: 'select_account' });
-    const actual = F.auth.currentUser;
-    if (actual && actual.isAnonymous) await F.auth.signOut();
     try {
       const r = await F.auth.signInWithPopup(p);
       return perfil(r.user, true);
     } catch (e) {
-      if (/popup-blocked|operation-not-supported-in-this-environment|web-storage-unsupported/.test(e.code || '')) {
+      const c = (e && e.code) || '';
+      if (!AISLADO && /popup-blocked|operation-not-supported-in-this-environment|web-storage-unsupported/.test(c)) {
         await F.auth.signInWithRedirect(p);
         return null;
       }
@@ -187,7 +198,7 @@
     if (/too-many-requests/.test(c)) return 'Demasiados intentos seguidos. Espera unos minutos e inténtalo otra vez.';
     if (/popup-closed-by-user|cancelled-popup-request|user-cancelled/.test(c)) return 'Cerraste la ventana de Google antes de terminar. Inténtalo otra vez.';
     if (/account-exists-with-different-credential/.test(c)) return 'Ese correo ya tiene cuenta con contraseña. Entra con tu correo y tu contraseña.';
-    if (/popup-blocked/.test(c)) return 'Tu navegador bloqueó la ventana de Google. Permite las ventanas emergentes para esta página o abre el enlace en Chrome o Safari.';
+    if (/popup-blocked/.test(c)) return 'Tu navegador bloqueó la ventana de Google. Pulsa otra vez «Entrar con Google»; si vuelve a pasar, permite las ventanas emergentes para esta página.';
     if (/web-storage-unsupported|disallowed_useragent|operation-not-supported/.test(c)) return 'Este navegador no deja entrar con Google (suele pasar dentro de WhatsApp, Instagram o en modo privado). Abre el enlace en Chrome o Safari.';
     if (/network-request-failed/.test(c)) return 'No hay conexión con Google. Revisa tu internet o desactiva el bloqueador de anuncios e inténtalo otra vez.';
     if (/unauthorized-domain/.test(c)) return 'El acceso con Google aún no está activado para esta página. Avísale a la administración.';

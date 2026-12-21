@@ -74,7 +74,7 @@ def main() -> int:
             api(base, "semilla", {"arbol": {}})
             ctx = contexto(nav, base, NUEVO)
             page = ctx.new_page(); page.on("pageerror", lambda e: errores.append(str(e)))
-            page.goto(base + "/entrar.html")
+            page.goto(base + "/entrar.html?rol=profe")
             conf = page.locator('[data-modo="confirmar"]')
             expect(conf).to_be_visible()
             expect(page.locator('[data-modo="entrar"]')).to_be_hidden()
@@ -112,7 +112,7 @@ def main() -> int:
             assert ficha["idioma"] == "varios" and ficha["estado"] == "pendiente" and ficha["correo"] == "ana@ejemplo.co", ficha
             sin_desborde(page, "solicitud en revisión 1366")
             # al volver sigue pendiente: no se aprueba sola
-            page.goto(base + "/entrar.html")
+            page.goto(base + "/entrar.html?rol=profe")
             expect(page.get_by_role("heading", name="Tu solicitud está en revisión")).to_be_visible()
             assert api(base, "arbol")["profes"]["g1"]["estado"] == "pendiente"
             # el catálogo la trata como visitante y el panel la devuelve a Entrar
@@ -121,7 +121,7 @@ def main() -> int:
             # la administración aprueba: entra
             arbol = api(base, "arbol"); arbol["profes"]["g1"]["estado"] = "aprobado"
             api(base, "semilla", {"arbol": arbol})
-            page.goto(base + "/entrar.html")
+            page.goto(base + "/entrar.html?rol=profe")
             page.wait_for_url("**/panel.html*")
             ctx.close()
 
@@ -129,7 +129,7 @@ def main() -> int:
             api(base, "semilla", {"arbol": {}})
             ctx = contexto(nav, base, NUEVO, 390, 844)
             page = ctx.new_page(); page.on("pageerror", lambda e: errores.append(str(e)))
-            page.goto(base + "/entrar.html")
+            page.goto(base + "/entrar.html?rol=profe")
             f = page.locator("#f-confirmar")
             expect(f).to_be_visible()
             sin_desborde(page, "confirmar es 390")
@@ -147,7 +147,7 @@ def main() -> int:
                     api(base, "semilla", {"arbol": {}})
                     ctx = contexto(nav, base, NUEVO, ancho, alto)
                     page = ctx.new_page(); page.on("pageerror", lambda e: errores.append(str(e)))
-                    page.goto(base + "/entrar.html?lang=" + lengua)
+                    page.goto(base + "/entrar.html?rol=profe&lang=" + lengua)
                     f = page.locator("#f-confirmar")
                     expect(f).to_be_visible()
                     for i, t in enumerate(CASILLAS[lengua]):
@@ -159,9 +159,36 @@ def main() -> int:
             api(base, "semilla", {"arbol": {"profes": {"p1": {"nombre": "Bea", "correo": "bea@ejemplo.co", "estado": "aprobado"}}}})
             ctx = contexto(nav, base, VIEJO)
             page = ctx.new_page(); page.on("pageerror", lambda e: errores.append(str(e)))
-            page.goto(base + "/entrar.html")
+            page.goto(base + "/entrar.html?rol=profe")
             page.wait_for_url("**/panel.html*")
             ctx.close()
+
+            # 4 · Auditoría de acceso 4.1: una cuenta de estudiante con sesión abierta va a su perfil, nunca al registro de profe
+            EST = {"uid": "s1", "isAnonymous": False, "provider": "google.com", "email": "sol@ejemplo.co", "displayName": "Sol"}
+            api(base, "semilla", {"arbol": {"estudiantes": {"s1": {"nombre": "Sol", "creado": 1}}}})
+            ctx = contexto(nav, base, EST)
+            page = ctx.new_page(); page.on("pageerror", lambda e: errores.append(str(e)))
+            page.route("**/estudiantes.html*", lambda r: r.fulfill(status=200, content_type="text/html", body="<title>perfil</title>"))
+            page.goto(base + "/entrar.html")
+            page.wait_for_url("**/estudiantes.html?perfil=1*")
+            assert "profes" not in api(base, "arbol") or "s1" not in api(base, "arbol").get("profes", {}), "no se crea ficha de profe"
+            ctx.close()
+
+            # 5 · Sin sesión, sin destino: primero «Soy profesor» / «Soy estudiante»; el enlace de la sala no pide cuenta
+            api(base, "semilla", {"arbol": {}})
+            for lengua, ancho, alto in (("es", 390, 844), ("en", 1366, 800), ("pt", 390, 844)):
+                ctx = contexto(nav, base, None, ancho, alto)
+                page = ctx.new_page(); page.on("pageerror", lambda e: errores.append(str(e)))
+                page.goto(base + "/entrar.html" + ("" if lengua == "es" else "?lang=" + lengua))
+                rol = page.locator('[data-modo="rol"]')
+                expect(rol).to_be_visible()
+                expect(page.locator('[data-modo="entrar"]')).to_be_hidden()
+                assert page.locator('a[data-rol="estudiante"]').get_attribute("href").startswith("estudiantes.html?perfil=1")
+                sin_desborde(page, f"rol {lengua} {ancho}")
+                page.locator('[data-rol="profe"]').click()
+                expect(page.locator('[data-modo="entrar"]')).to_be_visible()
+                expect(page.locator("#e-correo")).to_be_visible()
+                ctx.close()
 
             assert not errores, errores
             nav.close()

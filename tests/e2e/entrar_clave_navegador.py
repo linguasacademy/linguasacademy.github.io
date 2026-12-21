@@ -40,7 +40,7 @@ TEXTOS = {
 def recorrer(page, base, lengua, ancho, alto):
     enviando, enviado = TEXTOS[lengua]
     page.set_viewport_size({"width": ancho, "height": alto})
-    page.goto(base + f"/entrar.html?lang={lengua}")
+    page.goto(base + f"/entrar.html?rol=profe&lang={lengua}")
     page.wait_for_function("window.LA && window.Forma")
     page.evaluate(ESPERA)
 

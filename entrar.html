@@ -32,6 +32,12 @@
 .pila img:nth-child(2) { left: 0; top: 17%; width: 68%; transform: rotate(-3deg); }
 .pila img:nth-child(3) { left: 27%; top: 46%; width: 72%; transform: rotate(1.5deg); }
 .login .form .btn { justify-self: stretch; }
+.roles { display: grid; gap: 12px; }
+.rol { display: grid; gap: 4px; text-align: left; padding: 16px 18px; border: 1px solid #788994; border-radius: 12px; background: #fff; color: inherit; font: inherit; text-decoration: none; cursor: pointer; min-height: 44px; }
+.rol b { font-size: 1.125rem; color: #12324a; }
+.rol span { color: #4a5a66; }
+.rol:hover { border-color: #1f5fa8; background: #f4f8fc; }
+.rol:focus-visible { outline: 3px solid #1f5fa8; outline-offset: 2px; }
 .alt-links { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: var(--t-small); color: var(--muted); }
 .plain-btn { background-color: transparent; border: 0; padding: 0; font: inherit; cursor: pointer; min-height: 44px; }
 .alt-links .link { display: inline-block; padding: 11px 0; background-position: 0 calc(100% - 9px); }
@@ -73,6 +79,19 @@
 <main id="top" class="login">
   <div class="wrap">
     <div class="login__panel">
+
+      <!-- 0 · ¿profe o estudiante? (auditoría de acceso 4.1). Se ve al llegar sin destino; con sesión abierta, cada uno va a su espacio -->
+      <div data-modo="rol" style="gap:28px">
+        <div style="display:grid;gap:16px">
+          <h1 data-i18n="entrar.rol.titulo">Iniciar sesión</h1>
+          <p class="lead" data-i18n="entrar.rol.lead">¿Cómo usas Lingua’s Academy?</p>
+        </div>
+        <div class="roles">
+          <button class="rol" type="button" data-rol="profe"><b data-i18n="entrar.rol.profe">Soy profesor</b><span data-i18n="entrar.rol.profe_txt">Tus estudiantes, tableros y tareas.</span></button>
+          <a class="rol" href="estudiantes.html?perfil=1" data-rol="estudiante"><b data-i18n="entrar.rol.est">Soy estudiante</b><span data-i18n="entrar.rol.est_txt">Tus clases, tareas y tu progreso.</span></a>
+        </div>
+        <p class="muted" data-i18n="entrar.rol.sala">¿Te enviaron el enlace de una clase en vivo? Ábrelo directamente: no necesitas cuenta.</p>
+      </div>
 
       <!-- 1 · entrar -->
       <div data-modo="entrar" class="on" style="gap:28px">
@@ -196,6 +215,7 @@
       : /weak-password/.test(c) ? 'clave_debil'
       : /invalid-email/.test(c) ? 'correo'
       : /too-many-requests/.test(c) ? 'intentos'
+      : /popup-blocked/.test(c) ? 'bloqueada'
       : /popup-closed-by-user|cancelled-popup-request|user-cancelled/.test(c) ? 'popup'
       : /account-exists-with-different-credential/.test(c) ? 'otra_credencial'
       : /unauthorized-domain/.test(c) ? 'dominio'
@@ -247,6 +267,9 @@
     ir(b.dataset.ir);
   }));
   if (location.hash === '#crear') ir('crear', false);
+  /* Sin destino (ni volver, ni motivo, ni #crear, ni ?rol=profe): primero se elige profe o estudiante */
+  else if (!q.get('volver') && !q.get('motivo') && q.get('rol') !== 'profe') ir('rol', false);
+  document.querySelector('[data-rol="profe"]').addEventListener('click', () => ir('entrar'));
   addEventListener('hashchange', () => ir(location.hash === '#crear' ? 'crear' : 'entrar'));
 
   /* Confirmación final: tras entrar desde un formulario, «Hola, <nombre>» antes de pasar al catálogo */
@@ -262,6 +285,8 @@
       return true;
     }
     if (perfil.estado === 'sin-solicitud') {
+      /* Una cuenta de estudiante (estudiantes/<uid>) va a su perfil, nunca al registro de profe */
+      if (esEstudiante === true) { location.replace(window.LAi18n ? LAi18n.enlace('estudiantes.html?perfil=1') : 'estudiantes.html?perfil=1'); return true; }
       document.getElementById('p-nombre').value = perfil.nombreGoogle || (perfil.correo || '').split('@')[0];
       ir('confirmar');
       return true;
@@ -280,8 +305,17 @@
     return true;
   }
 
-  /* ¿Ya hay una sesión abierta? */
-  LA.estado().then(({ perfil }) => mostrar(perfil)).catch(() => {});
+  /* ¿Es una cuenta de estudiante? Solo se pregunta si la cuenta no es de profe. Un error de lectura no decide nada. */
+  let esEstudiante = null;
+  async function antes(p) {
+    if (p && p.estado === 'sin-solicitud' && !p.admin) {
+      try { const F = await LA.app(); esEstudiante = (await F.db.ref('estudiantes/' + p.uid + '/creado').once('value')).exists(); }
+      catch (e) { esEstudiante = null; }
+    }
+    return p;
+  }
+  /* ¿Ya hay una sesión abierta? Cada uno va a su espacio */
+  LA.estado().then(({ perfil }) => antes(perfil)).then(mostrar).catch(() => {});
 
   const fe = document.getElementById('f-entrar');
   fe.addEventListener('submit', async e => {
@@ -294,7 +328,7 @@
     const b = fe.querySelector('button[type="submit"]'); ocupar(b, true);
     const t = setTimeout(() => Forma.estado(fe, T('entrar.msg.entrando', 'Entrando…')), 300);
     try {
-      const p = await LA.entrar(d.correo, d.clave);
+      const p = await antes(await LA.entrar(d.correo, d.clave));
       clearTimeout(t); Forma.estado(fe, '');
       mostrar(p, m => Forma.estado(fe, m, 'ok'));
     } catch (err) {
@@ -349,7 +383,7 @@
     const sg = bg.closest('.google-box').querySelector('[data-google-status]');
     ocupar(bg, true); sg.textContent = ''; delete sg.dataset.tone;
     try {
-      const p = await LA.conGoogle();
+      const p = await antes(await LA.conGoogle());
       if (p) mostrar(p, m => { sg.textContent = m; sg.dataset.tone = 'ok'; });
     } catch (err) {
       console.warn(err);

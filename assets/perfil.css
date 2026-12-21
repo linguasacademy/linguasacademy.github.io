@@ -219,3 +219,7 @@
 
 /* Arley, 21-dic: la página no se corre de lado al aparecer o desaparecer la barra de desplazamiento (solo el perfil; las prácticas no cambian) */
 html:not([data-fuente="arial"]) { scrollbar-gutter: stable; }
+/* Aviso del navegador integrado (auditoría de acceso 4.3) */
+.perfil__app .perfil__acc { display: flex; flex-wrap: wrap; gap: 10px; }
+.perfil__app details summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.perfil__app details ol { margin: 4px 0 0; padding-left: 22px; display: grid; gap: 6px; }
