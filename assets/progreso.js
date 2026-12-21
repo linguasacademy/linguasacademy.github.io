@@ -208,6 +208,7 @@
          Adultos: café (¿tiene?, hay, ¿cuánto es?, quiero) → plaza (repite «me regala» y «¿cuánto?» y suma vale/valen y cantidades)
          → dónde queda (usa «¿hay un…?» y estrena el imperativo de usted: siga, voltee, cruce) → nos vemos el sábado
          (horas con números, proponer y negarse: la interacción más abierta).
+         → los domingos de ciclovía (G4 + G7: el presente completo, -ar/-er/-ir y voy, hago, salgo; usa las horas del sábado).
      A2  médico (todo en presente: me duele, tengo, tienes que) → me encanta esa canción (verbos como gustar:
          encanta, aburre, molesta, con le/les y también/tampoco) → bus (presente + comparativos) → me lo prestas
          (pronombres lo/la/se lo, en presente, sobre pedidos ya conocidos) → juegos de antes (estrena un pasado, el
@@ -229,7 +230,7 @@
          → argumentar con matices (escrito argumentativo que lo reúne todo).
      Un tablero nuevo que no esté en ORDEN va al final, por su código del mapa (G antes que S): al publicar uno, ponerlo aquí. */
   var HERRAMIENTA = {
-    'a1-en-el-cafe': 'S2', 'a1-tienes-el-balde': 'G3', 'a1-simon-dice': 'G10', 'a1-donde-esta-el-gato': 'G6', 'a1-donde-queda': 'S3', 'a1-en-la-plaza': 'S4', 'a1-nos-vemos-el-sabado': 'S5',
+    'a1-en-el-cafe': 'S2', 'a1-tienes-el-balde': 'G3', 'a1-simon-dice': 'G10', 'a1-donde-esta-el-gato': 'G6', 'a1-donde-queda': 'S3', 'a1-en-la-plaza': 'S4', 'a1-nos-vemos-el-sabado': 'S5', 'a1-los-domingos-de-ciclovia': 'G4',
     'a2-los-juegos-de-antes': 'G14', 'a2-me-lo-prestas': 'G18', 'a2-me-encanta-esa-cancion': 'G21', 'a2-este-bus-me-sirve': 'S10', 'a2-en-el-medico': 'S11',
     'b1-asi-se-prepara': 'G28', 'b1-para-donde-va': 'G29', 'b1-la-entrevista': 'S19', 'b1-ojala-que-se-adapte': 'G23', 'b1-ya-supiste': 'S24',
     'b2-fue-de-chiripa': 'G34', 'b2-redes-a-debate': 'S26', 'b2-la-resena': 'S27', 'b2-siempre-y-cuando': 'S29', 'b2-se-estima-que': 'S30',
@@ -238,7 +239,7 @@
   };
   var ORDEN = [
     'a1-tienes-el-balde', 'a1-donde-esta-el-gato', 'a1-simon-dice',
-    'a1-en-el-cafe', 'a1-en-la-plaza', 'a1-donde-queda', 'a1-nos-vemos-el-sabado',
+    'a1-en-el-cafe', 'a1-en-la-plaza', 'a1-donde-queda', 'a1-nos-vemos-el-sabado', 'a1-los-domingos-de-ciclovia',
     'a2-en-el-medico', 'a2-me-encanta-esa-cancion', 'a2-este-bus-me-sirve', 'a2-me-lo-prestas', 'a2-los-juegos-de-antes',
     'b1-asi-se-prepara', 'b1-para-donde-va', 'b1-la-entrevista', 'b1-ojala-que-se-adapte', 'b1-ya-supiste',
     'b2-se-estima-que', 'b2-redes-a-debate', 'b2-la-resena', 'b2-siempre-y-cuando', 'b2-fue-de-chiripa',
