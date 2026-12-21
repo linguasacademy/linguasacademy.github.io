@@ -1,8 +1,0 @@
-{
- "v": 1,
- "nombre": "a1-en-la-plaza",
- "alg": "RSA-OAEP-256",
- "huella": "80efa00128d26803",
- "clave": "ZV67VxHfw6fVIHfZRtckkLI+D312wN6cQEqOB4t5CQ1rIealXGzykDZTSPnkj+Nkk7idXN720OkrQk1W8fkcjGxpRMWCn4T7f6LlkTTMCsI9st7y2rQAkDPpMZ42jeKDJODpZY65LN1uonpXTdn+aaKw/S/HxfcgoCTlXNSb5Q5TgxC7wFlVqXyUjBq9p3nW8jXsOS3GjcHSeErdR3LWGhTXWUEdfBQ/3qfVM9FuIWb5VP13u8RLIxhmYnOVsX5GjGkYZDRcnQxmsxM9tmDoaNjdrm5Wj4QUu4EhgNzNY5UXxLphUr4p0fol9bqk5aHntlW6vaUjsMXLiWf/QYexOQIWIOfel4rTxxQ1iWwpgLxw51ScCTUWNuqz/7pPvX/IH+lO0LmmK2/pgdRUUB96vRoAnMjqKFH8lAd3ET5L9bmiaaWmTjPX9AO6OBzdAxRBzcvLZCf95kmTW1+Ocs5LEunABZuqDUvOpLcbjyA3y+z9jr3DYnKtFusyV/7UkF6/684OI5334Njy8P78o05bGCjcZI4/B/0liiU4E/1mjQm2EXkSzlzPQabBYuIg/XRuzxyZV7iuG5BIb4j+w6qozwM0KFr9ysoBWcWvldwWHjAdqhR8FBsjzVJu9lYPg/a25340BNO5aV/w+DzE27OO4voMp3exkZos78tjzrkiHbs=",
- "bin_sha256": "40dee537ffe03d28993b7bab2c439fa645b8d876218e7338cd10a1dac600f162"
-}
