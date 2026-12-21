@@ -5,7 +5,9 @@ Uso: python3 tests/e2e/entrega_audio_navegador.py
 Usa el emulador de helpers/rtdb-servidor.mjs y el SDK falso, un micrófono falso de Chromium y hace fallar
 la primera subida del audio. Comprueba: grabando → preparando → lista; no deja entregar mientras se graba
 (salvo «Entregar sin audio»); entrega parcial con «Reintentar el audio»; el reintento sube SOLO el audio
-(una única entrega, mismo uid); mensaje final de éxito; una grabación demasiado pesada se avisa.
+(una única entrega, mismo uid); mensaje final de éxito. Tercera auditoría (AUD3-04): con el audio pendiente,
+salir avisa; al recargar, la tarea ofrece enviar la grabación guardada (sessionStorage) sin rehacer la práctica;
+en otra pestaña pide grabarla otra vez; al llegar se borran la marca y la copia temporal.
 Sale con 0 si todo pasa; 77 si no hay Playwright.
 """
 from __future__ import annotations
@@ -82,13 +84,47 @@ def main():
             uid = next(iter(ents))
             assert not (tn.api(base, "arbol").get("audios") or {}), "el audio no debía estar"
 
-            # reintentar sube SOLO el audio, con el mismo uid, sin duplicar la entrega
-            page.locator("[data-accion='reintentar-audio']").click()
-            expect(estado).to_contain_text("Tu actividad y tu grabación se enviaron correctamente.")
-            expect(page.locator("[data-accion='reintentar-audio']")).to_be_hidden()
+            # Tercera auditoría (AUD3-04): con el audio sin enviar, salir de la página pide confirmación…
+            dialogos = []
+            page.on("dialog", lambda d: (dialogos.append(d.type), d.accept()))
+            page.reload()
+            assert "beforeunload" in dialogos, f"no avisó antes de salir con el audio pendiente: {dialogos}"
+            # …y al volver a abrir la tarea, la grabación sigue ahí para enviarla sin rehacer la práctica
+            expect(page.locator(".pr-practica[data-fase='inicio']")).to_be_visible()
+            pend = page.locator("[data-audio-pendiente]")
+            expect(pend).to_contain_text("falta enviar el audio")
+            ls = page.evaluate("JSON.parse(localStorage.getItem('la-practica')).parciales")
+            assert ls.get(COD, {}).get("uid") == uid and "d" not in ls[COD], f"parcial mal guardado: {ls}"
+            pend.locator("[data-accion='reintentar-audio']").click()        # tras recargar, la 1.ª subida vuelve a fallar
+            expect(pend.locator(".pr-enviado")).to_contain_text("falta enviar el audio")
+            pend.locator("[data-accion='reintentar-audio']").click()        # la 2.ª llega
+            expect(pend.locator(".pr-enviado")).to_contain_text("Tu actividad y tu grabación se enviaron correctamente.")
+            expect(pend.locator("[data-accion='reintentar-audio']")).to_be_hidden()
             arbol = tn.api(base, "arbol")
             assert list(arbol["tareas"][COD]["entregas"]) == [uid], arbol["tareas"][COD]["entregas"].keys()
             assert str(arbol["audios"][COD][uid]["d"]).startswith("data:audio/"), "falta el audio"
+            assert not page.evaluate("JSON.parse(localStorage.getItem('la-practica')).parciales")
+            assert page.evaluate("sessionStorage.getItem('la-practica:audio')") is None, "la copia temporal del audio debía borrarse"
+            n = len(dialogos); page.reload(); assert len(dialogos) == n, "ya no hay nada pendiente: no debía avisar"
+            expect(page.locator("[data-audio-pendiente]")).to_have_count(0)
+
+            # otra pestaña (la copia temporal no existe ahí, p. ej. tras cerrar el navegador): se pide grabar de nuevo
+            tn.api(base, "semilla", {"arbol": {**{k: v for k, v in arbol.items() if k != "audios"}}})
+            page.evaluate(f"(() => {{ const s = JSON.parse(localStorage.getItem('la-practica')); s.parciales = {{ '{COD}': {{ uid: '{uid}', f: Date.now() }} }}; localStorage.setItem('la-practica', JSON.stringify(s)); }})()")
+            otra = ctx.new_page()
+            otra.on("dialog", lambda d: d.accept())
+            otra.goto(url.replace("https://linguasacademy.github.io", base))
+            pend = otra.locator("[data-audio-pendiente]")
+            expect(pend).to_contain_text("tu grabación no llegó")
+            pend.locator("[data-accion='reintentar-audio']").click()        # sin grabación: lo vuelve a pedir
+            expect(pend.locator(".pr-enviado")).to_contain_text("Grábala otra vez")
+            pend.locator("[data-accion='grabar']").click(); otra.wait_for_timeout(1200); pend.locator("[data-accion='grabar']").click()
+            expect(pend.locator(".pr-grab__nota")).to_have_text("Audio listo: se envía con tu tarea.")
+            pend.locator("[data-accion='reintentar-audio']").click()        # 1.ª subida de esta pestaña: falla
+            expect(pend.locator(".pr-enviado")).to_contain_text("falta enviar el audio")
+            pend.locator("[data-accion='reintentar-audio']").click()
+            expect(pend.locator(".pr-enviado")).to_contain_text("se enviaron correctamente")
+            assert str(tn.api(base, "arbol")["audios"][COD][uid]["d"]).startswith("data:audio/")
             b.close()
     finally:
         proc.terminate()

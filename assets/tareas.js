@@ -100,10 +100,9 @@
     return e;
   }
 
-  async function entregar(cod, datos) {
-    if (!COD_RE.test(cod || '')) throw new Error('codigo');
-    const v = limpiar(datos || {});
-    if (!v.nombre) throw new Error('nombre');
+  /* SDK cargado y sesión (anónima si hace falta). Lo usan la entrega y el audio: tras recargar la página (AUD3-04)
+     el audio pendiente se sube sin que antes haya pasado una entrega por aquí. */
+  async function conectar(crear) {
     const { CFG, SDK, carga, conTiempo } = window.LA_FB;
     await conTiempo((async () => {
       await carga(SDK + 'firebase-app-compat.js');
@@ -112,7 +111,16 @@
     const app = firebase.apps.find(a => a.name === '[DEFAULT]') || firebase.initializeApp(CFG);
     const auth = app.auth();
     let u = await conTiempo(usuarioDe(auth), 8000);
-    if (!u) u = (await conTiempo(auth.signInAnonymously(), 15000)).user;
+    if (!u && crear) u = (await conTiempo(auth.signInAnonymously(), 15000)).user;
+    return { app, u };
+  }
+
+  async function entregar(cod, datos) {
+    if (!COD_RE.test(cod || '')) throw new Error('codigo');
+    const v = limpiar(datos || {});
+    if (!v.nombre) throw new Error('nombre');
+    const { conTiempo } = window.LA_FB;
+    const { app, u } = await conectar(true);
     v.fecha = firebase.database.ServerValue.TIMESTAMP;
     await conTiempo(app.database().ref('tareas/' + cod + '/entregas/' + u.uid).set(v), 15000);
     return u.uid;
@@ -125,7 +133,9 @@
     if (!/^data:audio\//.test(datos || '')) throw new Error('audio-formato');
     if (datos.length > 420000) throw new Error('audio-grande');
     const { conTiempo } = window.LA_FB;
-    const app = firebase.apps.find(a => a.name === '[DEFAULT]');
+    const { app, u } = await conectar(false);
+    /* AUD3-04: en un equipo compartido, la grabación pendiente de otra cuenta nunca se sube con la sesión actual */
+    if (!u || u.uid !== uid) throw new Error('audio-otra-cuenta');
     await conTiempo(app.database().ref('audios/' + cod + '/' + uid).set({ d: datos, fecha: firebase.database.ServerValue.TIMESTAMP }), 30000);
   }
 

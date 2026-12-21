@@ -978,3 +978,13 @@ body.pr-v2 .pr-cru__pista .pr-cru__num { width: 22px; min-width: 22px; height: 2
 .pr-prefs dd { margin: 0; font-weight: 600; display: inline-flex; align-items: baseline; gap: 10px; }
 .pr-prefs__cambiar { font: inherit; font-weight: 400; background: none; border: 0; padding: 0; color: var(--azul, #1d4ed8); text-decoration: underline; cursor: pointer; }
 .pr-fila__desc b { font-weight: 600; }
+
+/* Tercera auditoría (AUD3-04): al abrir la tarea, la entrega llegó pero falta su grabación. Sin caja dentro de caja:
+   una línea de acento, el aviso y los dos botones en una fila. */
+.pr-pendiente { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 10px 0 6px; padding: 2px 0 2px 14px; border-left: 4px solid var(--mal, #b42318); }
+.pr-pendiente__t { flex-basis: 100%; margin: 0; font-weight: 700; }
+.pr-pendiente .pr-enviado { flex-basis: 100%; margin: 2px 0 8px; }
+.pr-pendiente .pr-grab { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; padding: 0; border: 0; background: none; }
+.pr-pendiente .pr-grab .pb, .pr-pendiente > .pb { margin: 0; }
+.pr-pendiente .pr-grab > .pr-mini { display: none; }
+.pr-pendiente .pr-grab__nota:empty { display: none; }

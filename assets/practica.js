@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026122175';
+  var VERSION = '2026122180';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -42,7 +42,8 @@
   if (!EST.p || typeof EST.p !== 'object') EST.p = {};
   if (!EST.borradores || typeof EST.borradores !== 'object') EST.borradores = {};
   if (!EST.entregas || typeof EST.entregas !== 'object') EST.entregas = {};
-  if (!EST.ses || typeof EST.ses !== 'object') EST.ses = {};   /* AUD3-01: dónde va cada práctica sin terminar */
+  if (!EST.ses || typeof EST.ses !== 'object') EST.ses = {};
+  if (!EST.parciales || typeof EST.parciales !== 'object') EST.parciales = {};   /* AUD3-04: entregas sin su audio */   /* AUD3-01: dónde va cada práctica sin terminar */
   function guardar() {
     try { W.localStorage.setItem(CLAVE, JSON.stringify(EST)); } catch (e) { /* sin guardar: todo sigue igual */ }
   }
@@ -123,7 +124,7 @@
       'fin.compartido': 'Listo.',
       'fin.no_copia': 'No se pudo copiar. Selecciona el texto y cópialo.',
       'ent.entregar': 'Entregar a mi profe', 'ent.otra_vez': 'Volver a entregar', 'ent.entregando': 'Entregando…',
-'grab.grabando': 'Grabación en curso…', 'grab.preparando': 'Estamos preparando tu audio…', 'grab.larga': 'La grabación quedó demasiado pesada para enviarla. Graba una más corta.', 'grab.error': 'No se pudo preparar la grabación. Graba otra vez.', 'ent.enviando': 'Estamos enviando tu actividad…', 'ent.enviando_audio': 'Estamos enviando tu grabación…', 'ent.lista_audio': 'Tu actividad y tu grabación se enviaron correctamente.', 'ent.parcial': 'Tu actividad se guardó, pero falta enviar el audio. Pulsa «Reintentar el audio».', 'ent.audio_grande': 'Tu actividad se guardó, pero la grabación es demasiado pesada. Graba una más corta y vuelve a entregar.', 'ent.reintentar_audio': 'Reintentar el audio', 'ent.audio_espera': 'Tu audio todavía se está grabando o preparando. Espera un momento o entrégala sin audio.', 'ent.sin_audio': 'Entregar sin audio',
+'grab.grabando': 'Grabación en curso…', 'grab.preparando': 'Estamos preparando tu audio…', 'grab.larga': 'La grabación quedó demasiado pesada para enviarla. Graba una más corta.', 'grab.error': 'No se pudo preparar la grabación. Graba otra vez.', 'ent.enviando': 'Estamos enviando tu actividad…', 'ent.enviando_audio': 'Estamos enviando tu grabación…', 'ent.lista_audio': 'Tu actividad y tu grabación se enviaron correctamente.', 'ent.parcial': 'Tu actividad se guardó, pero falta enviar el audio. Pulsa «Reintentar el audio».', 'ent.audio_grande': 'Tu actividad se guardó, pero la grabación es demasiado pesada. Graba una más corta y pulsa «Reintentar el audio».', 'ent.parcial_regraba': 'Tu actividad se guardó, pero tu grabación no llegó. Grábala otra vez y pulsa «Reintentar el audio».', 'ent.pend_t': 'Falta tu grabación', 'ent.reintentar_audio': 'Reintentar el audio', 'ent.audio_espera': 'Tu audio todavía se está grabando o preparando. Espera un momento o entrégala sin audio.', 'ent.sin_audio': 'Entregar sin audio',
 'fb.misma': 'Es la misma respuesta de antes. Cámbiala y vuelve a comprobar.', 'b.otra_vez': 'Intentar otra vez', 'casi.sin_pista': 'Mira otra vez la frase y prueba con otra respuesta.', 'repaso.ver_n': 'Mostrar la palabra de la frase {n}', 'grab.t': 'Graba tu voz para tu profe (opcional, máximo 1 minuto). Di tu texto en voz alta.', 'grab.empezar': 'Grabar', 'grab.parar': 'Parar', 'grab.otra': 'Grabar de nuevo', 'grab.lista': 'Audio listo: se envía con tu tarea.', 'grab.sin': 'Este navegador no deja grabar. Puedes entregar sin audio.', 'grab.permiso': 'Permite el micrófono para grabar.',
       'ent.nombre': 'Tu nombre', 'ent.nombre_falta': 'Escribe tu nombre para que tu profe sepa de quién es.',
       'ent.lista': 'Entregada.', 'ent.lista_el': 'Entregada el {f}. Si la repites, puedes volver a entregarla.',
@@ -207,7 +208,7 @@
       'fin.compartido': 'Done.',
       'fin.no_copia': "Couldn't copy. Select the text and copy it.",
       'ent.entregar': 'Hand in to my teacher', 'ent.otra_vez': 'Hand in again', 'ent.entregando': 'Handing in…',
-'grab.grabando': 'Recording…', 'grab.preparando': 'Getting your audio ready…', 'grab.larga': 'The recording is too large to send. Record a shorter one.', 'grab.error': "Couldn't prepare the recording. Record again.", 'ent.enviando': 'Sending your activity…', 'ent.enviando_audio': 'Sending your recording…', 'ent.lista_audio': 'Your activity and your recording were sent.', 'ent.parcial': "Your activity was saved, but the audio still hasn't been sent. Tap «Retry the audio».", 'ent.audio_grande': 'Your activity was saved, but the recording is too large. Record a shorter one and hand in again.', 'ent.reintentar_audio': 'Retry the audio', 'ent.audio_espera': 'Your audio is still recording or getting ready. Wait a moment or hand in without audio.', 'ent.sin_audio': 'Hand in without audio',
+'grab.grabando': 'Recording…', 'grab.preparando': 'Getting your audio ready…', 'grab.larga': 'The recording is too large to send. Record a shorter one.', 'grab.error': "Couldn't prepare the recording. Record again.", 'ent.enviando': 'Sending your activity…', 'ent.enviando_audio': 'Sending your recording…', 'ent.lista_audio': 'Your activity and your recording were sent.', 'ent.parcial': "Your activity was saved, but the audio still hasn't been sent. Tap «Retry the audio».", 'ent.audio_grande': 'Your activity was saved, but the recording is too large. Record a shorter one and tap «Retry the audio».', 'ent.parcial_regraba': "Your activity was saved, but your recording didn't arrive. Record it again and tap «Retry the audio».", 'ent.pend_t': 'Your recording is missing', 'ent.reintentar_audio': 'Retry the audio', 'ent.audio_espera': 'Your audio is still recording or getting ready. Wait a moment or hand in without audio.', 'ent.sin_audio': 'Hand in without audio',
 'fb.misma': 'That is the same answer as before. Change it and check again.', 'b.otra_vez': 'Try again', 'casi.sin_pista': 'Look at the sentence again and try another answer.', 'repaso.ver_n': 'Show the word in sentence {n}', 'grab.t': 'Record your voice for your teacher (optional, 1 minute max). Say your text out loud.', 'grab.empezar': 'Record', 'grab.parar': 'Stop', 'grab.otra': 'Record again', 'grab.lista': 'Audio ready: it goes with your homework.', 'grab.sin': 'This browser can\'t record. You can hand in without audio.', 'grab.permiso': 'Allow the microphone to record.',
       'ent.nombre': 'Your name', 'ent.nombre_falta': 'Write your name so your teacher knows who it is from.',
       'ent.lista': 'Handed in.', 'ent.lista_el': 'Handed in on {f}. If you redo it, you can hand it in again.',
@@ -291,7 +292,7 @@
       'fin.compartido': 'Pronto.',
       'fin.no_copia': 'Não foi possível copiar. Selecione o texto e copie.',
       'ent.entregar': 'Entregar ao meu professor', 'ent.otra_vez': 'Entregar de novo', 'ent.entregando': 'Entregando…',
-'grab.grabando': 'Gravando…', 'grab.preparando': 'Estamos preparando o seu áudio…', 'grab.larga': 'A gravação ficou grande demais para enviar. Grave uma mais curta.', 'grab.error': 'Não foi possível preparar a gravação. Grave de novo.', 'ent.enviando': 'Estamos enviando a sua atividade…', 'ent.enviando_audio': 'Estamos enviando a sua gravação…', 'ent.lista_audio': 'A sua atividade e a sua gravação foram enviadas.', 'ent.parcial': 'A sua atividade foi salva, mas falta enviar o áudio. Toque em «Tentar o áudio de novo».', 'ent.audio_grande': 'A sua atividade foi salva, mas a gravação é grande demais. Grave uma mais curta e entregue de novo.', 'ent.reintentar_audio': 'Tentar o áudio de novo', 'ent.audio_espera': 'O seu áudio ainda está gravando ou sendo preparado. Espere um momento ou entregue sem áudio.', 'ent.sin_audio': 'Entregar sem áudio',
+'grab.grabando': 'Gravando…', 'grab.preparando': 'Estamos preparando o seu áudio…', 'grab.larga': 'A gravação ficou grande demais para enviar. Grave uma mais curta.', 'grab.error': 'Não foi possível preparar a gravação. Grave de novo.', 'ent.enviando': 'Estamos enviando a sua atividade…', 'ent.enviando_audio': 'Estamos enviando a sua gravação…', 'ent.lista_audio': 'A sua atividade e a sua gravação foram enviadas.', 'ent.parcial': 'A sua atividade foi salva, mas falta enviar o áudio. Toque em «Tentar o áudio de novo».', 'ent.audio_grande': 'A sua atividade foi salva, mas a gravação é grande demais. Grave uma mais curta e toque em «Tentar o áudio de novo».', 'ent.parcial_regraba': 'A sua atividade foi salva, mas a sua gravação não chegou. Grave de novo e toque em «Tentar o áudio de novo».', 'ent.pend_t': 'Falta a sua gravação', 'ent.reintentar_audio': 'Tentar o áudio de novo', 'ent.audio_espera': 'O seu áudio ainda está gravando ou sendo preparado. Espere um momento ou entregue sem áudio.', 'ent.sin_audio': 'Entregar sem áudio',
 'fb.misma': 'É a mesma resposta de antes. Mude e verifique de novo.', 'b.otra_vez': 'Tentar de novo', 'casi.sin_pista': 'Olhe a frase de novo e tente outra resposta.', 'repaso.ver_n': 'Mostrar a palavra da frase {n}', 'grab.t': 'Grave sua voz para o seu professor (opcional, no máximo 1 minuto). Diga seu texto em voz alta.', 'grab.empezar': 'Gravar', 'grab.parar': 'Parar', 'grab.otra': 'Gravar de novo', 'grab.lista': 'Áudio pronto: vai com a sua tarefa.', 'grab.sin': 'Este navegador não deixa gravar. Você pode entregar sem áudio.', 'grab.permiso': 'Permita o microfone para gravar.',
       'ent.nombre': 'Seu nome', 'ent.nombre_falta': 'Escreva seu nome para seu professor saber de quem é.',
       'ent.lista': 'Entregue.', 'ent.lista_el': 'Entregue em {f}. Se refizer, pode entregar de novo.',
@@ -981,6 +982,7 @@
       h('div', { class: 'pr-inicio__txt' },
         h('h1', { class: 'pr-h1', lang: idiomaDe(P.nombre), text: tituloDe(P.nombre) }),
         h('p', { class: 'pr-lead', text: txt(d.objetivo) }),
+        TAREA && TAREA.t === P.nombre ? bloqueAudioPendiente(TAREA.codigo) : null,
         lista,
         ses ? h('p', { class: 'pr-ultima pr-retomar', 'data-retomar': '', text: t('cont.aviso', { donde: dondeVa(P.nombre) }) })
           : reg && reg.total ? h('p', { class: 'pr-ultima', text: t('pr.ultima', { a: reg.bien, b: reg.total }) }) : null,
@@ -2601,6 +2603,58 @@
       puede ? btn : h('p', { class: 'pr-grab__nota', text: t('grab.sin') }), oir, nota);
     return { caja: caja, audio: function () { return listo; }, ocupado: function () { return fase === 'grabando' || fase === 'preparando'; }, parar: parar };
   }
+  /* ---------- Tercera auditoría (AUD3-04): el audio pendiente sobrevive a una recarga ----------
+     EST.parciales[cod] = {uid, f} (localStorage, sin audio) dice que la entrega escrita llegó y su grabación no.
+     La grabación misma va en sessionStorage («la-practica:audio»): sobrevive a recargar la pestaña, desaparece al
+     cerrarla y auth.js la borra al salir o cambiar de cuenta (prefijo la-practica:), así no queda para otra persona
+     en un equipo compartido. Si ya no está, se pide grabar otra vez. Al llegar el audio se borra todo. Mientras haya
+     una grabación sin enviar, salir de la página pide confirmación. */
+  var AUDIO_K = 'la-practica:audio', SIN_ENVIAR = [];
+  function audioGuardado(cod) {
+    try { var v = JSON.parse(W.sessionStorage.getItem(AUDIO_K) || 'null'); return v && v.cod === cod && v.d ? v : null; } catch (e) { return null; }
+  }
+  function guardarAudio(v) {
+    try { if (v) W.sessionStorage.setItem(AUDIO_K, JSON.stringify(v)); else W.sessionStorage.removeItem(AUDIO_K); } catch (e) { /* sin espacio: queda en memoria */ }
+  }
+  function subirPendiente(cod, uid, datos) {
+    EST.parciales[cod] = { uid: uid, f: Date.now() }; guardar();
+    guardarAudio({ cod: cod, uid: uid, d: datos, f: Date.now() });
+    return cargarTareas().then(function () { return W.LA_TAREAS.audio(cod, uid, datos); }).then(function () {
+      delete EST.parciales[cod]; guardar(); guardarAudio(null);
+    }, function (e) {
+      if (e && e.message === 'audio-grande') guardarAudio(null);
+      if (e && e.message === 'audio-otra-cuenta') { delete EST.parciales[cod]; guardar(); guardarAudio(null); }   /* era de otra persona */
+      throw e;
+    });
+  }
+  if (W.addEventListener) W.addEventListener('beforeunload', function (ev) {
+    if (SIN_ENVIAR.some(function (f) { return f(); })) { ev.preventDefault(); ev.returnValue = ''; return ''; }
+  });
+  /* al abrir la tarea otra vez: la entrega llegó pero su grabación no → enviarla o grabarla de nuevo, sin rehacer nada */
+  function bloqueAudioPendiente(cod) {
+    var parcial = EST.parciales[cod]; if (!parcial || !parcial.uid) return null;
+    var guardado = audioGuardado(cod), datos = guardado ? guardado.d : null, voz = grabador();
+    var estado = h('p', { class: 'pr-enviado pr-enviado--mal', role: 'status', 'aria-live': 'polite', text: t(datos ? 'ent.parcial' : 'ent.parcial_regraba') });
+    var btn = boton(t('ent.reintentar_audio'), 'pb--sec', function () {
+      var d = voz.audio() || datos;
+      if (!d) { estado.textContent = t('ent.parcial_regraba'); return; }
+      btn.disabled = true; estado.className = 'pr-enviado'; estado.textContent = t('ent.enviando_audio');
+      subirPendiente(cod, parcial.uid, d).then(function () {
+        datos = null; btn.hidden = true; voz.caja.hidden = true; estado.textContent = t('ent.lista_audio'); anunciar(t('ent.lista_audio'));
+      }, function (e) {
+        console.warn(e);
+        if (e && e.message === 'audio-otra-cuenta') { btn.hidden = true; caja.remove(); return; }
+        if (e && e.message === 'audio-grande') datos = null;
+        estado.className = 'pr-enviado pr-enviado--mal';
+        estado.textContent = t(e && e.message === 'audio-grande' ? 'ent.audio_grande' : (datos || voz.audio() ? 'ent.parcial' : 'ent.parcial_regraba'));
+      }).then(function () { btn.disabled = false; });
+    }, 'refresh-cw');
+    btn.type = 'button'; btn.setAttribute('data-accion', 'reintentar-audio');
+    SIN_ENVIAR.push(function () { return !btn.hidden && btn.isConnected && !!(datos || voz.audio()); });
+    var caja = h('div', { class: 'pr-pendiente', 'data-audio-pendiente': '' },
+      h('p', { class: 'pr-pendiente__t', text: t('ent.pend_t') }), estado, voz.caja, btn);
+    return caja;
+  }
   function bloqueEntrega(estado, caja, copiarBtn) {
     var voz = grabador();
     var cod = TAREA.codigo;
@@ -2630,18 +2684,32 @@
     function ocupar(si, k) { enviando = si; btn.disabled = si; btnAudio.disabled = si; if (si) { btn.setAttribute('aria-busy', 'true'); if (k) rotulo(k); } else btn.removeAttribute('aria-busy'); }
     function subirAudio() {
       if (!pendiente) return Promise.resolve();
+      var nueva = voz.audio();   /* AUD3-04: si grabó otra vez (p. ej. tras «demasiado pesada»), se envía la nueva */
+      if (nueva && nueva !== enviada) pendiente.datos = nueva;
+      if (!pendiente.datos) { btnAudio.hidden = false; marcar(false, t('ent.parcial_regraba')); return Promise.resolve(); }
       ocupar(true); marcar(true, t('ent.enviando_audio'));
-      return W.LA_TAREAS.audio(pendiente.cod, pendiente.uid, pendiente.datos).then(function () {
+      enviada = pendiente.datos;
+      return subirPendiente(pendiente.cod, pendiente.uid, pendiente.datos).then(function () {
         pendiente = null; btnAudio.hidden = true;
         marcar(true, t('ent.lista_audio')); anunciar(t('ent.lista_audio'));
       }, function (e) {
         console.warn(e);
         btnAudio.hidden = false;
+        if (e && e.message === 'audio-grande') pendiente.datos = null;
         marcar(false, t(e && e.message === 'audio-grande' ? 'ent.audio_grande' : 'ent.parcial'));
         anunciar(t('ent.parcial'));
       }).then(function () { ocupar(false); rotulo('ent.otra_vez'); });
     }
-    if (previa) marcar(true, t('ent.lista_el', { f: fechaCorta(previa) }));
+    /* AUD3-04: al volver a esta pantalla con una entrega a la que le falta el audio, se ofrece enviarlo */
+    var enviada = null;
+    if (EST.parciales[cod] && EST.parciales[cod].uid) {
+      var guardado = audioGuardado(cod);
+      pendiente = { cod: cod, uid: EST.parciales[cod].uid, datos: guardado ? guardado.d : null };
+      btnAudio.hidden = false;
+    }
+    SIN_ENVIAR.push(function () { return form.isConnected && (voz.ocupado() || !!(pendiente && (pendiente.datos || voz.audio())) || !!(voz.audio() && voz.audio() !== enviada)); });
+    if (pendiente) marcar(false, t(pendiente.datos ? 'ent.parcial' : 'ent.parcial_regraba'));
+    else if (previa) marcar(true, t('ent.lista_el', { f: fechaCorta(previa) }));
     var enviando = false;
     var form = h('form', { class: 'pr-entrega', novalidate: true, onsubmit: function (ev) {
       ev.preventDefault();
@@ -2663,9 +2731,11 @@
       sinAudio = false; pendiente = null; btnAudio.hidden = true;
       ocupar(true, 'ent.entregando'); marcar(true, t('ent.enviando'));
       cargarTareas().then(function () { return W.LA_TAREAS.entregar(cod, datosEntrega(nombre)); }).then(function (uid) {
-        EST.entregas[cod] = new Date().toISOString(); guardar();
+        EST.entregas[cod] = new Date().toISOString();
+        delete EST.parciales[cod]; guardar(); guardarAudio(null);
         rotulo('ent.otra_vez');
         if (datosAudio && W.LA_TAREAS.audio) { pendiente = { cod: cod, uid: uid, datos: datosAudio }; ocupar(false); return subirAudio(); }
+        enviada = voz.audio();
         marcar(true, t('ent.lista')); anunciar(t('ent.lista'));
       }, function (err) {
         var cerrada = W.LA_FB && W.LA_FB.denegado && W.LA_FB.denegado(err);
