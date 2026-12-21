@@ -10,7 +10,7 @@
     repasoTipo: "tarjetas",
     estilo: "libro",
     tematica: "opiniones",
-    objetivo: t("Argumentar con matices: conceder, matizar y rebatir con tacto, con el modo verbal adecuado", "Argue with nuance: concede, qualify and disagree tactfully, using the right mood", "Argumentar com nuances: conceder, matizar e rebater com tato, com o modo verbal adequado"),
+    objetivo: t("Al terminar, podrás argumentar con matices: conceder, matizar y rebatir con tacto, con el modo verbal adecuado.", "By the end, you'll be able to argue with nuance: concede, qualify and disagree tactfully, using the right mood.", "Ao terminar, você conseguirá argumentar com nuances: conceder, matizar e rebater com tato, com o modo verbal adequado."),
     repaso: [
       t("Conceder: Si bien… · Es cierto que… · Hay que reconocer que…", "Concede: Si bien… · Es cierto que… · Hay que reconocer que…", "Conceder: Si bien… · Es cierto que… · Hay que reconocer que…"),
       t("Matizar: Hasta cierto punto… · En cierta medida… · Ahora bien…", "Qualify: Hasta cierto punto… · En cierta medida… · Ahora bien…", "Matizar: Hasta cierto punto… · En cierta medida… · Ahora bien…"),

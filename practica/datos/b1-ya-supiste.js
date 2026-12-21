@@ -10,7 +10,7 @@
     repasoTipo: "tarjetas",
     estilo: "libro",
     tematica: "noticias",
-    objetivo: t("Contar una noticia («¿Ya supiste…?», «Resulta que…»), decir qué había pasado antes y reaccionar", "Tell a piece of news («¿Ya supiste…?», «Resulta que…»), say what had happened before and react", "Contar uma notícia («¿Ya supiste…?», «Resulta que…»), dizer o que tinha acontecido antes e reagir"),
+    objetivo: t("Al terminar, podrás contar una noticia («¿Ya supiste…?», «Resulta que…»), decir qué había pasado antes y reaccionar.", "By the end, you'll be able to tell a piece of news («¿Ya supiste…?», «Resulta que…»), say what had happened before and react.", "Ao terminar, você conseguirá contar uma notícia («¿Ya supiste…?», «Resulta que…»), dizer o que tinha acontecido antes e reagir."),
     repaso: [
       t("¿Ya supiste lo de Camilo? · Resulta que se cayó de la bicicleta.", "Have you heard about Camilo? · It turns out he fell off his bike.", "Você ficou sabendo do Camilo? · Acontece que ele caiu da bicicleta."),
       t("¡No me digas! · ¿Cómo así? · ¡Qué pesar! · ¡Qué alivio! · ¡Qué chévere!", "No way! · What do you mean? · What a pity! · What a relief! · How cool!", "Não me diga! · Como assim? · Que pena! · Que alívio! · Que legal!"),

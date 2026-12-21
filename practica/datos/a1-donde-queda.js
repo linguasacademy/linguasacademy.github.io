@@ -10,7 +10,7 @@
     repasoTipo: "parejas",
     estilo: "libro",
     tematica: "ciudad",
-    objetivo: t("Preguntar si hay un lugar y dónde queda, y dar el camino: siga derecho, voltee, cruce, cuadras", "Ask if there is a place and where it is, and give directions: siga derecho, voltee, cruce, cuadras", "Perguntar se tem um lugar e onde fica, e explicar o caminho: siga derecho, voltee, cruce, cuadras"),
+    objetivo: t("Al terminar, podrás preguntar si hay un lugar y dónde queda, y dar el camino: siga derecho, voltee, cruce, cuadras.", "By the end, you'll be able to ask if there is a place and where it is, and give directions: siga derecho, voltee, cruce, cuadras.", "Ao terminar, você conseguirá perguntar se tem um lugar e onde fica, e explicar o caminho: siga derecho, voltee, cruce, cuadras."),
     repaso: [
       t("Disculpe, ¿hay un banco por aquí? · Sí, hay uno en la esquina.", "Excuse me, is there a bank near here? · Yes, there's one on the corner.", "Com licença, tem um banco por aqui? · Sim, tem um na esquina."),
       t("¿Dónde queda el parque? · Queda a dos cuadras.", "Where is the park? · It's two blocks away.", "Onde fica o parque? · Fica a dois quarteirões."),
@@ -77,14 +77,13 @@
     ],
     reto: {
       consigna: t("Una amiga te escribe: «¿Cómo llego a tu casa?». Explícale el camino. Pero hoy esa calle está cerrada por obras: dale otro camino.", "A friend writes: «¿Cómo llego a tu casa?». Tell her the way. But today that street is closed for roadworks: give her another way.", "Uma amiga escreve: «¿Cómo llego a tu casa?». Explique o caminho. Mas hoje essa rua está fechada por obras: dê outro caminho."),
-      ruta: ["Mi casa queda cerca de…", "Camina… cuadras.", "Voltea a la derecha / a la izquierda.", "Mi casa queda al lado de…", "La calle… está cerrada. Mejor camina por…"],
+      ruta: ["Mi casa queda cerca de…", "Camina… cuadras y voltea a la derecha / a la izquierda.", "La calle… está cerrada. Mejor camina por…"],
       lista: [
         t("Dónde queda tu casa: «queda» o «está».", "Where your home is: «queda» or «está».", "Onde fica sua casa: «queda» ou «está»."),
-        t("Una orden: «camina», «sigue» o «voltea».", "An order: «camina», «sigue» or «voltea».", "Uma ordem: «camina», «sigue» ou «voltea»."),
-        t("«a la derecha», «a la izquierda» o «derecho».", "«a la derecha», «a la izquierda» or «derecho».", "«a la derecha», «a la izquierda» ou «derecho»."),
+        t("Una orden con dirección: «camina derecho», «voltea a la derecha»…", "An instruction with a direction: «camina derecho», «voltea a la derecha»…", "Uma ordem com direção: «camina derecho», «voltea a la derecha»…"),
         t("Otro camino, porque la calle está cerrada.", "Another way, because the street is closed.", "Outro caminho, porque a rua está fechada.")
       ],
-      min: 1, max: 3, unidad: "frases"
+      min: 2, max: 3, unidad: "frases"
     }
   };
 })();

@@ -16,7 +16,7 @@
     repasoTipo: "parejas",
     estilo: "libro",
     tematica: "ciudad",
-    objetivo: t("Moverte en bus por la ciudad (¿me sirve?, me deja en…, me bajo…) y comparar transportes con más / menos… que, tan… como, mejor / peor", "Get around town by bus (¿me sirve?, me deja en…, me bajo…) and compare transport with más / menos… que, tan… como, mejor / peor", "Andar de ônibus pela cidade (¿me sirve?, me deja en…, me bajo…) e comparar transportes com más / menos… que, tan… como, mejor / peor"),
+    objetivo: t("Al terminar, podrás moverte en bus por la ciudad (¿me sirve?, me deja en…, me bajo…) y comparar transportes con más / menos… que, tan… como, mejor / peor.", "By the end, you'll be able to get around town by bus (¿me sirve?, me deja en…, me bajo…) and compare transport with más / menos… que, tan… como, mejor / peor.", "Ao terminar, você conseguirá andar de ônibus pela cidade (¿me sirve?, me deja en…, me bajo…) e comparar transportes com más / menos… que, tan… como, mejor / peor."),
     repaso: [
       t("¿Este bus me sirve para ir al centro? · ¿Pasa por la calle 26?", "Does this bus go downtown? · Does it go along 26th Street?", "Esse ônibus serve para ir ao centro? · Passa pela rua 26?"),
       t("¿Cuánto vale el pasaje? · ¿Cuánto se demora?", "How much is the fare? · How long does it take?", "Quanto custa a passagem? · Quanto tempo demora?"),

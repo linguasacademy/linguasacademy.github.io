@@ -10,7 +10,7 @@
     repasoTipo: "tarjetas",
     estilo: "libro",
     tematica: "ocio",
-    objetivo: t("Contar lo que hacías siempre cuando eras niño o niña: jugaba, tenía, vivía, era, iba", "Talk about what you used to do as a child: jugaba, tenía, vivía, era, iba", "Contar o que você fazia sempre quando era criança: jugaba, tenía, vivía, era, iba"),
+    objetivo: t("Al terminar, podrás contar lo que hacías siempre cuando eras niño o niña: jugaba, tenía, vivía, era, iba.", "By the end, you'll be able to talk about what you used to do as a child: jugaba, tenía, vivía, era, iba.", "Ao terminar, você conseguirá contar o que você fazia sempre quando era criança: jugaba, tenía, vivía, era, iba."),
     repaso: [
       t("Cuando era niño, jugaba trompo todas las tardes.", "When I was a kid, I used to play with my spinning top every afternoon.", "Quando eu era criança, brincava de pião todas as tardes."),
       t("-ar: jugaba, jugábamos, jugaban · -er / -ir: tenía, salíamos, vivían", "-ar: jugaba, jugábamos, jugaban · -er / -ir: tenía, salíamos, vivían", "-ar: jugaba, jugábamos, jugaban · -er / -ir: tenía, salíamos, vivían"),

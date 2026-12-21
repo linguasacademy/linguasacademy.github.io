@@ -11,7 +11,7 @@
     repasoTipo: "tarjetas",
     estilo: "libro",
     tematica: "animales",
-    objetivo: t("Decir dónde está algo: está encima de, debajo de, dentro de, detrás de, al lado de, en", "Say where something is: está encima de, debajo de, dentro de, detrás de, al lado de, en", "Dizer onde algo está: está encima de, debajo de, dentro de, detrás de, al lado de, en"),
+    objetivo: t("Al terminar, podrás decir dónde está algo: está encima de, debajo de, dentro de, detrás de, al lado de, en.", "By the end, you'll be able to say where something is: está encima de, debajo de, dentro de, detrás de, al lado de, en.", "Ao terminar, você conseguirá dizer onde algo está: está encima de, debajo de, dentro de, detrás de, al lado de, en."),
     repaso: [
       t("¿Dónde está el gato? · Está encima de la mesa.", "Where is the cat? · It's on the table.", "Onde está o gato? · Está em cima da mesa."),
       t("El gato está debajo de la silla.", "The cat is under the chair.", "O gato está embaixo da cadeira."),
@@ -88,13 +88,13 @@
     ],
     reto: {
       consigna: t("Esconde un juguete. Escribe dónde está. ¡Ups! Tu hermano movió el juguete. Escribe dónde está ahora.", "Hide a toy. Write where it is. Oops! Your brother moved the toy. Write where it is now.", "Esconda um brinquedo. Escreva onde está. Ops! Seu irmão mudou o brinquedo de lugar. Escreva onde ele está agora."),
-      ruta: ["Mi ___ está encima de…", "Mi ___ está debajo de…", "Mi ___ está al lado del…", "Ahora está…"],
+      ruta: ["Mi ___ está encima de / debajo de…", "Mi ___ está al lado del…", "Ahora está…"],
       lista: [
         t("Uso «está».", "I use «está».", "Uso «está»."),
         t("Digo el lugar: encima de, debajo de, dentro de…", "I say the place: encima de, debajo de, dentro de…", "Digo o lugar: encima de, debajo de, dentro de…"),
         t("Dónde está ahora el juguete.", "Where the toy is now.", "Onde o brinquedo está agora.")
       ],
-      min: 1, max: 3, unidad: "frases"
+      min: 2, max: 3, unidad: "frases"
     }
   };
 })();

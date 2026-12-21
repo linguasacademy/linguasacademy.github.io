@@ -16,7 +16,7 @@
     repasoTipo: "tarjetas",
     estilo: "libro",
     tematica: "viajes",
-    objetivo: t("Reconocer palabras y formas de otras variedades del español (voseo, léxico por país) y pasarlas al español de Colombia", "Recognise words and forms from other varieties of Spanish (voseo, vocabulary by country) and put them into Colombian Spanish", "Reconhecer palavras e formas de outras variedades do espanhol (voseo, vocabulário por país) e passá-las para o espanhol da Colômbia"),
+    objetivo: t("Al terminar, podrás reconocer palabras y formas de otras variedades del español (voseo, léxico por país) y pasarlas al español de Colombia.", "By the end, you'll be able to recognise words and forms from other varieties of Spanish (voseo, vocabulary by country) and put them into Colombian Spanish.", "Ao terminar, você conseguirá reconhecer palavras e formas de outras variedades do espanhol (voseo, vocabulário por país) e passá-las para o espanhol da Colômbia."),
     repaso: [
       t("bus = colectivo (Argentina) = camión (México) = guagua (Caribe)", "bus = colectivo (Argentina) = camión (Mexico) = guagua (Caribbean)", "ônibus = colectivo (Argentina) = camión (México) = guagua (Caribe)"),
       t("vos tenés · vos sos · vos querés · vení · mirá", "vos (= tú): vos tenés · vos sos · vos querés · vení · mirá", "vos (= tú): vos tenés · vos sos · vos querés · vení · mirá"),

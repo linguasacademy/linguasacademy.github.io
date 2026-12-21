@@ -10,7 +10,7 @@
     repasoTipo: "huecos",
     estilo: "libro",
     tematica: "comida",
-    objetivo: t("Pedir en un café, preguntar si hay algo, preguntar el precio y pagar", "Order at a café, ask if they have something, ask the price and pay", "Pedir num café, perguntar se tem algo, perguntar o preço e pagar"),
+    objetivo: t("Al terminar, podrás pedir en un café, preguntar si hay algo, preguntar el precio y pagar.", "By the end, you'll be able to order at a café, ask if they have something, ask the price and pay.", "Ao terminar, você conseguirá pedir num café, perguntar se tem algo, perguntar o preço e pagar."),
     repaso: [
       t("¿Me regala un tinto, por favor?", "Can I have a black coffee, please?", "Me vê um cafezinho, por favor?"),
       t("¿Tiene empanadas? · Sí, sí hay. / No, no hay.", "Do you have empanadas? · Yes, we do. / No, we don't.", "Tem empanadas? · Sim, tem. / Não, não tem."),
@@ -74,15 +74,13 @@
     ],
     reto: {
       consigna: t("Un café te escribe por WhatsApp: «Hola. ¿Qué desea?». Responde con tu pedido. El café responde: «Se acabó el pandebono». Tienes 10.000 pesos: pide otra cosa.", "A café writes to you on WhatsApp: «Hola. ¿Qué desea?». Reply with your order. The café replies: «Se acabó el pandebono». You have 10,000 pesos: order something else.", "Um café escreve para você no WhatsApp: «Hola. ¿Qué desea?». Responda com o seu pedido. O café responde: «Se acabó el pandebono». Você tem 10.000 pesos: peça outra coisa."),
-      ruta: ["Hola.", "¿Me regala… / Quiero…, por favor.", "¿Tiene…?", "¿Cuánto es?", "Para llevar. Gracias.", "¿No hay…? Entonces me regala…"],
+      ruta: ["Hola. ¿Me regala…, por favor?", "¿Tiene…? / ¿Cuánto es?", "¿No hay…? Entonces me regala…"],
       lista: [
-        t("Un saludo.", "A greeting.", "Uma saudação."),
-        t("Lo que quieres con «Quiero…» o «¿Me regala…?».", "What you want with «Quiero…» or «¿Me regala…?».", "O que você quer com «Quiero…» ou «¿Me regala…?»."),
+        t("Un saludo y lo que quieres con «¿Me regala…?» o «Quiero…», por favor.", "A greeting and what you want with «¿Me regala…?» or «Quiero…», por favor.", "Um cumprimento e o que você quer com «¿Me regala…?» ou «Quiero…», por favor."),
         t("Una pregunta: «¿Tiene…?» o «¿Cuánto es?».", "A question: «¿Tiene…?» or «¿Cuánto es?».", "Uma pergunta: «¿Tiene…?» ou «¿Cuánto es?»."),
-        t("«por favor» y «gracias».", "«por favor» and «gracias».", "«por favor» e «gracias»."),
         t("Otra cosa, porque se acabó el pandebono.", "Something else, because the pandebono is sold out.", "Outra coisa, porque o pandebono acabou.")
       ],
-      min: 1, max: 3, unidad: "frases"
+      min: 2, max: 3, unidad: "frases"
     }
   };
 })();

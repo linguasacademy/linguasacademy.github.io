@@ -10,7 +10,7 @@
     repasoTipo: "parejas",
     estilo: "libro",
     tematica: "opiniones",
-    objetivo: t("Debatir y rebatir: dar tu opinión, aceptar un punto del otro y rebatirlo con razones", "Debate and argue back: give your opinion, accept the other person's point and argue against it with reasons", "Debater e rebater: dar a sua opinião, aceitar um ponto do outro e rebatê-lo com razões"),
+    objetivo: t("Al terminar, podrás debatir y rebatir: dar tu opinión, aceptar un punto del otro y rebatirlo con razones.", "By the end, you'll be able to debate and argue back: give your opinion, accept the other person's point and argue against it with reasons.", "Ao terminar, você conseguirá debater e rebater: dar a sua opinião, aceitar um ponto do outro e rebatê-lo com razões."),
     repaso: [
       t("Creo que es útil. · No creo que sea útil.", "I think it's useful. · I don't think it's useful.", "Acho que é útil. · Não acho que seja útil."),
       t("Aunque tiene riesgos, la uso. · A pesar de los riesgos, la uso.", "Even though it has risks, I use it. · Despite the risks, I use it.", "Embora tenha riscos, eu uso. · Apesar dos riscos, eu uso."),

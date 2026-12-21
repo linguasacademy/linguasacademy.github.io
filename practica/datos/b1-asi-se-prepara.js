@@ -17,7 +17,7 @@
     repasoTipo: "huecos",
     estilo: "libro",
     tematica: "comida",
-    objetivo: t("Explicar cómo se prepara un plato con «se» (se pela, se pelan, se le echa) y los pasos en orden", "Explain how a dish is made with «se» (se pela, se pelan, se le echa) and the steps in order", "Explicar como se prepara um prato com «se» (se pela, se pelan, se le echa) e os passos em ordem"),
+    objetivo: t("Al terminar, podrás explicar cómo se prepara un plato con «se» (se pela, se pelan, se le echa) y los pasos en orden.", "By the end, you'll be able to explain how a dish is made with «se» (se pela, se pelan, se le echa) and the steps in order.", "Ao terminar, você conseguirá explicar como se prepara um prato com «se» (se pela, se pelan, se le echa) e os passos em ordem."),
     repaso: [
       t("Se pela la papa. · Se pelan las papas.", "The potato is peeled. · The potatoes are peeled.", "Descasca-se a batata. · Descascam-se as batatas."),
       t("Se cocina a fuego lento. · Se revuelve de vez en cuando.", "It's cooked on a low heat. · Stir from time to time.", "Cozinha-se em fogo baixo. · Mexe-se de vez em quando."),

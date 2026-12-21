@@ -10,7 +10,7 @@
     repasoTipo: "huecos",
     estilo: "libro",
     tematica: "salud",
-    objetivo: t("Decir qué te duele, contar tus síntomas y dar o pedir consejos en el médico y en la droguería", "Say what hurts, describe your symptoms and give or ask for advice at the doctor's and the pharmacy", "Dizer o que dói, contar os sintomas e dar ou pedir conselhos no médico e na farmácia"),
+    objetivo: t("Al terminar, podrás decir qué te duele, contar tus síntomas y dar o pedir consejos en el médico y en la droguería.", "By the end, you'll be able to say what hurts, describe your symptoms and give or ask for advice at the doctor's and the pharmacy.", "Ao terminar, você conseguirá dizer o que dói, contar os sintomas e dar ou pedir conselhos no médico e na farmácia."),
     repaso: [
       t("Me duele la cabeza. · Me duelen los pies.", "My head hurts. · My feet hurt.", "Estou com dor de cabeça. · Meus pés doem."),
       t("Tengo fiebre, tos, gripa. · Estoy enfermo.", "I have a fever, a cough, a cold. · I'm sick.", "Estou com febre, tosse, gripe. · Estou doente."),
@@ -83,7 +83,7 @@
     ],
     reto: {
       consigna: t("Hoy no puedes ir a la clase. Escríbele a tu profe: cómo estás, qué te duele y qué tienes que hacer. Además, mañana tienes un examen: pregúntale si lo puedes presentar otro día.", "You can't go to class today. Write to your teacher: how you are, what hurts and what you have to do. Also, you have a test tomorrow: ask if you can take it another day.", "Hoje você não pode ir à aula. Escreva ao seu professor: como você está, o que dói e o que tem que fazer. Além disso, amanhã você tem uma prova: pergunte se pode fazê-la outro dia."),
-      ruta: ["Hola, profe.", "Hoy no puedo ir a la clase.", "Estoy… / Tengo… / Me duele…", "Tengo que…", "¿Podemos…? Gracias.", "Mañana tengo un examen. ¿Puedo…?"],
+      ruta: ["Hola, profe. Hoy no puedo ir a la clase.", "Estoy… / Tengo… / Me duele…", "Tengo que…", "Mañana tengo un examen. ¿Puedo…?", "Gracias. Hasta pronto."],
       lista: [
         t("Un saludo y por qué no vas.", "A greeting and why you can't go.", "Uma saudação e por que você não vai."),
         t("Un síntoma con «me duele», «tengo» o «estoy».", "A symptom with «me duele», «tengo» or «estoy».", "Um sintoma com «me duele», «tengo» ou «estoy»."),
@@ -91,7 +91,7 @@
         t("Una pregunta y una despedida.", "A question and a goodbye.", "Uma pergunta e uma despedida."),
         t("Qué pasa con el examen de mañana.", "What happens with tomorrow's test.", "O que acontece com a prova de amanhã.")
       ],
-      min: 3, max: 5, unidad: "frases"
+      min: 4, max: 5, unidad: "frases"
     }
   };
 })();

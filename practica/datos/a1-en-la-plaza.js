@@ -16,7 +16,7 @@
     repasoTipo: "parejas",
     estilo: "libro",
     tematica: "compras",
-    objetivo: t("Pedir frutas y verduras en la plaza, preguntar el precio con «vale / valen» y pagar", "Ask for fruit and vegetables at the market, ask the price with «vale / valen» and pay", "Pedir frutas e verduras na feira, perguntar o preço com «vale / valen» e pagar"),
+    objetivo: t("Al terminar, podrás pedir frutas y verduras en la plaza, preguntar el precio con «vale / valen» y pagar.", "By the end, you'll be able to ask for fruit and vegetables at the market, ask the price with «vale / valen» and pay.", "Ao terminar, você conseguirá pedir frutas e verduras na feira, perguntar o preço com «vale / valen» e pagar."),
     repaso: [
       t("A la orden. ¿Qué le doy? · Me regala una libra de tomate.", "Can I help you? What can I get you? · A pound of tomatoes, please.", "Pois não. O que vai ser? · Me vê meio quilo de tomate."),
       t("¿Cuánto vale la piña? · ¿Cuánto valen los mangos?", "How much is the pineapple? · How much are the mangoes?", "Quanto custa o abacaxi? · Quanto custam as mangas?"),
@@ -82,14 +82,13 @@
     ],
     reto: {
       consigna: t("Escríbele a tu vendedor de la plaza: pide dos cosas y pregunta el precio. El vendedor te dice: «Se acabaron los mangos». Tienes 15.000 pesos: pide otra fruta.", "Write to your market seller: order two things and ask the price. The seller says: «Se acabaron los mangos». You have 15,000 pesos: order another fruit.", "Escreva ao seu vendedor da feira: peça duas coisas e pergunte o preço. O vendedor diz: «Se acabaron los mangos». Você tem 15.000 pesos: peça outra fruta."),
-      ruta: ["Hola. Me regala…", "y una docena / una libra de…", "¿Cuánto es todo?", "¿No hay…? Entonces me regala…"],
+      ruta: ["Hola. Me regala una libra / una docena de…", "¿Cuánto es todo?", "¿No hay…? Entonces me regala…"],
       lista: [
-        t("Pides con «Me regala…».", "You order with «Me regala…».", "Você pede com «Me regala…»."),
-        t("Una cantidad: libra, docena, kilo o bolsa + de.", "An amount: libra, docena, kilo or bolsa + de.", "Uma quantidade: libra, docena, kilo ou bolsa + de."),
+        t("Pides con «Me regala…» y una cantidad: libra, docena, kilo o bolsa + de.", "You ask with «Me regala…» and an amount: libra, docena, kilo or bolsa + de.", "Você pede com «Me regala…» e uma quantidade: libra, docena, kilo ou bolsa + de."),
         t("Preguntas el precio: «¿Cuánto vale / valen…?» o «¿Cuánto es todo?».", "You ask the price: «¿Cuánto vale / valen…?» or «¿Cuánto es todo?».", "Você pergunta o preço: «¿Cuánto vale / valen…?» ou «¿Cuánto es todo?»."),
         t("Otra fruta, porque se acabaron los mangos.", "Another fruit, because the mangoes are sold out.", "Outra fruta, porque as mangas acabaram.")
       ],
-      min: 1, max: 3, unidad: "frases"
+      min: 2, max: 3, unidad: "frases"
     }
   };
 })();

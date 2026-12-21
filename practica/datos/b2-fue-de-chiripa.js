@@ -16,7 +16,7 @@
     repasoTipo: "tarjetas",
     estilo: "libro",
     tematica: "hipotesis",
-    objetivo: t("Imaginar un pasado distinto con «si + hubiera + participio» y «habría + participio», y contar una casualidad", "Imagine a different past with «si + hubiera + participle» and «habría + participle», and tell a story of chance", "Imaginar um passado diferente com «si + hubiera + particípio» e «habría + particípio», e contar um acaso"),
+    objetivo: t("Al terminar, podrás imaginar un pasado distinto con «si + hubiera + participio» y «habría + participio», y contar una casualidad.", "By the end, you'll be able to imagine a different past with «si + hubiera + participle» and «habría + participle», and tell a story of chance.", "Ao terminar, você conseguirá imaginar um passado diferente com «si + hubiera + particípio» e «habría + particípio», e contar um acaso."),
     repaso: [
       t("Si lo hubiera sabido, habría venido.", "If I had known, I would have come.", "Se eu tivesse sabido, teria vindo."),
       t("Si no hubiera llovido, hoy no estaría aquí.", "If it hadn't rained, I wouldn't be here today.", "Se não tivesse chovido, hoje eu não estaria aqui."),

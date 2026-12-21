@@ -17,7 +17,7 @@
     repasoTipo: "huecos",
     estilo: "libro",
     tematica: "opiniones",
-    objetivo: t("Entender y usar la ironía: decir lo contrario con el tono justo, «como si» y «ni que» + subjuntivo, y fórmulas como «lo que faltaba» o «sí, cómo no»", "Understand and use irony: saying the opposite with the right tone, «como si» and «ni que» + subjunctive, and formulas like «lo que faltaba» or «sí, cómo no»", "Entender e usar a ironia: dizer o contrário com o tom certo, «como si» e «ni que» + subjuntivo, e fórmulas como «lo que faltaba» ou «sí, cómo no»"),
+    objetivo: t("Al terminar, podrás entender y usar la ironía: decir lo contrario con el tono justo, «como si» y «ni que» + subjuntivo, y fórmulas como «lo que faltaba» o «sí, cómo no».", "By the end, you'll be able to understand and use irony: saying the opposite with the right tone, «como si» and «ni que» + subjunctive, and formulas like «lo que faltaba» or «sí, cómo no».", "Ao terminar, você conseguirá entender e usar a ironia: dizer o contrário com o tom certo, «como si» e «ni que» + subjuntivo, e fórmulas como «lo que faltaba» ou «sí, cómo no»."),
     repaso: [
       t("¡Qué maravilla! (se fue la luz) · ¡Tan puntual! (llegó tarde)", "¡Qué maravilla! (the power's out) · ¡Tan puntual! (he's late)", "¡Qué maravilla! (acabou a luz) · ¡Tan puntual! (chegou atrasado)"),
       t("Habla como si fuera el jefe. · Me miró como si le hubiera robado algo.", "He talks as if he were the boss. · She looked at me as if I'd stolen something.", "Fala como se fosse o chefe. · Me olhou como se eu tivesse roubado algo."),

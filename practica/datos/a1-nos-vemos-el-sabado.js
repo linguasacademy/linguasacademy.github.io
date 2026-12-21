@@ -17,7 +17,7 @@
     repasoTipo: "tarjetas",
     estilo: "libro",
     tematica: "ocio",
-    objetivo: t("Quedar con alguien: decir el día y la hora, aceptar y decir que no con cortesía", "Make plans with someone: say the day and time, accept and say no politely", "Combinar com alguém: dizer o dia e a hora, aceitar e dizer não com educação"),
+    objetivo: t("Al terminar, podrás quedar con alguien: decir el día y la hora, aceptar y decir que no con cortesía.", "By the end, you'll be able to make plans with someone: say the day and time, accept and say no politely.", "Ao terminar, você conseguirá combinar com alguém: dizer o dia e a hora, aceitar e dizer não com educação."),
     repaso: [
       t("¿Nos vemos el sábado? · ¿Te parece a las cinco?", "Shall we meet on Saturday? · Is five OK for you?", "Nos vemos no sábado? · Pode ser às cinco?"),
       t("¡Listo! · Perfecto. Nos vemos.", "Great! · Perfect. See you.", "Combinado! · Perfeito. Até lá."),
@@ -82,14 +82,13 @@
     ],
     reto: {
       consigna: t("Escríbele a un amigo: invítalo a un plan el sábado, con la hora y el lugar. Él te responde: «El sábado no puedo, tengo trabajo». Propón otro día y otra hora.", "Write to a friend: invite them to a plan on Saturday, with the time and the place. They answer: «El sábado no puedo, tengo trabajo». Suggest another day and time.", "Escreva a um amigo: convide-o para um plano no sábado, com a hora e o lugar. Ele responde: «El sábado no puedo, tengo trabajo». Proponha outro dia e outra hora."),
-      ruta: ["Hola. ¿Nos vemos el sábado…?", "¿Te parece a las…?", "en el parque / en el café…", "Entonces, ¿qué tal el…?"],
+      ruta: ["Hola. ¿Nos vemos el sábado en…?", "¿Te parece a las…?", "Entonces, ¿qué tal el…?"],
       lista: [
-        t("Invitas con «¿Nos vemos…?» o «¿Vamos…?».", "You invite with «¿Nos vemos…?» or «¿Vamos…?».", "Você convida com «¿Nos vemos…?» ou «¿Vamos…?»."),
+        t("Invitas con «¿Nos vemos…?» o «¿Vamos…?» y dices el lugar.", "You invite with «¿Nos vemos…?» or «¿Vamos…?» and say the place.", "Você convida com «¿Nos vemos…?» ou «¿Vamos…?» e diz o lugar."),
         t("Una hora: «a la una», «a las…».", "A time: «a la una», «a las…».", "Uma hora: «a la una», «a las…»."),
-        t("Un lugar: «en el parque», «en el café»…", "A place: «en el parque», «en el café»…", "Um lugar: «en el parque», «en el café»…"),
         t("Otro día, porque tu amigo no puede el sábado.", "Another day, because your friend can't on Saturday.", "Outro dia, porque seu amigo não pode no sábado.")
       ],
-      min: 1, max: 3, unidad: "frases"
+      min: 2, max: 3, unidad: "frases"
     }
   };
 })();

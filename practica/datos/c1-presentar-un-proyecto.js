@@ -10,7 +10,7 @@
     repasoTipo: "parejas",
     estilo: "libro",
     tematica: "trabajo",
-    objetivo: t("Presentar un proyecto: abrir, organizar y cerrar con marcadores, responder preguntas y condensar ideas con sustantivos (-ción, -miento)", "Present a project: open, organise and close with markers, answer questions and condense ideas with nouns (-ción, -miento)", "Apresentar um projeto: abrir, organizar e fechar com marcadores, responder perguntas e condensar ideias com substantivos (-ción, -miento)"),
+    objetivo: t("Al terminar, podrás presentar un proyecto: abrir, organizar y cerrar con marcadores, responder preguntas y condensar ideas con sustantivos (-ción, -miento).", "By the end, you'll be able to present a project: open, organise and close with markers, answer questions and condense ideas with nouns (-ción, -miento).", "Ao terminar, você conseguirá apresentar um projeto: abrir, organizar e fechar com marcadores, responder perguntas e condensar ideias com substantivos (-ción, -miento)."),
     repaso: [
       t("Les cuento que… · Hoy les presento… · A grandes rasgos…", "Let me tell you… · Today I'm presenting… · Broadly speaking…", "Quero contar que… · Hoje apresento… · Em linhas gerais…"),
       t("En primer lugar… · En cuanto a… · Por otra parte… · Por último…", "First… · As for… · On the other hand… · Finally…", "Em primeiro lugar… · Quanto a… · Por outro lado… · Por último…"),

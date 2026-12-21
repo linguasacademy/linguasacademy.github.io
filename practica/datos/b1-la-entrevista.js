@@ -10,7 +10,7 @@
     repasoTipo: "parejas",
     estilo: "libro",
     tematica: "trabajo",
-    objetivo: t("Presentarte en una entrevista de trabajo: tu experiencia, tus fortalezas y lo que quieres", "Introduce yourself at a job interview: your experience, your strengths and what you want", "Apresentar-se numa entrevista de emprego: sua experiência, seus pontos fortes e o que você quer"),
+    objetivo: t("Al terminar, podrás presentarte en una entrevista de trabajo: tu experiencia, tus fortalezas y lo que quieres.", "By the end, you'll be able to introduce yourself at a job interview: your experience, your strengths and what you want.", "Ao terminar, você conseguirá apresentar-se numa entrevista de emprego: sua experiência, seus pontos fortes e o que você quer."),
     repaso: [
       t("Llevo tres años trabajando en ventas. · Trabajé en un hotel.", "I've been working in sales for three years. · I worked in a hotel.", "Trabalho em vendas há três anos. · Trabalhei num hotel."),
       t("Acabo de terminar la universidad. · Sigo estudiando inglés.", "I've just finished university. · I'm still studying English.", "Acabei de terminar a faculdade. · Continuo estudando inglês."),

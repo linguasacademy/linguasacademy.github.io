@@ -10,7 +10,7 @@
     repasoTipo: "parejas",
     estilo: "libro",
     tematica: "relatos",
-    objetivo: t("Usar frases hechas y refranes en su registro: entenderlas, conjugarlas y saber cuándo no usarlas", "Use idioms and sayings in the right register: understand them, conjugate them and know when not to use them", "Usar expressões e ditados no registro certo: entendê-los, conjugá-los e saber quando não usá-los"),
+    objetivo: t("Al terminar, podrás usar frases hechas y refranes en su registro: entenderlas, conjugarlas y saber cuándo no usarlas.", "By the end, you'll be able to use idioms and sayings in the right register: understand them, conjugate them and know when not to use them.", "Ao terminar, você conseguirá usar expressões e ditados no registro certo: entendê-los, conjugá-los e saber quando não usá-los."),
     repaso: [
       t("meter la pata = equivocarse · ser pan comido = ser muy fácil", "meter la pata = to put your foot in it · ser pan comido = to be a piece of cake", "meter la pata = pisar na bola · ser pan comido = ser moleza"),
       t("ponerse las pilas = esforzarse · tirar la toalla = rendirse", "ponerse las pilas = to get your act together · tirar la toalla = to throw in the towel", "ponerse las pilas = se esforçar · tirar la toalla = jogar a toalha"),

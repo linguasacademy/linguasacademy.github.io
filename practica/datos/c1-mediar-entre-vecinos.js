@@ -10,7 +10,7 @@
     repasoTipo: "huecos",
     estilo: "libro",
     tematica: "casa",
-    objetivo: t("Mediar entre dos personas: reformular lo que dice cada una, atenuar y proponer un acuerdo", "Mediate between two people: rephrase what each one says, soften and propose an agreement", "Mediar entre duas pessoas: reformular o que cada uma diz, atenuar e propor um acordo"),
+    objetivo: t("Al terminar, podrás mediar entre dos personas: reformular lo que dice cada una, atenuar y proponer un acuerdo.", "By the end, you'll be able to mediate between two people: rephrase what each one says, soften and propose an agreement.", "Ao terminar, você conseguirá mediar entre duas pessoas: reformular o que cada uma diz, atenuar e propor um acordo."),
     repaso: [
       t("Si no entiendo mal, … · O sea, que… · Lo que usted dice es…", "If I understand correctly, … · So… · What you're saying is…", "Se entendi bem, … · Ou seja, … · O que o senhor está dizendo é…"),
       t("¿No sería mejor que habláramos? · Quizás podríamos…", "Wouldn't it be better if we talked? · Maybe we could…", "Não seria melhor que conversássemos? · Talvez pudéssemos…"),

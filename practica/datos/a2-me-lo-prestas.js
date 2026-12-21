@@ -17,7 +17,7 @@
     repasoTipo: "huecos",
     estilo: "libro",
     tematica: "casa",
-    objetivo: t("Pedir y prestar cosas a los vecinos sin repetir el nombre de la cosa: lo, la, los, las y se lo", "Borrow and lend things with neighbours without repeating the thing: lo, la, los, las and se lo", "Pedir e emprestar coisas aos vizinhos sem repetir o nome da coisa: lo, la, los, las e se lo"),
+    objetivo: t("Al terminar, podrás pedir y prestar cosas a los vecinos sin repetir el nombre de la cosa: lo, la, los, las y se lo.", "By the end, you'll be able to borrow and lend things with neighbours without repeating the thing: lo, la, los, las and se lo.", "Ao terminar, você conseguirá pedir e emprestar coisas aos vizinhos sem repetir o nome da coisa: lo, la, los, las e se lo."),
     repaso: [
       t("¿Me prestas el taladro? · Sí, te lo presto.", "Can you lend me the drill? · Yes, I'll lend it to you.", "Você me empresta a furadeira? · Sim, te empresto."),
       t("¿Me presta la escalera? · Claro, se la presto.", "Could you lend me the ladder? · Sure, I'll lend it to you.", "O senhor me empresta a escada? · Claro, empresto."),

@@ -10,7 +10,7 @@
     repasoTipo: "huecos",
     estilo: "libro",
     tematica: "ocio",
-    objetivo: t("Reseñar una película: palabras de cine, expresiones para valorar y «me gustó (sorprendió, molestó) que» + subjuntivo imperfecto", "Review a film: film words, rating expressions and «me gustó (sorprendió, molestó) que» + imperfect subjunctive", "Resenhar um filme: palavras de cinema, expressões de avaliação e «me gustó (sorprendió, molestó) que» + subjuntivo imperfeito"),
+    objetivo: t("Al terminar, podrás reseñar una película: palabras de cine, expresiones para valorar y «me gustó (sorprendió, molestó) que» + subjuntivo imperfecto.", "By the end, you'll be able to review a film: film words, rating expressions and «me gustó (sorprendió, molestó) que» + imperfect subjunctive.", "Ao terminar, você conseguirá resenhar um filme: palavras de cinema, expressões de avaliação e «me gustó (sorprendió, molestó) que» + subjuntivo imperfeito."),
     repaso: [
       t("el guion · el reparto · la actuación · la fotografía · la banda sonora · el ritmo · el desenlace", "the script · the cast · the acting · the cinematography · the soundtrack · the pace · the ending", "o roteiro · o elenco · a atuação · a fotografia · a trilha sonora · o ritmo · o desfecho"),
       t("Vale la pena. · Se me hizo eterna. · Me dejó pensando. · No me convenció. · Es imperdible.", "It's worth it. · It felt endless. · It got me thinking. · It didn't convince me. · It's a must-see.", "Vale a pena. · Pareceu eterno. · Me deixou pensando. · Não me convenceu. · É imperdível."),
