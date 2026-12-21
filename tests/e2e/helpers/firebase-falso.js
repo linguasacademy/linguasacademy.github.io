@@ -75,7 +75,18 @@
       if (j !== o.ultimo) { o.ultimo = j; o.fn(snap(o.ruta, r.val)); }
     });
   }
+  /* .info/connected: conectado salvo que la prueba lo corte con window.__fbRed(false); sin conexión, las
+     escrituras esperan (como en el SDK real) y se envían al volver */
+  var conectado = true, lento = false, oyentesCon = [], enEspera = [];
+  /* conectado pero sin confirmar escrituras (para probar «Cambios pendientes») */
+  window.__fbLento = function (on) { lento = !!on; if (!lento && conectado) { var l = enEspera; enEspera = []; l.forEach(function (f) { f(); }); } };
+  window.__fbRed = function (on) {
+    conectado = !!on;
+    oyentesCon.slice().forEach(function (f) { f(snap('.info/connected', conectado)); });
+    if (conectado && !lento) { var l = enEspera; enEspera = []; l.forEach(function (f) { f(); }); }
+  };
   function escribir(ops) {
+    if (!conectado || lento) return new Promise(function (ok) { enEspera.push(ok); }).then(function () { return escribir(ops); });
     return post('escribir', { ops: ops, auth: authReglas() }).then(function (r) { if (!r.ok) throw denegado(); });
   }
   function ref(ruta) {
@@ -86,8 +97,10 @@
       once: function (ev, fn) {
         return post('leer', { ruta: ruta, auth: authReglas() }).then(function (r) { if (!r.ok) throw denegado(); var s = snap(ruta, r.val); if (fn) fn(s); return s; });
       },
-      on: function (ev, fn, fnErr) { var o = { ruta: ruta, fn: fn, fnErr: fnErr, ultimo: undefined }; oyentes.push(o); refrescar(o); return fn; },
-      off: function (ev, fn) { for (var i = oyentes.length - 1; i >= 0; i--) if (oyentes[i].ruta === ruta && (!fn || oyentes[i].fn === fn)) oyentes.splice(i, 1); },
+      on: function (ev, fn, fnErr) {
+        if (ruta === '.info/connected') { oyentesCon.push(fn); setTimeout(function () { if (oyentesCon.indexOf(fn) >= 0) fn(snap(ruta, conectado)); }, 0); return fn; }
+        var o = { ruta: ruta, fn: fn, fnErr: fnErr, ultimo: undefined }; oyentes.push(o); refrescar(o); return fn; },
+      off: function (ev, fn) { if (ruta === '.info/connected') { var k = oyentesCon.indexOf(fn); if (k >= 0) oyentesCon.splice(k, 1); return; } for (var i = oyentes.length - 1; i >= 0; i--) if (oyentes[i].ruta === ruta && (!fn || oyentes[i].fn === fn)) oyentes.splice(i, 1); },
       set: function (v) { return escribir([{ ruta: ruta, val: v }]); },
       remove: function () { return escribir([{ ruta: ruta, val: null }]); },
       update: function (o) { return escribir(Object.keys(o).map(function (k) { return { ruta: norm(ruta + '/' + k), val: o[k] }; })); },

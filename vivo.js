@@ -85,7 +85,12 @@
     'Reintentar': ['Try again', 'Tentar de novo'],
     'Sin conexión con la sala. Reconectando…': ['No connection to the class. Reconnecting…', 'Sem conexão com a aula. Reconectando…'],
     'Conexión recuperada.': ['Connection restored.', 'Conexão restabelecida.'],
-    'Sin conexión con la sala. Reintentar': ['No connection to the class. Try again', 'Sem conexão com a aula. Tentar de novo']
+    'Sin conexión con la sala. Reintentar': ['No connection to the class. Try again', 'Sem conexão com a aula. Tentar de novo'],
+    'Sincronizado': ['Synced', 'Sincronizado'],
+    'Reconectando…': ['Reconnecting…', 'Reconectando…'],
+    'Cambios pendientes': ['Changes pending', 'Alterações pendentes'],
+    'Sin conexión': ['Offline', 'Sem conexão'],
+    'Clase finalizada': ['Class ended', 'Aula encerrada']
   };
   const trad = es => (LENGUA && TRAD[es] && TRAD[es][LENGUA === 'en' ? 0 : 1]) || '';
   const bi = es => { const t = trad(es); return t ? es + ' / ' + t : es; };
@@ -95,6 +100,48 @@
   let MENU_BLOQ = false;        // el estudiante no puede abrir el menú lateral
   const escuchas = [];          // [ref, evento, función]: todo lo que se apaga al cerrar
   const escucha = (ref, evento, fn, err) => { ref.on(evento, fn, err); escuchas.push([ref, evento, fn]); return fn; };
+  /* Auditoría 3 (AUD3-11): estado de la conexión, discreto, sin tocar el diseño del tablero.
+     Sincronizado (punto verde, sin texto) · Reconectando… · Cambios pendientes · Sin conexión · Clase finalizada.
+     El profe lo ve dentro de su barra (plegada: el color del punto del botón); el estudiante, un punto en la esquina. */
+  const RED = { activa: false, con: false, estuvo: false, caido: false, pend: 0, tPend: null, pendVisible: false };
+  const RED_TXT = { ok: 'Sincronizado', reco: 'Reconectando…', pend: 'Cambios pendientes', sin: 'Sin conexión', fin: 'Clase finalizada' };
+  function estadoRed() {
+    if (CERRADA) return 'fin';
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    if (RED.caido || (offline && RED.estuvo)) return 'sin';
+    if (RED.estuvo && !RED.con) return 'reco';
+    if (!RED.con) return 'reco';
+    if (RED.pendVisible) return 'pend';
+    return 'ok';
+  }
+  function pintaRed() {
+    if (!RED.activa || typeof document === 'undefined' || !document.body) return;
+    const e = estadoRed(), profe = window.LA_PROFE === true && !pareceAlumno();
+    const texto = profe ? RED_TXT[e] : bi(RED_TXT[e]);
+    const chipEl = document.getElementById('vivoChip');
+    if (chipEl) { ['ok', 'reco', 'pend', 'sin', 'fin'].forEach(k => chipEl.classList.toggle('red-' + k, k === e)); }
+    document.querySelectorAll('[data-red]').forEach(el => {
+      el.className = 'red red--' + e; el.setAttribute('data-estado', e);
+      el.innerHTML = '<i aria-hidden="true"></i><span>' + texto.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m])) + '</span>';
+      el.setAttribute('title', texto);
+    });
+    let pill = document.getElementById('vivoRed');
+    if (profe) { if (pill) pill.remove(); return; }
+    if (!pill) {
+      pill = document.createElement('div'); pill.id = 'vivoRed'; pill.setAttribute('data-red', '');
+      pill.setAttribute('role', 'status'); pill.setAttribute('aria-live', 'polite');
+      document.body.appendChild(pill); pintaRed(); return;
+    }
+  }
+  /* una escritura a la sala: si tarda más de 1,5 s en confirmarse, se avisa «Cambios pendientes» */
+  function seguirEscritura(pr) {
+    if (!pr || typeof pr.then !== 'function') return pr;
+    RED.pend++;
+    if (!RED.tPend) RED.tPend = setTimeout(() => { RED.tPend = null; if (RED.pend > 0) { RED.pendVisible = true; pintaRed(); } }, 1500);
+    const fin = () => { RED.pend = Math.max(0, RED.pend - 1); if (!RED.pend) { clearTimeout(RED.tPend); RED.tPend = null; if (RED.pendVisible) { RED.pendVisible = false; pintaRed(); } } };
+    pr.then(fin, fin);
+    return pr;
+  }
   function apagarEscuchas() {
     while (escuchas.length) { const [ref, evento, fn] = escuchas.pop(); try { ref.off(evento, fn); } catch (e) {} }
   }
@@ -227,7 +274,7 @@
             if (CERRADA) return Promise.resolve();
             /* el avance del tablero a nombre del estudiante (avance.js) sigue al día también en la sala */
             if (S.profe && window.LA_AVANCE) window.LA_AVANCE.espejo(ruta, data);
-            return r.set({ j: JSON.stringify(data === undefined ? null : data), t: S.TS });
+            return seguirEscritura(r.set({ j: JSON.stringify(data === undefined ? null : data), t: S.TS }));
           },
           get: () => r.once('value').then(foto),
           onSnapshot(cb, err) {
@@ -252,7 +299,7 @@
       if (CERRADA) return Promise.resolve();
       const ahora = Date.now();
       if (ahora - tEnvio < 90) { if (!pendiente) { pendiente = true; setTimeout(() => { pendiente = false; envia().catch(() => {}); }, 95); } return Promise.resolve(); }
-      tEnvio = ahora; ultimo = empaqueta(); return yo.set(ultimo);
+      tEnvio = ahora; ultimo = empaqueta(); return seguirEscritura(yo.set(ultimo));
     }
     escucha(pres, 'value', s => {
       if (CERRADA) return;
@@ -421,7 +468,18 @@
   /* el profe ocultó el menú al estudiante */
   body.vivo-sin-menu #lado{display:none!important}
   body.vivo-sin-menu #bMenu{cursor:default}
-  @media print{#vivoChip,#vivoAviso{display:none}}`;
+  /* AUD3-11: indicador de conexión (punto + texto corto; sincronizado = solo el punto) */
+  .red{display:inline-flex;align-items:center;gap:5px;font:600 12px/1 system-ui,'Segoe UI',sans-serif;vertical-align:middle}
+  .red i{width:8px;height:8px;border-radius:50%;background:#3FCB7E;flex:none}
+  .red--reco i,.red--pend i{background:#F4B51E}.red--sin i{background:#E5533D}.red--fin i{background:#9AA3B2}
+  #vivoChip .red{margin-left:6px;opacity:.9}
+  #vivoChip .red--ok span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  #vivoChip.plegado.red-reco .x::after,#vivoChip.plegado.red-pend .x::after{background:#F4B51E}
+  #vivoChip.plegado.red-sin .x::after{background:#E5533D}
+  #vivoRed{position:fixed;left:10px;bottom:10px;z-index:18;background:#12303Acc;color:#fff;border-radius:999px;padding:5px 9px;box-shadow:0 2px 8px #0003;pointer-events:none}
+  #vivoRed.red--ok{padding:5px;opacity:.75}
+  #vivoRed.red--ok span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  @media print{#vivoChip,#vivoAviso,#vivoRed{display:none}}`;
   function estilos() {
     let st = document.getElementById('vivoStyle');
     if (!st) { st = document.createElement('style'); st.id = 'vivoStyle'; document.head.appendChild(st); }
@@ -624,15 +682,20 @@
     }, () => {});
     /* 3 · conexión: aviso si se cae a mitad de clase y cuando vuelve */
     let estuvo = false, caido = false, tCaida = null;
+    RED.activa = true; pintaRed();
+    if (typeof window.addEventListener === 'function') { window.addEventListener('online', pintaRed); window.addEventListener('offline', pintaRed); }
     escucha(S.db.ref('.info/connected'), 'value', s => {
       if (CERRADA) return;
+      RED.con = !!s.val();
       if (s.val()) {
-        clearTimeout(tCaida);
+        clearTimeout(tCaida); tCaida = null;
         if (caido) avisar(bi('Conexión recuperada.'), 3000);
         estuvo = true; caido = false;
       } else if (estuvo && !tCaida) {
-        tCaida = setTimeout(() => { tCaida = null; caido = true; if (!CERRADA) avisar(bi('Sin conexión con la sala. Reconectando…'), 0); }, 4000);
+        tCaida = setTimeout(() => { tCaida = null; caido = true; RED.caido = true; pintaRed(); if (!CERRADA) avisar(bi('Sin conexión con la sala. Reconectando…'), 0); }, 4000);
       }
+      RED.estuvo = estuvo; RED.caido = caido;
+      pintaRed();
     }, () => {});
   }
 
@@ -678,6 +741,7 @@
     const plegar = () => {
       c.innerHTML = (esProfeChip ? volverHtml : '') + '<button class="x" type="button" title="Sala en vivo: mostrar los controles" aria-label="' + (SALA ? 'Sala en vivo abierta: mostrar los controles' : 'Mostrar la sala en vivo') + '" aria-expanded="false">' + ico('radio', 20) + '</button>';
       marcaPlegado(true);
+      pintaRed();
       ses.del(PK);
       c.querySelector('.x').onclick = () => { ses.set(PK, '1'); marcaPlegado(false); pintar(); const p = c.querySelector('button,a'); if (p && p.focus) p.focus(); };
     };
@@ -758,7 +822,7 @@
 
     function pintaSala(S) {
       c.innerHTML = volverHtml +
-        '<span class="txt">Sala <b>' + SALA + '</b></span>' +
+        '<span class="txt">Sala <b>' + SALA + '</b> <span data-red role="status" aria-live="polite"></span></span>' +
         '<button class="ok cp" type="button">' + ico('copy') + 'Copiar enlace del estudiante</button>' +
         '<button class="prueba" type="button" title="Abre en otra pestaña lo que ve el estudiante">' + ico('eye') + 'Ver como estudiante</button>' +
         '<button class="sale" type="button" title="Termina la clase: el estudiante sale y el enlace deja de funcionar">Cerrar sala</button>' +
@@ -774,6 +838,7 @@
       /* sin «Mostrar menú al estudiante» (Arley, 20 dic. 2026): su menú queda siempre oculto */
       c.querySelector('.sale').onclick = () => confirmaCierre(S);
       c.querySelector('.x').onclick = plegar;
+      pintaRed();
     }
 
     /* Confirmación propia (sin confirm() nativo): «Cancelar» tiene el foco y Escape cancela. */
