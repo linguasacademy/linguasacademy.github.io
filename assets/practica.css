@@ -1075,3 +1075,10 @@ body.pr-v2 .pr-cru__pista .pr-cru__num { width: 22px; min-width: 22px; height: 2
 }
 /* la línea de respuesta tiene ya el alto que tendrá con fichas: al poner la primera, nada se mueve */
 @media (min-width: 761px) and (min-height: 480px) { body.pr-v2 .pr-linea { min-height: 68px; } }
+/* AUD4-14: verdadero/falso con foto y parejas también quedan junto a su consigna (la foto con alto propio) */
+@media (min-width: 761px) and (min-height: 480px) {
+  body.pr-v2 .pr-practica > .pr-fase:is([data-tipo-item="vf"], [data-tipo="empareja"]) { flex: 0 1 auto; }
+  body.pr-v2 .pr-practica > .pr-fase:is([data-tipo-item="vf"], [data-tipo="empareja"]) > .pr-item {
+    flex: 0 1 auto; container-type: normal; justify-content: flex-start; padding-top: 28px; padding-bottom: 32px; }
+  body.pr-v2 .pr-practica > .pr-fase[data-tipo-item="vf"] .pr-vf__foto img { height: clamp(120px, calc(100dvh - 430px), 260px); }
+}

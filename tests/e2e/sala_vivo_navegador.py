@@ -155,6 +155,12 @@ def recorrido(p, nombre_nav, base):
     profe.screenshot(path=f"/tmp/red-profe-{nombre_nav}.png")
     profe.evaluate("__fbRed(true)")
     expect(profe.locator("#vivoChip [data-red]")).to_have_attribute("data-estado", "ok")
+    # AUD4-20: volver a conectarse no regresa al inicio ni duplica a nadie en la sala
+    expect(profe.locator("#sec")).to_have_text("3")
+    expect(est.locator("#remsec")).to_have_text("3")
+    expect(est.locator("#campo")).to_have_value(ESPECIALES + " 4")
+    pres = (tn.api(base, "arbol")["salas"][sala] or {}).get("pres") or {}
+    assert len(pres) == 2, f"tras reconectar hay {len(pres)} presencias en la sala (se esperaban 2): {list(pres)}"
     # 5. el profe cierra la sala: el estudiante lo ve y el enlace ya no abre el tablero
     desplegar(profe, ".sale")
     profe.locator("#vivoChip .sale").click()
