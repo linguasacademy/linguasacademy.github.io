@@ -168,7 +168,6 @@ def main() -> int:
             api(base, "semilla", {"arbol": {"estudiantes": {"s1": {"nombre": "Sol", "creado": 1}}}})
             ctx = contexto(nav, base, EST)
             page = ctx.new_page(); page.on("pageerror", lambda e: errores.append(str(e)))
-            page.route("**/estudiantes.html*", lambda r: r.fulfill(status=200, content_type="text/html", body="<title>perfil</title>"))
             page.goto(base + "/entrar.html")
             page.wait_for_url("**/estudiantes.html?perfil=1*")
             assert "profes" not in api(base, "arbol") or "s1" not in api(base, "arbol").get("profes", {}), "no se crea ficha de profe"
