@@ -504,7 +504,8 @@
   function nombreTema(id) { var tm = temaPorId(id); return tm ? (tm[AP] || tm.es) : id; }
   function notaDe(c) { if (!c) return ''; return AP === 'en' ? (c.notaEn || c.nota || '') : AP === 'pt' ? (c.notaPt || c.nota || '') : (c.nota || ''); }
   function anchoFoto() {
-    var dpr = Math.min(W.devicePixelRatio || 1, 2), ancho = Math.min(W.innerWidth || 1100, 1100);
+    /* Auditoría integral §10: en celular (≤560 px) basta 1,5× de nitidez; la foto llega antes con 4G lento */
+    var ancho = Math.min(W.innerWidth || 1100, 1100), dpr = Math.min(W.devicePixelRatio || 1, ancho <= 560 ? 1.5 : 2);
     return Math.max(400, Math.min(1100, Math.round(ancho * dpr / 100) * 100));
   }
   function fotoUrl(c, w) { return c && c.foto ? String(c.foto).split('?')[0] + '?auto=format&fit=crop&w=' + w + '&q=70' : ''; }

@@ -116,6 +116,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
 .portada .vista__barra i { width: 10px; height: 10px; border-radius: 50%; background: #D3DCE5; flex: none; }
 .portada .vista__barra span { margin-left: 10px; flex: 1; max-width: 60%; height: 20px; border-radius: 10px; background: #fff; border: 1px solid var(--p-linea); font-size: 12px; line-height: 18px; color: var(--p-gris); padding: 0 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .portada .vista img { display: block; width: 100%; height: auto; }
+.portada .vista picture { display: block; }
 .portada .vista__vivo { position: absolute; left: clamp(12px, 3%, 24px); bottom: -18px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--p-linea); box-shadow: 0 8px 20px -10px rgba(16, 42, 67, .4); font-size: 14px; font-weight: 600; color: var(--p-noche); }
 .portada .vista__vivo b { width: 9px; height: 9px; border-radius: 50%; background: var(--p-verde); box-shadow: 0 0 0 3px rgba(35, 133, 109, .2); }
 /* entrada: suave y corta, una pieza tras otra (sin escritura progresiva) */
@@ -297,7 +298,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
       <figure class="vista">
         <div class="vista__marco">
           <div class="vista__barra" aria-hidden="true"><i></i><i></i><i></i><span>linguasacademy.github.io · En el café</span></div>
-          <img src="assets/img/portada/tablero.jpg?v=2" width="1440" height="810" fetchpriority="high" alt="La primera página del tablero En el café: una foto con círculos de palabras y el ejercicio ¿Quién lo dice?, con una respuesta marcada en verde" data-i18n-alt="p.hero.alt">
+          <picture><source type="image/webp" srcset="assets/img/portada/tablero-720.webp 720w, assets/img/portada/tablero-1080.webp 1080w, assets/img/portada/tablero-1440.webp 1440w" sizes="(max-width: 860px) 94vw, 50vw"><img src="assets/img/portada/tablero.jpg?v=2" width="1440" height="810" fetchpriority="high" alt="La primera página del tablero En el café: una foto con círculos de palabras y el ejercicio ¿Quién lo dice?, con una respuesta marcada en verde" data-i18n-alt="p.hero.alt"></picture>
         </div>
         <span class="vista__vivo"><b aria-hidden="true"></b><span data-i18n="col.vivo">Estudiante en línea</span></span>
       </figure>
