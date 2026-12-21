@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026122270';
+  var VERSION = '2026122300';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -503,6 +503,10 @@
   function temaPorId(id) { for (var i = 0; i < TEMAS.length; i++) if (TEMAS[i].id === id) return TEMAS[i]; return null; }
   function nombreTema(id) { var tm = temaPorId(id); return tm ? (tm[AP] || tm.es) : id; }
   function notaDe(c) { if (!c) return ''; return AP === 'en' ? (c.notaEn || c.nota || '') : AP === 'pt' ? (c.notaPt || c.nota || '') : (c.nota || ''); }
+  function anchoFoto() {
+    var dpr = Math.min(W.devicePixelRatio || 1, 2), ancho = Math.min(W.innerWidth || 1100, 1100);
+    return Math.max(400, Math.min(1100, Math.round(ancho * dpr / 100) * 100));
+  }
   function fotoUrl(c, w) { return c && c.foto ? String(c.foto).split('?')[0] + '?auto=format&fit=crop&w=' + w + '&q=70' : ''; }
   function disponibles() {
     var orden = {};
@@ -1077,7 +1081,9 @@
       h('li', null, icono('pencil'), h('span', { text: t('pr.ejercicios', { n: d.ejercicios.length }) })),
       h('li', null, icono('send'), h('span', { text: t('pr.reto') })));
     var foto = c.foto ? h('figure', { class: 'pr-portada' },
-      h('img', { src: fotoUrl(c, 1100), alt: c.fotoAlt || '', width: 1100, height: 620, onerror: function () { this.parentNode.remove(); } })) : null;
+      /* AUD5-20/21: es el elemento más grande de la portada (LCP). En el celular se pide al ancho real con hasta 2×
+         (no 1100 px fijos): en un iPhone 3× baja de ~208 a ~110 KB sin diferencia visible. */
+      h('img', { fetchpriority: 'high', src: fotoUrl(c, anchoFoto()), alt: c.fotoAlt || '', width: 1100, height: 620, onerror: function () { this.parentNode.remove(); } })) : null;
     cont.appendChild(h('section', { class: 'pr-inicio' },
       foto,
       h('div', { class: 'pr-inicio__txt' },
