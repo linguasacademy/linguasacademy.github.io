@@ -25,6 +25,7 @@ except Exception:  # pragma: no cover
     sys.exit(77)
 
 COD = "abcdefgh12"
+COD_B = "bcdefghi23"   # §12.2: otra tarea del mismo estudiante, en la misma pestaña
 FALLA_UNA_VEZ = """
 (() => { let real; let fallos = 1;
   Object.defineProperty(window, 'LA_TAREAS', { configurable: true,
@@ -38,7 +39,8 @@ def main():
     proc, base = tn.servidor()
     tn.api(base, "semilla", {"arbol": {
         "profes": {"profe1": {"nombre": "Ana Profe", "correo": "ana@ejemplo.co", "estado": "aprobado"}},
-        "tareas": {COD: {"dueno": "profe1", "tablero": tn.TABLERO, "creada": 1}}}})
+        "tareas": {COD: {"dueno": "profe1", "tablero": tn.TABLERO, "creada": 1},
+                   COD_B: {"dueno": "profe1", "tablero": tn.TABLERO, "creada": 2}}}})
     try:
         with sync_playwright() as p:
             b = p.chromium.launch(args=["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"])
@@ -95,6 +97,31 @@ def main():
             expect(pend).to_contain_text("falta enviar el audio")
             ls = page.evaluate("JSON.parse(localStorage.getItem('la-practica')).parciales")
             assert ls.get(COD, {}).get("uid") == uid and "d" not in ls[COD], f"parcial mal guardado: {ls}"
+            # Auditoría integral 2 (§12.2): con el audio de la tarea A pendiente, hacer y entregar la tarea B en la
+            # misma pestaña (con su propia grabación, que también queda pendiente) no toca la grabación de A.
+            clave = lambda c: f"sessionStorage.getItem('la-practica:audio:{c}')"
+            audio_a = page.evaluate(clave(COD))
+            assert audio_a and '"uid":"%s"' % uid in audio_a, "la grabación pendiente de A debía estar guardada con su tarea y su entrega"
+            page.goto(url.replace("https://linguasacademy.github.io", base).replace(COD, COD_B))
+            expect(page.locator(".pr-practica[data-fase='inicio']")).to_be_visible()
+            expect(page.locator("[data-audio-pendiente]")).to_have_count(0)   # B no muestra el pendiente de A
+            page.locator(".pb--main").click()
+            if page.locator(".pr-practica").get_attribute("data-fase") == "repaso": page.locator(".pb--main").click()
+            recorrer(page)
+            page.locator(".pr-texto").fill("Buenas. Un jugo de mora y un pan, por favor. Gracias.")
+            page.locator(".pr-reto .pb--main, .pr-fase .pb--main").last.click()
+            expect(page.locator(".pr-practica[data-fase='fin']")).to_be_visible()
+            page.locator("[data-accion='grabar']").click(); page.wait_for_timeout(1200); page.locator("[data-accion='grabar']").click()
+            expect(page.locator(".pr-grab__nota")).to_have_text("Audio listo: se envía con tu tarea.")
+            page.locator("[data-accion='entregar']").click()                # la 1.ª subida del audio de B falla
+            expect(page.locator(".pr-enviado")).to_contain_text("falta enviar el audio")
+            uid_b = next(iter(tn.entregas(base, COD_B)))
+            audio_b = page.evaluate(clave(COD_B))
+            assert audio_b and '"uid":"%s"' % uid_b in audio_b, "la grabación de B debía guardarse aparte"
+            assert page.evaluate(clave(COD)) == audio_a, "entregar la tarea B cambió o borró la grabación pendiente de A"
+            page.goto(url.replace("https://linguasacademy.github.io", base))   # de vuelta en A: su grabación sigue ahí
+            pend = page.locator("[data-audio-pendiente]")
+            expect(pend).to_contain_text("falta enviar el audio")
             pend.locator("[data-accion='reintentar-audio']").click()        # tras recargar, la 1.ª subida vuelve a fallar
             expect(pend.locator(".pr-enviado")).to_contain_text("falta enviar el audio")
             pend.locator("[data-accion='reintentar-audio']").click()        # la 2.ª llega
@@ -103,8 +130,9 @@ def main():
             arbol = tn.api(base, "arbol")
             assert list(arbol["tareas"][COD]["entregas"]) == [uid], arbol["tareas"][COD]["entregas"].keys()
             assert str(arbol["audios"][COD][uid]["d"]).startswith("data:audio/"), "falta el audio"
-            assert not page.evaluate("JSON.parse(localStorage.getItem('la-practica')).parciales")
-            assert page.evaluate("sessionStorage.getItem('la-practica:audio')") is None, "la copia temporal del audio debía borrarse"
+            assert list(page.evaluate("JSON.parse(localStorage.getItem('la-practica')).parciales")) == [COD_B], "solo B sigue pendiente"
+            assert page.evaluate(clave(COD)) is None, "la copia temporal del audio confirmado debía borrarse"
+            assert page.evaluate(clave(COD_B)) == audio_b, "confirmar el audio de A borró la grabación pendiente de B"
             n = len(dialogos); page.reload(); assert len(dialogos) == n, "ya no hay nada pendiente: no debía avisar"
             expect(page.locator("[data-audio-pendiente]")).to_have_count(0)
 

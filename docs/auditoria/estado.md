@@ -58,3 +58,5 @@ Ver `docs/seguridad/arquitectura.md` y `docs/seguridad/recuperacion.md`. Hay cop
 ## Hallazgos sin cambiar
 - La prueba gratis anónima da una clave por cada sesión anónima nueva.
 - `invitaciones/<código>` es de lectura pública: hace falta para unirse sin cuenta.
+
+- Auditoría integral, nueva revisión (21-dic): grabaciones pendientes por tarea (§12.2), versionado (§14.1), módulo de audio (§14.2) y privacidad (§15): [integral-2-datos.md](integral-2-datos.md).

@@ -2842,7 +2842,7 @@
   /* 21-dic (Arley: «no le dejó grabar… dice que el archivo es muy pesado, pero era un audio bastante corto»):
      Safari ignora audioBitsPerSecond y graba ~200 kb/s; el tope anterior (420.000, pensado para 24 kb/s) no dejaba
      pasar ni 13 s. Ahora cabe el minuto entero en cualquier navegador (igual en database.rules.json y tareas.js). */
-  var MAX_AUDIO = 60000, MAX_AUDIO_DATOS = 2800000;
+  /* Auditoría integral 2 (§14.2): los límites y la copia temporal viven en assets/practica-audio.js (window.LA_AUDIO) */
   function grabador() {
     var listo = null, rec = null, trozos = [], tope = null, fase = 'nada';
     var nota = h('p', { class: 'pr-grab__nota', role: 'status' });
@@ -2865,7 +2865,7 @@
           var fr = new FileReader();
           fr.onload = function () {
             var d = String(fr.result);
-            if (d.length > MAX_AUDIO_DATOS) { listo = null; fase = 'nada'; oir.hidden = true; nota.textContent = t('grab.larga'); }
+            if (d.length > W.LA_AUDIO.MAX_DATOS) { listo = null; fase = 'nada'; oir.hidden = true; nota.textContent = t('grab.larga'); }
             else { listo = d; fase = 'lista'; oir.src = listo; oir.hidden = false; nota.textContent = t('grab.lista'); }
           };
           fr.onerror = function () { listo = null; fase = 'nada'; nota.textContent = t('grab.error'); };
@@ -2873,7 +2873,7 @@
           rot('grab.otra', 'mic');
         };
         rec.start(); fase = 'grabando'; nota.textContent = t('grab.grabando'); rot('grab.parar', 'square');
-        tope = setTimeout(parar, MAX_AUDIO);
+        tope = setTimeout(parar, W.LA_AUDIO.MAX_MS);
       }, function () { nota.textContent = t('grab.permiso'); });
     });
     var caja = h('div', { class: 'pr-grab', 'data-grabar': '' },
@@ -2883,25 +2883,24 @@
   }
   /* ---------- Tercera auditoría (AUD3-04): el audio pendiente sobrevive a una recarga ----------
      EST.parciales[cod] = {uid, f} (localStorage, sin audio) dice que la entrega escrita llegó y su grabación no.
-     La grabación misma va en sessionStorage («la-practica:audio»): sobrevive a recargar la pestaña, desaparece al
+     La grabación misma va en sessionStorage («la-practica:audio:<código>»): sobrevive a recargar la pestaña, desaparece al
      cerrarla y auth.js la borra al salir o cambiar de cuenta (prefijo la-practica:), así no queda para otra persona
      en un equipo compartido. Si ya no está, se pide grabar otra vez. Al llegar el audio se borra todo. Mientras haya
      una grabación sin enviar, salir de la página pide confirmación. */
-  var AUDIO_K = 'la-practica:audio', SIN_ENVIAR = [];
-  function audioGuardado(cod) {
-    try { var v = JSON.parse(W.sessionStorage.getItem(AUDIO_K) || 'null'); return v && v.cod === cod && v.d ? v : null; } catch (e) { return null; }
-  }
-  function guardarAudio(v) {
-    try { if (v) W.sessionStorage.setItem(AUDIO_K, JSON.stringify(v)); else W.sessionStorage.removeItem(AUDIO_K); } catch (e) { /* sin espacio: queda en memoria */ }
-  }
+  /* Auditoría integral 2 (§12.2): una clave por tarea y entrega («la-practica:audio:<código>», con su uid dentro).
+     Antes había UNA sola clave para todas: entregar o grabar la tarea B sustituía o borraba la grabación pendiente
+     de la tarea A. Ahora cada operación toca solo el audio de su tarea, y solo se borra el confirmado. */
+  var SIN_ENVIAR = [];
+  function audioGuardado(cod, uid) { return W.LA_AUDIO.leer(cod, uid); }
+  function guardarAudio(cod, v) { if (v) W.LA_AUDIO.guardar(cod, v.uid, v.d); else W.LA_AUDIO.borrar(cod); }
   function subirPendiente(cod, uid, datos) {
     EST.parciales[cod] = { uid: uid, f: Date.now() }; guardar();
-    guardarAudio({ cod: cod, uid: uid, d: datos, f: Date.now() });
+    guardarAudio(cod, { cod: cod, uid: uid, d: datos, f: Date.now() });
     return cargarTareas().then(function () { return W.LA_TAREAS.audio(cod, uid, datos); }).then(function () {
-      delete EST.parciales[cod]; guardar(); guardarAudio(null);
+      delete EST.parciales[cod]; guardar(); guardarAudio(cod, null);
     }, function (e) {
-      if (e && e.message === 'audio-grande') guardarAudio(null);
-      if (e && e.message === 'audio-otra-cuenta') { delete EST.parciales[cod]; guardar(); guardarAudio(null); }   /* era de otra persona */
+      if (e && e.message === 'audio-grande') guardarAudio(cod, null);
+      if (e && e.message === 'audio-otra-cuenta') { delete EST.parciales[cod]; guardar(); guardarAudio(cod, null); }   /* era de otra persona */
       throw e;
     });
   }
@@ -2911,7 +2910,7 @@
   /* al abrir la tarea otra vez: la entrega llegó pero su grabación no → enviarla o grabarla de nuevo, sin rehacer nada */
   function bloqueAudioPendiente(cod) {
     var parcial = EST.parciales[cod]; if (!parcial || !parcial.uid) return null;
-    var guardado = audioGuardado(cod), datos = guardado ? guardado.d : null, voz = grabador();
+    var guardado = audioGuardado(cod, parcial.uid), datos = guardado ? guardado.d : null, voz = grabador();
     var estado = h('p', { class: 'pr-enviado pr-enviado--mal', role: 'status', 'aria-live': 'polite', text: t(datos ? 'ent.parcial' : 'ent.parcial_regraba') });
     var btn = boton(t('ent.reintentar_audio'), 'pb--sec', function () {
       var d = voz.audio() || datos;
@@ -2981,7 +2980,7 @@
     /* AUD3-04: al volver a esta pantalla con una entrega a la que le falta el audio, se ofrece enviarlo */
     var enviada = null;
     if (EST.parciales[cod] && EST.parciales[cod].uid) {
-      var guardado = audioGuardado(cod);
+      var guardado = audioGuardado(cod, EST.parciales[cod].uid);
       pendiente = { cod: cod, uid: EST.parciales[cod].uid, datos: guardado ? guardado.d : null };
       btnAudio.hidden = false;
     }
@@ -3010,7 +3009,7 @@
       ocupar(true, 'ent.entregando'); marcar(true, t('ent.enviando'));
       cargarTareas().then(function () { return W.LA_TAREAS.entregar(cod, datosEntrega(nombre)); }).then(function (uid) {
         EST.entregas[cod] = new Date().toISOString();
-        delete EST.parciales[cod]; guardar(); guardarAudio(null);
+        delete EST.parciales[cod]; guardar(); guardarAudio(cod, null);
         rotulo('ent.otra_vez');
         if (datosAudio && W.LA_TAREAS.audio) { pendiente = { cod: cod, uid: uid, datos: datosAudio }; ocupar(false); return subirAudio(); }
         enviada = voz.audio();
