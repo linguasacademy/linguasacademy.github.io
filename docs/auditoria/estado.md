@@ -1,6 +1,6 @@
 # Auditoría del 20-dic-2026 · estado de la implementación
 
-Este documento resume qué se hizo con cada punto, qué falta y por qué. El código y las pruebas están en este repositorio. La seguridad tiene sus propios documentos, en `docs/seguridad/`. La tercera auditoría (21-dic) tiene su estado en `tercera-auditoria.md`.
+Este documento resume qué se hizo con cada punto, qué falta y por qué. El código y las pruebas están en este repositorio. La seguridad tiene sus propios documentos, en `docs/seguridad/`. La tercera auditoría (21-dic) tiene su estado en `tercera-auditoria.md`, y la cuarta (parte de prácticas, sala, calidad pedagógica y publicación) en `cuarta-auditoria.md`.
 
 ## Fase 1 · Estabilización (hecha)
 - **P0-01**: `verificar.py` reconoce las páginas que no son tableros. El workflow «Publicar» solo despliega si pasan `verificar.py` y las pruebas (`node --test tests/e2e/*.test.mjs`). La rama `main` está protegida.
