@@ -272,6 +272,25 @@
 .idiomas button[data-vacio]:not([aria-selected="true"]) { background: #F7FAFD; border-style: dashed; }
 .idiomas button[data-vacio] .flag { opacity: .75; }
 .idiomas button[data-vacio] .cuenta { background: #EAF2FA; color: #12568C; border-radius: 999px; padding: 2px 8px; }
+/* Auditoría 21-dic, nueva revisión (4.2): en celular asoma la primera tarjeta; idiomas en una fila baja */
+@media (max-width: 639px) {
+  .app__head { margin-bottom: 12px; gap: 10px; }
+  .app__head h1 { font-size: 26px; }
+  .app__head .lead { font-size: 15px; line-height: 1.4; }
+  .app__cta .btn { min-height: 44px; padding: 10px 18px; font-size: 15px; }
+  .idiomas { grid-template-columns: .9fr 1fr 1.2fr; gap: 6px; margin-bottom: 10px; }
+  .idiomas button { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 5px; min-height: 48px; padding: 6px 2px; }
+  .idiomas .flag { width: 20px; }
+  .idiomas .idioma__info { display: contents; }
+  .idiomas .nombre { font-size: 14px; white-space: nowrap; }
+  .idiomas .idioma__sub { flex-basis: 100%; text-align: center; line-height: 1; }
+  .idiomas button[data-vacio] .cuenta { font-size: 11px; padding: 1px 6px; white-space: nowrap; }
+  .filtros { padding: 10px; gap: 8px; }
+  .filtros .buscar label, .filtros .niveles legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .nivel__head { margin-bottom: 10px; padding-bottom: 8px; }
+  .nivel__head h2 { font-size: 20px !important; }
+  .nivel__head .label { font-size: 14px; }
+}
 </style>
 </head>
 <body>
@@ -327,7 +346,7 @@
           <p class="lead" data-saludo hidden></p>
         </div>
         <div class="app__cta" data-solo-publico hidden>
-          <a class="btn btn--primary" href="entrar.html"><span data-i18n="cat.publico.cta">Entrar con Google</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn btn--primary" href="entrar.html#crear"><span data-i18n="cat.publico.cta">Crear mi cuenta</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </div>
       </div>
 
@@ -461,7 +480,7 @@
   let nTarjeta = 0;   /* tarjetas pintadas: las 3 primeras fotos cargan sin «lazy» (declarado antes del primer pintar()) */
   function saludar() {
     const s = $('[data-saludo]');
-    if (modo === 'publico') s.textContent = tr('cat.publico.saludo', 'Prueba un tablero completo, gratis y sin cuenta. Para abrir todos, entra con Google.');
+    if (modo === 'publico') s.textContent = tr('cat.publico.saludo', 'Prueba un tablero completo, gratis y sin cuenta. Para abrir todos, crea tu cuenta de profesor con Google; una vez aprobada, podrás acceder al catálogo completo.');
     else s.textContent = nombrePila ? fmt(tr('cat.saludoNombre', 'Hola, {nombre}.'), { nombre: nombrePila }) : tr('cat.saludo', '');
     s.hidden = !s.textContent;
   }
@@ -570,6 +589,7 @@
   const form = $('[data-filtros]');
   ['nivel', 'habilidad', 'publico', 'texto'].forEach(k => { if (url.get(k)) form.elements[k].value = url.get(k); });
   if (url.get('vivo') === '1') form.elements.vivo.checked = true;
+  if (url.get('fav') === '1' && form.elements.fav) form.elements.fav.checked = true;
 
   /* Rango de cada idioma: siempre A1–C2; los niveles que aún no tienen tableros se marcan «pronto».
      No se muestran cantidades de tableros: solo «En preparación» cuando un idioma aún no tiene ninguno. */
@@ -605,12 +625,15 @@
   /* Auditoría integral 21-dic (3.4): en celular, habilidad, público y casillas van plegados bajo «Más filtros» */
   const btnMas = $('[data-mas-filtros]');
   btnMas.addEventListener('click', () => {
-    const abrir = btnMas.getAttribute('aria-expanded') !== 'true';
+    const abrir = btnMas.getAttribute('aria-expanded') !== 'true'; masAbierto = true;
     btnMas.setAttribute('aria-expanded', abrir); form.classList.toggle('filtros--abiertos', abrir);
   });
+  /* Nueva revisión 21-dic (4.2): al volver de un tablero con filtros extra puestos, «Más filtros» llega abierto */
+  let masAbierto = false;
   function contarMas(f) {
     const n = [f.habilidad, f.publico, f.vivo, f.fav].filter(Boolean).length;
     $('[data-mas-n]').textContent = n ? '(' + n + ')' : '';
+    if (!masAbierto && n) { masAbierto = true; btnMas.setAttribute('aria-expanded', 'true'); form.classList.add('filtros--abiertos'); }
   }
   /* AUD3-14: el último filtro que se tocó es el primer sospechoso de dejar la lista en cero */
   let ultimoFiltro = '';
@@ -627,6 +650,7 @@
     const ql = new URLSearchParams(location.search).get('lang');
     for (const k of ['nivel', 'habilidad', 'publico', 'texto']) if (f[k]) p.set(k, f[k]);
     if (f.vivo) p.set('vivo', '1');
+    if (f.fav) p.set('fav', '1');
     if (ql) p.set('lang', ql);
     const qs = p.toString() ? '?' + p : '';
     history.replaceState(null, '', location.pathname + qs);

@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>document.documentElement.classList.add('js')</script>
 <script src="assets/i18n.js?v=2026122240"></script>
-<title data-i18n="sus.meta.titulo">Suscripción · Lingua's Academy</title>
-<meta name="description" content="Con la suscripción de Lingua's Academy abres los tableros de clase completos, con sala en vivo para tu estudiante y material propio." data-i18n-content="sus.meta.desc">
+<title data-i18n="sus.meta.titulo">Acceso para profesores · Lingua's Academy</title>
+<meta name="description" content="Cómo acceder a Lingua's Academy: prueba un tablero gratis y sin cuenta; para usar todo el catálogo, crea tu cuenta de profesor con Google y espera la aprobación." data-i18n-content="sus.meta.desc">
 <meta name="theme-color" content="#111111">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lingua's Academy">
-<meta property="og:title" content="Suscripción · Lingua's Academy" data-i18n-content="sus.meta.titulo">
-<meta property="og:description" content="Con la suscripción de Lingua's Academy abres los tableros de clase completos, con sala en vivo para tu estudiante y material propio." data-i18n-content="sus.meta.desc">
+<meta property="og:title" content="Acceso para profesores · Lingua's Academy" data-i18n-content="sus.meta.titulo">
+<meta property="og:description" content="Cómo acceder a Lingua's Academy: prueba un tablero gratis y sin cuenta; para usar todo el catálogo, crea tu cuenta de profesor con Google y espera la aprobación." data-i18n-content="sus.meta.desc">
 <meta property="og:url" content="https://linguasacademy.github.io/suscripcion.html">
 <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/logo/favicon-32.png" sizes="32x32" type="image/png">
@@ -43,6 +43,12 @@
 .plan .btn { align-self: flex-start; }
 .plan__nota { font-size: 14.5px; color: var(--muted); }
 .plan__otro { align-self: flex-start; font-weight: 500; }
+/* Auditoría 21-dic, nueva revisión (§13): acceso en tres pasos; el contacto, abajo y en pequeño */
+.pasos { margin: 0; padding: 0; list-style: none; counter-reset: paso; display: grid; gap: 12px; }
+.pasos li { counter-increment: paso; display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; font-size: 16px; line-height: 1.4; color: var(--ink); }
+.pasos li::before { content: counter(paso); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #1769AA; color: #fff; font: 700 14px/1 var(--font-ui, Arial, sans-serif); }
+.plan__contacto { font-size: 14.5px; color: var(--muted); border-top: 1px solid #DCE5EE; padding-top: 14px; }
+.plan__contacto a { color: #12568C; font-weight: 600; }
 .plan--activa { border-top-color: var(--ok); }
 
 .dudas { padding: 0 0 clamp(56px, 7vw, 104px); }
@@ -94,8 +100,8 @@
     <div class="wrap">
       <div class="sus__texto">
         <p class="mano sus__para" data-i18n="sus.mano">para profes de español, inglés y portugués</p>
-        <h1 id="h1" data-i18n="sus.titulo">Toda la clase, no solo el comienzo.</h1>
-        <p class="sus__lead" data-i18n="sus.lead">La vista previa te muestra cómo empieza cada tablero. Con la suscripción lo abres completo y lo usas en tus clases.</p>
+        <h1 id="h1" data-i18n="sus.titulo">Acceso para profesores</h1>
+        <p class="sus__lead" data-i18n="sus.lead">Prueba un tablero completo, gratis y sin cuenta. Crea tu cuenta de profesor con Google. Una vez aprobada, podrás acceder al catálogo completo y usar los tableros en tus clases.</p>
         <div class="incluye">
           <h2 class="visually-hidden" data-i18n="sus.incluye">Qué incluye</h2>
           <ul>
@@ -116,17 +122,22 @@
       </div>
 
       <aside class="plan" aria-labelledby="h-plan" data-plan>
-        <p class="plan__et" id="h-plan" data-i18n="sus.plan">Tu plan</p>
+        <p class="plan__et" id="h-plan" data-i18n="sus.plan">Tu acceso</p>
         <p class="plan__precio" data-precio hidden></p>
-        <p class="plan__sin" data-sin-precio hidden><a href="" data-contacto data-i18n="sus.sinPrecioLink">Escríbenos</a> <span data-i18n="sus.sinPrecioResto">para conocer los planes.</span></p>
+        <ol class="pasos">
+          <li data-i18n="sus.paso.1">Prueba un tablero completo, sin cuenta.</li>
+          <li data-i18n="sus.paso.2">Crea tu cuenta de profesor con Google.</li>
+          <li data-i18n="sus.paso.3">Cuando la aprobemos, abres el catálogo completo.</li>
+        </ol>
         <a class="btn btn--primary" href="entrar.html#crear" data-boton-sus><span data-i18n="sus.solicitar">Crear mi cuenta</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <p class="plan__nota" data-nota data-i18n="sus.nota">Creas tu cuenta con Google y entras directo al catálogo.</p>
+        <p class="plan__nota" data-nota data-i18n="sus.nota">Tu cuenta queda en revisión hasta que la aprobemos; al entrar verás en qué estado está.</p>
         <a class="link plan__otro" href="./#muestras" data-i18n="sus.muestra">Ver una clase de muestra</a>
+        <p class="plan__contacto" data-sin-precio hidden><a href="" data-contacto data-i18n="sus.sinPrecioLink">Escríbenos</a> <span data-i18n="sus.sinPrecioResto">si tienes dudas sobre el acceso o los planes.</span></p>
       </aside>
 
       <aside class="plan plan--activa" aria-labelledby="h-activa" data-activa hidden>
-        <p class="plan__et" data-i18n="sus.plan">Tu plan</p>
-        <p class="plan__sin" id="h-activa" data-i18n="sus.activa.t">Tu suscripción está activa</p>
+        <p class="plan__et" data-i18n="sus.plan">Tu acceso</p>
+        <p class="plan__sin" id="h-activa" data-i18n="sus.activa.t">Tu cuenta está aprobada</p>
         <p class="plan__nota" data-i18n="sus.activa.d">Ya puedes abrir todos los tableros desde el catálogo.</p>
         <a class="btn btn--primary" href="tableros.html"><span data-i18n="sus.activa.cta">Ir a mis tableros</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </aside>
@@ -137,8 +148,8 @@
     <div class="wrap">
       <p class="mano" data-i18n="faq.mano">lo que más nos preguntan</p>
       <div>
-        <h2 id="h-dudas" data-i18n="sus.pregunta.q">¿Qué veo sin suscripción?</h2>
-        <p data-i18n="sus.pregunta.a">La vista previa de cada tablero: la introducción, los objetivos y la primera actividad, tal como los ve tu estudiante. Las demás secciones aparecen con candado.</p>
+        <h2 id="h-dudas" data-i18n="sus.pregunta.q">¿Qué puedo usar sin cuenta?</h2>
+        <p data-i18n="sus.pregunta.a">Un tablero completo de prueba, gratis, desde la portada o el catálogo. Tu estudiante tampoco necesita cuenta para entrar a la sala en vivo.</p>
       </div>
     </div>
   </section>

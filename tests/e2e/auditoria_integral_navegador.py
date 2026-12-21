@@ -85,6 +85,36 @@ def catalogo(browser, base):
     ctx.close()
 
 
+def nueva_revision(browser, base):
+    """Auditoría 21-dic, nueva revisión: §3.2/§13 una sola explicación del acceso; §4.2 catálogo en celular."""
+    ctx = browser.new_context(viewport={"width": 360, "height": 800}, is_mobile=True, has_touch=True, locale="es-CO")
+    page = ctx.new_page()
+    page.goto(base + "/tableros.html")
+    page.wait_for_selector(".t", timeout=8000)
+    top = page.evaluate("document.querySelector('.t').getBoundingClientRect().top")
+    assert top < 720, f"la primera tarjeta empieza en {top}px a 360×800"
+    assert "una vez aprobada" in page.locator("[data-saludo]").inner_text()
+    assert page.locator('.app__cta a[href="entrar.html#crear"]').count() == 1
+    # filtros recordados al volver de un tablero (sessionStorage la-catalogo)
+    page.locator("[data-mas-filtros]").click()
+    page.select_option("#b-publico", "adultos")
+    page.fill("#b-texto", "cafe")
+    page.goto(base + "/a1-en-el-cafe.html?probar=1", wait_until="domcontentloaded")
+    page.goto(base + "/tableros.html")
+    page.wait_for_selector(".t", timeout=8000)
+    assert page.input_value("#b-texto") == "cafe" and page.input_value("#b-publico") == "adultos"
+    assert page.locator("[data-mas-filtros]").get_attribute("aria-expanded") == "true", "«Más filtros» llega abierto si hay extras"
+    page.goto(base + "/suscripcion.html")
+    page.wait_for_load_state("domcontentloaded")
+    assert page.locator("h1").inner_text().strip() == "Acceso para profesores"
+    cuerpo = page.locator("main").inner_text()
+    assert "entras directo" not in cuerpo and "candado" not in cuerpo and "suscripción" not in cuerpo.lower()
+    assert page.locator(".pasos li").count() == 3
+    assert page.locator("[data-contacto]").get_attribute("href").startswith("mailto:")
+    assert page.locator("[data-sin-precio]").is_visible()
+    ctx.close()
+
+
 def main():
     proc, base = tn.servidor()
     try:
@@ -95,6 +125,7 @@ def main():
                 print("SKIP: no se pudo abrir Chrome:", e); sys.exit(77)
             portada(browser, base)
             catalogo(browser, base)
+            nueva_revision(browser, base)
             browser.close()
         print("OK · auditoría integral: portada y catálogo")
     finally:

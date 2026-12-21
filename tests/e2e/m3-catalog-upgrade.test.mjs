@@ -294,7 +294,7 @@ test('M3: Public catalog (no session) offers «Probar este tablero»; sign-in li
     assert.equal(card.querySelectorAll('a[href="suscripcion.html"]').length, 0, 'no repeated subscription link per card');
   }
   assert.equal(document.querySelector('[data-solo-publico]').hidden, false, 'public mode shows the header call to action');
-  assert.ok(document.querySelector('.app__cta a[href="entrar.html"]'), 'one sign-in call to action in the header');
+  assert.ok(document.querySelector('.app__cta a[href="entrar.html#crear"]'), 'one account call to action in the header');
   assert.equal(document.querySelector('[data-resumen]').textContent, '');
 });
 
