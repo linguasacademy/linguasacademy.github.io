@@ -234,7 +234,9 @@
   .idioma__sub, .idioma__chev { display: none; }
 }
 @media (max-width: 639px) {
-  .filtros { grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; }
+  .filtros { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; padding: 12px; }
+  .filtros > * { min-width: 0; }
+  .filtros .chk { white-space: normal; line-height: 1.2; }
   .filtros .buscar, .filtros .niveles { grid-column: 1 / -1; }
   .filtros .field label { font-size: 14px; margin-bottom: 4px; }
   .filtros .field select { padding-left: 10px; padding-right: 28px; font-size: 15px; }
