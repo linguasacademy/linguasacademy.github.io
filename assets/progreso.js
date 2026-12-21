@@ -209,7 +209,8 @@
          → dónde queda (usa «¿hay un…?» y estrena el imperativo de usted: siga, voltee, cruce) → nos vemos el sábado
          (horas con números, proponer y negarse: la interacción más abierta).
          → los domingos de ciclovía (G4 + G7: el presente completo, -ar/-er/-ir y voy, hago, salgo; usa las horas del sábado)
-         → el paseo de olla (el pasado en versión A1: fui, hice, llevé, comí, estuvo; se apoya en el presente de la ciclovía).
+         → el paseo de olla (el pasado en versión A1: fui, hice, llevé, comí, estuvo; se apoya en el presente de la ciclovía)
+         → en el hostal (G1 + G2: ser para quién eres, estar para dónde y cómo estás; presentarse).
      A2  médico (todo en presente: me duele, tengo, tienes que) → me encanta esa canción (verbos como gustar:
          encanta, aburre, molesta, con le/les y también/tampoco) → bus (presente + comparativos) → me lo prestas
          (pronombres lo/la/se lo, en presente, sobre pedidos ya conocidos) → juegos de antes (estrena un pasado, el
