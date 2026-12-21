@@ -9,7 +9,7 @@
    ===================================================================== */
 (() => {
   'use strict';
-  const VERSION_VIVO = '2026122020';   // súbela cada vez que cambie vivo.js
+  const VERSION_VIVO = '2026122110';   // súbela cada vez que cambie vivo.js
   const { CFG, SDK, carga, conTiempo, denegado, leer2 } = window.LA_FB;
   const NOMBRE = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
   const q = new URLSearchParams(location.search);
@@ -525,8 +525,9 @@
       } else if (!u) {
         u = (await auth.signInAnonymously()).user;
       }
-      const cerrada = await leer2(dbSala.ref('salas/' + SALA + '/cerrada')).catch(() => null);
-      if (cerrada === true) { decir(bi('Esta sala ya cerró. Si quieres volver a entrar, pídele a tu profe un enlace nuevo.', 'cerrada')); return; }
+      const [cerrada, creada] = await Promise.all(['cerrada', 'creada'].map(k => leer2(dbSala.ref('salas/' + SALA + '/' + k)).catch(() => null)));
+      /* a las 12 h de creada la sala se cierra sola (vivo.js; las reglas ya no dan su clave) */
+      if (cerrada === true || (typeof creada === 'number' && Date.now() > creada + 12 * 3600000)) { decir(bi('Esta sala ya cerró. Si quieres volver a entrar, pídele a tu profe un enlace nuevo.', 'cerrada')); return; }
       try { clave = await leer2(dbSala.ref('salas/' + SALA + '/clave')); }
       catch (e) { if (!denegado(e)) throw e; clave = null; }
       if (!clave) {

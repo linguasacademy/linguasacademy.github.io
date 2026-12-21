@@ -49,6 +49,7 @@ test('Scenario: Full Teacher-to-Student Live Classroom E2E flow with shared RTDB
   });
   const tApp = teacherFb.firebase.initializeApp({}, '[DEFAULT]');
   await tApp.database().ref('salas/sala9999/dueno').set('profe1');
+  await tApp.database().ref('salas/sala9999/creada').set({ '.sv': 'timestamp' });   // como vivo.js al crearla
   await tApp.database().ref('salas/sala9999/clave').set(b64u);
 
   const teacherEnv = createBrowserEnv({

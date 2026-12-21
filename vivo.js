@@ -17,6 +17,7 @@
      dueno               uid del profe que la abrió (no se puede cambiar)
      clave               clave del tablero cifrado (se borra al cerrar)
      cerrada             true cuando el profe cierra la sala (no se deshace)
+     creada              hora del servidor al crearla; a las 12 h se cierra sola (Arley, 21-dic-2026)
      ajustes/menuOculto  menú lateral del estudiante oculto (por defecto, sí)
      d/…  pres/…  ev/…   estado guardado, presencia y mensajes
    ===================================================================== */
@@ -156,6 +157,11 @@
     return _fb;
   }
 
+  /* Una sala abandonada se cierra sola a las 12 h de creada (Arley, 21-dic-2026). Las reglas dejan de servir
+     su clave y su contenido; aquí se avisa a tiempo. Las salas de antes, sin «creada», duran hasta el 23-dic-2026. */
+  const VIDA_SALA = 12 * 3600000, CORTE_VIEJAS = 1797984000000;
+  const venceSala = creada => typeof creada === 'number' ? creada + VIDA_SALA : CORTE_VIEJAS;
+
   /* ---------- la sala: quién es quién ---------- */
   let _sala = null;
   function sala() {
@@ -163,11 +169,14 @@
     _sala = (async () => {
       const F = await firebaseListo();
       const raiz = F.db.ref('salas/' + SALA);
-      const [dueno, cerrada] = await Promise.all([
+      const [dueno, cerrada, creada] = await Promise.all([
         leer2(raiz.child('dueno')),
-        leer2(raiz.child('cerrada')).catch(() => null)
+        leer2(raiz.child('cerrada')).catch(() => null),
+        leer2(raiz.child('creada')).catch(() => null)
       ]);
-      return Object.assign({ raiz, profe: !!dueno && dueno === F.uid, existe: !!dueno, cerrada: cerrada === true }, F);
+      const vence = venceSala(creada), vencida = !!dueno && Date.now() >= vence;
+      return Object.assign({ raiz, profe: !!dueno && dueno === F.uid, existe: !!dueno, cerrada: cerrada === true || vencida,
+        marcada: cerrada === true, vencida, vence }, F);
     })();
     _sala.catch(() => { _sala = null; });
     return _sala;
@@ -273,7 +282,8 @@
     const onEvErr = e => { if (!CERRADA) evErrs.slice().forEach(f => f(e)); };
     escucha(ev, 'child_added', s => { if (listo) oye(s); }, onEvErr);
     escucha(ev, 'child_changed', oye, onEvErr);
-    ev.once('value', () => { listo = true; }, onEvErr);
+    const evPr = ev.once('value', () => { listo = true; }, onEvErr);
+    if (evPr && evPr.catch) evPr.catch(() => {});   /* el error ya lo atiende onEvErr (sala cerrada o vencida) */
     escucha(S.db.ref('.info/connected'), 'value', s => {
       if (!s.val() || CERRADA) return;
       yo.onDisconnect().remove(); miEv.onDisconnect().remove();
@@ -579,6 +589,18 @@
     if (S.profe) bloquearMenu(false);   // el menú del profe nunca se bloquea
     if (S.cerrada) { if (S.profe) return; cerrarPantalla(false); return; }
     if (!S.existe) { bloquearMenu(false); return; }
+    /* 0 · a las 12 h la sala se cierra sola: el profe la marca cerrada (se borra todo) y el estudiante sale */
+    const falta = S.vence - Date.now();
+    if (falta < 2147483647) setTimeout(() => {
+      if (CERRADA) return;
+      if (S.profe) {
+        CERRADA = true; apagarEscuchas();
+        cerrarSalaEnFirebase(S).catch(() => {}).then(() => {
+          ses.set('la-vivo-aviso', 'La sala se cerró sola: pasaron 12 horas desde que la abriste.');
+          location.href = sinSala();
+        });
+      } else cerrarPantalla(true);
+    }, Math.max(0, falta));
     /* 1 · cierre en tiempo real */
     escucha(S.raiz.child('cerrada'), 'value', s => {
       if (s.val() !== true || CERRADA) return;
@@ -692,6 +714,7 @@
           try {
             const F = await firebaseListo(), id = idNuevo();
             await F.db.ref('salas/' + id + '/dueno').set(F.uid);
+            await F.db.ref('salas/' + id + '/creada').set(F.TS);   /* desde aquí cuentan las 12 h */
             /* tablero protegido: la sala recibe la clave para que el estudiante pueda abrirlo */
             const k = window.LA_CLAVE || ses.get('la-clave:' + NOMBRE);
             if (k) await F.db.ref('salas/' + id + '/clave').set(k);
@@ -723,7 +746,9 @@
       }
       esProfeChip = true;
       if (S.cerrada) {
-        c.innerHTML = volverHtml + '<span class="txt">Esta sala ya cerró.</span><button class="sinsala" type="button">Volver al tablero sin sala</button>';
+        /* vencida y sin marcar: el profe la marca cerrada, así se borran su clave y su contenido */
+        if (S.vencida && !S.marcada) cerrarSalaEnFirebase(S).catch(() => {});
+        c.innerHTML = volverHtml + '<span class="txt">' + (S.vencida && !S.marcada ? 'Esta sala se cerró sola: pasaron 12 horas desde que la abriste.' : 'Esta sala ya cerró.') + '</span><button class="sinsala" type="button">Volver al tablero sin sala</button>';
         c.querySelector('.sinsala').onclick = () => { location.href = sinSala(); };
         return;
       }

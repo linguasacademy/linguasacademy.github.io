@@ -17,6 +17,7 @@ from __future__ import annotations
 import base64
 import os
 import re
+import time
 import sys
 from pathlib import Path
 
@@ -110,6 +111,8 @@ def recorrido(p, nombre_nav, base):
     desplegar(profe, ".cp")
     arbol = tn.api(base, "arbol")
     assert arbol["salas"][sala]["dueno"] == "profe1" and arbol["salas"][sala].get("clave"), arbol["salas"][sala]
+    creada = arbol["salas"][sala].get("creada")
+    assert isinstance(creada, (int, float)) and abs(creada - time.time() * 1000) < 120000, arbol["salas"][sala]   # desde aquí cuentan las 12 h
     # 2. el estudiante entra por el enlace (otro contexto, sin cuenta)
     ce = contexto(browser, base)
     est = ce.new_page()
@@ -141,6 +144,23 @@ def recorrido(p, nombre_nav, base):
     otra.goto(enlace)
     expect(otra.get_by_text("Esta sala ya cerró")).to_be_visible()
     assert otra.locator("#tablero-ok").count() == 0
+    # 6. una sala abandonada se cierra sola a las 12 h de creada (Arley, 21-dic-2026)
+    arbol = tn.api(base, "arbol")
+    vieja = "vencida0001"
+    arbol["salas"][vieja] = {"dueno": "profe1", "clave": arbol["claves"][TABLERO], "creada": int(time.time() * 1000) - 13 * 3600000}
+    tn.api(base, "semilla", {"arbol": arbol})
+    otra = ce.new_page()
+    otra.goto(f"{base}/{TABLERO}.html?sala={vieja}")
+    expect(otra.get_by_text(re.compile("ya cerró|no existe"))).to_be_visible()
+    assert otra.locator("#tablero-ok").count() == 0, "el estudiante abrió una sala vencida"
+    profe.goto(f"{base}/{TABLERO}.html?sala={vieja}")
+    expect(profe.locator("#vivoChip")).to_contain_text("se cerró sola")
+    for _ in range(40):
+        v = tn.api(base, "arbol")["salas"][vieja]
+        if v.get("cerrada") is True and not v.get("clave"):
+            break
+        time.sleep(0.15)
+    assert v.get("cerrada") is True and not v.get("clave"), v   # el profe la marca cerrada y se borra la clave
     assert not errores, errores
     browser.close()
     return True
