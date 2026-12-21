@@ -60,4 +60,14 @@ para decidirlo con Arley.
 
 ## AUD4-29: comparación con producción
 
-(Se completa después de la publicación.)
+Hecho el 21-dic-2026, después de que «Publicar» terminara bien con el commit 039f45f.
+
+- **Archivos:** 85 comparados por sha1 entre el repositorio y https://linguasacademy.github.io/ (html de los tableros, `.bin` cifrados, datos de las prácticas y motores principales). Ninguno difiere.
+- **Tableros:** 25 en el catálogo publicado, todos disponibles.
+- **Prácticas:** 25, cada una con su tablero; ninguna huérfana.
+- **Fotos:** 128 direcciones probadas; todas cargan. El único «fallo» fue `https://images.unsplash.com/photo-`, un pedazo que el propio script cortó mal, no una foto del sitio.
+- **Referencias internas:** 62 probadas; ninguna rota. El único «fallo» fue un fragmento de plantilla JavaScript (`' + x.foto + '`), también un error de lectura del script.
+- **Sesión nueva de navegador** (Chromium sin caché ni datos, contra producción): carga `practica.js?v=2026122240`; en A1 la rejilla de temáticas tiene `data-n="5"` y 5 columnas; no hay botón «Cambiar»; 5 de 5 fotos cargadas; sin errores de JavaScript.
+- **Usuario que vuelve:** se guardó en `la-practica` una sesión con el formato anterior (sin `orden`, `intento`, `fbCasi` ni `pantalla`). La portada mostró «Ejercicio 3 de 4 · Pregunta 2 de 8» y «Continuar» llevó directo a ese ejercicio y esa pregunta (2 / 8), sin perder el avance y sin pasar por la pantalla de retomar.
+
+Queda para equipos reales lo que figura en la matriz de `equipos-reales.md` (comprobaciones 3, 6 y 7: vista inicial en pantallas reales, profe y estudiante escribiendo a la vez, girar la tablet; además todo lo que depende de Safari, Edge y Android de verdad).
