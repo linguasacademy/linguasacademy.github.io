@@ -218,6 +218,7 @@
          → ya supiste (pluscuamperfecto: necesita los pasados para contar y reaccionar).
      B2  se estima que (pasiva con ser y «se» en indicativo, para resumir una noticia: la forma más sencilla del nivel)
          → redes a debate (creo / no creo que + subjuntivo presente) → la reseña (me gustó que + imperfecto de subjuntivo)
+         → siempre y cuando (negociar un precio: siempre y cuando / a menos que + subjuntivo, si + pagara + condicional)
          → fue de chiripa (si + hubiera + participio, la forma más compleja).
      C1  una lengua, muchas voces (reconocer variedades: receptiva) → presentar un proyecto (monólogo con marcadores)
          → estaba perdida (conjeturas con subjuntivo y futuro/condicional de probabilidad, sobre un caso real)
@@ -230,7 +231,7 @@
     'a1-en-el-cafe': 'S2', 'a1-tienes-el-balde': 'G3', 'a1-simon-dice': 'G10', 'a1-donde-esta-el-gato': 'G6', 'a1-donde-queda': 'S3', 'a1-en-la-plaza': 'S4', 'a1-nos-vemos-el-sabado': 'S5',
     'a2-los-juegos-de-antes': 'G14', 'a2-me-lo-prestas': 'G18', 'a2-me-encanta-esa-cancion': 'G21', 'a2-este-bus-me-sirve': 'S10', 'a2-en-el-medico': 'S11',
     'b1-asi-se-prepara': 'G28', 'b1-para-donde-va': 'G29', 'b1-la-entrevista': 'S19', 'b1-ojala-que-se-adapte': 'G23', 'b1-ya-supiste': 'S24',
-    'b2-fue-de-chiripa': 'G34', 'b2-redes-a-debate': 'S26', 'b2-la-resena': 'S27', 'b2-se-estima-que': 'S30',
+    'b2-fue-de-chiripa': 'G34', 'b2-redes-a-debate': 'S26', 'b2-la-resena': 'S27', 'b2-siempre-y-cuando': 'S29', 'b2-se-estima-que': 'S30',
     'c1-una-lengua-muchas-voces': 'G46', 'c1-estaba-perdida': 'G42', 'c1-presentar-un-proyecto': 'S31', 'c1-mediar-entre-vecinos': 'S32',
     'c2-que-maravilla': 'G41', 'c2-diez-dias-en-el-mar': 'G43', 'c2-frases-hechas': 'G44', 'c2-argumentar-con-matices': 'S33'
   };
@@ -239,7 +240,7 @@
     'a1-en-el-cafe', 'a1-en-la-plaza', 'a1-donde-queda', 'a1-nos-vemos-el-sabado',
     'a2-en-el-medico', 'a2-me-encanta-esa-cancion', 'a2-este-bus-me-sirve', 'a2-me-lo-prestas', 'a2-los-juegos-de-antes',
     'b1-asi-se-prepara', 'b1-para-donde-va', 'b1-la-entrevista', 'b1-ojala-que-se-adapte', 'b1-ya-supiste',
-    'b2-se-estima-que', 'b2-redes-a-debate', 'b2-la-resena', 'b2-fue-de-chiripa',
+    'b2-se-estima-que', 'b2-redes-a-debate', 'b2-la-resena', 'b2-siempre-y-cuando', 'b2-fue-de-chiripa',
     'c1-una-lengua-muchas-voces', 'c1-presentar-un-proyecto', 'c1-estaba-perdida', 'c1-mediar-entre-vecinos',
     'c2-frases-hechas', 'c2-que-maravilla', 'c2-diez-dias-en-el-mar', 'c2-argumentar-con-matices'
   ];
