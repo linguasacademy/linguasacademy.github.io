@@ -160,8 +160,8 @@ test('M3: Language tabs render 4:3 SVG flags, CEFR range (no board counts), chev
   const env = await bootTableros();
   const { document, window } = env;
 
-  /* sin cantidades de tableros: solo «En preparación» cuando un idioma aún no tiene ninguno */
-  const expectedCounts = { es: '', en: 'En preparación', pt: 'En preparación' };
+  /* sin cantidades de tableros: solo «Próximamente» cuando un idioma aún no tiene ninguno */
+  const expectedCounts = { es: '', en: 'Próximamente', pt: 'Próximamente' };
   const expectedRango = { es: 'A1–C2', en: 'A1–C2', pt: 'A1–C2' };
   for (const lang of ['es', 'en', 'pt']) {
     const tab = document.getElementById('i-' + lang);

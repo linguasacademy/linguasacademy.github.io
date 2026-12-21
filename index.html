@@ -11,7 +11,7 @@
   else if (localStorage.getItem('la-estudiante')) location.replace('estudiantes.html?perfil=1');
 } catch (e) {} })();</script>
 <script>document.documentElement.classList.add('js');</script>
-<script src="assets/i18n.js?v=2026122220"></script>
+<script src="assets/i18n.js?v=2026122230"></script>
 <title data-i18n="p.meta.titulo">Lingua's Academy · Menos tiempo preparando, más tiempo enseñando</title>
 <meta name="description" content="Tableros interactivos para profes de idiomas: abres uno, compartes un enlace y empieza la clase, con actividades, juego y tarea." data-i18n-content="meta.descripcion">
 <meta name="theme-color" content="#ffffff">
@@ -30,7 +30,7 @@
 <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="assets/site.css?v=2026122170">
-<link rel="stylesheet" href="assets/libro-sitio.css?v=2026122202">
+<link rel="stylesheet" href="assets/libro-sitio.css?v=2026122210">
 <link rel="preload" href="assets/fuentes/inter-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/tipografia.css?v=2026122090">
 <style>
@@ -229,7 +229,15 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
   .portada .muestra__foto { flex: 0 0 38%; aspect-ratio: auto; }
 }
 @media (max-width: 639px) {
-  .portada .hero { padding-top: 28px !important; }
+  .portada .hero { padding-top: 16px !important; padding-bottom: 40px !important; }
+  /* Auditoría integral 21-dic (2.3): primera pantalla más compacta para que el tablero asome antes de bajar;
+     la letra no se achica y el botón principal conserva su tamaño. «¿Eres estudiante?» pasa debajo de la vista. */
+  .portada .hero .wrap { gap: 12px; }
+  .portada .hero__text { display: contents; }
+  .portada .hero__para { order: 1; } .portada main #h1 { order: 2; } .portada .hero__lead { order: 3; }
+  .portada .puertas { order: 4; gap: 2px; margin-top: 4px; } .portada .hero__nota { order: 5; font-size: 14px; }
+  .portada .vista { order: 6; margin-top: 12px; } .portada .hero__est { order: 7; margin-top: 8px; }
+  .portada main #h1 em::after { margin-top: 10px; }
   .portada main #h1 { font-size: clamp(32px, 9.4vw, 40px) !important; }
   .portada .puertas { flex-direction: column; align-items: stretch; width: 100%; }
   .portada .puertas .btn { width: 100%; }
@@ -254,7 +262,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
     <nav aria-label="Principal" data-i18n-aria="nav.principal_aria">
       <ul class="nav__links">
         <li><a href="#como" data-i18n="p.nav.como">Cómo funciona</a></li>
-        <li><a href="tableros.html" data-i18n="p.nav.explorar">Explorar clases</a></li>
+        <li><a href="tableros.html" data-i18n="p.nav.explorar">Explorar tableros</a></li>
         <li><a href="estudiantes.html" data-i18n="p.nav.estudiantes">Para estudiantes</a></li>
       </ul>
     </nav>
@@ -267,7 +275,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
 </header>
 <nav class="sheet" id="menu" aria-label="Menú" data-i18n-aria="nav.menu" hidden>
   <a href="#como" data-i18n="p.nav.como">Cómo funciona</a>
-  <a href="tableros.html" data-i18n="p.nav.explorar">Explorar clases</a>
+  <a href="tableros.html" data-i18n="p.nav.explorar">Explorar tableros</a>
   <a href="estudiantes.html" data-i18n="p.nav.estudiantes">Para estudiantes</a>
   <a class="sheet__sec" href="entrar.html" data-cuenta-link data-solo-sin-sesion data-i18n="nav.entrar_largo">Entrar con mi cuenta</a>
 </nav>
@@ -278,7 +286,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
       <div class="hero__text">
         <p class="rotulo hero__para" data-i18n="p.hero.rotulo">Recursos interactivos para profes de idiomas</p>
         <h1 id="h1" data-i18n-html="p.hero.titulo">Menos tiempo preparando. <em>Más tiempo enseñando.</em></h1>
-        <p class="hero__lead" data-i18n="p.hero.lead">Clases interactivas listas para compartir con tus estudiantes. Enseña en vivo, deja tareas y acompaña su progreso desde un mismo lugar.</p>
+        <p class="hero__lead" data-i18n="p.hero.lead">Tableros interactivos listos para dar la clase en vivo con tus estudiantes, dejarles la práctica de tarea y acompañar su progreso.</p>
         <div class="puertas">
           <a class="btn btn--primary" href="a1-en-el-cafe.html?probar=1" data-probar data-i18n="p.cta.probar">Probar una clase gratis</a>
           <a class="enlace-flecha" href="tableros.html"><span data-i18n="p.cta.explorar">Explorar tableros</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -289,7 +297,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
       <figure class="vista">
         <div class="vista__marco">
           <div class="vista__barra" aria-hidden="true"><i></i><i></i><i></i><span>linguasacademy.github.io · En el café</span></div>
-          <img src="assets/img/portada/tablero.jpg?v=1" width="1440" height="810" fetchpriority="high" alt="La primera página del tablero En el café: una foto con círculos de palabras y el ejercicio ¿Quién lo dice?, con una respuesta marcada en verde" data-i18n-alt="p.hero.alt">
+          <img src="assets/img/portada/tablero.jpg?v=2" width="1440" height="810" fetchpriority="high" alt="La primera página del tablero En el café: una foto con círculos de palabras y el ejercicio ¿Quién lo dice?, con una respuesta marcada en verde" data-i18n-alt="p.hero.alt">
         </div>
         <span class="vista__vivo"><b aria-hidden="true"></b><span data-i18n="col.vivo">Estudiante en línea</span></span>
       </figure>
@@ -299,11 +307,11 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
   <section class="sec" id="muestras" aria-labelledby="h-muestras">
     <div class="wrap">
       <div class="sec__cab" data-ver>
-        <p class="rotulo" data-i18n="p.clases.rotulo">Explora una clase real</p>
+        <p class="rotulo" data-i18n="p.clases.rotulo">Tableros de ejemplo</p>
         <h2 class="t2" id="h-muestras" data-i18n="p.clases.titulo">Descubre lo que puedes enseñar hoy</h2>
       </div>
       <ul class="clases" data-muestras></ul>
-      <p class="clases__mas"><a class="enlace-flecha" href="tableros.html"><span data-i18n="p.clases.todas">Ver todas las clases</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
+      <p class="clases__mas"><a class="enlace-flecha" href="tableros.html"><span data-i18n="p.clases.todas">Explorar tableros</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
     </div>
   </section>
 
@@ -314,7 +322,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
         <h2 class="t2" id="h-como" data-i18n="p.como.titulo">Tres momentos, una sola plataforma</h2>
       </div>
       <ol class="momentos">
-        <li class="momento" data-ver><span class="momento__num">01</span><h3 data-i18n="p.como.1.t">Elige tu clase</h3><p data-i18n="p.como.1.d">Encuentra un tablero según el nivel y el objetivo de tu estudiante.</p></li>
+        <li class="momento" data-ver><span class="momento__num">01</span><h3 data-i18n="p.como.1.t">Elige un tablero</h3><p data-i18n="p.como.1.d">Encuentra un tablero según el nivel y el objetivo de tu estudiante.</p></li>
         <li class="momento" data-ver><span class="momento__num">02</span><h3 data-i18n="p.como.2.t">Enseña en vivo</h3><p data-i18n="p.como.2.d">Comparte un enlace y trabajen juntos en tiempo real.</p></li>
         <li class="momento" data-ver><span class="momento__num">03</span><h3 data-i18n="p.como.3.t">Acompaña el progreso</h3><p data-i18n="p.como.3.d">Deja prácticas, revisa resultados y envía tu corrección.</p></li>
       </ol>
@@ -346,11 +354,9 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
           <div class="lado__body">
             <h3 data-i18n="p.dos.profe.t">Para profes</h3>
             <ul>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.profe.1">Clases listas para enseñar</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.profe.2">Tableros interactivos con sala en vivo</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.profe.3">Tus estudiantes y sus tareas en un solo lugar</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.profe.4">Seguimiento de lo que aprende cada uno</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.profe.5">Correcciones personalizadas, escritas y orales</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.profe.1">Tableros de A1 a C2, cada uno con su práctica</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.profe.2">Una ficha por estudiante, con sus tareas y errores</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.profe.3">Tus correcciones, escritas y orales, le llegan a su perfil</span></li>
             </ul>
             <a class="btn btn--primary" href="entrar.html#crear" data-i18n="p.dos.profe.cta">Crear cuenta de profe</a>
           </div>
@@ -360,11 +366,9 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
           <div class="lado__body">
             <h3 data-i18n="p.dos.est.t">Para estudiantes</h3>
             <ul>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.est.1">Clase en vivo con tu profe, sin crear cuenta</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.est.1">Entra a la clase con un enlace, sin crear cuenta</span></li>
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.est.2">Práctica a tu ritmo, también desde el celular</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.est.3">Actividades interactivas: escuchar, ordenar, escribir y hablar</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.est.4">Las correcciones de tu profe en tu perfil</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.est.5">Tus tareas y tu avance a la vista</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="p.dos.est.3">Las correcciones de tu profe, en tu perfil</span></li>
             </ul>
             <a class="btn" href="estudiantes.html" data-i18n="p.hero.est_cta">Ir a mis prácticas</a>
           </div>
@@ -377,7 +381,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
     <div class="wrap">
       <div class="sec__cab" data-ver>
         <p class="rotulo" data-i18n="p.cifras.rotulo">Contenido disponible</p>
-        <h2 class="t2" id="h-contenido" data-i18n="p.cifras.titulo">Lo que ya puedes usar en tus clases</h2>
+        <h2 class="t2" id="h-contenido" data-i18n="p.cifras.titulo">El catálogo de hoy</h2>
       </div>
       <dl class="cifras">
         <div class="cifra" data-ver><dt data-cifra="tableros">25</dt><dd><b data-i18n="p.cifras.tableros">Tableros interactivos</b> <span data-i18n="p.cifras.tableros_d">para enseñar en vivo</span></dd></div>
@@ -396,9 +400,9 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
       </div>
       <div class="faq">
         <details><summary data-i18n="p.faq.1.q">¿Necesito instalar algún programa?</summary><p data-i18n="p.faq.1.a">No. Todo funciona en el navegador: abres el tablero y compartes un enlace.</p></details>
-        <details><summary data-i18n="p.faq.2.q">¿Mis estudiantes necesitan una cuenta?</summary><p data-i18n="p.faq.2.a">No. Entran a la sala en vivo con el enlace que les mandas, desde el computador o el celular.</p></details>
+        <details><summary data-i18n="p.faq.2.q">¿Mis estudiantes necesitan una cuenta?</summary><p data-i18n="p.faq.2.a">No. Entran a la sala en vivo con el enlace que les mandas.</p></details>
         <details><summary data-i18n="p.faq.3.q">¿Puedo usar Lingua's Academy con Zoom o Google Meet?</summary><p data-i18n="p.faq.3.a">Sí. Copias el enlace de la sala y lo pegas en el chat de tu clase, en Zoom, Meet o WhatsApp. Siguen hablando por ahí mientras trabajan en el tablero.</p></details>
-        <details><summary data-i18n="p.faq.4.q">¿Puedo usarla desde una tablet?</summary><p data-i18n="p.faq.4.a">Sí. Los tableros se abren en computador o tablet. Las prácticas de tus estudiantes funcionan también en el celular.</p></details>
+        <details><summary data-i18n="p.faq.4.q">¿Desde qué dispositivos funciona?</summary><p data-i18n="p.faq.4.a">Puedes acceder desde cualquier navegador moderno. Para disfrutar de todas las actividades del tablero, recomendamos utilizar un computador o una tablet. Las prácticas autónomas también están optimizadas para celulares.</p></details>
         <details><summary data-i18n="p.faq.5.q">¿Qué idiomas están disponibles?</summary><p data-i18n="p.faq.5.a">Por ahora los tableros enseñan español, de A1 a C2, con las instrucciones en español, inglés o portugués según tu estudiante. Los tableros de inglés y portugués están en preparación.</p></details>
         <details><summary data-i18n="p.faq.6.q">¿Cómo puedo empezar a enseñar?</summary><p data-i18n="p.faq.6.a">Prueba la clase de muestra desde esta página. Cuando quieras usarlas todas, crea tu cuenta de profe con Google; cuando la aprobemos, abres el catálogo completo.</p></details>
         <details><summary data-i18n="p.faq.7.q">¿Cuánto cuesta usar la plataforma?</summary><p><span data-i18n="p.faq.7.a">Pruebas un tablero completo gratis y sin cuenta. Para conocer los planes,</span> <a href="suscripcion.html" data-i18n="p.faq.7.cta">escríbenos</a>.</p></details>
@@ -409,7 +413,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
   <section class="cierre" aria-labelledby="h-cierre">
     <div class="wrap">
       <h2 id="h-cierre" data-ver data-i18n="p.cierre.titulo">Tu próxima clase puede estar lista hoy.</h2>
-      <p data-ver data-i18n="p.cierre.lead">Descubre una forma más sencilla de preparar, enseñar y acompañar a tus estudiantes.</p>
+      <p data-ver data-i18n="p.cierre.lead">Abre la clase de muestra ahora, sin crear cuenta.</p>
       <div data-ver><a class="btn" href="a1-en-el-cafe.html?probar=1" data-probar data-cuenta-cierre data-i18n="p.cta.probar">Probar una clase gratis</a></div>
     </div>
   </section>
@@ -418,7 +422,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
 <footer class="pie">
   <div class="wrap">
     <span><img src="assets/logo/nuevo/logo.svg" alt="" width="28" height="28">© 2026 Lingua's Academy. <span data-i18n="pie.derechos">Todos los derechos reservados.</span></span>
-    <p class="pie__correo"><span data-i18n="pie.sugerencias">¿Tienes una sugerencia o una idea? Escríbeme a</span> <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=johany0507arley@gmail.com&amp;su=Sugerencia%20para%20Lingua%27s%20Academy" target="_blank" rel="noopener">johany0507arley@gmail.com</a></p>
+    <p class="pie__correo"><span data-i18n="pie.sugerencias">¿Tienes una sugerencia o una idea? Escríbeme a</span> <a href="mailto:johany0507arley@gmail.com?subject=Sugerencia%20para%20Lingua%27s%20Academy">johany0507arley@gmail.com</a></p>
     <nav class="pie__enlaces" aria-label="Legal" data-i18n-aria="pie.legal_aria"><a href="privacidad.html" data-i18n="pie.privacidad">Política de privacidad</a></nav>
   </div>
 </footer>
@@ -468,7 +472,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
       const a = li.querySelector('a');
       const probar = x.archivo === PRUEBA;
       a.href = probar ? x.archivo + '?probar=1' : en('tableros.html?nivel=' + x.nivel + '#t-' + String(x.archivo || '').replace(/\.html$/, ''));
-      a.querySelector('span').textContent = probar ? t('p.clases.probar', 'Probar esta clase') : t('p.clases.explorar', 'Verla en el catálogo');
+      a.querySelector('span').textContent = probar ? t('p.clases.probar', 'Probar gratis') : t('p.clases.explorar', 'Verla en el catálogo');
       /* enlaces parecidos se distinguen por el tablero para los lectores de pantalla */
       const quien = document.createElement('span'); quien.className = 'visually-hidden'; quien.textContent = ': ' + x.titulo; a.append(quien);
       return li;

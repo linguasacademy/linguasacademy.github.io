@@ -41,8 +41,8 @@ def solo_perfiles(browser, base):
         page.goto(base + ruta)
         visibles = [a.inner_text().strip() for a in page.locator(".nav__links a").all() if a.is_visible()]
         if ruta == "/index.html":
-            # Portada nueva (Arley, 21-dic-2026): barra blanca con Cómo funciona · Explorar clases · Para estudiantes
-            assert visibles == ["Cómo funciona", "Explorar clases", "Para estudiantes"], f"{ruta}: enlaces de la portada {visibles}"
+            # Portada nueva (Arley, 21-dic-2026): barra blanca con Cómo funciona · Explorar tableros · Para estudiantes
+            assert visibles == ["Cómo funciona", "Explorar tableros", "Para estudiantes"], f"{ruta}: enlaces de la portada {visibles}"
         else:
             assert visibles == [], f"{ruta}: la cabecera pública sin sesión no lleva enlaces {visibles}"
         assert page.locator(".nav .nav__registro").count() == 0, f"{ruta}: «Registrarse» repetido"

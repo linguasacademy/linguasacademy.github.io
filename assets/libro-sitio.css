@@ -7,16 +7,33 @@
    círculo verde numerado, botón azul y lengua activa en amarillo.
    Solo es piel: se carga al final de cada página y no toca la lógica.
    ===================================================================== */
+/* ===================== SISTEMA DE DISEÑO DEL SITIO (auditoría integral 21-dic, 9.2) =====================
+   Fuente única de colores, espacios, radios, sombras y estados para todas las páginas que no son tableros
+   (portada, catálogo, perfiles, prácticas, ingreso, suscripción, privacidad, admin, 404). Los tableros
+   conservan su identidad editorial en libro.css. Aquí se definen los valores; el resto del CSS los usa.
+   - Color: --p-* (paleta de la portada). Rojo y verde solo para acierto o error (--ok, --error).
+   - Espacios: --e-4 (mínimo) · --e-8 (elementos relacionados) · --e-12 (controles pequeños) · --e-16 (interno)
+     · --e-24 (grupos) · --e-32 (apartados) · --e-48 (secciones).
+   - Radios: --r-campo 8 px · --r-tarjeta 12 px · --r-btn pastilla. Sombras: --sombra-1 (reposo) y --sombra-2 (hoja).
+   - Botones 48 px de alto (44 px los pequeños); campos 48 px; foco azul de 3 px. */
 :root {
-  --lb-azul: #1565b0; --lb-azul-dk: #0f4f8c; --lb-azul-suave: #d6ecf8;
-  --lb-amarillo: #ffd93b; --lb-verde: #43a047; --lb-magenta: #c2185b;
-  --lb-tinta: #1d1d1f; --lb-gris: #5f6368; --lb-mesa: #2b2b2b; --lb-barra: #111;
-  --lb-linea: #e6e6e6;
+  --p-azul: #1769AA; --p-azul-dk: #12568C; --p-noche: #102A43; --p-amarillo: #FFD83D;
+  --p-claro: #F2F7FC; --p-claro-2: #EAF2FA; --p-gris: #526174; --p-linea: #DCE5EE; --p-borde: #B9C6D3; --p-verde: #23856D;
+  --e-4: 4px; --e-8: 8px; --e-12: 12px; --e-16: 16px; --e-24: 24px; --e-32: 32px; --e-48: 48px;
+  --r-campo: 8px; --r-tarjeta: 12px;
+  --sombra-1: 0 1px 2px rgba(16, 42, 67, .06), 0 6px 18px -12px rgba(16, 42, 67, .22);
+  --sombra-2: 0 1px 2px rgba(16, 42, 67, .06), 0 18px 40px -24px rgba(16, 42, 67, .28);
+  --sombra-suave: var(--sombra-1); --sombra-alta: var(--sombra-2);
+  /* alias heredados: el CSS anterior usa --lb-*; ahora apuntan a la misma paleta */
+  --lb-azul: var(--p-azul); --lb-azul-dk: var(--p-azul-dk); --lb-azul-suave: #D6ECF8;
+  --lb-amarillo: var(--p-amarillo); --lb-verde: #43a047; --lb-magenta: #c2185b;
+  --lb-tinta: var(--p-noche); --lb-gris: var(--p-gris); --lb-mesa: var(--p-claro); --lb-barra: var(--p-noche);
+  --lb-linea: var(--p-linea);
 
   /* tokens de site.css, con la paleta del libro */
   --paper: #fff; --paper-2: var(--lb-azul-suave); --card: #fff;
   --ink: var(--lb-tinta); --ink-2: #33363a; --muted: var(--lb-gris);
-  --line: var(--lb-linea); --line-2: #cfd6dc;
+  --line: var(--lb-linea); --line-2: var(--p-borde);
   --action: var(--lb-azul); --action-dk: var(--lb-azul-dk); --on-action: #fff; --action-ink: var(--lb-azul);
   --night: var(--lb-barra); --on-night: #fff; --on-night-2: #d0d0d0;
   --en: var(--lb-azul);
@@ -25,7 +42,7 @@
   --f-titulo: Arial, Helvetica, sans-serif; --f-texto: Arial, Helvetica, sans-serif;
   --t-body: 16px; --t-small: 16px; --t-label: 14px;
   --t-h1: clamp(30px, 1.4vw + 18px, 40px); --t-h2: clamp(24px, .8vw + 16px, 30px); --t-h3: 22px; --t-lead: 18px;
-  --r-lg: 10px; --r-md: 8px;
+  --r-lg: var(--r-tarjeta); --r-md: var(--r-campo); --r-sm: var(--r-campo);
   --barra: 60px; --nav: var(--barra);
   --focus-night: var(--lb-amarillo);
 }
@@ -377,11 +394,7 @@ body:not(.pr-libro) > main { min-height: calc(100svh - var(--barra) - 32px); }
    abajo, fondo claro en vez de la mesa oscura, pie claro. Los tableros (libro.css)
    no cargan este archivo y no cambian.
    ===================================================================== */
-:root {
-  --p-azul: #1769AA; --p-azul-dk: #12568C; --p-noche: #102A43; --p-amarillo: #FFD83D;
-  --p-claro: #F2F7FC; --p-gris: #526174; --p-linea: #DCE5EE;
-  --night: var(--p-noche); --lb-barra: var(--p-noche);
-}
+:root { --night: var(--p-noche); }
 html, body, body.pr-libro { background: var(--p-claro); }
 body:not(.pr-libro):not(.portada) { padding-top: var(--barra); padding-bottom: 0; }
 body:not(.pr-libro):not(.portada) > main { width: 100%; max-width: none; margin: 0; border-top: 0; border-bottom: 0; box-shadow: none; background: #fff; min-height: calc(100vh - var(--barra) - 120px); }
@@ -389,16 +402,16 @@ body:not(.pr-libro):not(.portada) > main { width: 100%; max-width: none; margin:
 .nav, .pr-nav { background: #fff !important; border-bottom: 1px solid var(--p-linea) !important; }
 .brand, .nav .brand, .footer__brand .brand { color: var(--p-noche); }
 .brand img { background: none; }
-.nav__links a, .nav__entrar, .nav__user, .pr-nav__perfil, .est-fila a, .pr-nav a:not(.btn) { color: var(--p-noche) !important; text-decoration-color: #B9C6D3; }
+.nav__links a, .nav__entrar, .nav__user, .pr-nav__perfil, .est-fila a, .pr-nav a:not(.btn) { color: var(--p-noche) !important; text-decoration-color: var(--p-borde); }
 .nav__links a:hover, .nav__entrar:hover, .est-fila a:hover { color: var(--p-azul) !important; }
 .nav__links a[aria-current], .est-fila a[aria-current] { color: #111 !important; background: var(--p-amarillo); }
-.menu-btn, .pr-nav .menu-btn { border-color: #B9C6D3; color: var(--p-noche); }
-.idioma-sel button { color: var(--p-noche); border-color: #B9C6D3; }
+.menu-btn, .pr-nav .menu-btn { border-color: var(--p-borde); color: var(--p-noche); }
+.idioma-sel button { color: var(--p-noche); border-color: var(--p-borde); }
 .idioma-sel button[aria-pressed="true"] { background-color: var(--p-amarillo); border-color: var(--p-amarillo); color: #111; }
 @media (hover: hover) and (pointer: fine) { .idioma-sel button:hover { background-color: var(--p-claro); color: var(--p-noche); } .idioma-sel button[aria-pressed="true"]:hover { background-color: var(--p-amarillo); color: #111; } }
 .nav .btn--primary, .sheet .btn--primary { background: var(--p-azul); border-color: var(--p-azul); color: #fff; }
 @media (hover: hover) and (pointer: fine) { .nav .btn--primary:hover { background: var(--p-azul-dk); border-color: var(--p-azul-dk); color: #fff; } }
-.nav .btn--secondary, .pr-nav .btn--secondary { background: #fff; color: var(--p-noche); border-color: #B9C6D3; }
+.nav .btn--secondary, .pr-nav .btn--secondary { background: #fff; color: var(--p-noche); border-color: var(--p-borde); }
 .nav :focus-visible, .pr-nav :focus-visible { outline-color: var(--p-azul); }
 /* botones principales con el azul de la portada */
 .btn--primary, .btn--primary.btn--sm { background: var(--p-azul); border-color: var(--p-azul); }
@@ -414,7 +427,7 @@ body:not(.pr-libro):not(.portada) > main { width: 100%; max-width: none; margin:
 /* práctica estilo libro: la hoja blanca sobre fondo claro, sin la sombra oscura */
 body.pr-libro .pr-practica { box-shadow: 0 10px 30px -18px rgba(16, 42, 67, .35) !important; }
 /* B · Hoja de libro: lienzo azul muy claro, hoja blanca con línea amarilla arriba */
-body:not(.pr-libro):not(.portada) { background: var(--p-claro); padding-top: calc(var(--barra) + 24px); }
-body:not(.pr-libro):not(.portada) > main { width: calc(100% - 48px); max-width: 1240px; margin: 0 auto 32px; background: #fff; border-top: 6px solid var(--p-amarillo); border-radius: 0 0 14px 14px; box-shadow: 0 1px 2px rgba(16,42,67,.06), 0 18px 40px -24px rgba(16,42,67,.28); }
-main .filtros { background: var(--p-claro) !important; border: 1px solid var(--p-linea); border-radius: 12px; }
+body:not(.pr-libro):not(.portada) { background: var(--p-claro); padding-top: calc(var(--barra) + var(--e-24)); }
+body:not(.pr-libro):not(.portada) > main { width: calc(100% - var(--e-48)); max-width: 1240px; margin: 0 auto var(--e-32); background: #fff; border-top: 6px solid var(--p-amarillo); border-radius: 0 0 14px 14px; box-shadow: var(--sombra-2); }
+main .filtros { background: var(--p-claro) !important; border: 1px solid var(--p-linea); border-radius: var(--r-tarjeta); }
 @media (max-width: 639px) { body:not(.pr-libro):not(.portada) { padding-top: var(--barra); } body:not(.pr-libro):not(.portada) > main { width: 100%; margin: 0; border-radius: 0; box-shadow: none; } }

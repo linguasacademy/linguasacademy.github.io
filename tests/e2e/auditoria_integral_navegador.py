@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Auditoría integral del 21-dic-2026: portada y catálogo (secciones 2 y 3.2–3.5).
+
+Uso: python3 tests/e2e/auditoria_integral_navegador.py
+- 2.1 Terminología: «Explorar tableros» (nunca «Explorar clases» ni «Ver todas las clases»); la demostración es
+  «Probar una clase gratis».
+- 2.2 «Dos experiencias» ya no repite los pasos: 3 puntos por lado.
+- 2.3 A 360×800 la vista del tablero empieza en la primera pantalla y el botón principal mide al menos 48 px.
+- 2.5 El correo del pie es un enlace mailto: con la dirección visible.
+- 2.4 Las preguntas frecuentes dicen lo mismo sobre dispositivos: computador o tablet para el tablero, celular para la práctica.
+- 3.2 «Para» no ofrece «Clase de prueba» si ningún tablero la marca. 3.3 «Solo en vivo» no aparece si no reduce nada.
+- 3.4 A 390×844 la primera tarjeta asoma sin plegar nada; habilidad y «Para» quedan bajo «Más filtros».
+- 3.5 Inglés y portugués dicen «Próximamente» también en el celular.
+Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+try:
+    from playwright.sync_api import sync_playwright, expect
+    import tareas_navegador as tn
+except Exception:  # pragma: no cover
+    print("SKIP: Playwright no está instalado")
+    sys.exit(77)
+
+
+def portada(browser, base):
+    ctx = tn.contexto(browser, base, ancho=360, alto=800, movil=True)
+    page = ctx.new_page()
+    page.goto(base + "/index.html")
+    texto = page.locator("body").inner_text()
+    for viejo in ["Explorar clases", "Ver todas las clases", "Probar esta clase", "Elige tu clase"]:
+        assert viejo not in texto, f"portada: queda «{viejo}»"
+    assert "Probar una clase gratis" in texto
+    for lado in ["profe", "est"]:
+        n = page.locator(f".lado li:has([data-i18n^='p.dos.{lado}.'])").count()
+        assert n == 3, f"dos experiencias, {lado}: {n} puntos"
+    top = page.evaluate("document.querySelector('.vista').getBoundingClientRect().top")
+    assert top < 800 - 120, f"la vista del tablero empieza en {top}px a 360×800"
+    alto = page.evaluate("document.querySelector('.puertas .btn--primary').getBoundingClientRect().height")
+    assert alto >= 48, f"botón principal de {alto}px"
+    faq = page.evaluate("document.body.textContent")
+    assert "desde el computador o el celular" not in faq
+    assert "recomendamos utilizar un computador o una tablet" in faq
+    # 2.5 (Arley eligió mailto): el correo del pie abre el programa de correo y la dirección se ve para copiarla
+    a = page.locator(".pie__correo a")
+    assert (a.get_attribute("href") or "").startswith("mailto:"), a.get_attribute("href")
+    assert "@" in a.inner_text()
+    tn.sin_desborde(page, "portada 360")
+    ctx.close()
+
+
+def catalogo(browser, base):
+    ctx = tn.contexto(browser, base, ancho=390, alto=844, movil=True)
+    page = ctx.new_page()
+    page.goto(base + "/tableros.html")
+    page.wait_for_selector(".t", timeout=8000)
+    assert page.locator("#b-publico option[value='prueba']").evaluate("o => o.hidden"), "«Clase de prueba» sin tableros sigue a la vista"
+    assert not page.locator("input[name='vivo']").is_visible(), "«Solo en vivo» no reduce nada y sigue a la vista"
+    assert not page.locator("#b-habilidad").is_visible(), "habilidad debería ir plegada en el celular"
+    assert page.locator("#b-texto").is_visible() and page.locator(".niveles").is_visible()
+    top = page.evaluate("document.querySelector('.t').getBoundingClientRect().top")
+    assert top < 844, f"la primera tarjeta empieza en {top}px a 390×844"
+    page.locator("[data-mas-filtros]").click()
+    expect(page.locator("#b-habilidad")).to_be_visible()
+    expect(page.locator("[data-mas-filtros]")).to_have_attribute("aria-expanded", "true")
+    page.select_option("#b-habilidad", "interaccion-oral")
+    expect(page.locator("[data-mas-n]")).to_have_text("(1)")
+    for i in ["en", "pt"]:
+        c = page.locator(f'[data-cuenta-idioma="{i}"]')
+        expect(c).to_be_visible()
+        expect(c).to_have_text("Próximamente")
+    tn.sin_desborde(page, "catálogo 390")
+    ctx.close()
+    # en PC todo sigue a la vista y no hay botón «Más filtros»
+    ctx = tn.contexto(browser, base)
+    page = ctx.new_page()
+    page.goto(base + "/tableros.html")
+    page.wait_for_selector(".t", timeout=8000)
+    assert page.locator("#b-habilidad").is_visible() and not page.locator("[data-mas-filtros]").is_visible()
+    ctx.close()
+
+
+def main():
+    proc, base = tn.servidor()
+    try:
+        with sync_playwright() as p:
+            try:
+                browser = p.chromium.launch()
+            except Exception as e:  # pragma: no cover
+                print("SKIP: no se pudo abrir Chrome:", e); sys.exit(77)
+            portada(browser, base)
+            catalogo(browser, base)
+            browser.close()
+        print("OK · auditoría integral: portada y catálogo")
+    finally:
+        proc.terminate()
+
+
+if __name__ == "__main__":
+    main()

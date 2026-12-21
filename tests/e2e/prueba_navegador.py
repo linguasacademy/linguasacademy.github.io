@@ -134,7 +134,7 @@ def main():
                 href = ctas.nth(i).get_attribute("href") or ""
                 assert re.fullmatch(r"[a-z0-9-]+\.html\?probar=1|tableros\.html\?nivel=[ABC][12](&lang=\w+)?#t-[a-z0-9-]+", href), href
                 assert ctas.nth(i).is_hidden() is False
-            expect(ctas.first).to_contain_text("Probar esta clase")
+            expect(ctas.first).to_contain_text("Probar gratis")
             tn.sin_desborde(page, "portada 390")
             ctx.close()
             browser.close()
