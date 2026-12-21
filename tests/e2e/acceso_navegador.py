@@ -153,6 +153,20 @@ def main() -> int:
             assert foto_() == por_partes, "el perfil actualizado por partes difiere del recién cargado"
             ctx.close()
 
+            # Hueco entre leer y escuchar (21-dic): UN solo cambio que llega justo al terminar de cargar, sin otro que lo
+            # rescate, también se ve. Se repite para que no dependa de la suerte con los tiempos.
+            for vuelta in range(4):
+                tn.api(base, "semilla", {"arbol": grande(abierta)})
+                ctx = tn.contexto(nav, base, EST)
+                page = ctx.new_page(); page.on("pageerror", lambda e: errores.append(str(e)))
+                page.goto(base + "/estudiantes.html?perfil=1&v=tareas")
+                fila = page.locator("[data-pf-tarea='t000000034']")
+                expect(fila).to_be_visible(timeout=20000)
+                page.wait_for_timeout(vuelta * 40)
+                tn.api(base, "semilla", {"arbol": grande(abierta, "Corregido al cargar.")})
+                expect(fila).to_contain_text("Corregido al cargar.", timeout=15000)
+                ctx.close()
+
             # §8.3: la sala vence con la pestaña abierta (creada hace 12 h menos 5 s): «Entrar a la clase» se quita sola
             tn.api(base, "semilla", {"arbol": arbol_base(ahora, {"dueno": "profe1", "creada": int(time.time() * 1000) - 12 * 3600000 + 6000})})
             ctx = tn.contexto(nav, base, EST)

@@ -489,6 +489,12 @@
   const leerE = (f, ruta, ms = 15000) => Promise.race([leer(f, ruta),
     new Promise((ok, ko) => setTimeout(() => ko(new Error('sin-conexion')), ms))]);
   const oNulo = e => { if (denegado(e)) return null; throw e; };
+  /* Lo último que se leyó de cada ruta que el perfil después escucha. Entre leer y empezar a escuchar hay un hueco: si en
+     ese hueco el profe cambia algo, el primer aviso del oyente ya trae el valor nuevo. perfil.js lo compara con esto y, si
+     difiere, vuelve a leer (antes ese cambio se perdía hasta el siguiente). Solo se guarda lo pequeño (nunca una entrega). */
+  const leidos = new Map();
+  const anotar = (ruta, v) => { leidos.set(ruta, JSON.stringify(v == null ? null : v)); return v; };
+  const leido = ruta => leidos.get(ruta);
   /* Sus profes, con la ficha que tiene con cada uno: la unida por enlace (cuentaEn) o su propio uid */
   async function misProfes(f, uid, est) {
     const unidas = await leerE(f, 'cuentaEn/' + uid).catch(oNulo) || {};
@@ -512,9 +518,10 @@
     const profes = await misProfes(f, uid, est);
     const l = [];
     await Promise.all(profes.map(async p => {
-      const ids = await leerE(f, 'clasesDe/' + p.ficha + '/' + p.uid).catch(oNulo);
+      const ids = anotar('clasesDe/' + p.ficha + '/' + p.uid, await leerE(f, 'clasesDe/' + p.ficha + '/' + p.uid).catch(oNulo));
       await Promise.all(Object.keys(ids || {}).map(async id => {
         const c = await leerE(f, 'clases/' + p.uid + '/' + id).catch(oNulo);
+        anotar('clases/' + p.uid + '/' + id + '/sala', c && c.sala);
         if (!c) return;
         const x = Object.assign(deClase(id, c), { profe: p.uid, nombreProfe: p.nombre });
         if (c.sala) {
@@ -547,12 +554,13 @@
     const nombres = Object.fromEntries(profes.map(p => [p.uid, p.nombre]));
     const fichas = Object.fromEntries(profes.map(p => [p.uid, p.ficha]));
     const codigos = new Set();
-    Object.keys(await leerE(f, 'tareasDe/' + uid).catch(oNulo) || {}).forEach(c => codigos.add(c));
+    Object.keys(anotar('tareasDe/' + uid, await leerE(f, 'tareasDe/' + uid).catch(oNulo)) || {}).forEach(c => codigos.add(c));
     for (const p of profes.filter(x => x.ficha !== uid)) {
-      Object.keys(await leerE(f, 'tareasPara/' + p.uid + '/' + p.ficha).catch(oNulo) || {}).forEach(c => codigos.add(c));
+      Object.keys(anotar('tareasPara/' + p.uid + '/' + p.ficha, await leerE(f, 'tareasPara/' + p.uid + '/' + p.ficha).catch(oNulo)) || {}).forEach(c => codigos.add(c));
     }
     const l = await Promise.all([...codigos].map(async c => {
       const t = await leerE(f, 'tareas/' + c).catch(oNulo);
+      anotar('tareas/' + c + '/comentario', t && t.comentario);
       if (!t || t.archivada || !(t.dueno in nombres)) return null;
       const e = t.entregas
         ? (t.entregas[uid] || (t.para && t.para === fichas[t.dueno]
@@ -687,7 +695,7 @@
   }
 
   window.LA_ESPACIO = { id10, norm, crearAlumno, aMedias, quitarAMedias, miAvance, miRepaso, guardarRepaso, tareasPorEstudiante, invitacion, nuevaInvitacion, enlaceDe, cambiarEnlace, alumnos, actualizarAlumno, quitarAlumno,
-    grupos, guardarGrupo, borrarGrupo, clases, guardarClase, borrarClase, marcarHecha, abrirClase, fechaLocal,
+    grupos, guardarGrupo, borrarGrupo, clases, guardarClase, borrarClase, marcarHecha, abrirClase, fechaLocal, leido,
     ficha, avance, nota, guardarNota, notasFicha, guardarNotaCampo, guardarPrep, preps, asignarTablero, guardarPreparacion, prepGuardada, agregarObs, borrarObs, marcarError, comentarTarea, audioDe, RUBRICA,
     unirse, unirseConEnlace, miPerfil, dejarProfe, miAgenda, misTareas };
 })();

@@ -825,10 +825,18 @@
   async function vigilar(uid, p) {
     soltarOyentes();
     let F; try { F = await W.LA.app(); } catch (e) { return; }
-    const oir = ruta => {
+    /* El primer aviso de cada oyente trae el valor de ese momento. Si no es el que se leyó para pintar (cambió en el hueco
+       entre leer y escuchar), se vuelve a leer; si no se sabe qué se leyó, también. Los siguientes avisos son cambios. */
+    const oir = (ruta, igual) => {
       const ref = F.db.ref(ruta);
       let primera = true;
-      const cb = () => { if (primera) { primera = false; return; } alDia(); };
+      const cb = s => {
+        if (!primera) return alDia();
+        primera = false;
+        const v = s && s.val ? s.val() : null;
+        const antes = W.LA_ESPACIO.leido ? W.LA_ESPACIO.leido(ruta) : undefined;
+        if (igual ? !igual(v) : antes === undefined || antes !== JSON.stringify(v == null ? null : v)) alDia();
+      };
       ref.on('value', cb, () => {});
       oyentes.push(() => ref.off('value', cb));
     };
@@ -839,7 +847,8 @@
     });
     const ahora = Date.now();
     (p.agenda || []).filter(c => c.profe && c.id && (c.salaAbierta || Math.abs(ahora - (c.inicio || 0)) < 12 * 3600 * 1000))
-      .forEach(c => { oir('clases/' + c.profe + '/' + c.id + '/sala'); if (c.sala) oir('salas/' + c.sala + '/cerrada'); });
+      /* sala: lo pintado («abierta») y «cerrada» no pueden decir cosas opuestas */
+      .forEach(c => { oir('clases/' + c.profe + '/' + c.id + '/sala'); if (c.sala) oir('salas/' + c.sala + '/cerrada', v => !(v === true && c.salaAbierta)); });
     /* Todas las entregas, con corrección o sin ella (antes solo las 20 primeras sin corregir): así llega la corrección
        de cualquier tarea y también la que el profe edita después. El tope solo protege de un historial desmedido. */
     (p.tareas || []).filter(x => x.entregada).slice(0, 300).forEach(x => oir('tareas/' + x.tarea + '/comentario'));
@@ -911,7 +920,7 @@
       /* el foco solo se mueve si lo que lo tenía ya no existe */
       if (enMain && !main.contains(D.activeElement)) { const t1 = main.querySelector('h1'); if (t1) { t1.tabIndex = -1; t1.focus({ preventScroll: true }); } }
       vigilar(u.uid, p);
-    } catch (e) { console.warn(e); }
+    } catch (e) { console.warn(e); pendienteAlDia = true; }   /* la lectura falló: se reintenta al volver a la pestaña o al soltar un campo */
     finally { alDiaEnCurso = false; if (otraVez) { otraVez = false; alDia(); } }
   }
   D.addEventListener('visibilitychange', () => { if (D.visibilityState === 'visible' && firma) alDia(); });
