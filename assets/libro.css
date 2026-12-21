@@ -60,9 +60,9 @@ button,input{font:inherit;color:inherit}
 .cred{position:absolute;right:10px;bottom:8px;font-size:16px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .pz{position:relative;height:100%;aspect-ratio:var(--r);max-width:100%}
 .pz img{width:100%;height:100%;object-fit:cover;display:block}
-.pto{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:3px solid #fff;background:var(--azul);color:#fff;font-weight:bold;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.pto{position:absolute;z-index:3;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:3px solid #fff;background:var(--azul);color:#fff;font-weight:bold;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .pto.visto{background:var(--verde)}
-.rot{position:absolute;transform:translate(-50%,-160%);background:#fff;color:var(--tinta);border-radius:14px;padding:3px 12px;font-weight:bold;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35);visibility:hidden;pointer-events:none}
+.rot{position:absolute;z-index:4;transform:translate(-50%,-160%);background:#fff;color:var(--tinta);border-radius:14px;padding:3px 12px;font-weight:bold;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35);visibility:hidden;pointer-events:none}
 .rot.ver{visibility:visible}
 .globos{display:flex;flex-wrap:wrap;gap:16px 18px;align-items:flex-start}
 .globo{position:relative;background:#fff;border:3px solid #b7d36b;border-radius:22px;padding:8px 16px;max-width:300px}
@@ -206,3 +206,13 @@ body{background:#F2F7FC}
 #reini{border-color:#B9C6D3;color:#102A43}
 #reini:hover,#lenguas button:hover{border-color:#1769AA}
 .doble{box-shadow:0 1px 2px rgba(16,42,67,.06),0 18px 40px -24px rgba(16,42,67,.3)}
+/* Auditoría 21-dic (4.4): hasta 1100 px las flechas y el aviso de la sala van fijos abajo; una franja lisa detrás de ellos
+   evita que una flecha quede encima de una respuesta (lo de abajo se ve al desplazar), y scroll-padding deja el campo
+   activo por encima de la franja cuando sale el teclado. En PC nada cambia. */
+@media (max-width:1100px){
+ html{scroll-padding-bottom:84px}
+ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:72px;background:#f4f8fc;border-top:1px solid #e3e9f0;z-index:4}
+ .flecha{z-index:5}
+ #vivoChip{left:62px!important;max-width:calc(100vw - 124px)!important;flex-wrap:nowrap!important}
+ #vivoChip>a,#vivoChip>.txt{min-width:0}
+}

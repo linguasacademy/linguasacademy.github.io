@@ -127,11 +127,14 @@
       const g = b.dataset.g, raiz = b.closest('.doble') || Dc;
       $$('.op', raiz).filter(x => x.dataset.g === g).forEach(x => x.classList.remove('ok', 'mal'));
       b.classList.add(b.hasAttribute('data-ok') ? 'ok' : 'mal');
+      anunciar(b.classList.contains('ok') ? 1 : 0);
     } else if (b.matches('.comp')) {
       $$('.hueco', b.closest('.ej') || b.parentElement).forEach(h => {
         const v = norm(h.value); h.classList.remove('ok', 'mal'); if (!v) return;
         h.classList.add(String(h.dataset.a || '').split('|').some(a => norm(a) === v) ? 'ok' : 'mal');
       });
+      const hs = $$('.hueco', b.closest('.ej') || b.parentElement).filter(h => h.value.trim());
+      if (hs.length) anunciar(hs.filter(h => h.classList.contains('ok')).length, hs.length);
     } else if (b.matches('.pto')) {
       b.classList.add('visto');
       const r = b.nextElementSibling; if (r && r.classList.contains('rot')) r.classList.add('ver');
@@ -328,6 +331,15 @@
         x = Math.min(Math.max(x, mx), W - mx); y = Math.min(Math.max(y, my), H - 20);
         b.style.left = x + 'px'; b.style.top = y + 'px';
       });
+      /* Auditoría 21-dic (4.2): en una foto pequeña (celular) dos círculos pueden montarse; se separan lo justo (38 px) */
+      var ps = Array.prototype.filter.call(z.querySelectorAll('.pto'), function (b) { return b.style.display !== 'none'; });
+      for (var i = 1; i < ps.length; i++) for (var j = 0; j < i; j++) {
+        var a1 = ps[j], a2 = ps[i], x1 = parseFloat(a1.style.left), y1 = parseFloat(a1.style.top), x2 = parseFloat(a2.style.left), y2 = parseFloat(a2.style.top);
+        var dx = x2 - x1, dy = y2 - y1, dd = Math.sqrt(dx * dx + dy * dy);
+        if (dd < 38) { if (dd < 0.5) { dx = 1; dy = 0; dd = 1; }
+          var k = 38 / dd; a2.style.left = Math.min(Math.max(x1 + dx * k, 20), W - 20) + 'px'; a2.style.top = Math.min(Math.max(y1 + dy * k, 20), H - 20) + 'px';
+          var r2 = a2.nextElementSibling; if (r2 && r2.classList.contains('rot')) { r2.style.left = a2.style.left; r2.style.top = a2.style.top; } }
+      }
     });
   }
   /* 20-dic: aprieta el espacio (no la letra) de la página que no cabe */
@@ -414,6 +426,40 @@
   Dc.addEventListener('libro:pintado', function () { requestAnimationFrame(apretar); });
   W.addEventListener('resize', apretar);
   W.addEventListener('load', apretar);
+  /* Auditoría 21-dic (4.5): nombres accesibles y aviso en texto para lectores de pantalla.
+     Nada se ve ni se mueve: el aviso va en una región oculta (aria-live). */
+  const VOZ = {
+    es: { pal: 'Ver la palabra', bien: 'Correcto', mal: 'Incorrecto', de: 'de', ok: 'correctas', esc: 'Escribe aquí' },
+    en: { pal: 'Show word', bien: 'Correct', mal: 'Incorrect', de: 'of', ok: 'correct', esc: 'Write here' },
+    pt: { pal: 'Ver a palavra', bien: 'Correto', mal: 'Incorreto', de: 'de', ok: 'corretas', esc: 'Escreva aqui' } };
+  const voz = () => VOZ[estado.l] || VOZ.es;
+  const aviso = document.createElement('div');
+  aviso.setAttribute('aria-live', 'polite'); aviso.setAttribute('role', 'status');
+  aviso.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;left:0;top:0';
+  document.body.appendChild(aviso);
+  function anunciar(ok, n) {
+    const v = voz(); aviso.textContent = '';
+    setTimeout(function () { aviso.textContent = n ? ok + ' ' + v.de + ' ' + n + ' ' + v.ok : (ok ? v.bien : v.mal); }, 30);
+  }
+  function nombrar() {
+    const v = voz(), txt = e => (e ? e.textContent : '').replace(/\s+/g, ' ').trim();
+    Dc.querySelectorAll('.pto').forEach(function (b) { b.setAttribute('aria-label', v.pal + ' ' + txt(b)); });
+    Dc.querySelectorAll('input.hueco, textarea').forEach(function (c) {
+      const ej = c.closest('.ej'), con = ej ? txt(ej.querySelector('.ej-t')).replace(/^\d+\s*/, '').replace(/[.\s]+$/, '') : '';
+      let fr = '';
+      if (c.matches('input')) {
+        const f = c.closest('.frase, li, p, td, label') || c.parentElement;
+        if (f && f !== ej) {
+          const k = f.cloneNode(true);
+          k.querySelectorAll('input, textarea').forEach(function (x) { x.replaceWith(' ___ '); });
+          fr = txt(k);
+        }
+      }
+      const nom = [con, fr].filter(Boolean).join(': ') || c.getAttribute('placeholder') || v.esc;
+      c.setAttribute('aria-label', nom.slice(0, 240));
+    });
+  }
+  Dc.addEventListener('libro:pintado', function () { requestAnimationFrame(nombrar); });
   Dc.addEventListener('libro:pintado', function () { requestAnimationFrame(colocarPuntos); });
   W.addEventListener('resize', colocarPuntos);
   W.addEventListener('load', colocarPuntos);
