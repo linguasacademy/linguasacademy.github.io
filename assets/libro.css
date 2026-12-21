@@ -194,3 +194,15 @@ body.alumno .solo-profe{display:none!important}
 /* AUD5-10: filas «pregunta + opciones» (.quien) en el celular: la pregunta arriba y las opciones debajo, como ya se hace con .sn */
 @media (max-width:560px){ .quien{grid-template-columns:repeat(3,auto) !important;justify-content:start} .quien>span,.quien>.ops{grid-column:1/-1} .quien .ops{flex-wrap:wrap} }
 @media (max-width:560px){ .dpal .tiles{flex-wrap:wrap} .dpal .pag{padding:20px 16px} }
+
+/* ---- Hoja de libro en todo el sitio (Arley eligió la opción B, 21-dic-2026): barra blanca y mesa azul muy clara,
+   igual que el catálogo, los perfiles y las prácticas. Solo cambia el marco; las páginas del tablero no se tocan. ---- */
+body{background:#F2F7FC}
+#barra{background:#fff;color:#102A43;border-bottom:1px solid #DCE5EE}
+#lenguas button{border-color:#B9C6D3;color:#102A43}
+#lenguas button.on{background:var(--amarillo);color:#111;border-color:var(--amarillo)}
+#cuenta{color:#526174}
+#vivo.on{color:#1769AA} #vivo.off{color:#526174}
+#reini{border-color:#B9C6D3;color:#102A43}
+#reini:hover,#lenguas button:hover{border-color:#1769AA}
+.doble{box-shadow:0 1px 2px rgba(16,42,67,.06),0 18px 40px -24px rgba(16,42,67,.3)}
