@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "c2-diez-dias-en-el-mar",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "f/OJXnR3EEprepXJ5Rj1USqomSM2InnNaUVwO87XddhQwVpnLywWRL4WrDLD8QoYKLIpnGuJB8DR8slNT9nTLicoXTRt2fJL+BVejB4jt00zJTYbhSzvfEH5zB4v5/7c4qUzvTbzYf92yd3rBqpSD7Z7RGiS9nkTOQ62Jf9AF4fEYsRnNIaZ2tjn+EDZkkAg3vEjUsm6TQH/yj9qnQk44sz0WBkJVH0s0SJE0T+kl6fdLjjZt6jFxzIQ8bvKOPaxusbkuJTD/b5qLnC0qLEhzYDBtvy9cgBy3MzSbS+19urQ7nr2SCEqx2/K9sEBhb0GElo6DE05b46kZZ1JeLjfdZYcYiIWFkuc3iTyIhbqc7dUXcJoy4DljlSVqBpyjI5/0RBF7fpzcjJ0jsxU0KEqeQCqftDoxZpeEMy7alGWxd9fvVE3x3Lgdij5QvmVdHR9rCaLTjeCb0nVE4cOOmBMnhUyXQ6WlsPrVctf06QzcMPe6k2jgBCVwW2EKXAVislHOMYFCUwk8cX85zM/lTNXXecyZscPo3iA45/qM4HlOlZNbs3F0+7wZtDhi8f1u95HSvg67J4rzqvYwpjHWoLjd3AqfMxDvFfe/A/7pTswMsBbd8MoNdJe4ldFYWFqdstZZIIQ0Zwj9y35hZEk/cc99DWupk6KrpvLuuyPBcT3EVU=",
+ "bin_sha256": "e95f7c20d8e2aed2a86280baac16b14ffa69059afc89cddb65d1c82db1e95552"
+}
