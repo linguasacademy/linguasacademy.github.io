@@ -127,8 +127,13 @@ async function bootTableros(url = 'https://linguasacademy.github.io/tableros.htm
   env.runFile('assets/fb.js');
   env.runFile('assets/auth.js');
   env.runScript(script, 'tableros-inline.js');
-  /* en CI la sesión puede confirmarse después de 40 ms: se espera a que el catálogo de profe («Abrir») esté pintado (máx. 3 s) */
-  for (let i = 0; i < 60 && !env.document.querySelector('.t__accion--abrir'); i++) await flush(50);
+  /* en CI la sesión puede confirmarse después de 40 ms: se espera a que el catálogo de PROFE esté pintado (máx. 5 s).
+     Ojo: el visitante también tiene un botón .t__accion--abrir («Probar este tablero», .t__accion--probar); esperar
+     solo esa clase devolvía el catálogo público y la prueba de «Para preparar la clase» veía 0 bloques (AUD3-07). */
+  const listoProfe = () => !!env.document.querySelector('[data-lista] .t__accion--abrir')
+    && !env.document.querySelector('[data-lista] .t__accion--probar');
+  for (let i = 0; i < 100 && !listoProfe(); i++) await flush(50);
+  assert.ok(listoProfe(), 'el catálogo de profe no se pintó');
   return env;
 }
 
