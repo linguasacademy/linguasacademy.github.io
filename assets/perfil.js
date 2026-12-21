@@ -93,7 +93,17 @@
       'hab_comprension-oral': 'Comprensión oral',
       'hab_expresion-escrita': 'Expresión escrita',
       rep_titulo: 'Repasa tus errores',
-      rep_lead: 'Salen de tus tareas. Cuando aciertas uno en tres días distintos, queda consolidado.',
+      rep_lead: 'Salen de tus tareas. Cada error pasa por tres pasos en días distintos: reconocerlo, completarlo y usarlo en una frase tuya. Ahí queda consolidado.',
+      rep_paso1: 'Paso 1 de 3 · Reconócela',
+      rep_paso2: 'Paso 2 de 3 · Complétala',
+      rep_paso3: 'Paso 3 de 3 · Úsala en otra frase',
+      rep_pista: 'Empieza por «{l}» · {n} letras',
+      rep_usa_q: 'Escribe una frase nueva, tuya, con «{c}».',
+      rep_usa_ej: 'Por ejemplo, sobre tu día, tu ciudad o tu familia.',
+      rep_usa_falta: 'Tu frase tiene que llevar «{c}».',
+      rep_usa_corta: 'Escribe una frase un poco más larga (al menos 4 palabras).',
+      rep_usa_igual: 'Esa es la frase del ejercicio. Inventa otra.',
+      rep_usa_bien: 'Bien usada. Ya pasaste los tres pasos con esta forma.',
       rep_cifras: '{a} para hoy · {c} consolidados',
       rep_elige: '¿Cuál es la forma correcta?',
       rep_escribe: 'Escribe la forma correcta',
@@ -158,6 +168,16 @@
       cam_encurso: 'En clase',
       cam_siguiente: 'El siguiente',
       cam_pendiente: 'Más adelante',
+      cam_asignado: 'Tarea de tu profe',
+      cam_continuar: 'Continuar',
+      cam_comenzar: 'Comenzar la tarea',
+      cam_practicar: 'Practicar',
+      cam_volver: 'Volver a practicar',
+      cam_reforzar: 'Reforzar',
+      cam_repasar: 'Repasar',
+      cam_verObj: 'Ver el objetivo',
+      cam_consultar: 'Qué vas a ver',
+      cam_objetivo: 'Al terminar podrás:',
       rep_solo: 'Solo los errores de «{t}».',
       sin_tareas_det: 'Cuando tu profe te deje una tarea, aparece aquí.',
       avance: 'Tu avance',
@@ -226,6 +246,16 @@
       cam_encurso: 'In class',
       cam_siguiente: 'Next',
       cam_pendiente: 'Later',
+      cam_asignado: 'Homework from your teacher',
+      cam_continuar: 'Continue',
+      cam_comenzar: 'Start the homework',
+      cam_practicar: 'Practise',
+      cam_volver: 'Practise again',
+      cam_reforzar: 'Reinforce',
+      cam_repasar: 'Review',
+      cam_verObj: 'See the goal',
+      cam_consultar: 'What you will see',
+      cam_objetivo: 'When you finish you will be able to:',
       rep_solo: 'Only your mistakes from “{t}”.',
       sin_tareas_det: 'When your teacher gives you homework, it shows up here.',
       avance: 'Your progress',
@@ -283,7 +313,17 @@
       'hab_comprension-oral': 'Listening',
       'hab_expresion-escrita': 'Writing',
       rep_titulo: 'Review your mistakes',
-      rep_lead: 'They come from your homework. Get one right on three different days and it is consolidated.',
+      rep_lead: 'They come from your homework. Each mistake goes through three steps on different days: recognise it, complete it and use it in a sentence of your own. Then it is consolidated.',
+      rep_paso1: 'Step 1 of 3 · Recognise it',
+      rep_paso2: 'Step 2 of 3 · Complete it',
+      rep_paso3: 'Step 3 of 3 · Use it in another sentence',
+      rep_pista: 'Starts with “{l}” · {n} letters',
+      rep_usa_q: 'Write a new sentence of your own with “{c}”.',
+      rep_usa_ej: 'For example, about your day, your city or your family.',
+      rep_usa_falta: 'Your sentence needs “{c}”.',
+      rep_usa_corta: 'Write a slightly longer sentence (at least 4 words).',
+      rep_usa_igual: 'That is the sentence from the exercise. Make up another one.',
+      rep_usa_bien: 'Well used. You have done all three steps with this form.',
       rep_cifras: '{a} for today · {c} consolidated',
       rep_elige: 'Which one is correct?',
       rep_escribe: 'Write the correct form',
@@ -381,6 +421,16 @@
       cam_encurso: 'Na aula',
       cam_siguiente: 'O próximo',
       cam_pendiente: 'Mais adiante',
+      cam_asignado: 'Tarefa do seu professor',
+      cam_continuar: 'Continuar',
+      cam_comenzar: 'Começar a tarefa',
+      cam_practicar: 'Praticar',
+      cam_volver: 'Praticar de novo',
+      cam_reforzar: 'Reforçar',
+      cam_repasar: 'Revisar',
+      cam_verObj: 'Ver o objetivo',
+      cam_consultar: 'O que você vai ver',
+      cam_objetivo: 'Ao terminar você vai poder:',
       rep_solo: 'Só os erros de “{t}”.',
       sin_tareas_det: 'Quando seu professor deixar uma tarefa, ela aparece aqui.',
       avance: 'Seu progresso',
@@ -438,7 +488,17 @@
       'hab_comprension-oral': 'Compreensão oral',
       'hab_expresion-escrita': 'Expressão escrita',
       rep_titulo: 'Revise seus erros',
-      rep_lead: 'Eles vêm das suas tarefas. Quando você acerta um em três dias diferentes, ele fica consolidado.',
+      rep_lead: 'Eles vêm das suas tarefas. Cada erro passa por três passos em dias diferentes: reconhecer, completar e usar numa frase sua. Aí fica consolidado.',
+      rep_paso1: 'Passo 1 de 3 · Reconheça',
+      rep_paso2: 'Passo 2 de 3 · Complete',
+      rep_paso3: 'Passo 3 de 3 · Use em outra frase',
+      rep_pista: 'Começa com “{l}” · {n} letras',
+      rep_usa_q: 'Escreva uma frase nova, sua, com “{c}”.',
+      rep_usa_ej: 'Por exemplo, sobre o seu dia, a sua cidade ou a sua família.',
+      rep_usa_falta: 'Sua frase precisa ter “{c}”.',
+      rep_usa_corta: 'Escreva uma frase um pouco mais longa (pelo menos 4 palavras).',
+      rep_usa_igual: 'Essa é a frase do exercício. Invente outra.',
+      rep_usa_bien: 'Bem usada. Você completou os três passos com esta forma.',
       rep_cifras: '{a} para hoje · {c} consolidados',
       rep_elige: 'Qual é a forma correta?',
       rep_escribe: 'Escreva a forma correta',
@@ -870,8 +930,14 @@
       estado.dataset.ok = ok ? '1' : '0';
       sig.hidden = false; sig.focus();
     }
-    if (it.escrito) {
-      /* su respuesta de entonces frente a la correcta: elige */
+    /* AUD3-03 (tercera auditoría): el repaso sube por pasos, uno por día acertado. 1 reconocer (elegir entre su respuesta
+       de entonces y la correcta), 2 completar (escribir lo que falta, con pista), 3 usar la forma en una frase nueva suya.
+       Solo tras el paso 3 queda consolidada: elegir entre dos ya no basta. Sin respuesta de entonces, empieza en el paso 2. */
+    const nrm = W.LA_ESPACIO.norm;
+    const modo = it.n >= 2 ? 'usa' : (it.n === 0 && it.escrito ? 'reconoce' : 'completa');
+    tarjeta.dataset.paso = modo;
+    tarjeta.insertBefore(h('p.pf-rep__nivel', { 'data-rep-paso': modo, text: t(modo === 'reconoce' ? 'rep_paso1' : modo === 'completa' ? 'rep_paso2' : 'rep_paso3') }), tarjeta.children[1] || null);
+    if (modo === 'reconoce') {
       const ops = claveRep(it.k + 'o') < 'm' ? [it.correcto, it.escrito] : [it.escrito, it.correcto];
       tarjeta.append(h('p.pf-rep__q', { text: t('rep_elige') }), h('div.pf-rep__ops', { role: 'group', 'aria-label': t('rep_elige') }, ops.map(o => {
         const b = h('button.pf-rep__op', { type: 'button', lang: lenguaDe(it.tablero), text: o, onclick: () => {
@@ -883,17 +949,42 @@
         } });
         return b;
       })));
-    } else {
+    } else if (modo === 'completa') {
       const campo = h('input.pf-rep__campo', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', lang: lenguaDe(it.tablero), 'aria-label': t('rep_escribe') });
       const comprobar = h('button.pb.pb--sec', { type: 'button', text: t('rep_comprobar'), onclick: () => {
         const v = campo.value.trim(); if (!v) { campo.focus(); return; }
         const C = W.LinguasPractica && W.LinguasPractica.comparar;
-        const ok = C ? C(v, it.correcto).ok : W.LA_ESPACIO.norm(v) === W.LA_ESPACIO.norm(it.correcto);
+        const ok = C ? C(v, it.correcto).ok : nrm(v) === nrm(it.correcto);
         campo.dataset.r = ok ? 'bien' : 'mal'; campo.readOnly = true; comprobar.hidden = true;
         responder(ok, v);
       } });
       campo.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); comprobar.click(); } });
-      tarjeta.append(h('label.pf-rep__q', { text: t('rep_escribe') }), h('div.pf-rep__fila', null, campo, comprobar));
+      const c0 = it.correcto.trim();
+      tarjeta.append(h('label.pf-rep__q', { text: t('rep_escribe') }),
+        h('p.pf-rep__pista', { text: t('rep_pista', { l: c0.charAt(0), n: c0.replace(/\s/g, '').length }) }),
+        h('div.pf-rep__fila', null, campo, comprobar));
+    } else {
+      /* usar: una frase nueva que lleve la forma; se comprueba que la use, que no sea la del ejercicio y que tenga cuerpo */
+      const campo = h('textarea.pf-rep__campo.pf-rep__frase', { rows: 2, maxlength: 240, lang: lenguaDe(it.tablero), 'aria-label': t('rep_usa_q', { c: it.correcto }) });
+      const aviso = h('p.pf-rep__aviso', { 'aria-live': 'polite' });
+      const comprobar = h('button.pb.pb--sec', { type: 'button', text: t('rep_comprobar'), onclick: () => {
+        const limpio = x => ' ' + nrm(x).replace(/[^\p{L}\p{N}']+/gu, ' ').trim() + ' ';
+        const v = campo.value.trim(), nv = limpio(v), nc = limpio(it.correcto);
+        const orig = limpio(String(it.p || '').replace(/_{2,}/g, it.correcto));
+        const palabras = nv.trim().split(' ').filter(Boolean).length;
+        let falta = null;
+        if (!nv.includes(nc)) falta = t('rep_usa_falta', { c: it.correcto });
+        else if (nv === orig) falta = t('rep_usa_igual');
+        else if (palabras < 4) falta = t('rep_usa_corta');
+        if (falta) { aviso.textContent = falta; campo.focus(); return; }
+        aviso.textContent = '';
+        campo.dataset.r = 'bien'; campo.readOnly = true; comprobar.hidden = true;
+        responder(true, v);
+        estado.textContent = t('rep_usa_bien');
+      } });
+      tarjeta.append(h('label.pf-rep__q', { text: t('rep_usa_q', { c: it.correcto }) }),
+        h('p.pf-rep__pista', { text: t('rep_usa_ej') }),
+        campo, h('div.pf-rep__fila', null, comprobar), aviso);
     }
     tarjeta.append(estado, h('div.perfil__acc', null, sig));
     sec.append(tarjeta);
@@ -1036,13 +1127,41 @@
       const l = PG.ruta({ catalogo: W.CATALOGO || [], nivel: P.nivel, idioma: P.idioma, publico: P.publico, est: est || {}, enCurso: (p.enCurso || []).filter(x => !(x.paso && x.de && x.paso >= x.de)).map(x => x.tablero) });
       if (!l.length) return null;
       const LBL = { consolidado: 'est_consolidado', consolidacion: 'est_consolidacion', practicado: 'est_practicado', presentado: 'est_presentado', encurso: 'cam_encurso', siguiente: 'cam_siguiente', pendiente: 'cam_pendiente' };
+      /* AUD3-08 (tercera auditoría): cada tema trae UNA acción según su estado, sin pasar por encima del profe:
+         lo que el profe asignó (una tarea pendiente) va primero; la práctica solo se abre en temas ya vistos en clase;
+         los temas que vienen solo se consultan (objetivo y de qué trata), no se empiezan por cuenta propia. */
+      const tareaDe = n => (P.porHacer || []).find(x => x.tablero === n);
+      const conErrores = n => p.tareas.filter(x => x.tablero === n && x.entregada && (x.errores || []).length).sort((a, b) => (b.fecha || 0) - (a.fecha || 0))[0];
+      const previsto = n => { const c = CAT[n]; if (!c) return null; const L = lengua();
+        const nota = (L === 'en' && c.notaEn) || (L === 'pt' && c.notaPt) || c.nota, obj = c.puedo || c.objetivo;
+        return [nota ? h('p', { text: nota }) : null, obj ? h('p', null, h('b', { text: t('cam_objetivo') + ' ' }), h('span', { lang: lenguaDe(n), text: obj })) : null]; };
+      const accion = x => {
+        const n = x.tablero, tk = tareaDe(n), ir = (txt, href, k) => h('a.pb.pb--sec.pf-camino__acc', { href, 'data-cam-acc': k, text: txt });
+        if (tk) return ir(x.estado === 'siguiente' || x.estado === 'pendiente' ? t('cam_comenzar') : t('cam_continuar'), 'estudiantes.html?t=' + n + '&tarea=' + tk.tarea, 'tarea');
+        if (x.estado === 'siguiente' || x.estado === 'pendiente') {
+          const d = previsto(n); if (!d || !d.some(Boolean)) return null;
+          return h('details.pf-camino__ver', { 'data-cam-acc': x.estado === 'siguiente' ? 'objetivo' : 'consultar' },
+            h('summary', { text: x.estado === 'siguiente' ? t('cam_verObj') : t('cam_consultar') }), h('div.pf-camino__prev', null, ...d));
+        }
+        if (x.estado === 'consolidacion') { const tr = conErrores(n);
+          if (tr) return ir(t('cam_reforzar'), urlVista('repaso') + '&rt=' + tr.tarea, 'reforzar'); }
+        if (!conPractica(n)) return null;
+        const k = { encurso: 'cam_continuar', presentado: 'cam_practicar', practicado: 'cam_volver', consolidacion: 'cam_reforzar', consolidado: 'cam_repasar' }[x.estado];
+        return k ? ir(t(k), 'estudiantes.html?t=' + n, x.estado) : null;
+      };
       return bloque('camino', t('camino', { nivel: P.nivel }),
         h('p.pr-muted', { text: t('cam_ayuda') }),
-        h('ol.pf-camino', null, l.map((x, i) => h('li.pf-camino__paso', { 'data-e': x.estado, 'data-cam': x.tablero },
-          h('span.pf-camino__n', { 'aria-hidden': 'true', text: String(i + 1) }),
-          h('span.pf-camino__t', null, h('span', { lang: lenguaDe(x.tablero), text: titulo(x.tablero) }),
-            CAT[x.tablero] && (CAT[x.tablero].puedo || CAT[x.tablero].objetivo) ? h('span.pf-camino__o', { lang: lenguaDe(x.tablero), text: CAT[x.tablero].puedo || CAT[x.tablero].objetivo }) : null),
-          h('span.pf-est.pf-camino__e', { 'data-e': x.estado, text: t(LBL[x.estado]) })))));
+        h('ol.pf-camino', null, l.map((x, i) => {
+          const acc = accion(x), abierto = x.estado !== 'siguiente' && x.estado !== 'pendiente';
+          return h('li.pf-camino__paso', { 'data-e': x.estado, 'data-cam': x.tablero },
+            h('span.pf-camino__n', { 'aria-hidden': 'true', text: String(i + 1) }),
+            h('span.pf-camino__t', null, h('span', { lang: lenguaDe(x.tablero), text: titulo(x.tablero) }),
+              abierto && CAT[x.tablero] && (CAT[x.tablero].puedo || CAT[x.tablero].objetivo) ? h('span.pf-camino__o', { lang: lenguaDe(x.tablero), text: CAT[x.tablero].puedo || CAT[x.tablero].objetivo }) : null),
+            (x.estado === 'siguiente' || x.estado === 'pendiente') && tareaDe(x.tablero)
+              ? h('span.pf-est.pf-camino__e', { 'data-e': 'siguiente', 'data-cam-asignado': '', text: t('cam_asignado') })
+              : h('span.pf-est.pf-camino__e', { 'data-e': x.estado, text: t(LBL[x.estado]) }),
+            acc ? h('div.pf-camino__accion', null, acc) : null);
+        })));
     }
     main.append(h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '', 'data-pf-vista': 'progreso' }, ...cab(t('nav_progreso')),
       h('div.pf__cifras', { 'data-pf-cifras': '' },

@@ -180,3 +180,17 @@
 @media (max-width: 520px) { .pf-camino__paso { grid-template-columns: 32px minmax(0, 1fr); } .pf-camino__e { grid-column: 2; justify-self: start; } }
 .pf-est[data-e="encurso"] { background: #e8f0fb; border-color: #9db8ea; color: #1d4ed8; }
 .pf-est[data-e="siguiente"] { background: #fdf3e1; border-color: #e7c38a; color: #92400e; }
+
+/* Repaso por pasos (AUD3-03): reconocer → completar → usar */
+.pf-rep__nivel { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: #6941a5; }
+.pf-rep__pista { margin: 0 0 6px; font-size: 14px; color: var(--ink-2); }
+.pf-rep__frase { width: 100%; min-height: 64px; font: inherit; resize: vertical; }
+.pf-rep__aviso { margin: 6px 0 0; font-size: 15px; color: #92400e; }
+.pf-rep__aviso:empty { display: none; }
+
+/* «Tu camino» con una acción por tema (AUD3-08) */
+.pf-camino__accion { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.pf-camino__acc { font-size: 14px; padding: 6px 14px; }
+.pf-camino__ver summary { cursor: pointer; font-size: 14px; font-weight: 600; color: #1f5fa8; }
+.pf-camino__prev { margin-top: 6px; font-size: 14px; color: var(--ink-2); display: grid; gap: 4px; }
+.pf-camino__prev p { margin: 0; }

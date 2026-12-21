@@ -126,7 +126,7 @@ test('estados · presentado, practicado, en consolidación y consolidado según 
   assert.equal(P.manejas(['a1-tres'], { 'a1-tres': { repaso: ['Hola.'] } }, tareas, CAT, e)[0].dominada, true);
 });
 
-test('ruta · tableros del nivel en el orden del mapa (G antes que S), con dónde va y cuál sigue', () => {
+test('ruta · tableros del nivel en orden pedagógico (presente antes que los pasados), con dónde va y cuál sigue', () => {
   const cat = [
     { archivo: 'a2-en-el-medico.html', idioma: 'es', nivel: 'A2', publico: 'adultos' },
     { archivo: 'a2-los-juegos-de-antes.html', idioma: 'es', nivel: 'A2', publico: 'adultos' },
@@ -134,8 +134,20 @@ test('ruta · tableros del nivel en el orden del mapa (G antes que S), con dónd
     { archivo: 'a2-nuevo-sin-codigo.html', idioma: 'es', nivel: 'A2', publico: 'adultos' },
     { archivo: 'a1-en-el-cafe.html', idioma: 'es', nivel: 'A1', publico: 'adultos' }
   ];
-  const r = plano(P.ruta({ catalogo: cat, nivel: 'A2', idioma: 'es', publico: 'adultos', est: { 'a2-los-juegos-de-antes': 'consolidado' }, enCurso: ['a2-este-bus-me-sirve'] }));
-  assert.deepEqual(r.map(x => x.tablero), ['a2-los-juegos-de-antes', 'a2-este-bus-me-sirve', 'a2-en-el-medico', 'a2-nuevo-sin-codigo']);
+  const r = plano(P.ruta({ catalogo: cat, nivel: 'A2', idioma: 'es', publico: 'adultos', est: { 'a2-en-el-medico': 'consolidado' }, enCurso: ['a2-este-bus-me-sirve'] }));
+  assert.deepEqual(r.map(x => x.tablero), ['a2-en-el-medico', 'a2-este-bus-me-sirve', 'a2-los-juegos-de-antes', 'a2-nuevo-sin-codigo']);
   assert.deepEqual(r.map(x => x.estado), ['consolidado', 'encurso', 'siguiente', 'pendiente']);
-  assert.equal(r[0].herramienta, 'G14');
+  assert.equal(r[2].herramienta, 'G14');
+});
+
+test('ruta · «siguiente» respeta los prerrequisitos y todo tablero publicado tiene su lugar en ORDEN', () => {
+  const cat = ['b2-fue-de-chiripa', 'b2-redes-a-debate', 'b2-la-resena'].map(n => ({ archivo: n + '.html', idioma: 'es', nivel: 'B2', publico: 'adultos' }));
+  const r = plano(P.ruta({ catalogo: cat, nivel: 'B2', idioma: 'es', publico: 'adultos', est: { 'b2-la-resena': 'presentado' } }));
+  assert.deepEqual(r.map(x => x.tablero), ['b2-redes-a-debate', 'b2-la-resena', 'b2-fue-de-chiripa']);
+  assert.deepEqual(r.map(x => x.estado), ['siguiente', 'presentado', 'pendiente']);
+  assert.deepEqual(r[2].requiere, []);
+  const r2 = plano(P.ruta({ catalogo: cat, nivel: 'B2', idioma: 'es', publico: 'adultos', est: {} }));
+  assert.deepEqual(r2[1].requiere, ['b2-redes-a-debate']);
+  Object.keys(P.PRERREQ).forEach(n => P.PRERREQ[n].forEach(r => assert.ok(P.ORDEN.indexOf(r) < P.ORDEN.indexOf(n), r + ' antes que ' + n)));
+  Object.keys(P.HERRAMIENTA).forEach(n => assert.ok(P.ORDEN.indexOf(n) >= 0, n + ' en ORDEN'));
 });

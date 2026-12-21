@@ -199,10 +199,25 @@
       .map(function (t) { return { fecha: t.fecha || 0, pct: pct(+t.aciertos || 0, +t.total), tablero: t.tablero }; });
   }
 
-  /* ===== Rutas de aprendizaje (versión sencilla, 21-dic-2026) =====
-     Cada tablero publicado tiene su herramienta del mapa de habilidades (instrucciones/mapa-habilidades.md).
-     La ruta de un nivel = los tableros de ese idioma, nivel y público, en el orden del mapa (primero las G, luego las S,
-     por número). Un tablero nuevo sin código va al final, en el orden del catálogo: al publicar uno, añadir su código aquí. */
+  /* ===== Rutas de aprendizaje (21-dic-2026; orden pedagógico revisado por la tercera auditoría, AUD3-13) =====
+     Cada tablero publicado tiene su herramienta del mapa de habilidades (instrucciones/mapa-habilidades.md). El mapa numera,
+     pero no ordena: el orden de la ruta lo da ORDEN, nivel por nivel, con un criterio único: primero las preguntas y formas
+     que los demás tableros dan por sabidas, después las situaciones que las combinan, y al final las simulaciones más abiertas.
+     PRERREQ dice qué tablero conviene haber visto antes de otro (solo cuando el segundo usa formas del primero).
+     A1  café (¿tiene?, hay, ¿cuánto es?, quiero) → plaza (repite «me regala» y «¿cuánto?» y suma vale/valen y cantidades)
+         → dónde queda (usa «¿hay un…?» y estrena el imperativo de usted: siga, voltee, cruce) → nos vemos el sábado
+         (horas con números, proponer y negarse: la interacción más abierta).
+     A2  médico (todo en presente: me duele, tengo, tienes que) → bus (presente + comparativos) → juegos de antes
+         (estrena un pasado, el imperfecto, para narrar).
+     B1  así se prepara («se» impersonal en presente) → entrevista (perífrasis y pasado, termina en simulacro)
+         → ya supiste (pluscuamperfecto: necesita los pasados para contar y reaccionar).
+     B2  redes a debate (creo / no creo que + subjuntivo presente) → la reseña (me gustó que + imperfecto de subjuntivo)
+         → fue de chiripa (si + hubiera + participio, la forma más compleja).
+     C1  una lengua, muchas voces (reconocer variedades: receptiva) → presentar un proyecto (monólogo con marcadores)
+         → mediar entre vecinos (reformular y proponer con subjuntivo en interacción: la más exigente).
+     C2  frases hechas (léxico y registro) → qué maravilla (la ironía juega con esas expresiones y con como si / ni que)
+         → argumentar con matices (escrito argumentativo que lo reúne todo).
+     Un tablero nuevo que no esté en ORDEN va al final, por su código del mapa (G antes que S): al publicar uno, ponerlo aquí. */
   var HERRAMIENTA = {
     'a1-en-el-cafe': 'S2', 'a1-donde-esta-el-gato': 'G6', 'a1-donde-queda': 'S3', 'a1-en-la-plaza': 'S4', 'a1-nos-vemos-el-sabado': 'S5',
     'a2-los-juegos-de-antes': 'G14', 'a2-me-lo-prestas': 'G18', 'a2-este-bus-me-sirve': 'S10', 'a2-en-el-medico': 'S11',
@@ -211,12 +226,32 @@
     'c1-una-lengua-muchas-voces': 'G46', 'c1-presentar-un-proyecto': 'S31', 'c1-mediar-entre-vecinos': 'S32',
     'c2-que-maravilla': 'G41', 'c2-frases-hechas': 'G44', 'c2-argumentar-con-matices': 'S33'
   };
+  var ORDEN = [
+    'a1-donde-esta-el-gato',
+    'a1-en-el-cafe', 'a1-en-la-plaza', 'a1-donde-queda', 'a1-nos-vemos-el-sabado',
+    'a2-en-el-medico', 'a2-este-bus-me-sirve', 'a2-los-juegos-de-antes',
+    'b1-asi-se-prepara', 'b1-la-entrevista', 'b1-ya-supiste',
+    'b2-redes-a-debate', 'b2-la-resena', 'b2-fue-de-chiripa',
+    'c1-una-lengua-muchas-voces', 'c1-presentar-un-proyecto', 'c1-mediar-entre-vecinos',
+    'c2-frases-hechas', 'c2-que-maravilla', 'c2-argumentar-con-matices'
+  ];
+  var PRERREQ = {
+    'a1-en-la-plaza': ['a1-en-el-cafe'], 'a1-donde-queda': ['a1-en-el-cafe'], 'a1-nos-vemos-el-sabado': ['a1-en-el-cafe'],
+    'b1-ya-supiste': ['b1-la-entrevista'],
+    'b2-la-resena': ['b2-redes-a-debate'], 'b2-fue-de-chiripa': ['b2-la-resena'],
+    'c1-mediar-entre-vecinos': ['c1-presentar-un-proyecto'],
+    'c2-que-maravilla': ['c2-frases-hechas']
+  };
   function claveMapa(n, i) {
+    var o = ORDEN.indexOf(n);
+    if (o >= 0) return o;
     var m = /^([GS])(\d+)$/.exec(HERRAMIENTA[n] || '');
-    return m ? (m[1] === 'G' ? 0 : 1000) + (+m[2]) : 100000 + i;
+    return m ? 10000 + (m[1] === 'G' ? 0 : 1000) + (+m[2]) : 100000 + i;
   }
   /* o: { catalogo, nivel, idioma, publico, est (estados por tablero), enCurso: [tablero…] }
-     → [{ tablero, herramienta, estado }] con estado: consolidado · consolidacion · practicado · presentado · encurso · siguiente · pendiente */
+     → [{ tablero, herramienta, estado, requiere: [tableros previos aún sin ver] }] con estado: consolidado · consolidacion ·
+     practicado · presentado · encurso · siguiente · pendiente. «Siguiente» es el primero sin ver cuyos prerrequisitos ya
+     se vieron (si ninguno los tiene completos, el primero sin ver). */
   function ruta(o) {
     var lista = [];
     (o.catalogo || []).forEach(function (c, i) {
@@ -226,15 +261,20 @@
       lista.push({ tablero: n, herramienta: HERRAMIENTA[n] || '', k: claveMapa(n, i) });
     });
     lista.sort(function (x, y) { return x.k - y.k; });
-    var est = o.est || {}, curso = o.enCurso || [], sig = false;
+    var est = o.est || {}, curso = o.enCurso || [], enLista = {};
+    lista.forEach(function (x) { enLista[x.tablero] = 1; });
+    var visto = function (n) { return !!est[n] || curso.indexOf(n) >= 0; };
     lista.forEach(function (x) {
       var e = est[x.tablero];
       if (curso.indexOf(x.tablero) >= 0 && (!e || e === 'presentado')) e = 'encurso';
-      if (!e) { e = sig ? 'pendiente' : 'siguiente'; sig = true; }
-      x.estado = e; delete x.k;
+      x.estado = e || null; delete x.k;
+      x.requiere = (PRERREQ[x.tablero] || []).filter(function (r) { return enLista[r] && !visto(r); });
     });
+    var libres = lista.filter(function (x) { return !x.estado; });
+    var sig = libres.filter(function (x) { return !x.requiere.length; })[0] || libres[0];
+    libres.forEach(function (x) { x.estado = x === sig ? 'siguiente' : 'pendiente'; });
     return lista;
   }
 
-  window.LA_PROGRESO = { calcular: calcular, ruta: ruta, HERRAMIENTA: HERRAMIENTA, manejas: manejas, mejorar: mejorar, serie: serie, estados: estados, destrezas: destrezas, ESTADOS: ESTADOS };
+  window.LA_PROGRESO = { calcular: calcular, ruta: ruta, HERRAMIENTA: HERRAMIENTA, ORDEN: ORDEN, PRERREQ: PRERREQ, manejas: manejas, mejorar: mejorar, serie: serie, estados: estados, destrezas: destrezas, ESTADOS: ESTADOS };
 })();

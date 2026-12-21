@@ -652,3 +652,19 @@ main.panel .alr__acc .btn .ico { width: 15px; height: 15px; }
 .rt__paso[data-e="siguiente"] .rt__e { color: #92400e; font-weight: 600; }
 .rt__acc { justify-self: end; }
 @media (max-width: 640px) { .rt__paso { grid-template-columns: 32px minmax(0, 1fr); } .rt__e { grid-column: 2; } .rt__acc { grid-column: 2; justify-self: start; } .rt__acc:empty { display: none; } }
+
+/* Tercera auditoría §10.3: clase preparada destacada, ruta resumida y estadísticas bajo demanda */
+.fx-c--prep { border: 2px solid var(--acento-marca, #2e7d32); background: var(--acento-suave, #edf7ee); }
+.rt-mini { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; }
+.rt-mini li { width: 22px; height: 8px; border-radius: 4px; background: #d5dbe0; }
+.rt-mini li[data-e="consolidado"], .rt-mini li[data-e="consolidacion"] { background: #2e7d32; }
+.rt-mini li[data-e="practicado"], .rt-mini li[data-e="presentado"] { background: #8bc48e; }
+.rt-mini li[data-e="encurso"] { background: #1565b0; }
+.rt-mini li[data-e="siguiente"] { background: #fff; box-shadow: inset 0 0 0 2px #92400e; }
+.rt__req { display: block; font-size: 13px; font-weight: 400; color: #92400e; }
+.fx-stats { border: 1px solid var(--sep); border-radius: 8px; background: #fff; }
+.fx-stats > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: var(--e4) var(--e5); cursor: pointer; font-weight: 600; list-style: none; }
+.fx-stats > summary::-webkit-details-marker { display: none; }
+.fx-stats[open] > summary .ico { transform: rotate(180deg); }
+.fx-stats > .fx { padding: 0 var(--e5) var(--e5); }
+@media print { .fx-stats > summary { display: none; } .fx-stats { border: 0; } }

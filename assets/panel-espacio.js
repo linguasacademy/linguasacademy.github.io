@@ -604,7 +604,8 @@
   }
   /* informe: la pestaña Progreso impresa (las notas privadas nunca se imprimen) */
   function imprimirInforme() {
-    if (fichaTab !== 'progreso') { irTabFicha('progreso', true); setTimeout(() => window.print(), 150); } else window.print();
+    const abrir = () => { caja.querySelectorAll('[data-fx-stats]').forEach(x => { x.open = true; }); window.print(); };
+    if (fichaTab !== 'progreso') { irTabFicha('progreso', true); setTimeout(abrir, 150); } else abrir();
   }
   /* editar estudiante: nombre, idioma, nivel y lengua materna, en una ventana */
   const LMS = ['español', 'inglés', 'portugués', 'francés', 'alemán', 'italiano', 'neerlandés', 'turco', 'ruso', 'polaco', 'árabe', 'chino', 'japonés', 'coreano'];
@@ -780,7 +781,15 @@
           h('p.fx-meta', null, h('span', { text: tituloDe(x.tablero) + (e.p ? ' · ' : '') }), e.p ? h('span', { lang: lengua, text: e.p }) : null, h('span', { text: ' · ' + fecha(x.fecha) }))));
       })),
       enlaceFx(errs.length > 3 ? T('esp2.verTodos', { n: errs.length }) : T('esp3.verProgreso'), () => { irTabFicha('progreso', true); focoEn('#fx-errores'); })) : null;
-    return [h('div.fx', null, ...filaFx(ultima, proxima), pendientes, ...filaFx(retomar, notaRapida(a)))];
+    /* Tercera auditoría §10.3, jerarquía de la ficha: identificación y la acción principal arriba (cabecera); luego la clase
+       preparada, destacada y a todo lo ancho; pendientes; dificultades para retomar; la ruta en una línea. El historial y las
+       estadísticas detalladas quedan en sus pestañas, bajo demanda. Sin preparación, la última clase y la sugerencia van primero. */
+    const rutaR = rutaResumen(a, d);
+    if (prep && prep.tablero) {
+      proxima.dataset.w = '12'; proxima.classList.add('fx-c--prep');
+      return [h('div.fx', null, proxima, pendientes, ...filaFx(retomar, notaRapida(a)), ...filaFx(ultima, rutaR))];
+    }
+    return [h('div.fx', null, ...filaFx(ultima, proxima), pendientes, ...filaFx(retomar, notaRapida(a)), rutaR)];
   }
   /* estudiante nuevo: nivel, objetivo, primera clase e invitación (sin gráficos ni ceros) */
   function primerosPasos(a, d) {
@@ -825,7 +834,8 @@
       prep.actividad ? h('p', null, h('b', { text: T('esp3.prep.actividad') + ': ' }), h('span', { text: prep.actividad })) : null,
       prep.nota ? h('p.fx-meta', null, h('b', { text: T('esp3.prep.nota') + ': ' }), h('span', { text: prep.nota })) : null,
       h('div.fx-acc', null,
-        h('a.btn.btn--primary.btn--sm', { href: prep.tablero + '.html?con=' + encodeURIComponent(uid), 'data-prep-comenzar': '' }, ico('play'), h('span', { text: T('esp3.prep.comenzar') })),
+        /* una sola acción principal por estudiante: si no hay clase en curso, «Comenzar la clase» ya está en la cabecera */
+        enCurso(uid) ? h('a.btn.btn--secondary.btn--sm', { href: prep.tablero + '.html?con=' + encodeURIComponent(uid), 'data-prep-comenzar': '' }, ico('play'), h('span', { text: T('esp3.prep.comenzar') })) : null,
         h('button.btn.btn--ghost.btn--sm', { type: 'button', 'data-prep-editar': '', onclick: ev => abrirPrep(a, ev.currentTarget.closest('.fx-c'), prep) }, ico('pencil'), h('span', { text: T('esp3.prep.editar') }))));
   }
   function abrirPrep(a, tarjeta, pre) {
@@ -1033,7 +1043,12 @@
           h('span.fx-fila__acc', null, accion));
       })),
       h('details.etapas__ayuda', null, h('summary', { text: T('esp2.est.que') }), h('p.fs__ayuda', { text: T('esp2.est.ayuda') }))) : null;
-    return [h('div.fx', null, cifras, rutaFicha(a, temas, ts, est), ...filaFx(evol, destrezas), contenidos, erroresRecurrentes(a))];
+    /* §10.3: cifras, ruta y errores (lo que se usa para decidir la clase) a la vista; la evolución, las habilidades y el
+       detalle por contenido, bajo demanda (repetían lo que ya dice la ruta). Al imprimir el informe se abren. */
+    const det = [...filaFx(evol, destrezas), contenidos].filter(Boolean);
+    const stats = det.length ? h('details.fx-stats', { 'data-w': '12', 'data-fx-stats': '' },
+      h('summary', null, h('span', { text: T('esp3.prog.detalle') }), ico('chevron-down')), h('div.fx', null, ...det)) : null;
+    return [h('div.fx', null, cifras, rutaFicha(a, temas, ts, est), erroresRecurrentes(a), stats)];
   }
   function rubricaMedia(ts) {
     const v = { e: [], o: [] };
@@ -1042,10 +1057,9 @@
     return [v.e.length ? T('esp.fi.comEscrito') + ': ' + T('esp3.rub.media', { m: m(v.e) }) : null,
       v.o.length ? T('esp.fi.comOral') + ': ' + T('esp3.rub.media', { m: m(v.o) }) : null].filter(Boolean).join(' · ');
   }
-  /* Ruta de aprendizaje del nivel (21-dic-2026, versión sencilla): los tableros de su nivel en el orden del mapa de
-     habilidades, con dónde va (consolidado, practicado, en curso, el siguiente, por ver). No toca los tableros. */
+  /* Ruta de aprendizaje del nivel (21-dic-2026; orden pedagógico de progreso.js ORDEN desde la tercera auditoría): los tableros de su nivel, con dónde va (consolidado, practicado, en curso, el siguiente, por ver). No toca los tableros. */
   const RUTA_ICO = { consolidado: 'circle-check', consolidacion: 'circle-check', practicado: 'check', presentado: 'check', encurso: 'play', siguiente: 'chevron-right', pendiente: null };
-  function rutaFicha(a, temas, ts, est) {
+  function rutaDe(a, temas, ts, est) {
     const PG = window.LA_PROGRESO; if (!PG || !PG.ruta) return null;
     const uid = a.uid, cat = window.CATALOGO || [];
     const vistosN = temas.map(v => v.tablero);
@@ -1053,17 +1067,35 @@
     const pubs = {}; vistosN.forEach(n => { const c = P.CAT[n]; if (c && c.publico) pubs[c.publico] = (pubs[c.publico] || 0) + 1; });
     const publico = Object.keys(pubs).sort((x, y) => pubs[y] - pubs[x])[0] || 'adultos';
     const nivel = a.nivel || calc.nivel || (vistosN[0] && P.CAT[vistosN[0]] && P.CAT[vistosN[0]].nivel);
-    if (!nivel) return tarjetaFx('ruta', 12, T('esp3.ruta.titulo0'), h('p.fx-meta', { text: T('esp3.ruta.sinNivel') }));
+    if (!nivel) return { nivel: null };
     const curso = tablerosDe(uid).filter(x => !x.completo).map(x => x.tablero);
     const l = PG.ruta({ catalogo: cat, nivel, idioma: a.idioma || calc.idioma || 'es', publico, est: est || PG.estados(vistosN, ts, null), enCurso: curso });
-    if (!l.length) return null;
     const hechos = l.filter(x => x.estado === 'consolidado' || x.estado === 'consolidacion' || x.estado === 'practicado').length;
+    return { nivel, l, curso, hechos };
+  }
+  /* la ruta resumida para el Resumen (§10.3): una línea con cuántos van, en cuál está y cuál sigue; el detalle, en Progreso */
+  function rutaResumen(a, d) {
+    const R = rutaDe(a, vistosDe(a.uid, d || {}), tareasDe(a.uid));
+    if (!R || !R.nivel || !R.l.length) return null;
+    const enc = R.l.find(x => x.estado === 'encurso'), sig = R.l.find(x => x.estado === 'siguiente');
+    return tarjetaFx('rutaR', 6, T('esp3.ruta.titulo', { nivel: R.nivel }),
+      h('ol.rt-mini', { 'aria-hidden': 'true' }, R.l.map(x => h('li', { 'data-e': x.estado, title: tituloDe(x.tablero) }))),
+      h('p.fx-meta', { text: [T('esp3.ruta.cuenta', { a: R.hechos, b: R.l.length }),
+        enc ? T('esp3.ruta.va', { t: tituloDe(enc.tablero) }) : null, sig ? T('esp3.ruta.sigue', { t: tituloDe(sig.tablero) }) : null].filter(Boolean).join(' · ') }),
+      enlaceFx(T('esp3.ruta.ver'), () => { irTabFicha('progreso', true); focoEn('#fx-ruta'); }));
+  }
+  function rutaFicha(a, temas, ts, est) {
+    const R = rutaDe(a, temas, ts, est); if (!R) return null;
+    if (!R.nivel) return tarjetaFx('ruta', 12, T('esp3.ruta.titulo0'), h('p.fx-meta', { text: T('esp3.ruta.sinNivel') }));
+    const { nivel, l, curso, hechos } = R, uid = a.uid;
+    if (!l.length) return null;
     const sigNivel = NIVELES[NIVELES.indexOf(nivel) + 1];
     return tarjetaFx('ruta', 12, T('esp3.ruta.titulo', { nivel }),
       h('p.fx-meta', { text: T('esp3.ruta.cuenta', { a: hechos, b: l.length }) + ' · ' + T('esp3.ruta.ayuda') }),
       h('ol.rt', { 'data-ruta': nivel }, l.map((x, i) => h('li.rt__paso', { 'data-e': x.estado, 'data-ruta-tablero': x.tablero },
         h('span.rt__n', { 'aria-hidden': 'true' }, RUTA_ICO[x.estado] ? ico(RUTA_ICO[x.estado]) : h('span', { text: String(i + 1) })),
-        h('span.rt__t', null, h('span', { lang: lenguaDe(x.tablero), text: tituloDe(x.tablero) }), x.herramienta ? h('span.rt__h', { text: x.herramienta }) : null),
+        h('span.rt__t', null, h('span', { lang: lenguaDe(x.tablero), text: tituloDe(x.tablero) }), x.herramienta ? h('span.rt__h', { text: x.herramienta }) : null,
+          x.requiere && x.requiere.length ? h('span.rt__req', { 'data-ruta-requiere': '', text: T('esp3.ruta.antes', { t: x.requiere.map(r => tituloDe(r)).join(', ') }) }) : null),
         h('span.rt__e', { text: T('esp3.ruta.e.' + x.estado) }),
         h('span.rt__acc', null, x.estado === 'encurso' || curso.includes(x.tablero)
           ? h('a.btn.btn--primary.btn--sm', { href: x.tablero + '.html?con=' + encodeURIComponent(uid) }, ico('play'), h('span', { text: T('esp.med.continuar') }))
