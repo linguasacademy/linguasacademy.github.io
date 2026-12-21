@@ -104,24 +104,49 @@
   /* La lista de entregas por tarea (#t=<código>) salió del panel el 9-dic-2026; su código se quitó el 20-dic-2026
      (revisión de los perfiles, paso 9): la corrección vive en panel-espacio.js, pestaña Tareas. */
   let F = null, uid = null;
-  function ponerEstado(texto) {
-    const e = $('[data-estado]');
+  function ponerEstado(texto, aviso) {
+    /* [data-esp-estado] y no [data-estado]: ese atributo también lo llevan las filas de la lista de estudiantes, y el
+       aviso de conexión reemplazaba el nombre del primer estudiante (hallado en la quinta auditoría, AUD5-03). */
+    const e = $('[data-esp-estado]');
     if (!e) return;
     e.removeAttribute('data-i18n');
     e.textContent = texto; e.hidden = !texto;
+    e.classList.toggle('panel__estado--error', !!texto);
+    e.classList.toggle('panel__estado--aviso', !!texto && aviso === true);
   }
 
   /* utilidades y acceso compartidos con assets/panel-espacio.js (pestañas Estudiantes y Agenda) */
   let listo; const LISTO = new Promise(ok => { listo = ok; });
   window.LA_PANEL = { T, h, icono, ICO, boton, avisar, copiar, confirmar, fecha, enlace, CAT, listo: LISTO };
   document.querySelectorAll('[data-salir]').forEach(b => b.addEventListener('click', async () => { await LA.salir().catch(() => {}); location.replace('./'); }));
+  /* Quinta auditoría AUD5-03: si no se puede conectar, el mensaje dice qué se está viendo (lo guardado en este equipo,
+     si lo hay) y se vuelve a intentar solo al recuperar la conexión o a los 20 s; nunca queda «cargando» para siempre. */
+  let reintento = null, fallado = false;
+  /* tras un fallo, el estado vuelve a «Cargando…» (o se quita el aviso si ya hay datos guardados a la vista) */
+  function volverACargar() {
+    const e = $('[data-esp-estado]'); if (!e) return;
+    e.classList.remove('panel__estado--error', 'panel__estado--aviso');
+    if (e.classList.contains('con-datos')) { e.hidden = true; return; }
+    e.textContent = T('panel.cargandoEsp'); e.hidden = false;
+  }
+  function fallo(e) {
+    console.warn(e); fallado = true;
+    let guardado = false;
+    try { guardado = !!JSON.parse(localStorage.getItem('la-panel') || 'null'); } catch (x) {}
+    ponerEstado(T(guardado ? 'panel.sinConexionGuardado' : navigator.onLine === false ? 'panel.sinConexion' : 'panel.errorCarga'), guardado);
+    if (reintento) return;
+    const otraVez = () => { clearTimeout(reintento.t); window.removeEventListener('online', otraVez); reintento = null; iniciar(); };
+    reintento = { t: setTimeout(otraVez, 20000) };
+    window.addEventListener('online', otraVez);
+  }
   async function iniciar() {
     let r;
-    try { r = await LA.estado(); } catch (e) { console.warn(e); ponerEstado(T('panel.errorCarga')); return; }
+    try { r = await LA.estado(); } catch (e) { fallo(e); return; }
+    if (fallado) { fallado = false; volverACargar(); }
     if (!r.usuario || !conAcceso(r.perfil)) { location.replace(enlace('entrar.html?volver=panel.html')); return; }
     document.querySelectorAll('[data-salir]').forEach(el => { el.hidden = false; });
     document.querySelectorAll('[data-solo-admin]').forEach(el => { el.hidden = !r.perfil.admin; });
-    try { F = await LA.app(); } catch (e) { console.warn(e); ponerEstado(T('panel.errorCarga')); return; }
+    try { F = await LA.app(); } catch (e) { fallo(e); return; }
     uid = r.usuario.uid;
     listo(r);
   }

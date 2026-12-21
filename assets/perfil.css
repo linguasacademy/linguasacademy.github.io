@@ -215,3 +215,4 @@
 }
 @media (max-width: 379px) { .pf-vistas a { font-size: 13.5px; padding: 10px 3px; } }
 @media (pointer: coarse) { .perfil .pb, .perfil select, .perfil input:not([type="checkbox"]):not([type="radio"]), .perfil textarea { min-height: 44px; } }
+.perfil .pf__aprende { margin: -6px 0 18px; font-size: 16px; }

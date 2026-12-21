@@ -428,10 +428,13 @@
     const nombre = campo.value.replace(/\s+/g, ' ').trim();
     if (!nombre) { campo.focus(); avisar(T('esp.al.escribeNombre'), false); return; }
     btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
+    const hashAntes = location.hash;
     try {
       const r = await E.crearAlumno(nombre);
       S.lista = await E.alumnos();
       campo.value = '';
+      /* AUD5-05: si mientras se guardaba el profe se fue a otra parte, se queda donde eligió (el aviso sí sale) */
+      if (location.hash !== hashAntes) { avisar(T('esp.al.agregado', { nombre }), true); if (actual === 'estudiantes' && !fichaDe) pintarLista(false); return; }
       if (!r.nuevo) avisar(T('esp.al.yaEsta', { nombre }), true);
       else if (r.enlace) copiar(r.enlace.url).then(() => avisar(T('esp.al.agregadoCopiado', { nombre }), true), () => avisar(T('esp.al.agregado', { nombre }), true));
       else avisar(T('esp.al.agregado', { nombre }), true);
@@ -860,7 +863,9 @@
         const v = { tablero: selT.value, objetivo: form.querySelector('#' + id + '-objetivo').value, actividad: form.querySelector('#' + id + '-actividad').value, nota: form.querySelector('#' + id + '-nota').value };
         if (!v.tablero) { avisar(T('esp.ag.err.tablero'), false); selT.focus(); return; }
         btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
-        try { await E.guardarPrep(uid, v); ficha.notas = Object.assign({}, ficha.notas, { prep: Object.assign({}, v, { t: Date.now() }) }); avisar(T('esp3.prep.guardada'), true); construirFicha(a); focoEn('[data-prep-comenzar]'); }
+        try { await E.guardarPrep(uid, v); avisar(T('esp3.prep.guardada'), true);
+          /* AUD5-06: si mientras se guardaba el profe abrió a otro estudiante, no se toca la ficha que está viendo */
+          if (ficha && ficha.uid === uid) { ficha.notas = Object.assign({}, ficha.notas, { prep: Object.assign({}, v, { t: Date.now() }) }); if (fichaDe === uid) { construirFicha(a); focoEn('[data-prep-comenzar], [data-fi-principal]'); } } }
         catch (e) { fallo(e); } finally { btn.removeAttribute('aria-busy'); btn.disabled = false; }
       } },
       h('div.field', null, h('label', { for: id + '-t', text: T('esp3.prep.tablero') }), selT),
@@ -871,7 +876,7 @@
       campo('nota', 1500, 2),
       h('div.fx-acc', null, btn,
         h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => construirFicha(a) }, h('span', { text: T('esp3.prep.cancelar') })),
-        pre.t ? h('button.enlace-btn', { type: 'button', 'data-prep-quitar': '', onclick: async () => { try { await E.guardarPrep(uid, null); ficha.notas = Object.assign({}, ficha.notas, { prep: null }); construirFicha(a); } catch (e) { fallo(e); } } }, h('span', { text: T('esp3.prep.quitar') })) : null));
+        pre.t ? h('button.enlace-btn', { type: 'button', 'data-prep-quitar': '', onclick: async () => { try { await E.guardarPrep(uid, null); if (ficha && ficha.uid === uid) { ficha.notas = Object.assign({}, ficha.notas, { prep: null }); if (fichaDe === uid) construirFicha(a); } } catch (e) { fallo(e); } } }, h('span', { text: T('esp3.prep.quitar') })) : null));
     const hh = tarjeta.querySelector('.fx-h'); if (hh) hh.textContent = T('esp3.prep.preparar');
     const cuerpo = [...tarjeta.children].filter(n => !n.classList.contains('fx-h'));
     cuerpo.forEach(n => n.remove());
@@ -908,13 +913,17 @@
     if ((notasF()[campo] || '') === valor) return true;
     try { localStorage.setItem(BORR_N(uid, campo), valor); } catch (e) {}
     if (est) { est.textContent = T('esp2.nota.guardando'); est.dataset.e = 'va'; }
+    /* AUD5-03: sin conexión la escritura queda en cola (Firebase la envía al volver); se dice así en vez de «Guardando…» sin fin */
+    const lento = setTimeout(() => { if (est && est.dataset.e === 'va') { est.textContent = T('esp3.nota.enCola'); est.dataset.e = 'cola'; } }, navigator.onLine === false ? 0 : 6000);
     try {
       await E.guardarNotaCampo(uid, campo, valor);
+      clearTimeout(lento);
       if (ficha && ficha.uid === uid) ficha.notas = Object.assign({}, ficha.notas, { [campo]: valor, mod: Date.now() });
       try { localStorage.removeItem(BORR_N(uid, campo)); } catch (e) {}
       if (est) { est.textContent = T('esp3.guardadoA', { hora: new Date().toLocaleTimeString(document.documentElement.lang || 'es', { hour: '2-digit', minute: '2-digit' }) }); est.dataset.e = 'ok'; }
       return true;
     } catch (e) {
+      clearTimeout(lento);
       console.warn(e);
       if (est) { est.textContent = T('esp3.nota.borrador'); est.dataset.e = 'mal'; }
       return false;
@@ -1184,11 +1193,13 @@
     const agregarB = boton('btn--secondary btn--sm', 'plus', T('esp3.obs.agregar'), { onclick: async () => {
       const v = nueva.value.trim(); if (!v) { nueva.focus(); return; }
       agregarB.disabled = true;
+      const lento = setTimeout(() => avisar(T('esp3.nota.enCola'), true), navigator.onLine === false ? 0 : 6000);
       try {
         const o = await E.agregarObs(uid, v);
-        if (o) { obs.unshift(o); ficha.notas = Object.assign({}, ficha.notas, { obs: Object.assign({}, (ficha.notas || {}).obs, { [o.id]: { t: o.t, x: o.x } }) }); }
+        clearTimeout(lento);
+        if (o) { obs.unshift(o); if (ficha && ficha.uid === uid) ficha.notas = Object.assign({}, ficha.notas, { obs: Object.assign({}, (ficha.notas || {}).obs, { [o.id]: { t: o.t, x: o.x } }) }); }
         nueva.value = ''; nueva.style.height = ''; pintarObs(); avisar(T('esp.guardado'), true);
-      } catch (e) { fallo(e); } finally { agregarB.disabled = false; }
+      } catch (e) { clearTimeout(lento); fallo(e); } finally { agregarB.disabled = false; }
     } });
     return [h('div.fx.no-imprimir', null, h('section.fx-c', { 'data-fi-nota': '', 'data-w': '12', 'aria-labelledby': 'fx-notas' },
       h('div.fx-cab', null, h('h3.fx-h', { id: 'fx-notas', text: T('esp2.nota.titulo') }), mod),
@@ -1304,14 +1315,16 @@
     const hayRub = rubrica && Object.keys(rubrica).length;
     if (!escrito.trim() && !oral.trim() && !hayRub && !consolida) { avisar(T('esp.fi.comVacio'), false); return; }
     btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
+    const lento = setTimeout(() => avisar(T('esp3.nota.enCola'), true), navigator.onLine === false ? 0 : 6000);
     try {
       await E.comentarTarea(x.tarea, escrito, oral, rubrica, consolida === true);
+      clearTimeout(lento);
       x.comentario = { escrito: escrito.trim(), oral: oral.trim(), rubrica: hayRub ? rubrica : null, consolida: consolida === true };
       try { localStorage.removeItem(BORR(x.tarea)); } catch (e) {}
       avisar(T('esp.fi.comGuardado'), true);
       const caja = form && (form.closest('.tk__plegar') || form);
       if (caja && caja.isConnected) caja.replaceWith(comentarioHecho(x));
-    } catch (e) { fallo(e); } finally { btn.removeAttribute('aria-busy'); btn.disabled = false; }
+    } catch (e) { clearTimeout(lento); fallo(e); } finally { btn.removeAttribute('aria-busy'); btn.disabled = false; }
   }
   async function dejarTarea(a, tablero, btn, otra) {
     if (!a) { avisar(T('esp.te.err.estudiante'), false); focoEn('#te-est'); return; }
@@ -1340,9 +1353,10 @@
   async function cambiarEnlace(uid) {
     if (!await confirmar(T('esp.fi.enlaceCambiar.titulo'), T('esp.fi.enlaceCambiar.texto'), T('esp.fi.enlaceCambiar'))) return;
     try {
-      ficha.enlace = await E.cambiarEnlace(uid);
+      const nuevo = await E.cambiarEnlace(uid);
+      if (ficha && ficha.uid === uid) ficha.enlace = nuevo;
       S.lista = await E.alumnos();
-      construirFicha(alumno(uid)); focoEn('[data-foco="fi-enlace-copiar"]');
+      if (fichaDe === uid) { construirFicha(alumno(uid)); focoEn('[data-foco="fi-enlace-copiar"]'); }
       avisar(T('esp.fi.enlaceCambiado'), true);
     } catch (e) { fallo(e); }
   }
@@ -1564,6 +1578,23 @@
       onclick: ev => dejarTarea(a, x.tablero, ev.currentTarget, true) })));
     return li;
   }
+  /* pinta una lista larga por tandas, con un botón que dice cuántas quedan (el foco pasa a la primera nueva) */
+  const TANDA = 15;
+  function tandas(ul, items, primera, pintar) {
+    let hechos = 0;
+    const mas = h('div.btn-row.te-mas');
+    const seguir = n => {
+      const fin = Math.min(items.length, hechos + n), nuevos = [];
+      for (; hechos < fin; hechos++) { const li = pintar(items[hechos], hechos); nuevos.push(li); ul.append(li); }
+      mas.textContent = '';
+      const quedan = items.length - hechos;
+      if (quedan > 0) mas.append(boton('btn--secondary btn--sm', 'chevron-down', T('esp3.te.mas', { n: Math.min(TANDA, quedan), r: quedan }), {
+        onclick: () => { const antes = hechos; seguir(TANDA); const li = ul.children[antes]; const f = li && li.querySelector('a, button, summary'); if (f) f.focus(); } }));
+      return nuevos;
+    };
+    ul.after(mas);
+    return seguir(primera);
+  }
   function pintarTareas(animar) {
     if (!S.listo || !te) return;
     const cod = tareaDeHash();
@@ -1591,17 +1622,27 @@
     te.append(vista);
     if (tareasVista === 'crear') vista.append(formCrear());
     else if (tareasVista === 'corregir') {
-      vista.append(porCorr.length ? h('ul.tks.te-lista', null, porCorr.map(({ a, x }, i) => bloqueCorreccion(x, a, tareaFoco ? x.tarea === tareaFoco : i === 0)))
-        : vacio(S.tareas.some(g => g.tareas.length) ? T('esp2.tv.corregirVacio') : T('esp.te.ninguna')));
+      /* Quinta auditoría AUD5-02: con muchas entregas la lista va por tandas visibles (nunca se oculta nada sin decirlo:
+         el número total está en la pestaña y el botón dice cuántas quedan). La entrega pedida por enlace siempre se muestra. */
+      if (!porCorr.length) vista.append(vacio(S.tareas.some(g => g.tareas.length) ? T('esp2.tv.corregirVacio') : T('esp.te.ninguna')));
+      else {
+        const iFoco = tareaFoco ? porCorr.findIndex(y => y.x.tarea === tareaFoco) : -1;
+        const ul = h('ul.tks.te-lista');
+        vista.append(ul);
+        tandas(ul, porCorr, Math.max(TANDA, iFoco + 1), ({ a, x }, i) => bloqueCorreccion(x, a, tareaFoco ? x.tarea === tareaFoco : i === 0));
+      }
     } else if (tareasVista === 'pendientes') {
       vista.append(pendientes.length ? h('ul.tks.te-lista', null, pendientes.map(({ a, x }) => {
         const li = tareaItem(x); li.querySelector('.tk__que').prepend(h('a.tk__quien', { href: '#e=' + encodeURIComponent(a.uid), text: a.nombre || '—' })); li.dataset.corr = x.tarea; return li;
       })) : vacio(T('esp2.tv.pendientesVacio')));
     } else {
-      const MAXR = 20;
-      vista.append(revisadas.length ? h('ul.tks.te-lista', null, revisadas.slice(0, tareaFoco ? revisadas.length : MAXR).map(({ a, x }) => bloqueCorreccion(x, a)))
-        : vacio(T('esp2.tv.revisadasVacio')));
-      if (!tareaFoco && revisadas.length > MAXR) vista.append(h('p.fs__ayuda', { text: T('esp2.tv.masRevisadas', { n: revisadas.length - MAXR }) }));
+      if (!revisadas.length) vista.append(vacio(T('esp2.tv.revisadasVacio')));
+      else {
+        const iFoco = tareaFoco ? revisadas.findIndex(y => y.x.tarea === tareaFoco) : -1;
+        const ul = h('ul.tks.te-lista');
+        vista.append(ul);
+        tandas(ul, revisadas, Math.max(TANDA, iFoco + 1), ({ a, x }) => bloqueCorreccion(x, a));
+      }
     }
     if (animar) cascada(vista.querySelectorAll('.te-lista > li'));
     if (tareaFoco) {
@@ -1660,7 +1701,7 @@
   }
   function guardarCache(uid) { try { localStorage.setItem(CACHE, '{"uid":' + JSON.stringify(uid) + ',"S":' + datos() + '}'); } catch (e) {} }
   function pintarTodo(animar) {
-    estado.hidden = true; caja.hidden = false;
+    estado.hidden = true; estado.classList.add("con-datos"); caja.hidden = false;
     if (fichaDe && alumno(fichaDe)) { if (!ficha) fichaTab = fichaTabDeHash(); pintarFicha(false); } else { fichaDe = null; pintarLista(animar); }
     if (actual === 'inicio') pintarInicio(animar);
     if (actual === 'tareas') pintarTareas(animar);
@@ -1697,5 +1738,5 @@
       nombreProfe = r.perfil.nombre || r.perfil.nombreGoogle; if (actual === 'inicio') pintarInicio(false); }
     /* al volver a esta pestaña del navegador, los datos se ponen al día sin parpadeo */
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ponerAlDia(); });
-  }); }).catch(e => { console.warn(e); if (previo) return; estado.classList.add('panel__estado--error'); estado.removeAttribute('data-i18n'); estado.textContent = T('panel.errorCarga'); });
+  }); }).catch(e => { console.warn(e); if (previo) return; estado.classList.add('panel__estado--error'); estado.removeAttribute('data-i18n'); estado.textContent = T(navigator.onLine === false ? 'panel.sinConexion' : 'panel.errorCarga'); window.addEventListener('online', () => location.reload(), { once: true }); });
 })();

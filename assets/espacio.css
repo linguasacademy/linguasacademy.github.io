@@ -765,3 +765,6 @@ main.panel .alr__acc .btn .ico { width: 15px; height: 15px; }
   .fx2:has(.fx-c--prep) [data-fi-pendientes] { order: 2 !important; }
   .fx2:has(.fx-c--prep) .fx-c--prep { order: 0 !important; }
 }
+.te-mas { margin-top: 14px; justify-content: center; }
+/* Quinta auditoría AUD5-03: sin conexión con datos guardados, un aviso discreto encima (no una pantalla de error) */
+.panel__estado.panel__estado--aviso { min-height: 0; display: block; margin: 0 0 16px; padding: 10px 14px; border: 1px solid #e6c46a; border-radius: 10px; background: #fff8e1; color: #5c4400; font-size: 15px; text-align: left; }

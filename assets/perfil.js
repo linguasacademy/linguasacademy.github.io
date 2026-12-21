@@ -140,6 +140,12 @@
       ini_recom: 'Para practicar hoy',
       ini_recomTexto: 'Repasa «{titulo}» para no olvidarlo.',
       ini_recomLibre: 'Haz un repaso corto de lo que has visto en clase.',
+      ini_empezar: 'Para empezar',
+      ini_empezarTexto: 'Cuando tu profe te deje una tarea o tengan su primera clase, aparecerá aquí. Mientras tanto, puedes probar las prácticas de tu nivel.',
+      ini_empezarBtn: 'Ver las prácticas',
+      ini_aprendes: 'Aprendes {idioma} · Nivel {nivel}',
+      ini_aprendesSin: 'Aprendes {idioma}',
+      idioma_es: 'español', idioma_en: 'inglés', idioma_pt: 'portugués',
 
       mis_clases: 'Mis clases',
       entrar_titulo: 'Tu perfil',
@@ -360,6 +366,12 @@
       ini_recom: 'To practise today',
       ini_recomTexto: 'Review “{titulo}” so it sticks.',
       ini_recomLibre: 'Do a short review of what you have seen in class.',
+      ini_empezar: 'To get started',
+      ini_empezarTexto: 'When your teacher gives you homework or you have your first class, it will show up here. Meanwhile, you can try the practices for your level.',
+      ini_empezarBtn: 'See the practices',
+      ini_aprendes: 'You are learning {idioma} · Level {nivel}',
+      ini_aprendesSin: 'You are learning {idioma}',
+      idioma_es: 'Spanish', idioma_en: 'English', idioma_pt: 'Portuguese',
 
       mis_clases: 'My lessons',
       entrar_titulo: 'Your profile',
@@ -535,6 +547,12 @@
       ini_recom: 'Para praticar hoje',
       ini_recomTexto: 'Revise «{titulo}» para não esquecer.',
       ini_recomLibre: 'Faça uma revisão curta do que você viu na aula.',
+      ini_empezar: 'Para começar',
+      ini_empezarTexto: 'Quando seu professor deixar uma tarefa ou vocês tiverem a primeira aula, ela aparece aqui. Enquanto isso, você pode experimentar as práticas do seu nível.',
+      ini_empezarBtn: 'Ver as práticas',
+      ini_aprendes: 'Você aprende {idioma} · Nível {nivel}',
+      ini_aprendesSin: 'Você aprende {idioma}',
+      idioma_es: 'espanhol', idioma_en: 'inglês', idioma_pt: 'português',
 
       mis_clases: 'Minhas aulas',
       entrar_titulo: 'Seu perfil',
@@ -1067,13 +1085,26 @@
       /* sin nada pendiente: una recomendación para practicar */
       if (!pend.length && !curso && !hoyRep) {
         const sig = P.siguiente && conPractica(P.siguiente) ? P.siguiente : vistos.find(conPractica);
-        bloques.push(bloque('practica', t('ini_recom'),
-          h('p.pr-muted', { text: sig ? t('ini_recomTexto', { titulo: titulo(sig) }) : t('ini_recomLibre') }),
-          h('div.perfil__acc', null, h('a.pb.pb--pri', { href: sig ? 'estudiantes.html?t=' + sig : 'estudiantes.html?repaso=1', text: t('ini_practicar') }))));
+        /* Quinta auditoría AUD5-07: un estudiante recién llegado (sin clases ni tareas) no ve «Practicar este tema» sin
+           tema: se le dice qué va a aparecer aquí y se le ofrecen las prácticas de su nivel */
+        const recien = !sig && !bloques.length && !(p.tareas || []).length;
+        bloques.push(recien
+          ? bloque('practica', t('ini_empezar'),
+            h('p.pr-muted', { text: t('ini_empezarTexto') }),
+            h('div.perfil__acc', null, h('a.pb.pb--pri', { href: 'estudiantes.html?repaso=1', 'data-pf-explorar': '', text: t('ini_empezarBtn') })))
+          : bloque('practica', t('ini_recom'),
+            h('p.pr-muted', { text: sig ? t('ini_recomTexto', { titulo: titulo(sig) }) : t('ini_recomLibre') }),
+            h('div.perfil__acc', null, h('a.pb.pb--pri', { href: sig ? 'estudiantes.html?t=' + sig : 'estudiantes.html?repaso=1', text: sig ? t('ini_practicar') : t('ini_empezarBtn') }))));
       }
-      /* 5. explorar: un enlace discreto, nunca un segundo catálogo dentro del perfil */
-      const explorar = h('p.pf__explorar', null, h('a', { href: 'estudiantes.html?repaso=1', 'data-pf-explorar': '', text: t('ini_explorar') }));
-      main.append(h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '', 'data-pf-vista': 'inicio' }, ...cab(t('hola', { nombre: pila })), ...bloques, explorar));
+      /* 5. explorar: un enlace discreto, nunca un segundo catálogo dentro del perfil (ni repetido si ya es el botón) */
+      const explorar = bloques.some(b => b.querySelector && b.querySelector('[data-pf-explorar]')) ? null
+        : h('p.pf__explorar', null, h('a', { href: 'estudiantes.html?repaso=1', 'data-pf-explorar': '', text: t('ini_explorar') }));
+      /* AUD5-07: qué idioma aprende (y su nivel), a la vista desde el primer día */
+      const cat0 = pend[0] && CAT[pend[0].tablero];
+      const idL = P.idioma || (cat0 && cat0.idioma) || '', nvL = P.nivel || (cat0 && cat0.nivel) || '';
+      const idiomaM = TX.es['idioma_' + idL] ? t('idioma_' + idL) : '';
+      const aprende = idiomaM ? h('p.pr-muted.pf__aprende', { 'data-pf-aprende': '', text: nvL ? t('ini_aprendes', { idioma: idiomaM, nivel: nvL }) : t('ini_aprendesSin', { idioma: idiomaM }) }) : null;
+      main.append(h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '', 'data-pf-vista': 'inicio' }, ...cab(t('hola', { nombre: pila })), aprende, ...bloques, explorar));
       return;
     }
 
