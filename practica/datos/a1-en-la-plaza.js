@@ -58,10 +58,10 @@
         consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
           { tipo: "ordena", pista: "e", k: ["A la orden.", "A la orden"], e: t("Lo dice el vendedor cuando llegas.", "The seller says it when you arrive.", "O vendedor diz quando você chega.") },
-          { tipo: "ordena", pista: "e", k: "Me regala una docena de huevos.", x: ["libra", "doy"], e: t("una docena = 12.", "una docena = 12.", "una docena = 12.") },
+          { tipo: "ordena", pista: "e", k: "Me regala una docena de huevos.", x: ["libra", "doy"], p: t("Pides 12 huevos, con cortesía.", "You politely ask for 12 eggs.", "Você pede 12 ovos, com educação."), e: t("una docena = 12.", "una docena = 12.", "una docena = 12.") },
           { tipo: "completa", p: "¿Algo ___?", k: ["más"], e: t("Y tú dices: «No, eso es todo».", "And you say: «No, eso es todo».", "E você diz: «No, eso es todo»."), h: t("Y tú dices: «No, eso es todo».", "And you say: «No, eso es todo».", "E você diz: «No, eso es todo».") },
           { tipo: "dialogo", l: [["Clienta", "¿Cuánto vale la libra de fresa?"], ["Vendedor", "Vale ___ mil pesos."]], o: [m("cuatro"), m("cuatros"), m("cuarta")], k: 0, e: t("Los números no cambian: «cuatro mil».", "Numbers don't change: «cuatro mil».", "Os números não mudam: «cuatro mil».") },
-          { tipo: "ordena", pista: "e", k: "¿Cuánto valen las naranjas?", x: ["vale", "la"], e: t("las naranjas → valen.", "las naranjas → valen.", "las naranjas → valen.") },
+          { tipo: "ordena", pista: "e", k: "¿Cuánto valen las naranjas?", x: ["vale", "la"], p: t("Son varias frutas: verbo y artículo en plural.", "Several fruits: plural verb and article.", "Várias frutas: verbo e artigo no plural."), e: t("las naranjas → valen.", "las naranjas → valen.", "las naranjas → valen.") },
           { tipo: "ordena", pista: "e", k: ["No, eso es todo.", "No, eso es todo", "No eso es todo."], e: t("Para terminar la compra.", "To finish shopping.", "Para terminar a compra.") },
           { tipo: "ordena", pista: "e", k: "¿Cuánto es todo?", x: ["valen", "cuesta"], e: t("Preguntas el total.", "You ask for the total.", "Você pergunta o total.") },
           { tipo: "dialogo", l: [["Vendedora", "Son cinco mil. Y le doy la ___."], ["Cliente", "¡Gracias!"]], o: [m("ñapa"), m("libra"), m("bolsa")], k: 0, e: t("La ñapa: un poco más, gratis.", "La ñapa: a little extra, free.", "La ñapa: um pouquinho a mais, de graça.") }

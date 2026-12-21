@@ -991,7 +991,8 @@ body.pr-v2 .pr-cru__pista .pr-cru__num { width: 22px; min-width: 22px; height: 2
 /* Celular (Arley 21-dic-2026: «debo bajar para darle al botón de siguiente todo el tiempo… la letra es bastante
    grande»). En pantallas angostas: una sola letra de 16 px (18 px la frase del ítem, 17 px la consigna), menos aire
    arriba, y la barra de botones pegada abajo de la pantalla: «Verificar» y «Siguiente» siempre a la vista. */
-@media (max-width: 559px) {
+/* Auditoría móvil (21-dic-2026): también con el celular en horizontal (menos de 480 px de alto) */
+@media (max-width: 559px), (max-height: 479px) {
   body.pr-v2 .pr-main { padding-top: calc(var(--nav) + 6px); padding-bottom: 0; }
   body.pr-libro.pr-v2 .pr-practica { padding: 10px 14px 0; border-bottom-width: 0; box-shadow: none; }
   body.pr-v2 .pr-practica .pr-pcab { gap: 6px; margin-bottom: 10px; }
@@ -1081,4 +1082,16 @@ body.pr-v2 .pr-cru__pista .pr-cru__num { width: 22px; min-width: 22px; height: 2
   body.pr-v2 .pr-practica > .pr-fase:is([data-tipo-item="vf"], [data-tipo="empareja"]) > .pr-item {
     flex: 0 1 auto; container-type: normal; justify-content: flex-start; padding-top: 28px; padding-bottom: 32px; }
   body.pr-v2 .pr-practica > .pr-fase[data-tipo-item="vf"] .pr-vf__foto img { height: clamp(120px, calc(100dvh - 430px), 260px); }
+}
+
+/* Auditoría móvil (21-dic-2026): con el teclado abierto en el iPhone la barra de botones sube lo que tapa el
+   teclado (--pr-teclado lo mide practica.js); en Android la página ya se achica sola y vale 0 */
+body.pr-v2 .pr-practica > .pr-fase[data-tipo] > .pr-acciones,
+body.pr-v2 .pr-practica > .pr-reto > .pr-acciones { bottom: var(--pr-teclado, 0px); }
+html.pr-con-teclado body.pr-v2 .pr-main { padding-bottom: var(--pr-teclado); }
+
+/* Auditoría móvil: en la tablet vertical el aviso flotante es angosto (los botones ocupan media barra) y la
+   solución de «transforma» llega a tres líneas: un poco más de aire para que no roce el campo de respuesta */
+@media (min-width: 761px) and (max-width: 900px) and (min-height: 480px) {
+  body.pr-v2 .pr-practica > .pr-fase[data-tipo-item="transforma"] > .pr-item { padding-bottom: 64px; }
 }

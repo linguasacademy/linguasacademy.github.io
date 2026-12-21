@@ -153,3 +153,26 @@ test('pistas (AUD4-21): ninguna pista contiene la respuesta entera', () => {
   }));
   assert.deepEqual(malas, [], 'pistas que dan la respuesta:\n' + malas.join('\n'));
 });
+
+/* Arley 21-dic-2026 («aplica lo de los ejercicios»): en «ordena» con pista arriba (pista: "e") y palabras trampa (x),
+   la pista que se ve (p, o la explicación si no hay p) no nombra la forma correcta que compite con una trampa
+   (p. ej. «duelen» frente a «duele»). Se busca, en las tres lenguas, cada palabra de la respuesta que comparte
+   comienzo (3 letras o más) con una trampa. */
+test('pistas de ordenar: no nombran la forma que compite con una trampa', () => {
+  const dir = path.join(REPO, 'practica', 'datos');
+  const ctx = { window: {} }; vm.createContext(ctx);
+  for (const f of fs.readdirSync(dir)) if (f.endsWith('.js')) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+  const N = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zñ]+/g, ' ').trim();
+  const pref = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i; };
+  const malas = []; let vistos = 0;
+  for (const [n, d] of Object.entries(ctx.window.PRACTICA)) (d.ejercicios || []).forEach((e, ej) => (e.items || []).forEach((it, i) => {
+    if (it.tipo !== 'ordena' || it.pista !== 'e' || !(it.x || []).length) return;
+    vistos++;
+    const pista = it.p || it.e; const hs = typeof pista === 'string' ? [pista] : Object.values(pista);
+    const xs = it.x.map(N);
+    const k = N([].concat(it.k)[0]).split(' ').filter((w) => w.length >= 4 && xs.some((x) => x !== w && pref(x, w) >= 3));
+    for (const h of hs) { const hw = ' ' + N(h) + ' '; for (const w of k) if (hw.includes(' ' + w + ' ')) malas.push(`${n} ej ${ej + 1} ítem ${i}: «${w}» en «${h}»`); }
+  }));
+  assert.ok(vistos >= 50, 'se esperaban ~51 ítems con trampas, hubo ' + vistos);
+  assert.deepEqual(malas, [], 'pistas que nombran la forma correcta:\n' + malas.join('\n'));
+});

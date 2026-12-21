@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026122240';
+  var VERSION = '2026122250';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -883,6 +883,36 @@
   if (W.addEventListener) W.addEventListener('pagehide', function () { guardarSesion(); });
   if (D.addEventListener) D.addEventListener('visibilitychange', function () { if (D.visibilityState === 'hidden') guardarSesion(); });
 
+  /* Auditoría móvil (21-dic-2026): «que el teclado virtual no cubra las respuestas» ni los botones.
+     Android (Chrome) achica la página con el teclado gracias a interactive-widget=resizes-content (estudiantes.html);
+     el iPhone no lo hace: allí se mide cuánto tapa el teclado con visualViewport y la barra de botones sube lo
+     mismo (--pr-teclado). En los dos casos, el campo en el que se escribe queda visible encima de la barra. */
+  function campoVisible() {
+    var c = D.activeElement;
+    if (!c || !/^(INPUT|TEXTAREA)$/.test(c.tagName) || !c.closest('.pr-practica')) return;
+    var vv = W.visualViewport, alto = vv ? vv.height + vv.offsetTop : W.innerHeight;
+    var fase = c.closest('.pr-fase, .pr-reto'), barra = fase && fase.querySelector(':scope > .pr-acciones');
+    var tope = barra && barra.getBoundingClientRect().height ? Math.min(alto, barra.getBoundingClientRect().top) : alto;
+    var r = c.getBoundingClientRect();
+    if (r.bottom > tope - 8 || r.top < 0) W.scrollBy(0, r.top < 0 ? r.top - 12 : Math.min(r.top - 12, r.bottom - tope + 16));
+  }
+  function medirTeclado() {
+    var vv = W.visualViewport;
+    var kb = vv ? Math.max(0, Math.round(W.innerHeight - vv.height - vv.offsetTop)) : 0;
+    if (kb < 80) kb = 0; /* barras del navegador que aparecen y desaparecen: no es el teclado */
+    D.documentElement.style.setProperty('--pr-teclado', kb + 'px');
+    /* espacio extra al final de la página mientras el teclado está abierto: así se puede subir el campo */
+    D.documentElement.classList.toggle('pr-con-teclado', kb > 0);
+    /* dos veces: la segunda, con la página ya alargada y la barra en su sitio */
+    W.requestAnimationFrame(campoVisible); W.setTimeout(campoVisible, 120);
+  }
+  if (W.visualViewport && W.visualViewport.addEventListener) {
+    W.visualViewport.addEventListener('resize', medirTeclado);
+    W.visualViewport.addEventListener('scroll', medirTeclado);
+  }
+  /* Android: la ventana se achica al abrir el teclado (después de que el navegador ya llevó el campo a la vista) */
+  if (W.addEventListener) W.addEventListener('resize', medirTeclado);
+
   function nuevaPractica(nombre, datos, volverP) {
     var ejs = (datos.ejercicios || []).map(function (e) {
       var n = nItems(e);
@@ -1022,7 +1052,18 @@
     else if (P.fase === 'reto') faseReto(cont);
     else if (P.fase === 'fin') faseFin(cont);
     guardarSesion();
-    requestAnimationFrame(function () { paginarFase(cont); });
+    requestAnimationFrame(function () { paginarFase(cont); lecturaHorizontal(cont); });
+  }
+  /* Auditoría móvil (21-dic-2026): «al avanzar de ejercicio, recuperar una posición de lectura adecuada». Con el
+     celular en horizontal (menos de 480 px de alto) la cabecera ocupa media pantalla: la página empieza en la
+     consigna, justo debajo del menú; el regreso a «Temáticas» queda a un deslizamiento hacia arriba. */
+  function lecturaHorizontal(cont) {
+    if (W.innerHeight >= 480 || W.innerWidth < 560 || !D.body.classList.contains('pr-v2')) return;
+    var fase = cont.querySelector(':scope > .pr-fase[data-tipo], :scope > .pr-reto');
+    if (!fase) return;
+    var nav = parseFloat(getComputedStyle(D.documentElement).getPropertyValue('--nav')) || 0;
+    var y = fase.getBoundingClientRect().top + W.pageYOffset - nav - 8;
+    if (y > 0) W.scrollTo(0, y);
   }
 
   /* ---------- inicio ---------- */
@@ -1292,8 +1333,10 @@
     else if (tipo === 'completa' || tipo === 'transforma') pintarEscribe(ctx);
     /* Auditoría 2 (AUD-05): los antiguos ítems «escucha» se reclasificaron como «ordena» con la explicación como
        pista arriba (pista: "e"); practican construir la frase, no la comprensión auditiva, hasta que haya audios reales. */
-    else if (tipo === 'ordena' && it.pista === 'e' && txt(it.e)) {
-      tarjeta.appendChild(h('p', { class: 'pr-frase pr-frase--l1 pr-pista-arriba', text: txt(it.e) }));
+    /* Arley 21-dic-2026 («aplica lo de los ejercicios»): si el ítem trae «p», la pista de arriba es esa y no la
+       explicación, para no nombrar la forma correcta cuando hay palabras trampa; la explicación sale al responder */
+    else if (tipo === 'ordena' && it.pista === 'e' && (txt(it.p) || txt(it.e))) {
+      tarjeta.appendChild(h('p', { class: 'pr-frase pr-frase--l1 pr-pista-arriba', text: txt(it.p) || txt(it.e) }));
       pintarOrdena(ctx);
     }
     else if (tipo === 'ordena') pintarOrdena(ctx);
@@ -1452,16 +1495,26 @@
     if (fase.classList.contains('pr-lado')) return;
     /* celular (Arley 20-dic-2026: «algunos letreros tapan los ejercicios»): el aviso no flota; va en su hueco
        reservado entre el ejercicio y los botones (CSS), así no tapa nada ni empuja nada */
-    if (W.innerWidth < 560) {
+    /* lo mismo con el celular en horizontal (auditoría móvil, 21-dic-2026): poca altura, la barra va pegada abajo */
+    if (W.innerWidth < 560 || W.innerHeight < 480) {
       fase.classList.remove('pr-fase--fbflota'); fb.style.bottom = ''; fb.style.right = '';
       /* la barra de botones va pegada abajo: si el aviso quedó detrás de ella, se sube lo justo para leerlo */
-      var r = fb.getBoundingClientRect(), barra = ac.getBoundingClientRect();
-      if (r.height && barra.height && r.bottom > barra.top && fb.scrollIntoView) fb.scrollIntoView({ block: 'nearest' });
+      /* (auditoría móvil) también si quedó debajo del borde de la pantalla: la pista pedida siempre se ve */
+      /* se mide en el cuadro siguiente: al cerrar el ítem, los botones llegan a la barra después del aviso */
+      var ver = function () {
+        if (!fb.isConnected || !fb.textContent) return;
+        var r = fb.getBoundingClientRect(), barra = ac.getBoundingClientRect();
+        var tope = barra.height ? Math.min(barra.top, W.innerHeight) : W.innerHeight;
+        if (r.height && r.bottom > tope + 1) W.scrollBy(0, Math.min(r.bottom - tope + 8, r.top - 8));
+      };
+      W.requestAnimationFrame(ver);
+      /* si después crece la frase armada (fichas que pasan a otra línea), el aviso no se queda bajo la barra */
+      if (W.ResizeObserver && !fb.__vigia) { fb.__vigia = new W.ResizeObserver(function () { W.requestAnimationFrame(ver); }); fb.__vigia.observe(fase); }
       return;
     }
     fase.classList.add('pr-fase--fbflota');
     var pon = function () {
-      if (W.innerWidth >= 560) {
+      if (W.innerWidth >= 560 && W.innerHeight >= 480) {
         /* el aviso no tapa los botones de la barra: termina antes del primero (en la sopa están a media pantalla) */
         fb.style.bottom = ''; fb.style.right = '';
         var fr = fase.getBoundingClientRect(), izq = Infinity;
