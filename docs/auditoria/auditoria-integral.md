@@ -234,3 +234,7 @@ Corrí yo `lino_navegador.py` (con los tamaños de tablet nuevos) y `avance_nave
 4. **3.4:** a 360×800 apenas asoma la primera tarjeta del catálogo.
 5. **Desde la quinta auditoría:** decidir el plan de Firebase (Spark admite 100 conexiones simultáneas) y hacer una prueba de carga en un proyecto aparte.
 6. **Funciones aplazadas por la congelación:** agenda, «Finalizar clase», Lino en el perfil y perfil en vivo. Las decide Arley.
+
+---
+
+**Después (21-dic, tarde):** la auditoría de acceso y clases en vivo se verificó punto por punto en `acceso-clases-vivo.md` (5.2, 3.1, 3.2, 6.1, 6.2 de este hilo; 4.x, 5.1, 5.3 del hilo de perfiles; 3.3, 3.4, §7 y 4.3 del hilo de tableros).

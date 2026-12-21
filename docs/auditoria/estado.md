@@ -1,6 +1,6 @@
 # Auditoría del 20-dic-2026 · estado de la implementación
 
-Este documento resume qué se hizo con cada punto, qué falta y por qué. El código y las pruebas están en este repositorio. La seguridad tiene sus propios documentos, en `docs/seguridad/`. La tercera auditoría (21-dic) tiene su estado en `tercera-auditoria.md`, y la cuarta (parte de prácticas, sala, calidad pedagógica y publicación) en `cuarta-auditoria.md`. La auditoría integral, la AUD6 y la de Lino (21-dic) tienen su informe final y su verificación punto por punto en `auditoria-integral.md`.
+Este documento resume qué se hizo con cada punto, qué falta y por qué. El código y las pruebas están en este repositorio. La seguridad tiene sus propios documentos, en `docs/seguridad/`. La tercera auditoría (21-dic) tiene su estado en `tercera-auditoria.md`, y la cuarta (parte de prácticas, sala, calidad pedagógica y publicación) en `cuarta-auditoria.md`. La auditoría integral, la AUD6 y la de Lino (21-dic) tienen su informe final y su verificación punto por punto en `auditoria-integral.md`. La auditoría de acceso y clases en vivo (21-dic) tiene su informe de cierre, con la clase completa simulada, las regresiones en 7 áreas, los 7 tipos de estudiante y la matriz por dispositivo, en `acceso-clases-vivo.md`.
 
 ## Fase 1 · Estabilización (hecha)
 - **P0-01**: `verificar.py` reconoce las páginas que no son tableros. El workflow «Publicar» solo despliega si pasan `verificar.py` y las pruebas (`node --test tests/e2e/*.test.mjs`). La rama `main` está protegida.
