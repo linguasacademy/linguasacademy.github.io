@@ -321,6 +321,7 @@ def ficha(browser, base):
 
     # la nota sigue al recargar
     page.goto(base + "/panel.html#e=est1/notas")
+    page.reload()
     expect(page.locator("[data-ficha]").get_by_label("Dificultades")).to_have_value("Le cuesta el pretérito.")
     # sin entregas ni clases: primeros pasos, sin gráficos vacíos
     page.goto(base + "/panel.html#e=est2")
