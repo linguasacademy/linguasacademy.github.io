@@ -376,6 +376,18 @@
 main #h1 { font-size: clamp(32px, 2.8vw, 38px) !important; }
 main h2.t2, .mapa .mapa__izq .t2 { font-size: clamp(22px, 1.9vw, 26px) !important; }
 .mapa__paso h3, .mapa__fin h3 { font-size: clamp(22px, 1.9vw, 26px) !important; }
+/* Auditoría móvil (21-dic): menos espacio antes de las acciones principales y toques de 44 px */
+@media (max-width: 899px) {
+  .hero .mesa.collage { min-height: 0; padding-top: 8px; }
+  .hero .hero__text { padding: 18px 20px 30px; gap: 14px; }
+  main #h1 { font-size: clamp(28px, 8vw, 32px) !important; }
+  .hero__lead { font-size: 17px; }
+}
+.btn { min-height: 44px; }
+.mapa__nodo { position: relative; }
+.mapa__nodo::after { content: ""; position: absolute; inset: -7px -2px; }
+.idioma-sel button { position: relative; }
+.idioma-sel button::after { content: ""; position: absolute; inset: -7px -2px; }
 </style>
 </head>
 <body>

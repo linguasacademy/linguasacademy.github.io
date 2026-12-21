@@ -224,7 +224,29 @@
 .t__acciones { margin-top: auto; }
 @media (max-height: 820px) and (min-width: 1024px) { .t__portada { aspect-ratio: 16 / 8; } }
 @media (max-width: 1023px) { .filtros { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 639px) { .filtros { grid-template-columns: 1fr; } }
+/* Auditoría móvil (21-dic): filtros compactos y los tableros enseguida */
+@media (max-width: 720px) {
+  .app__head { margin-bottom: 18px; gap: 14px; }
+  .idiomas { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .idiomas button { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 4px; min-height: 64px; padding: 10px 6px; }
+  .idiomas .flag { width: 26px; height: auto; }
+  .idiomas .nombre { font-size: 16px; font-weight: 700; }
+  .idioma__sub, .idioma__chev { display: none; }
+}
+@media (max-width: 639px) {
+  .filtros { grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; }
+  .filtros .buscar, .filtros .niveles { grid-column: 1 / -1; }
+  .filtros .field label { font-size: 14px; margin-bottom: 4px; }
+  .filtros .field select { padding-left: 10px; padding-right: 28px; font-size: 15px; }
+  .filtros .chk { min-height: 48px; padding: 0 12px; }
+  .filtros .field:has(#b-habilidad) { grid-column: 1 / -1; }
+  .nv { padding: 10px 11px; }
+  .filtros .niveles legend { font-size: 14px; margin-bottom: 4px; }
+  .filtros .niveles__fila { gap: 6px; }
+  .resumen { margin-bottom: 12px; }
+  .resumen:has([data-resumen]:not(:empty)), .resumen:has([data-limpiar]:not([hidden])) { margin-bottom: 12px; }
+  .nivel__head { margin-bottom: 14px; padding-bottom: 10px; }
+}
 </style>
 </head>
 <body>
