@@ -193,10 +193,14 @@
     el.click();
   }
   const _logT = {};
+  const escribeLog = f => { delete _logT[f]; const T = TAB[f]; if (T && db) db.doc(docLog(f)).set({ acts: T.log.slice(-800) }).catch(() => {}); };
   function guardaLog(f) {
     if (!db) return; clearTimeout(_logT[f]);
-    _logT[f] = setTimeout(() => { const T = TAB[f]; if (T) db.doc(docLog(f)).set({ acts: T.log.slice(-800) }).catch(() => {}); }, 300);
+    _logT[f] = setTimeout(() => escribeLog(f), 300);
   }
+  /* Auditoría integral (8.4): si el profe recarga o cierra justo después de una respuesta, el registro
+     pendiente se escribe ya, en vez de perderse con la espera de 300 ms */
+  W.addEventListener('pagehide', () => { for (const f in _logT) { clearTimeout(_logT[f]); escribeLog(f); } });
   function enviar(f, p) {
     const T = TAB[f]; if (!T) return;
     if (VIVO.rol === 'profe') { const e = { g: ++T.g, p, o: 'P' }; T.log.push(e); colaP.push(Object.assign({ k: f }, e)); colaP = colaP.slice(-20); presencia(); guardaLog(f); }
@@ -226,14 +230,24 @@
   }
   function leerAlumnos() {
     const r = VIVO.room; if (!r) return; let n = 0, cambio = false; const act = clave().f;
+    const Tact = TAB[act];
     for (const p of r.peers()) {
       const pr = p.presence || {}; if (p.isMe || pr.rol !== 'E') continue; n++;
       const cola = Array.isArray(pr.cola) ? pr.cola : [], sid = String(pr.sid || p.peer);
-      if (!(sid in visto)) { visto[sid] = cola.reduce((m, e) => Math.max(m, +e.s || 0), 0); continue; }
+      if (!(sid in visto)) {
+        /* Auditoría integral (8.4): al conocer a un estudiante (o al volver tras recargar), lo que ya está en el
+           registro de la página no se repite y lo que quedó fuera de él (p. ej. una respuesta justo antes de que
+           el profe recargara) se aplica. Registros viejos sin «s»: como antes, se toma lo de su cola por visto. */
+        if (!Tact || !Tact.listo) continue;
+        const suyos = Tact.log.filter(x => x.o === sid);
+        visto[sid] = suyos.some(x => !(+x.s > 0))
+          ? cola.reduce((m, e) => Math.max(m, +e.s || 0), 0)
+          : suyos.reduce((m, x) => Math.max(m, +x.s), 0);
+      }
       for (const e of cola) {
         if (!(+e.s > visto[sid])) continue; visto[sid] = +e.s;
         const T = TAB[e.k]; if (!T || !T.listo || e.k !== act || typeof e.p !== 'string') continue;
-        aplicar(e.k, e.p, true); const x = { g: ++T.g, p: e.p, o: sid }; T.log.push(x); colaP.push(Object.assign({ k: e.k }, x)); cambio = true; guardaLog(e.k);
+        aplicar(e.k, e.p, true); const x = { g: ++T.g, p: e.p, o: sid, s: +e.s }; T.log.push(x); colaP.push(Object.assign({ k: e.k }, x)); cambio = true; guardaLog(e.k);
       }
     }
     if (cambio) { colaP = colaP.slice(-20); presencia(); }
