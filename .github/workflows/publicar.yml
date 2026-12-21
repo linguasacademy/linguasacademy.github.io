@@ -78,7 +78,7 @@ jobs:
         with:
           path: _site
       - id: despliegue
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
       # Prueba posterior a la publicación (9.3 y 9.4): lo que sirve GitHub Pages es byte a byte lo desplegado,
       # con el mismo inventario de tableros y prácticas.
       - name: Comprobar el sitio publicado
