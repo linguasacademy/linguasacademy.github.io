@@ -124,8 +124,13 @@ def main():
             page.locator(".pb--main").click()        # Empezar
             page.locator(".pb--main").click()        # repaso → ejercicio 1
             casi = False
+            vistas = {}
             for _ in range(30):
                 expect(page.locator(".pr-practica[data-fase='ej']")).to_be_visible()
+                cab = page.evaluate("""() => { const s = document.querySelector('.pr-fase[data-tipo="mezcla"]');
+                  return s ? [s.dataset.tipoItem, s.querySelector('.pr-consigna').textContent] : null; }""")
+                if cab:
+                    vistas.setdefault(cab[0], set()).add(cab[1])
                 if tipo(page) == "op" and not page.locator(SIGUIENTE).count():
                     ops = page.locator(".pr-item .pr-op")
                     for i in range(ops.count()):
@@ -139,6 +144,12 @@ def main():
                         break
                 pasar(page)
             assert casi, "no apareció una pregunta de opciones donde fallar"
+            # AUD4-22: en la sección mezclada, cada tipo de pregunta lleva su propia consigna
+            esperado = {"ordena": "Ordena las palabras.", "elige": "Elige la respuesta correcta.", "dialogo": "Elige la respuesta correcta.",
+                        "foto": "Elige la foto correcta.", "vf": "Observa y decide.", "completa": "Escribe la palabra que falta."}
+            assert len(vistas) >= 2, f"la sección mezclada mostró pocos tipos: {vistas}"
+            for tp, textos in vistas.items():
+                assert textos == {esperado[tp]}, f"consigna de «{tp}» en la mezcla: {textos}"
             s = ses(page, PR)
             assert s and s["intento"] == 1 and s["fbCasi"], f"el intento gastado no se guardó: {s}"
             leer = """() => ({ item: document.querySelector('.pr-item .pr-frase, .pr-item').innerText.slice(0, 80),
@@ -172,10 +183,19 @@ def main():
                 pasar(page)
                 if page.locator(".pr-practica[data-fase='ej']").count() == 0:
                     raise AssertionError("no apareció un ejercicio de fichas antes del reto")
+            # AUD4-14: consigna → actividad 24–40 px; actividad → botones 24–48 px; poner una ficha no mueve nada
+            esp = page.evaluate("""() => { const f = document.querySelector('.pr-fase[data-tipo]');
+              const cab = f.querySelector('.pr-fase__cab').getBoundingClientRect().bottom;
+              const hijos = [...f.querySelectorAll('.pr-item *')].map(e => e.getBoundingClientRect()).filter(r => r.height > 0);
+              const top = Math.min(...hijos.map(r => r.top)), bot = Math.max(...hijos.map(r => r.bottom));
+              const bt = f.querySelector('.pr-acciones .pb').getBoundingClientRect().top;
+              return [Math.round(top - cab), Math.round(bt - bot), Math.round(bt)]; }""")
+            assert 24 <= esp[0] <= 40 and 24 <= esp[1] <= 48, f"espacios del ejercicio fuera de rango: {esp}"
             banco = page.locator(".pr-item .pr-ficha:not(.pr-ficha--puesta)")
             banco.nth(0).click()
             page.locator(".pr-item .pr-ficha:not(.pr-ficha--puesta)").nth(0).click()
             puestas = page.evaluate("[...document.querySelectorAll('.pr-item .pr-ficha--puesta')].map(f => f.textContent)")
+            assert round(page.evaluate("document.querySelector('.pr-fase[data-tipo] .pr-acciones .pb').getBoundingClientRect().top")) == esp[2], "poner fichas movió la barra"
             assert len(puestas) == 2, puestas
             page.reload()
             page.get_by_role("button", name="Continue").first.click()

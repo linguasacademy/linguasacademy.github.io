@@ -62,7 +62,7 @@
           { tipo: "ordena", pista: "e", k: "Cuando llegamos, los niños ya habían comido.", x: ["comieron", "llegaron"], e: t("Ellos → habían comido.", "They → habían comido.", "Eles → habían comido.") },
           { tipo: "ordena", pista: "e", k: ["Me di cuenta de que había dejado el celular.", "Me di cuenta de que había dejado el celular"], e: t("darse cuenta de que…", "darse cuenta de que… = to realise that…", "darse cuenta de que… = perceber que…") },
           { tipo: "ordena", pista: "e", k: "Imagínate que se ganó un viaje.", x: ["imagina", "ganaron"], e: t("Para empezar: «Imagínate que…».", "To start: «Imagínate que…».", "Para começar: «Imagínate que…».") },
-          { tipo: "completa", p: "¡Qué ___!", k: ["pesar"], e: t("Algo triste: «¡Qué pesar!».", "Something sad: «¡Qué pesar!».", "Algo triste: «¡Qué pesar!»."), h: t("Algo triste: «¡Qué pesar!».", "Something sad: «¡Qué pesar!».", "Algo triste: «¡Qué pesar!».") },
+          { tipo: "completa", p: "¡Qué ___!", k: ["pesar"], e: t("Algo triste: «¡Qué pesar!».", "Something sad: «¡Qué pesar!».", "Algo triste: «¡Qué pesar!»."), h: t("Una reacción a algo triste. Es un verbo en -ar que también sirve para decir cuánto pesa algo.", "A reaction to something sad. It is an -ar verb that also means ‘to weigh’.", "Uma reação a algo triste. É um verbo em -ar que também serve para medir o peso.") },
           { tipo: "ordena", pista: "e", k: ["Nunca había estado en Cartagena.", "Nunca había estado en Cartagena"], e: t("estar → estado.", "estar → estado.", "estar → estado.") }
         ]
       },

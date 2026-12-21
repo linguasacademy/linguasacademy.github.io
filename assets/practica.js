@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026122210';
+  var VERSION = '2026122220';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -69,7 +69,7 @@
       'cont.aviso': 'Te quedaste aquí: {donde}.', 'cont.reiniciar': 'Empezar de nuevo',
       'pref.aprendo': 'Estoy aprendiendo',
       'pref.expl': 'Explicaciones en',
-      'pref.cambiar': 'Cambiar',
+
       'fila.practica': 'Lo que practica',
       'todas': 'Ver todas las prácticas',
       'lengua.es': 'Español',
@@ -108,7 +108,7 @@
       'reto.rango': 'entre {min} y {max}',
       'reto.faltan': 'Te faltan {n}.', 'reto.sobran': 'Te pasaste por {n}; puedes recortar.', 'reto.bien': 'Buena extensión.',
       'reto.etiqueta': 'Tu texto',
-      'fin.t.todo': 'Todo salió a la primera.',
+      'fin.t.todo': 'Todos los ejercicios salieron a la primera.',
       'fin.t.bien': 'Vas bien. Queda poco por pulir.',
       'fin.t.repasar': 'Esto pide otra vuelta.',
       'fin.primera': '{a} de {b} a la primera',
@@ -154,7 +154,7 @@
       'cont.aviso': 'You stopped here: {donde}.', 'cont.reiniciar': 'Start over',
       'pref.aprendo': 'I am learning',
       'pref.expl': 'Explanations in',
-      'pref.cambiar': 'Change',
+
       'fila.practica': 'What it practises',
       'todas': 'See all practices',
       'lengua.es': 'Spanish',
@@ -193,7 +193,7 @@
       'reto.rango': 'aim for {min}–{max}',
       'reto.faltan': '{n} to go.', 'reto.sobran': "{n} over; you can trim it.", 'reto.bien': 'Good length.',
       'reto.etiqueta': 'Your text',
-      'fin.t.todo': 'Everything right on the first try.',
+      'fin.t.todo': 'Every exercise right on the first try.',
       'fin.t.bien': "You're doing well. A little left to polish.",
       'fin.t.repasar': 'This needs another round.',
       'fin.primera': '{a} of {b} right on the first try',
@@ -239,7 +239,7 @@
       'cont.aviso': 'Você parou aqui: {donde}.', 'cont.reiniciar': 'Começar de novo',
       'pref.aprendo': 'Estou aprendendo',
       'pref.expl': 'Explicações em',
-      'pref.cambiar': 'Mudar',
+
       'fila.practica': 'O que pratica',
       'todas': 'Ver todas as práticas',
       'lengua.es': 'Espanhol',
@@ -278,7 +278,7 @@
       'reto.rango': 'entre {min} e {max}',
       'reto.faltan': 'Faltam {n}.', 'reto.sobran': 'Passou {n}; dá para cortar.', 'reto.bien': 'Boa extensão.',
       'reto.etiqueta': 'Seu texto',
-      'fin.t.todo': 'Tudo certo na primeira tentativa.',
+      'fin.t.todo': 'Todos os exercícios certos na primeira tentativa.',
       'fin.t.bien': 'Você vai bem. Falta pouco para polir.',
       'fin.t.repasar': 'Isto pede mais uma volta.',
       'fin.primera': '{a} de {b} na primeira tentativa',
@@ -322,6 +322,19 @@
     video: { es: 'Mira el video y responde.', en: 'Watch the video and answer.', pt: 'Assista ao vídeo e responda.' },
     clasifica: { es: 'Pon cada palabra en su grupo.', en: 'Put each word in its group.', pt: 'Coloque cada palavra no seu grupo.' },
     escucha: { es: 'Escucha y escribe lo que oyes.', en: 'Listen and write what you hear.', pt: 'Ouça e escreva o que ouvir.' }
+  };
+
+  /* AUD4-22: en «mezcla» cada pregunta lleva la consigna de su propio tipo (la del ejercicio es general) */
+  var CONSIGNA_ITEM = {
+    ordena: { es: 'Ordena las palabras.', en: 'Put the words in order.', pt: 'Coloque as palavras em ordem.' },
+    escucha: { es: 'Ordena las palabras.', en: 'Put the words in order.', pt: 'Coloque as palavras em ordem.' },
+    elige: { es: 'Elige la respuesta correcta.', en: 'Choose the right answer.', pt: 'Escolha a resposta certa.' },
+    dialogo: { es: 'Elige la respuesta correcta.', en: 'Choose the right answer.', pt: 'Escolha a resposta certa.' },
+    completa: { es: 'Escribe la palabra que falta.', en: 'Write the missing word.', pt: 'Escreva a palavra que falta.' },
+    foto: { es: 'Elige la foto correcta.', en: 'Choose the right photo.', pt: 'Escolha a foto certa.' },
+    vf: { es: 'Observa y decide.', en: 'Look and decide.', pt: 'Observe e decida.' },
+    empareja: { es: 'Une las expresiones correspondientes.', en: 'Match the expressions that go together.', pt: 'Ligue as expressões correspondentes.' },
+    transforma: { es: 'Reescribe la oración.', en: 'Rewrite the sentence.', pt: 'Reescreva a frase.' }
   };
 
   function adivinarApoyo() {
@@ -454,7 +467,26 @@
     var s = String(texto || '').trim();
     if (!s) return 0;
     if (unidad === 'palabras') return s.split(/\s+/).filter(function (w) { return /[\p{L}\p{N}]/u.test(w); }).length;
-    return s.split(/[.!?…]+/).filter(function (f) { return /[\p{L}\p{N}]/u.test(f); }).length;
+    return oraciones(s).length;
+  }
+  /* AUD4-23: separa oraciones sin cortar en los miles («Tengo 10.000 pesos.» es una), los decimales, las
+     abreviaturas («Sr.», «p. ej.», «a. m.», «EE. UU.», «etc.»), las iniciales ni los puntos suspensivos que siguen
+     la misma oración («Quiero… un café.»). «etc.», «a. m.» y similares cierran la oración si después viene mayúscula. */
+  var MAY = 'A-ZÁÉÍÓÚÑÜ¿¡"«';
+  function oraciones(s) {
+    var x = ' ' + String(s || '') + ' ';
+    x = x.replace(/(\d)\.(?=\d)/g, '$1\u2024').replace(/(\d),(?=\d)/g, '$1\u2027');      /* 10.000 · 3,5 · 1.5 */
+    x = x.replace(/\.{3,}|…/g, '…');
+    x = x.replace(/([\s(«"])(Sr|Sra|Srta|Sres|Dr|Dra|Ud|Uds|Lic|Ing|Prof|Profa|Mr|Mrs|Ms|St|Av|Cra|Cl|Jr|Sto|Sta|Dto|Depto|Of)\./g, '$1$2\u2024');
+    x = x.replace(/([\s(«"])(p\.\s?ej|vs|aprox|pág|págs|núm|tel|cf|e\.g|i\.e|n\.º|art|cap|vol|ed)\./gi, function (m, a, b) { return a + b.replace(/\./g, '\u2024') + '\u2024'; });
+    /* abreviaturas que pueden cerrar la oración: el punto interior nunca corta; el final, solo antes de mayúscula */
+    x = x.replace(new RegExp('([\\s(«"])(etc|[aApP]\\.\\s?[mM]|EE\\.\\s?UU|[aAdD]\\.\\s?C)\\.(?!\\s+[' + MAY + '])', 'g'), function (m, a, b) { return a + b.replace(/\./g, '\u2024') + '\u2024'; });
+    x = x.replace(/([\s(«"])(a\.\s?m|p\.\s?m|EE\.\s?UU|a\.\s?C|d\.\s?C)\./gi, function (m, a, b) { return a + b.replace(/\./g, '\u2024') + '.'; });
+    x = x.replace(/([\s(«"][A-ZÁÉÍÓÚÑ])\.(?=\s?[A-ZÁÉÍÓÚÑ]\.)/g, '$1\u2024');          /* iniciales: J. K. Rowling */
+    x = x.replace(/([\s(«"][A-ZÁÉÍÓÚÑ]\u2024\s?[A-ZÁÉÍÓÚÑ])\./g, '$1\u2024');
+    x = x.replace(/…(?=\s*[a-záéíóúñü,;:)])/g, '\u2025');                              /* «Quiero… un café» sigue */
+    return x.split(/[.!?…]+/).map(function (f) { return f.replace(/\u2024/g, '.').replace(/\u2025/g, '…').replace(/\u2027/g, ',').trim(); })
+      .filter(function (f) { return /[\p{L}\p{N}]/u.test(f); });
   }
 
   /* ---------------- datos ---------------- */
@@ -686,9 +718,8 @@
     var NOMBRE_AP = { es: 'Español', en: 'English', pt: 'Português' };
     var prefs = h('dl', { class: 'pr-prefs', 'data-prefs': '' },
       h('div', null, h('dt', { text: t('pref.aprendo') }), h('dd', { text: aprende || t('lengua.es') })),
-      h('div', null, h('dt', { text: t('pref.expl') }), h('dd', null, h('span', { lang: AP, text: NOMBRE_AP[AP] || AP }),
-        h('button', { type: 'button', class: 'pr-prefs__cambiar', 'data-cambiar-apoyo': '', text: t('pref.cambiar'),
-          onclick: function () { EST.apoyo = null; guardar(); vistaApoyo(); } }))));
+      /* AUD4-12: un solo mando para la lengua de apoyo, el ES/EN/PT de la barra (aquí solo se dice cuál está puesta) */
+      h('div', null, h('dt', { text: t('pref.expl') }), h('dd', null, h('span', { lang: AP, text: NOMBRE_AP[AP] || AP }))));
     main.appendChild(h('section', { class: 'pr-wrap' },
       seguir,
       h('div', { class: 'pr-barra' },
@@ -1249,6 +1280,11 @@
     /* «mezcla» (dic. 2026): cada ítem trae su propio tipo, para que no salgan dos pantallas iguales seguidas */
     var tipo = ctx.tipo = e.tipo === 'mezcla' ? (it.tipo || 'elige') : e.tipo;
     sec.setAttribute('data-tipo-item', tipo);
+    if (e.tipo === 'mezcla') {
+      var cab = sec.querySelector('.pr-consigna');
+      var varias = tipo === 'completa' && /\s/.test(String([].concat(it.k)[0] || '').trim());   /* «debajo de»: no es una palabra */
+      cab.textContent = txt(it.consigna) || txt(varias ? CONSIGNA_DEF.completa : CONSIGNA_ITEM[tipo]) || cab.textContent;
+    }
     if (tipo === 'elige') pintarElige(ctx);
     else if (tipo === 'foto') pintarFoto(ctx);
     else if (tipo === 'vf') pintarVf(ctx);

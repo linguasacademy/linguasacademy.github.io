@@ -52,7 +52,7 @@
         tipo: "mezcla",
         consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
-          { tipo: "completa", p: "Siga ___.", k: ["derecho"], e: t("derecho = recto. derecha = el lado.", "derecho = straight on. derecha = right.", "derecho = em frente. derecha = direita."), h: t("derecho = recto. derecha = el lado.", "derecho = straight on. derecha = right.", "derecho = em frente. derecha = direita.") },
+          { tipo: "completa", p: "Siga ___.", k: ["derecho"], e: t("derecho = recto. derecha = el lado.", "derecho = straight on. derecha = right.", "derecho = em frente. derecha = direita."), h: t("No es un lado: es seguir sin girar. Termina en -o.", "Not a side: it means going on without turning. It ends in -o.", "Não é um lado: é seguir sem virar. Termina em -o.") },
           { tipo: "ordena", pista: "e", k: "Voltee a la derecha en la esquina.", x: ["izquierda", "derecho"], e: t("a la derecha: el lado.", "a la derecha: to the right.", "a la derecha: à direita.") },
           { tipo: "ordena", pista: "e", k: ["Cruce la calle.", "Cruce la calle"], e: t("cruce, con c.", "cruce, with c.", "cruce, com c.") },
           { tipo: "dialogo", l: [["Turista", "¿El parque queda lejos?"], ["Señora", "No, queda ___. A una cuadra."]], o: [m("cerca"), m("perto"), m("lejos")], k: 0, e: t("Lo contrario de «lejos»: «cerca».", "The opposite of «lejos»: «cerca».", "«cerca» = perto.") },

@@ -976,7 +976,6 @@ body.pr-v2 .pr-cru__pista .pr-cru__num { width: 22px; min-width: 22px; height: 2
 .pr-prefs > div { display: flex; align-items: baseline; gap: 8px; }
 .pr-prefs dt { color: var(--muted, #5b6770); }
 .pr-prefs dd { margin: 0; font-weight: 600; display: inline-flex; align-items: baseline; gap: 10px; }
-.pr-prefs__cambiar { font: inherit; font-weight: 400; background: none; border: 0; padding: 0; color: var(--azul, #1d4ed8); text-decoration: underline; cursor: pointer; }
 .pr-fila__desc b { font-weight: 600; }
 
 /* Tercera auditoría (AUD3-04): al abrir la tarea, la entrega llegó pero falta su grabación. Sin caja dentro de caja:
@@ -1056,3 +1055,23 @@ body.pr-v2 .pr-cru__pista .pr-cru__num { width: 22px; min-width: 22px; height: 2
   .pr-temas[data-n="5"] > li, .pr-temas[data-n="5"] > li:nth-child(4) { grid-column: auto; }
   .pr-temas[data-n="5"] .pr-tema__nombre { font-size: 21px; }
 }
+
+/* AUD4-13 (cuarta auditoría): en la portada de la práctica la foto ya no ocupa todo el alto del marco; queda en
+   proporción 4:3, a la altura del texto, y foto y texto se centran juntos (sin huecos grandes arriba y abajo) */
+@media (min-width: 761px) and (min-height: 480px) {
+  body.pr-v2 .pr-practica > .pr-inicio { align-content: center; }
+  body.pr-v2 .pr-practica > .pr-inicio > .pr-portada { height: auto; align-self: center; }
+  body.pr-v2 .pr-practica > .pr-inicio > .pr-portada img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; max-height: min(400px, calc(100dvh - 250px)); }
+}
+
+/* AUD4-14 (cuarta auditoría): en computador, las preguntas de una sola actividad ya no se estiran a todo el alto del
+   marco ni se centran lejos de su consigna. La actividad empieza a ~28 px de la consigna y la barra de botones la
+   sigue a ~32 px; el aviso sigue flotando sobre la barra (nada se mueve al responder). Las pantallas completas
+   (sopa, crucigrama, verdadero/falso con foto, clasifica, parejas, video) conservan el marco entero. */
+@media (min-width: 761px) and (min-height: 480px) {
+  body.pr-v2 .pr-practica > .pr-fase:is([data-tipo-item="ordena"], [data-tipo-item="transforma"], [data-tipo-item="completa"], [data-tipo-item="elige"], [data-tipo-item="dialogo"], [data-tipo-item="foto"], [data-tipo-item="escucha"]) { flex: 0 1 auto; }
+  body.pr-v2 .pr-practica > .pr-fase:is([data-tipo-item="ordena"], [data-tipo-item="transforma"], [data-tipo-item="completa"], [data-tipo-item="elige"], [data-tipo-item="dialogo"], [data-tipo-item="foto"], [data-tipo-item="escucha"]) > .pr-item {
+    flex: 0 1 auto; container-type: normal; justify-content: flex-start; padding-top: 28px; padding-bottom: 32px; }
+}
+/* la línea de respuesta tiene ya el alto que tendrá con fichas: al poner la primera, nada se mueve */
+@media (min-width: 761px) and (min-height: 480px) { body.pr-v2 .pr-linea { min-height: 68px; } }

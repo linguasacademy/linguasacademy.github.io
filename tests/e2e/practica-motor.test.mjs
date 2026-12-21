@@ -55,6 +55,25 @@ test('contar: frases y palabras del reto', () => {
   assert.equal(M.contar('Si tuviera tiempo, viajaría — mucho.', 'palabras'), 5);
 });
 
+test('contar (AUD4-23): miles, decimales, abreviaturas y puntos suspensivos no parten la oración', () => {
+  const M = cargarMotor();
+  const F = (s) => M.contar(s, 'frases');
+  assert.equal(F('Tengo 10.000 pesos.'), 1);                       // comprobación obligatoria del auditor
+  assert.equal(F('Tengo 10.000 pesos. Quiero un café.'), 2);
+  assert.equal(F('Cuesta 3,5 dólares. ¡Qué caro!'), 2);
+  assert.equal(F('El Sr. Gómez llega a las 8 a. m. Luego come.'), 2);
+  assert.equal(F('Llego a las 8 a. m. y como.'), 1);
+  assert.equal(F('Compré pan, leche, etc. y volví.'), 1);
+  assert.equal(F('Compré pan, leche, etc. Después volví.'), 2);
+  assert.equal(F('Vivo en EE. UU. desde 2020.'), 1);
+  assert.equal(F('Por ejemplo, p. ej. el pan. Bien.'), 2);
+  assert.equal(F('Quiero… un café, por favor.'), 1);
+  assert.equal(F('No sé... Tal vez mañana.'), 2);
+  assert.equal(F('Leí a J. K. Rowling. Me gustó.'), 2);
+  assert.equal(F('Dije que no. Luego me fui.'), 2);
+  assert.equal(M.contar('Tengo 10.000 pesos.', 'palabras'), 3);
+});
+
 test('txt: texto T en la lengua de apoyo con caída a es', () => {
   const M = cargarMotor();
   assert.equal(M.txt('hola'), 'hola');
@@ -117,4 +136,20 @@ test('AUD3-02: explicación según el tipo de error', () => {
   assert.match(M.diagnosticar('Tengo empanadas hoy', it, ''), /asking the waiter/);
   /* opción de elegir: k es un índice, se compara con la correcta */
   assert.match(M.diagnosticar('Quieres', { k: 0 }, 'Quiero'), /verb form/);
+});
+
+test('pistas (AUD4-21): ninguna pista contiene la respuesta entera', () => {
+  const dir = path.join(REPO, 'practica', 'datos');
+  const ctx = { window: {} }; vm.createContext(ctx);
+  for (const f of fs.readdirSync(dir)) if (f.endsWith('.js')) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+  const N = (s) => ' ' + String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[¿?¡!.,;:«»"…()]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  const malas = [];
+  for (const [n, d] of Object.entries(ctx.window.PRACTICA)) (d.ejercicios || []).forEach((e, ej) => (e.items || []).forEach((it, i) => {
+    if (!it.h) return;
+    const hs = typeof it.h === 'string' ? [it.h] : Object.values(it.h);
+    const ks = Array.isArray(it.o) && typeof it.k === 'number' ? [typeof it.o[it.k] === 'string' ? it.o[it.k] : ''] : [].concat(it.k);
+    for (const k of ks) { const nk = N(k); if (nk.trim().length < 2) continue;
+      if (hs.some((h) => N(h).includes(nk))) malas.push(`${n} ejercicio ${ej + 1} ítem ${i}: ${k}`); }
+  }));
+  assert.deepEqual(malas, [], 'pistas que dan la respuesta:\n' + malas.join('\n'));
 });
