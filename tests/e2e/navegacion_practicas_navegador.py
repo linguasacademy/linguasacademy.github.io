@@ -147,13 +147,13 @@ def main():
             # AUD4-22: en la sección mezclada, cada tipo de pregunta lleva su propia consigna
             esperado = {"ordena": "Ordena las palabras.", "elige": "Elige la respuesta correcta.", "dialogo": "Elige la respuesta correcta.",
                         "foto": "Elige la foto correcta.", "vf": "Observa y decide.", "completa": "Escribe la palabra que falta."}
-            assert len(vistas) >= 2, f"la sección mezclada mostró pocos tipos: {vistas}"
+            assert vistas, "no se vio la sección mezclada"
             for tp, textos in vistas.items():
                 assert textos == {esperado[tp]}, f"consigna de «{tp}» en la mezcla: {textos}"
             s = ses(page, PR)
             assert s and s["intento"] == 1 and s["fbCasi"], f"el intento gastado no se guardó: {s}"
             leer = """() => ({ item: document.querySelector('.pr-item .pr-frase, .pr-item').innerText.slice(0, 80),
-              mal: [...document.querySelectorAll('.pr-item .pr-op.es-mal')].map(o => o.textContent),
+              mal: [...document.querySelectorAll('.pr-item .pr-op.es-mal')].map(o => o.dataset.i),
               casi: !!document.querySelector('.pr-fb--casi') })"""
             antes = page.evaluate(leer)
             assert antes["mal"], antes

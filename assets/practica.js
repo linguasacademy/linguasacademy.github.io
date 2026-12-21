@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026122220';
+  var VERSION = '2026122230';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -1311,7 +1311,9 @@
       try { info.diag = diagnosticar(P.fbCasi.resp, it, P.fbCasi.correcta); } catch (er) { info.diag = ''; }
       var norma = String(P.fbCasi.resp).trim().replace(/\s+/g, ' ').toLowerCase();
       tarjeta.querySelectorAll('.pr-op').forEach(function (b) {
-        if (String(b.textContent).trim().replace(/\s+/g, ' ').toLowerCase() === norma) { b.classList.add('es-mal'); b.disabled = true; }
+        var esa = P.fbCasi.op != null ? +b.getAttribute('data-i') === +P.fbCasi.op
+          : String(b.textContent).trim().replace(/\s+/g, ' ').toLowerCase() === norma;
+        if (esa) { b.classList.add('es-mal'); b.disabled = true; }
       });
       mostrarFb(ctx, 'casi', info);
       var pb = acciones.querySelector('.pr-pista-btn'); if (pb) { pb.disabled = true; pb.style.visibility = 'hidden'; }
@@ -1588,6 +1590,7 @@
         } else {
           b.classList.add('es-mal'); b.disabled = true;
           var fin = fallo(ctx, { correcta: correcta }, et(i));
+          if (!fin && P.fbCasi) { P.fbCasi.op = i; guardarSesion(); }   /* AUD4-11: qué opción se descartó (las de foto no tienen texto) */
           if (fin) {
             opciones.querySelectorAll('.pr-op').forEach(function (x) { x.disabled = true; if (+x.getAttribute('data-i') === it.k) x.classList.add('es-sol'); });
           }
