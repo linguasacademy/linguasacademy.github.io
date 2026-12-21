@@ -135,13 +135,17 @@ def registro(base, sala, fin):
     return None
 
 
+# Uso: python3 tests/e2e/sala_ensayo_navegador.py [chromium|firefox|webkit]   (por defecto, chromium)
+NAV = next((a for a in sys.argv[1:] if a in ("chromium", "firefox", "webkit")), "chromium")
+
+
 def main():
     proc, base = tn.servidor()
     errores: list[str] = []
     hechas: list[str] = []
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch()
+            browser = getattr(p, NAV).launch()
             tn.api(base, "semilla", {"arbol": {"admins": {}, "profes": {
                 "profe1": {"nombre": "Ana Profe", "correo": "ana@ejemplo.co", "estado": "aprobado"},
                 "profe2": {"nombre": "Beto Profe", "correo": "beto@ejemplo.co", "estado": "aprobado"}},
@@ -341,7 +345,7 @@ def main():
         proc.terminate()
         for h in hechas:
             print("[OK]", h)
-    print(f"OK: sala_ensayo_navegador ({len(hechas)} de 15 pruebas: sección 8 y auditoría de acceso 3.1 y 6)")
+    print(f"OK: sala_ensayo_navegador [{NAV}] ({len(hechas)} de 15 pruebas: sección 8 y auditoría de acceso 3.1 y 6)")
 
 
 if __name__ == "__main__":

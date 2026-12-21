@@ -11,6 +11,8 @@ on:
       - 'assets/abrir.js'
       - 'database.rules.json'
       - 'tests/e2e/sala_vivo_navegador.py'
+      - 'assets/libro.js'
+      - 'tests/e2e/sala_ensayo_navegador.py'
       - 'tests/e2e/helpers/**'
       - '.github/workflows/sala-vivo.yml'
   schedule:
@@ -42,3 +44,6 @@ jobs:
           python -m playwright install --with-deps ${{ matrix.navegador }}
       - name: Sala en vivo en ${{ matrix.navegador }}
         run: python3 tests/e2e/sala_vivo_navegador.py ${{ matrix.navegador }} --exigir
+      # Auditoría de acceso y clases en vivo (3.1, 3.2, 6): el motor real de los tableros, también en Firefox y WebKit
+      - name: Sala de ensayo (motor de los tableros) en ${{ matrix.navegador }}
+        run: python3 tests/e2e/sala_ensayo_navegador.py ${{ matrix.navegador }}
