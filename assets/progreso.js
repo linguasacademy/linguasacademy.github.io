@@ -207,8 +207,9 @@
      A1  café (¿tiene?, hay, ¿cuánto es?, quiero) → plaza (repite «me regala» y «¿cuánto?» y suma vale/valen y cantidades)
          → dónde queda (usa «¿hay un…?» y estrena el imperativo de usted: siga, voltee, cruce) → nos vemos el sábado
          (horas con números, proponer y negarse: la interacción más abierta).
-     A2  médico (todo en presente: me duele, tengo, tienes que) → bus (presente + comparativos) → juegos de antes
-         (estrena un pasado, el imperfecto, para narrar).
+     A2  médico (todo en presente: me duele, tengo, tienes que) → bus (presente + comparativos) → me lo prestas
+         (pronombres lo/la/se lo, en presente, sobre pedidos ya conocidos) → juegos de antes (estrena un pasado, el
+         imperfecto, para narrar).
      B1  así se prepara («se» impersonal en presente) → entrevista (perífrasis y pasado, termina en simulacro)
          → ya supiste (pluscuamperfecto: necesita los pasados para contar y reaccionar).
      B2  redes a debate (creo / no creo que + subjuntivo presente) → la reseña (me gustó que + imperfecto de subjuntivo)
@@ -229,7 +230,7 @@
   var ORDEN = [
     'a1-donde-esta-el-gato',
     'a1-en-el-cafe', 'a1-en-la-plaza', 'a1-donde-queda', 'a1-nos-vemos-el-sabado',
-    'a2-en-el-medico', 'a2-este-bus-me-sirve', 'a2-los-juegos-de-antes',
+    'a2-en-el-medico', 'a2-este-bus-me-sirve', 'a2-me-lo-prestas', 'a2-los-juegos-de-antes',
     'b1-asi-se-prepara', 'b1-la-entrevista', 'b1-ya-supiste',
     'b2-redes-a-debate', 'b2-la-resena', 'b2-fue-de-chiripa',
     'c1-una-lengua-muchas-voces', 'c1-presentar-un-proyecto', 'c1-mediar-entre-vecinos',
