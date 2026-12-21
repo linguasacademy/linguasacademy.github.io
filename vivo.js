@@ -605,18 +605,27 @@
     document.body.replaceChildren();
     try { document.title = "Clase terminada · Lingua's Academy"; } catch (e) {}
     const st = document.createElement('style'); st.id = 'vivoStyle';
+    /* diseño del sitio (21-dic, Arley): barra negra arriba con franja amarilla, tarjeta blanca, Arial */
     st.textContent = 'html,body{height:100%;margin:0}' +
-      'body{display:grid;place-items:center;background:#F5F2EC;color:#17223D;font:500 18px/1.5 system-ui,\'Segoe UI\',sans-serif;padding:24px;box-sizing:border-box}' +
-      '#vivoFin{max-width:460px;text-align:center;display:grid;gap:14px;justify-items:center;background:#FFFDF9;border:2.5px solid #17223D;border-radius:26px;box-shadow:5px 5px 0 #17223D;padding:28px 24px}' +
-      '#vivoFin img{width:56px;height:56px}#vivoFin h1{font:400 clamp(22px,4vw,28px)/1.25 \'Young Serif\',Georgia,serif;margin:0}#vivoFin p{margin:0;color:#5B6478}';
+      'body{display:grid;place-items:center;background:#f4f4f2;color:#1d1d1f;font:400 16px/1.55 Arial,Helvetica,sans-serif;padding:84px 20px 24px;box-sizing:border-box;' +
+      'background-image:linear-gradient(#111 0 60px,#ffd93b 60px 66px,transparent 66px);background-repeat:no-repeat}' +
+      '#vivoFin{width:min(100%,480px);box-sizing:border-box;text-align:center;display:grid;gap:12px;justify-items:center;background:#fff;border-radius:16px;border-top:6px solid #ffd93b;' +
+      'box-shadow:0 24px 50px -24px rgba(0,0,0,.35),0 0 0 1px #e6e6e6;padding:32px 28px 28px}' +
+      '#vivoBarra{position:fixed;top:0;left:0;right:0;height:60px;display:flex;align-items:center;gap:12px;padding:0 24px;color:#fff;font:700 18px/1 Arial,Helvetica,sans-serif}#vivoBarra img{width:38px;height:38px}' +
+      '#vivoFin .marca{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#d6ecf8;color:#1565b0;font:700 22px/1 Arial,sans-serif}#vivoFin h1{font:700 clamp(22px,3.4vw,26px)/1.25 Arial,Helvetica,sans-serif;margin:4px 0 0;color:#1d1d1f}' +
+      '#vivoFin p{margin:0;color:#5f6368}#vivoFin p[lang]{font-size:15px;color:#1565b0;border-top:1px solid #e6e6e6;padding-top:12px;margin-top:4px;width:100%}';
     document.head.appendChild(st);
     const fin = document.createElement('main');
     fin.id = 'vivoFin'; fin.setAttribute('role', 'alert');
+    const barra = document.createElement('header'); barra.id = 'vivoBarra';
     const img = document.createElement('img'); img.setAttribute('src', 'logo.svg'); img.setAttribute('alt', '');
+    barra.appendChild(img); barra.appendChild(document.createTextNode("Lingua's Academy"));
+    document.body.appendChild(barra);
+    const marca = document.createElement('span'); marca.className = 'marca'; marca.setAttribute('aria-hidden', 'true'); marca.textContent = '\u2713';
     const h = document.createElement('h1'); h.textContent = ahora ? FIN_AHORA : FIN_YA;
     const p = document.createElement('p');
     p.textContent = ahora ? 'Ya puedes cerrar esta pestaña.' : 'Si quieres volver a entrar, pídele a tu profe un enlace nuevo.';
-    fin.appendChild(img); fin.appendChild(h); fin.appendChild(p);
+    fin.appendChild(marca); fin.appendChild(h); fin.appendChild(p);
     const t1 = trad(h.textContent), t2 = trad(p.textContent);
     if (t1) {
       const pt = document.createElement('p');
