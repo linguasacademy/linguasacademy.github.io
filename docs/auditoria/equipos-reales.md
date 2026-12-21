@@ -87,6 +87,33 @@ Marquen OK, Falla o N/A en cada casilla.
 | C6 | | | |
 | C7 | | | |
 
+## Matriz de la cuarta auditoría (AUD4-19): diez parejas de equipos
+
+Cada pareja hace las once comprobaciones de la auditoría. P = profe, E = estudiante. Las comprobaciones se
+apoyan en el guion de la sala: 1 = abrir la sala, 2 = S1, 3 = vista inicial (sin barras de desplazamiento
+laterales ni botones fuera de la pantalla), 4 = S2, 5 = S3, 6 = P y E escriben a la vez en campos distintos,
+7 = girar la tablet (solo si hay tablet), 8 = S8, 9 = S6 o S10, 10 = S9, 11 = S11.
+Marquen ✓, ✗ o «n/a» (por ejemplo, 7 cuando no hay tablet).
+
+| # | P | E | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| M1 | PC Chrome | PC Chrome | | | | | | | n/a | | | | |
+| M2 | PC Chrome | PC Edge | | | | | | | n/a | | | | |
+| M3 | PC Chrome | PC Firefox | | | | | | | n/a | | | | |
+| M4 | PC Chrome | iPad Safari | | | | | | | | | | | |
+| M5 | PC Chrome | Tablet Android Chrome | | | | | | | | | | | |
+| M6 | PC Edge | iPad Safari | | | | | | | | | | | |
+| M7 | Mac Safari | PC Chrome | | | | | | | n/a | | | | |
+| M8 | Mac Safari | Tablet Android | | | | | | | | | | | |
+| M9 | Tablet Android | PC | | | | | | | | | | | |
+| M10 | iPad | PC | | | | | | | | | | | |
+
+**Lo que ya está comprobado sin equipos** (Chromium en este repositorio; Chromium, Firefox y WebKit en el
+workflow «Sala en vivo (navegadores)»), en `tests/e2e/sala_vivo_navegador.py`: 1, 2, 4, 5, 8, 9, 10 y 11, más que
+al recuperar la red el profe sigue en su sección, el estudiante conserva lo escrito y la sala no duplica a nadie
+(dos presencias, no tres). Quedan solo para equipos: 3 en pantallas reales, 6 con dos personas, 7 (girar) y todo
+lo que depende de Safari de verdad, de Edge y de Android.
+
 ## Qué no se puede validar sin equipos (y por qué)
 
 - **Safari real (Mac, iPad, iPhone).** WebKit en Linux no reproduce estas tres cosas:
