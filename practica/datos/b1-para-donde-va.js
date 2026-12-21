@@ -21,7 +21,6 @@
       t("Quiero mandar esta caja para Pasto.", "I want to send this box to Pasto.", "Quero mandar esta caixa para Pasto."),
       t("Es para mi tía, para su cumpleaños.", "It's for my aunt, for her birthday.", "É para a minha tia, para o aniversário dela."),
       t("Me sale por 32.000 pesos.", "It costs me 32,000 pesos.", "Sai por 32.000 pesos."),
-      t("Te mando la guía por WhatsApp.", "I'll send you the tracking number on WhatsApp.", "Te mando o código de rastreio pelo WhatsApp."),
       t("Llegó tarde por la lluvia.", "It arrived late because of the rain.", "Chegou atrasado por causa da chuva."),
       t("La necesito para el viernes.", "I need it by Friday.", "Preciso dela para sexta-feira.")
     ],
