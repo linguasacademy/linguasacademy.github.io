@@ -411,7 +411,7 @@
     let accion = null;
     const asig = asignadoDe(a.uid);
     if (asig) accion = h('a.btn.btn--primary.btn--sm', { href: asig.tablero + '.html?con=' + encodeURIComponent(a.uid), 'data-al-asignado': asig.tablero,
-      'aria-label': T('esp3.prep.comenzar') + ': ' + tituloDe(asig.tablero) + ' · ' + nombreA }, ico('play'), h('span', { text: T('esp3.prep.comenzar') }));
+      'aria-label': T('esp3.prep.comenzar') + ': ' + tituloDe(asig.tablero) + ' · ' + nombreA }, ico('play'), h('span', { text: T('esp6.comenzarCorto') }));
     else if (curso) accion = h('a.btn.btn--primary.btn--sm', { href: curso.tablero + '.html?con=' + encodeURIComponent(a.uid),
       'aria-label': T('esp.med.continuar_aria', { tablero: tituloDe(curso.tablero, curso.titulo), nombre: nombreA }) }, ico('play'), h('span', { text: T('esp.med.continuar') }));
     else if (primeraPend) accion = h('a.btn.btn--secondary.btn--sm', { href: '#t=' + encodeURIComponent(primeraPend.tarea),
@@ -1942,7 +1942,7 @@
     return alDia;
   }
   const previo = leerCache();
-  if (previo) { Object.assign(S, previo, { listo: true }); pintarTodo(false); }
+  if (previo) { Object.assign(S, previo, { listo: true, prepsOk: !!previo.preps }); pintarTodo(false); }
   else if (yoGuardado()) { estado.removeAttribute('data-i18n'); estado.textContent = T('panel.cargandoEsp'); }
   P.listo.then(r => { const antes = previo ? datos() : null; return cargarTodo().then(() => {
     if (r && r.usuario) guardarCache(r.usuario.uid);

@@ -827,3 +827,15 @@ html { scrollbar-gutter: stable; }
   .sel__filtros .field { flex: 1 1 140px; min-width: 0; }
   .sel-t__acc .btn { flex: 1 1 auto; justify-content: center; }
 }
+
+/* Lista de estudiantes (Arley, 21-dic: «el botón de arriba choca con un enunciado»): la columna Acción tiene su propio
+   ancho y cada botón la llena entero, centrado, sin salirse; la etiqueta de Estado se parte en dos líneas antes que
+   montarse. Todas las acciones quedan del mismo ancho y alineadas. */
+@media (min-width: 1200px) {
+  .alr { grid-template-columns: minmax(180px, 2.2fr) 104px minmax(0, 2fr) 140px minmax(0, 170px) 150px; }
+  .alr__acc { justify-self: stretch; min-width: 0; }
+  main.panel .alr__acc .btn { width: 100%; justify-content: center; white-space: nowrap; padding: 0 10px; }
+}
+.alr__est { overflow: hidden; }
+.alr .chip { max-width: 100%; white-space: normal; text-align: left; line-height: 1.25; }
+@media (max-width: 1199px) { main.panel .alr__acc .btn { min-width: 128px; justify-content: center; } }
