@@ -970,6 +970,7 @@ body.pr-v2 .pr-cru__pista .pr-cru__num { width: 22px; min-width: 22px; height: 2
 .pr-seguir__t { flex: 1 1 auto; font-size: 18px; font-weight: 600; }
 .pr-seguir__b { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--azul, #1d4ed8); }
 .pr-seguir__b svg { width: 18px; height: 18px; }
+.pr-seguir__d { flex-basis: 100%; order: 3; font-size: 14px; color: var(--muted, #5b6770); }   /* AUD3-01: «Ejercicio 1 de 4 · Pregunta 2 de 8» */
 .pr-prefs { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 18px; font-size: 15px; }
 .pr-prefs > div { display: flex; align-items: baseline; gap: 8px; }
 .pr-prefs dt { color: var(--muted, #5b6770); }

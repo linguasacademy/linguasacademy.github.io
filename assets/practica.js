@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026122160';
+  var VERSION = '2026122170';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -42,6 +42,7 @@
   if (!EST.p || typeof EST.p !== 'object') EST.p = {};
   if (!EST.borradores || typeof EST.borradores !== 'object') EST.borradores = {};
   if (!EST.entregas || typeof EST.entregas !== 'object') EST.entregas = {};
+  if (!EST.ses || typeof EST.ses !== 'object') EST.ses = {};   /* AUD3-01: dónde va cada práctica sin terminar */
   function guardar() {
     try { W.localStorage.setItem(CLAVE, JSON.stringify(EST)); } catch (e) { /* sin guardar: todo sigue igual */ }
   }
@@ -61,6 +62,9 @@
       'temas.titulo': '¿Qué repasamos hoy?',
       'cont.titulo': 'Continuar donde lo dejaste',
       'cont.ir': 'Continuar',
+      'cont.donde': 'Ejercicio {a} de {b} · Pregunta {c} de {d}', 'cont.dondeEj': 'Ejercicio {a} de {b}',
+      'cont.repaso': 'Repaso inicial', 'cont.reto': 'Reto final',
+      'cont.aviso': 'Te quedaste aquí: {donde}.', 'cont.reiniciar': 'Empezar de nuevo',
       'pref.aprendo': 'Estoy aprendiendo',
       'pref.expl': 'Explicaciones en',
       'pref.cambiar': 'Cambiar',
@@ -142,6 +146,9 @@
       'temas.titulo': 'What shall we review today?',
       'cont.titulo': 'Pick up where you left off',
       'cont.ir': 'Continue',
+      'cont.donde': 'Exercise {a} of {b} · Question {c} of {d}', 'cont.dondeEj': 'Exercise {a} of {b}',
+      'cont.repaso': 'Opening review', 'cont.reto': 'Final challenge',
+      'cont.aviso': 'You stopped here: {donde}.', 'cont.reiniciar': 'Start over',
       'pref.aprendo': 'I am learning',
       'pref.expl': 'Explanations in',
       'pref.cambiar': 'Change',
@@ -223,6 +230,9 @@
       'temas.titulo': 'O que vamos revisar hoje?',
       'cont.titulo': 'Continuar de onde parou',
       'cont.ir': 'Continuar',
+      'cont.donde': 'Exercício {a} de {b} · Pergunta {c} de {d}', 'cont.dondeEj': 'Exercício {a} de {b}',
+      'cont.repaso': 'Revisão inicial', 'cont.reto': 'Desafio final',
+      'cont.aviso': 'Você parou aqui: {donde}.', 'cont.reiniciar': 'Começar de novo',
       'pref.aprendo': 'Estou aprendendo',
       'pref.expl': 'Explicações em',
       'pref.cambiar': 'Mudar',
@@ -657,6 +667,7 @@
       onclick: function (ev) { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); ir({ t: ult }); } },
       h('span', { class: 'pr-seguir__k', text: t('cont.titulo') }),
       h('span', { class: 'pr-seguir__t', lang: idiomaDe(ult), text: tituloDe(ult) }),
+      dondeVa(ult) ? h('span', { class: 'pr-seguir__d', 'data-donde': '', text: dondeVa(ult) }) : null,
       h('span', { class: 'pr-seguir__b' }, h('span', { text: t('cont.ir') }), icono('arrow-right'))) : null;
     /* AUD-11: dos idiomas distintos, dichos claramente: el que aprende (contenido) y el de las explicaciones (apoyo) */
     var meta = {}; disponibles().forEach(function (n) { meta[idiomaDe(n)] = 1; });
@@ -754,6 +765,62 @@
   var PANTALLA = { empareja: 1, sopa: 1, crucigrama: 1, video: 1, clasifica: 1 };
   function esPantalla(e) { return !!PANTALLA[e.tipo]; }
   function nItems(e) { return e.tipo === 'empareja' ? (e.pares || []).length : (e.items || []).length; }
+
+  /* ---------- Tercera auditoría (AUD3-01): retomar en la pregunta exacta ----------
+     Cada cambio de pantalla, cada respuesta y la salida de la página guardan en EST.ses[práctica] la fase, el ejercicio,
+     la pregunta, las respuestas (con sus intentos), el orden barajado, la semilla, las marcas del reto y el borrador
+     del campo. Al volver, el inicio ofrece «Continuar» (va a esa pregunta) o «Empezar de nuevo» (borra lo guardado).
+     «forma» (ítems por ejercicio) invalida lo guardado si la práctica cambió. En las pantallas completas (sopa,
+     crucigrama, parejas, clasifica, video) se vuelve al comienzo de esa pantalla. */
+  var FASES_RETOMABLES = ['repaso', 'ej', 'reto'];
+  function formaDe(datos) { return (datos.ejercicios || []).map(nItems).join(','); }
+  function guardarSesion() {
+    if (!P || !P.datos || P.cola) return;
+    if (P.fase === 'fin') { if (EST.ses[P.nombre]) { delete EST.ses[P.nombre]; guardar(); } return; }
+    if (FASES_RETOMABLES.indexOf(P.fase) < 0) return;
+    var campo = P.fase === 'ej' && !P.cerrado ? main.querySelector('.pr-campo') : null;
+    EST.ses[P.nombre] = {
+      v: 1, f: Date.now(), forma: formaDe(P.datos),
+      fase: P.fase, ej: P.ej, item: P.item, cerrado: !!P.cerrado,
+      pant: P.fase === 'ej' && (esPantalla(P.datos.ejercicios[P.ej]) || P.datos.ejercicios[P.ej].tipo === 'empareja'),
+      res: P.res, sem: P.sem, ordenes: P.ordenes || null, marcas: P.marcas || [],
+      borrador: campo && campo.value ? campo.value : null
+    };
+    guardar();
+  }
+  function sesionDe(nombre, datos) {
+    var s = EST.ses[nombre];
+    if (!s || s.v !== 1 || FASES_RETOMABLES.indexOf(s.fase) < 0 || !Array.isArray(s.res)) return null;
+    if (datos && s.forma !== formaDe(datos)) return null;
+    if (Date.now() - (+s.f || 0) > 60 * 864e5) return null;   /* más de dos meses: se empieza de nuevo */
+    return s;
+  }
+  /* «Ejercicio 1 de 4 · Pregunta 2 de 8» (o «Repaso inicial» / «Reto final») */
+  function dondeVa(nombre) {
+    var s = sesionDe(nombre, null); if (!s) return '';
+    if (s.fase === 'repaso') return t('cont.repaso');
+    if (s.fase === 'reto') return t('cont.reto');
+    var forma = String(s.forma || '').split(','), n = forma.length;
+    var items = +forma[s.ej] || 0, preg = Math.min((+s.item || 0) + (s.cerrado ? 2 : 1), items);
+    if (s.pant || !items) return t('cont.dondeEj', { a: s.ej + 1, b: n });
+    return t('cont.donde', { a: s.ej + 1, b: n, c: preg, d: items });
+  }
+  function retomar(s) {
+    P.fase = s.fase; P.ej = +s.ej || 0; P.item = +s.item || 0;
+    P.res = s.res; P.sem = s.sem; P.ordenes = s.ordenes || null; P.marcas = s.marcas || [];
+    P.intento = 0; P.cerrado = false; P.orden = null; P.ultimoMal = null;
+    P.emp = null; P.sopa = null; P.cru = null; P.vid = null; P.cla = null;
+    if (P.fase === 'ej') {
+      var e = P.datos.ejercicios[P.ej];
+      if (esPantalla(e)) P.item = 0;
+      else if (P.item >= itemsActivos(P.ej).length) P.item = 0;
+      if (s.cerrado) { siguiente(); return; }   /* ya la había respondido: la siguiente */
+      if (s.borrador) P.borrador = s.borrador;
+    }
+    pintarFase(); enfocarTitulo();
+  }
+  if (W.addEventListener) W.addEventListener('pagehide', function () { guardarSesion(); });
+  if (D.addEventListener) D.addEventListener('visibilitychange', function () { if (D.visibilityState === 'hidden') guardarSesion(); });
 
   function nuevaPractica(nombre, datos, volverP) {
     var ejs = (datos.ejercicios || []).map(function (e) {
@@ -884,6 +951,7 @@
     else if (P.fase === 'ej') faseEjercicio(cont);
     else if (P.fase === 'reto') faseReto(cont);
     else if (P.fase === 'fin') faseFin(cont);
+    guardarSesion();
     requestAnimationFrame(function () { paginarFase(cont); });
   }
 
@@ -891,6 +959,8 @@
   function faseInicio(cont) {
     var d = P.datos, c = CAT[P.nombre] || {};
     var reg = EST.p[P.nombre];
+    var ses = sesionDe(P.nombre, d);   /* AUD3-01 */
+    if (!ses && EST.ses[P.nombre]) { delete EST.ses[P.nombre]; guardar(); }
     var lista = h('ul', { class: 'pr-indice', role: 'list' },
       h('li', null, icono('list-checks'), h('span', { text: t('pr.repaso') })),
       h('li', null, icono('pencil'), h('span', { text: t('pr.ejercicios', { n: d.ejercicios.length }) })),
@@ -900,12 +970,15 @@
     cont.appendChild(h('section', { class: 'pr-inicio' },
       foto,
       h('div', { class: 'pr-inicio__txt' },
-        notaDe(c) ? h('p', { class: 'pr-kicker mano', text: notaDe(c) }) : null,
         h('h1', { class: 'pr-h1', lang: idiomaDe(P.nombre), text: tituloDe(P.nombre) }),
         h('p', { class: 'pr-lead', text: txt(d.objetivo) }),
         lista,
-        reg && reg.total ? h('p', { class: 'pr-ultima', text: t('pr.ultima', { a: reg.bien, b: reg.total }) }) : null,
-        h('div', { class: 'pr-acciones' },
+        ses ? h('p', { class: 'pr-ultima pr-retomar', 'data-retomar': '', text: t('cont.aviso', { donde: dondeVa(P.nombre) }) })
+          : reg && reg.total ? h('p', { class: 'pr-ultima', text: t('pr.ultima', { a: reg.bien, b: reg.total }) }) : null,
+        ses ? h('div', { class: 'pr-acciones' },
+          boton(t('cont.reiniciar'), 'pb--ghost', function () { delete EST.ses[P.nombre]; guardar(); P = nuevaPractica(P.nombre, P.datos, P.volver); P.fase = 'repaso'; pintarFase(); enfocarTitulo(); }, 'rotate-ccw'),
+          boton(t('cont.ir'), 'pb--pri pb--main', function () { retomar(ses); }, 'arrow-right', true))
+        : h('div', { class: 'pr-acciones' },
           boton(reg ? t('pr.otra_vez') : t('pr.empezar'), 'pb--pri pb--main', function () { P.fase = 'repaso'; pintarFase(); enfocarTitulo(); }, 'arrow-right', true)))));
     enfocarTitulo();
   }
@@ -1104,6 +1177,7 @@
       else r.dif = ok ? 'segundo' : 'solucion';
       r.ok = ok;
     }
+    guardarSesion();
   }
 
   function faseEjercicio(cont) {
@@ -2294,7 +2368,7 @@
       var id = 'pr-chk-' + i;
       var cb = h('input', { type: 'checkbox', id: id });
       cb.checked = !!P.marcas[i];
-      cb.addEventListener('change', function () { P.marcas[i] = cb.checked; });
+      cb.addEventListener('change', function () { P.marcas[i] = cb.checked; guardarSesion(); });
       lista.appendChild(h('li', null, cb, h('label', { for: id, text: txt(l) })));
     });
     cont.appendChild(h('section', { class: 'pr-fase pr-reto' },
