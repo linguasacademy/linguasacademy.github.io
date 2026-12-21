@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "a1-el-paseo-de-olla",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "rClYgpyCkCDWjthmyKsklaUCZJpnTaH/UfbWEdvKlxDmuTUajwWIPzGO7p7LI3jl1w7CXxYj8k+T/2KISQT57KUQajY9GSMT5TscElEfo+T/XDxbiXsrIwAZB+JR9xngk37vPt0V/Ad57cNaSrrK0GHlWlIQ5ImJG8nfOQEtUf4C+HgnnTNdwgZ/cdwmd96NhrrUf9sVPpKxX5Ob4/BSbBs4ms90eRx5jOoQj3lK/547wBjrs3M8kZiwtCRm6SUenZiwBxQPWAtJKgoqOd4p4UKdAKV6qdMX180TaNZh6rgvddHRTjM0pAF8X8du89a1vreZXnnbUtq81t7M9sX3Ix07XkXbkJPkJNnkPaOkUkbvgKzdDYYd3tUazVk6VjhisnnYJjgEwtRgghrO4U3NSdTm1eIQtp7FHNhu8oOGTWXN883uy977eTl7qXPUwXzpv4mUAGTv0a7bPnyVpUj4paJo9TLU1UxqHR+UWvDt3xSncH4+SedSVu/BGxKFCPeMCbaO35q5jkGDykDm8xB8xH3uaWa3WsoBaLtOdLSeW3rPZY/vWb4IA4tcFG8dc9vTn+jMIt44Uj93UF+xYI6A/ThXoid9cyLrdNxqn4yvWoIH81RleLsgX9/JB0IPGmSjYZdSh2a61SKOD3VM3Fu2IRmFKNprwTBI2EsXXiVcgTI=",
+ "bin_sha256": "ac77de274d4390946c327b1ecb25b7afed867e862cb4fbd6f08309065a779bdb"
+}
