@@ -38,9 +38,9 @@ window.PRACTICA_INDICE = [
 window.PRACTICA_META = {
   "a1-donde-esta-el-gato": {"tematica": "animales", "nivel": "A1", "items": 35},
   "a1-donde-queda": {"tematica": "ciudad", "nivel": "A1", "items": 30},
-  "a1-el-paseo-de-olla": {"tematica": "relatos", "nivel": "A1", "items": 30},
+  "a1-el-paseo-de-olla": {"tematica": "ocio", "nivel": "A1", "items": 30},
   "a1-en-el-cafe": {"tematica": "comida", "nivel": "A1", "items": 28},
-  "a1-en-el-hostal": {"tematica": "viajes", "nivel": "A1", "items": 32},
+  "a1-en-el-hostal": {"tematica": "ciudad", "nivel": "A1", "items": 32},
   "a1-en-la-plaza": {"tematica": "compras", "nivel": "A1", "items": 30},
   "a1-los-domingos-de-ciclovia": {"tematica": "ocio", "nivel": "A1", "items": 32},
   "a1-nos-vemos-el-sabado": {"tematica": "ocio", "nivel": "A1", "items": 28},

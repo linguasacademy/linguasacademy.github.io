@@ -15,7 +15,7 @@
   (window.PRACTICA = window.PRACTICA || {})["a1-en-el-hostal"] = {
     repasoTipo: "parejas",
     estilo: "libro",
-    tematica: "viajes",
+    tematica: "ciudad",
     objetivo: t("Al terminar, podrás presentarte y presentar a otra persona: quién es y de dónde es con «ser», dónde está y cómo está hoy con «estar».", "By the end, you'll be able to introduce yourself and someone else: who they are and where they are from with «ser», where they are and how they are today with «estar».", "Ao terminar, você conseguirá se apresentar e apresentar outra pessoa: quem é e de onde é com «ser», onde está e como está hoje com «estar»."),
     repaso: [
       t("ser: soy, eres, es, somos, son", "ser: I am, you are, he/she is, we are, they are", "ser: eu sou, você é, ele é, nós somos, eles são"),

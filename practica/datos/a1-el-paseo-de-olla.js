@@ -15,7 +15,7 @@
   (window.PRACTICA = window.PRACTICA || {})["a1-el-paseo-de-olla"] = {
     repasoTipo: "tarjetas",
     estilo: "libro",
-    tematica: "relatos",
+    tematica: "ocio",
     objetivo: t("Al terminar, podrás contar qué hiciste ayer o el fin de semana: adónde fuiste, qué hiciste, qué comiste y cómo estuvo.", "By the end, you'll be able to say what you did yesterday or at the weekend: where you went, what you did, what you ate and how it was.", "Ao terminar, você conseguirá contar o que fez ontem ou no fim de semana: aonde foi, o que fez, o que comeu e como foi."),
     repaso: [
       t("ir: fui, fuiste, fue, fuimos", "ir: I went, you went, he/she went, we went", "ir: eu fui, você foi, ele foi, nós fomos"),
