@@ -204,7 +204,7 @@
      La ruta de un nivel = los tableros de ese idioma, nivel y público, en el orden del mapa (primero las G, luego las S,
      por número). Un tablero nuevo sin código va al final, en el orden del catálogo: al publicar uno, añadir su código aquí. */
   var HERRAMIENTA = {
-    'a1-en-el-cafe': 'S2', 'a1-donde-esta-el-gato': 'G6', 'a1-donde-queda': 'S3', 'a1-en-la-plaza': 'S4',
+    'a1-en-el-cafe': 'S2', 'a1-donde-esta-el-gato': 'G6', 'a1-donde-queda': 'S3', 'a1-en-la-plaza': 'S4', 'a1-nos-vemos-el-sabado': 'S5',
     'a2-los-juegos-de-antes': 'G14', 'a2-este-bus-me-sirve': 'S10', 'a2-en-el-medico': 'S11',
     'b1-asi-se-prepara': 'G28', 'b1-la-entrevista': 'S19', 'b1-ya-supiste': 'S24',
     'b2-fue-de-chiripa': 'G34', 'b2-redes-a-debate': 'S26', 'b2-la-resena': 'S27',
