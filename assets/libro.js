@@ -512,31 +512,53 @@
       var W = z.clientWidth, H = z.clientHeight; if (!W || !H) return;
       var r = parseFloat(getComputedStyle(z).getPropertyValue('--r')) || (img.naturalWidth / img.naturalHeight) || (W / H);
       var dw = Math.max(W, H * r), dh = dw / r;
+      /* Auditoría 21-dic (4.2 y clases en vivo 3.3): ningún círculo puede quedar fuera de la foto.
+         1) Encuadre original (object-position del tablero). 2) Si deja círculos fuera, se corre lo justo.
+         3) Si ni así caben todos, la foto se achica lo justo para que entren todos sus círculos y el borde
+            que sobra se llena con la misma foto difuminada (nunca se oculta un círculo). */
+      if (img.dataset.op === undefined) img.dataset.op = img.style.objectPosition || '';
+      img.style.objectPosition = img.dataset.op;
+      ['position', 'left', 'top', 'width', 'height', 'maxWidth', 'maxHeight', 'objectFit', 'zIndex'].forEach(function (k) { img.style[k] = ''; });
+      var fondo = z.querySelector('img.pz-fondo'); if (fondo) fondo.style.display = 'none'; z.style.overflow = '';
       var op = getComputedStyle(img).objectPosition.split(' ');
       var px = (parseFloat(op[0]) || 50) / 100, py = (parseFloat(op[1] || op[0]) || 50) / 100;
-      var ox = (dw - W) * px, oy = (dh - H) * py;
-      /* Auditoría 21-dic (4.2): si el recorte deja fuera algún círculo, se corre el encuadre (solo lo necesario)
-         para que todos queden a la vista; si no caben todos, se deja como estaba. */
-      var xs = [], ys = [];
+      var ox = (dw - W) * px, oy = (dh - H) * py, m = 18;
+      var X = [], Y = [];
       z.querySelectorAll('.pto').forEach(function (b) {
         if (!b.dataset.x) { b.dataset.x = parseFloat(b.style.left); b.dataset.y = parseFloat(b.style.top); }
-        xs.push(b.dataset.x / 100 * dw); ys.push(b.dataset.y / 100 * dh);
+        X.push(b.dataset.x / 100); Y.push(b.dataset.y / 100);
       });
-      function encuadre(o, lo, hi, vis, tot) {
-        if (!lo.length || tot - vis < 1) return o;
-        var m = 18, cuenta = function (a) { return lo.filter(function (v) { return v >= a + m && v <= a + vis - m; }).length; };
-        var mejor = o, n0 = cuenta(o), nb = n0;
-        if (n0 === lo.length) return o;
-        lo.map(function (v) { return v - m; }).concat(lo.map(function (v) { return v + m - vis; })).forEach(function (c) {
-          var a = Math.min(Math.max(c, 0), tot - vis), n = cuenta(a);
-          if (n > nb || (n === nb && n > n0 && Math.abs(a - o) < Math.abs(mejor - o))) { nb = n; mejor = a; }
-        });
-        return mejor;
+      var dentro = function (o, f, d, vis) { return f.every(function (v) { return v * d - o >= m && v * d - o <= vis - m; }); };
+      function corre(o, f, d, vis) {
+        if (!f.length || dentro(o, f, d, vis)) return o;
+        var mn = Math.min.apply(null, f) * d - m, mx = Math.max.apply(null, f) * d + m;
+        if (mx - mn > vis) return null;
+        return Math.min(Math.max(Math.min(Math.max(o, mx - vis), mn), 0), Math.max(d - vis, 0));
       }
-      var ox2 = encuadre(ox, xs, 0, W, dw), oy2 = encuadre(oy, ys, 0, H, dh);
-      if (ox2 !== ox || oy2 !== oy) {
-        ox = ox2; oy = oy2;
-        img.style.objectPosition = (dw > W ? ox / (dw - W) * 100 : 50) + '% ' + (dh > H ? oy / (dh - H) * 100 : 50) + '%';
+      var ox2 = corre(ox, X, dw, W), oy2 = corre(oy, Y, dh, H);
+      if (ox2 !== null && oy2 !== null && dentro(ox2, X, dw, W) && dentro(oy2, Y, dh, H)) {
+        if (ox2 !== ox || oy2 !== oy) {
+          ox = ox2; oy = oy2;
+          img.style.objectPosition = (dw > W ? ox / (dw - W) * 100 : 50) + '% ' + (dh > H ? oy / (dh - H) * 100 : 50) + '%';
+        }
+      } else if (X.length) {
+        var sx = Math.max(Math.max.apply(null, X) - Math.min.apply(null, X), 0.01), sy = Math.max(Math.max.apply(null, Y) - Math.min.apply(null, Y), 0.01);
+        var dw2 = Math.min(dw, (W - 2 * m) / sx, (H - 2 * m) / sy * r), dh2 = dw2 / r;
+        var cx = (Math.max.apply(null, X) + Math.min.apply(null, X)) / 2, cy = (Math.max.apply(null, Y) + Math.min.apply(null, Y)) / 2;
+        ox = dw2 > W ? Math.min(Math.max(cx * dw2 - W / 2, 0), dw2 - W) : (dw2 - W) / 2;
+        oy = dh2 > H ? Math.min(Math.max(cy * dh2 - H / 2, 0), dh2 - H) : (dh2 - H) / 2;
+        dw = dw2; dh = dh2;
+        if (!fondo) {
+          fondo = document.createElement('img'); fondo.className = 'pz-fondo'; fondo.alt = ''; fondo.setAttribute('aria-hidden', 'true');
+          fondo.src = img.currentSrc || img.src;
+          fondo.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(16px) brightness(.85);transform:scale(1.08);z-index:0';
+          z.insertBefore(fondo, img);
+        }
+        fondo.style.display = '';
+        img.style.position = 'absolute'; img.style.left = (-ox) + 'px'; img.style.top = (-oy) + 'px';
+        img.style.width = dw + 'px'; img.style.height = dh + 'px'; img.style.maxWidth = 'none'; img.style.maxHeight = 'none';
+        img.style.objectFit = 'fill'; img.style.zIndex = '1';
+        z.style.overflow = 'hidden';
       }
       z.querySelectorAll('.pto, .rot').forEach(function (b) {
         if (!b.dataset.x) { b.dataset.x = parseFloat(b.style.left); b.dataset.y = parseFloat(b.style.top); }
@@ -661,25 +683,115 @@
   function nombrar() {
     const v = voz(), txt = e => (e ? e.textContent : '').replace(/\s+/g, ' ').trim();
     Dc.querySelectorAll('.pto').forEach(function (b) { b.setAttribute('aria-label', v.pal + ' ' + txt(b)); });
-    Dc.querySelectorAll('input.hueco, textarea').forEach(function (c) {
-      const ej = c.closest('.ej'), con = ej ? txt(ej.querySelector('.ej-t')).replace(/^\d+\s*/, '').replace(/[.\s]+$/, '') : '';
-      let fr = '';
-      if (c.matches('input')) {
-        const f = c.closest('.frase, li, p, td, label') || c.parentElement;
-        if (f && f !== ej) {
-          const k = f.cloneNode(true);
-          k.querySelectorAll('input, textarea').forEach(function (x) { x.replaceWith(' ___ '); });
-          fr = txt(k);
+    /* Clases en vivo 3.4: cada campo con su propio nombre (el rótulo que tiene al lado o la frase en que va);
+       la consigna del ejercicio queda como descripción (aria-describedby). */
+    let nid = 0;
+    DOB.forEach(function (d) {
+      const vistos = {};
+      const campos = Array.prototype.slice.call(d.querySelectorAll('input.hueco, textarea'));
+      campos.forEach(function (c) {
+        const ej = c.closest('.ej'), et = ej && ej.querySelector('.ej-t');
+        if (et) { if (!et.id) et.id = 'ejt' + (++nid); c.setAttribute('aria-describedby', et.id); }
+        let nom = '';
+        const prev = c.previousElementSibling;
+        if (prev && !prev.querySelector('input, textarea') && !prev.matches('input, textarea, br, .ej-t') && txt(prev).length < 80) nom = txt(prev);
+        if (!nom && c.matches('input')) {
+          const f = c.closest('.frase, li, p, td, label') || c.parentElement;
+          if (f && f !== ej && !f.classList.contains('ej')) {
+            const k = f.cloneNode(true), hs = k.querySelectorAll('input, textarea');
+            const pos = Array.prototype.indexOf.call(f.querySelectorAll('input, textarea'), c);
+            hs.forEach(function (x, n) { x.replaceWith(n === pos ? ' ___ ' : ' … '); });
+            nom = txt(k);
+            const h = nom.indexOf('___'); if (nom.length > 160 && h > 70) nom = '…' + nom.slice(h - 70, h + 80) + '…';
+          }
         }
-      }
-      const nom = [con, fr].filter(Boolean).join(': ') || c.getAttribute('placeholder') || v.esc;
-      c.setAttribute('aria-label', nom.slice(0, 240));
+        if (!nom) nom = (et ? txt(et).replace(/^\d+\s*/, '').replace(/[.\s]+$/, '') : '') || c.getAttribute('placeholder') || v.esc;
+        vistos[nom] = (vistos[nom] || 0) + 1;
+        c.setAttribute('aria-label', nom.slice(0, 200));
+        c.dataset.nom = nom;
+      });
+      campos.forEach(function (c) {
+        if (vistos[c.dataset.nom] > 1) {
+          const igual = campos.filter(function (x) { return x.dataset.nom === c.dataset.nom; });
+          c.setAttribute('aria-label', c.dataset.nom.slice(0, 190) + ' (' + (igual.indexOf(c) + 1) + ' ' + v.de + ' ' + igual.length + ')');
+        }
+      });
     });
   }
   Dc.addEventListener('libro:pintado', function () { requestAnimationFrame(nombrar); });
   Dc.addEventListener('libro:pintado', function () { requestAnimationFrame(colocarPuntos); });
   W.addEventListener('resize', colocarPuntos);
   W.addEventListener('load', colocarPuntos);
+  /* Auditoría 21-dic (4.3, Arley eligió «Solo en las páginas que caben»): en tablet horizontal
+     (1000–1199 px de ancho, más ancha que alta) cada doble va en dos columnas como en PC si cabe entera
+     y todos sus círculos se ven; si no, esa doble sigue con las páginas una debajo de otra.
+     Las reglas @media (max-width:1100px) se copian bajo html.apilar para poder aplicarlas doble por doble. */
+  const REG1100 = []; let dosListo = false;
+  function prepararDos() {
+    if (dosListo) return; dosListo = true;
+    const css = [];
+    const pref = s => s.split(',').map(function (x) {
+      x = x.trim();
+      if (/^html\b/.test(x)) return 'html.apilar' + x.slice(4);
+      return 'html.apilar ' + x;
+    }).join(',');
+    Array.prototype.forEach.call(document.styleSheets, function (sh) {
+      let rs; try { rs = sh.cssRules; } catch (e) { return; }
+      Array.prototype.forEach.call(rs || [], function (r) {
+        if (r.type !== 4 || !/max-width:\s*1100px/.test(r.conditionText || r.media.mediaText)) return;
+        if (/min-width|orientation|pointer/.test(r.media.mediaText)) return;
+        REG1100.push({ r: r, m: r.media.mediaText });
+        Array.prototype.forEach.call(r.cssRules, function (x) { if (x.selectorText) css.push(pref(x.selectorText) + '{' + x.style.cssText + '}'); });
+      });
+    });
+    const st = document.createElement('style'); st.id = 'apilar'; st.textContent = css.join('\n'); document.head.appendChild(st);
+  }
+  const tabletH = () => W.innerWidth >= 1000 && W.innerWidth < 1200 && W.innerWidth > W.innerHeight;
+  function dosColumnas() {
+    const h = document.documentElement;
+    if (!tabletH()) {
+      if (dosListo) REG1100.forEach(function (o) { if (o.r.media.mediaText !== o.m) o.r.media.mediaText = o.m; });
+      h.classList.remove('apilar'); return;
+    }
+    prepararDos();
+    REG1100.forEach(function (o) { if (o.r.media.mediaText !== 'not all') o.r.media.mediaText = 'not all'; });
+    h.classList.remove('apilar'); apretar(); colocarPuntos();
+    const d = DOB[estado.p]; if (!d) return;
+    const corta = Array.prototype.some.call(d.querySelectorAll('.pag'), function (p) { return p.scrollHeight > p.clientHeight + 2; });
+    const oculto = Array.prototype.some.call(d.querySelectorAll('.pto'), function (b) { return b.style.display === 'none'; });
+    if (corta || oculto) { h.classList.add('apilar'); apretar(); colocarPuntos(); }
+  }
+  Dc.addEventListener('libro:pintado', function () { requestAnimationFrame(function () { requestAnimationFrame(dosColumnas); }); });
+  W.addEventListener('resize', dosColumnas);
+  W.addEventListener('load', dosColumnas);
+  /* Clases en vivo 7.1–7.2 (tablet y celular, páginas una debajo de otra) */
+  function franja() {
+    const h = document.documentElement;
+    const vis = e => { if (!e) return false; const c = getComputedStyle(e); return c.display !== 'none' && c.visibility !== 'hidden' && c.position === 'fixed'; };
+    h.classList.toggle('con-franja', vis(bA) || vis(bS));
+    const ch = document.getElementById('vivoChip');
+    h.style.setProperty('--reserva', (vis(ch) && ch.offsetHeight ? ch.offsetHeight + 24 : 16) + 'px');
+  }
+  let pVista = -1;
+  Dc.addEventListener('libro:pintado', function (e) {
+    requestAnimationFrame(franja);
+    const p = e.detail ? e.detail.p : estado.p;
+    if (p !== pVista) { /* página nueva (también la que pasa el profe): se empieza arriba */
+      if (pVista !== -1 && document.documentElement.scrollHeight > W.innerHeight + 2) W.scrollTo(0, 0);
+      pVista = p;
+    }
+  });
+  W.addEventListener('resize', franja);
+  W.setInterval(function () { if (W.innerWidth <= 1100) franja(); }, 1500);
+  /* el teclado no tapa el campo: al enfocar, si queda bajo el teclado o la franja, se centra */
+  mesa.addEventListener('focusin', function (e) {
+    const c = e.target; if (!c.matches || !c.matches('input, textarea') || W.innerWidth > 1100) return;
+    setTimeout(function () {
+      const alto = W.visualViewport ? W.visualViewport.height : W.innerHeight;
+      const r = c.getBoundingClientRect();
+      if (r.bottom > alto - 90 || r.top < 50) c.scrollIntoView({ block: 'center' });
+    }, 350);
+  });
   pintar();
   conectar();
   W.LIBRO_MOTOR = { ir, ponLengua, estado: () => estado, rol: () => VIVO.rol,

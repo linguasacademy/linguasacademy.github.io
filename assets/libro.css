@@ -208,10 +208,13 @@ body{background:#F2F7FC}
 .doble{box-shadow:0 1px 2px rgba(16,42,67,.06),0 18px 40px -24px rgba(16,42,67,.3)}
 /* Auditoría 21-dic (4.4): hasta 1100 px las flechas y el aviso de la sala van fijos abajo; una franja lisa detrás de ellos
    evita que una flecha quede encima de una respuesta (lo de abajo se ve al desplazar), y scroll-padding deja el campo
-   activo por encima de la franja cuando sale el teclado. En PC nada cambia. */
+   activo por encima de la franja cuando sale el teclado. En PC nada cambia.
+   Clases en vivo 7.1: la franja solo cuando las flechas se ven (profe); si no, se reserva solo el alto del aviso de la sala (--reserva, libro.js). */
 @media (max-width:1100px){
- html{scroll-padding-bottom:84px}
- body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:72px;background:#f4f8fc;border-top:1px solid #e3e9f0;z-index:4}
+ html{scroll-padding-bottom:var(--reserva,16px)}
+ html.con-franja{scroll-padding-bottom:84px}
+ html:not(.con-franja) body #mesa{padding-bottom:var(--reserva,16px)}
+ html.con-franja body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:72px;background:#f4f8fc;border-top:1px solid #e3e9f0;z-index:4}
  .flecha{z-index:5}
  #vivoChip{left:62px!important;max-width:calc(100vw - 124px)!important;flex-wrap:nowrap!important}
  #vivoChip>a,#vivoChip>.txt{min-width:0}
