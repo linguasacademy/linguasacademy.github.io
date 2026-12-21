@@ -72,6 +72,17 @@
       if (oyentes.indexOf(o) < 0) return;
       if (!r.ok) { oyentes.splice(oyentes.indexOf(o), 1); if (o.fnErr) o.fnErr(denegado()); return; }
       var j = JSON.stringify(r.val == null ? null : r.val);
+      if (o.ev === 'child_added' || o.ev === 'child_changed') {
+        /* como el SDK real: un aviso por hijo nuevo (child_added, también los que ya estaban) o cambiado (child_changed) */
+        if (j === o.ultimo) return; o.ultimo = j;
+        var v = r.val && typeof r.val === 'object' ? r.val : {}, antes = o.hijos, ahora = {};
+        Object.keys(v).forEach(function (k) { ahora[k] = JSON.stringify(v[k]); });
+        o.hijos = ahora;
+        Object.keys(ahora).forEach(function (k) {
+          if (o.ev === 'child_added' ? !(antes && k in antes) : (antes && k in antes && antes[k] !== ahora[k])) o.fn(snap(o.ruta + '/' + k, v[k]));
+        });
+        return;
+      }
       if (j !== o.ultimo) { o.ultimo = j; o.fn(snap(o.ruta, r.val)); }
     });
   }
@@ -99,7 +110,7 @@
       },
       on: function (ev, fn, fnErr) {
         if (ruta === '.info/connected') { oyentesCon.push(fn); setTimeout(function () { if (oyentesCon.indexOf(fn) >= 0) fn(snap(ruta, conectado)); }, 0); return fn; }
-        var o = { ruta: ruta, fn: fn, fnErr: fnErr, ultimo: undefined }; oyentes.push(o); refrescar(o); return fn; },
+        var o = { ruta: ruta, ev: ev, fn: fn, fnErr: fnErr, ultimo: undefined }; oyentes.push(o); refrescar(o); return fn; },
       off: function (ev, fn) { if (ruta === '.info/connected') { var k = oyentesCon.indexOf(fn); if (k >= 0) oyentesCon.splice(k, 1); return; } for (var i = oyentes.length - 1; i >= 0; i--) if (oyentes[i].ruta === ruta && (!fn || oyentes[i].fn === fn)) oyentes.splice(i, 1); },
       set: function (v) { return escribir([{ ruta: ruta, val: v }]); },
       remove: function () { return escribir([{ ruta: ruta, val: null }]); },

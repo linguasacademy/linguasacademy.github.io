@@ -68,14 +68,16 @@
       const j = mem.get(k0);
       let o; try { o = JSON.parse(j); } catch (e) { continue; }
       if (!o || typeof o !== 'object') continue;
-      for (const k of ['pantalla', 'seccion', 'paso', 'pagina', 'slide', 'actual']) {
+      /* los tableros de libro (libro.js) guardan la doble página en «p»; solo se lee en su documento de sesión */
+      const claves = k0 === 'sesion~estado' ? ['p', 'pantalla', 'seccion', 'paso', 'pagina', 'slide', 'actual'] : ['pantalla', 'seccion', 'paso', 'pagina', 'slide', 'actual'];
+      for (const k of claves) {
         if (Number.isInteger(o[k]) && o[k] >= 0 && o[k] < 1000) { paso = o[k] + 1; break; }
       }
       if (paso) break;
     }
     if (!paso) return {};
     let de = 0;
-    for (const sel of ['#indice button', '#contenido > section', '[data-seccion]']) {
+    for (const sel of ['#mesa > section.doble', '#indice button', '#contenido > section', '[data-seccion]']) {
       try { de = document.querySelectorAll(sel).length; } catch (e) { de = 0; }
       if (de > 1) break;
     }

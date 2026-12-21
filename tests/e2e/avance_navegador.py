@@ -40,8 +40,17 @@ CLAVE = os.urandom(32)
 DOC = "sesion~estado"
 
 
-def html(con_vivo: bool) -> bytes:
+def html(con_vivo: bool, libro: bool = False) -> bytes:
     vivo = '<script src="vivo.js"></script>' if con_vivo else ''
+    if libro:   # como libro.js: dobles páginas en #mesa y el estado {p, ...} en sesion/estado
+        return ('<!doctype html><html lang="es"><head><title>Mucho gusto</title></head><body><div id="mesa">'
+                + '<section class="doble"><p>d</p></section>' * 6 +
+                '</div><span id="pantalla">0</span><button id="sig" type="button">Siguiente</button><span id="guard"></span>' + vivo +
+                '<script>let db=null,estado={p:0,l:0};const P=document.getElementById("pantalla");const pinta=()=>{P.textContent=estado.p;};'
+                'document.getElementById("sig").onclick=()=>{estado.p++;pinta();if(db)db.doc("sesion/estado").set(estado);};'
+                '(async()=>{try{db=window.claude&&window.claude.use?await window.claude.use("db"):null;}catch(e){db=null;}'
+                'document.getElementById("guard").textContent=db?"guarda":"local";})();'
+                '</script></body></html>').encode()
     return ('<!doctype html><html lang="es"><head><title>Mucho gusto</title></head><body><div id="app"><main id="escena"><div id="lamina">'
             '<h1 id="tablero-ok">Mucho gusto</h1><p>Pantalla <span id="pantalla">0</span></p>'
             '<button id="sig" type="button">Siguiente</button><span id="guard"></span>'
@@ -55,9 +64,9 @@ def html(con_vivo: bool) -> bytes:
             '</script></body></html>').encode()
 
 
-def abrir(browser, base, consulta="", con_vivo=True):
+def abrir(browser, base, consulta="", con_vivo=True, libro=False):
     ctx = tn.contexto(browser, base, usuario=tn.PROFE)
-    cuerpo = html(con_vivo)
+    cuerpo = html(con_vivo, libro)
 
     def binario(r):
         iv = os.urandom(12)
@@ -95,7 +104,8 @@ def semilla(base):
         "admins": {},
         "profes": {"profe1": {"nombre": "Ana Profe", "correo": "ana@ejemplo.co", "estado": "aprobado"}},
         "claves": {TABLERO: base64.urlsafe_b64encode(CLAVE).decode().rstrip("=")},
-        "alumnos": {"profe1": {"est1": {"nombre": "Valentina Ríos", "unido": 1764000000000}}}}})
+        "alumnos": {"profe1": {"est1": {"nombre": "Valentina Ríos", "unido": 1764000000000},
+                               "est2": {"nombre": "Mateo Gil", "unido": 1764000000000}}}}})
 
 
 def desplegar(page):
@@ -110,7 +120,7 @@ def main() -> int:
     proc, base = tn.servidor()
     try:
         with sync_playwright() as p:
-            b = p.chromium.launch()
+            b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
             semilla(base)
 
             # 1 · sin ?con= nada se guarda a nombre de nadie; tampoco hay botón «Estudiante»
@@ -210,6 +220,15 @@ def main() -> int:
             expect(clase.get_by_role("link", name="Continuar")).to_have_attribute("href", TABLERO + ".html?con=est1")
             page.set_viewport_size({"width": 390, "height": 844})
             tn.sin_desborde(page, "ficha 390")
+            ctx.close()
+
+            # 8 · tablero de libro (libro.js): el paso sale de «p» y el total de las dobles páginas
+            ctx, page, errores = abrir(b, base, "?con=est2", libro=True)
+            page.click("#sig"); page.click("#sig")
+            esperar(lambda: (avance(base).get("est2") or {}).get(TABLERO, {}).get("paso") == 3, "paso 3 del libro")
+            t = avance(base)["est2"][TABLERO]
+            assert t["de"] == 6, t   # doble 2 (desde 0) de las 6 dobles
+            assert not errores, errores
             ctx.close()
             b.close()
     finally:
