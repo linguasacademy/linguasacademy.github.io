@@ -90,7 +90,11 @@
     'Reconectando…': ['Reconnecting…', 'Reconectando…'],
     'Cambios pendientes': ['Changes pending', 'Alterações pendentes'],
     'Sin conexión': ['Offline', 'Sem conexão'],
-    'Clase finalizada': ['Class ended', 'Aula encerrada']
+    'Clase finalizada': ['Class ended', 'Aula encerrada'],
+    'Conectado': ['Connected', 'Conectado'],
+    'Sincronizando el tablero…': ['Syncing the board…', 'Sincronizando o quadro…'],
+    'Guardando tus respuestas…': ['Saving your answers…', 'Salvando suas respostas…'],
+    'La clase ha terminado': ['The class has ended', 'A aula terminou']
   };
   const trad = es => (LENGUA && TRAD[es] && TRAD[es][LENGUA === 'en' ? 0 : 1]) || '';
   const bi = es => { const t = trad(es); return t ? es + ' / ' + t : es; };
@@ -103,23 +107,31 @@
   /* Auditoría 3 (AUD3-11): estado de la conexión, discreto, sin tocar el diseño del tablero.
      Sincronizado (punto verde, sin texto) · Reconectando… · Cambios pendientes · Sin conexión · Clase finalizada.
      El profe lo ve dentro de su barra (plegada: el color del punto del botón); el estudiante, un punto en la esquina. */
-  const RED = { activa: false, con: false, estuvo: false, caido: false, pend: 0, tPend: null, pendVisible: false };
-  const RED_TXT = { ok: 'Sincronizado', reco: 'Reconectando…', pend: 'Cambios pendientes', sin: 'Sin conexión', fin: 'Clase finalizada' };
+  /* Auditoría de acceso y clases en vivo (3.2): «Sincronizado» no se muestra antes de tener el tablero al día
+     (estado «prep» hasta que libro.js avisa libro:listo); una caída de la conexión de menos de 2 s no cambia el
+     aviso; el estudiante lee mensajes de estudiante («Conectado», «Guardando tus respuestas…», «La clase ha terminado»). */
+  const RED = { activa: false, con: false, estuvo: false, caido: false, pend: 0, tPend: null, pendVisible: false, listo: false, cayoEn: 0, tReco: null };
+  const TOLERA_RED = 2000;
+  const RED_TXT = { prep: 'Sincronizando el tablero…', ok: 'Sincronizado', reco: 'Reconectando…', pend: 'Cambios pendientes', sin: 'Sin conexión', fin: 'Clase finalizada' };
+  const RED_TXT_EST = { ok: 'Conectado', pend: 'Guardando tus respuestas…', fin: 'La clase ha terminado' };
+  const tableroListo = () => RED.listo || window.LIBRO_LISTO === true || typeof document === 'undefined' || !document.querySelector || !document.querySelector('#mesa .doble');
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('libro:listo', () => { RED.listo = true; pintaRed(); });
   function estadoRed() {
     if (CERRADA) return 'fin';
     const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
     if (RED.caido || (offline && RED.estuvo)) return 'sin';
-    if (RED.estuvo && !RED.con) return 'reco';
+    if (RED.estuvo && !RED.con && Date.now() - RED.cayoEn < TOLERA_RED) return tableroListo() ? (RED.pendVisible ? 'pend' : 'ok') : 'prep';
     if (!RED.con) return 'reco';
+    if (!tableroListo()) return 'prep';
     if (RED.pendVisible) return 'pend';
     return 'ok';
   }
   function pintaRed() {
     if (!RED.activa || typeof document === 'undefined' || !document.body) return;
     const e = estadoRed(), profe = window.LA_PROFE === true && !pareceAlumno();
-    const texto = profe ? RED_TXT[e] : bi(RED_TXT[e]);
+    const texto = profe ? RED_TXT[e] : bi(RED_TXT_EST[e] || RED_TXT[e]);
     const chipEl = document.getElementById('vivoChip');
-    if (chipEl) { ['ok', 'reco', 'pend', 'sin', 'fin'].forEach(k => chipEl.classList.toggle('red-' + k, k === e)); }
+    if (chipEl) { ['prep', 'ok', 'reco', 'pend', 'sin', 'fin'].forEach(k => chipEl.classList.toggle('red-' + k, k === e)); }
     document.querySelectorAll('[data-red]').forEach(el => {
       el.className = 'red red--' + e; el.setAttribute('data-estado', e);
       el.innerHTML = '<i aria-hidden="true"></i><span>' + texto.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m])) + '</span>';
@@ -346,8 +358,10 @@
     if (evPr && evPr.catch) evPr.catch(() => {});   /* el error ya lo atiende onEvErr (sala cerrada o vencida) */
     escucha(S.db.ref('.info/connected'), 'value', s => {
       if (!s.val() || CERRADA) return;
-      yo.onDisconnect().remove(); miEv.onDisconnect().remove();
-      if (ultimo) yo.set(empaqueta()).catch(() => {});
+      /* 6.2: como recomienda Firebase, primero se deja preparada la salida y después se marca la presencia */
+      const marca = () => { if (ultimo && !CERRADA) yo.set(empaqueta()).catch(() => {}); };
+      miEv.onDisconnect().remove();
+      Promise.resolve(yo.onDisconnect().remove()).then(marca, marca);
     });
     return {
       presence(d) {
@@ -484,10 +498,10 @@
   /* AUD3-11: indicador de conexión (punto + texto corto; sincronizado = solo el punto) */
   .red{display:inline-flex;align-items:center;gap:5px;font:600 12px/1 system-ui,'Segoe UI',sans-serif;vertical-align:middle}
   .red i{width:8px;height:8px;border-radius:50%;background:#3FCB7E;flex:none}
-  .red--reco i,.red--pend i{background:#F4B51E}.red--sin i{background:#E5533D}.red--fin i{background:#9AA3B2}
+  .red--reco i,.red--pend i,.red--prep i{background:#F4B51E}.red--sin i{background:#E5533D}.red--fin i{background:#9AA3B2}
   #vivoChip .red{margin-left:6px;opacity:.9}
   #vivoChip .red--ok span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-  #vivoChip.plegado.red-reco .x::after,#vivoChip.plegado.red-pend .x::after{background:#F4B51E}
+  #vivoChip.plegado.red-reco .x::after,#vivoChip.plegado.red-pend .x::after,#vivoChip.plegado.red-prep .x::after{background:#F4B51E}
   #vivoChip.plegado.red-sin .x::after{background:#E5533D}
   #vivoRed{position:fixed;left:10px;bottom:10px;z-index:18;background:#12303Acc;color:#fff;border-radius:999px;padding:5px 9px;box-shadow:0 2px 8px #0003;pointer-events:none}
   #vivoRed.red--ok{padding:5px;opacity:.75}
@@ -705,9 +719,19 @@
     /* 3 · conexión: aviso si se cae a mitad de clase y cuando vuelve */
     let estuvo = false, caido = false, tCaida = null;
     RED.activa = true; pintaRed();
+    /* 6.2: al volver a la pestaña, despertar el equipo o recuperar la red, si la conexión quedó dormida se reactiva;
+       si el navegador devuelve la página congelada (bfcache), se recarga: «Preparando tu clase…» evita el salto */
+    const despierta = () => { if (!CERRADA && !RED.con) { try { S.db.goOnline(); } catch (e) {} } };
+    if (typeof window.addEventListener === 'function') {
+      window.addEventListener('online', despierta);
+      window.addEventListener('pageshow', e => { if (e.persisted && !CERRADA) location.reload(); });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') despierta(); });
+    }
+    setTimeout(() => { if (!RED.listo) { RED.listo = true; pintaRed(); } }, 12000);   /* por si el tablero nunca avisa */
     if (typeof window.addEventListener === 'function') { window.addEventListener('online', pintaRed); window.addEventListener('offline', pintaRed); }
     escucha(S.db.ref('.info/connected'), 'value', s => {
       if (CERRADA) return;
+      if (RED.con && !s.val()) { RED.cayoEn = Date.now(); clearTimeout(RED.tReco); RED.tReco = setTimeout(pintaRed, TOLERA_RED + 50); }
       RED.con = !!s.val();
       if (s.val()) {
         clearTimeout(tCaida); tCaida = null;

@@ -95,6 +95,7 @@
     conectado = !!on;
     oyentesCon.slice().forEach(function (f) { f(snap('.info/connected', conectado)); });
     if (conectado && !lento) { var l = enEspera; enEspera = []; l.forEach(function (f) { f(); }); }
+    if (conectado) oyentes.slice().forEach(refrescar);   /* al volver, los oyentes reciben el estado actual */
   };
   function escribir(ops) {
     if (!conectado || lento) return new Promise(function (ok) { enEspera.push(ok); }).then(function () { return escribir(ops); });
@@ -119,7 +120,8 @@
     };
   }
   var es = new EventSource(API + 'eventos');
-  es.onmessage = function () { oyentes.slice().forEach(refrescar); };
+  /* sin conexión no llegan cambios (como en el SDK real): auditoría de acceso 6.1/6.2 */
+  es.onmessage = function () { if (conectado) oyentes.slice().forEach(refrescar); };
 
   var db = { ref: ref, goOnline: function () {}, goOffline: function () {} };
   function App(nombre) { this.name = nombre || '[DEFAULT]'; this.options = {}; }

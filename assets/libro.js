@@ -54,6 +54,48 @@
   let db = null, aplicando = false;
   const VIVO = { rol: 'solo', sid: uid(), room: null };
 
+  /* Auditoría de acceso y clases en vivo (3.1): con sala, el tablero no se muestra hasta tener el estado de la
+     clase (página, lengua, reinicios) y el registro de la página activa (respuestas). Mientras, queda la pantalla
+     «Preparando tu clase…» (la pone abrir.js al descifrar; si no, aquí). Así nadie ve un instante la página 1
+     antes de la del profe. Si algo no responde en 10 s, se muestra lo que haya y la sala sigue sincronizando. */
+  const EN_SALA = /[?&]sala=[0-9A-Za-z]/.test(location.search);
+  let prepHecha = !EN_SALA, llegoEstado = false;
+  const PREP_TXT = { es: 'Preparando tu clase…', en: 'Preparing your class…', pt: 'Preparando sua aula…' };
+  function ponPrep() {
+    if (prepHecha) return;
+    Dc.documentElement.classList.add('lb-prep');
+    if (!$('#lbPrepCss')) {
+      const st = Dc.createElement('style'); st.id = 'lbPrepCss';
+      st.textContent = 'html.lb-prep #mesa,html.lb-prep #barra{visibility:hidden}' +
+        '#lbPrep{position:fixed;inset:0;z-index:40;display:grid;place-items:center;align-content:center;gap:16px;background:#F2F7FC;color:#102A43;font:400 17px/1.55 system-ui,sans-serif;text-align:center;padding:24px}' +
+        '#lbPrep img{width:56px;height:56px}#lbPrep p{margin:0}html:not(.lb-prep) #lbPrep{display:none}';
+      Dc.head.appendChild(st);
+    }
+    if (!$('#lbPrep')) {
+      let nl = ''; try { nl = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase(); } catch (e) {}
+      const otra = nl.startsWith('pt') ? PREP_TXT.pt : nl.startsWith('en') ? PREP_TXT.en : '';
+      const d = Dc.createElement('div'); d.id = 'lbPrep'; d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
+      d.innerHTML = '<img src="assets/logo/logo-carga.svg?v=1" alt=""><p></p>';
+      d.querySelector('p').textContent = PREP_TXT.es + (otra ? ' / ' + otra : '');
+      Dc.body.appendChild(d);
+    }
+  }
+  function quizaListo(forzar) {
+    if (prepHecha) return;
+    if (!forzar) {
+      if (db && !llegoEstado) return;
+      if (db && VIVO.rol !== 'solo') { const T = TAB[clave().f]; if (!T || !T.listo) return; }
+    }
+    prepHecha = true;
+    Dc.documentElement.classList.remove('lb-prep');
+    const d = $('#lbPrep'); if (d) d.remove();
+    W.LIBRO_LISTO = true;
+    Dc.dispatchEvent(new CustomEvent('libro:listo', { detail: { p: estado.p, l: estado.l } }));
+    requestAnimationFrame(() => W.dispatchEvent(new Event('resize')));
+  }
+  ponPrep();
+  if (!prepHecha) setTimeout(() => quizaListo(true), 10000);
+
   function pintar() {
     if (!(estado.p >= 0 && estado.p < DOB.length)) estado.p = 0;
     DOB.forEach((d, k) => d.classList.toggle('activa', k === estado.p));
@@ -192,23 +234,93 @@
     if (eco) { el.classList.add('eco'); setTimeout(() => el.classList.remove('eco'), 900); }
     el.click();
   }
+  /* Auditoría de acceso y clases en vivo (6.1 y 6.2): ninguna acción se pierde en silencio.
+     · Estudiante: guarda sus acciones hasta que el profe las acusa (presence.ack[sid]); no se recortan a las
+       últimas 20. Al escribir, la entrada pendiente del mismo campo se reemplaza por la nueva (vale el texto final)
+       y la cola que va en la presencia cabe en el límite de las reglas (4096 caracteres).
+     · Profe: procesa la cola de cada estudiante en orden y no da por vista una acción hasta aplicarla; si aún no
+       tiene el registro de esa página, espera (antes la saltaba). Lo que ya está en el registro no se repite.
+     · El registro guarda solo el último valor de cada campo escrito seguido (cabe en 64 KB aunque se escriba mucho).
+     · Si al estudiante le falta un tramo (volvió de una suspensión o de una caída), trae del registro solo lo que
+       le falta, sin rehacer la página ni pisar lo que él escribió y aún no llega al profe.
+     · Al volver a la pestaña, al despertar el equipo o al recuperar la red se revisa el estado de la clase. */
+  const LIM_COLA = 3300;
+  const tam = x => JSON.stringify(x).length;
+  const campo = p => (typeof p === 'string' && p.startsWith('I:')) ? p.slice(0, p.indexOf('\u0001')) : null;
+  const mismoCampo = (a, b) => !!a && !!b && a.k === b.k && campo(a.p) !== null && campo(a.p) === campo(b.p);
+  /* lo más nuevo que cabe (cola del profe: lo que falte se trae del registro) */
+  function ultimos(cola, lim) { let n = 0, i = cola.length; while (i > 0) { const t = tam(cola[i - 1]) + 1; if (n + t > lim) break; n += t; i--; } return cola.slice(i); }
+  /* lo más viejo que cabe (cola del estudiante: el profe la procesa en orden) */
+  function primeros(cola, lim) { let n = 0, i = 0; while (i < cola.length) { const t = tam(cola[i]) + 1; if (n + t > lim) break; n += t; i++; } return cola.slice(0, i); }
+  function anota(T, x) {
+    const u = T.log[T.log.length - 1];
+    if (u && u.o === x.o && campo(u.p) !== null && campo(u.p) === campo(x.p)) T.log[T.log.length - 1] = x; else T.log.push(x);
+  }
+  const llave = i => 'p' + i + '|' + estado.ep + '.' + (estado.rein[i] || 0);
+  let ACK = {}, ackE = 0, ackProfe = false;
+  /* mi entrada pendiente para este campo pisaría lo que llega de otro: se espera a que el profe aplique la mía */
+  const pisaPendiente = (f, p) => campo(p) !== null && colaE.some(c => c.s > ackE && mismoCampo(c, { k: f, p }));
+
+  /* el profe acusa una acción del estudiante solo cuando ya quedó escrita en el registro de la página: si el profe
+     recarga antes de que se escriba, el estudiante aún la tiene y se la vuelve a mandar */
+  const PEND = {};   /* f → [{ o, s }] aplicadas y aún sin escribir */
+  let presentes = [];
+  function calcAck() {
+    const ack = {};
+    for (const sid of presentes) {
+      let a = visto[sid] || 0;
+      for (const f in PEND) for (const x of PEND[f]) if (x.o === sid && x.s - 1 < a) a = x.s - 1;
+      ack[sid] = a;
+    }
+    const cambio = JSON.stringify(ack) !== JSON.stringify(ACK); ACK = ack; return cambio;
+  }
   const _logT = {};
-  const escribeLog = f => { delete _logT[f]; const T = TAB[f]; if (T && db) db.doc(docLog(f)).set({ acts: T.log.slice(-800) }).catch(() => {}); };
+  const escribeLog = f => {
+    delete _logT[f]; const T = TAB[f]; if (!T || !db) return;
+    const cubre = (PEND[f] || []).slice();
+    Promise.resolve(db.doc(docLog(f)).set({ acts: T.log.slice(-800) })).then(() => {
+      if (!cubre.length || !PEND[f]) return;
+      PEND[f] = PEND[f].filter(x => !cubre.includes(x));
+      if (calcAck()) presencia();
+    }, () => { if (TAB[f] === T && !_logT[f]) _logT[f] = setTimeout(() => escribeLog(f), 2000); });
+  };
   function guardaLog(f) {
     if (!db) return; clearTimeout(_logT[f]);
     _logT[f] = setTimeout(() => escribeLog(f), 300);
   }
   /* Auditoría integral (8.4): si el profe recarga o cierra justo después de una respuesta, el registro
-     pendiente se escribe ya, en vez de perderse con la espera de 300 ms */
-  W.addEventListener('pagehide', () => { for (const f in _logT) { clearTimeout(_logT[f]); escribeLog(f); } });
+     pendiente se escribe ya, en vez de perderse con la espera de 300 ms. El estudiante guarda en la pestaña su
+     identidad y lo que aún no ha acusado el profe, para retomarlo al recargar. */
+  const GK = 'la-vivo-pend:' + ((location.search.match(/[?&]sala=([0-9A-Za-z]+)/) || [])[1] || '');
+  W.addEventListener('pagehide', () => {
+    for (const f in _logT) { clearTimeout(_logT[f]); escribeLog(f); }
+    if (VIVO.rol === 'alumno') { try { sessionStorage.setItem(GK, JSON.stringify({ sid: VIVO.sid, s: miSeq, cola: colaE.filter(e => e.s > ackE) })); } catch (e) {} }
+  });
+  function retomarPendientes() {
+    let g = null; try { g = JSON.parse(sessionStorage.getItem(GK) || 'null'); sessionStorage.removeItem(GK); } catch (e) {}
+    if (!g || typeof g.sid !== 'string' || !/^[a-z0-9]{4,12}$/.test(g.sid)) return;
+    VIVO.sid = g.sid; miSeq = Math.max(miSeq, +g.s || 0);
+    colaE = (Array.isArray(g.cola) ? g.cola : []).filter(e => e && +e.s > 0 && typeof e.k === 'string' && typeof e.p === 'string');
+  }
   function enviar(f, p) {
     const T = TAB[f]; if (!T) return;
-    if (VIVO.rol === 'profe') { const e = { g: ++T.g, p, o: 'P' }; T.log.push(e); colaP.push(Object.assign({ k: f }, e)); colaP = colaP.slice(-20); presencia(); guardaLog(f); }
-    else if (VIVO.rol === 'alumno') { colaE.push({ s: ++miSeq, k: f, p }); colaE = colaE.slice(-20); presencia(); }
+    if (VIVO.rol === 'profe') {
+      const e = { g: ++T.g, p, o: 'P' }; anota(T, e); colaP.push(Object.assign({ k: f }, e)); colaP = colaP.slice(-20); presencia(); guardaLog(f);
+    } else if (VIVO.rol === 'alumno') {
+      const e = { s: ++miSeq, k: f, p };
+      if (tam(e) > LIM_COLA) return;   /* un texto de más de ~3.000 caracteres no cabe en la presencia: queda solo en esta pantalla */
+      const u = colaE[colaE.length - 1];
+      if (u && u.s > ackE && mismoCampo(u, e)) colaE[colaE.length - 1] = e; else colaE.push(e);
+      if (!ackProfe) colaE = colaE.slice(-20);          /* profe con una versión anterior (sin acuses): como antes */
+      else if (colaE.length > 400) colaE = colaE.slice(-400);
+      presencia();
+    }
   }
   function presencia() {
     const r = VIVO.room; if (!r) return;
-    const d = VIVO.rol === 'profe' ? { rol: 'P', cola: colaP } : { rol: 'E', sid: VIVO.sid, k: clave().f, cola: colaE };
+    let d;
+    if (VIVO.rol === 'profe') { const ack = Object.assign({}, ACK); d = { rol: 'P', ack, cola: ultimos(colaP, LIM_COLA - tam(ack)) }; }
+    else d = { rol: 'E', sid: VIVO.sid, k: clave().f, cola: primeros(colaE.filter(e => e.s > ackE), LIM_COLA) };
     r.presence(d).catch(() => {});
   }
   /* la doble visible tiene su registro: al llegar a ella se repite lo que ya pasó */
@@ -224,56 +336,120 @@
     const T = TAB[f]; let acts = [];
     try { const s = await db.doc(docLog(f)).get(); if (s.exists) acts = (s.data() || {}).acts || []; } catch (e) {}
     if (TAB[f] !== T) return;
-    for (const a of acts) { aplicar(f, a.p, false); T.g = a.g; }
+    for (const a of acts) { aplicar(f, a.p, false); T.g = Math.max(T.g, +a.g || 0); }
     T.log = acts.slice(); T.listo = true;
+    /* lo mío que aún no está en el registro (p. ej. escrito justo antes de recargar) vuelve a la pantalla */
+    if (VIVO.rol === 'alumno') for (const c of colaE) if (c.k === f && c.s > ackE && !acts.some(a => a.o === VIVO.sid && +a.s === c.s)) aplicar(f, c.p, false);
     VIVO.rol === 'profe' ? leerAlumnos() : leerProfe();
+    quizaListo();
   }
+  const viejo = new Set();
   function leerAlumnos() {
-    const r = VIVO.room; if (!r) return; let n = 0, cambio = false; const act = clave().f;
-    const Tact = TAB[act];
+    const r = VIVO.room; if (!r) return; let n = 0, cambio = false; const ids = [];
     for (const p of r.peers()) {
       const pr = p.presence || {}; if (p.isMe || pr.rol !== 'E') continue; n++;
-      const cola = Array.isArray(pr.cola) ? pr.cola : [], sid = String(pr.sid || p.peer);
-      if (!(sid in visto)) {
-        /* Auditoría integral (8.4): al conocer a un estudiante (o al volver tras recargar), lo que ya está en el
-           registro de la página no se repite y lo que quedó fuera de él (p. ej. una respuesta justo antes de que
-           el profe recargara) se aplica. Registros viejos sin «s»: como antes, se toma lo de su cola por visto. */
-        if (!Tact || !Tact.listo) continue;
-        const suyos = Tact.log.filter(x => x.o === sid);
-        visto[sid] = suyos.some(x => !(+x.s > 0))
-          ? cola.reduce((m, e) => Math.max(m, +e.s || 0), 0)
-          : suyos.reduce((m, x) => Math.max(m, +x.s), 0);
-      }
+      const sid = String(pr.sid || p.peer);
+      const cola = (Array.isArray(pr.cola) ? pr.cola : [])
+        .filter(e => e && +e.s > 0 && typeof e.k === 'string' && typeof e.p === 'string').sort((a, b) => a.s - b.s);
+      if (!(sid in visto)) visto[sid] = 0;
+      /* hasta tener el estado de la clase (página, vuelta y reinicios) no se puede saber a qué página va cada acción */
+      if (!llegoEstado) { ids.push(sid); continue; }
       for (const e of cola) {
-        if (!(+e.s > visto[sid])) continue; visto[sid] = +e.s;
-        const T = TAB[e.k]; if (!T || !T.listo || e.k !== act || typeof e.p !== 'string') continue;
-        aplicar(e.k, e.p, true); const x = { g: ++T.g, p: e.p, o: sid, s: +e.s }; T.log.push(x); colaP.push(Object.assign({ k: e.k }, x)); cambio = true; guardaLog(e.k);
+        if (!(+e.s > visto[sid])) continue;
+        const i = +e.k.slice(1, e.k.indexOf('|'));
+        if (!(i >= 0 && i < DOB.length) || e.k !== llave(i)) { visto[sid] = +e.s; continue; }   /* página ya reiniciada: no vale */
+        let T = TAB[e.k];
+        if (!T) { TAB[e.k] = T = { g: 0, log: [], listo: false }; cargarLog(e.k); }
+        if (!T.listo) break;   /* se espera el registro de esa página: nada se salta */
+        if (!viejo.has(sid)) {
+          viejo.add(sid);
+          /* registros de antes del 21-dic sin «s»: lo de su cola se toma por visto, como antes */
+          if (T.log.some(x => x.o === sid && !(+x.s > 0))) { visto[sid] = +cola[cola.length - 1].s; break; }
+        }
+        visto[sid] = +e.s;
+        if (T.log.some(x => x.o === sid && +x.s === +e.s)) continue;   /* ya estaba en el registro (el profe recargó) */
+        aplicar(e.k, e.p, true); const x = { g: ++T.g, p: e.p, o: sid, s: +e.s }; anota(T, x); colaP.push(Object.assign({ k: e.k }, x)); cambio = true;
+        (PEND[e.k] = PEND[e.k] || []).push({ o: sid, s: +e.s }); guardaLog(e.k);
       }
+      ids.push(sid);
     }
-    if (cambio) { colaP = colaP.slice(-20); presencia(); }
+    presentes = ids; const nuevoAck = calcAck();
+    if (cambio) colaP = colaP.slice(-20);
+    if (cambio || nuevoAck) presencia();
     pintaVivo(n);
   }
-  let _resync = null;
+  /* al estudiante le falta un tramo: lo trae del registro, sin rehacer la página */
+  const _alDia = {};
+  function ponerAlDia(f, intento) {
+    if (_alDia[f] || VIVO.rol !== 'alumno' || !db) return;
+    _alDia[f] = setTimeout(async () => {
+      const T = TAB[f]; let acts = null;
+      try { const s = await db.doc(docLog(f)).get(); acts = s.exists ? ((s.data() || {}).acts || []) : []; } catch (e) {}
+      delete _alDia[f];
+      if (!T || TAB[f] !== T || !T.listo) return;
+      if (!acts) { if ((intento || 0) < 5) ponerAlDia(f, (intento || 0) + 1); return; }
+      for (const a of acts) {
+        if (!(+a.g > T.g)) continue; T.g = +a.g;
+        if (a.o !== VIVO.sid && !pisaPendiente(f, a.p)) aplicar(f, a.p, false);
+      }
+      if (acts.length >= T.log.length) T.log = acts.slice();
+      leerProfe();
+    }, intento === 0 ? 0 : 700);
+  }
   function leerProfe() {
     const r = VIVO.room; if (!r) return;
     const pf = r.peers().find(p => !p.isMe && p.presence && p.presence.rol === 'P'); pintaVivo(pf ? 1 : 0); if (!pf) return;
-    const cola = Array.isArray(pf.presence.cola) ? pf.presence.cola : [];
+    const pr = pf.presence;
+    if (pr.ack && typeof pr.ack === 'object') {
+      ackProfe = true; const a = +pr.ack[VIVO.sid] || 0;
+      if (a > ackE) { ackE = a; colaE = colaE.filter(e => e.s > ackE); presencia(); }
+    }
+    const cola = Array.isArray(pr.cola) ? pr.cola : [];
     for (const e of cola) {
       const T = TAB[e.k]; if (!T || !T.listo || !(+e.g > T.g) || typeof e.p !== 'string') continue;
-      if (+e.g > T.g + 1) {
-        if (!_resync) _resync = setTimeout(() => { _resync = null; const c = clave(); if (c.f === e.k) { delete TAB[e.k]; rehacer(c.i); asegurar(); } }, 700);
-        continue;
-      }
-      T.g = +e.g; if (e.o !== VIVO.sid) aplicar(e.k, e.p, false);
+      if (+e.g > T.g + 1) { ponerAlDia(e.k); continue; }
+      T.g = +e.g; if (e.o !== VIVO.sid && !pisaPendiente(e.k, e.p)) aplicar(e.k, e.p, false);
     }
   }
+  /* 6.2: al volver (otra pestaña, equipo suspendido, red recuperada) se revisa la clase */
+  let tRev = null, alEstado = null;
+  function revisar() {
+    clearTimeout(tRev);
+    tRev = setTimeout(async () => {
+      if (!db || VIVO.rol === 'solo') return;
+      presencia();
+      if (VIVO.rol === 'alumno') {
+        try { const s = await db.doc('sesion/estado').get(); if (alEstado) alEstado(s); } catch (e) {}
+        const c = clave(); if (TAB[c.f] && TAB[c.f].listo) ponerAlDia(c.f, 0);
+        leerProfe();
+      } else leerAlumnos();
+    }, 250);
+  }
+  Dc.addEventListener('visibilitychange', () => { if (Dc.visibilityState === 'visible') revisar(); });
+  W.addEventListener('pageshow', e => { if (e.persisted) revisar(); });
+  W.addEventListener('online', revisar);
+  /* Auditoría de acceso (3.2): mensajes claros para el estudiante, en la lengua del tablero, y tolerancia a las
+     caídas breves de presencia: si el otro desaparece, se espera 4 s antes de decir que no está (al recargar o
+     cambiar de red la presencia se va y vuelve en uno o dos segundos). Los textos del profe siguen en español. */
+  const VIVO_TXT = {
+    on: { es: '● Tu profe está en línea', en: '● Your teacher is online', pt: '● Seu professor está on-line' },
+    off: { es: '○ Estás conectado. Esperando a tu profe.', en: "○ You're connected. Waiting for your teacher.", pt: '○ Você está conectado. Esperando seu professor.' }
+  };
+  const TOLERA_PRESENCIA = 4000;
+  let vivoVisto = 0, tVivo = null;
   function pintaVivo(n) {
     const v = $('#vivo'); if (!v) return;
     if (n === undefined && VIVO.room) n = VIVO.room.peers().filter(p => !p.isMe && p.presence && p.presence.rol === (VIVO.rol === 'profe' ? 'E' : 'P')).length;
-    if (VIVO.rol === 'solo' || !VIVO.room) { v.hidden = true; return; }
+    if (VIVO.rol === 'solo' || !VIVO.room) { clearTimeout(tVivo); tVivo = null; vivoVisto = 0; v.hidden = true; return; }
+    if (n) { clearTimeout(tVivo); tVivo = null; vivoVisto = n; }
+    else if (vivoVisto) {
+      if (!tVivo) tVivo = setTimeout(() => { tVivo = null; vivoVisto = 0; pintaVivo(); }, TOLERA_PRESENCIA);
+      n = vivoVisto;
+    }
     v.hidden = false; v.className = n ? 'on' : 'off';
-    v.textContent = VIVO.rol === 'profe' ? (n ? '● Estudiante en línea' : '○ Sin estudiante') : (n ? '● El profe conduce' : '○ Esperando al profe');
+    v.textContent = VIVO.rol === 'profe' ? (n ? '● Estudiante en línea' : '○ Sin estudiante') : VIVO_TXT[n ? 'on' : 'off'][estado.l] || VIVO_TXT[n ? 'on' : 'off'].es;
   }
+  Dc.addEventListener('libro:pintado', () => { if (VIVO.rol === 'alumno') pintaVivo(); });
   /* clics: se mandan los de la doble visible y el cierre de la ventana */
   W.addEventListener('click', e => {
     if (!e.isTrusted || VIVO.rol === 'solo') return;
@@ -299,10 +475,14 @@
     const user = await usar('user');
     if (user) { let ed = false; try { ed = await user.canEdit(); } catch (e) {} VIVO.rol = ed ? 'profe' : 'alumno'; }
     db = await usar('db');
-    if (!db) { VIVO.rol = 'solo'; Dc.body.classList.remove('alumno'); return; }
+    if (!db) { VIVO.rol = 'solo'; Dc.body.classList.remove('alumno'); quizaListo(true); return; }
     Dc.body.classList.toggle('alumno', VIVO.rol === 'alumno');
+    if (VIVO.rol === 'alumno') retomarPendientes();
     let primera = true;
-    db.doc('sesion/estado').onSnapshot(s => {
+    const trasEstado = () => { const nuevo = !llegoEstado; llegoEstado = true; quizaListo(); if (nuevo && VIVO.room) VIVO.rol === 'profe' ? leerAlumnos() : leerProfe(); };
+    db.doc('sesion/estado').onSnapshot(s => { tomaEstado(s); trasEstado(); }, trasEstado);
+    alEstado = s => { tomaEstado(s); };
+    function tomaEstado(s) {
       if (!s.exists) { if (primera && VIVO.rol === 'profe') guardar(); primera = false; return; }
       primera = false; if (s.metadata.hasPendingWrites) return; const d = s.data();
       if (!d || !(d.actualizado > estado.actualizado)) return;
@@ -312,7 +492,7 @@
       else DOB.forEach((_, i) => { if ((estado.rein[i] || 0) !== ((antes.rein || {})[i] || 0)) { rehacer(i); for (const k in TAB) if (k.startsWith('p' + i + '|')) delete TAB[k]; } });
       if (VIVO.rol === 'alumno' && estado.p !== antes.p) cerrarVent();
       pintar(); if (VIVO.rol === 'alumno') presencia(); aplicando = false;
-    }, () => {});
+    }
     pintar();
     const room = await usar('room');
     if (room && VIVO.rol !== 'solo') {
@@ -503,5 +683,5 @@
   pintar();
   conectar();
   W.LIBRO_MOTOR = { ir, ponLengua, estado: () => estado, rol: () => VIVO.rol,
-    vivo: { VIVO, TAB, DOB, clave, enviar, ruta } }; /* para módulos como el juego de Lino (lino-libro.js) */
+    vivo: { VIVO, TAB, DOB, clave, enviar, ruta, diag: () => ({ sid: VIVO.sid, colaE, ackE, ackProfe, visto, ACK, PEND, colaP: colaP.length }) } }; /* para módulos como el juego de Lino (lino-libro.js) */
 })();

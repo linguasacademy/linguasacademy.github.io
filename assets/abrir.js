@@ -82,8 +82,27 @@
       });
     };
 
+    /* Auditoría de acceso (3.1): en una sala, el tablero estilo libro queda tapado por «Preparando tu clase…»
+       hasta que libro.js tiene la página, la lengua y las respuestas de la clase (lo quita él; aquí, por si no
+       llegara a cargar, a los 12 s). Así no se ve un instante la página 1. */
+    const prep = /[?&]sala=[0-9A-Za-z]/.test(location.search) && !!doc.querySelector('#mesa .doble');
+    if (prep) document.documentElement.classList.add('lb-prep');
     extraerScripts(doc.head, document.head);
     extraerScripts(doc.body, document.body);
+    if (prep && !document.getElementById('lbPrep')) {
+      const st = document.createElement('style'); st.id = 'lbPrepCss';
+      st.textContent = 'html.lb-prep #mesa,html.lb-prep #barra{visibility:hidden}' +
+        '#lbPrep{position:fixed;inset:0;z-index:40;display:grid;place-items:center;align-content:center;gap:16px;background:#F2F7FC;color:#102A43;font:400 17px/1.55 system-ui,sans-serif;text-align:center;padding:24px}' +
+        '#lbPrep img{width:56px;height:56px}#lbPrep p{margin:0}html:not(.lb-prep) #lbPrep{display:none}';
+      document.head.appendChild(st);
+      let nl = ''; try { nl = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase(); } catch (e) {}
+      const otra = nl.startsWith('pt') ? 'Preparando sua aula…' : nl.startsWith('en') ? 'Preparing your class…' : '';
+      const d = document.createElement('div'); d.id = 'lbPrep'; d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
+      d.innerHTML = '<img src="assets/logo/logo-carga.svg?v=1" alt=""><p></p>';
+      d.querySelector('p').textContent = 'Preparando tu clase…' + (otra ? ' / ' + otra : '');
+      document.body.appendChild(d);
+      setTimeout(() => { if (!window.LIBRO_LISTO) { document.documentElement.classList.remove('lb-prep'); d.remove(); } }, 12000);
+    }
 
     /* Colores y medidas del sitio: tokens.css va antes que el CSS del tablero (fase 6) */
     const tk = document.createElement('link');

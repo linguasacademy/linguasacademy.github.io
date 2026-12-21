@@ -15,6 +15,14 @@ estilo libro (assets/libro.js) con vivo.js, abrir.js y tablero-ajustes.js reales
   8. se cierra la sala → los participantes reciben un aviso claro;
   9. un estudiante entra tarde → recibe el estado actual de la clase;
  10. varias respuestas seguidas → se conservan en orden y quedan coherentes.
+Auditoría de acceso y clases en vivo (21-dic):
+ 11. (3.1) el estudiante recarga con el profe en otra página → nunca ve la página 1: queda en «Preparando tu
+     clase…» hasta tener página y respuestas, y el indicador no dice «Sincronizado/Conectado» antes de eso.
+ 12. (6.1) el profe recarga justo cuando el estudiante responde → la respuesta no se pierde.
+ 13. (6.1) un texto largo escrito por partes → llega entero (la presencia cabe en el límite de las reglas).
+ 14. (6.1) el profe pierde la conexión mientras el estudiante hace 25 acciones → al volver llegan las 25.
+ 15. (6.2) el estudiante se queda sin conexión mientras el profe hace 25 cambios → al volver se pone al día
+     sin perder lo que él escribió entretanto.
 Sale con 0 si todo pasa; 77 si falta Playwright.
 """
 from __future__ import annotations
@@ -61,6 +69,21 @@ sv.HTML = """<!doctype html><html lang="es"><head><meta charset="utf-8"><title>E
 </body></html>""".encode("utf-8")
 
 
+# Vigía (3.1): en cada cuadro anota qué página se ve con el tablero a la vista y, mientras está tapado,
+# qué dice el indicador de conexión del estudiante.
+VIGIA = """(() => {
+  window.__vistas = []; window.__redTapado = []; let n = 0;
+  const f = () => {
+    const m = document.querySelector('#mesa'), a = m && m.querySelector('.doble.activa'), r = document.getElementById('vivoRed');
+    const tapado = !m || document.documentElement.classList.contains('lb-prep') || getComputedStyle(m).visibility === 'hidden';
+    if (a && !tapado) { const i = [...m.querySelectorAll('.doble')].indexOf(a); if (__vistas[__vistas.length - 1] !== i) __vistas.push(i); }
+    if (r && tapado) { const e = r.getAttribute('data-estado'); if (__redTapado[__redTapado.length - 1] !== e) __redTapado.push(e); }
+    if (++n < 900) requestAnimationFrame(f);
+  };
+  requestAnimationFrame(f);
+})();"""
+
+
 def cuenta(pg):
     return pg.locator("#cuenta")
 
@@ -87,7 +110,7 @@ def entrar(browser, base, sala, errores, nombre, ancho=1366, alto=800):
     pg.goto(f"{base}/{sv.TABLERO}.html?sala={sala}")
     expect(pg.locator("#tablero-ok")).to_be_visible()
     expect(pg.locator("body")).to_have_class(re.compile(r"\balumno\b"))
-    expect(pg.locator("#vivo")).to_have_text(re.compile("profe conduce"))   # ya tiene el registro de la página
+    expect(pg.locator("#vivo")).to_have_text(re.compile("profe está en línea"))   # ya tiene el registro de la página
     return pg
 
 
@@ -125,7 +148,7 @@ def main():
                 "claves": {sv.TABLERO: base64.urlsafe_b64encode(sv.CLAVE).decode().rstrip("=")}}})
             profe, sala = abrir_sala(browser, base, tn.PROFE, errores, "profe")
             est = entrar(browser, base, sala, errores, "est", 1024, 768)   # tablet horizontal
-            expect(est.locator("#vivo")).to_have_text(re.compile("profe conduce"))
+            expect(est.locator("#vivo")).to_have_text(re.compile("profe está en línea"))
             expect(profe.locator("#vivo")).to_have_text(re.compile("Estudiante en línea"))
 
             # 2. el estudiante responde y el profe ve esa misma respuesta
@@ -168,11 +191,20 @@ def main():
             expect(cuenta(est)).to_have_text("2 / 3")
             expect(est.locator("#h1")).to_have_value("quiero")
             expect(est.locator("#ta")).to_have_value("uno dos tres")
+            est.add_init_script(VIGIA)
             est.reload()
             expect(cuenta(est)).to_have_text("2 / 3")
             expect(est.locator("#h1")).to_have_value("quiero")
             expect(est.locator("#ta")).to_have_value("uno dos tres")
             hechas.append("3 el estudiante pierde la conexión y se reincorpora")
+            # 11. (3.1) al recargar no se ve la página 1 ni «Conectado» antes de tener la página y las respuestas
+            est.wait_for_timeout(300)
+            vistas = est.evaluate("window.__vistas")
+            assert vistas == [1], f"al recargar el estudiante vio las páginas {[v + 1 for v in vistas]} (solo debía ver la 2)"
+            red = est.evaluate("window.__redTapado")
+            assert "ok" not in red, f"el indicador dijo «Conectado» con el tablero aún tapado: {red}"
+            expect(est.locator("#lbPrep")).to_have_count(0)
+            hechas.append("11 al recargar entra directo en la página del profe")
 
             # 5. el estudiante gira la tablet
             est.set_viewport_size({"width": 768, "height": 1024})
@@ -196,6 +228,50 @@ def main():
             profe.locator("#ant").click()
             expect(cuenta(est)).to_have_text("2 / 3")
             hechas.append("4 el profe recarga y recupera la sesión")
+
+            # 12. (6.1) el profe recarga en el mismo instante en que el estudiante responde: la respuesta no se pierde
+            est.locator("#ta").fill("cinco seis")
+            profe.reload()
+            expect(cuenta(profe)).to_have_text("2 / 3")
+            expect(profe.locator("#ta")).to_have_value("cinco seis")
+            expect(est.locator("#ta")).to_have_value("cinco seis")
+            hechas.append("12 el profe recarga justo cuando el estudiante responde y no se pierde")
+
+            # 13. (6.1) un texto largo escrito por partes llega entero (la cola de la presencia cabe en las reglas)
+            largo = " ".join(f"palabra{n}" for n in range(170))
+            for k in range(1, 11):
+                est.locator("#ta").fill(largo[: len(largo) * k // 10])
+            expect(profe.locator("#ta")).to_have_value(largo)
+            assert tn.api(base, "rechazos") == [], tn.api(base, "rechazos")
+            hechas.append("13 un texto largo llega entero")
+
+            # 14. (6.1) el profe pierde la conexión mientras el estudiante hace 25 acciones: al volver llegan todas
+            antes = len(registro(base, sala, largo[-12:]) or [])
+            profe.evaluate("__fbRed(false)")
+            for _ in range(25):
+                est.locator("#c1").click()
+            profe.evaluate("__fbRed(true)")
+            for _ in range(60):
+                acts = registro(base, sala, largo[-12:]) or []
+                if len(acts) >= antes + 25:
+                    break
+                time.sleep(0.25)
+            assert len(acts) == antes + 25, f"de 25 acciones llegaron {len(acts) - antes}"
+            hechas.append("14 sin conexión del profe, ninguna acción del estudiante se pierde")
+
+            # 15. (6.2) el estudiante se queda sin conexión (otra app, tablet bloqueada) mientras el profe hace
+            # 25 cambios; al volver se pone al día sin perder lo que él escribió entretanto
+            est.evaluate("__fbRed(false)")
+            for n in range(25):
+                profe.locator("#h1").fill(f"quiero{n}")
+            est.locator("#ta").fill("escrito sin red")
+            est.evaluate("__fbRed(true)")
+            est.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+            expect(est.locator("#h1")).to_have_value("quiero24")
+            expect(est.locator("#ta")).to_have_value("escrito sin red")
+            expect(profe.locator("#ta")).to_have_value("escrito sin red")
+            expect(profe.locator("#h1")).to_have_value("quiero24")
+            hechas.append("15 el estudiante vuelve tras una caída y se pone al día sin perder lo suyo")
 
             # 7. el profe reinicia una página: solo esa vuelve a empezar
             profe.locator("#reini").click()
@@ -265,7 +341,7 @@ def main():
         proc.terminate()
         for h in hechas:
             print("[OK]", h)
-    print(f"OK: sala_ensayo_navegador ({len(hechas)} de 10 pruebas de la sección 8)")
+    print(f"OK: sala_ensayo_navegador ({len(hechas)} de 15 pruebas: sección 8 y auditoría de acceso 3.1 y 6)")
 
 
 if __name__ == "__main__":
