@@ -33,7 +33,7 @@ La causa, la solución y la prueba completas de cada fila están en el informe d
 |---|---|---|---|
 | §15 Menores | Hecho | La sección 7 de la política describe ahora el tratamiento real: quién autoriza, qué se guarda, quién lo ve, uso sin cuenta y derechos del representante, en ES, EN y PT. Arley indicó que hoy la autorización se da de palabra; el texto dice que la pide el profe y no afirma que se conserva. Commits f8a67f6 y 97f8fe9. | Prod |
 | §15 Cambio de cuenta, borrado, respaldo | Ya resuelto; prueba ampliada | Ver `integral-2-datos.md`. | Auto, Sim; restauración real del 21-dic |
-| §11.2 Objetivo, actividades, misión y progreso | Propuesta | Nueve propuestas de contenido en `/mnt/project-files/auditoria6/correspondencia-11-2.md`. | Decisión de Arley |
+| §11.2 Objetivo, actividades, misión y progreso | Hecho | Arley aprobó las nueve propuestas: 8 misiones reescritas en ES, EN y PT y la destreza de *La reseña* (commit c3b5cf5). Tabla en `/mnt/project-files/auditoria6/correspondencia-11-2.md`. | Auto (según el informe de tableros) |
 | §13 Precio | Fuera por ahora | «El precio por ahora no.» | Decisión de Arley |
 | §7.2 Estado «Programada» (agenda) | Fuera por ahora | «La agenda tampoco.» | Decisión de Arley |
 | §10 Lino en iPad, cinco minutos, dos dedos | Pendiente | Requiere equipo físico. | Físico (pendiente) |
