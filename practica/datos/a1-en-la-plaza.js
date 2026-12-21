@@ -81,12 +81,13 @@
       }
     ],
     reto: {
-      consigna: t("Escríbele a tu vendedor de la plaza: pide dos cosas y pregunta el precio.", "Write to your market seller: order two things and ask the price.", "Escreva ao seu vendedor da feira: peça duas coisas e pergunte o preço."),
-      ruta: ["Hola. Me regala…", "y una docena / una libra de…", "¿Cuánto es todo?"],
+      consigna: t("Escríbele a tu vendedor de la plaza: pide dos cosas y pregunta el precio. El vendedor te dice: «Se acabaron los mangos». Tienes 15.000 pesos: pide otra fruta.", "Write to your market seller: order two things and ask the price. The seller says: «Se acabaron los mangos». You have 15,000 pesos: order another fruit.", "Escreva ao seu vendedor da feira: peça duas coisas e pergunte o preço. O vendedor diz: «Se acabaron los mangos». Você tem 15.000 pesos: peça outra fruta."),
+      ruta: ["Hola. Me regala…", "y una docena / una libra de…", "¿Cuánto es todo?", "¿No hay…? Entonces me regala…"],
       lista: [
         t("Pides con «Me regala…».", "You order with «Me regala…».", "Você pede com «Me regala…»."),
         t("Una cantidad: libra, docena, kilo o bolsa + de.", "An amount: libra, docena, kilo or bolsa + de.", "Uma quantidade: libra, docena, kilo ou bolsa + de."),
-        t("Preguntas el precio: «¿Cuánto vale / valen…?» o «¿Cuánto es todo?».", "You ask the price: «¿Cuánto vale / valen…?» or «¿Cuánto es todo?».", "Você pergunta o preço: «¿Cuánto vale / valen…?» ou «¿Cuánto es todo?».")
+        t("Preguntas el precio: «¿Cuánto vale / valen…?» o «¿Cuánto es todo?».", "You ask the price: «¿Cuánto vale / valen…?» or «¿Cuánto es todo?».", "Você pergunta o preço: «¿Cuánto vale / valen…?» ou «¿Cuánto es todo?»."),
+        t("Otra fruta, porque se acabaron los mangos.", "Another fruit, because the mangoes are sold out.", "Outra fruta, porque as mangas acabaram.")
       ],
       min: 1, max: 3, unidad: "frases"
     }

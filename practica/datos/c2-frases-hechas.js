@@ -78,13 +78,14 @@
       }
     ],
     reto: {
-      consigna: t("Cuéntale a un amigo, por mensaje, una semana en la que todo salió mal… y al final salió bien. Usa al menos cuatro frases hechas y un refrán, y termina con una frase formal para tu jefe.", "Tell a friend, by message, about a week when everything went wrong… and in the end turned out well. Use at least four idioms and one saying, and end with a formal sentence for your boss.", "Conte a um amigo, por mensagem, uma semana em que tudo deu errado… e no fim deu certo. Use pelo menos quatro expressões e um ditado, e termine com uma frase formal para o seu chefe."),
-      ruta: ["¡Hola! No sabes la semana que tuve…", "El lunes metí la pata…", "Estaba en la olla, pero me puse las pilas…", "Al final fue pan comido…", "Como dicen, no hay mal que por bien no venga.", "Para mi jefe: «Tuvimos un problema serio, pero ya está resuelto.»"],
+      consigna: t("Cuéntale a un amigo, por mensaje, una semana en la que todo salió mal… y al final salió bien. Usa al menos cuatro frases hechas y un refrán, y termina con una frase formal para tu jefe. Imprevisto: mandaste el mensaje por error al chat del trabajo. Agrega una disculpa formal y breve para tu jefe.", "Tell a friend, by message, about a week when everything went wrong… and in the end turned out well. Use at least four idioms and one saying, and end with a formal sentence for your boss. Unexpected turn: you sent the message to the work chat by mistake. Add a short, formal apology for your boss.", "Conte a um amigo, por mensagem, uma semana em que tudo deu errado… e no fim deu certo. Use pelo menos quatro expressões e um ditado, e termine com uma frase formal para o seu chefe. Imprevisto: você mandou a mensagem por engano no grupo do trabalho. Acrescente um pedido de desculpas formal e breve para o seu chefe."),
+      ruta: ["¡Hola! No sabes la semana que tuve…", "El lunes metí la pata…", "Estaba en la olla, pero me puse las pilas…", "Al final fue pan comido…", "Como dicen, no hay mal que por bien no venga.", "Para mi jefe: «Tuvimos un problema serio, pero ya está resuelto.»", "Le ofrezco disculpas: el mensaje anterior era personal…"],
       lista: [
         t("Cuatro frases hechas con el verbo bien conjugado.", "Four idioms with the verb correctly conjugated.", "Quatro expressões com o verbo bem conjugado."),
         t("Un refrán completo, sin cambios.", "One whole saying, unchanged.", "Um ditado completo, sem mudanças."),
         t("Un orden claro: el problema, lo que hiciste y el final.", "A clear order: the problem, what you did and the ending.", "Uma ordem clara: o problema, o que você fez e o final."),
-        t("Una frase final en registro formal, sin frases hechas.", "A final sentence in formal register, with no idioms.", "Uma frase final em registro formal, sem expressões.")
+        t("Una frase final en registro formal, sin frases hechas.", "A final sentence in formal register, with no idioms.", "Uma frase final em registro formal, sem expressões."),
+        t("La disculpa formal por el mensaje enviado por error.", "The formal apology for the message sent by mistake.", "O pedido de desculpas formal pela mensagem enviada por engano.")
       ],
       min: 150, max: 220, unidad: "palabras"
     }

@@ -82,13 +82,14 @@
       }
     ],
     reto: {
-      consigna: t("Hoy no puedes ir a la clase. Escríbele a tu profe: cómo estás, qué te duele y qué tienes que hacer.", "You can't go to class today. Write to your teacher: how you are, what hurts and what you have to do.", "Hoje você não pode ir à aula. Escreva ao seu professor: como você está, o que dói e o que tem que fazer."),
-      ruta: ["Hola, profe.", "Hoy no puedo ir a la clase.", "Estoy… / Tengo… / Me duele…", "Tengo que…", "¿Podemos…? Gracias."],
+      consigna: t("Hoy no puedes ir a la clase. Escríbele a tu profe: cómo estás, qué te duele y qué tienes que hacer. Además, mañana tienes un examen: pregúntale si lo puedes presentar otro día.", "You can't go to class today. Write to your teacher: how you are, what hurts and what you have to do. Also, you have a test tomorrow: ask if you can take it another day.", "Hoje você não pode ir à aula. Escreva ao seu professor: como você está, o que dói e o que tem que fazer. Além disso, amanhã você tem uma prova: pergunte se pode fazê-la outro dia."),
+      ruta: ["Hola, profe.", "Hoy no puedo ir a la clase.", "Estoy… / Tengo… / Me duele…", "Tengo que…", "¿Podemos…? Gracias.", "Mañana tengo un examen. ¿Puedo…?"],
       lista: [
         t("Un saludo y por qué no vas.", "A greeting and why you can't go.", "Uma saudação e por que você não vai."),
         t("Un síntoma con «me duele», «tengo» o «estoy».", "A symptom with «me duele», «tengo» or «estoy».", "Um sintoma com «me duele», «tengo» ou «estoy»."),
         t("Lo que tienes que hacer: «tengo que…» o «debo…».", "What you have to do: «tengo que…» or «debo…».", "O que você tem que fazer: «tengo que…» ou «debo…»."),
-        t("Una pregunta y una despedida.", "A question and a goodbye.", "Uma pergunta e uma despedida.")
+        t("Una pregunta y una despedida.", "A question and a goodbye.", "Uma pergunta e uma despedida."),
+        t("Qué pasa con el examen de mañana.", "What happens with tomorrow's test.", "O que acontece com a prova de amanhã.")
       ],
       min: 3, max: 5, unidad: "frases"
     }

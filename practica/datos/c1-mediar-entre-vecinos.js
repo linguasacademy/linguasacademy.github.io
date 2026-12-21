@@ -81,14 +81,15 @@
       }
     ],
     reto: {
-      consigna: t("Dos vecinos de tu edificio no se ponen de acuerdo (ruido, mascotas, el parqueadero…). Escribe a la administración como mediador: resume la postura de cada uno, sus intereses y tu propuesta de acuerdo.", "Two neighbours in your building can't agree (noise, pets, parking…). Write to the building management as a mediator: sum up each side's position, their interests and your proposed agreement.", "Dois vizinhos do seu prédio não chegam a um acordo (barulho, animais, estacionamento…). Escreva à administração como mediador: resuma a posição de cada um, os interesses e a sua proposta de acordo."),
-      ruta: ["Estimada administración:", "Les escribo para contarles…", "Por un lado,… Si no entiendo mal, lo que le preocupa es…", "Por otro lado,… O sea, que…", "Propongo que… / Lo ideal sería que…", "Cordialmente,"],
+      consigna: t("Dos vecinos de tu edificio no se ponen de acuerdo (ruido, mascotas, el parqueadero…). Escribe a la administración como mediador: resume la postura de cada uno, sus intereses y tu propuesta de acuerdo. Imprevisto: uno de los dos acaba de mandar una queja formal a la administración. Propón cómo desactivar el conflicto antes de la asamblea.", "Two neighbours in your building can't agree (noise, pets, parking…). Write to the building management as a mediator: sum up each side's position, their interests and your proposed agreement. Unexpected turn: one of them has just sent a formal complaint to the management. Propose how to defuse the conflict before the residents' meeting.", "Dois vizinhos do seu prédio não chegam a um acordo (barulho, animais, estacionamento…). Escreva à administração como mediador: resuma a posição de cada um, os interesses e a sua proposta de acordo. Imprevisto: um dos dois acaba de enviar uma queixa formal à administração. Proponha como desarmar o conflito antes da assembleia."),
+      ruta: ["Estimada administración:", "Les escribo para contarles…", "Por un lado,… Si no entiendo mal, lo que le preocupa es…", "Por otro lado,… O sea, que…", "Propongo que… / Lo ideal sería que…", "Cordialmente,", "Antes de la asamblea, ¿no sería mejor que…?"],
       lista: [
         t("Un saludo y una despedida formales.", "A formal greeting and goodbye.", "Uma saudação e uma despedida formais."),
         t("Una reformulación neutral de cada parte.", "A neutral rephrasing of each side.", "Uma reformulação neutra de cada parte."),
         t("«Propongo que / sugiero que» + subjuntivo.", "«Propongo que / sugiero que» + subjunctive.", "«Propongo que / sugiero que» + subjuntivo."),
         t("Una propuesta atenuada: «lo ideal sería que…», «¿no sería mejor que…?».", "A softened proposal: «lo ideal sería que…», «¿no sería mejor que…?».", "Uma proposta atenuada: «lo ideal sería que…», «¿no sería mejor que…?»."),
-        t("Conectores: «por un lado», «por otro», «además».", "Connectors: «por un lado», «por otro», «además».", "Conectores: «por un lado», «por otro», «además».")
+        t("Conectores: «por un lado», «por otro», «además».", "Connectors: «por un lado», «por otro», «además».", "Conectores: «por un lado», «por otro», «además»."),
+        t("Qué hacer con la queja formal antes de la asamblea.", "What to do about the formal complaint before the meeting.", "O que fazer com a queixa formal antes da assembleia.")
       ],
       min: 150, max: 220, unidad: "palabras"
     }

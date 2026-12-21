@@ -76,12 +76,13 @@
       }
     ],
     reto: {
-      consigna: t("Una amiga te escribe: «¿Cómo llego a tu casa?». Explícale el camino.", "A friend writes: «¿Cómo llego a tu casa?». Tell her the way.", "Uma amiga escreve: «¿Cómo llego a tu casa?». Explique o caminho."),
-      ruta: ["Mi casa queda cerca de…", "Camina… cuadras.", "Voltea a la derecha / a la izquierda.", "Mi casa queda al lado de…"],
+      consigna: t("Una amiga te escribe: «¿Cómo llego a tu casa?». Explícale el camino. Pero hoy esa calle está cerrada por obras: dale otro camino.", "A friend writes: «¿Cómo llego a tu casa?». Tell her the way. But today that street is closed for roadworks: give her another way.", "Uma amiga escreve: «¿Cómo llego a tu casa?». Explique o caminho. Mas hoje essa rua está fechada por obras: dê outro caminho."),
+      ruta: ["Mi casa queda cerca de…", "Camina… cuadras.", "Voltea a la derecha / a la izquierda.", "Mi casa queda al lado de…", "La calle… está cerrada. Mejor camina por…"],
       lista: [
         t("Dónde queda tu casa: «queda» o «está».", "Where your home is: «queda» or «está».", "Onde fica sua casa: «queda» ou «está»."),
         t("Una orden: «camina», «sigue» o «voltea».", "An order: «camina», «sigue» or «voltea».", "Uma ordem: «camina», «sigue» ou «voltea»."),
-        t("«a la derecha», «a la izquierda» o «derecho».", "«a la derecha», «a la izquierda» or «derecho».", "«a la derecha», «a la izquierda» ou «derecho».")
+        t("«a la derecha», «a la izquierda» o «derecho».", "«a la derecha», «a la izquierda» or «derecho».", "«a la derecha», «a la izquierda» ou «derecho»."),
+        t("Otro camino, porque la calle está cerrada.", "Another way, because the street is closed.", "Outro caminho, porque a rua está fechada.")
       ],
       min: 1, max: 3, unidad: "frases"
     }

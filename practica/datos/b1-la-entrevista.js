@@ -81,13 +81,14 @@
       }
     ],
     reto: {
-      consigna: t("Viste un anuncio de trabajo que te gusta. Escribe el correo para presentarte: tu experiencia, lo que se te da bien y por qué te gustaría el cargo.", "You saw a job ad you like. Write the email to introduce yourself: your experience, what you are good at and why you would like the position.", "Você viu um anúncio de emprego de que gostou. Escreva o e-mail para se apresentar: sua experiência, no que você é bom e por que gostaria do cargo."),
-      ruta: ["Buenos días:", "Me gustaría presentarme para el cargo de…", "Llevo… años trabajando en… / Trabajé en…", "Se me da bien… / Se me dan bien…", "Me gustaría… porque…", "Quedo atento/a a su respuesta. Cordialmente,"],
+      consigna: t("Viste un anuncio de trabajo que te gusta. Escribe el correo para presentarte: tu experiencia, lo que se te da bien y por qué te gustaría el cargo. Pero el anuncio pide algo que no tienes (un idioma, un curso…): menciónalo con honestidad y di cómo lo compensas.", "You saw a job ad you like. Write the email to introduce yourself: your experience, what you are good at and why you would like the position. But the ad asks for something you don't have (a language, a course…): mention it honestly and say how you make up for it.", "Você viu um anúncio de emprego de que gostou. Escreva o e-mail para se apresentar: sua experiência, no que você é bom e por que gostaria do cargo. Mas o anúncio pede algo que você não tem (um idioma, um curso…): mencione com honestidade e diga como compensa."),
+      ruta: ["Buenos días:", "Me gustaría presentarme para el cargo de…", "Llevo… años trabajando en… / Trabajé en…", "Se me da bien… / Se me dan bien…", "Me gustaría… porque…", "Quedo atento/a a su respuesta. Cordialmente,", "Aunque todavía no…, acabo de… / llevo…"],
       lista: [
         t("Un saludo y una despedida formales.", "A formal greeting and goodbye.", "Uma saudação e uma despedida formais."),
         t("Tu experiencia: «llevo… -ando» o «trabajé».", "Your experience: «llevo… -ando» or «trabajé».", "Sua experiência: «llevo… -ando» ou «trabajé»."),
         t("Una fortaleza: «se me da(n) bien…».", "A strength: «se me da(n) bien…».", "Um ponto forte: «se me da(n) bien…»."),
-        t("Lo que quieres: «me gustaría…» o «quisiera…».", "What you want: «me gustaría…» or «quisiera…».", "O que você quer: «me gustaría…» ou «quisiera…».")
+        t("Lo que quieres: «me gustaría…» o «quisiera…».", "What you want: «me gustaría…» or «quisiera…».", "O que você quer: «me gustaría…» ou «quisiera…»."),
+        t("Lo que pide el anuncio y no tienes, y cómo lo compensas.", "What the ad asks for that you don't have, and how you make up for it.", "O que o anúncio pede e você não tem, e como compensa.")
       ],
       min: 60, max: 100, unidad: "palabras"
     }

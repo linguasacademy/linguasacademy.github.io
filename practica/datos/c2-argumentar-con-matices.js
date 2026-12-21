@@ -80,13 +80,14 @@
       }
     ],
     reto: {
-      consigna: t("Escribe una columna de opinión con matices sobre un tema polémico de tu ciudad.", "Write a nuanced opinion column about a controversial issue in your city.", "Escreva uma coluna de opinião com nuances sobre um tema polêmico da sua cidade."),
-      ruta: ["El tema y tu postura", "Si bien… / Es cierto que…", "Hasta cierto punto… / Ahora bien…", "No es que…, sino que…", "Un cierre con punto medio"],
+      consigna: t("Escribe una columna de opinión con matices sobre un tema polémico de tu ciudad. Imprevisto: el periódico te pide incluir un dato que contradice tu postura. Intégralo con matices, sin renunciar a tu tesis.", "Write a nuanced opinion column about a controversial issue in your city. Unexpected turn: the paper asks you to include a fact that contradicts your position. Work it in with nuance, without giving up your thesis.", "Escreva uma coluna de opinião com nuances sobre um tema polêmico da sua cidade. Imprevisto: o jornal pede que você inclua um dado que contradiz a sua posição. Integre-o com nuances, sem abrir mão da sua tese."),
+      ruta: ["El tema y tu postura", "Si bien… / Es cierto que…", "Hasta cierto punto… / Ahora bien…", "No es que…, sino que…", "Un cierre con punto medio", "Si bien los datos muestran que…, lo cual no quita que…"],
       lista: [
         t("Concedes algo al otro lado.", "You concede something to the other side.", "Você concede algo ao outro lado."),
         t("Matizas con «hasta cierto punto», «en cierta medida» o «ahora bien».", "You qualify with «hasta cierto punto», «en cierta medida» or «ahora bien».", "Você matiza com «hasta cierto punto», «en cierta medida» ou «ahora bien»."),
         t("Usas «no es que + subjuntivo, sino que…».", "You use «no es que + subjunctive, sino que…».", "Você usa «no es que + subjuntivo, sino que…»."),
-        t("Usas «por mucho que» o «lo cual no quita que» con subjuntivo.", "You use «por mucho que» or «lo cual no quita que» with the subjunctive.", "Você usa «por mucho que» ou «lo cual no quita que» com subjuntivo.")
+        t("Usas «por mucho que» o «lo cual no quita que» con subjuntivo.", "You use «por mucho que» or «lo cual no quita que» with the subjunctive.", "Você usa «por mucho que» ou «lo cual no quita que» com subjuntivo."),
+        t("Integras el dato contrario con matices.", "You work in the contrary fact with nuance.", "Você integra o dado contrário com nuances.")
       ],
       min: 150, max: 220, unidad: "palabras"
     }

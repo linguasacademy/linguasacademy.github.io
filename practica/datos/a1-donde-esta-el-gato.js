@@ -87,11 +87,12 @@
       }
     ],
     reto: {
-      consigna: t("Esconde un juguete. Escribe dónde está.", "Hide a toy. Write where it is.", "Esconda um brinquedo. Escreva onde está."),
-      ruta: ["Mi ___ está encima de…", "Mi ___ está debajo de…", "Mi ___ está al lado del…"],
+      consigna: t("Esconde un juguete. Escribe dónde está. ¡Ups! Tu hermano movió el juguete. Escribe dónde está ahora.", "Hide a toy. Write where it is. Oops! Your brother moved the toy. Write where it is now.", "Esconda um brinquedo. Escreva onde está. Ops! Seu irmão mudou o brinquedo de lugar. Escreva onde ele está agora."),
+      ruta: ["Mi ___ está encima de…", "Mi ___ está debajo de…", "Mi ___ está al lado del…", "Ahora está…"],
       lista: [
         t("Uso «está».", "I use «está».", "Uso «está»."),
-        t("Digo el lugar: encima de, debajo de, dentro de…", "I say the place: encima de, debajo de, dentro de…", "Digo o lugar: encima de, debajo de, dentro de…")
+        t("Digo el lugar: encima de, debajo de, dentro de…", "I say the place: encima de, debajo de, dentro de…", "Digo o lugar: encima de, debajo de, dentro de…"),
+        t("Dónde está ahora el juguete.", "Where the toy is now.", "Onde o brinquedo está agora.")
       ],
       min: 1, max: 3, unidad: "frases"
     }

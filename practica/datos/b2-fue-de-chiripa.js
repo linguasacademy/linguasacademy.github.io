@@ -88,12 +88,13 @@
       }
     ],
     reto: {
-      consigna: t("Cuenta algo que te pasó de chiripa y qué habría pasado si no hubiera ocurrido.", "Tell about something that happened to you by sheer luck and what would have happened if it hadn't.", "Conte algo que aconteceu com você por acaso e o que teria acontecido se não tivesse ocorrido."),
-      ruta: ["Fue de chiripa: …", "Por poco…", "Menos mal que…", "Si no hubiera…, no habría…", "Hoy no estaría / no tendría…"],
+      consigna: t("Cuenta algo que te pasó de chiripa y qué habría pasado si no hubiera ocurrido. Y un giro: imagina que al final todo salió mal. ¿Qué habrías hecho distinto?", "Tell about something that happened to you by sheer luck and what would have happened if it hadn't. And a twist: imagine that in the end everything went wrong. What would you have done differently?", "Conte algo que aconteceu com você por acaso e o que teria acontecido se não tivesse ocorrido. E uma virada: imagine que no fim tudo deu errado. O que você teria feito diferente?"),
+      ruta: ["Fue de chiripa: …", "Por poco…", "Menos mal que…", "Si no hubiera…, no habría…", "Hoy no estaría / no tendría…", "Si hubiera sabido…, habría…"],
       lista: [
         t("«Si + hubiera + participio».", "«Si + hubiera + past participle».", "«Si + hubiera + particípio»."),
         t("«habría + participio».", "«habría + past participle».", "«habría + particípio»."),
-        t("Una expresión: de chiripa, por poco, menos mal que.", "An expression: de chiripa, por poco, menos mal que.", "Uma expressão: de chiripa, por poco, menos mal que.")
+        t("Una expresión: de chiripa, por poco, menos mal que.", "An expression: de chiripa, por poco, menos mal que.", "Uma expressão: de chiripa, por poco, menos mal que."),
+        t("El giro: qué habrías hecho distinto si todo hubiera salido mal.", "The twist: what you would have done differently if everything had gone wrong.", "A virada: o que você teria feito diferente se tudo tivesse dado errado.")
       ],
       min: 100, max: 150, unidad: "palabras"
     }

@@ -88,12 +88,13 @@
       }
     ],
     reto: {
-      consigna: t("Escribe a un amigo extranjero que viene a Colombia: explícale qué palabras va a oír y cómo se dicen en su país.", "Write to a foreign friend coming to Colombia: explain what words they'll hear and how they're said in their country.", "Escreva a um amigo estrangeiro que vem à Colômbia: explique que palavras ele vai ouvir e como se dizem no país dele."),
-      ruta: ["Te cuento lo que vas a oír…", "Si alguien te ofrece un tinto…", "«Qué pena» quiere decir…", "En tu país se dice…, en cambio aquí…", "No te sorprendas si…"],
+      consigna: t("Escribe a un amigo extranjero que viene a Colombia: explícale qué palabras va a oír y cómo se dicen en su país. Imprevisto: tu amigo te cuenta que usó una palabra de su país que aquí significa otra cosa y se armó un malentendido. Explícale qué pasó, con tacto.", "Write to a foreign friend coming to Colombia: explain what words they'll hear and how they're said in their country. Unexpected turn: your friend tells you they used a word from their country that means something else here, and there was a misunderstanding. Explain what happened, tactfully.", "Escreva a um amigo estrangeiro que vem à Colômbia: explique que palavras ele vai ouvir e como se dizem no país dele. Imprevisto: seu amigo conta que usou uma palavra do país dele que aqui significa outra coisa e houve um mal-entendido. Explique o que aconteceu, com tato."),
+      ruta: ["Te cuento lo que vas a oír…", "Si alguien te ofrece un tinto…", "«Qué pena» quiere decir…", "En tu país se dice…, en cambio aquí…", "No te sorprendas si…", "Lo que pasó es que aquí «…» quiere decir…"],
       lista: [
         t("Explica el sentido: «significa», «quiere decir».", "Explain the meaning: «significa», «quiere decir».", "Explique o sentido: «significa», «quiere decir»."),
         t("Compara: «en cambio», «mientras que».", "Compare: «en cambio», «mientras que».", "Compare: «en cambio», «mientras que»."),
-        t("Al menos cuatro palabras o expresiones de Colombia.", "At least four Colombian words or expressions.", "Pelo menos quatro palavras ou expressões da Colômbia.")
+        t("Al menos cuatro palabras o expresiones de Colombia.", "At least four Colombian words or expressions.", "Pelo menos quatro palavras ou expressões da Colômbia."),
+        t("Le explicas el malentendido con tacto.", "You explain the misunderstanding tactfully.", "Você explica o mal-entendido com tato.")
       ],
       min: 150, max: 220, unidad: "palabras"
     }

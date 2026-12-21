@@ -89,12 +89,13 @@
       }
     ],
     reto: {
-      consigna: t("Escribe para un blog de cocina cómo se prepara un plato de tu país.", "Write for a cooking blog how a dish from your country is made.", "Escreva para um blog de culinária como se prepara um prato do seu país."),
-      ruta: ["Para este plato se necesita…", "Primero se…", "Luego se…", "Cuando esté…, se le agrega…", "Al final se sirve con…"],
+      consigna: t("Escribe para un blog de cocina cómo se prepara un plato de tu país. Un lector comenta que en su ciudad no se consigue uno de los ingredientes: explica con qué se puede reemplazar y qué cambia en la preparación.", "Write for a cooking blog how a dish from your country is made. A reader says one of the ingredients can't be found in their city: explain what it can be replaced with and what changes in the recipe.", "Escreva para um blog de culinária como se prepara um prato do seu país. Um leitor comenta que na cidade dele não se encontra um dos ingredientes: explique com o que se pode substituir e o que muda no preparo."),
+      ruta: ["Para este plato se necesita…", "Primero se…", "Luego se…", "Cuando esté…, se le agrega…", "Al final se sirve con…", "Si no se consigue…, se puede usar… y se cocina…"],
       lista: [
         t("Un verbo en plural con «se»: «se pelan», «se agregan»…", "A plural verb with «se»: «se pelan», «se agregan»…", "Um verbo no plural com «se»: «se pelan», «se agregan»…"),
         t("«se le echa» o «se le agrega».", "«se le echa» or «se le agrega».", "«se le echa» ou «se le agrega»."),
-        t("Los pasos en orden: primero, luego, al final.", "The steps in order: primero, luego, al final.", "Os passos em ordem: primero, luego, al final.")
+        t("Los pasos en orden: primero, luego, al final.", "The steps in order: primero, luego, al final.", "Os passos em ordem: primero, luego, al final."),
+        t("Con qué se reemplaza el ingrediente que no se consigue.", "What replaces the ingredient that can't be found.", "Com o que se substitui o ingrediente que não se encontra.")
       ],
       min: 60, max: 100, unidad: "palabras"
     }

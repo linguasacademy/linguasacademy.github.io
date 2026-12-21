@@ -81,13 +81,14 @@
       }
     ],
     reto: {
-      consigna: t("Escribe el resumen de un proyecto para una convocatoria del barrio o de tu empresa.", "Write a project summary for a neighbourhood or company funding call.", "Escreva o resumo de um projeto para um edital do bairro ou da sua empresa."),
-      ruta: ["A grandes rasgos, el proyecto…", "El problema es que…", "En primer lugar… / En cuanto a…", "Un dato con cifras", "En pocas palabras, proponemos…"],
+      consigna: t("Escribe el resumen de un proyecto para una convocatoria del barrio o de tu empresa. Imprevisto: la convocatoria acaba de recortar el presupuesto a la mitad. Explica qué priorizas y qué dejas para después.", "Write a project summary for a neighbourhood or company funding call. Unexpected turn: the funding call has just cut the budget in half. Explain what you prioritise and what you leave for later.", "Escreva o resumo de um projeto para um edital do bairro ou da sua empresa. Imprevisto: o edital acaba de cortar o orçamento pela metade. Explique o que você prioriza e o que deixa para depois."),
+      ruta: ["A grandes rasgos, el proyecto…", "El problema es que…", "En primer lugar… / En cuanto a…", "Un dato con cifras", "En pocas palabras, proponemos…", "Con la mitad del presupuesto, en primer lugar…; en cuanto a…"],
       lista: [
         t("Dos marcadores para organizar.", "Two organising markers.", "Dois marcadores para organizar."),
         t("Tres sustantivos con -ción, -miento u otros (la limpieza, el gasto…).", "Three nouns in -ción, -miento or others (la limpieza, el gasto…).", "Três substantivos com -ción, -miento ou outros (la limpieza, el gasto…)."),
         t("Un dato con cifras.", "A figure.", "Um dado com números."),
-        t("Lo que propones o pides al final.", "What you propose or ask for at the end.", "O que você propõe ou pede no final.")
+        t("Lo que propones o pides al final.", "What you propose or ask for at the end.", "O que você propõe ou pede no final."),
+        t("Qué priorizas con la mitad del presupuesto.", "What you prioritise with half the budget.", "O que você prioriza com metade do orçamento.")
       ],
       min: 150, max: 220, unidad: "palabras"
     }

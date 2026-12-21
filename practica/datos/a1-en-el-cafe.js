@@ -73,13 +73,14 @@
       }
     ],
     reto: {
-      consigna: t("Un café te escribe por WhatsApp: «Hola. ¿Qué desea?». Responde con tu pedido.", "A café writes to you on WhatsApp: «Hola. ¿Qué desea?». Reply with your order.", "Um café escreve para você no WhatsApp: «Hola. ¿Qué desea?». Responda com o seu pedido."),
-      ruta: ["Hola.", "¿Me regala… / Quiero…, por favor.", "¿Tiene…?", "¿Cuánto es?", "Para llevar. Gracias."],
+      consigna: t("Un café te escribe por WhatsApp: «Hola. ¿Qué desea?». Responde con tu pedido. El café responde: «Se acabó el pandebono». Tienes 10.000 pesos: pide otra cosa.", "A café writes to you on WhatsApp: «Hola. ¿Qué desea?». Reply with your order. The café replies: «Se acabó el pandebono». You have 10,000 pesos: order something else.", "Um café escreve para você no WhatsApp: «Hola. ¿Qué desea?». Responda com o seu pedido. O café responde: «Se acabó el pandebono». Você tem 10.000 pesos: peça outra coisa."),
+      ruta: ["Hola.", "¿Me regala… / Quiero…, por favor.", "¿Tiene…?", "¿Cuánto es?", "Para llevar. Gracias.", "¿No hay…? Entonces me regala…"],
       lista: [
         t("Un saludo.", "A greeting.", "Uma saudação."),
         t("Lo que quieres con «Quiero…» o «¿Me regala…?».", "What you want with «Quiero…» or «¿Me regala…?».", "O que você quer com «Quiero…» ou «¿Me regala…?»."),
         t("Una pregunta: «¿Tiene…?» o «¿Cuánto es?».", "A question: «¿Tiene…?» or «¿Cuánto es?».", "Uma pergunta: «¿Tiene…?» ou «¿Cuánto es?»."),
-        t("«por favor» y «gracias».", "«por favor» and «gracias».", "«por favor» e «gracias».")
+        t("«por favor» y «gracias».", "«por favor» and «gracias».", "«por favor» e «gracias»."),
+        t("Otra cosa, porque se acabó el pandebono.", "Something else, because the pandebono is sold out.", "Outra coisa, porque o pandebono acabou.")
       ],
       min: 1, max: 3, unidad: "frases"
     }

@@ -81,12 +81,13 @@
       }
     ],
     reto: {
-      consigna: t("Un amigo te pregunta: «¿Cómo era tu niñez?». Cuéntale.", "A friend asks you: «¿Cómo era tu niñez?». Tell them.", "Um amigo pergunta: «¿Cómo era tu niñez?». Conte para ele."),
-      ruta: ["Cuando era niño / niña, vivía en…", "Todas las tardes jugaba…", "Los domingos íbamos…", "No tenía…, pero…"],
+      consigna: t("Un amigo te pregunta: «¿Cómo era tu niñez?». Cuéntale. Tu amigo no conoce tu juego favorito: explícale cómo lo jugaban.", "A friend asks you: «¿Cómo era tu niñez?». Tell them. Your friend doesn't know your favourite game: explain how you used to play it.", "Um amigo pergunta: «¿Cómo era tu niñez?». Conte para ele. Seu amigo não conhece o seu jogo favorito: explique como vocês jogavam."),
+      ruta: ["Cuando era niño / niña, vivía en…", "Todas las tardes jugaba…", "Los domingos íbamos…", "No tenía…, pero…", "Jugábamos así: primero…, después…"],
       lista: [
         t("«Cuando era niño / niña».", "«Cuando era niño / niña».", "«Cuando era niño / niña»."),
         t("Tres verbos en imperfecto (-aba, -ía, era, iba).", "Three verbs in the imperfect (-aba, -ía, era, iba).", "Três verbos no imperfeito (-aba, -ía, era, iba)."),
-        t("Una costumbre: «todas las tardes», «los domingos», «siempre».", "A habit: «todas las tardes», «los domingos», «siempre».", "Um costume: «todas las tardes», «los domingos», «siempre».")
+        t("Una costumbre: «todas las tardes», «los domingos», «siempre».", "A habit: «todas las tardes», «los domingos», «siempre».", "Um costume: «todas las tardes», «los domingos», «siempre»."),
+        t("Cómo jugaban tu juego favorito.", "How you used to play your favourite game.", "Como vocês jogavam o seu jogo favorito.")
       ],
       min: 3, max: 5, unidad: "frases"
     }

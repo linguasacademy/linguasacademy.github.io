@@ -89,12 +89,13 @@
       }
     ],
     reto: {
-      consigna: t("Un amigo viene a tu casa. Explícale cómo llegar y compara dos opciones.", "A friend is coming to your home. Tell him how to get there and compare two options.", "Um amigo vem à sua casa. Explique como chegar e compare duas opções."),
-      ruta: ["Para llegar a mi casa, coge el bus…", "Bájate en…", "El taxi es más… que el bus, pero…", "Te espero."],
+      consigna: t("Un amigo viene a tu casa. Explícale cómo llegar y compara dos opciones. Ojo: hoy hay paro de buses. Dale otra opción para llegar.", "A friend is coming to your home. Tell him how to get there and compare two options. Watch out: today there is a bus strike. Give him another way to get there.", "Um amigo vem à sua casa. Explique como chegar e compare duas opções. Atenção: hoje há greve de ônibus. Dê outra opção para chegar."),
+      ruta: ["Para llegar a mi casa, coge el bus…", "Bájate en…", "El taxi es más… que el bus, pero…", "Te espero.", "Hoy no hay buses. Mejor coge…: es más… que…"],
       lista: [
         t("Qué bus coger: «coge» o «toma».", "Which bus to take: «coge» or «toma».", "Qual ônibus pegar: «coge» ou «toma»."),
         t("Dónde bajarse: «bájate en…».", "Where to get off: «bájate en…».", "Onde descer: «bájate en…»."),
-        t("Una comparación: «más… que», «tan… como» o «mejor».", "A comparison: «más… que», «tan… como» or «mejor».", "Uma comparação: «más… que», «tan… como» ou «mejor».")
+        t("Una comparación: «más… que», «tan… como» o «mejor».", "A comparison: «más… que», «tan… como» or «mejor».", "Uma comparação: «más… que», «tan… como» ou «mejor»."),
+        t("Otra opción, porque hoy no hay buses.", "Another option, because there are no buses today.", "Outra opção, porque hoje não há ônibus.")
       ],
       min: 3, max: 5, unidad: "frases"
     }

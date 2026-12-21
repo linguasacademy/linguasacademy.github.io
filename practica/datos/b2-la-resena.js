@@ -81,13 +81,14 @@
       }
     ],
     reto: {
-      consigna: t("Escribe una reseña para un blog de cine sobre una película o serie que viste.", "Write a review for a film blog about a film or series you saw.", "Escreva uma resenha para um blog de cinema sobre um filme ou série que você viu."),
-      ruta: ["Título, director y de qué trata", "Lo que más me gustó fue…", "Me sorprendió / molestó que…", "Eso sí, …", "¿Vale la pena? ¿Para quién?"],
+      consigna: t("Escribe una reseña para un blog de cine sobre una película o serie que viste. Ojo: el editor del blog te pide no contar el final. Habla del desenlace sin revelarlo.", "Write a review for a film blog about a film or series you saw. Careful: the blog editor asks you not to give away the ending. Talk about the ending without revealing it.", "Escreva uma resenha para um blog de cinema sobre um filme ou série que você viu. Atenção: o editor do blog pede para não contar o final. Fale do desfecho sem revelá-lo."),
+      ruta: ["Título, director y de qué trata", "Lo que más me gustó fue…", "Me sorprendió / molestó que…", "Eso sí, …", "¿Vale la pena? ¿Para quién?", "Sin contar el final, me sorprendió que…"],
       lista: [
         t("Dos palabras de cine (el guion, el reparto, el ritmo…).", "Two film words (el guion, el reparto, el ritmo…).", "Duas palavras de cinema (el guion, el reparto, el ritmo…)."),
         t("Una expresión para valorar (vale la pena, se me hizo larga…).", "A rating expression (vale la pena, se me hizo larga…).", "Uma expressão de avaliação (vale la pena, se me hizo larga…)."),
         t("«Me gustó / sorprendió / molestó que» + verbo en -ra.", "«Me gustó / sorprendió / molestó que» + verb in -ra.", "«Me gustó / sorprendió / molestó que» + verbo em -ra."),
-        t("Una recomendación al final.", "A recommendation at the end.", "Uma recomendação no final.")
+        t("Una recomendación al final.", "A recommendation at the end.", "Uma recomendação no final."),
+        t("Hablas del desenlace sin contar el final.", "You talk about the ending without giving it away.", "Você fala do desfecho sem contar o final.")
       ],
       min: 100, max: 150, unidad: "palabras"
     }

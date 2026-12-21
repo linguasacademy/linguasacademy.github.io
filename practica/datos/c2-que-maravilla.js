@@ -87,12 +87,13 @@
       }
     ],
     reto: {
-      consigna: t("Escribe una reseña irónica de un servicio que te hizo pasar un mal rato.", "Write an ironic review of a service that gave you a hard time.", "Escreva uma resenha irônica de um serviço que fez você passar um mau bocado."),
-      ruta: ["¡Qué maravilla de…!", "…como si…", "Sí, cómo no.", "¡Ni que fuera…!", "Lo que faltaba:…"],
+      consigna: t("Escribe una reseña irónica de un servicio que te hizo pasar un mal rato. Imprevisto: la empresa te responde muy amable y te ofrece una compensación. Contéstale: decide si sigues con la ironía o cambias de tono, y que se note.", "Write an ironic review of a service that gave you a hard time. Unexpected turn: the company replies very kindly and offers you compensation. Answer: decide whether you keep the irony or change your tone, and make it show.", "Escreva uma resenha irônica de um serviço que fez você passar um mau bocado. Imprevisto: a empresa responde muito gentil e oferece uma compensação. Responda: decida se continua com a ironia ou muda de tom, e que isso fique claro."),
+      ruta: ["¡Qué maravilla de…!", "…como si…", "Sí, cómo no.", "¡Ni que fuera…!", "Lo que faltaba:…", "Muy amables… aunque, claro, ni que fuera…"],
       lista: [
         t("«como si» + subjuntivo.", "«como si» + subjunctive.", "«como si» + subjuntivo."),
         t("«ni que» + subjuntivo.", "«ni que» + subjunctive.", "«ni que» + subjuntivo."),
-        t("Una fórmula irónica: «¡qué maravilla!», «sí, cómo no», «lo que faltaba».", "An ironic formula: «¡qué maravilla!», «sí, cómo no», «lo que faltaba».", "Uma fórmula irônica: «¡qué maravilla!», «sí, cómo no», «lo que faltaba».")
+        t("Una fórmula irónica: «¡qué maravilla!», «sí, cómo no», «lo que faltaba».", "An ironic formula: «¡qué maravilla!», «sí, cómo no», «lo que faltaba».", "Uma fórmula irônica: «¡qué maravilla!», «sí, cómo no», «lo que faltaba»."),
+        t("Tu respuesta a la compensación, con el tono que elijas.", "Your reply to the compensation, in the tone you choose.", "A sua resposta à compensação, com o tom que você escolher.")
       ],
       min: 150, max: 220, unidad: "palabras"
     }

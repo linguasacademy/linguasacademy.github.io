@@ -83,14 +83,15 @@
       }
     ],
     reto: {
-      consigna: t("Un foro pregunta: «¿Hay que prohibir las redes sociales a los menores de 16 años?». Escribe tu comentario: tu opinión, un argumento del otro lado que aceptas y rebates, y tu conclusión.", "A forum asks: «Should social media be banned for under-16s?». Write your comment: your opinion, an argument from the other side that you accept and argue back, and your conclusion.", "Um fórum pergunta: «É preciso proibir as redes sociais a menores de 16 anos?». Escreva o seu comentário: sua opinião, um argumento do outro lado que você aceita e rebate, e sua conclusão."),
-      ruta: ["En mi opinión,…", "Por un lado,… Por otro lado,…", "Es verdad que…; sin embargo,…", "No creo que…", "Además,…", "Por lo tanto,… / En conclusión,…"],
+      consigna: t("Un foro pregunta: «¿Hay que prohibir las redes sociales a los menores de 16 años?». Escribe tu comentario: tu opinión, un argumento del otro lado que aceptas y rebates, y tu conclusión. Mientras escribes, otro usuario responde: «Usted no tiene hijos, no opine». Contéstale con respeto y sin perder tu argumento.", "A forum asks: «Should social media be banned for under-16s?». Write your comment: your opinion, an argument from the other side that you accept and argue back, and your conclusion. As you write, another user replies: «Usted no tiene hijos, no opine». Answer respectfully without losing your argument.", "Um fórum pergunta: «É preciso proibir as redes sociais a menores de 16 anos?». Escreva o seu comentário: sua opinião, um argumento do outro lado que você aceita e rebate, e sua conclusão. Enquanto você escreve, outro usuário responde: «Usted no tiene hijos, no opine». Responda com respeito e sem perder o seu argumento."),
+      ruta: ["En mi opinión,…", "Por un lado,… Por otro lado,…", "Es verdad que…; sin embargo,…", "No creo que…", "Además,…", "Por lo tanto,… / En conclusión,…", "Es verdad que…; sin embargo, …"],
       lista: [
         t("Tu opinión clara al principio.", "Your clear opinion at the start.", "Sua opinião clara no começo."),
         t("Una concesión: «aunque», «es verdad que…».", "A concession: «aunque», «es verdad que…».", "Uma concessão: «aunque», «es verdad que…»."),
         t("«No creo que» + subjuntivo.", "«No creo que» + subjunctive.", "«No creo que» + subjuntivo."),
         t("Dos conectores: «sin embargo», «además», «por otro lado»…", "Two connectors: «sin embargo», «además», «por otro lado»…", "Dois conectores: «sin embargo», «además», «por otro lado»…"),
-        t("Una conclusión: «por lo tanto», «en conclusión».", "A conclusion: «por lo tanto», «en conclusión».", "Uma conclusão: «por lo tanto», «en conclusión».")
+        t("Una conclusión: «por lo tanto», «en conclusión».", "A conclusion: «por lo tanto», «en conclusión».", "Uma conclusão: «por lo tanto», «en conclusión»."),
+        t("La respuesta respetuosa al otro usuario.", "The respectful reply to the other user.", "A resposta respeitosa ao outro usuário.")
       ],
       min: 100, max: 150, unidad: "palabras"
     }

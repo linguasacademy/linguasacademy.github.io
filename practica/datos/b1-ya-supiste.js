@@ -82,13 +82,14 @@
       }
     ],
     reto: {
-      consigna: t("Escríbele a un amigo por WhatsApp: cuéntale una noticia de tu semana.", "Write to a friend on WhatsApp: tell them a piece of news from your week.", "Escreva para um amigo no WhatsApp: conte uma notícia da sua semana."),
-      ruta: ["¿Ya supiste…? / Imagínate que…", "Resulta que…", "Cuando…, ya había…", "Y entonces…", "¡Qué…! ¿Tú qué opinas?"],
+      consigna: t("Escríbele a un amigo por WhatsApp: cuéntale una noticia de tu semana. Tu amigo ya había oído otra versión de la historia: aclárale qué pasó de verdad.", "Write to a friend on WhatsApp: tell them a piece of news from your week. Your friend had already heard another version of the story: tell them what really happened.", "Escreva para um amigo no WhatsApp: conte uma notícia da sua semana. Seu amigo já tinha ouvido outra versão da história: esclareça o que aconteceu de verdade."),
+      ruta: ["¿Ya supiste…? / Imagínate que…", "Resulta que…", "Cuando…, ya había…", "Y entonces…", "¡Qué…! ¿Tú qué opinas?", "No, lo que pasó fue que… Cuando…, ya había…"],
       lista: [
         t("Empiezas con «¿Ya supiste…?» o «Imagínate que…».", "You start with «¿Ya supiste…?» or «Imagínate que…».", "Começa com «¿Ya supiste…?» ou «Imagínate que…»."),
         t("Explicas con «Resulta que…».", "You explain with «Resulta que…».", "Explica com «Resulta que…»."),
         t("Una cosa que había pasado antes (había + participio).", "Something that had happened before (había + participle).", "Uma coisa que tinha acontecido antes (había + particípio)."),
-        t("Una reacción al final.", "A reaction at the end.", "Uma reação no final.")
+        t("Una reacción al final.", "A reaction at the end.", "Uma reação no final."),
+        t("La aclaración: qué pasó de verdad.", "The clarification: what really happened.", "O esclarecimento: o que aconteceu de verdade.")
       ],
       min: 60, max: 100, unidad: "palabras"
     }
