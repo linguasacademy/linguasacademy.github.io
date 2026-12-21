@@ -30,13 +30,11 @@ que aplica las reglas reales (`helpers/rtdb-servidor.mjs`) y un tablero de prueb
 3. **Firefox en Mac y Windows.** Solo Firefox en Linux.
 4. **Micrófono de verdad.** La entrega con grabación se prueba con un micrófono falso de Chromium
    (permitido). Falta: negar el permiso, el permiso de iOS y los formatos de audio de Safari (mp4/aac).
-5. **Red real.** La base es un emulador local: no se prueban la latencia real, el corte de conexión, el modo
-   avión ni la reconexión del SDK real de Firebase (`onDisconnect`, `.info/connected`). El SDK falso no
-   simula desconexiones.
+5. **Red real.** La base es un emulador local. Desde el 21-dic el SDK falso sí simula el corte y la vuelta
+   (`.info/connected`, escrituras en espera; AUD3-11), pero no la latencia real, el modo avión, el cambio de
+   wifi a datos ni el `onDisconnect` del SDK real de Firebase.
 6. **Celular que se bloquea o cambia de pestaña** durante la clase.
 7. **Mensajes de la sala (`emit`/`on`).** El SDK falso solo entrega eventos de valor; la prueba usa la presencia.
 
-Para los puntos 1 a 6 hace falta una sesión con equipos reales (o un servicio de dispositivos en la nube, que
-no está contratado). Lista corta para esa sesión: crear sala en Chrome Windows, entrar desde iPhone (Safari) y
-Android (Chrome y Samsung Internet), escribir «ñ ç ã á ü ¿», bloquear el celular un minuto, volver, apagar el
-wifi diez segundos, recargar, grabar audio (permitir y negar), cerrar la sala y abrir de nuevo el enlace.
+Para los puntos 1 a 6 hace falta una sesión con equipos reales. El guion y la matriz están en
+`docs/auditoria/equipos-reales.md` (AUD3-06).
