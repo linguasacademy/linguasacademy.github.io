@@ -2839,7 +2839,10 @@
   }
   /* Grabación de voz para el profe (Arley 19-dic-2026): opcional, 1 minuto, va con la entrega.
      Auditoría 2 (AUD-01): estados visibles (grabando, preparando, lista, demasiado larga) y nunca se pierde en silencio. */
-  var MAX_AUDIO = 60000, MAX_AUDIO_DATOS = 420000;
+  /* 21-dic (Arley: «no le dejó grabar… dice que el archivo es muy pesado, pero era un audio bastante corto»):
+     Safari ignora audioBitsPerSecond y graba ~200 kb/s; el tope anterior (420.000, pensado para 24 kb/s) no dejaba
+     pasar ni 13 s. Ahora cabe el minuto entero en cualquier navegador (igual en database.rules.json y tareas.js). */
+  var MAX_AUDIO = 60000, MAX_AUDIO_DATOS = 2800000;
   function grabador() {
     var listo = null, rec = null, trozos = [], tope = null, fase = 'nada';
     var nota = h('p', { class: 'pr-grab__nota', role: 'status' });

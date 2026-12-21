@@ -131,7 +131,7 @@
     /* Auditoría 2 (AUD-01): nunca se descarta en silencio; quien llama muestra el error y deja reintentar */
     if (!COD_RE.test(cod || '') || !uid) throw new Error('audio-destino');
     if (!/^data:audio\//.test(datos || '')) throw new Error('audio-formato');
-    if (datos.length > 420000) throw new Error('audio-grande');
+    if (datos.length > 2800000) throw new Error('audio-grande');   /* = reglas: 1 min de Safari (~200 kb/s) cabe */
     const { conTiempo } = window.LA_FB;
     const { app, u } = await conectar(false);
     /* AUD3-04: en un equipo compartido, la grabación pendiente de otra cuenta nunca se sube con la sesión actual */

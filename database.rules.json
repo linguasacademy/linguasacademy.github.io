@@ -690,7 +690,7 @@
           ".write": "auth != null && ((newData.exists() && auth.uid === $u && root.child('tareas').child($c).child('dueno').exists()) || (!newData.exists() && (auth.uid === $u || root.child('tareas').child($c).child('dueno').val() === auth.uid)))",
           ".validate": "newData.hasChildren(['d', 'fecha'])",
           "d": {
-            ".validate": "newData.isString() && newData.val().beginsWith('data:audio/') && newData.val().length <= 420000"
+            ".validate": "newData.isString() && newData.val().beginsWith('data:audio/') && newData.val().length <= 2800000"
           },
           "fecha": {
             ".validate": "newData.val() === now"

@@ -240,3 +240,15 @@ test('Reglas existentes intactas · salas, claves y profes siguen como antes', (
   assert.equal(rules.canWrite('salas/sala2/dueno', 'profe3', PENDIENTE, db).allowed, false);
   assert.equal(rules.canWrite('profes/anon9', { nombre: 'x', correo: 'x', estado: 'pendiente' }, { uid: 'anon9', provider: 'anonymous' }, db).allowed, false);
 });
+
+/* Arley, 21-dic: «no le dejó grabar su voz, dice que el archivo es muy pesado, pero era un audio bastante corto».
+   Causa: el límite (420.000 caracteres ≈ 315 KB) suponía 24 kb/s, pero Safari (iPhone, iPad, Mac) ignora
+   audioBitsPerSecond y graba AAC a ~200 kb/s: con eso no cabían ni 13 s. El minuto completo a ~280 kb/s cabe. */
+test('una grabación de 1 minuto de Safari (~200 kb/s) se puede entregar; nada más grande que el tope', () => {
+  const db = conTarea();
+  const minutoSafari = 'data:audio/mp4;base64,' + 'A'.repeat(Math.ceil(60 * 200000 / 8 * 4 / 3));   /* ≈ 2.000.000 */
+  assert.equal(rules.canWrite(`audios/${COD}/anon1`, { d: minutoSafari, fecha: AHORA }, ALUMNO, db).allowed, true, '1 min de Safari');
+  const tope = 'data:audio/mp4;base64,' + 'A'.repeat(2800000 - 22);
+  assert.equal(rules.canWrite(`audios/${COD}/anon1`, { d: tope, fecha: AHORA }, ALUMNO, db).allowed, true, '= 2.800.000');
+  assert.equal(rules.canWrite(`audios/${COD}/anon1`, { d: tope + 'A', fecha: AHORA }, ALUMNO, db).allowed, false, '> 2.800.000');
+});
