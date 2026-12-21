@@ -114,8 +114,8 @@
 @media (prefers-reduced-motion: reduce) { .js .collage .pz { opacity: 1; } .collage.entra .pz { animation: none; } .pz { transition: none; } }
 /* Mapa «así funciona» (20-dic-2026, Arley): la sección se queda quieta en pantalla y, al bajar,
    cada paso aparece en el mismo espacio (texto, imagen y avance del camino); al final, la invitación. */
-.mapa { --fondo: #1b1b1b; position: relative; height: 900vh; background: var(--fondo); color: #f3efe6; }
-.mapa__fijo { position: sticky; top: var(--alto-nav, 60px); height: calc(100vh - var(--alto-nav, 60px)); overflow: hidden; display: flex; align-items: center; }
+.mapa { --fondo: #1b1b1b; position: relative; height: 900vh; background: var(--fondo); color: #f3efe6; overflow-x: clip; }
+.mapa__fijo { position: sticky; top: var(--alto-nav, 60px); height: calc(100vh - var(--alto-nav, 60px)); height: calc(100dvh - var(--alto-nav, 60px)); overflow: hidden; display: flex; align-items: center; }
 .mapa__rejilla { width: 100%; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; }
 .mapa__izq { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
 .mapa__izq .mano { margin: 0; font-size: 28px; color: var(--lb-amarillo, #FFD27A); }
@@ -187,6 +187,17 @@
   .mapa__chip { right: 10px; bottom: 10px; padding: 7px 11px; font-size: 13px; }
   .mapa__paso h3 { font-size: 22px; } .mapa__paso p:not(.mapa__quien) { font-size: 15px; }
   .mapa__nodo { width: 30px; height: 30px; font-size: 13px; }
+  /* celular: todo el alto de la pantalla, sin hueco abajo; la imagen crece para llenar */
+  .mapa__fijo { align-items: stretch; }
+  .mapa__rejilla { display: flex; flex-direction: column; align-items: stretch; gap: 14px; height: 100%; padding-top: 16px; padding-bottom: 18px; }
+  .mapa__rejilla > *, .mapa__izq > * { width: 100%; align-self: stretch; }
+  .mapa__escena { flex: 1 1 auto; min-height: 0; display: flex; }
+  .mapa__ventana { flex: 1; display: flex; flex-direction: column; }
+  .mapa__fotos { flex: 1; aspect-ratio: auto; min-height: 0; }
+  .mapa__foto img { object-position: left top; }
+  .mapa__foto[data-foto="8"] img, .mapa__foto[data-foto="7"] img { object-position: 70% top; }
+  .mapa__pasos { flex: none; min-height: 205px; }
+  .mapa__pista { display: none; }
   /* celular: la invitación final ocupa toda la pantalla fija, sin montarse sobre nada */
   .mapa__escena { position: static; }
   .mapa__fin { position: absolute; inset: 18px 16px; z-index: 3; padding: 28px 22px; justify-content: center; border-radius: 18px; background: radial-gradient(120% 90% at 0% 0%, rgba(255,210,122,.25), rgba(255,210,122,.05) 60%), #222; }
@@ -301,7 +312,7 @@
 @keyframes saluda { 20% { rotate: -14deg; translate: 0 -2px; } 45% { rotate: 8deg; } 68% { rotate: -6deg; } 85% { rotate: 2deg; } }
 .nav .brand img { transform-origin: 50% 85%; animation: saluda 1000ms var(--ease-out) 450ms 1 both; }
 /* figuras de la paleta que flotan lento detrás del héroe */
-.hero { position: relative; isolation: isolate; }
+.hero { position: relative; isolation: isolate; overflow-x: clip; }
 .hero__formas { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .hero__formas > * { position: absolute; pointer-events: none; animation: flota 16s ease-in-out infinite; }
 @keyframes flota { 50% { translate: 0 -18px; rotate: 10deg; } }
