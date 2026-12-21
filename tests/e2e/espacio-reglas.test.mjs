@@ -237,24 +237,32 @@ test('Notas · solo su profe lee y escribe; EST no las lee', () => {
 
 /* ------------------------------------------------------------ prueba gratis */
 
-test('Prueba · ANON escribe prueba/ANON una vez con un tablero que tiene clave; no dos veces, no otro uid, no un tablero inventado', () => {
-  const db = base();
-  assert.equal(ok(rules.canWrite('prueba/anon1', 'a1-mucho-gusto', ANON, db)), true, 'primera vez');
-  const usada = base({ prueba: { anon1: 'a1-mucho-gusto' } });
-  assert.equal(ok(rules.canWrite('prueba/anon1', 'a2-me-lo-llevo', ANON, usada)), false, 'segunda vez');
+/* Solo la clase de muestra (a1-en-el-cafe) se abre sin cuenta: antes valía cualquier tablero y, con una sesión
+   anónima nueva por tablero, un visitante podía llevarse el catálogo entero (21-dic-2026). */
+const CON_MUESTRA = extra => { const d = base(extra); d.claves = Object.assign({}, d.claves, { 'a1-en-el-cafe': 'k'.repeat(43) }); return d; };
+
+test('Prueba · ANON escribe prueba/ANON una vez y solo con la clase de muestra; no otro tablero, no otro uid', () => {
+  const db = CON_MUESTRA();
+  assert.equal(ok(rules.canWrite('prueba/anon1', 'a1-en-el-cafe', ANON, db)), true, 'primera vez, la muestra');
+  assert.equal(ok(rules.canWrite('prueba/anon1', 'a1-mucho-gusto', ANON, db)), false, 'otro tablero con clave no vale');
+  const usada = CON_MUESTRA({ prueba: { anon1: 'a1-en-el-cafe' } });
+  assert.equal(ok(rules.canWrite('prueba/anon1', 'a1-en-el-cafe', ANON, usada)), false, 'segunda vez');
   assert.equal(ok(rules.canWrite('prueba/anon1', null, ANON, usada)), false, 'no la borra para empezar otra');
-  assert.equal(ok(rules.canWrite('prueba/anon2', 'a1-mucho-gusto', ANON, db)), false, 'otro uid');
-  assert.equal(ok(rules.canWrite('prueba/anon1', 'tablero-inventado', ANON, db)), false, 'tablero sin clave');
-  assert.equal(ok(rules.canWrite('prueba/anon1', 'a1-mucho-gusto', null, db)), false, 'sin sesión');
+  assert.equal(ok(rules.canWrite('prueba/anon2', 'a1-en-el-cafe', ANON, db)), false, 'otro uid');
+  assert.equal(ok(rules.canWrite('prueba/anon1', 'tablero-inventado', ANON, db)), false, 'tablero inventado');
+  assert.equal(ok(rules.canWrite('prueba/anon1', 'a1-en-el-cafe', null, db)), false, 'sin sesión');
   assert.equal(ok(rules.canRead('prueba/anon1', ANON, usada)), true, 'lee la suya');
   assert.equal(ok(rules.canRead('prueba/anon1', EST, usada)), false, 'nadie más');
 });
 
-test('Claves · ANON con prueba/ANON === a1-mucho-gusto lee claves/a1-mucho-gusto y no claves/a2-me-lo-llevo', () => {
-  const db = base({ prueba: { anon1: 'a1-mucho-gusto' } });
-  assert.equal(ok(rules.canRead('claves/a1-mucho-gusto', ANON, db)), true, 'su tablero de prueba');
+test('Claves · ANON con prueba lee solo la clave de la muestra; una prueba vieja de otro tablero ya no abre ese tablero', () => {
+  const db = CON_MUESTRA({ prueba: { anon1: 'a1-en-el-cafe' } });
+  assert.equal(ok(rules.canRead('claves/a1-en-el-cafe', ANON, db)), true, 'la muestra');
   assert.equal(ok(rules.canRead('claves/a2-me-lo-llevo', ANON, db)), false, 'otro tablero');
-  assert.equal(ok(rules.canRead('claves/a1-mucho-gusto', ANON, base())), false, 'sin prueba');
+  assert.equal(ok(rules.canRead('claves/a1-en-el-cafe', ANON, CON_MUESTRA())), false, 'sin prueba');
+  const vieja = CON_MUESTRA({ prueba: { anon1: 'a1-mucho-gusto' } });
+  assert.equal(ok(rules.canRead('claves/a1-mucho-gusto', ANON, vieja)), false, 'la prueba vieja de otro tablero ya no da su clave');
+  assert.equal(ok(rules.canRead('claves/a1-en-el-cafe', ANON, vieja)), true, 'pero sí la de la muestra');
   assert.equal(ok(rules.canRead('claves/a2-me-lo-llevo', PROFE, db)), true, 'el profe aprobado sigue leyendo todas');
 });
 

@@ -771,6 +771,7 @@
 
   /* tablero de la prueba gratis de este navegador (lo guarda abrir.js; la verdad está en Firebase) */
   const PRUEBA = (() => { try { return localStorage.getItem('la-prueba') || ''; } catch (e) { return ''; } })();
+  const MUESTRA = 'a1-en-el-cafe';   /* la misma de abrir.js y de las reglas (claves, prueba) */
 
   const notaDe = t => (lang() === 'en' && t.notaEn) || (lang() === 'pt' && t.notaPt) || t.nota || '';
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -904,18 +905,15 @@
         fav.addEventListener('click', () => alternarFavorito(nombreT, fav));
         acc.append(fav);
       }
-    } else if (!PRUEBA) {
-      /* visitante: prueba gratis de un tablero completo (abrir.js apunta prueba/<uid>) */
-      const probar = accion('a', 't__accion--abrir t__accion--probar', ICO_VISTA, tr('cat.probar', 'Probar este tablero'));
+    } else if (nombreT === MUESTRA) {
+      /* visitante: la clase de muestra es el único tablero que se abre sin cuenta (abrir.js apunta prueba/<uid>) */
+      const probar = PRUEBA ? accion('a', 't__accion--abrir', ICO_ABRIR, tr('cat.abrir', 'Abrir'), true)
+        : accion('a', 't__accion--abrir t__accion--probar', ICO_VISTA, tr('cat.probar', 'Probar este tablero'));
       probar.href = t.archivo + '?probar=1';
       acc.append(probar);
-    } else if (PRUEBA === nombreT) {
-      const abrir = accion('a', 't__accion--abrir', ICO_ABRIR, tr('cat.abrir', 'Abrir'), true);
-      abrir.href = t.archivo;
-      acc.append(abrir);
     } else {
       const entrar = accion('a', 't__accion--entrar', '', tr('cat.entrarAbrir', 'Entrar para abrir'));
-      entrar.href = enlace('entrar.html?volver=' + t.archivo + '&motivo=prueba');
+      entrar.href = enlace('entrar.html?volver=' + t.archivo + (PRUEBA ? '&motivo=prueba' : ''));
       acc.append(entrar);
     }
     /* Las tareas se crean en un solo sitio: panel.html#tareas (Arley 19-dic-2026, sin botones repetidos) */

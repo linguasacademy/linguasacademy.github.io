@@ -111,6 +111,18 @@ def main():
             page.goto(base + "/" + OTRO + ".html")
             page.wait_for_url(re.compile(r"/entrar\.html\?volver=" + OTRO + r"\.html$"))
             expect(page.locator("[data-modo='entrar'] .lead")).not_to_contain_text("Ya usaste")
+            # 6b · la prueba es SOLO la clase de muestra: otro tablero con ?probar=1 no abre ni apunta prueba,
+            #      y en el catálogo ese tablero pide entrar (sin el aviso de «ya usaste»)
+            antes = tn.api(base, "arbol").get("prueba")
+            page.goto(base + "/" + OTRO + ".html?probar=1")
+            page.wait_for_url(re.compile(r"/entrar\.html\?volver=" + OTRO + r"\.html$"))
+            assert tn.api(base, "arbol").get("prueba") == antes, "otro tablero no puede ser la prueba"
+            page.goto(base + "/tableros.html?idioma=es")
+            otro = tarjeta(page, OTRO).locator("a.t__accion--entrar")
+            expect(otro).to_contain_text("Entrar para abrir")
+            assert otro.get_attribute("href").endswith("volver=" + OTRO + ".html"), otro.get_attribute("href")
+            assert tarjeta(page, OTRO).locator("a.t__accion--probar").count() == 0
+            expect(tarjeta(page, PRUEBA).locator("a.t__accion--probar")).to_be_visible()
             ctx.close()
 
             # 7 · teléfono: catálogo, aviso de entrar y portada sin desborde; cada muestra de la portada lleva

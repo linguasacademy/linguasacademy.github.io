@@ -281,18 +281,27 @@ test('M3: Board cards render level seal, photo, skill tag, publico icon and «Ab
   }
 });
 
-test('M3: Public catalog (no session) offers «Probar este tablero»; sign-in lives in the header, not on every card', async () => {
+test('M3: Public catalog (no session) offers «Probar este tablero» only on the sample class; the rest ask to sign in', async () => {
   const env = await bootPublico();
   const { document, window } = env;
   const cards = tarjetas(document);
   assert.equal(cards.length, window.CATALOGO.filter(t => t.idioma === 'es').length);
+  let muestras = 0;
   for (const card of cards) {
     const archivo = archivoDe(card);
     assert.equal(card.querySelectorAll(`a[href="${archivo}"]`).length, 0, 'the full board is not linked without a session');
     const probar = card.querySelector('a.t__accion--probar');
-    assert.ok(probar && probar.getAttribute('href') === archivo + '?probar=1', `missing free trial link on ${archivo}`);
+    if (archivo === 'a1-en-el-cafe.html') {
+      muestras++;
+      assert.ok(probar && probar.getAttribute('href') === archivo + '?probar=1', 'missing free trial link on the sample class');
+    } else {
+      assert.equal(probar, null, `only the sample class can be tried without an account (${archivo})`);
+      const entrar = card.querySelector('a.t__accion--entrar');
+      assert.ok(entrar && /entrar\.html\?volver=/.test(entrar.getAttribute('href')) && entrar.getAttribute('href').includes(archivo), `missing sign-in link on ${archivo}`);
+    }
     assert.equal(card.querySelectorAll('a[href="suscripcion.html"]').length, 0, 'no repeated subscription link per card');
   }
+  assert.equal(muestras, 1, 'the sample class is in the catalog');
   assert.equal(document.querySelector('[data-solo-publico]').hidden, false, 'public mode shows the header call to action');
   assert.ok(document.querySelector('.app__cta a[href="entrar.html#crear"]'), 'one account call to action in the header');
   assert.equal(document.querySelector('[data-resumen]').textContent, '');

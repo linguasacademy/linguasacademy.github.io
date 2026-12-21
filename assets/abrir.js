@@ -523,22 +523,25 @@
     }
   }
 
-  /* Prueba gratis: un visitante sin cuenta abre UN tablero completo (prueba/<uid> en Firebase).
-     Con ?probar=1 (desde el catálogo o la portada) la primera vez se apunta este tablero.
-     Devuelve la clave, 'otro' si su prueba fue otro tablero, o null si no hay prueba. */
+  /* Prueba gratis: un visitante sin cuenta abre SOLO la clase de muestra (prueba/<uid> en Firebase).
+     Los demás tableros piden cuenta de profesor aprobada o el enlace de una sala: así nadie se lleva
+     el catálogo abriendo una prueba distinta en cada sesión anónima (21 dic. 2026; lo mismo en las reglas).
+     Devuelve la clave, 'otro' si ya tiene prueba y este no es el de muestra, o null si no hay prueba. */
+  const MUESTRA = 'a1-en-el-cafe';
   async function probar(auth, db, u) {
+    const esMuestra = NOMBRE === MUESTRA;
     if (!u) {
-      if (!PROBAR) return null;
+      if (!PROBAR || !esMuestra) return null;
       u = (await auth.signInAnonymously()).user;
     }
     const ref = db.ref('prueba/' + u.uid);
     let suya = await leer2(ref).catch(() => null);
-    if (!suya && PROBAR) {
-      try { await ref.set(NOMBRE); suya = NOMBRE; } catch (e) { if (!denegado(e)) throw e; }
+    if (!suya && PROBAR && esMuestra) {
+      try { await ref.set(MUESTRA); suya = MUESTRA; } catch (e) { if (!denegado(e)) throw e; }
     }
     if (!suya) return null;
-    try { localStorage.setItem('la-prueba', suya); } catch (e) {}
-    if (suya !== NOMBRE) return 'otro';
+    try { localStorage.setItem('la-prueba', MUESTRA); } catch (e) {}
+    if (!esMuestra) return 'otro';
     try { return await leer2(db.ref('claves/' + NOMBRE)); }
     catch (e) { if (!denegado(e)) throw e; return null; }
   }
