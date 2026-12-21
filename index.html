@@ -90,9 +90,20 @@
 /* Portada (20-dic-2026, Arley): piezas reales de una clase que entran una tras otra, ágiles, y se mueven con el mouse */
 .collage { flex: 1.5 1 620px; }
 .hero .hero__text { flex: 1 1 380px; }
-.col__in { --mx: 0; --my: 0; position: relative; width: 100%; max-width: max(560px, calc((100vh - 110px) * 10 / 7.6)); margin: 0 auto; aspect-ratio: 10 / 7.6; }
+.col__in { --mx: 0; --my: 0; container-type: inline-size; position: relative; width: 100%; max-width: max(560px, calc((100vh - 110px) * 10 / 7.6)); margin: 0 auto; aspect-ratio: 10 / 7.6; }
 .pz { position: absolute; margin: 0; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 26px 50px -22px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.06);
-  translate: calc(var(--mx) * var(--d) * 1px) calc(var(--my) * var(--d) * 1px); transition: translate .5s cubic-bezier(.2,.8,.2,1); }
+  translate: calc(var(--mx) * var(--d) * 1px) calc(var(--my) * var(--d) * 1px); transform-origin: 0 0;
+  transition: translate .35s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1.05), rotate .7s cubic-bezier(.2,.8,.2,1), scale .3s ease, box-shadow .3s; }
+/* con el mouse ENCIMA, las piezas se reordenan: la página del tablero a la izquierda y las demás en columna a la derecha */
+.col__in.orden .pz { rotate: 0deg; }
+.col__in.orden .pz--base { transform: translate(-2cqw, 5.9cqw) scale(.7); }
+.col__in.orden .pz--carta { transform: translate(3cqw, 12cqw) scale(.896); }
+.col__in.orden .pz--sug { transform: translate(3cqw, 6.4cqw) scale(.935); }
+.col__in.orden .pz--gram { transform: translate(59cqw, -6.1cqw) scale(.717); }
+.col__in.orden .pz--corr { transform: translate(16cqw, -3.8cqw) scale(.717); }
+.col__in.orden .pz--vivo { transform: translate(-7cqw, 3cqw); }
+.col__in.orden .pz--bien { transform: translate(-5cqw, -9cqw); }
+.col__in.orden .pz:not(.pz--chip):hover { scale: 1.045; z-index: 9; box-shadow: 0 34px 60px -20px rgba(0,0,0,.6), 0 0 0 2px var(--lb-amarillo, #ffd23f); }
 .pz img { display: block; width: 100%; height: auto; }
 .pz--base { left: 2%; top: 8%; width: 78%; z-index: 1; }
 .pz__barra { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: #111; color: #fff; font: 700 13px/1 Arial, Helvetica, sans-serif; }
@@ -107,8 +118,8 @@
 .pz--bien { left: 6%; bottom: 3%; background: #e8f5e9; color: #1b5e20; }
 .pz--bien b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #2e7d32; color: #fff; font-size: 12px; }
 /* entrada: una pieza cada 180 ms */
-.js .collage .pz { opacity: 0; }
-.collage.entra .pz { animation: pzEntra .6s cubic-bezier(.2,.8,.2,1.15) both; animation-delay: calc(var(--i) * 180ms + 150ms); }
+.js .collage .pz { opacity: 0; } .js .collage.entra .pz { opacity: 1; }
+.collage.entra .pz { animation: pzEntra .6s cubic-bezier(.2,.8,.2,1.15) backwards; animation-delay: calc(var(--i) * 180ms + 150ms); }
 @keyframes pzEntra { from { opacity: 0; transform: translateY(34px) scale(.9); } to { opacity: 1; transform: none; } }
 @media (max-width: 700px) { .pz--chip { font-size: 13px; padding: 8px 12px; } .pz__barra { font-size: 11px; padding: 6px 9px; } }
 @media (prefers-reduced-motion: reduce) { .js .collage .pz { opacity: 1; } .collage.entra .pz { animation: none; } .pz { transition: none; } }
@@ -140,7 +151,9 @@
 .mapa.movido .mapa__pista { opacity: 0; }
 /* escena: ventana de navegador con las imágenes que se relevan */
 .mapa__escena { position: relative; min-width: 0; }
-.mapa__ventana { position: relative; border-radius: 14px; overflow: hidden; background: #0f0f10; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(243,239,230,.14); transform: perspective(1600px) rotateY(var(--ry, -5deg)) rotateX(var(--rx, 2deg)); transition: transform .6s cubic-bezier(.2,.8,.2,1), opacity .5s, filter .5s; }
+.mapa__ventana { position: relative; border-radius: 14px; overflow: hidden; background: #0f0f10; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(243,239,230,.14); transform: perspective(1400px) rotateY(var(--ry, -5deg)) rotateX(var(--rx, 2deg)) translate(var(--tx, 0px), var(--ty, 0px)); transition: transform .25s cubic-bezier(.2,.8,.2,1), opacity .5s, filter .5s; }
+.mapa__ventana::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 4; opacity: var(--luz, 0); transition: opacity .3s; background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.16), transparent 60%); }
+.mapa__chip { translate: calc(var(--cx, 0) * 1px) calc(var(--cy, 0) * 1px); }
 .mapa__barra { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: #2a2a2c; color: rgba(243,239,230,.6); font: 12px/1 Arial, Helvetica, sans-serif; }
 .mapa__barra i { width: 10px; height: 10px; border-radius: 50%; background: #555; }
 .mapa__barra span { margin-left: 12px; padding: 5px 12px; border-radius: 999px; background: #1b1b1b; }
@@ -149,6 +162,7 @@
 .mapa__foto--est { --c: #FFD27A; } .mapa__foto--juntos { --c: #7FD3B4; }
 .mapa__foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .mapa__foto.on { opacity: 1; }
+.mapa__lupa, .mapa__marco { display: none; }
 .mapa__chip { position: absolute; right: 18px; bottom: 18px; padding: 10px 16px; border-radius: 12px; background: #fff; color: #111; font: 700 15px/1 Arial, Helvetica, sans-serif; box-shadow: 0 14px 30px -8px rgba(0,0,0,.45); border-left: 5px solid var(--c); opacity: 0; transform: translateY(14px) scale(.94); transition: opacity .35s .35s, transform .5s .35s cubic-bezier(.2,.8,.2,1.3); }
 .mapa__foto.on .mapa__chip { opacity: 1; transform: none; }
 /* final: la invitación ocupa la escena */
@@ -194,8 +208,11 @@
   .mapa__escena { flex: 1 1 auto; min-height: 0; display: flex; }
   .mapa__ventana { flex: 1; display: flex; flex-direction: column; }
   .mapa__fotos { flex: 1; aspect-ratio: auto; min-height: 0; }
-  .mapa__foto img { object-position: left top; }
-  .mapa__foto[data-foto="8"] img, .mapa__foto[data-foto="7"] img { object-position: 70% top; }
+  /* celular (21-dic, Arley: «las fotos se ven cortadas»): la pantalla entera arriba y, debajo, la parte importante ampliada */
+  .mapa__foto { display: flex; flex-direction: column; }
+  .mapa__foto > img { flex: none; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
+  .mapa__marco { position: absolute; border: 2px solid var(--c); border-radius: 4px; box-shadow: 0 0 0 3px rgba(0,0,0,.35), 0 0 18px rgba(255,255,255,.35); pointer-events: none; }
+  .mapa__lupa { position: relative; flex: 1 1 auto; min-height: 0; border-top: 3px solid var(--c); background-color: #fff; background-repeat: no-repeat; }
   .mapa__pasos { flex: none; min-height: 205px; }
   .mapa__pista { display: none; }
   /* celular: la invitación final ocupa toda la pantalla fija, sin montarse sobre nada */
@@ -468,14 +485,14 @@
           <div class="mapa__ventana">
             <div class="mapa__barra" aria-hidden="true"><i></i><i></i><i></i><span>linguasacademy.github.io</span></div>
             <div class="mapa__fotos">
-              <figure class="mapa__foto mapa__foto--profe" data-foto="1" class="on"><img src="assets/img/mapa/1-tablero.jpg?v=2" width="1440" height="810" loading="lazy" decoding="async" alt="El catálogo de tableros, con filtros por nivel y habilidad" data-i18n-alt="mapa.1.alt"><span class="mapa__chip" data-i18n="mapa.1.chip">De A1 a C2</span></figure>
-              <figure class="mapa__foto mapa__foto--profe" data-foto="2"><img src="assets/img/mapa/2-sala.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="El tablero En el café con la sala en vivo abierta" data-i18n-alt="mapa.2.alt"><span class="mapa__chip" data-i18n="mapa.2.chip">Enlace copiado</span></figure>
-              <figure class="mapa__foto mapa__foto--est" data-foto="3"><img src="assets/img/mapa/3-entra.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="La pantalla del estudiante, que sigue al profe" data-i18n-alt="mapa.3.alt"><span class="mapa__chip" data-i18n="mapa.3.chip">Estudiante en línea</span></figure>
-              <figure class="mapa__foto mapa__foto--juntos" data-foto="4"><img src="assets/img/mapa/4-clase.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="Una página del tablero con foto, círculos de palabras y ejercicios" data-i18n-alt="mapa.4.alt"><span class="mapa__chip" data-i18n="mapa.4.chip">¡Correcto!</span></figure>
-              <figure class="mapa__foto mapa__foto--profe" data-foto="5"><img src="assets/img/mapa/5-tarea.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="La pestaña Tareas con una tarea creada" data-i18n-alt="mapa.5.alt"><span class="mapa__chip" data-i18n="mapa.5.chip">Tarea creada</span></figure>
-              <figure class="mapa__foto mapa__foto--est" data-foto="6"><img src="assets/img/mapa/6-practica.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="Un repaso de la práctica en la pantalla del estudiante" data-i18n-alt="mapa.6.alt"><span class="mapa__chip" data-i18n="mapa.6.chip">Tarea entregada</span></figure>
-              <figure class="mapa__foto mapa__foto--profe" data-foto="7"><img src="assets/img/mapa/7-revision.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="La ficha del estudiante con errores, audio y corrección" data-i18n-alt="mapa.7.alt"><span class="mapa__chip" data-i18n="mapa.7.chip">Corrección enviada</span></figure>
-              <figure class="mapa__foto mapa__foto--est" data-foto="8"><img src="assets/img/mapa/8-sigue.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="La ficha del estudiante con la corrección enviada y el tablero que sigue" data-i18n-alt="mapa.8.alt"><span class="mapa__chip" data-i18n="mapa.8.chip">El que sigue: A2</span></figure>
+              <figure class="mapa__foto mapa__foto--profe" data-foto="1" data-lupa=".17 .3" class="on"><img src="assets/img/mapa/1-tablero.jpg?v=2" width="1440" height="810" loading="lazy" decoding="async" alt="El catálogo de tableros, con filtros por nivel y habilidad" data-i18n-alt="mapa.1.alt"><span class="mapa__chip" data-i18n="mapa.1.chip">De A1 a C2</span></figure>
+              <figure class="mapa__foto mapa__foto--profe" data-foto="2" data-lupa=".22 .97"><img src="assets/img/mapa/2-sala.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="El tablero En el café con la sala en vivo abierta" data-i18n-alt="mapa.2.alt"><span class="mapa__chip" data-i18n="mapa.2.chip">Enlace copiado</span></figure>
+              <figure class="mapa__foto mapa__foto--est" data-foto="3" data-lupa=".2 .38"><img src="assets/img/mapa/3-entra.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="La pantalla del estudiante, que sigue al profe" data-i18n-alt="mapa.3.alt"><span class="mapa__chip" data-i18n="mapa.3.chip">Estudiante en línea</span></figure>
+              <figure class="mapa__foto mapa__foto--juntos" data-foto="4" data-lupa=".83 .45"><img src="assets/img/mapa/4-clase.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="Una página del tablero con foto, círculos de palabras y ejercicios" data-i18n-alt="mapa.4.alt"><span class="mapa__chip" data-i18n="mapa.4.chip">¡Correcto!</span></figure>
+              <figure class="mapa__foto mapa__foto--profe" data-foto="5" data-lupa=".3 .38 .6"><img src="assets/img/mapa/5-tarea.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="La pestaña Tareas con una tarea creada" data-i18n-alt="mapa.5.alt"><span class="mapa__chip" data-i18n="mapa.5.chip">Tarea creada</span></figure>
+              <figure class="mapa__foto mapa__foto--est" data-foto="6" data-lupa=".38 .36"><img src="assets/img/mapa/6-practica.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="Un repaso de la práctica en la pantalla del estudiante" data-i18n-alt="mapa.6.alt"><span class="mapa__chip" data-i18n="mapa.6.chip">Tarea entregada</span></figure>
+              <figure class="mapa__foto mapa__foto--profe" data-foto="7" data-lupa=".2 .62"><img src="assets/img/mapa/7-revision.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="La ficha del estudiante con errores, audio y corrección" data-i18n-alt="mapa.7.alt"><span class="mapa__chip" data-i18n="mapa.7.chip">Corrección enviada</span></figure>
+              <figure class="mapa__foto mapa__foto--est" data-foto="8" data-lupa=".6 .28 .75"><img src="assets/img/mapa/8-sigue.jpg?v=2" width="1440" height="810" fetchpriority="low" loading="lazy" decoding="async" alt="La ficha del estudiante con la corrección enviada y el tablero que sigue" data-i18n-alt="mapa.8.alt"><span class="mapa__chip" data-i18n="mapa.8.chip">El que sigue: A2</span></figure>
             </div>
           </div>
           <div class="mapa__fin" data-fin>
@@ -600,7 +617,7 @@
 </footer>
 
 <script src="assets/catalogo.js?v=2026122065" defer></script>
-<script src="assets/escribir.js?v=2026122002"></script>
+<script src="assets/escribir.js?v=2026122101"></script>
 <script src="assets/site.js?v=2026120101"></script>
 <script src="assets/fb.js?v=2026111802"></script>
 <script src="assets/auth.js?v=2026122010"></script>
@@ -614,14 +631,15 @@
     const inn = col.querySelector('.col__in');
     setTimeout(() => col.classList.add('entra'), 30);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const hero = col.closest('.hero') || col;
-    hero.addEventListener('pointermove', e => {
+    /* solo con el cursor ENCIMA de la composición: se reordenan y siguen al mouse; al salir vuelven al collage */
+    inn.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') inn.classList.add('orden'); });
+    inn.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;
-      const r = col.getBoundingClientRect();
+      const r = inn.getBoundingClientRect();
       inn.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5).toFixed(3));
       inn.style.setProperty('--my', ((e.clientY - r.top) / r.height - .5).toFixed(3));
     });
-    hero.addEventListener('pointerleave', () => { inn.style.setProperty('--mx', 0); inn.style.setProperty('--my', 0); });
+    inn.addEventListener('pointerleave', () => { inn.classList.remove('orden'); inn.style.setProperty('--mx', 0); inn.style.setProperty('--my', 0); });
   })();
 
 
@@ -688,14 +706,40 @@
       scrollTo({ top: sec.offsetTop - nav + recorrido * (i + .5) / (N + 1), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }));
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      /* más sensible al mouse: inclina, se desplaza un poco, el chip flota y una luz sigue el cursor */
       sec.addEventListener('pointermove', e => {
-        if (e.pointerType !== 'mouse') return;
-        const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
-        ven.style.setProperty('--ry', (-5 + x * 8).toFixed(2) + 'deg'); ven.style.setProperty('--rx', (2 - y * 5).toFixed(2) + 'deg');
+        if (e.pointerType !== 'mouse' || innerWidth <= 860) return;
+        const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5, r = ven.getBoundingClientRect();
+        ven.style.setProperty('--ry', (-4 + x * 18).toFixed(2) + 'deg'); ven.style.setProperty('--rx', (2 - y * 12).toFixed(2) + 'deg');
+        ven.style.setProperty('--tx', (x * 14).toFixed(1) + 'px'); ven.style.setProperty('--ty', (y * 10).toFixed(1) + 'px');
+        ven.style.setProperty('--cx', (x * -26).toFixed(1)); ven.style.setProperty('--cy', (y * -18).toFixed(1));
+        ven.style.setProperty('--gx', (e.clientX - r.left).toFixed(0) + 'px'); ven.style.setProperty('--gy', (e.clientY - r.top).toFixed(0) + 'px');
+        ven.style.setProperty('--luz', 1);
       });
+      sec.addEventListener('pointerleave', () => { ['--ry', '--rx', '--tx', '--ty', '--cx', '--cy'].forEach(k => ven.style.removeProperty(k)); ven.style.setProperty('--luz', 0); });
     }
+    /* celular: pantalla entera + detalle ampliado (data-lupa = centro x y, en fracciones de la imagen) */
+    const Z0 = .45;
+    const lupas = () => {
+      const movil = innerWidth <= 860;
+      fotos.forEach(f => {
+        const img = f.querySelector('img'), d = (f.dataset.lupa || '.5 .5').split(' ').map(Number);
+        const Z = d[2] || Z0;
+        let lu = f.querySelector('.mapa__lupa'), ma = f.querySelector('.mapa__marco');
+        if (!movil) { lu && lu.remove(); ma && ma.remove(); return; }
+        if (!lu) { lu = document.createElement('div'); lu.className = 'mapa__lupa'; lu.setAttribute('aria-hidden', 'true'); img.after(lu); lu.style.backgroundImage = 'url("' + img.getAttribute('src') + '")'; }
+        if (!ma) { ma = document.createElement('div'); ma.className = 'mapa__marco'; ma.setAttribute('aria-hidden', 'true'); f.append(ma); }
+        lu.style.display = ma.style.display = 'block';
+        const w = lu.clientWidth || f.clientWidth, h = lu.clientHeight || 1, bw = w / Z, bh = bw * 810 / 1440;
+        const px = Math.max(0, Math.min(bw - w, d[0] * bw - w / 2)), py = Math.max(0, Math.min(bh - h, d[1] * bh - h / 2));
+        lu.style.backgroundSize = bw + 'px ' + bh + 'px'; lu.style.backgroundPosition = -px + 'px ' + -py + 'px';
+        const iw = img.clientWidth || w, ih = iw * 9 / 16;
+        Object.assign(ma.style, { left: (px / bw * iw) + 'px', top: (py / bh * ih) + 'px', width: (Z * iw) + 'px', height: Math.min(ih, h / bh * ih) + 'px' });
+      });
+    };
+    addEventListener('resize', lupas);
     document.addEventListener('la:idioma', () => { const n = actual; actual = 0; pintar(n || 1); });
-    medir();
+    medir(); if (document.readyState === 'complete') lupas(); else addEventListener('load', lupas);
   })();
 
   /* Tableros de muestra: los del catálogo (uno por nivel); cada tarjeta lleva a SU tablero dentro del catálogo (UX-03) */

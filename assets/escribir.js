@@ -1,47 +1,56 @@
 /* Texto que se escribe letra a letra (20-dic-2026, Arley: «que se vayan escribiendo las letras o las frases»,
    «no tan lento»). Marca: data-escribir (opcional data-escribir-espera en ms y data-escribir-vel en ms por letra).
-   Escribe cuando el elemento se ve y otra vez al cambiar de idioma. Respeta las etiquetas de dentro (<em>…)
-   y guarda el alto del elemento mientras escribe, así nada se corre. El lector de pantalla oye la frase
-   completa. Con «reducir movimiento» el texto aparece de una vez. */
+   21-dic, Arley: se escribe UNA sola vez y se queda quieto, en cualquier idioma. Si el idioma cambia mientras
+   escribe, sigue desde la misma letra con el texto nuevo (no vuelve a empezar); si ya terminó, no se reescribe.
+   Respeta las etiquetas de dentro (<em>…) y guarda el alto mientras escribe, así nada se corre. El lector de
+   pantalla oye la frase completa. Con «reducir movimiento» el texto aparece de una vez. */
 (() => {
   'use strict';
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const hechos = new WeakMap();
-  function escribir(el) {
-    const html = el.innerHTML, plano = el.textContent.replace(/\s+/g, ' ').trim();
-    if (!plano || hechos.get(el) === plano) return;
-    hechos.set(el, plano);
-    clearTimeout(el._escT);
-    if (el._escHtml) { el.innerHTML = el._escHtml; }
-    el._escHtml = el.innerHTML;
-    const alto = el.getBoundingClientRect().height;
-    el.style.minHeight = alto + 'px';
+  const estado = new WeakMap();   /* el -> { n: letras escritas, fin: bool, t: timer } */
+  function correr(el, desde, espera) {
+    const st = estado.get(el);
+    clearTimeout(st.t);
+    const plano = el.textContent.replace(/\s+/g, ' ').trim();
     el.setAttribute('aria-label', plano);
+    if (!el.style.minHeight) el.style.minHeight = el.getBoundingClientRect().height + 'px';
     const nodos = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     while (w.nextNode()) nodos.push([w.currentNode, w.currentNode.nodeValue]);
-    nodos.forEach(([n]) => { n.nodeValue = ''; });
-    el.classList.add('escrito');
+    const total = nodos.reduce((a, [, t]) => a + t.length, 0);
+    const pintar = n => { let r = n; nodos.forEach(([nd, t]) => { const c = Math.max(0, Math.min(t.length, r)); nd.nodeValue = t.slice(0, c); r -= t.length; }); };
     const vel = +(el.dataset.escribirVel || 24), pausa = vel * 6;
-    let k = 0, i = 0;
-    const fin = () => { el.style.minHeight = ''; el.removeAttribute('aria-label'); el._escHtml = null; };
+    let n = Math.min(desde, total);
+    const fin = () => { st.fin = true; clearTimeout(st.t); el.style.minHeight = ''; el.removeAttribute('aria-label'); };
+    pintar(n); el.classList.add('escrito');
+    const plana = nodos.map(([, t]) => t).join('');
     const paso = () => {
-      if (!el.isConnected || !nodos[k] || !nodos[k][0].isConnected) return fin();
-      const [n, t] = nodos[k];
-      i++; n.nodeValue = t.slice(0, i);
-      if (i >= t.length) { k++; i = 0; }
-      if (k >= nodos.length) return fin();
-      const c = t[i - 1] || '';
-      el._escT = setTimeout(paso, /[.:;?!]/.test(c) ? pausa : vel);
+      if (!el.isConnected) return fin();
+      n++; st.n = n; pintar(n);
+      if (n >= total) return fin();
+      st.t = setTimeout(paso, /[.:;?!]/.test(plana[n - 1] || '') ? pausa : vel);
     };
-    el._escT = setTimeout(paso, +(el.dataset.escribirEspera || 0));
+    st.t = setTimeout(paso, espera);
+  }
+  function empezar(el) {
+    if (estado.has(el)) return;
+    const st = { n: 0, fin: false, t: 0 };
+    estado.set(el, st);
+    /* si otro script cambia el texto mientras se escribe (traducción), se sigue desde la misma letra */
+    if ('MutationObserver' in window) {
+      const mo = new MutationObserver(() => { if (st.fin) return mo.disconnect(); correr(el, st.n, 0); });
+      mo.observe(el, { childList: true, subtree: true });
+    }
+    correr(el, 0, +(el.dataset.escribirEspera || 0));
   }
   function vigilar() {
     const els = [...document.querySelectorAll('[data-escribir]')];
-    if (!('IntersectionObserver' in window)) return;
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { escribir(e.target); io.unobserve(e.target); } }));
+    if (!('IntersectionObserver' in window)) { els.forEach(el => el.classList.add('escrito')); return; }
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { empezar(e.target); io.unobserve(e.target); } }));
     els.forEach(el => io.observe(el));
+    /* cambio de idioma: lo ya escrito se queda; lo que está escribiéndose sigue desde la misma letra */
     document.addEventListener('la:idioma', () => setTimeout(() => els.forEach(el => {
-      if (el.offsetParent !== null) { el._escHtml = null; hechos.delete(el); escribir(el); }
+      const st = estado.get(el);
+      if (st && !st.fin) correr(el, st.n, 0);
     }), 0));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(vigilar, 0)); else setTimeout(vigilar, 0);
