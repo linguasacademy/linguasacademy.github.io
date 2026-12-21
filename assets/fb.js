@@ -74,5 +74,34 @@
     catch (e) { if (denegado(e)) throw e; return leer(ref, 20000); }
   };
 
-  window.LA_FB = { CFG, SDK, carga, conTiempo, leer, denegado, leer2 };
+  /* ---------- Salas en vivo: una sola forma de crearlas y de saber si siguen abiertas ----------
+     La usan vivo.js («Abrir sala en vivo» en el tablero) y espacio.js (abrirClase, desde la clase del panel).
+     Una sala dura 12 h desde «creada» (hora del servidor; Arley, 21-dic-2026). Las salas sin «creada»
+     (de antes de esa regla) solo sirven hasta CORTE, que repiten las reglas (database.rules.json). */
+  const VIDA_SALA = 12 * 3600000, CORTE_VIEJAS = 1797984000000;   /* 23-dic-2026 00:00 UTC = 22-dic 7:00 p. m. en Colombia */
+  const idSala = () => { const A = 'abcdefghjkmnpqrstuvwxyz23456789'; return [...crypto.getRandomValues(new Uint8Array(10))].map(x => A[x % A.length]).join(''); };
+  const sala = {
+    VIDA: VIDA_SALA, CORTE: CORTE_VIEJAS,
+    vence: creada => typeof creada === 'number' ? creada + VIDA_SALA : CORTE_VIEJAS,
+    /* ¿Se puede seguir usando? Cerrada, vencida o sin dueño: no. margen: lo que debe durar todavía (una clase) */
+    async abierta(db, id, margen, ahora) {
+      if (!id) return false;
+      const lee = r => db.ref('salas/' + id + '/' + r).once('value').then(x => x.val());
+      const [dueno, cerrada, creada] = await Promise.all([lee('dueno'), lee('cerrada'), lee('creada')]);
+      if (!dueno || cerrada === true) return false;
+      return (ahora == null ? Date.now() : ahora) + (margen || 0) < sala.vence(creada);
+    },
+    /* Crea la sala: dueño, hora de creación del servidor y, si hay, la clave del tablero y el avance (d).
+       El orden importa: las reglas piden el dueño antes que «creada», y «creada» antes que la clave. */
+    async crear(db, uid, TS, extra) {
+      const id = idSala(), e = extra || {};
+      await db.ref('salas/' + id + '/dueno').set(uid);
+      await db.ref('salas/' + id + '/creada').set(TS);
+      if (e.clave) await db.ref('salas/' + id + '/clave').set(e.clave);
+      if (e.d) await db.ref('salas/' + id + '/d').set(e.d);
+      return id;
+    }
+  };
+
+  window.LA_FB = { CFG, SDK, carga, conTiempo, leer, denegado, leer2, sala };
 })();

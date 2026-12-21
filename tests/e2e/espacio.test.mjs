@@ -220,6 +220,7 @@ test('clases() ordena por inicio y filtra con desde', async () => {
 
 test('abrirClase abre la sala del tablero y la guarda en la clase', async () => {
   const fb = conAlumnos();
+  fb.reloj = Date.now();   /* la hora del servidor de hoy: la sala dura 12 h desde «creada» */
   const E = cargarEspacio(fb, PROFE);
   const id = await E.guardarClase(null, clase({ estudiantes: ['est1'] }));
   const url = await E.abrirClase(id);
@@ -228,6 +229,7 @@ test('abrirClase abre la sala del tablero y la guarda en la clase', async () => 
   assert.equal(url, 'https://linguasacademy.github.io/a1-mucho-gusto.html?sala=' + sala);
   assert.equal(fb.leer('salas/' + sala + '/dueno'), 'profe1');
   assert.equal(fb.leer('salas/' + sala + '/clave'), CLAVE);
+  assert.equal(typeof fb.leer('salas/' + sala + '/creada'), 'number', 'con la hora de creación del servidor');
   assert.equal(await E.abrirClase(id), url, 'la misma sala si sigue abierta');
 });
 

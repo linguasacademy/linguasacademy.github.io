@@ -96,6 +96,9 @@ export function cargarEspacio(fb, usuario, extra = {}) {
   window.LA = LA;
   const ctx = { window, LA, location: { href: 'https://linguasacademy.github.io/panel.html', origin: 'https://linguasacademy.github.io' },
     crypto: globalThis.crypto, Intl, console, Date, Math, Promise, Object, Array, String, Number, JSON, Error, Set, Map, URL, URLSearchParams, setTimeout };
-  vm.runInNewContext(codigo, ctx);
+  /* fb.js primero, como en panel.html: espacio.js crea las salas con LA_FB.sala */
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(RAIZ, 'assets/fb.js'), 'utf8'), ctx);
+  vm.runInContext(codigo, ctx);
   return window.LA_ESPACIO;
 }

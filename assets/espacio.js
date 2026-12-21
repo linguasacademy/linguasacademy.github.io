@@ -216,11 +216,13 @@
     const c = await leer(f, 'clases/' + uid + '/' + id);
     if (!c) throw new Error('sin-clase');
     const url = s => new URL(c.tablero + '.html?sala=' + s, location.href).href;
-    if (c.sala && await leer(f, 'salas/' + c.sala + '/cerrada').catch(() => true) !== true) return url(c.sala);
-    const sala = id10();
-    await f.db.ref('salas/' + sala + '/dueno').set(uid);
+    /* misma creación que «Abrir sala en vivo» (LA_FB.sala, en fb.js): con «creada» del servidor, que las reglas
+       exigen para que la sala dure sus 12 h. Se reutiliza la sala de la clase solo si le queda al menos 1 h. */
+    const S = window.LA_FB && window.LA_FB.sala;
+    if (!S) throw new Error('sin-fb');
+    if (c.sala && await S.abierta(f.db, c.sala, 3600000).catch(() => false)) return url(c.sala);
     const clave = await leer(f, 'claves/' + c.tablero).catch(() => null);
-    if (clave) await f.db.ref('salas/' + sala + '/clave').set(clave);
+    const sala = await S.crear(f.db, uid, f.TS, { clave });
     await f.db.ref('clases/' + uid + '/' + id + '/sala').set(sala);
     return url(sala);
   }

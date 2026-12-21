@@ -206,8 +206,21 @@
 
   /* Una sala abandonada se cierra sola a las 12 h de creada (Arley, 21-dic-2026). Las reglas dejan de servir
      su clave y su contenido; aquí se avisa a tiempo. Las salas de antes, sin «creada», duran hasta el 23-dic-2026. */
-  const VIDA_SALA = 12 * 3600000, CORTE_VIEJAS = 1797984000000;
-  const venceSala = creada => typeof creada === 'number' ? creada + VIDA_SALA : CORTE_VIEJAS;
+  /* reglas de vida de la sala: las mismas de fb.js (LA_FB.sala); la copia es solo por si fb.js no cargó */
+  const SALA_FB = FB.sala || {
+    VIDA: 12 * 3600000, CORTE: 1797984000000,
+    vence: creada => typeof creada === 'number' ? creada + 12 * 3600000 : 1797984000000,
+    async crear(db, uid, TS, e) {
+      const id = idNuevo(); e = e || {};
+      await db.ref('salas/' + id + '/dueno').set(uid);
+      await db.ref('salas/' + id + '/creada').set(TS);
+      if (e.clave) await db.ref('salas/' + id + '/clave').set(e.clave);
+      if (e.d) await db.ref('salas/' + id + '/d').set(e.d);
+      return id;
+    }
+  };
+  const VIDA_SALA = SALA_FB.VIDA, CORTE_VIEJAS = SALA_FB.CORTE;
+  const venceSala = SALA_FB.vence;
 
   /* ---------- la sala: quién es quién ---------- */
   let _sala = null;
@@ -785,18 +798,18 @@
           if (window.LA_AVANCE && window.LA_AVANCE.sinLeer) { avisar('No se pudo leer el avance guardado. Recarga la página antes de abrir la sala.', 8000); return; }
           const b = e.currentTarget || c.querySelector('.abre'); b.disabled = true; b.textContent = 'Creando la sala…';
           try {
-            const F = await firebaseListo(), id = idNuevo();
-            await F.db.ref('salas/' + id + '/dueno').set(F.uid);
-            await F.db.ref('salas/' + id + '/creada').set(F.TS);   /* desde aquí cuentan las 12 h */
+            const F = await firebaseListo();
             /* tablero protegido: la sala recibe la clave para que el estudiante pueda abrirlo */
             const k = window.LA_CLAVE || ses.get('la-clave:' + NOMBRE);
-            if (k) await F.db.ref('salas/' + id + '/clave').set(k);
             /* la sala arranca donde va el tablero (avance.js), no desde cero */
+            let d = null;
             if (window.LA_AVANCE) {
-              const docs = await window.LA_AVANCE.todo(), d = {}, t = Date.now();
+              const docs = await window.LA_AVANCE.todo(), t = Date.now(); d = {};
               docs.forEach((j, clave) => { d[clave] = { j, t }; });
-              if (docs.size) await F.db.ref('salas/' + id + '/d').set(d);
+              if (!docs.size) d = null;
             }
+            /* la misma creación que la clase del panel (LA_FB.sala, fb.js): dueño, «creada» del servidor, clave y avance */
+            const id = await SALA_FB.crear(F.db, F.uid, F.TS, { clave: k, d });
             ses.set(PK, '1');   /* la sala nueva se abre con los controles a la vista («Copiar enlace del estudiante») */
             location.href = location.pathname + '?sala=' + id + (conAvance() ? '&con=' + conAvance() : '');
           } catch (err) { console.error(err); b.disabled = false; b.innerHTML = ico('radio') + 'Abrir sala en vivo'; avisar('No se pudo crear la sala. Revisa la conexión e inténtalo otra vez.'); }
