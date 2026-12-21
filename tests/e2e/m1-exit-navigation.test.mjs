@@ -32,6 +32,17 @@ async function encryptBoardHtml(htmlText) {
 function flush(ms = 40) {
   return new Promise(r => setTimeout(r, ms));
 }
+/* AUD4-28: en vez de esperas fijas (que en CI a veces no alcanzaban), se espera a que el estado esté listo */
+async function esperar(cond, que, max = 5000) {
+  const t0 = Date.now();
+  for (;;) {
+    let ok = false;
+    try { ok = !!cond(); } catch { ok = false; }
+    if (ok) return;
+    if (Date.now() - t0 > max) assert.fail('se agotó la espera: ' + que);
+    await flush(15);
+  }
+}
 
 /* El catálogo usa grupos de radio (nivel) y MutationObserver (repinta al cambiar <html lang>):
    el DOM simulado no los trae, así que se imitan aquí lo justo. */
@@ -128,7 +139,7 @@ test('M1: Teacher on non-vivo board gets #vivoChip with ← Catálogo pointing t
   env.runFile('assets/fb.js');
   env.runFile('assets/abrir.js');
   /* en CI el descifrado puede tardar más de 60 ms: se espera a que el tablero quede montado (máx. 3 s) */
-  for (let i = 0; i < 60 && !(env.window.LA_PROFE && env.document.querySelector('#vivoChip')); i++) await flush(50);
+  await esperar(() => env.window.LA_PROFE && env.document.querySelector('#vivoChip'), 'el chip del profe');
 
   assert.equal(env.window.LA_PROFE, true);
   assert.equal(env.window.LA_CATALOGO, 'tableros.html?nivel=A1&vivo=1');
@@ -167,7 +178,7 @@ test('M1: Unsafe la-catalogo value in sessionStorage falls back to tableros.html
 
   env.runFile('assets/fb.js');
   env.runFile('assets/abrir.js');
-  await flush(60);
+  await esperar(() => env.window.LA_CATALOGO && env.document.querySelector('#vivoChip a.volver'), 'el chip con «← Catálogo»');
 
   assert.equal(env.window.LA_CATALOGO, 'tableros.html');
   assert.equal(env.document.querySelector('#vivoChip a.volver').getAttribute('href'), 'tableros.html');
@@ -200,7 +211,7 @@ test('M1: Teacher on vivo board (no room) reuses #vivoChip, preserves ← Catál
 
   env.runFile('assets/fb.js');
   env.runFile('assets/abrir.js');
-  await flush(80);
+  await esperar(() => env.document.querySelector('#vivoChip button.abre') && env.document.querySelector('#vivoChip a.volver'), 'el botón «Abrir sala en vivo»');
 
   assert.equal(env.document.querySelectorAll('#vivoChip').length, 1);
   assert.equal(env.document.querySelectorAll('#vivoStyle').length, 1);
@@ -218,7 +229,7 @@ test('M1: Teacher on vivo board (no room) reuses #vivoChip, preserves ← Catál
 
   // Re-expand via .x
   env.document.querySelector('#vivoChip button.x').click();
-  await flush(40);
+  await esperar(() => env.document.querySelector('#vivoChip button.abre'), '«Abrir sala en vivo» tras desplegar');
   assert.ok(env.document.querySelector('#vivoChip a.volver'), '← Catálogo must still be present after re-expanding');
   assert.ok(env.document.querySelector('#vivoChip button.abre'), 'Abrir sala en vivo must reappear after re-expanding');
 });
@@ -251,7 +262,7 @@ test('M1: Teacher in live room (?sala=sala1234) sees ← Catálogo and Cerrar sa
 
   env.runFile('assets/fb.js');
   env.runFile('assets/abrir.js');
-  await flush(80);
+  await esperar(() => env.document.querySelector('#vivoChip a.volver') && env.document.querySelector('#vivoChip .sale'), 'la sala en vivo con «Cerrar sala»');
 
   const volver = env.document.querySelector('#vivoChip a.volver');
   assert.ok(volver, '← Catálogo must be present in live room');
@@ -294,7 +305,7 @@ test('M1: Anonymous student (?sala=sala1234) and ?como=estudiante hide #vivoChip
 
     env.runFile('assets/fb.js');
     env.runFile('assets/abrir.js');
-    await flush(80);
+    await esperar(() => env.window.LA_PROFE === false && !env.document.getElementById('vivoChip'), `sin sala ni chip para ${query}`);
 
     assert.equal(env.window.LA_PROFE, false, `LA_PROFE must be false for ${query}`);
     assert.equal(env.document.getElementById('vivoChip'), null, `#vivoChip must be removed for ${query}`);
@@ -325,7 +336,7 @@ test('M1: tableros.html persists filters to sessionStorage la-catalogo and resto
   env1.runFile('assets/fb.js');
   env1.runFile('assets/auth.js');
   env1.runScript(script, 'tableros-inline.js');
-  await flush(40);
+  await esperar(() => env1.window.sessionStorage.getItem('la-catalogo') != null, 'el catálogo guardado');
 
   assert.equal(env1.window.sessionStorage.getItem('la-catalogo'), 'tableros.html');
 
@@ -372,7 +383,7 @@ test('M1: tableros.html persists filters to sessionStorage la-catalogo and resto
   env2.runFile('assets/fb.js');
   env2.runFile('assets/auth.js');
   env2.runScript(script, 'tableros-inline.js');
-  await flush(40);
+  await esperar(() => env2.document.getElementById('i-en').getAttribute('aria-selected') === 'true' && env2.window.location.search.includes('nivel=A2'), 'los filtros restaurados');
 
   const form2 = env2.document.querySelector('[data-filtros]');
   assert.equal(env2.document.getElementById('i-en').getAttribute('aria-selected'), 'true');
@@ -398,7 +409,7 @@ test('M1: tableros.html persists filters to sessionStorage la-catalogo and resto
   env3.runFile('assets/fb.js');
   env3.runFile('assets/auth.js');
   env3.runScript(script, 'tableros-inline.js');
-  await flush(40);
+  await esperar(() => env3.window.sessionStorage.getItem('la-catalogo') === 'tableros.html?nivel=B1', 'el catálogo con nivel B1');
 
   assert.equal(env3.document.querySelector('[data-filtros]').elements.nivel.value, 'B1');
   assert.equal(env3.window.sessionStorage.getItem('la-catalogo'), 'tableros.html?nivel=B1');
