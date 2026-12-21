@@ -125,7 +125,7 @@
 @media (prefers-reduced-motion: reduce) { .js .collage .pz { opacity: 1; } .collage.entra .pz { animation: none; } .pz { transition: none; } }
 /* Mapa «así funciona» (20-dic-2026, Arley): la sección se queda quieta en pantalla y, al bajar,
    cada paso aparece en el mismo espacio (texto, imagen y avance del camino); al final, la invitación. */
-.mapa { --fondo: #1b1b1b; position: relative; height: 900vh; background: var(--fondo); color: #f3efe6; overflow-x: clip; }
+.mapa { --fondo: #1b1b1b; position: relative; height: 480vh; background: var(--fondo); color: #f3efe6; overflow-x: clip; }
 .mapa__fijo { position: sticky; top: var(--alto-nav, 60px); height: calc(100vh - var(--alto-nav, 60px)); height: calc(100dvh - var(--alto-nav, 60px)); overflow: hidden; display: flex; align-items: center; }
 .mapa__rejilla { width: 100%; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; }
 .mapa__izq { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
@@ -187,7 +187,7 @@
 .mapa__paso:not([aria-current]) p:not(.mapa__quien) { transform: translateY(14px); opacity: 0; } .mapa__paso[aria-current] p:not(.mapa__quien) { transition-delay: .26s; }
 .mapa__nodo.ahora { animation: nodoLate .5s cubic-bezier(.2,.8,.2,1.4); }
 @media (max-width: 860px) {
-  .mapa { height: 820vh; }
+  .mapa { height: 460vh; }
   .mapa__rejilla { grid-template-columns: 1fr; gap: 18px; align-content: center; }
   .mapa__izq { display: contents; }
   .mapa__izq .mano { display: none; }
@@ -371,6 +371,12 @@
 <link rel="stylesheet" href="assets/libro-sitio.css?v=2026122099">
 <link rel="preload" href="assets/fuentes/inter-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/tipografia.css?v=2026122090">
+<style>
+/* Cuarta auditoría, sección 9: título principal 32–38 px, títulos de sección 22–26 px (sin tocar la composición) */
+main #h1 { font-size: clamp(32px, 2.8vw, 38px) !important; }
+main h2.t2, .mapa .mapa__izq .t2 { font-size: clamp(22px, 1.9vw, 26px) !important; }
+.mapa__paso h3, .mapa__fin h3 { font-size: clamp(22px, 1.9vw, 26px) !important; }
+</style>
 </head>
 <body>
 <header class="nav">
@@ -399,9 +405,9 @@
     <div class="hero__formas" aria-hidden="true"><span class="forma--circulo"></span><span class="forma--cuadro"></span><span class="forma--aro"></span><span class="forma--triangulo"></span></div>
     <div class="wrap">
       <div class="hero__text">
-        <p class="mano hero__para" data-i18n="hero.para" data-escribir data-escribir-vel="22">para profes de español, inglés y portugués</p>
-        <h1 id="h1" data-i18n-html="hero.titulo" data-escribir data-escribir-espera="650" data-escribir-vel="40">La clase de mañana <em>ya está lista.</em></h1>
-        <p class="hero__lead" data-i18n="hero.lead" data-escribir data-escribir-espera="1900" data-escribir-vel="12">Actividades, lectura, un juego y la tarea, en un tablero listo para abrir. Tú te quedas con lo mejor del oficio: conversar con tu estudiante.</p>
+        <p class="mano hero__para" data-i18n="hero.para" data-escribir data-escribir-vel="14">para profes de español, inglés y portugués</p>
+        <h1 id="h1" data-i18n-html="hero.titulo" data-escribir data-escribir-espera="350" data-escribir-vel="24">La clase de mañana <em>ya está lista.</em></h1>
+        <p class="hero__lead" data-i18n="hero.lead" data-escribir data-escribir-espera="1000" data-escribir-vel="7">Actividades, lectura, un juego y la tarea, en un tablero listo para abrir. Tú te quedas con lo mejor del oficio: conversar con tu estudiante.</p>
         <div class="puertas">
           <div class="puerta puerta--profe">
             <p class="mano puerta__quien" data-i18n="hero.puerta_profe">si enseñas</p>
@@ -617,7 +623,7 @@
 </footer>
 
 <script src="assets/catalogo.js?v=2026122065" defer></script>
-<script src="assets/escribir.js?v=2026122101"></script>
+<script src="assets/escribir.js?v=2026122102"></script>
 <script src="assets/site.js?v=2026120101"></script>
 <script src="assets/fb.js?v=2026111802"></script>
 <script src="assets/auth.js?v=2026122010"></script>
@@ -675,7 +681,7 @@
   document.addEventListener('la:idioma', niveles);
 
   /* Mapa «así funciona» (20-dic-2026, Arley): la sección queda fija y el scroll elige el paso.
-     900vh de recorrido: 8 tramos de paso y uno final con la invitación. Inclinación suave con el mouse. */
+     480vh de recorrido (460vh en celular; AUD4-25, antes 900vh): 8 tramos de paso y uno final con la invitación. Inclinación suave con el mouse. */
   (() => {
     const sec = document.querySelector('[data-mapa]'); if (!sec || typeof sec.getBoundingClientRect !== 'function') return;
     const pasos = [...sec.querySelectorAll('[data-paso]')], fotos = [...sec.querySelectorAll('[data-foto]')], nodos = [...sec.querySelectorAll('[data-ir]')];

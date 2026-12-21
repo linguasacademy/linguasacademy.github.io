@@ -212,6 +212,20 @@
 <link rel="stylesheet" href="assets/libro-sitio.css?v=2026122099">
 <link rel="preload" href="assets/fuentes/inter-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/tipografia.css?v=2026122090">
+<style>
+/* Cuarta auditoría (AUD4-26 y sección 9), solo la página del catálogo */
+.filtros { grid-template-columns: minmax(220px, 2fr) minmax(215px, 1.3fr) minmax(150px, 1fr) minmax(150px, auto); }
+.filtros .field select { padding-right: 34px; text-overflow: ellipsis; }
+.resumen { min-height: 0; margin-bottom: 28px; }
+.resumen:has([data-resumen]:not(:empty)), .resumen:has([data-limpiar]:not([hidden])) { min-height: 44px; margin-bottom: 24px; }
+.app__head { margin-bottom: 28px; }
+.app__head h1 { font-size: clamp(28px, 2.6vw, 36px); }
+.t__body h3 { font-size: 19px; line-height: 1.25; }
+.t__acciones { margin-top: auto; }
+@media (max-height: 820px) and (min-width: 1024px) { .t__portada { aspect-ratio: 16 / 8; } }
+@media (max-width: 1023px) { .filtros { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 639px) { .filtros { grid-template-columns: 1fr; } }
+</style>
 </head>
 <body>
 <header class="nav">
@@ -752,10 +766,13 @@
     const body = el('div', 't__body');
     const h = el('h3', null, t.titulo); h.id = id;
     /* Auditoría 2 (AUD-17): el rótulo «Lo que practica» va en la lengua de la página; las formas que siguen son español */
-    const desc = el('p', 't__desc'); desc.title = t.desc;
-    const formas = String(t.desc || '').replace(/^Lo que practica:\s*/, '');
-    if (formas !== t.desc) { desc.append(el('b', '', tr('cat.practica', 'Lo que practica') + ': ')); const f = el('span', '', formas); f.lang = 'es'; desc.append(f); }
-    else desc.textContent = t.desc;
+    /* AUD4-26: los códigos internos del mapa (S3, G14 ·) y «(estilo libro)» no se muestran al público */
+    const limpio = String(t.desc || '').replace(/\b[SG]\d{1,2}\b\s*(?:·\s*)?/g, '').replace(/\s*\(estilo libro\)/g, '').replace(/^\s+/, '');
+    const descV = limpio.charAt(0).toUpperCase() + limpio.slice(1);
+    const desc = el('p', 't__desc'); desc.title = descV;
+    const formas = descV.replace(/^Lo que practica:\s*/, '');
+    if (formas !== descV) { desc.append(el('b', '', tr('cat.practica', 'Lo que practica') + ': ')); const f = el('span', '', formas); f.lang = 'es'; desc.append(f); }
+    else { desc.textContent = descV; desc.lang = 'es'; }
     body.append(h, desc);
     const nota = notaDe(t);
     if (nota) body.appendChild(el('p', 'mano t__nota', nota));
@@ -869,6 +886,8 @@
       (!g.fav || favs.has(t.archivo.replace(/\.html$/, ''))) &&
       (!q || sinTildes(t.titulo + ' ' + t.desc + ' ' + notaDe(t)).includes(q));
     const hay = delIdioma.filter(t => pasa(t, f, txt));
+    /* AUD4-26: al buscar, primero los tableros cuyo título contiene lo buscado */
+    if (txt) hay.sort((a, b) => (sinTildes(b.titulo).includes(txt) ? 1 : 0) - (sinTildes(a.titulo).includes(txt) ? 1 : 0));
     const filtrando = !!(f.nivel || f.habilidad || f.consignas || f.publico || f.vivo || f.fav || txt);
     $('[data-limpiar]').hidden = !filtrando;
     /* el número solo aparece como resultado de una búsqueda o un filtro */
@@ -929,6 +948,8 @@
       }
       vacio.appendChild(fila);
       lista.appendChild(vacio);
+      /* AUD4-26: un solo botón para limpiar: el del aviso; el de la línea de resumen se esconde */
+      $('[data-limpiar]').hidden = true;
       return;
     }
     for (const n of Object.keys(NIVELES)) {

@@ -255,7 +255,10 @@ test('M3: Board cards render level seal, photo, skill tag, publico icon and «Ab
 
     // Title & description
     assert.equal(card.querySelector('h3').textContent, meta.titulo);
-    assert.equal(card.querySelector('.t__desc').textContent, meta.desc);
+    // AUD4-26: internal map codes (S3, G14 ·) and «(estilo libro)» are hidden from the public description
+    const limpio = String(meta.desc).replace(/\b[SG]\d{1,2}\b\s*(?:·\s*)?/g, '').replace(/\s*\(estilo libro\)/g, '').replace(/^\s+/, '');
+    assert.equal(card.querySelector('.t__desc').textContent, limpio.charAt(0).toUpperCase() + limpio.slice(1));
+    assert.doesNotMatch(card.querySelector('.t__desc').textContent, /\b[SG]\d{1,2}\b|estilo libro/);
 
     // Skill tag with icon (habilidad)
     if (meta.habilidad) {

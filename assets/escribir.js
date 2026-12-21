@@ -18,7 +18,7 @@
     while (w.nextNode()) nodos.push([w.currentNode, w.currentNode.nodeValue]);
     const total = nodos.reduce((a, [, t]) => a + t.length, 0);
     const pintar = n => { let r = n; nodos.forEach(([nd, t]) => { const c = Math.max(0, Math.min(t.length, r)); nd.nodeValue = t.slice(0, c); r -= t.length; }); };
-    const vel = +(el.dataset.escribirVel || 24), pausa = vel * 6;
+    const vel = +(el.dataset.escribirVel || 18), pausa = vel * 6;
     let n = Math.min(desde, total);
     const fin = () => { st.fin = true; clearTimeout(st.t); el.style.minHeight = ''; el.removeAttribute('aria-label'); };
     pintar(n); el.classList.add('escrito');
