@@ -8,8 +8,8 @@ Este documento resume qué se hizo con cada punto, qué falta y por qué. El có
 - **P0-03 / SEG-01**: las reglas son por rol; un profe no aprobado no lee datos. Las pruebas de permisos se ejecutan antes de publicar las reglas.
 - **P0-04**: al salir o cambiar de cuenta se limpia lo personal. **Pendiente**: separar `la-practica` por estudiante en `practica.js`, cuando el hilo de tableros termine con ese archivo.
 
-## Seguridad y respaldos (hecha, salvo los pasos de consola de Arley)
-Ver `docs/seguridad/arquitectura.md` y `docs/seguridad/recuperacion.md`. Hay copias cifradas en un bucket solo-crear y un simulacro semanal de recuperación en el emulador (superado). Faltan las claves, el bucket y los secretos que solo Arley puede crear.
+## Seguridad y respaldos (hecha)
+Ver `docs/seguridad/arquitectura.md` y `docs/seguridad/recuperacion.md`. Hay copias cifradas en un bucket solo-crear y un simulacro semanal de recuperación en el emulador (superado). Las claves, el bucket y los secretos ya existen. **21-dic**: se restauró una copia real de producción en un entorno aparte, en el equipo de Arley, con resultado correcto: `docs/auditoria/restauracion-real-2026-12-21.md`.
 
 ## Fase 2 · Experiencia de usuario
 - **UX-03**: cada muestra de la portada lleva a su tablero dentro del catálogo y lo resalta.
