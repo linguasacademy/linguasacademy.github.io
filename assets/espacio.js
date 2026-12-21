@@ -356,6 +356,30 @@
     [['objetivo', 500], ['actividad', 500], ['nota', 1500]].forEach(([k, n]) => { const x = String((prep && prep[k]) || '').trim().slice(0, n); if (x) v[k] = x; });
     return ref.update({ prep: v, mod: f.TS });
   }
+  /* ---------- Asignación de la próxima clase (sexta auditoría, AUD6-02/08) ----------
+     Fuente única: fichaNotas/<profe>/<est>/prep = { tablero, estado: 'asignada', origen: 'manual', claseId?, objetivo?,
+     actividad?, nota?, t, actualizada } (t y actualizada con la hora del servidor; t se conserva por compatibilidad).
+     El progreso de los tableros (avance/…) y las clases hechas (clases/…) no se tocan: preparar es solo lo que viene.
+     Cambiar de tablero es una sola escritura de varias rutas a la vez y conserva objetivo, actividad y nota. */
+  async function asignarTablero(uidEst, tablero) {
+    const { f, uid } = await yo();
+    const tb = String(tablero || '').trim().slice(0, 80);
+    if (!tb) throw new Error('tablero');
+    await f.db.ref('fichaNotas/' + uid + '/' + uidEst).update({
+      'prep/tablero': tb, 'prep/estado': 'asignada', 'prep/origen': 'manual', 'prep/t': f.TS, 'prep/actualizada': f.TS, mod: f.TS });
+  }
+  /* objetivo, actividad y nota de la clase ya asignada (el tablero no cambia aquí) */
+  async function guardarPreparacion(uidEst, campos) {
+    const { f, uid } = await yo();
+    const o = { 'prep/actualizada': f.TS, mod: f.TS };
+    [['objetivo', 500], ['actividad', 500], ['nota', 1500]].forEach(([k, n]) => { const x = String((campos && campos[k]) || '').trim().slice(0, n); o['prep/' + k] = x || null; });
+    await f.db.ref('fichaNotas/' + uid + '/' + uidEst).update(o);
+  }
+  /* lo guardado de verdad en el servidor (para no confirmar ni negar un guardado a ciegas) */
+  async function prepGuardada(uidEst) {
+    const { f, uid } = await yo();
+    return (await leer(f, 'fichaNotas/' + uid + '/' + uidEst + '/prep')) || null;
+  }
   /* Tablero asignado (preparado) de cada estudiante del profe, para la lista: { <uidEst>: prep } */
   async function preps() {
     const { f, uid } = await yo();
@@ -636,6 +660,6 @@
 
   window.LA_ESPACIO = { id10, norm, crearAlumno, aMedias, quitarAMedias, miAvance, miRepaso, guardarRepaso, tareasPorEstudiante, invitacion, nuevaInvitacion, enlaceDe, cambiarEnlace, alumnos, actualizarAlumno, quitarAlumno,
     grupos, guardarGrupo, borrarGrupo, clases, guardarClase, borrarClase, marcarHecha, abrirClase, fechaLocal,
-    ficha, avance, nota, guardarNota, notasFicha, guardarNotaCampo, guardarPrep, preps, agregarObs, borrarObs, marcarError, comentarTarea, audioDe, RUBRICA,
+    ficha, avance, nota, guardarNota, notasFicha, guardarNotaCampo, guardarPrep, preps, asignarTablero, guardarPreparacion, prepGuardada, agregarObs, borrarObs, marcarError, comentarTarea, audioDe, RUBRICA,
     unirse, unirseConEnlace, miPerfil, dejarProfe, miAgenda, misTareas };
 })();

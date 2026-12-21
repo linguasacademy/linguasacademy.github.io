@@ -359,41 +359,8 @@ def ficha(browser, base):
     expect(page.locator("[data-ficha] h2").first).to_have_text("Bruno")
     prep = page.locator('[data-fi-principal="preparar"]')
 
-    # Arley, 21-dic: «Preparar clase» y cambiar una clase ya elegida. Al pulsar «Asignar tablero» el tablero queda asignado
-    # a ese estudiante: se ve en su ficha y en la lista, se guarda, sigue al recargar y, al cambiarlo, reemplaza al anterior.
-    def asignar(valor_idx):
-        form = page.locator("[data-prep-form]")
-        expect(form).to_be_visible()
-        sel = form.locator("select").first
-        opciones = sel.locator("option:not([value=''])")
-        valor = opciones.nth(valor_idx).get_attribute("value")
-        sel.select_option(valor)
-        form.get_by_role("button", name="Asignar tablero").click()
-        expect(page.locator("[data-aviso]")).to_contain_text("Tablero asignado")
-        principal = page.locator('[data-fi-principal="preparada"]')
-        expect(principal).to_have_attribute("href", valor + ".html?con=est2")
-        expect(page.locator("[data-ficha] [data-prep]")).to_have_attribute("data-prep", valor)
-        for _ in range(30):
-            if ((arbol(base, "fichaNotas/profe1/est2") or {}).get("prep") or {}).get("tablero") == valor:
-                break
-            page.wait_for_timeout(200)
-        assert ((arbol(base, "fichaNotas/profe1/est2") or {}).get("prep") or {}).get("tablero") == valor, arbol(base, "fichaNotas")
-        return valor
-
+    # El flujo completo de preparar, asignar y cambiar (sexta auditoría) se prueba en aud6_navegador.py
     expect(prep).to_have_count(1)
-    prep.click()                       # «Preparar clase» abre la ventana en la ficha, con el sugerido puesto
-    expect(page.locator("[data-prep-form] select").first).not_to_have_value("")
-    primero = asignar(0)
-    page.reload()
-    expect(page.locator('[data-fi-principal="preparada"]')).to_have_attribute("href", primero + ".html?con=est2")
-    # cambiar la clase ya elegida
-    page.locator("[data-prep-editar]").click()
-    segundo = asignar(1)
-    assert segundo != primero
-    page.reload()
-    expect(page.locator('[data-fi-principal="preparada"]')).to_have_attribute("href", segundo + ".html?con=est2")
-    page.goto(base + "/panel.html#estudiantes")
-    expect(page.locator('[data-al-asignado="%s"]' % segundo)).to_have_count(1)
     ctx.close()
 
     ctx = tn.contexto(browser, base, PROFE, ancho=390, alto=844, movil=True)

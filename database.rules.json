@@ -546,6 +546,18 @@
             "t": {
               ".validate": "newData.val() === now"
             },
+            "actualizada": {
+              ".validate": "newData.val() === now"
+            },
+            "estado": {
+              ".validate": "newData.val() === 'asignada'"
+            },
+            "origen": {
+              ".validate": "newData.val() === 'manual' || newData.val() === 'sugerencia'"
+            },
+            "claseId": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
             "$other": {
               ".validate": false
             }
