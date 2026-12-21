@@ -335,6 +335,29 @@
       var op = getComputedStyle(img).objectPosition.split(' ');
       var px = (parseFloat(op[0]) || 50) / 100, py = (parseFloat(op[1] || op[0]) || 50) / 100;
       var ox = (dw - W) * px, oy = (dh - H) * py;
+      /* Auditoría 21-dic (4.2): si el recorte deja fuera algún círculo, se corre el encuadre (solo lo necesario)
+         para que todos queden a la vista; si no caben todos, se deja como estaba. */
+      var xs = [], ys = [];
+      z.querySelectorAll('.pto').forEach(function (b) {
+        if (!b.dataset.x) { b.dataset.x = parseFloat(b.style.left); b.dataset.y = parseFloat(b.style.top); }
+        xs.push(b.dataset.x / 100 * dw); ys.push(b.dataset.y / 100 * dh);
+      });
+      function encuadre(o, lo, hi, vis, tot) {
+        if (!lo.length || tot - vis < 1) return o;
+        var m = 18, cuenta = function (a) { return lo.filter(function (v) { return v >= a + m && v <= a + vis - m; }).length; };
+        var mejor = o, n0 = cuenta(o), nb = n0;
+        if (n0 === lo.length) return o;
+        lo.map(function (v) { return v - m; }).concat(lo.map(function (v) { return v + m - vis; })).forEach(function (c) {
+          var a = Math.min(Math.max(c, 0), tot - vis), n = cuenta(a);
+          if (n > nb || (n === nb && n > n0 && Math.abs(a - o) < Math.abs(mejor - o))) { nb = n; mejor = a; }
+        });
+        return mejor;
+      }
+      var ox2 = encuadre(ox, xs, 0, W, dw), oy2 = encuadre(oy, ys, 0, H, dh);
+      if (ox2 !== ox || oy2 !== oy) {
+        ox = ox2; oy = oy2;
+        img.style.objectPosition = (dw > W ? ox / (dw - W) * 100 : 50) + '% ' + (dh > H ? oy / (dh - H) * 100 : 50) + '%';
+      }
       z.querySelectorAll('.pto, .rot').forEach(function (b) {
         if (!b.dataset.x) { b.dataset.x = parseFloat(b.style.left); b.dataset.y = parseFloat(b.style.top); }
         var x = b.dataset.x / 100 * dw - ox, y = b.dataset.y / 100 * dh - oy;
