@@ -320,8 +320,12 @@ def ficha(browser, base):
     assert page.evaluate("navigator.clipboard.readText()").endswith("&tarea=" + nuevas[0])
 
     # la nota sigue al recargar
+    # se espera a que el guardado de la tarea termine (la lista muestra la nueva) antes de ir a la ficha
+    expect(page.locator("[data-te-vista], .te-vista").first).to_be_visible()
     page.goto(base + "/panel.html#e=est1/notas")
+    expect(page.locator("[data-ficha]")).to_be_visible()
     page.reload()
+    page.wait_for_url("**#e=est1/notas")
     expect(page.locator("[data-ficha]").get_by_label("Dificultades")).to_have_value("Le cuesta el pretérito.")
     # sin entregas ni clases: primeros pasos, sin gráficos vacíos
     page.goto(base + "/panel.html#e=est2")

@@ -1317,6 +1317,9 @@
     if (!a) { avisar(T('esp.te.err.estudiante'), false); focoEn('#te-est'); return; }
     if (!tablero) { avisar(T('esp.ag.err.tablero'), false); focoEn('#te-tablero'); return; }
     btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
+    /* si el profe se va a otra parte mientras se guarda, al terminar no se lo devuelve a Tareas (la falla de CI del 21-dic:
+       el cambio de dirección tardío pisaba la ficha que ya había abierto) */
+    const hashAntes = location.hash;
     try {
       const r = await window.LA_TAREAS.crear(tablero, '', a.uid);
       copiar(r.url).then(() => avisar(T('esp.fi.tareaHecha', { nombre: a.nombre || '' }), true),
@@ -1325,6 +1328,7 @@
       /* la nueva queda en Pendientes, a la vista (una corrección pedida de nuevo, también) */
       tareasVista = 'pendientes'; tareaFoco = r.cod || null;
       if (otra && fichaDe) { if (ficha) construirFicha(alumno(fichaDe)); }
+      else if (location.hash !== hashAntes) { /* ya está en otra vista: no se la cambiamos */ }
       else { if (actual !== 'tareas') location.hash = '#tareas'; else pintarTareas(false); }
     } catch (e) { fallo(e); } finally { btn.removeAttribute('aria-busy'); btn.disabled = false; }
   }
