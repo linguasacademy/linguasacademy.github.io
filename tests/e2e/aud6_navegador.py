@@ -203,6 +203,7 @@ def main():
             expect(d.locator("[data-conf-actual]")).to_have_attribute("data-conf-actual", k1)
             expect(d.locator("[data-conf-nuevo]")).to_have_attribute("data-conf-nuevo", k3)
             expect(d.locator("[data-sel-conf]")).to_contain_text("El progreso de las clases anteriores se conservará")
+            expect(d.locator("[data-conf-conserva]")).to_contain_text("revisa que sigan sirviendo")
             foto(page, "06-confirmar-cambio-1366")
             d.locator("[data-conf-no]").click()
             expect(d.locator("[data-sel-lista]")).to_be_visible()
@@ -218,6 +219,14 @@ def main():
             esperar_prep(page, base, "est3", k2)
             assert prep(base, "est3").get("nota") == "Repasar los números", prep(base, "est3")
             expect(page.locator("[data-fi-proxima] [data-prep]")).to_have_attribute("data-prep", k2)
+            # §7.3: lo que escribió el profe se conserva, pero se le pide revisarlo
+            expect(page.locator("[data-fi-proxima] [data-prep-revisar]")).to_contain_text("antes de cambiar de tablero")
+            foto(page, "21-revisar-tras-cambio-1366")
+            page.locator("[data-prep-editar]").click()
+            page.locator("[data-prep-form] button[type=submit]").click()
+            expect(page.locator("[data-fi-proxima] [data-prep-revisar]")).to_have_count(0)
+            assert prep(base, "est3").get("nota") == "Repasar los números", prep(base, "est3")
+            ok("21", "Cambiar de tablero: los textos del profe se conservan con aviso de revisarlos; al guardarlos, el aviso se va")
             ok("06", "Cambiar el tablero: confirmación con actual y nuevo; reemplaza y conserva la nota privada")
 
             # 08 · Otro estudiante: asignaciones independientes; 10 · clase incompleta y nueva asignación
@@ -290,6 +299,50 @@ def main():
             expect(page.locator("[data-fi-proxima] [data-asignado]")).to_have_text("Board assigned")
             page.evaluate("localStorage.setItem('la-lang', 'es')")
             ok("19", "Cambiar idioma: la asignación sigue (EN)")
+
+            # 22 · §7.2: guardado lento, el profe cierra la ventana y entra a otra ficha; la respuesta tardía no lo mueve
+            k5 = next(t["k"] for t in todos if t["nivel"] == "A2" and t["k"] not in ("a2-en-el-medico", k4))
+            page.goto(base + "/panel.html#e=est1"); page.reload()
+            expect(page.locator("[data-ficha]")).to_be_visible()
+            expect(page.locator("[data-fi-proxima] [data-prep]")).to_have_attribute("data-prep", k4)
+            page.locator("[data-fi-proxima] [data-prep-cambiar]").click()
+            d = selector(page)
+            page.evaluate("document.querySelector('[data-aviso]').textContent = ''; window.__fbRed(false)")
+            asignar_en(d, k5)
+            d.locator("[data-conf-si]").click()
+            expect(d.locator(".sel__estado")).to_contain_text("Aún no está confirmada", timeout=9000)
+            d.locator(".sel__x").click()
+            page.evaluate("location.hash = '#e=est3'")
+            expect(page.locator("[data-ficha] h2").first).to_have_text("Ángela")
+            page.evaluate("window.__fbRed(true)")
+            expect(page.locator("[data-aviso]")).to_contain_text("asignado correctamente a Valentina Ríos", timeout=9000)
+            esperar_prep(page, base, "est1", k5)
+            page.wait_for_timeout(400)
+            expect(page.locator("[data-ficha] h2").first).to_have_text("Ángela")
+            assert page.evaluate("location.hash") == "#e=est3"
+            expect(page.locator("[data-fi-proxima] [data-prep]")).to_have_attribute("data-prep", k3)
+            page.evaluate("location.hash = '#e=est1'")
+            expect(page.locator("[data-fi-proxima] [data-prep]")).to_have_attribute("data-prep", k5)
+            ok("22", "Guardado pendiente + ventana cerrada + otra ficha: solo se actualiza ese estudiante, con aviso; la ficha abierta no cambia")
+
+            # 24 · §9.5: la nota para la próxima clase usa los estados comunes de guardado (pendiente sin red, luego guardado)
+            page.locator("[data-nota-editar]").click()
+            ta = page.locator("#fx-nota-ta")
+            page.evaluate("window.__fbRed(false)")
+            ta.fill("Repasar el imperfecto")
+            ta.blur()
+            est = page.locator("[data-fi-nota-rapida] .guardado")
+            expect(est).to_have_attribute("data-estado", "cola", timeout=9000)
+            expect(est).to_contain_text("Pendiente de conexión")
+            page.evaluate("window.__fbRed(true)")
+            expect(est).to_have_attribute("data-estado", "ok", timeout=9000)
+            expect(est).to_contain_text("Guardado a las")
+            for _ in range(60):
+                if (arbol(base, "fichaNotas/profe1/est1") or {}).get("proxima") == "Repasar el imperfecto":
+                    break
+                page.wait_for_timeout(100)
+            assert (arbol(base, "fichaNotas/profe1/est1") or {}).get("proxima") == "Repasar el imperfecto"
+            ok("24", "Nota de la ficha: «Pendiente de conexión» sin red y «Guardado a las…» al volver (estados comunes)")
             ctx.close()
 
             # 04 · Cerrar y abrir sesión / 05 · otro equipo / 17 · celular / 18 · tablet en las dos orientaciones
@@ -318,6 +371,27 @@ def main():
             ok("05", "Otro equipo (contexto nuevo, celular y tablet): el mismo tablero")
             ok("17", "Celular 390×844: ficha y selector sin desborde, botones de 44 px")
             ok("18", "Tablet 768×1024 y 1024×768: ficha y selector sin desborde, botones de 44 px")
+
+            # 23 · Dos equipos cambian el mismo estudiante casi a la vez: queda una sola versión y ambos la muestran
+            ca = tn.contexto(browser, base, PROFE); cb = tn.contexto(browser, base, PROFE, ancho=1024, alto=768, movil=True)
+            pa, pb = ca.new_page(), cb.new_page()
+            for pg in (pa, pb):
+                pg.set_default_timeout(8000)
+                abrir_ficha(pg, base, "est1")
+                pg.locator("[data-fi-proxima] [data-prep-cambiar]").click()
+            da, db = selector(pa), selector(pb)
+            asignar_en(da, k4); asignar_en(db, "a2-en-el-medico")
+            da.locator("[data-conf-si]").click(); db.locator("[data-conf-si]").click()
+            expect(pa.locator("[data-aviso]")).to_contain_text("asignado correctamente")
+            expect(pb.locator("[data-aviso]")).to_contain_text("asignado correctamente")
+            pa.wait_for_timeout(300)
+            final = prep(base, "est1")
+            assert final.get("tablero") in (k4, "a2-en-el-medico") and final.get("estado") == "asignada", final
+            for pg in (pa, pb):
+                pg.reload()
+                expect(pg.locator("[data-fi-proxima] [data-prep]")).to_have_attribute("data-prep", final["tablero"])
+            ca.close(); cb.close()
+            ok("23", "Dos equipos a la vez: gana el último guardado, sin mezclar campos, y los dos muestran la misma versión al volver a leer")
 
             # 11 · Comenzar abre exactamente el tablero asignado y 20 · la sala vincula al estudiante y al tablero
             ctx = tn.contexto(browser, base, PROFE)

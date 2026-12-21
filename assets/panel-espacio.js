@@ -23,6 +23,7 @@
     'chevron-left': '<path d="m15 18-6-6 6-6"/>',
     'external-link': '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/>',
     'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+    'alert-circle': '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
     'user-minus': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="22" x2="16" y1="11" y2="11"/>',
     'user-plus': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
     'calendar-plus': '<path d="M8 2v4"/><path d="M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18"/><path d="M16 19h6"/><path d="M19 16v6"/>',
@@ -744,7 +745,10 @@
     if (!tbs.length && !ts.length && !vistosDe(uid, d).length) {
       /* estudiante nuevo: el tablero asignado para la primera clase se ve arriba (antes no aparecía y parecía no guardarse) */
       const asig = asignadoDe(uid);
-      return [h('div.fx', null, asig ? tarjetaPrep(a, asig) : null, primerosPasos(a, d))];
+      /* §7.4: con tablero asignado, las dos tarjetas van lado a lado (sin media fila vacía a la derecha) */
+      const pp = primerosPasos(a, d), tp = asig ? tarjetaPrep(a, asig) : null;
+      if (tp) { tp.dataset.w = '5'; pp.dataset.w = '7'; }
+      return [h('div.fx', null, tp, pp)];
     }
     const curso = enCurso(uid), clase = curso || tbs[0];
     const ultAct = ultimaActividad(uid), dormido = ultAct && Date.now() - ultAct > DIAS30;
@@ -879,221 +883,12 @@
       .filter(y => estadoErr(y.k) !== 1)
       .sort((p, q) => (estadoErr(q.k) === 2) - (estadoErr(p.k) === 2));
   }
-  /* ---------- Próxima clase: asignar, cambiar y preparar (sexta auditoría, AUD6, 21-dic-2026) ----------
-     Preparar clase → elegir tablero → Asignar tablero → Comenzar la clase. Con una asignación: Cambiar tablero → elegir otro
-     → Confirmar cambio. La decisión del profe manda sobre la sugerencia hasta que ese tablero se termina (asignadoDe).
-     «Ver tablero» no cambia nada. Asignar no abre sala, no crea tarea ni registra clase: eso pasa al abrir el tablero con
-     «Comenzar la clase» (?con=), que solo identifica al estudiante; lo permanente es fichaNotas/<profe>/<est>/prep. */
-  function tarjetaPrep(a, prep) {
-    const uid = a.uid, c = P.CAT[prep.tablero] || {}, errs = erroresVigentes(uid).filter(y => estadoErr(y.k) === 2);
-    const linea = [c.nivel, c.idioma ? may(T('cat.idioma.' + c.idioma)) : null, c.habilidad ? T('hab.' + c.habilidad) : null].filter(Boolean).join(' · ');
-    const obj = String(prep.objetivo || c.objetivo || '').trim();
-    const t = tarjetaFx('proxima', 6, T('esp6.proxima'),
-      h('p.fx-tit', { 'data-prep': prep.tablero }, h('span', { lang: lenguaDe(prep.tablero), text: tituloDe(prep.tablero) })),
-      linea ? h('p.fx-meta', { 'data-prep-linea': '', text: linea }) : null,
-      obj ? h('p.fx-obj', { 'data-objetivo': '', text: obj }) : null,
-      h('p.fx-asig', { 'data-asignado': '' }, h('span.fx-asig__punto', { 'aria-hidden': 'true' }), h('span', { text: T('esp6.asignado') })),
-      errs.length ? h('div.fx-prep-errs', null, h('b', { text: T('esp3.prep.errores') + ': ' }),
-        h('ul', null, errs.slice(0, 4).map(({ e, x }) => h('li', { lang: x.lengua || lenguaDe(x.tablero), text: e.correcto })))) : null,
-      prep.actividad ? h('p', null, h('b', { text: T('esp3.prep.actividad') + ': ' }), h('span', { text: prep.actividad })) : null,
-      prep.nota ? h('p.fx-meta', null, h('b', { text: T('esp3.prep.nota') + ': ' }), h('span', { text: prep.nota })) : null,
-      h('div.fx-acc', null,
-        h('a.btn.btn--primary.btn--sm', { href: prep.tablero + '.html?con=' + encodeURIComponent(uid), 'data-prep-comenzar': prep.tablero }, ico('play'), h('span', { text: T('esp3.prep.comenzar') })),
-        h('button.btn.btn--secondary.btn--sm', { type: 'button', 'data-prep-cambiar': '', onclick: () => abrirSelector(a) }, ico('refresh-cw'), h('span', { text: T('esp6.cambiar') })),
-        h('button.btn.btn--ghost.btn--sm', { type: 'button', 'data-prep-editar': '', onclick: () => editarPrep(a, t, prep) }, ico('pencil'), h('span', { text: T('esp6.editarPrep') }))));
-    return t;
-  }
-  /* guarda en memoria lo que el servidor ya confirmó, para que la ficha, la lista y el Inicio lo muestren igual */
-  function ponerPrep(uid, prep) {
-    S.preps = Object.assign({}, S.preps);
-    if (prep) S.preps[uid] = prep; else delete S.preps[uid];
-    S.prepsOk = true;
-    if (ficha && ficha.uid === uid) ficha.notas = Object.assign({}, ficha.notas, { prep: prep || null });
-    if (yoUid) guardarCache(yoUid);
-  }
-  /* repinta lo que esté a la vista de ese estudiante (nunca la ficha de otro: AUD5-06 / AUD6-10, cambio rápido de ficha) */
-  function repintarPrep(a, foco) {
-    if (fichaDe === a.uid && ficha && ficha.uid === a.uid) { construirFicha(a); if (foco) focoEn(foco); }
-    else if (!fichaDe && actual === 'estudiantes') pintarLista(false);
-    else if (actual === 'inicio') pintarInicio(false);
-  }
-  /* Editar preparación: objetivo, actividad y nota de la clase ya asignada (el tablero se cambia con «Cambiar tablero») */
-  function editarPrep(a, tarjeta, pre) {
-    const uid = a.uid, id = 'prep-' + uid;
-    const campo = (k, max, filas) => { const t = h('textarea', { id: id + '-' + k, rows: filas, maxlength: max }); t.value = pre[k] || ''; return h('div.field', null, h('label', { for: id + '-' + k, text: T('esp3.prep.' + k) }), t); };
-    const marcados = erroresVigentes(uid).filter(y => estadoErr(y.k) === 2).length;
-    const btn = boton('btn--primary btn--sm', 'check', T('esp6.guardarPrep'), { type: 'submit' });
-    const val = k => form.querySelector('#' + id + '-' + k).value;
-    const form = h('form.fx-prep', { 'data-prep-form': '', onsubmit: async ev => {
-        ev.preventDefault();
-        if (btn.disabled) return;
-        const v = { objetivo: val('objetivo'), actividad: val('actividad'), nota: val('nota') };
-        btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
-        try {
-          await E.guardarPreparacion(uid, v);
-          const n = Object.assign({}, asignadoDe(uid) || pre, { actualizada: Date.now() });
-          ['objetivo', 'actividad', 'nota'].forEach(k => { const x = String(v[k] || '').trim(); if (x) n[k] = x; else delete n[k]; });
-          ponerPrep(uid, n);
-          avisar(T('esp6.prepGuardada'), true);
-          repintarPrep(a, '[data-prep-editar]');
-        } catch (e) { fallo(e); } finally { btn.removeAttribute('aria-busy'); btn.disabled = false; }
-      } },
-      h('p.fx-tit', { 'data-prep': pre.tablero }, h('span', { lang: lenguaDe(pre.tablero), text: tituloDe(pre.tablero) })),
-      campo('objetivo', 500, 2),
-      h('p.fx-meta', { 'data-prep-errores': '' }, h('span', { text: marcados ? T('esp3.prep.marcados', { n: marcados }) : T('esp3.prep.sinMarcados') + ' ' }),
-        marcados ? null : h('a.enlace-btn', { href: '#e=' + uid + '/progreso', onclick: ev => { ev.preventDefault(); irTabFicha('progreso', true); focoEn('#fx-errores'); } }, h('span', { text: T('esp3.verProgreso') }))),
-      campo('actividad', 500, 2),
-      campo('nota', 1500, 2),
-      h('div.fx-acc', null, btn,
-        h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => construirFicha(a) }, h('span', { text: T('esp3.prep.cancelar') })),
-        h('button.enlace-btn', { type: 'button', 'data-prep-quitar': '', onclick: async () => {
-          const si = await P.confirmar(T('esp6.quitarConf', { nombre: a.nombre || '' }), T('esp6.conf.texto'), T('esp6.quitar'));
-          if (!si) return;
-          try { await E.guardarPrep(uid, null); ponerPrep(uid, null); avisar(T('esp6.quitada'), true); repintarPrep(a, '[data-fi-principal]'); } catch (e) { fallo(e); }
-        } }, h('span', { text: T('esp6.quitar') }))));
-    const hh = tarjeta.querySelector('.fx-h'); if (hh) hh.textContent = T('esp6.editarPrep');
-    [...tarjeta.children].filter(n => !n.classList.contains('fx-h')).forEach(n => n.remove());
-    tarjeta.append(form);
-    form.querySelector('textarea').focus();
-  }
-
-  /* Selector de tableros (AUD6-01/04/09): estudiante y contexto arriba, la sugerencia marcada como sugerencia, filtros por
-     nivel, habilidad y tema (se recuerdan en la sesión, también al volver de ver un tablero), y cada tablero con «Ver
-     tablero» (pestaña nueva, no cambia nada) y «Asignar tablero». El asignado ahora va marcado. */
-  const SEL_FILTROS = 'la-sel-filtros';
-  let asignando = false;
-  function textoCat(c) {
-    const l = document.documentElement.lang || 'es';
-    return (l === 'en' ? c.notaEn : l === 'pt' ? c.notaPt : c.nota) || c.nota || '';
-  }
-  function abrirSelector(a) {
-    if (ventanaAbierta()) return;
-    const uid = a.uid, nombre = a.nombre || '';
-    const actualP = asignadoDe(uid), actualT = actualP ? actualP.tablero : null;
-    const dF = ficha && ficha.uid === uid ? ficha.datos : {};
-    const sug = sugerir(a, dF, true).tablero || null;
-    const ult = enCurso(uid) || tablerosDe(uid)[0] || null;
-    const idioma = IDIOMAS.includes(a.idioma) ? a.idioma : (P.CAT[sug || (ult && ult.tablero)] || {}).idioma || '';
-    const todos = Object.entries(P.CAT).filter(([, c]) => !c.prueba && (!idioma || c.idioma === idioma))
-      .sort(([, x], [, y]) => NIVELES.indexOf(x.nivel) - NIVELES.indexOf(y.nivel) || String(x.titulo).localeCompare(String(y.titulo), 'es'));
-    let f = {}; try { f = JSON.parse(sessionStorage.getItem(SEL_FILTROS) || '{}'); } catch (e) {}
-    if (f.uid !== uid) f = { uid, nivel: NIVELES.includes(a.nivel) ? a.nivel : '', hab: '', q: '' };
-    const guardarF = () => { try { sessionStorage.setItem(SEL_FILTROS, JSON.stringify(f)); } catch (e) {} };
-    const habs = [...new Set(todos.map(([, c]) => c.habilidad).filter(Boolean))];
-    const selN = h('select', { id: 'sel-nivel', 'data-sel-nivel': '' }, h('option', { value: '', text: T('esp6.sel.todos') }), NIVELES.map(n => h('option', { value: n, text: n })));
-    const selH = h('select', { id: 'sel-hab', 'data-sel-hab': '' }, h('option', { value: '', text: T('esp6.sel.todas') }), habs.map(x => h('option', { value: x, text: T('hab.' + x) })));
-    const q = h('input', { id: 'sel-q', type: 'search', autocomplete: 'off', 'data-sel-q': '', placeholder: T('esp6.sel.buscarPh') });
-    selN.value = f.nivel || ''; selH.value = f.hab || ''; q.value = f.q || '';
-    const n = h('p.sel__n', { role: 'status' });
-    const grid = h('ul.sel__grid', { 'data-sel-grid': '' });
-    const estado = h('p.sel__estado', { role: 'status', 'aria-live': 'polite' });
-    const titulo = h('h2.dlg__t', { id: 'sel-t', text: T(actualT ? 'esp6.sel.tituloCambiar' : 'esp6.sel.titulo', { nombre }) });
-    const ctx = [IDIOMAS.includes(idioma) ? may(T('cat.idioma.' + idioma)) : null, a.nivel || T('esp3.sinNivel'),
-      ult ? T('esp6.sel.ultimo', { t: tituloDe(ult.tablero, ult.titulo) }) : T('esp6.sel.sinUltimo')].filter(Boolean).join(' · ');
-    const cerrarB = h('button.btn.btn--ghost.btn--sm.btn--solo.sel__x', { type: 'button', 'aria-label': T('esp6.sel.cerrar'), title: T('esp6.sel.cerrar'), onclick: () => dlg.close() }, ico('x'));
-    const tarjetaT = (k, c, marca) => h('li.sel-t' + (k === actualT ? '.sel-t--asig' : ''), { 'data-sel-t': k },
-      h('div.sel-t__tags', null,
-        h('span.nv-tag', { 'data-nv': c.nivel, text: c.nivel }),
-        k === actualT ? h('span.sel-tag.sel-tag--asig', { text: T('esp6.sel.asignadoTag') }) : null,
-        k === sug && marca ? h('span.sel-tag.sel-tag--sug', { text: T('esp6.sel.sugerencia') }) : null),
-      h('h3.sel-t__t', { lang: c.idioma, text: c.titulo }),
-      c.habilidad ? h('p.sel-t__m', { text: T('hab.' + c.habilidad) }) : null,
-      textoCat(c) ? h('p.sel-t__d', { text: textoCat(c) }) : null,
-      h('div.sel-t__acc', null,
-        h('a.btn.btn--ghost.btn--sm', { href: k + '.html', target: '_blank', rel: 'noopener', 'data-sel-ver': k }, ico('external-link'), h('span', { text: T('esp3.verTablero') })),
-        k === actualT ? h('span.sel-t__ya', { text: T('esp6.sel.asignadoTag') })
-          : h('button.btn.btn--primary.btn--sm', { type: 'button', 'data-sel-asignar': k, onclick: () => elegir(k) }, ico('check'), h('span', { text: T('esp3.prep.guardar') }))));
-    const pintar = () => {
-      f.nivel = selN.value; f.hab = selH.value; f.q = q.value; guardarF();
-      const qq = E.norm(f.q || '').trim();
-      const l = todos.filter(([k, c]) => (!f.nivel || c.nivel === f.nivel) && (!f.hab || c.habilidad === f.hab)
-        && (!qq || E.norm([c.titulo, c.desc, textoCat(c), c.objetivo].join(' ')).includes(qq)));
-      grid.textContent = '';
-      l.forEach(([k, c]) => grid.append(tarjetaT(k, c, true)));
-      n.textContent = l.length ? (l.length === 1 ? T('esp6.sel.nUno') : T('esp6.sel.n', { n: l.length })) : T('esp6.sel.nada');
-    };
-    [selN, selH].forEach(x => x.addEventListener('change', pintar));
-    q.addEventListener('input', pintar);
-    const sugBox = sug && sug !== actualT && P.CAT[sug] ? h('section.sel__sug', { 'aria-labelledby': 'sel-sug-t', 'data-sel-sug': sug },
-      h('h3.sel__sub', { id: 'sel-sug-t', text: T('esp6.sel.sugerencia') }), h('ul.sel__grid.sel__grid--uno', null, tarjetaT(sug, P.CAT[sug], true))) : null;
-    const lista = h('div.sel__vista', { 'data-sel-lista': '' },
-      sugBox,
-      h('div.sel__filtros', { role: 'search' },
-        h('div.field', null, h('label', { for: 'sel-nivel', text: T('esp.al.nivel') }), selN),
-        h('div.field', null, h('label', { for: 'sel-hab', text: T('esp6.sel.habilidad') }), selH),
-        h('div.field.sel__q', null, h('label', { for: 'sel-q', text: T('esp6.sel.buscar') }), q)),
-      n, grid);
-    const conf = h('div.sel__vista', { 'data-sel-conf': '', hidden: '' });
-    const dlg = h('dialog.dlg.dlg--sel', { 'aria-labelledby': 'sel-t', 'data-selector': uid },
-      h('div.sel', null,
-        h('header.sel__cab', null, h('div.sel__quien', null, titulo, h('p.sel__ctx', { 'data-sel-ctx': '', text: ctx }),
-          actualT ? h('p.sel__ctx', { 'data-sel-actual': actualT, text: T('esp6.sel.actual', { t: tituloDe(actualT) }) }) : null), cerrarB),
-        h('div.sel__cuerpo', null, lista, conf),
-        estado));
-    const botones = () => [...dlg.querySelectorAll('button')].filter(b => b !== cerrarB);
-    const ocupado = si => { botones().forEach(b => { b.disabled = si; }); dlg.toggleAttribute('data-ocupado', si); };
-    function verLista() { conf.hidden = true; lista.hidden = false; estado.textContent = ''; }
-    function elegir(k) {
-      if (asignando) return;
-      if (!actualT || actualT === k) return guardar(k);
-      /* AUD6-04: cambiar pide confirmación con el tablero actual y el nuevo */
-      const linea = t => [tituloDe(t), (P.CAT[t] || {}).nivel].filter(Boolean).join(' · ');
-      conf.textContent = '';
-      conf.append(
-        h('h3.sel__sub', { id: 'sel-conf-t', text: T('esp6.conf.titulo', { nombre }) }),
-        h('dl.sel__cmp', null,
-          h('div', null, h('dt', { text: T('esp6.conf.actual') }), h('dd', { 'data-conf-actual': actualT, text: linea(actualT) })),
-          h('div', null, h('dt', { text: T('esp6.conf.nuevo') }), h('dd', { 'data-conf-nuevo': k, text: linea(k) }))),
-        h('p.dlg__lead', { text: T('esp6.conf.texto') }),
-        h('div.dlg__acciones', null,
-          h('button.btn.btn--secondary.btn--sm', { type: 'button', 'data-conf-no': '', onclick: () => { verLista(); const b = grid.querySelector('[data-sel-asignar="' + CSS.escape(k) + '"]'); if (b) b.focus(); } }, h('span', { text: T('panel.cancelar') })),
-          h('button.btn.btn--primary.btn--sm', { type: 'button', 'data-conf-si': '', onclick: () => guardar(k) }, h('span', { text: T('esp6.conf.si') }))));
-      lista.hidden = true; conf.hidden = false;
-      conf.querySelector('[data-conf-no]').focus();
-    }
-    /* AUD6-02/10: una sola acción; se espera la confirmación del servidor; sin doble envío; ante un error se mira lo que
-       quedó guardado antes de decir nada (si la selección anterior sigue intacta se dice; si no se sabe, también) */
-    async function guardar(k) {
-      if (asignando) return;
-      asignando = true; ocupado(true);
-      estado.dataset.e = ''; estado.textContent = T('esp6.guardando');
-      const previo = actualP;
-      const lento = setTimeout(() => { if (asignando) { estado.dataset.e = 'cola'; estado.textContent = T('esp6.lento'); cerrarB.disabled = false; } }, navigator.onLine === false ? 0 : 6000);
-      let ok = false, g;
-      try { await E.asignarTablero(uid, k); ok = true; }
-      catch (e) {
-        console.warn(e);
-        try { g = await E.prepGuardada(uid); } catch (e2) { g = undefined; }
-        if (g && g.tablero === k) ok = true;
-      }
-      clearTimeout(lento);
-      asignando = false;
-      if (ok) {
-        const ahora = Date.now();
-        const nuevo = Object.assign({}, g && g.tablero === k ? g : previo || {}, { tablero: k, estado: 'asignada', origen: 'manual', t: ahora, actualizada: ahora });
-        ponerPrep(uid, nuevo);
-        if (dlg.open) dlg.close();
-        avisar(T('esp6.ok', { t: tituloDe(k), nombre }), true);
-        /* vuelve a la ficha del estudiante (AUD6-02 paso 7) */
-        if (fichaDe === uid) repintarPrep(a, '[data-prep-comenzar]');
-        else { verFicha(uid, true); }
-        if (actual === 'inicio') pintarInicio(false);
-        return;
-      }
-      ocupado(false);
-      verLista();
-      const intacta = g !== undefined && ((g && g.tablero) || null) === (previo ? previo.tablero : null);
-      estado.dataset.e = 'error';
-      estado.textContent = T(intacta ? 'esp6.err.conserva' : 'esp6.err.incierto');
-    }
-    dlg.addEventListener('cancel', ev => { if (asignando && !estado.dataset.e) ev.preventDefault(); });
-    const antes = document.activeElement;
-    dlg.addEventListener('close', () => { soltarVentana(dlg); if (antes && document.contains(antes)) antes.focus(); }, { once: true });
-    pintar();
-    document.body.append(dlg);
-    dlg.showModal();
-    (dlg.querySelector('[data-sel-sug] [data-sel-asignar]') || selN).focus();
-  }
+  /* ---------- Próxima clase: preparar, asignar y cambiar (AUD6) → assets/panel-preparacion.js (auditoría integral §9.1) ---------- */
+  let prepMod = null;
+  const prepM = () => prepMod || (prepMod = window.LA_PANEL_PREP({ P, E, S, T, h, boton, avisar, ico, IDIOMAS, NIVELES, asignadoDe, construirFicha, enCurso, erroresVigentes, estadoErr, fallo, focoEn, guardarCache, irTabFicha, lenguaDe, may, pintarInicio, pintarLista, soltarVentana, sugerir, tablerosDe, tarjetaFx, tituloDe, ventanaAbierta, verFicha,
+    V: { get ficha() { return ficha; }, get fichaDe() { return fichaDe; }, get actual() { return actual; }, get yoUid() { return yoUid; } } }));
+  function tarjetaPrep(a, prep) { return prepM().tarjetaPrep(a, prep); }
+  function abrirSelector(a) { return prepM().abrirSelector(a); }
   /* nota para la próxima clase (apartado «Próxima clase» de Notas), editable sin salir del Resumen */
   function notaRapida(a) {
     const cuerpo = h('div.fx-nota');
@@ -1120,25 +915,21 @@
   }
   const autoAlto = ta => { const f = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 640) + 'px'; }; ta.addEventListener('input', f); requestAnimationFrame(f); };
   const BORR_N = (uid, c) => 'la-nota:' + uid + ':' + c;
+  /* Estados de guardado comunes a todo el sitio (auditoría integral §9.5, assets/estado-guardado.js): Guardando…,
+     Guardado a las HH:MM, Pendiente de conexión (sin red o más de 6 s: Firebase la envía al volver), No se pudo guardar
+     + Reintentar. Un estado por elemento, para que una respuesta tardía no pise a una escritura más nueva. */
+  const estados = new WeakMap();
+  const estadoDe = el => { if (!estados.has(el)) estados.set(el, window.LA_estadoGuardado(el)); return estados.get(el); };
   async function guardarCampo(uid, campo, valor, est) {
     if ((notasF()[campo] || '') === valor) return true;
+    /* el borrador queda en este equipo hasta que el servidor confirma (AUD5-03) */
     try { localStorage.setItem(BORR_N(uid, campo), valor); } catch (e) {}
-    if (est) { est.textContent = T('esp2.nota.guardando'); est.dataset.e = 'va'; }
-    /* AUD5-03: sin conexión la escritura queda en cola (Firebase la envía al volver); se dice así en vez de «Guardando…» sin fin */
-    const lento = setTimeout(() => { if (est && est.dataset.e === 'va') { est.textContent = T('esp3.nota.enCola'); est.dataset.e = 'cola'; } }, navigator.onLine === false ? 0 : 6000);
-    try {
-      await E.guardarNotaCampo(uid, campo, valor);
-      clearTimeout(lento);
+    const escribir = () => E.guardarNotaCampo(uid, campo, valor).then(() => {
       if (ficha && ficha.uid === uid) ficha.notas = Object.assign({}, ficha.notas, { [campo]: valor, mod: Date.now() });
       try { localStorage.removeItem(BORR_N(uid, campo)); } catch (e) {}
-      if (est) { est.textContent = T('esp3.guardadoA', { hora: new Date().toLocaleTimeString(document.documentElement.lang || 'es', { hour: '2-digit', minute: '2-digit' }) }); est.dataset.e = 'ok'; }
-      return true;
-    } catch (e) {
-      clearTimeout(lento);
-      console.warn(e);
-      if (est) { est.textContent = T('esp3.nota.borrador'); est.dataset.e = 'mal'; }
-      return false;
-    }
+    });
+    if (est && window.LA_estadoGuardado) return estadoDe(est).guardar(escribir);
+    try { await escribir(); return true; } catch (e) { console.warn(e); return false; }
   }
 
   /* ---------- Historial (§5): una sola línea de tiempo, por meses ---------- */

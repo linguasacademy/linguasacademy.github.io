@@ -839,3 +839,11 @@ html { scrollbar-gutter: stable; }
 .alr__est { overflow: hidden; }
 .alr .chip { max-width: 100%; white-space: normal; text-align: left; line-height: 1.25; }
 @media (max-width: 1199px) { main.panel .alr__acc .btn { min-width: 128px; justify-content: center; } }
+/* §7.3: textos del profe escritos antes de cambiar de tablero */
+.fx-revisar { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0 0; padding: 8px 10px; border-radius: 8px; background: #fff7e6; color: #92400e; font-size: 14px; line-height: 1.4; }
+.fx-revisar svg { flex: none; width: 16px; height: 16px; margin-top: 2px; }
+.sel__conserva { margin: 0 0 12px; font-size: 14px; color: #92400e; }
+/* estados comunes de guardado (assets/estado-guardado.js) */
+.guardado[data-estado="ok"] { color: #1F5A2A; }
+.guardado[data-estado="cola"] { color: #92400e; }
+.guardado[data-estado="mal"] { color: #A3261B; }
