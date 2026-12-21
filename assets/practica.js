@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026122180';
+  var VERSION = '2026122190';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -64,6 +64,7 @@
       'cont.titulo': 'Continuar donde lo dejaste',
       'cont.ir': 'Continuar',
       'cont.donde': 'Ejercicio {a} de {b} · Pregunta {c} de {d}', 'cont.dondeEj': 'Ejercicio {a} de {b}',
+      'err.persona': 'Revisa la persona del verbo «{r}»: ¿quién hace la acción? (yo, tú, usted, él…).', 'err.genero': 'Revisa el género de «{r}»: ¿masculino o femenino? Tiene que concordar con la palabra que acompaña.', 'err.numero': 'Revisa el número de «{r}»: ¿singular o plural? Tiene que concordar con el resto de la frase.', 'err.prep': 'Revisa la preposición «{r}»: aquí se usa otra.',
       'cont.repaso': 'Repaso inicial', 'cont.reto': 'Reto final',
       'cont.aviso': 'Te quedaste aquí: {donde}.', 'cont.reiniciar': 'Empezar de nuevo',
       'pref.aprendo': 'Estoy aprendiendo',
@@ -148,6 +149,7 @@
       'cont.titulo': 'Pick up where you left off',
       'cont.ir': 'Continue',
       'cont.donde': 'Exercise {a} of {b} · Question {c} of {d}', 'cont.dondeEj': 'Exercise {a} of {b}',
+      'err.persona': 'Check the verb form «{r}»: who does the action? (yo, tú, usted, él…).', 'err.genero': 'Check the gender of «{r}»: masculine or feminine? It must agree with the word it goes with.', 'err.numero': 'Check the number of «{r}»: singular or plural? It must agree with the rest of the sentence.', 'err.prep': 'Check the preposition «{r}»: a different one goes here.',
       'cont.repaso': 'Opening review', 'cont.reto': 'Final challenge',
       'cont.aviso': 'You stopped here: {donde}.', 'cont.reiniciar': 'Start over',
       'pref.aprendo': 'I am learning',
@@ -232,6 +234,7 @@
       'cont.titulo': 'Continuar de onde parou',
       'cont.ir': 'Continuar',
       'cont.donde': 'Exercício {a} de {b} · Pergunta {c} de {d}', 'cont.dondeEj': 'Exercício {a} de {b}',
+      'err.persona': 'Revise a pessoa do verbo «{r}»: quem faz a ação? (yo, tú, usted, él…).', 'err.genero': 'Revise o gênero de «{r}»: masculino ou feminino? Tem que concordar com a palavra que acompanha.', 'err.numero': 'Revise o número de «{r}»: singular ou plural? Tem que concordar com o resto da frase.', 'err.prep': 'Revise a preposição «{r}»: aqui se usa outra.',
       'cont.repaso': 'Revisão inicial', 'cont.reto': 'Desafio final',
       'cont.aviso': 'Você parou aqui: {donde}.', 'cont.reiniciar': 'Começar de novo',
       'pref.aprendo': 'Estou aprendendo',
@@ -1261,6 +1264,78 @@
     b.classList.add('pr-pista-btn');
     return b;
   }
+
+  /* Auditoría 3 (AUD3-02): explicación según el tipo de error. Primero manda lo que diga el ítem
+     (it.err: [{si:'palabra errada', t:{es,en,pt}}], para falsos amigos, registro o casos como tengo/tiene);
+     si no, se compara palabra por palabra con la respuesta y, si difiere una sola, se clasifica:
+     preposición, género, número o persona del verbo. La tilde sola ya cuenta como acierto con aviso (comparar).
+     La explicación señala la palabra del estudiante y el tipo de error, sin dar la solución en el primer intento. */
+  var PREPS = ['a', 'al', 'de', 'del', 'en', 'con', 'por', 'para', 'sin', 'desde', 'hasta', 'hacia', 'sobre', 'entre', 'contra', 'según'];
+  var DET_GEN = [['el', 'la'], ['los', 'las'], ['un', 'una'], ['unos', 'unas'], ['este', 'esta'], ['estos', 'estas'], ['ese', 'esa'], ['esos', 'esas'], ['aquel', 'aquella'], ['lo', 'la'], ['los', 'las'], ['nuestro', 'nuestra'], ['vuestro', 'vuestra'], ['mucho', 'mucha'], ['muchos', 'muchas'], ['otro', 'otra'], ['ningun', 'ninguna'], ['algun', 'alguna'], ['buen', 'buena'], ['mal', 'mala'], ['primer', 'primera']];
+  var DETS = ['el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas', 'este', 'esta', 'estos', 'estas', 'ese', 'esa', 'esos', 'esas', 'mi', 'mis', 'tu', 'tus', 'su', 'sus', 'nuestro', 'nuestra', 'otro', 'otra', 'mucho', 'mucha', 'muchos', 'muchas', 'que', 'muy', 'mas', 'tan'];
+  var SUJETOS = ['yo', 'tu', 'el', 'ella', 'usted', 'nosotros', 'nosotras', 'ellos', 'ellas', 'ustedes', 'me', 'te', 'se', 'nos', 'le', 'les', 'no', 'lo'];
+  /* formas irregulares frecuentes (sin tildes): cada fila es un verbo */
+  var VERBOS = [
+    'soy eres es somos son fui fuiste fue fuimos fueron era eras eramos eran sea seas seamos sean',
+    'estoy estas esta estamos estan estuve estuviste estuvo estuvimos estuvieron este estes estemos esten',
+    'voy vas va vamos van vaya vayas vayamos vayan iba ibas ibamos iban',
+    'tengo tienes tiene tenemos tienen tuve tuviste tuvo tuvimos tuvieron tenga tengas tengamos tengan',
+    'quiero quieres quiere queremos quieren quise quisiste quiso quisimos quisieron quiera quieras',
+    'puedo puedes puede podemos pueden pude pudiste pudo pudimos pudieron pueda puedas',
+    'hago haces hace hacemos hacen hice hiciste hizo hicimos hicieron haga hagas',
+    'digo dices dice decimos dicen dije dijiste dijo dijimos dijeron diga digas',
+    'vengo vienes viene venimos vienen vine viniste vino vinimos vinieron venga vengas',
+    'salgo sales sale salimos salen salga salgas', 'pongo pones pone ponemos ponen puse puso pusimos ponga',
+    'se sabes sabe sabemos saben supe supo sepa', 'veo ves ve vemos ven vi vio vimos vieron vea',
+    'doy das da damos dan di dio dimos dieron de des', 'he has ha hemos han haya hayas',
+    'prefiero prefieres prefiere preferimos prefieren', 'pido pides pide pedimos piden pidio pidieron',
+    'duermo duermes duerme dormimos duermen durmio', 'juego juegas juega jugamos juegan',
+    'empiezo empiezas empieza empezamos empiezan', 'pienso piensas piensa pensamos piensan',
+    'vuelvo vuelves vuelve volvemos vuelven', 'cuesto cuestas cuesta costamos cuestan', 'sirvo sirves sirve servimos sirven',
+    'conozco conoces conoce conocemos conocen', 'traigo traes trae traemos traen', 'oigo oyes oye oimos oyen'
+  ].map(function (f) { return f.split(' '); });
+  var FINALES = ['o', 'as', 'a', 'amos', 'an', 'es', 'e', 'emos', 'imos', 'en', 'e', 'aste', 'iste', 'o', 'aron', 'ieron', 'aba', 'abas', 'abamos', 'aban', 'ia', 'ias', 'iamos', 'ian', 'are', 'aras', 'ara', 'aremos', 'aran', 'ere', 'eras', 'era', 'eremos', 'eran', 'ire', 'iras', 'ira', 'iremos', 'iran', 'aria', 'arias', 'ariamos', 'arian', 'eria', 'erias', 'iria', 'irias'];
+  function mismoVerbo(a, b) {
+    for (var i = 0; i < VERBOS.length; i++) if (VERBOS[i].indexOf(a) >= 0 && VERBOS[i].indexOf(b) >= 0) return true;
+    var n = 0; while (n < a.length && n < b.length && a[n] === b[n]) n++;
+    return n >= 2 && FINALES.indexOf(a.slice(n)) >= 0 && FINALES.indexOf(b.slice(n)) >= 0;
+  }
+  function clasificar(a, b, antes) {
+    if (PREPS.indexOf(a) >= 0 && PREPS.indexOf(b) >= 0) return 'prep';
+    for (var i = 0; i < DET_GEN.length; i++) { var g = DET_GEN[i]; if ((g[0] === a && g[1] === b) || (g[1] === a && g[0] === b)) return 'genero'; }
+    if (a + 's' === b || b + 's' === a || a + 'es' === b || b + 'es' === a) return 'numero';
+    var ga = /(o|a)(s?)$/.exec(a), gb = /(o|a)(s?)$/.exec(b);
+    var parGen = ga && gb && ga[2] === gb[2] && ga[1] !== gb[1] && a.slice(0, ga.index) === b.slice(0, gb.index);
+    var sujeto = antes && SUJETOS.indexOf(antes) >= 0;
+    if (parGen && antes && !sujeto && (DETS.indexOf(antes) >= 0 || antes.slice(-1) === gb[1] || antes.slice(-2) === gb[1] + 's')) return 'genero';
+    if (mismoVerbo(a, b)) return 'persona';
+    if (parGen) return 'genero';
+    return '';
+  }
+  function diagnosticar(resp, it, correcta) {
+    var r = ' ' + sinTildes(normalizar(resp)) + ' ';
+    var lista = (Array.isArray(it.k) ? it.k : [it.k]).filter(function (x) { return typeof x === 'string'; });
+    if (!lista.length && correcta) lista = [correcta];
+    var i, j;
+    if (Array.isArray(it.err)) {
+      for (i = 0; i < it.err.length; i++) {
+        var e = it.err[i], si = ' ' + sinTildes(normalizar(e.si)) + ' ';
+        var enLaBuena = lista.some(function (k) { return (' ' + sinTildes(normalizar(k)) + ' ').indexOf(si) >= 0; });
+        if (r.indexOf(si) >= 0 && !enLaBuena) return txt(e.t);
+      }
+    }
+    var pr = r.trim().split(' ');
+    for (i = 0; i < lista.length; i++) {
+      var pk = sinTildes(normalizar(lista[i])).split(' ');
+      if (pk.length !== pr.length) continue;
+      var dif = [];
+      for (j = 0; j < pk.length; j++) if (pk[j] !== pr[j]) dif.push(j);
+      if (dif.length !== 1) continue;
+      var d = dif[0], tipo = clasificar(pr[d], pk[d], d ? pk[d - 1] : '');
+      if (tipo) return t('err.' + tipo).replace('{r}', String(resp).trim().split(/\s+/)[d] || pr[d]);
+    }
+    return '';
+  }
   /* tipo: ok | casi | mal | pista */
   function mostrarFb(ctx, tipo, info) {
     var fb = ctx.fb, it = ctx.it || {};
@@ -1277,9 +1352,11 @@
     } else if (tipo === 'casi') {
       cuerpo.appendChild(h('p', null, h('strong', { text: t('casi') })));
       var pista = txt(it.h);
-      cuerpo.appendChild(h('p', { text: pista || t('casi.sin_pista') }));
+      if (info && info.diag) cuerpo.appendChild(h('p', { class: 'pr-fb__diag', text: info.diag }));
+      if (pista || !(info && info.diag)) cuerpo.appendChild(h('p', { text: pista || t('casi.sin_pista') }));
     } else if (tipo === 'mal') {
       cuerpo.appendChild(h('p', null, h('strong', { text: t('respuesta') }), ' ', h('span', { class: 'pr-fb__correcta', lang: idiomaDe(P.nombre), text: info && info.correcta || '' })));
+      if (info && info.diag) cuerpo.appendChild(h('p', { class: 'pr-fb__diag', text: info.diag }));
       if (txt(it.e)) cuerpo.appendChild(h('p', { text: txt(it.e) }));
     } else if (tipo === 'pista') {
       cuerpo.appendChild(h('p', { text: txt(it.h) }));
@@ -1352,6 +1429,7 @@
       return false;
     }
     P.ultimoMal = { clave: clave, r: norma };
+    if (info && !info.diag) { try { info.diag = diagnosticar(resp, ctx.it || {}, info.correcta); } catch (e) { info.diag = ''; } }
     if (P.intento === 0) {
       registrar(P.ej, ctx.idx, false, resp, info.correcta, false);
       P.intento = 1;
@@ -2837,7 +2915,7 @@
   }
 
   /* para las pruebas */
-  W.LinguasPractica = { normalizar: normalizar, sinTildes: sinTildes, comparar: comparar, contar: contar, txt: txt,
+  W.LinguasPractica = { normalizar: normalizar, sinTildes: sinTildes, comparar: comparar, diagnosticar: diagnosticar, contar: contar, txt: txt,
     /* perfil.js devuelve la página a la práctica, y lee la lengua de apoyo elegida */
     pintar: function () { pintar(params()); }, apoyo: function () { return AP; } };
 

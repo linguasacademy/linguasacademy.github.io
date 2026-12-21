@@ -99,3 +99,22 @@ test('recorrido en Chrome headless (es/en/pt, 1366×800 y 390×844)', { timeout:
   if (r.status === 77) { t.skip((r.stdout || '').trim()); return; }
   assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
 });
+
+test('AUD3-02: explicación según el tipo de error', () => {
+  const M = cargarMotor();
+  const d = (r, k) => M.diagnosticar(r, { k }, '');
+  assert.match(d('Tengo empanadas hoy', '¿Tiene empanadas hoy?'), /verb form «Tengo»/);
+  assert.match(d('Quieres un tinto', 'Quiero un tinto'), /verb form «Quieres»/);
+  assert.match(d('Hablas español', 'Hablo español'), /verb form/);
+  assert.match(d('Es un casa bonita', 'Es una casa bonita'), /gender of «un»/);
+  assert.match(d('la camisa rojo', 'la camisa roja'), /gender of «rojo»/);
+  assert.match(d('Tengo dos hermano', 'Tengo dos hermanos'), /number of «hermano»/);
+  assert.match(d('Voy en Bogotá', 'Voy a Bogotá'), /preposition «en»/);
+  assert.equal(d('Bogotá voy a', 'Voy a Bogotá'), '', 'el orden no se clasifica');
+  assert.equal(d('Quiero agua', 'Quiero un tinto'), '', 'otra frase no se clasifica');
+  /* lo que diga el ítem manda (falsos amigos, registro, casos concretos) */
+  const it = { k: '¿Tiene empanadas hoy?', err: [{ si: 'tengo', t: { es: 'x', en: 'Since you are asking the waiter, use ¿Tiene…?', pt: 'y' } }] };
+  assert.match(M.diagnosticar('Tengo empanadas hoy', it, ''), /asking the waiter/);
+  /* opción de elegir: k es un índice, se compara con la correcta */
+  assert.match(M.diagnosticar('Quieres', { k: 0 }, 'Quiero'), /verb form/);
+});
