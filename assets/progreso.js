@@ -212,7 +212,7 @@
          encanta, aburre, molesta, con le/les y también/tampoco) → bus (presente + comparativos) → me lo prestas
          (pronombres lo/la/se lo, en presente, sobre pedidos ya conocidos) → juegos de antes (estrena un pasado, el
          imperfecto, para narrar).
-     B1  así se prepara («se» impersonal en presente) → para dónde va (por/para al mandar una encomienda, con el
+     B1  así se prepara («se» impersonal y pasiva refleja) → para dónde va (por/para al mandar una encomienda, con el
          indefinido de A2) → entrevista (perífrasis y pasado, termina en simulacro)
          → ojalá que se adapte (estrena el subjuntivo: recomendar y desear con «que» + subjuntivo)
          → ya supiste (pluscuamperfecto: necesita los pasados para contar y reaccionar).
