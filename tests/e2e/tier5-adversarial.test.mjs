@@ -49,7 +49,7 @@ test('Tier 5 RTDB rules: anonymous profes self-reg, ev/de spoofing, ev/d bounds,
     },
     salas: {
       s1: {
-        dueno: 'profe1',
+        dueno: 'profe1', creada: Date.now(),
         d: {
           doc1: { j: '{"a":1}', t: 100 }
         }
@@ -143,7 +143,7 @@ test('Tier 5 vivo.js: null/malformed pres child, throttled presence rejection, s
       profes: { profe1: { nombre: 'Ana', correo: 'a@b.c', estado: 'aprobado' } },
       salas: {
         salaT5: {
-          dueno: 'profe1',
+          dueno: 'profe1', creada: Date.now(),
           pres: {
             p_null: null,
             p_bad: { j: '{malformed', t: 111 },
@@ -235,7 +235,7 @@ test('Tier 5 vivo.js: throttled presence() rejection does not trigger unhandledR
     currentUser: { uid: 'profe1', isAnonymous: false, provider: 'password' },
     dbData: {
       profes: { profe1: { nombre: 'Ana', correo: 'a@b.c', estado: 'aprobado' } },
-      salas: { salaThrot: { dueno: 'profe1' } }
+      salas: { salaThrot: { dueno: 'profe1', creada: Date.now() } }
     }
   });
   // Make set() on pres/P succeed on 1st call and reject on 2nd call (the throttled retry)
@@ -478,7 +478,7 @@ test('Tier 5 assets/abrir.js: ?como=estudiante, nonexistent room, pending teache
   const fbMock1 = createFirebaseMock({
     currentUser: { uid: 'profe1', isAnonymous: false, provider: 'password' },
     dbData: {
-      salas: { s9999999: { dueno: 'profe1', clave: b64u } }
+      salas: { s9999999: { dueno: 'profe1', creada: Date.now(), clave: b64u } }
     }
   });
   const origInit1 = fbMock1.firebase.initializeApp.bind(fbMock1.firebase);

@@ -26,7 +26,7 @@ const base = (sala = {}) => ({
     profe1: { nombre: 'Ana', correo: 'a@x.co', estado: 'aprobado' },
     profe2: { nombre: 'Bea', correo: 'b@x.co', estado: 'aprobado' }
   },
-  salas: { [SALA]: { dueno: 'profe1', clave: CLAVE, ...sala } }
+  salas: { [SALA]: { dueno: 'profe1', clave: CLAVE, creada: Date.now(), ...sala } }
 });
 const cerrada = () => base({ cerrada: true });
 const P = sub => `salas/${SALA}/${sub}`;
@@ -276,4 +276,43 @@ test('Lógica · si falla el cierre, la sala sigue abierta y se avisa', async ()
   assert.ok(env.document.querySelector('#vivoChip button.sale'), 'vuelve la barra normal');
   assert.match(env.document.getElementById('vivoAviso').textContent, /No se pudo cerrar la sala/);
   assert.notEqual(env.window.location.href, '/a1-mucho-gusto.html');
+});
+
+/* ------------------------------------------- sala abandonada: se cierra sola (Arley, 21-dic-2026: 12 h) */
+const conReloj = (t, fn) => { const r = Date.now; Date.now = () => t; try { return fn(); } finally { Date.now = r; } };
+const H = 3600000, CREADA = 1798000000000;
+
+test('Reglas · una sala se cierra sola 12 h después de creada', () => {
+  const db = base({ creada: CREADA });
+  for (const [t, vale, que] of [[CREADA + 11 * H, true, '11 h después: abierta'], [CREADA + 12 * H + 1, false, '12 h después: cerrada']]) {
+    conReloj(t, () => {
+      for (const sub of ['clave', 'd', 'pres', 'ev', 'ajustes/menuOculto']) {
+        assert.equal(rules.canRead(P(sub), ALUMNO, db).allowed, vale, `${que}: el estudiante ${vale ? 'lee' : 'no lee'} ${sub}`);
+      }
+      assert.equal(rules.canWrite(P('d/sesion~estado'), { j: '{}', t: 1 }, PROFE, db).allowed, vale, `${que}: estado del profe`);
+      assert.equal(rules.canWrite(P('pres/anon1'), { j: '{}', t: 1 }, ALUMNO, db).allowed, vale, `${que}: presencia`);
+      assert.equal(rules.canRead(P('creada'), ALUMNO, db).allowed, true, 'la hora de creación se lee siempre');
+      assert.equal(rules.canWrite(P('cerrada'), true, PROFE, db).allowed, true, 'el dueño puede marcarla cerrada');
+      assert.equal(rules.canWrite(P('clave'), null, PROFE, db).allowed, true, 'el dueño puede borrar la clave');
+    });
+  }
+});
+
+test('Reglas · «creada» la pone solo el dueño, una vez y con la hora del servidor', () => {
+  conReloj(CREADA, () => {
+    const db = base({ creada: null });
+    assert.equal(rules.canWrite(P('creada'), CREADA, PROFE, db).allowed, true, 'el dueño, con la hora del servidor');
+    assert.equal(rules.canWrite(P('creada'), CREADA + H, PROFE, db).allowed, false, 'no una hora inventada');
+    assert.equal(rules.canWrite(P('creada'), CREADA, OTRO_PROFE, db).allowed, false, 'otro profe no');
+    assert.equal(rules.canWrite(P('creada'), CREADA, ALUMNO, db).allowed, false, 'el estudiante no');
+    const ya = base({ creada: CREADA - H });
+    assert.equal(rules.canWrite(P('creada'), CREADA, PROFE, ya).allowed, false, 'no se renueva');
+    assert.equal(rules.canWrite(P('creada'), null, PROFE, ya).allowed, false, 'no se borra');
+  });
+});
+
+test('Reglas · salas viejas sin «creada» siguen hasta el 23-dic-2026 y luego cierran', () => {
+  const db = base({ creada: null });
+  conReloj(1797984000000 - H, () => assert.equal(rules.canRead(P('clave'), ALUMNO, db).allowed, true));
+  conReloj(1797984000000 + 1, () => assert.equal(rules.canRead(P('clave'), ALUMNO, db).allowed, false));
 });
