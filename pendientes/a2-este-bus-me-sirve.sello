@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "a2-este-bus-me-sirve",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "bY9RkrDg8CJbyvQ1yaH56InGW6vTi9rDQRZnLeHZN2dUTiqPZl9DtKFFghEJyC1KxeJGO8fck5wsqmKT08l1CCS2RMSuSNxgEp/eIJVLjlttreQb86PMwhf3elz5mihvqy0vfqsDDeggnZ1oSneGHLnB1Rj4ef8RUS0s2ieYu50malNYlGFL+Z1hsZvQ+07sDodD27mwuW3W0Af3k7YlOFyy8sGu+pYA1n5YR7Bm/HZjmyHqTvT9CyMzi8CBOeshURd30YmEkBBvzNDBudperSudvw32jfoj4FixCV3Pq3ctd2SW0GiPS4cPMd/H2cAhCy9sFpF8iKUe+vSRqWF+PmAsuowiAyzgxpPEHQu/0IEn2VYCyjoYbHcbJgFOktca/P1W0JFcJHK4KP3H2fpreJP1HYL5GXjY3w2jt2d3DJdmin83ZIQRwIygxO/kBf11zsBp6LajOCjjcIu8w582/XUxldJZs7wdwrtfI6aesabjVeI5vzjAwkyg82M2VTtiBroIo6ynA2YMjkLdUYL73l0WVcmN50fWD/RMNlxDgs8bD/xJgoriQYsNwlkttMyXRp268LElXCPmJZWmolCo/KcA033i+pg77es8yQ8salfgoG0J+T2R0bPF2Ff2tIbxMuQQWVPWgxPFmIzNcytUuCkuOI8g7e3rsxkF1P1Woso=",
+ "bin_sha256": "c428c108eb758fa212292b228930b2033b1cbe3259c1d13e189ce9c6ba1b637a"
+}

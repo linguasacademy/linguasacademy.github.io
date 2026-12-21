@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "a2-en-el-medico",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "kIZtOga0Wo67loN7hqjXUihqlp0URdtHzJideN2WavcCNoDP6JbhTQ51l54Wxyj9KJ97x52EnqCiDBkZcxxQRJSA1ToJSV+p2XMQri0nW82ujElcHUKC4WUpgpWF33KybRgwn6K/sEhFYo9l9Do5H1EOS7R3FjP8TyU9lbHxjpcr5KBVq6mLXM0ILKXC28W/L7HAyjKmM1LsLQj0q5AkgrD8SydHUEFJtkUJOVzpetws/AVIHppJOrupLsVjF4Hsq8+IkB1SttDTSSWtova/eZpFccZBWgU+gNUdX6CWiOR3pBepdGAY//AXLfOez4rT0d4RpOsHS5zEdAFpEt3tueMfx384R0ZEpWr1Z/LQcMrG7bHts3/mu4NAD3PLon5RD/pubSolhv8i1fV/aRNuRb5MXzz2Uk5xUWViiz+y3Job0ywjRVuVxpNW0oXhgAixKyEb/iApLKhHw0xCfr65Q6ghCJ2oJ+ajnd0sPam9b+l6zTo8Bbv4cKSpzSbq2Czak6uROHK5pxJOtAmDymMeYUcyzLZ2BKO2silYXbcZ2dASSgGgVit0S8OXekj7aIQXNExj8ayH2KQ/KMNwpeFUpQSmR7cY429L9aLcIsy4GxRuU4RaYi1uwNxDKy3wlbHynL1XfWhWD+acyVkv2MaVbnOxcjSbkbcBK4a+G2a6FTA=",
+ "bin_sha256": "d02a1e08d04e6d25e350f3e4a4cfb855e49d99557aeaf3b41459d5167ea7a2ad"
+}
