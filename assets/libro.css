@@ -219,3 +219,11 @@ body{background:#F2F7FC}
  #vivoChip{left:62px!important;max-width:calc(100vw - 124px)!important;flex-wrap:nowrap!important}
  #vivoChip>a,#vivoChip>.txt{min-width:0}
 }
+/* Auditoría integral 2 (21-dic), 5.3: «Sección 7 / 11» arriba; el número de página del libro con su margen */
+#cuenta{white-space:nowrap}
+@media (min-width:561px){ #cuenta::before{content:attr(data-pre) " "} }
+.pag.ap1 .folio{bottom:3px;line-height:1}
+.pag.banda-arriba{gap:0}
+.pag.banda-arriba>.banda{position:static;align-self:stretch}
+.banda.b-abajo{top:auto;bottom:26px}
+.banda.b-der{left:auto;right:0}

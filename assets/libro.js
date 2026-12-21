@@ -99,7 +99,12 @@
   function pintar() {
     if (!(estado.p >= 0 && estado.p < DOB.length)) estado.p = 0;
     DOB.forEach((d, k) => d.classList.toggle('activa', k === estado.p));
-    const c = $('#cuenta'); if (c) c.textContent = (estado.p + 1) + ' / ' + DOB.length;
+    const c = $('#cuenta');
+    if (c) { /* 21-dic: «Sección 7 / 11» (el rótulo va por CSS, ::before) para no confundirla con el número de página del libro */
+      const SEC = { es: ['Sección', 'de'], en: ['Section', 'of'], pt: ['Seção', 'de'] }[estado.l] || ['Sección', 'de'];
+      c.textContent = (estado.p + 1) + ' / ' + DOB.length;
+      c.dataset.pre = SEC[0]; c.setAttribute('aria-label', SEC[0] + ' ' + (estado.p + 1) + ' ' + SEC[1] + ' ' + DOB.length);
+    }
     const a = $('#ant'), s = $('#sig');
     if (a) a.disabled = estado.p === 0;
     if (s) s.disabled = estado.p === DOB.length - 1;
@@ -169,6 +174,7 @@
       const g = b.dataset.g, raiz = b.closest('.doble') || Dc;
       $$('.op', raiz).filter(x => x.dataset.g === g).forEach(x => x.classList.remove('ok', 'mal'));
       b.classList.add(b.hasAttribute('data-ok') ? 'ok' : 'mal');
+      marcarVoz(raiz);
       anunciar(b.classList.contains('ok') ? 1 : 0);
     } else if (b.matches('.comp')) {
       $$('.hueco', b.closest('.ej') || b.parentElement).forEach(h => {
@@ -176,6 +182,7 @@
         h.classList.add(String(h.dataset.a || '').split('|').some(a => norm(a) === v) ? 'ok' : 'mal');
       });
       const hs = $$('.hueco', b.closest('.ej') || b.parentElement).filter(h => h.value.trim());
+      marcarVoz(b.closest('.doble') || Dc);
       if (hs.length) anunciar(hs.filter(h => h.classList.contains('ok')).length, hs.length);
     } else if (b.matches('.pto')) {
       b.classList.add('visto');
@@ -508,7 +515,7 @@
      cuando la página es más estrecha que la foto; aquí se pasan a píxeles de la parte que se ve. */
   function colocarPuntos() {
     Dc.querySelectorAll('.pz').forEach(function (z) {
-      var img = z.querySelector('img'); if (!img) return;
+      var img = z.querySelector('img:not(.pz-fondo)'); if (!img) return;
       var W = z.clientWidth, H = z.clientHeight; if (!W || !H) return;
       var r = parseFloat(getComputedStyle(z).getPropertyValue('--r')) || (img.naturalWidth / img.naturalHeight) || (W / H);
       var dw = Math.max(W, H * r), dh = dw / r;
@@ -579,6 +586,31 @@
           var k = 38 / dd; a2.style.left = Math.min(Math.max(x1 + dx * k, 20), W - 20) + 'px'; a2.style.top = Math.min(Math.max(y1 + dy * k, 20), H - 20) + 'px';
           var r2 = a2.nextElementSibling; if (r2 && r2.classList.contains('rot')) { r2.style.left = a2.style.left; r2.style.top = a2.style.top; } }
       }
+      /* Auditoría integral 2 (5.1): el título (.banda) y los círculos no se pisan. Con las páginas una debajo de
+         otra, el título sube encima de la foto; en doble página, pasa a la esquina de la foto que esté libre. */
+      var pg = z.parentElement, ban = pg && pg.querySelector(':scope > .banda');
+      if (ban) {
+        pg.classList.remove('banda-arriba'); ban.classList.remove('b-abajo', 'b-der');
+        var vivos = Array.prototype.filter.call(z.querySelectorAll('.pto'), function (b) { return b.style.display !== 'none'; });
+        var otros = Array.prototype.filter.call(pg.children, function (e) { return e !== ban && e !== z && e.offsetWidth && getComputedStyle(e).position === 'absolute'; });
+        var pisa = function () {
+          var q = ban.getBoundingClientRect();
+          var toca = function (t, g) { return Math.min(q.right, t.right) - Math.max(q.left, t.left) > -g && Math.min(q.bottom, t.bottom) - Math.max(q.top, t.top) > -g; };
+          return vivos.some(function (b) { return toca(b.getBoundingClientRect(), 6); }) || otros.some(function (e) { return toca(e.getBoundingClientRect(), 0); });
+        };
+        var q0 = ban.getBoundingClientRect(); /* lo que ya tocaba al título por diseño no cuenta */
+        otros = otros.filter(function (e) { var t = e.getBoundingClientRect(); return !(Math.min(q0.right, t.right) - Math.max(q0.left, t.left) > 0 && Math.min(q0.bottom, t.bottom) - Math.max(q0.top, t.top) > 0); });
+        if (pisa()) {
+          var col = getComputedStyle(pg.parentElement).flexDirection.indexOf('column') === 0;
+          if (col) pg.classList.add('banda-arriba');
+          else {
+            var ok = [['b-abajo'], ['b-der'], ['b-abajo', 'b-der']].some(function (cs) {
+              ban.classList.remove('b-abajo', 'b-der'); cs.forEach(function (c) { ban.classList.add(c); }); return !pisa();
+            });
+            if (!ok) ban.classList.remove('b-abajo', 'b-der');
+          }
+        }
+      }
     });
   }
   /* 20-dic: aprieta el espacio (no la letra) de la página que no cabe */
@@ -611,6 +643,12 @@
     fijarFotos(d);
     d.querySelectorAll('.pag').forEach(function (p) {
       p.classList.remove('ap1', 'ap2');
+      /* 5.3: con las páginas una debajo de otra, el número de página tiene su margen y no pisa la actividad */
+      p.style.paddingBottom = '';
+      if (getComputedStyle(d).flexDirection.indexOf('column') === 0 && p.querySelector(':scope > .folio')) {
+        const pb = parseFloat(getComputedStyle(p).paddingBottom) || 0;
+        if (pb > 0 && pb < 40) p.style.paddingBottom = '40px';
+      }
       p.style.gap = ''; p.style.justifyContent = ''; desrepartir(p);
       if (p.scrollHeight > p.clientHeight + 1) p.classList.add('ap1');
       if (p.scrollHeight > p.clientHeight + 1) p.classList.add('ap2');
@@ -680,6 +718,15 @@
     const v = voz(); aviso.textContent = '';
     setTimeout(function () { aviso.textContent = n ? ok + ' ' + v.de + ' ' + n + ' ' + v.ok : (ok ? v.bien : v.mal); }, 30);
   }
+  /* 5.4: el resultado también en texto para lectores de pantalla (a la vista sigue siendo solo el color) */
+  function marcarVoz(raiz) {
+    const v = voz();
+    (raiz || Dc).querySelectorAll('.op, input.hueco').forEach(function (e) {
+      const r = e.classList.contains('ok') ? v.bien : e.classList.contains('mal') ? v.mal : '';
+      if (e.matches('input')) { if (r) e.setAttribute('aria-invalid', e.classList.contains('mal') ? 'true' : 'false'); else e.removeAttribute('aria-invalid'); }
+      if (r) e.setAttribute('aria-description', r); else e.removeAttribute('aria-description');
+    });
+  }
   function nombrar() {
     const v = voz(), txt = e => (e ? e.textContent : '').replace(/\s+/g, ' ').trim();
     Dc.querySelectorAll('.pto').forEach(function (b) { b.setAttribute('aria-label', v.pal + ' ' + txt(b)); });
@@ -705,6 +752,9 @@
             const h = nom.indexOf('___'); if (nom.length > 160 && h > 70) nom = '…' + nom.slice(h - 70, h + 80) + '…';
           }
         }
+        const con = et ? txt(et).replace(/^\d+\s*/, '').replace(/[.\s]+$/, '') : '';
+        if (/^[\d\s.)(:ºª-]*$/.test(nom) || nom.replace(/[\s_….]/g, '').length < 3) nom = nom && con ? con + ': ' + nom.replace(/[\s.]+$/, '') : '';
+        else if (nom.replace(/___|…/g, '').replace(/^[\d.)\s]+/, '').trim().length < 4 && con) nom = con + ': ' + nom;
         if (!nom) nom = (et ? txt(et).replace(/^\d+\s*/, '').replace(/[.\s]+$/, '') : '') || c.getAttribute('placeholder') || v.esc;
         vistos[nom] = (vistos[nom] || 0) + 1;
         c.setAttribute('aria-label', nom.slice(0, 200));
@@ -718,7 +768,7 @@
       });
     });
   }
-  Dc.addEventListener('libro:pintado', function () { requestAnimationFrame(nombrar); });
+  Dc.addEventListener('libro:pintado', function () { requestAnimationFrame(function () { nombrar(); marcarVoz(); }); });
   Dc.addEventListener('libro:pintado', function () { requestAnimationFrame(colocarPuntos); });
   W.addEventListener('resize', colocarPuntos);
   W.addEventListener('load', colocarPuntos);
@@ -759,7 +809,9 @@
     const d = DOB[estado.p]; if (!d) return;
     const corta = Array.prototype.some.call(d.querySelectorAll('.pag'), function (p) { return p.scrollHeight > p.clientHeight + 2; });
     const oculto = Array.prototype.some.call(d.querySelectorAll('.pto'), function (b) { return b.style.display === 'none'; });
-    if (corta || oculto) { h.classList.add('apilar'); apretar(); colocarPuntos(); }
+    /* Si para mostrar todos los círculos hubo que achicar la foto (personas u objetos sin contexto), la doble no cabe en dos columnas. */
+    const achicada = Array.prototype.some.call(d.querySelectorAll('img.pz-fondo'), function (f) { return f.style.display !== 'none'; });
+    if (corta || oculto || achicada) { h.classList.add('apilar'); apretar(); colocarPuntos(); }
   }
   Dc.addEventListener('libro:pintado', function () { requestAnimationFrame(function () { requestAnimationFrame(dosColumnas); }); });
   W.addEventListener('resize', dosColumnas);
