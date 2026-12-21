@@ -98,7 +98,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
 .portada .enlace-flecha svg { width: 18px; height: 18px; flex: none; }
 
 /* ---------- presentación ---------- */
-.portada .hero { padding: clamp(36px, 5vw, 72px) 0 clamp(56px, 6vw, 96px); background: linear-gradient(180deg, #fff 0%, #fff 55%, var(--p-claro) 100%); }
+.portada .hero { padding: clamp(36px, 5vw, 72px) 0 clamp(56px, 6vw, 96px) !important; background: linear-gradient(180deg, #fff 0%, #fff 55%, var(--p-claro) 100%); }
 .portada .hero .wrap { padding: 0 var(--gut); display: grid; grid-template-columns: 45fr 55fr; gap: clamp(32px, 4vw, 64px); align-items: center; }
 .portada .hero__text { padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; min-width: 0; }
 .portada .hero__para { margin: 0; }
@@ -229,7 +229,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
   .portada .muestra__foto { flex: 0 0 38%; aspect-ratio: auto; }
 }
 @media (max-width: 639px) {
-  .portada .hero { padding-top: 28px; }
+  .portada .hero { padding-top: 28px !important; }
   .portada main #h1 { font-size: clamp(32px, 9.4vw, 40px) !important; }
   .portada .puertas { flex-direction: column; align-items: stretch; width: 100%; }
   .portada .puertas .btn { width: 100%; }
