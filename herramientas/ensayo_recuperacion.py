@@ -24,6 +24,7 @@ import random
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -52,19 +53,25 @@ def pedir(metodo, ns, ruta, cuerpo=None, token="owner"):
         return e.code, None
 
 
+# Tamaño del origen: profes, estudiantes por profe, tareas por estudiante (ENSAYO_ESCALA="10,10,5" = volumen
+# de la semana simulada de la quinta auditoría: 10 profes, 100 estudiantes, 500 tareas con entrega y audio).
+ESCALA = tuple(int(x) for x in os.environ.get("ENSAYO_ESCALA", "3,6,2").split(","))
+
+
 def sinteticos(semilla=7) -> dict:
     r = random.Random(semilla)
+    n_profes, n_est, n_tareas = ESCALA
     profes, alumnos, tareas, audios, por_profe, notas, salas = {}, {}, {}, {}, {}, {}, {}
-    for p in range(3):
+    for p in range(n_profes):
         up = f"profe{p}"
         profes[up] = {"nombre": f"Profe {p}", "estado": "aprobado", "idiomas": {"es": True}}
         alumnos[up], por_profe[up], notas[up] = {}, {}, {}
-        for e in range(6):
-            ue = f"g_est{p}{e}"
+        for e in range(n_est):
+            ue = f"g_est{p}_{e}"
             alumnos[up][ue] = {"nombre": f"Estudiante {p}{e}", "idioma": "es", "nivel": r.choice(["A1", "A2", "B1"])}
             notas[up][ue] = {"n1": {"texto": "nota de prueba", "t": 1700000000000}}
-            for k in range(2):
-                cod = f"T{p}{e}{k}"
+            for k in range(n_tareas):
+                cod = f"T{p}_{e}_{k}"
                 tareas[cod] = {"dueno": up, "tablero": "a2-duermes-bien", "para": ue,
                                "entregas": {ue: {"puntaje": r.randint(40, 100), "errores": {"0": "hay que"}}}}
                 audios[cod] = {ue: "data:audio/webm;base64,AAAA"}
@@ -99,7 +106,9 @@ def main() -> int:
         correr("claves", "--salida", str(tmp / "claves"))
         priv = str(tmp / "claves" / "RESPALDO_PRIVADO.pem")
         entorno = {"RESPALDO_PUBLICA": str(tmp / "claves" / "respaldo_publico.pem"), "FIREBASE_NS": NS_ORIGEN}
+        t0 = time.monotonic()
         correr("exportar", "--salida", str(tmp / "c1"), entorno=entorno)
+        print(f"  tiempo de la copia cifrada: {time.monotonic() - t0:.1f} s")
         lar1 = next((tmp / "c1").glob("*.lar"))
         man1 = next((tmp / "c1").glob("*.manifiesto.json"))
         crudo = lar1.read_bytes() + man1.read_bytes()
@@ -119,8 +128,10 @@ def main() -> int:
         correr("vigilar", str(man2), str(man1), esperado=2)
 
         print("6. Restauración en otro namespace del emulador")
+        t0 = time.monotonic()
         correr("restaurar", str(lar1), "--privada", priv, "--destino", f"http://{EMU}",
                entorno={"FIREBASE_NS": NS_RESTAURADO})
+        print(f"  tiempo de restauración: {time.monotonic() - t0:.1f} s")
 
         print("7. Verificación independiente")
         _, restaurado = pedir("GET", NS_RESTAURADO, ".json")

@@ -114,6 +114,38 @@ al recuperar la red el profe sigue en su sección, el estudiante conserva lo esc
 (dos presencias, no tres). Quedan solo para equipos: 3 en pantallas reales, 6 con dos personas, 7 (girar) y todo
 lo que depende de Safari de verdad, de Edge y de Android.
 
+## Matriz de la quinta auditoría (AUD5-13): diez parejas, once pasos
+
+Estado: **pendiente**, porque necesita equipos físicos y dos personas. Nada de esta matriz está aprobado todavía.
+Son las parejas y los pasos que pide la auditoría, en su orden. P = profe, E = estudiante.
+Pasos: 1 = P abre una sala · 2 = E entra con el enlace (S1) · 3 = P cambia de sección (S2) · 4 = P y E escriben a la
+vez, cada uno en su campo · 5 = E escribe «ñ ç ã ¿» (S3) · 6 = girar la tablet (n/a si no hay tablet) · 7 = E recarga
+(S8) · 8 = cortar la red de E 10 s (S6) · 9 = volver la red: el punto se pone verde y llega lo escrito sin red ·
+10 = seguir la actividad: P cambia de sección y E la ve · 11 = P cierra la sala (S11).
+Marquen ✓, ✗ (con nota) o n/a.
+
+| # | P | E | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Q1 | Windows Chrome | Android Chrome | | | | | | n/a | | | | | |
+| Q2 | Windows Edge | iPad Safari | | | | | | | | | | | |
+| Q3 | Windows Chrome | iPhone Safari | | | | | | n/a | | | | | |
+| Q4 | Mac Safari | Android Chrome | | | | | | n/a | | | | | |
+| Q5 | Mac Chrome | Windows Edge | | | | | | n/a | | | | | |
+| Q6 | Windows Chrome | Tablet Samsung | | | | | | | | | | | |
+| Q7 | Tablet Samsung | Windows Chrome | | | | | | | | | | | |
+| Q8 | iPad Safari | Windows Chrome | | | | | | | | | | | |
+| Q9 | Windows Firefox | Android Chrome | | | | | | n/a | | | | | |
+| Q10 | Mac Safari | iPad Safari | | | | | | | | | | | |
+
+Ojo con Q1, Q3, Q4 y Q9: el estudiante entra desde un **celular**, y los tableros en vivo se pensaron para
+computador o tablet (Arley, 20-dic). Se puede hacer la prueba para ver que la sala no se rompe, pero si el tablero
+se ve apretado en el celular eso no es una falla nueva, es la decisión de diseño.
+
+**Lo que ya está automatizado** (Chromium en este contenedor; Chromium, Firefox y WebKit en el workflow «Sala en
+vivo (navegadores)»): pasos 1, 2, 3, 5, 7, 8, 9, 10 y 11 en `tests/e2e/sala_vivo_navegador.py`, y el paso 4 con
+diez estudiantes a la vez en `tests/e2e/sala_varios_navegador.py` (AUD5-14). Solo en equipos: el paso 6, las
+pantallas táctiles reales, Safari de iPhone y iPad, Edge, Samsung y la red real.
+
 ## Qué no se puede validar sin equipos (y por qué)
 
 - **Safari real (Mac, iPad, iPhone).** WebKit en Linux no reproduce estas tres cosas:
