@@ -84,6 +84,14 @@ VIGIA = """(() => {
 })();"""
 
 
+def anota_error(errores, nombre, e):
+    # WebKit avisa como error de la página la petición al servidor de pruebas (/__rtdb/, transporte del SDK falso)
+    # que la propia recarga corta; con Firebase real no hay tal petición. Cualquier otro error cuenta.
+    if "/__rtdb/" in str(e) and "access control checks" in str(e):
+        return
+    errores.append(f"{nombre}: {e}")
+
+
 def cuenta(pg):
     return pg.locator("#cuenta")
 
@@ -91,7 +99,7 @@ def cuenta(pg):
 def abrir_sala(browser, base, usuario, errores, nombre):
     c = sv.contexto(browser, base, usuario)
     pg = c.new_page()
-    pg.on("pageerror", lambda e: errores.append(f"{nombre}: {e}"))
+    pg.on("pageerror", lambda e: anota_error(errores, nombre, e))
     pg.goto(f"{base}/{sv.TABLERO}.html")
     expect(pg.locator("#tablero-ok")).to_be_visible()
     sv.desplegar(pg, ".abre")
@@ -106,7 +114,7 @@ def entrar(browser, base, sala, errores, nombre, ancho=1366, alto=800):
     c = sv.contexto(browser, base)
     pg = c.new_page()
     pg.set_viewport_size({"width": ancho, "height": alto})
-    pg.on("pageerror", lambda e: errores.append(f"{nombre}: {e}"))
+    pg.on("pageerror", lambda e: anota_error(errores, nombre, e))
     pg.goto(f"{base}/{sv.TABLERO}.html?sala={sala}")
     expect(pg.locator("#tablero-ok")).to_be_visible()
     expect(pg.locator("body")).to_have_class(re.compile(r"\balumno\b"))
