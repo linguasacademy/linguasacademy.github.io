@@ -81,7 +81,7 @@
       }
     ],
     reto: {
-      consigna: t("Un amigo te pregunta: «¿Cómo era tu niñez?». Cuéntale. Tu amigo no conoce tu juego favorito: explícale cómo lo jugaban.", "A friend asks you: «¿Cómo era tu niñez?». Tell them. Your friend doesn't know your favourite game: explain how you used to play it.", "Um amigo pergunta: «¿Cómo era tu niñez?». Conte para ele. Seu amigo não conhece o seu jogo favorito: explique como vocês jogavam."),
+      consigna: t("Un amigo te pregunta: «¿Cómo era tu niñez?». Cuéntale. Tu amigo no conoce tu juego favorito: explícale cómo lo jugaban. Después, dilo en voz alta sin leer. Si es una tarea de tu profe, grábate al entregar.", "A friend asks you: «¿Cómo era tu niñez?». Tell them. Your friend doesn't know your favourite game: explain how you used to play it. Then say it out loud without reading. If your teacher assigned it, record yourself when you hand it in.", "Um amigo pergunta: «¿Cómo era tu niñez?». Conte para ele. Seu amigo não conhece o seu jogo favorito: explique como vocês jogavam. Depois, diga em voz alta sem ler. Se for uma tarefa do seu professor, grave-se ao entregar."),
       ruta: ["Cuando era niño / niña, vivía en…", "Todas las tardes jugaba…", "Los domingos íbamos…", "No tenía…, pero…", "Jugábamos así: primero…, después…"],
       lista: [
         t("«Cuando era niño / niña».", "«Cuando era niño / niña».", "«Cuando era niño / niña»."),

@@ -67,9 +67,19 @@ jobs:
         run: |
           mkdir _site
           tar --exclude=./.git --exclude=./.claude --exclude=./.githooks --exclude=./tests --exclude=./_site -cf - . | tar -xf - -C _site
+      # Sexta auditoría (9.3): las versiones «?v=» de la copia que se despliega salen de la huella del
+      # contenido; nadie las sube a mano y dos páginas nunca piden versiones distintas del mismo archivo.
+      - name: Versionar los recursos por su contenido
+        run: |
+          python3 herramientas/versionar.py _site
+          python3 herramientas/versionar.py _site --comprobar
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
       - id: despliegue
         uses: actions/deploy-pages@v4
+      # Prueba posterior a la publicación (9.3 y 9.4): lo que sirve GitHub Pages es byte a byte lo desplegado,
+      # con el mismo inventario de tableros y prácticas.
+      - name: Comprobar el sitio publicado
+        run: python3 herramientas/comprobar_publicado.py _site --espera 600

@@ -81,7 +81,7 @@
       }
     ],
     reto: {
-      consigna: t("Escríbele a un amigo: invítalo a un plan el sábado, con la hora y el lugar. Él te responde: «El sábado no puedo, tengo trabajo». Propón otro día y otra hora.", "Write to a friend: invite them to a plan on Saturday, with the time and the place. They answer: «El sábado no puedo, tengo trabajo». Suggest another day and time.", "Escreva a um amigo: convide-o para um plano no sábado, com a hora e o lugar. Ele responde: «El sábado no puedo, tengo trabajo». Proponha outro dia e outra hora."),
+      consigna: t("Escríbele a un amigo: invítalo a un plan el sábado, con la hora y el lugar. Él te responde: «El sábado no puedo, tengo trabajo». Propón otro día y otra hora. Después, dilo en voz alta sin leer. Si es una tarea de tu profe, grábate al entregar.", "Write to a friend: invite them to a plan on Saturday, with the time and the place. They answer: «El sábado no puedo, tengo trabajo». Suggest another day and time. Then say it out loud without reading. If your teacher assigned it, record yourself when you hand it in.", "Escreva a um amigo: convide-o para um plano no sábado, com a hora e o lugar. Ele responde: «El sábado no puedo, tengo trabajo». Proponha outro dia e outra hora. Depois, diga em voz alta sem ler. Se for uma tarefa do seu professor, grave-se ao entregar."),
       ruta: ["Hola. ¿Nos vemos el sábado en…?", "¿Te parece a las…?", "Entonces, ¿qué tal el…?"],
       lista: [
         t("Invitas con «¿Nos vemos…?» o «¿Vamos…?» y dices el lugar.", "You invite with «¿Nos vemos…?» or «¿Vamos…?» and say the place.", "Você convida com «¿Nos vemos…?» ou «¿Vamos…?» e diz o lugar."),

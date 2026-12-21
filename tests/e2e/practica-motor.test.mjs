@@ -266,3 +266,28 @@ test('AUD5-19: interfaz y datos completos en ES/EN/PT', () => {
   assert.ok(n > 1500, 'textos en tres lenguas: ' + n);
   assert.deepEqual(faltan, []);
 });
+
+test('sexta auditoría (6.1): ninguna «mezcla» deja más de 3 pantallas del mismo tipo seguidas', () => {
+  const M = cargarMotor();
+  const dir = path.join(REPO, 'practica/datos');
+  const racha = (ts) => { let mx = ts.length ? 1 : 0, c = 1; for (let i = 1; i < ts.length; i++) { if (ts[i] === ts[i - 1]) { c++; mx = Math.max(mx, c); } else c = 1; } return mx; };
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js'))) {
+    const w = {};
+    vm.runInNewContext(fs.readFileSync(path.join(dir, f), 'utf8'), { window: w });
+    const nombre = f.replace(/\.js$/, '');
+    const P = w.PRACTICA[nombre];
+    P.ejercicios.forEach((e, ej) => {
+      if (e.tipo !== 'mezcla') return;
+      const tipos = e.items.map((it) => it.tipo || 'elige');
+      // el orden escrito en el archivo (el que se ve con fijo:true) ya cumple
+      assert.ok(racha(tipos) <= 3, `${nombre} ejercicio ${ej + 1}: orden escrito con ${racha(tipos)} del mismo tipo seguidos`);
+      // y el orden barajado de cada intento también
+      for (let sem = 0; sem < 25; sem++) {
+        const o = M.ordenMezcla(e, e.items.length, nombre + '|' + ej + '|' + sem);
+        assert.equal(JSON.stringify([...o].sort((a, b) => a - b)), JSON.stringify(e.items.map((_, i) => i)));
+        const r = racha(o.map((i) => tipos[i]));
+        assert.ok(r <= 3, `${nombre} ejercicio ${ej + 1}, intento ${sem}: ${r} del mismo tipo seguidos`);
+      }
+    });
+  }
+});

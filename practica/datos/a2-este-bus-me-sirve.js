@@ -67,9 +67,9 @@
           { tipo: "dialogo", l: [["Señora", "¿Cuánto se ___ el bus al centro?"], ["Señor", "Unos cuarenta minutos."]], o: [m("demora"), m("tarda de"), m("dura de")], k: 0, e: t("«¿Cuánto se demora?» = ¿cuánto tiempo?", "«¿Cuánto se demora?» = how long?", "«¿Cuánto se demora?» = quanto tempo?") },
           { tipo: "ordena", pista: "e", k: "¿Me avisa cuando lleguemos al museo?", x: ["llegamos", "avisas"], p: t("Le hablas de usted al conductor. Después de «cuando», algo que todavía no pasa: subjuntivo.", "Speak to the driver with «usted». After «cuando», something that hasn't happened yet: subjunctive.", "Fale de «usted» com o motorista. Depois de «cuando», algo que ainda não aconteceu: subjuntivo."), e: t("Con usted: «¿Me avisa…?».", "Polite: «¿Me avisa…?».", "Formal: «¿Me avisa…?».") },
           { tipo: "ordena", pista: "e", k: ["Me pasé del paradero.", "Me pasé del paradero", "Me pase del paradero."], e: t("No te bajaste a tiempo.", "You missed your stop.", "Você passou do ponto.") },
+          { tipo: "dialogo", l: [["Turista", "¿Pasa por el parque?"], ["Conductor", "No, ___ el bus 12."]], o: [m("coja"), m("coge"), m("cogí")], k: 0, e: t("A un desconocido: «coja» (usted).", "To a stranger: «coja» (usted).", "Para um desconhecido: «coja» (usted).") },
           { tipo: "ordena", pista: "e", k: "La bici es tan rápida como el bus.", x: ["más", "que"], p: t("Las dos van igual de rápido: comparación de igualdad.", "Both are equally fast: comparison of equality.", "Os dois são igualmente rápidos: comparação de igualdade."), e: t("tan… como: igual.", "tan… como: the same.", "tan… como: igual.") },
           { tipo: "ordena", pista: "e", k: ["Hay mucho tráfico.", "Hay mucho tráfico", "Hay mucho trafico."], e: t("tráfico, con tilde.", "tráfico, with an accent.", "tráfico = trânsito.") },
-          { tipo: "dialogo", l: [["Turista", "¿Pasa por el parque?"], ["Conductor", "No, ___ el bus 12."]], o: [m("coja"), m("coge"), m("cogí")], k: 0, e: t("A un desconocido: «coja» (usted).", "To a stranger: «coja» (usted).", "Para um desconhecido: «coja» (usted).") },
           { tipo: "ordena", pista: "e", k: ["El metro es mejor que el bus.", "El metro es mejor que el bus"], e: t("bueno → mejor.", "good → better.", "bom → melhor.") }
         ]
       },
@@ -89,7 +89,7 @@
       }
     ],
     reto: {
-      consigna: t("Un amigo viene a tu casa. Explícale cómo llegar y compara dos opciones. Ojo: hoy hay paro de buses. Dale otra opción para llegar.", "A friend is coming to your home. Tell him how to get there and compare two options. Watch out: today there is a bus strike. Give him another way to get there.", "Um amigo vem à sua casa. Explique como chegar e compare duas opções. Atenção: hoje há greve de ônibus. Dê outra opção para chegar."),
+      consigna: t("Un amigo viene a tu casa. Explícale cómo llegar y compara dos opciones. Ojo: hoy hay paro de buses. Dale otra opción para llegar. Después, dilo en voz alta sin leer. Si es una tarea de tu profe, grábate al entregar.", "A friend is coming to your home. Tell him how to get there and compare two options. Watch out: today there is a bus strike. Give him another way to get there. Then say it out loud without reading. If your teacher assigned it, record yourself when you hand it in.", "Um amigo vem à sua casa. Explique como chegar e compare duas opções. Atenção: hoje há greve de ônibus. Dê outra opção para chegar. Depois, diga em voz alta sem ler. Se for uma tarefa do seu professor, grave-se ao entregar."),
       ruta: ["Para llegar a mi casa, coge el bus…", "Bájate en…", "El taxi es más… que el bus, pero…", "Te espero.", "Hoy no hay buses. Mejor coge…: es más… que…"],
       lista: [
         t("Qué bus coger: «coge» o «toma».", "Which bus to take: «coge» or «toma».", "Qual ônibus pegar: «coge» ou «toma»."),

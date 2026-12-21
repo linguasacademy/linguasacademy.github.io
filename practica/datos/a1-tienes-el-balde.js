@@ -91,7 +91,7 @@
       }
     ],
     reto: {
-      consigna: t("Vas a la playa. Escribe qué tienes en tu bolso. ¡Ups! Tu hermano tiene tu pelota. Escribe qué tiene él ahora.", "You are going to the beach. Write what you have in your bag. Oops! Your brother has your ball. Write what he has now.", "Você vai à praia. Escreva o que tem na sua bolsa. Ops! Seu irmão está com a sua bola. Escreva o que ele tem agora."),
+      consigna: t("Vas a la playa. Escribe qué tienes en tu bolso. ¡Ups! Tu hermano tiene tu pelota. Escribe qué tiene él ahora. Después, dilo en voz alta sin leer. Si es una tarea de tu profe, grábate al entregar.", "You are going to the beach. Write what you have in your bag. Oops! Your brother has your ball. Write what he has now. Then say it out loud without reading. If your teacher assigned it, record yourself when you hand it in.", "Você vai à praia. Escreva o que tem na sua bolsa. Ops! Seu irmão está com a sua bola. Escreva o que ele tem agora. Depois, diga em voz alta sem ler. Se for uma tarefa do seu professor, grave-se ao entregar."),
       ruta: ["Tengo un ___ y una ___.", "No tengo ___.", "Mi hermano tiene mi ___."],
       lista: [
         t("Uso «tengo».", "I use «tengo».", "Uso «tengo»."),

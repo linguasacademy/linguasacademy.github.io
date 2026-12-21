@@ -73,7 +73,7 @@
       }
     ],
     reto: {
-      consigna: t("Un café te escribe por WhatsApp: «Hola. ¿Qué desea?». Responde con tu pedido. El café responde: «Se acabó el pandebono». Tienes 10.000 pesos: pide otra cosa.", "A café writes to you on WhatsApp: «Hola. ¿Qué desea?». Reply with your order. The café replies: «Se acabó el pandebono». You have 10,000 pesos: order something else.", "Um café escreve para você no WhatsApp: «Hola. ¿Qué desea?». Responda com o seu pedido. O café responde: «Se acabó el pandebono». Você tem 10.000 pesos: peça outra coisa."),
+      consigna: t("Un café te escribe por WhatsApp: «Hola. ¿Qué desea?». Responde con tu pedido. El café responde: «Se acabó el pandebono». Tienes 10.000 pesos: pide otra cosa. Después, dilo en voz alta sin leer. Si es una tarea de tu profe, grábate al entregar.", "A café writes to you on WhatsApp: «Hola. ¿Qué desea?». Reply with your order. The café replies: «Se acabó el pandebono». You have 10,000 pesos: order something else. Then say it out loud without reading. If your teacher assigned it, record yourself when you hand it in.", "Um café escreve para você no WhatsApp: «Hola. ¿Qué desea?». Responda com o seu pedido. O café responde: «Se acabó el pandebono». Você tem 10.000 pesos: peça outra coisa. Depois, diga em voz alta sem ler. Se for uma tarefa do seu professor, grave-se ao entregar."),
       ruta: ["Hola. ¿Me regala…, por favor?", "¿Tiene…? / ¿Cuánto es?", "¿No hay…? Entonces me regala…"],
       lista: [
         t("Un saludo y lo que quieres con «¿Me regala…?» o «Quiero…», por favor.", "A greeting and what you want with «¿Me regala…?» or «Quiero…», por favor.", "Um cumprimento e o que você quer com «¿Me regala…?» ou «Quiero…», por favor."),

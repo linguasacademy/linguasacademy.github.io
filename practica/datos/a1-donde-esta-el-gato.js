@@ -87,7 +87,7 @@
       }
     ],
     reto: {
-      consigna: t("Esconde un juguete. Escribe dónde está. ¡Ups! Tu hermano movió el juguete. Escribe dónde está ahora.", "Hide a toy. Write where it is. Oops! Your brother moved the toy. Write where it is now.", "Esconda um brinquedo. Escreva onde está. Ops! Seu irmão mudou o brinquedo de lugar. Escreva onde ele está agora."),
+      consigna: t("Esconde un juguete. Escribe dónde está. ¡Ups! Tu hermano movió el juguete. Escribe dónde está ahora. Después, dilo en voz alta sin leer. Si es una tarea de tu profe, grábate al entregar.", "Hide a toy. Write where it is. Oops! Your brother moved the toy. Write where it is now. Then say it out loud without reading. If your teacher assigned it, record yourself when you hand it in.", "Esconda um brinquedo. Escreva onde está. Ops! Seu irmão mudou o brinquedo de lugar. Escreva onde ele está agora. Depois, diga em voz alta sem ler. Se for uma tarefa do seu professor, grave-se ao entregar."),
       ruta: ["Mi ___ está encima de / debajo de…", "Mi ___ está al lado del…", "Ahora está…"],
       lista: [
         t("Uso «está».", "I use «está».", "Uso «está»."),

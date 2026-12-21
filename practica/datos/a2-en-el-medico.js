@@ -82,7 +82,7 @@
       }
     ],
     reto: {
-      consigna: t("Hoy no puedes ir a la clase. Escríbele a tu profe: cómo estás, qué te duele y qué tienes que hacer. Además, mañana tienes un examen: pregúntale si lo puedes presentar otro día.", "You can't go to class today. Write to your teacher: how you are, what hurts and what you have to do. Also, you have a test tomorrow: ask if you can take it another day.", "Hoje você não pode ir à aula. Escreva ao seu professor: como você está, o que dói e o que tem que fazer. Além disso, amanhã você tem uma prova: pergunte se pode fazê-la outro dia."),
+      consigna: t("Hoy no puedes ir a la clase. Escríbele a tu profe: cómo estás, qué te duele y qué tienes que hacer. Además, mañana tienes un examen: pregúntale si lo puedes presentar otro día. Después, dilo en voz alta sin leer. Si es una tarea de tu profe, grábate al entregar.", "You can't go to class today. Write to your teacher: how you are, what hurts and what you have to do. Also, you have a test tomorrow: ask if you can take it another day. Then say it out loud without reading. If your teacher assigned it, record yourself when you hand it in.", "Hoje você não pode ir à aula. Escreva ao seu professor: como você está, o que dói e o que tem que fazer. Além disso, amanhã você tem uma prova: pergunte se pode fazê-la outro dia. Depois, diga em voz alta sem ler. Se for uma tarefa do seu professor, grave-se ao entregar."),
       ruta: ["Hola, profe. Hoy no puedo ir a la clase.", "Estoy… / Tengo… / Me duele…", "Tengo que…", "Mañana tengo un examen. ¿Puedo…?", "Gracias. Hasta pronto."],
       lista: [
         t("Un saludo y por qué no vas.", "A greeting and why you can't go.", "Uma saudação e por que você não vai."),

@@ -55,14 +55,14 @@
           { tipo: "foto", p: "Aquí hablan tres invitados de tres países.", f: [F.calle, F.anden, F.radio], alt: [A.calle, A.anden, A.radio], k: 2, e: t("El estudio de radio.", "The radio studio.", "O estúdio de rádio.") },
           { tipo: "ordena", p: t("Pídele disculpas a un señor en Bogotá.", "Apologise to a man in Bogotá.", "Peça desculpas a um senhor em Bogotá."), k: "¡Qué pena con usted, señor!", x: ["tristeza", "tú"], e: t("«Qué pena con usted» = disculpe.", "«Qué pena con usted» = I'm sorry.", "«Qué pena con usted» = desculpe.") },
           { tipo: "vf", f: F.radio, alt: A.radio, p: "En la foto, dos personas se toman un tinto en una cafetería.", k: 1, e: t("No: están en un estudio de radio.", "No: they're in a radio studio.", "Não: estão num estúdio de rádio.") },
-          { tipo: "dialogo", l: [["Diego", "Uy, ¿por qué estás tan ___?"], ["Sofía", "Porque me dejaron plantada otra vez."]], o: [m("brava"), m("valiente"), m("fresca")], k: 0, e: t("Estar bravo = estar enojado.", "Estar bravo = to be angry.", "Estar bravo = estar zangado.") }
+          { tipo: "ordena", pista: "e", k: ["Vos tenés razón.", "Vos tenés razón"], e: t("vos tenés = tú tienes.", "vos tenés = tú tienes.", "vos tenés = tú tienes.") }
         ]
       },
       {
         tipo: "mezcla",
         consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
-          { tipo: "ordena", pista: "e", k: ["Vos tenés razón.", "Vos tenés razón"], e: t("vos tenés = tú tienes.", "vos tenés = tú tienes.", "vos tenés = tú tienes.") },
+          { tipo: "dialogo", l: [["Diego", "Uy, ¿por qué estás tan ___?"], ["Sofía", "Porque me dejaron plantada otra vez."]], o: [m("brava"), m("valiente"), m("fresca")], k: 0, e: t("Estar bravo = estar enojado.", "Estar bravo = to be angry.", "Estar bravo = estar zangado.") },
           { tipo: "ordena", pista: "e", k: "En México el bus se llama camión.", x: ["colectivo", "dice"], p: t("En México el bus urbano tiene otro nombre; en Colombia esa palabra es un vehículo de carga.", "In Mexico the city bus has another name; in Colombia that word means a cargo vehicle.", "No México o ônibus urbano tem outro nome; na Colômbia essa palavra é um veículo de carga."), e: t("camión = bus (México).", "camión = bus (Mexico).", "camión = ônibus (México).") },
           { tipo: "ordena", pista: "e", k: ["Me toca camellar todo el fin de semana.", "Me toca camellar todo el fin de semana"], e: t("camellar = trabajar mucho (Colombia).", "camellar = to work hard (Colombia).", "camellar = trabalhar muito (Colômbia).") },
           { tipo: "ordena", pista: "e", k: "Mirá lo que encontré en la vereda.", x: ["Mira", "acera"], p: t("Habla una persona de Argentina (voseo). Usa su palabra para el andén.", "An Argentine speaker (voseo). Use their word for the pavement.", "Fala uma pessoa da Argentina (voseo). Use a palavra dela para a calçada."), e: t("mirá (vos) · vereda (andén).", "mirá (vos) · vereda (pavement).", "mirá (vos) · vereda (calçada).") },

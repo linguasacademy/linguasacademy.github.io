@@ -81,7 +81,7 @@
       }
     ],
     reto: {
-      consigna: t("Escríbele a tu vendedor de la plaza: pide dos cosas y pregunta el precio. El vendedor te dice: «Se acabaron los mangos». Tienes 15.000 pesos: pide otra fruta.", "Write to your market seller: order two things and ask the price. The seller says: «Se acabaron los mangos». You have 15,000 pesos: order another fruit.", "Escreva ao seu vendedor da feira: peça duas coisas e pergunte o preço. O vendedor diz: «Se acabaron los mangos». Você tem 15.000 pesos: peça outra fruta."),
+      consigna: t("Escríbele a tu vendedor de la plaza: pide dos cosas y pregunta el precio. El vendedor te dice: «Se acabaron los mangos». Tienes 15.000 pesos: pide otra fruta. Después, dilo en voz alta sin leer. Si es una tarea de tu profe, grábate al entregar.", "Write to your market seller: order two things and ask the price. The seller says: «Se acabaron los mangos». You have 15,000 pesos: order another fruit. Then say it out loud without reading. If your teacher assigned it, record yourself when you hand it in.", "Escreva ao seu vendedor da feira: peça duas coisas e pergunte o preço. O vendedor diz: «Se acabaron los mangos». Você tem 15.000 pesos: peça outra fruta. Depois, diga em voz alta sem ler. Se for uma tarefa do seu professor, grave-se ao entregar."),
       ruta: ["Hola. Me regala una libra / una docena de…", "¿Cuánto es todo?", "¿No hay…? Entonces me regala…"],
       lista: [
         t("Pides con «Me regala…» y una cantidad: libra, docena, kilo o bolsa + de.", "You ask with «Me regala…» and an amount: libra, docena, kilo or bolsa + de.", "Você pede com «Me regala…» e uma quantidade: libra, docena, kilo ou bolsa + de."),

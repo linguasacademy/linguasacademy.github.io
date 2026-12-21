@@ -222,7 +222,8 @@ def check_html_refs() -> list[str]:
     errors: list[str] = []
     checked_refs = 0
 
-    for rel_html in HTML_FILES_TO_CHECK:
+    paginas = list(dict.fromkeys(HTML_FILES_TO_CHECK + sorted(p.name for p in ROOT.glob("*.html"))))
+    for rel_html in paginas:
         html_path = ROOT / rel_html
         if not html_path.is_file():
             errors.append(f"No se encontró {rel_html}")
@@ -250,7 +251,7 @@ def check_html_refs() -> list[str]:
                 errors.append(f"Referencia rota en {rel_html} ({attr}={ref!r}): no existe {target.relative_to(ROOT)}")
 
     if not errors:
-        print(f"[OK] {checked_refs} referencias locales en {len(HTML_FILES_TO_CHECK)} HTMLs verificadas")
+        print(f"[OK] {checked_refs} referencias locales en {len(paginas)} HTMLs verificadas")
     return errors
 
 
@@ -268,6 +269,127 @@ def check_practica() -> list[str]:
     return []
 
 
+# ── Sexta auditoría (9.4): más comprobaciones automáticas ─────────────────────────────
+
+HABILIDADES = {"interaccion-oral", "expresion-oral", "comprension-lectora", "comprension-oral", "expresion-escrita"}
+NIVELES = {"A1", "A2", "B1", "B2", "C1", "C2"}
+_NODE_DATOS = r"""
+const fs = require('fs'), vm = require('vm');
+const out = {};
+function cargar(p, extra) { const w = {}; const d = { documentElement: { lang: '', classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, getAttribute() { return null; } },
+  querySelectorAll: () => [], querySelector: () => null, getElementById: () => null, addEventListener() {}, readyState: 'complete', dispatchEvent() {} };
+  const ctx = Object.assign({ window: w, document: d, localStorage: { getItem: () => null, setItem() {} }, navigator: { language: 'es' },
+    location: { search: '', href: '' }, addEventListener() {}, setTimeout, URLSearchParams, CustomEvent: function () {} }, extra || {});
+  w.localStorage = ctx.localStorage; w.navigator = ctx.navigator; w.location = ctx.location; w.document = d; w.addEventListener = function () {};
+  vm.runInNewContext(fs.readFileSync(p, 'utf8'), ctx, { filename: p, timeout: 5000 }); return w; }
+try { out.catalogo = cargar('assets/catalogo.js').CATALOGO; } catch (e) { out.catalogoError = String(e); }
+try { out.indice = cargar('practica/indice.js').PRACTICA_INDICE; } catch (e) { out.indiceError = String(e); }
+try { out.i18n = cargar('assets/i18n.js').I18N; } catch (e) { out.i18nError = String(e); }
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def _datos_node() -> dict | None:
+    node = shutil.which("node")
+    if not node:
+        return None
+    proc = subprocess.run([node, "-e", _NODE_DATOS], capture_output=True, text=True, cwd=ROOT)
+    if proc.returncode != 0:
+        return {"error": (proc.stderr or proc.stdout).strip()}
+    return json.loads(proc.stdout)
+
+
+def check_inventario(datos: dict | None) -> list[str]:
+    """Catálogo = prácticas (practica/datos) = practica/indice.js; sin ids ni títulos repetidos."""
+    if datos is None:
+        print("[NOTA] node no encontrado; se omite la comprobación del inventario")
+        return []
+    if datos.get("error") or datos.get("catalogoError") or datos.get("indiceError"):
+        return [f"No se pudo leer el inventario: {datos.get('error') or datos.get('catalogoError') or datos.get('indiceError')}"]
+    errores: list[str] = []
+    cat = datos["catalogo"] or []
+    tableros = [Path(t.get("archivo", "")).stem for t in cat]
+    datos_dir = {p.stem for p in (ROOT / "practica" / "datos").glob("*.js")}
+    indice = set(datos["indice"] or [])
+    for nombre, falta in (("practica/datos/<nombre>.js", set(tableros) - datos_dir),
+                          ("practica/indice.js", set(tableros) - indice)):
+        if falta:
+            errores.append(f"Tableros del catálogo sin su práctica en {nombre}: {sorted(falta)}")
+    if datos_dir - set(tableros):
+        errores.append(f"Prácticas sin tablero en el catálogo: {sorted(datos_dir - set(tableros))}")
+    vistos: dict[tuple, str] = {}
+    for t in cat:
+        clave = (t.get("idioma"), (t.get("titulo") or "").strip().lower())
+        if clave in vistos:
+            errores.append(f"Título repetido en catalogo.js: «{t.get('titulo')}» ({vistos[clave]} y {t.get('archivo')})")
+        vistos[clave] = t.get("archivo")
+    if not errores:
+        print(f"[OK] Inventario: {len(tableros)} tableros = {len(datos_dir)} prácticas = {len(indice)} en practica/indice.js, sin títulos repetidos")
+    return errores
+
+
+def check_fichas(datos: dict | None) -> list[str]:
+    """Cada ficha del catálogo tiene lo que la plataforma muestra, y cada referencia autor/título, enlace y fecha."""
+    if not datos or not datos.get("catalogo"):
+        return []
+    errores: list[str] = []
+    for t in datos["catalogo"]:
+        a = t.get("archivo", "?")
+        for campo in ("titulo", "nivel", "habilidad", "objetivo", "foto", "fotoAlt", "nota", "notaEn", "notaPt"):
+            if not str(t.get(campo) or "").strip():
+                errores.append(f"{a}: falta «{campo}» en catalogo.js")
+        if t.get("nivel") and t["nivel"] not in NIVELES:
+            errores.append(f"{a}: nivel {t['nivel']!r} no válido")
+        if t.get("habilidad") and t["habilidad"] not in HABILIDADES:
+            errores.append(f"{a}: habilidad {t['habilidad']!r} no válida ({', '.join(sorted(HABILIDADES))})")
+        for i, f in enumerate(t.get("fuentes") or []):
+            texto, url, fecha = str(f.get("texto") or "").strip(), str(f.get("url") or "").strip(), str(f.get("fecha") or "").strip()
+            if len(texto) < 12:
+                errores.append(f"{a}: la referencia {i + 1} no dice autor/institución y título")
+            if not url.startswith("https://"):
+                errores.append(f"{a}: la referencia {i + 1} no tiene enlace https")
+            if not re.match(r"^\d{4}(-\d{2}){0,2}", fecha):
+                errores.append(f"{a}: la referencia {i + 1} no tiene fecha (de publicación o «(consulta)»)")
+    if not errores:
+        n = sum(len(t.get("fuentes") or []) for t in datos["catalogo"])
+        print(f"[OK] Fichas del catálogo completas; {n} referencias con autor/título, enlace y fecha")
+    return errores
+
+
+def check_traducciones(datos: dict | None) -> list[str]:
+    """assets/i18n.js: es, en y pt tienen las mismas claves, ninguna vacía en una sola lengua, y sus enlaces existen."""
+    if not datos:
+        return []
+    if datos.get("i18nError"):
+        return [f"No se pudo leer assets/i18n.js: {datos['i18nError']}"]
+    D = datos.get("i18n") or {}
+    errores: list[str] = []
+    claves = {l: set(D.get(l) or {}) for l in ("es", "en", "pt")}
+    for l in ("en", "pt"):
+        faltan, sobran = sorted(claves["es"] - claves[l]), sorted(claves[l] - claves["es"])
+        if faltan:
+            errores.append(f"i18n.js: faltan en «{l}» {len(faltan)} textos: {faltan[:8]}")
+        if sobran:
+            errores.append(f"i18n.js: «{l}» tiene {len(sobran)} textos que no están en «es»: {sobran[:8]}")
+    for k in sorted(claves["es"] & claves["en"] & claves["pt"]):
+        vacias = [l for l in ("es", "en", "pt") if D[l][k] == ""]
+        if vacias and len(vacias) < 3:
+            errores.append(f"i18n.js: «{k}» está vacío solo en {vacias}")
+    rotos = set()
+    for l in ("es", "en", "pt"):
+        for k, v in (D.get(l) or {}).items():
+            for ref in re.findall(r'href=["\']([^"\']+)["\']', str(v)):
+                if ref.startswith(IGNORED_PREFIXES):
+                    continue
+                destino = ref.split("#", 1)[0].split("?", 1)[0]
+                if destino and not (ROOT / destino.lstrip("/")).exists():
+                    rotos.add(f"{l}.{k} → {ref}")
+    errores += [f"i18n.js: enlace roto {r}" for r in sorted(rotos)]
+    if not errores:
+        print(f"[OK] Traducciones completas: {len(claves['es'])} textos en es, en y pt; enlaces internos de los textos existen")
+    return errores
+
+
 def main() -> int:
     errors: list[str] = []
     errors.extend(check_catalog_parity())
@@ -277,6 +399,10 @@ def main() -> int:
     errors.extend(check_js_syntax())
     errors.extend(check_html_refs())
     errors.extend(check_practica())
+    datos = _datos_node()
+    errors.extend(check_inventario(datos))
+    errors.extend(check_fichas(datos))
+    errors.extend(check_traducciones(datos))
 
     if errors:
         print("\nErrores encontrados:", file=sys.stderr)

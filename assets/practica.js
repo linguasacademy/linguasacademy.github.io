@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026122300';
+  var VERSION = '2026122400';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -1252,19 +1252,36 @@
     if (e.tipo !== 'mezcla' || e.fijo || n < 3) return base;
     P.ordenes = P.ordenes || {};
     if (P.ordenes[ejIdx]) return P.ordenes[ejIdx].slice();
-    var sem = semillaDe(P.nombre + '|' + ejIdx + '|' + (P.sem || 0));
+    base = ordenMezcla(e, n, P.nombre + '|' + ejIdx + '|' + (P.sem || 0));
+    P.ordenes[ejIdx] = base;
+    return base.slice();
+  }
+  /* El orden barajado de una «mezcla» (puro: lo prueba tests/e2e/practica-motor.test.mjs).
+     Sexta auditoría (6.1): primero la racha más larga del mismo tipo (nunca más de 3 si los ítems lo permiten),
+     después el número de pares repetidos. Antes solo contaba pares y podían quedar 6 «ordena» seguidos. */
+  function ordenMezcla(e, n, semTexto) {
+    var base = []; for (var i = 0; i < n; i++) base.push(i);
+    var sem = semillaDe(semTexto);
     var azar = function () { sem = (sem * 16807) % 2147483647; return (sem - 1) / 2147483646; };
     var tipoDe = function (i) { return (e.items[i] && e.items[i].tipo) || 'elige'; };
-    var repes = function (o) { var r = 0; for (var a = 1; a < o.length; a++) if (tipoDe(o[a]) === tipoDe(o[a - 1])) r++; return r; };
+    var repes = function (o) {
+      var r = 0, c = 1, mx = 1;
+      for (var a = 1; a < o.length; a++) {
+        if (tipoDe(o[a]) === tipoDe(o[a - 1])) { r++; c++; if (c > mx) mx = c; } else c = 1;
+      }
+      return mx * 100 + r;
+    };
+    var cuenta = {}, maxT = 0;
+    for (var q = 0; q < n; q++) { var tq = tipoDe(q); cuenta[tq] = (cuenta[tq] || 0) + 1; if (cuenta[tq] > maxT) maxT = cuenta[tq]; }
+    var otros = n - maxT;
+    var ideal = Math.ceil(maxT / (otros + 1)) * 100 + Math.max(0, maxT - otros - 1);
     var mejor = base.slice(), rm = Infinity;
-    for (var vuelta = 0; vuelta < 60 && rm > 0; vuelta++) {
+    for (var vuelta = 0; vuelta < 400 && rm > ideal; vuelta++) {
       var o = base.slice();
       for (var k = n - 1; k > 0; k--) { var j = Math.floor(azar() * (k + 1)); var x = o[k]; o[k] = o[j]; o[j] = x; }
       var r = repes(o); if (r < rm) { mejor = o; rm = r; }
     }
-    base = mejor;
-    P.ordenes[ejIdx] = base;
-    return base.slice();
+    return mejor;
   }
   function siguienteEjercicio() {
     var n = P.datos.ejercicios.length;
@@ -3095,7 +3112,7 @@
   }
 
   /* para las pruebas */
-  W.LinguasPractica = { normalizar: normalizar, sinTildes: sinTildes, comparar: comparar, diagnosticar: diagnosticar, contar: contar, txt: txt,
+  W.LinguasPractica = { normalizar: normalizar, sinTildes: sinTildes, comparar: comparar, diagnosticar: diagnosticar, contar: contar, txt: txt, ordenMezcla: ordenMezcla,
     /* perfil.js devuelve la página a la práctica, y lee la lengua de apoyo elegida */
     pintar: function () { pintar(params()); }, apoyo: function () { return AP; } };
 

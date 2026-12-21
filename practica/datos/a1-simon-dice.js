@@ -89,7 +89,7 @@
       }
     ],
     reto: {
-      consigna: t("Eres Simón. Escribe 3 órdenes para tu familia. ¡Ups! Tu hermano está en la cama: escribe una orden con «No».", "You are Simón. Write 3 orders for your family. Oops! Your brother is in bed: write one order with «No».", "Você é o Simón. Escreva 3 ordens para a sua família. Ops! Seu irmão está na cama: escreva uma ordem com «No»."),
+      consigna: t("Eres Simón. Escribe 3 órdenes para tu familia. ¡Ups! Tu hermano está en la cama: escribe una orden con «No». Después, dilo en voz alta sin leer. Si es una tarea de tu profe, grábate al entregar.", "You are Simón. Write 3 orders for your family. Oops! Your brother is in bed: write one order with «No». Then say it out loud without reading. If your teacher assigned it, record yourself when you hand it in.", "Você é o Simón. Escreva 3 ordens para a sua família. Ops! Seu irmão está na cama: escreva uma ordem com «No». Depois, diga em voz alta sem ler. Se for uma tarefa do seu professor, grave-se ao entregar."),
       ruta: ["Simón dice: ¡___ la cabeza!", "¡___!", "¡No ___!"],
       lista: [
         t("Escribo órdenes: ¡Salta! ¡Toca…!", "I write orders: ¡Salta! ¡Toca…!", "Escrevo ordens: ¡Salta! ¡Toca…!"),

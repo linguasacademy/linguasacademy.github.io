@@ -76,7 +76,7 @@
       }
     ],
     reto: {
-      consigna: t("Una amiga te escribe: «¿Cómo llego a tu casa?». Explícale el camino. Pero hoy esa calle está cerrada por obras: dale otro camino.", "A friend writes: «¿Cómo llego a tu casa?». Tell her the way. But today that street is closed for roadworks: give her another way.", "Uma amiga escreve: «¿Cómo llego a tu casa?». Explique o caminho. Mas hoje essa rua está fechada por obras: dê outro caminho."),
+      consigna: t("Una amiga te escribe: «¿Cómo llego a tu casa?». Explícale el camino. Pero hoy esa calle está cerrada por obras: dale otro camino. Después, dilo en voz alta sin leer. Si es una tarea de tu profe, grábate al entregar.", "A friend writes: «¿Cómo llego a tu casa?». Tell her the way. But today that street is closed for roadworks: give her another way. Then say it out loud without reading. If your teacher assigned it, record yourself when you hand it in.", "Uma amiga escreve: «¿Cómo llego a tu casa?». Explique o caminho. Mas hoje essa rua está fechada por obras: dê outro caminho. Depois, diga em voz alta sem ler. Se for uma tarefa do seu professor, grave-se ao entregar."),
       ruta: ["Mi casa queda cerca de…", "Camina… cuadras y voltea a la derecha / a la izquierda.", "La calle… está cerrada. Mejor camina por…"],
       lista: [
         t("Dónde queda tu casa: «queda» o «está».", "Where your home is: «queda» or «está».", "Onde fica sua casa: «queda» ou «está»."),
