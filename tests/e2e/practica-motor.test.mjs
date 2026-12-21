@@ -129,7 +129,7 @@ test('AUD3-02: explicación según el tipo de error', () => {
   assert.match(d('la camisa rojo', 'la camisa roja'), /gender of «rojo»/);
   assert.match(d('Tengo dos hermano', 'Tengo dos hermanos'), /number of «hermano»/);
   assert.match(d('Voy en Bogotá', 'Voy a Bogotá'), /preposition «en»/);
-  assert.equal(d('Bogotá voy a', 'Voy a Bogotá'), '', 'el orden no se clasifica');
+  assert.match(d('Bogotá voy a', 'Voy a Bogotá'), /right words, but not in the right order/, 'AUD5-18: el orden se clasifica');
   assert.equal(d('Quiero agua', 'Quiero un tinto'), '', 'otra frase no se clasifica');
   /* lo que diga el ítem manda (falsos amigos, registro, casos concretos) */
   const it = { k: '¿Tiene empanadas hoy?', err: [{ si: 'tengo', t: { es: 'x', en: 'Since you are asking the waiter, use ¿Tiene…?', pt: 'y' } }] };
@@ -175,4 +175,94 @@ test('pistas de ordenar: no nombran la forma que compite con una trampa', () => 
   }));
   assert.ok(vistos >= 50, 'se esperaban ~51 ítems con trampas, hubo ' + vistos);
   assert.deepEqual(malas, [], 'pistas que nombran la forma correcta:\n' + malas.join('\n'));
+});
+
+/* AUD5-16 (quinta auditoría): lo que el estudiante VE antes de responder no contiene la respuesta entera.
+   Se reúne, por ítem y por lengua (ES/EN/PT), cada texto visible antes de responder:
+     - la pista del botón «Pista» (h);
+     - en «ordena» con pista arriba (pista: "e"), la pista propia (p) o, si no hay, la explicación (e);
+     - en los antiguos «escucha», la explicación (e) que se muestra arriba.
+   Se compara con cada respuesta aceptada de k (todas las alternativas; en «elige», la opción correcta), sin
+   mayúsculas, tildes ni signos. Vale para ítems con y sin palabras trampa. */
+test('AUD5-16: ningún texto visible antes de responder contiene una respuesta aceptada', () => {
+  const dir = path.join(REPO, 'practica', 'datos');
+  const ctx = { window: {} }; vm.createContext(ctx);
+  for (const f of fs.readdirSync(dir)) if (f.endsWith('.js')) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+  const N = (s) => ' ' + String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zñç0-9]+/g, ' ').trim() + ' ';
+  const lenguas = (v) => v == null ? [] : typeof v === 'string' ? [['es', v]] : Object.entries(v);
+  const malas = []; const cuenta = { h: 0, p: 0, e: 0, conTrampa: 0, sinTrampa: 0 };
+  for (const [n, d] of Object.entries(ctx.window.PRACTICA)) (d.ejercicios || []).forEach((e, ej) => (e.items || [e]).forEach((it, i) => {
+    const tipo = it.tipo || e.tipo;
+    const vistos = [];
+    if (it.h) { cuenta.h++; vistos.push(...lenguas(it.h).map(([l, s]) => ['h', l, s])); }
+    if (tipo === 'ordena' && it.pista === 'e') {
+      if (it.p) cuenta.p++; else cuenta.e++;
+      (it.x || []).length ? cuenta.conTrampa++ : cuenta.sinTrampa++;
+      vistos.push(...lenguas(it.p || it.e).map(([l, s]) => [it.p ? 'p' : 'e', l, s]));
+    }
+    if (tipo === 'escucha' && it.e) vistos.push(...lenguas(it.e).map(([l, s]) => ['e', l, s]));
+    if (!vistos.length) return;
+    const ks = Array.isArray(it.o) && typeof it.k === 'number' ? [typeof it.o[it.k] === 'string' ? it.o[it.k] : ''] : [].concat(it.k).filter((k) => typeof k === 'string');
+    for (const k of ks) { const nk = N(k); if (nk.trim().length < 2) continue;
+      for (const [campo, l, s] of vistos) if (N(s).includes(nk)) malas.push(`${n} ej ${ej + 1} ítem ${i + 1} [${campo}/${l}]: «${k}» en «${s}»`); }
+  }));
+  assert.ok(cuenta.conTrampa >= 50 && cuenta.sinTrampa >= 70, 'cobertura inesperada: ' + JSON.stringify(cuenta));
+  assert.ok(cuenta.h > 0 && cuenta.p >= 44, 'cobertura de h/p: ' + JSON.stringify(cuenta));
+  assert.deepEqual(malas, [], 'textos visibles que dan la respuesta:\n' + malas.join('\n'));
+});
+
+test('AUD5-16: la comparación ignora signos y mayúsculas (control de la propia prueba)', () => {
+  const N = (s) => ' ' + String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zñç0-9]+/g, ' ').trim() + ' ';
+  assert.ok(N('Sorpresa: «¡No me digas!».').includes(N('¡No me digas!')));
+  assert.ok(N('SURPRISE — no me DIGAS').includes(N('No me digas')));
+  assert.ok(!N('Reacciona con sorpresa ante una noticia inesperada.').includes(N('No me digas')));
+});
+
+/* AUD5-18 (quinta auditoría): la retroalimentación distingue los tipos de error sin dar la respuesta, y una respuesta
+   válida no se castiga por signos, mayúsculas ni tildes (las tildes se aceptan con aviso). */
+test('AUD5-18: tipos de error y diferencias irrelevantes', () => {
+  const M = cargarMotor();
+  const d = (r, k) => M.diagnosticar(r, { k }, '');
+  assert.match(d('El gato está debajo de la mesa', 'El gato está debajo de la mesa'), /^$/);
+  assert.match(d('Tengo empanadas hoy', '¿Tiene empanadas hoy?'), /verb form/, 'conjugación');
+  assert.match(d('Es un casa bonita', 'Es una casa bonita'), /gender/, 'género');
+  assert.match(d('Tengo dos hermano', 'Tengo dos hermanos'), /number/, 'número');
+  assert.match(d('Voy en Bogotá', 'Voy a Bogotá'), /preposition/, 'preposición');
+  assert.match(d('La reunión ya había terminao', 'La reunión ya había terminado'), /spelling of «terminao»/, 'ortografía');
+  assert.match(d('Me duele la cabesa', 'Me duele la cabeza'), /spelling of «cabesa»/, 'ortografía corta');
+  assert.match(d('Me duele la pierna', 'Me duele la cabeza'), /«pierna» is not the word/, 'vocabulario');
+  assert.match(d('la mesa está encima de El gato', 'El gato está encima de la mesa'), /not in the right order/, 'orden');
+  assert.match(d('Me duele cabeza', 'Me duele la cabeza'), /word is missing/, 'omisión');
+  assert.match(d('Me duele mucho la la cabeza', 'Me duele mucho la cabeza'), /one word too many: «la»/, 'palabra de más');
+  assert.match(d('Si lo hubiera sabido', 'Si lo hubiera sabido, habría venido'), /incomplete/, 'incompleta');
+  /* ninguno de estos mensajes contiene la respuesta correcta entera */
+  for (const [r, k] of [['Me duele cabeza', 'Me duele la cabeza'], ['Si lo hubiera sabido', 'Si lo hubiera sabido, habría venido'], ['la mesa está encima de El gato', 'El gato está encima de la mesa']]) assert.ok(!d(r, k).toLowerCase().includes(k.toLowerCase()));
+  /* diferencias irrelevantes: signos y mayúsculas no cuentan; la tilde se acepta con aviso */
+  assert.equal(M.comparar('no me digas', ['¡No me digas!']).ok, true);
+  assert.equal(M.comparar('¿¿Dónde está el gato??', ['¿Dónde está el gato?']).ok, true);
+  const t = M.comparar('Donde esta el gato', ['¿Dónde está el gato?']);
+  assert.equal(t.ok, true); assert.equal(JSON.stringify(t.tilde), JSON.stringify(['dónde', 'está']));
+});
+
+/* AUD5-19 (quinta auditoría): la interfaz de la práctica y los datos tienen las tres lenguas completas. Los textos
+   iguales en ES y EN/PT solo pueden ser contenido en la lengua meta (opciones, ejemplos, fórmulas), no instrucciones. */
+test('AUD5-19: interfaz y datos completos en ES/EN/PT', () => {
+  const src = fs.readFileSync(path.join(REPO, 'assets/practica.js'), 'utf8');
+  const i = src.indexOf('var TX = {'); let d = 0, j = src.indexOf('{', i);
+  for (let k = j; k < src.length; k++) { if (src[k] === '{') d++; else if (src[k] === '}') { d--; if (!d) { j = k; break; } } }
+  const TX = vm.runInNewContext('(' + src.slice(src.indexOf('{', i), j + 1) + ')');
+  for (const l of ['en', 'pt']) {
+    assert.deepEqual(Object.keys(TX[l]).sort(), Object.keys(TX.es).sort(), 'claves de la interfaz en ' + l);
+    for (const [k, v] of Object.entries(TX[l])) assert.ok(String(v).trim(), `texto vacío ${l}.${k}`);
+  }
+  const ctx = { window: {} }; vm.createContext(ctx);
+  const dir = path.join(REPO, 'practica', 'datos');
+  for (const f of fs.readdirSync(dir)) if (f.endsWith('.js')) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+  const faltan = []; let n = 0;
+  const walk = (o, ruta) => { if (!o || typeof o !== 'object') return;
+    if (typeof o.es === 'string' && ('en' in o || 'pt' in o)) { n++; for (const l of ['en', 'pt']) if (typeof o[l] !== 'string' || !o[l].trim()) faltan.push(ruta + ' ' + l); return; }
+    for (const [k, v] of Object.entries(o)) walk(v, ruta + '.' + k); };
+  for (const [k, dd] of Object.entries(ctx.window.PRACTICA)) walk(dd, k);
+  assert.ok(n > 1500, 'textos en tres lenguas: ' + n);
+  assert.deepEqual(faltan, []);
 });

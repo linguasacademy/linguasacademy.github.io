@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026122250';
+  var VERSION = '2026122260';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -64,7 +64,7 @@
       'cont.titulo': 'Continuar donde lo dejaste',
       'cont.ir': 'Continuar',
       'cont.donde': 'Ejercicio {a} de {b} · Pregunta {c} de {d}', 'cont.dondeEj': 'Ejercicio {a} de {b}',
-      'err.persona': 'Revisa la persona del verbo «{r}»: ¿quién hace la acción? (yo, tú, usted, él…).', 'err.genero': 'Revisa el género de «{r}»: ¿masculino o femenino? Tiene que concordar con la palabra que acompaña.', 'err.numero': 'Revisa el número de «{r}»: ¿singular o plural? Tiene que concordar con el resto de la frase.', 'err.prep': 'Revisa la preposición «{r}»: aquí se usa otra.',
+      'err.persona': 'Revisa la persona del verbo «{r}»: ¿quién hace la acción? (yo, tú, usted, él…).', 'err.genero': 'Revisa el género de «{r}»: ¿masculino o femenino? Tiene que concordar con la palabra que acompaña.', 'err.numero': 'Revisa el número de «{r}»: ¿singular o plural? Tiene que concordar con el resto de la frase.', 'err.prep': 'Revisa la preposición «{r}»: aquí se usa otra.', 'err.orden': 'Tienes las palabras correctas, pero no en el orden correcto.', 'err.falta': 'Falta una palabra en tu respuesta.', 'err.sobra': 'Sobra una palabra: «{r}».', 'err.incompleta': 'Tu respuesta está incompleta: falta el final de la frase.', 'err.ortografia': 'Revisa cómo se escribe «{r}»: hay un error de letras.', 'err.vocab': '«{r}» no es la palabra que va aquí: busca otra con el sentido de la frase.',
       'cont.repaso': 'Repaso inicial', 'cont.reto': 'Reto final',
       'cont.aviso': 'Te quedaste aquí: {donde}.', 'cont.reiniciar': 'Empezar de nuevo',
       'pref.aprendo': 'Estoy aprendiendo',
@@ -149,7 +149,7 @@
       'cont.titulo': 'Pick up where you left off',
       'cont.ir': 'Continue',
       'cont.donde': 'Exercise {a} of {b} · Question {c} of {d}', 'cont.dondeEj': 'Exercise {a} of {b}',
-      'err.persona': 'Check the verb form «{r}»: who does the action? (yo, tú, usted, él…).', 'err.genero': 'Check the gender of «{r}»: masculine or feminine? It must agree with the word it goes with.', 'err.numero': 'Check the number of «{r}»: singular or plural? It must agree with the rest of the sentence.', 'err.prep': 'Check the preposition «{r}»: a different one goes here.',
+      'err.persona': 'Check the verb form «{r}»: who does the action? (yo, tú, usted, él…).', 'err.genero': 'Check the gender of «{r}»: masculine or feminine? It must agree with the word it goes with.', 'err.numero': 'Check the number of «{r}»: singular or plural? It must agree with the rest of the sentence.', 'err.prep': 'Check the preposition «{r}»: a different one goes here.', 'err.orden': 'You have the right words, but not in the right order.', 'err.falta': 'A word is missing from your answer.', 'err.sobra': 'There is one word too many: «{r}».', 'err.incompleta': 'Your answer is incomplete: the end of the sentence is missing.', 'err.ortografia': 'Check the spelling of «{r}»: some letters are wrong.', 'err.vocab': '«{r}» is not the word that goes here: look for one that fits the meaning.',
       'cont.repaso': 'Opening review', 'cont.reto': 'Final challenge',
       'cont.aviso': 'You stopped here: {donde}.', 'cont.reiniciar': 'Start over',
       'pref.aprendo': 'I am learning',
@@ -234,7 +234,7 @@
       'cont.titulo': 'Continuar de onde parou',
       'cont.ir': 'Continuar',
       'cont.donde': 'Exercício {a} de {b} · Pergunta {c} de {d}', 'cont.dondeEj': 'Exercício {a} de {b}',
-      'err.persona': 'Revise a pessoa do verbo «{r}»: quem faz a ação? (yo, tú, usted, él…).', 'err.genero': 'Revise o gênero de «{r}»: masculino ou feminino? Tem que concordar com a palavra que acompanha.', 'err.numero': 'Revise o número de «{r}»: singular ou plural? Tem que concordar com o resto da frase.', 'err.prep': 'Revise a preposição «{r}»: aqui se usa outra.',
+      'err.persona': 'Revise a pessoa do verbo «{r}»: quem faz a ação? (yo, tú, usted, él…).', 'err.genero': 'Revise o gênero de «{r}»: masculino ou feminino? Tem que concordar com a palavra que acompanha.', 'err.numero': 'Revise o número de «{r}»: singular ou plural? Tem que concordar com o resto da frase.', 'err.prep': 'Revise a preposição «{r}»: aqui se usa outra.', 'err.orden': 'Você tem as palavras certas, mas não na ordem certa.', 'err.falta': 'Falta uma palavra na sua resposta.', 'err.sobra': 'Sobra uma palavra: «{r}».', 'err.incompleta': 'Sua resposta está incompleta: falta o final da frase.', 'err.ortografia': 'Revise como se escreve «{r}»: há um erro de letras.', 'err.vocab': '«{r}» não é a palavra que vai aqui: procure outra com o sentido da frase.',
       'cont.repaso': 'Revisão inicial', 'cont.reto': 'Desafio final',
       'cont.aviso': 'Você parou aqui: {donde}.', 'cont.reiniciar': 'Começar de novo',
       'pref.aprendo': 'Estou aprendendo',
@@ -1453,7 +1453,42 @@
       var d = dif[0], tipo = clasificar(pr[d], pk[d], d ? pk[d - 1] : '');
       if (tipo) return t('err.' + tipo).replace('{r}', String(resp).trim().split(/\s+/)[d] || pr[d]);
     }
+    /* AUD5-18 (quinta auditoría): más tipos de error, sin revelar la respuesta. Orden de las palabras, palabra que
+       falta o que sobra, respuesta incompleta, palabra mal escrita (1–2 letras) o palabra distinta (vocabulario). */
+    var orig = String(resp).trim().split(/\s+/);
+    for (i = 0; i < lista.length; i++) {
+      var kk = sinTildes(normalizar(lista[i])).split(' ');
+      if (kk.join(' ') === pr.join(' ')) return '';
+      if (kk.length === pr.length && kk.slice().sort().join(' ') === pr.slice().sort().join(' ')) return t('err.orden');
+      if (pr.length >= 1 && pr.length <= kk.length - 2 && kk.slice(0, pr.length).join(' ') === pr.join(' ')) return t('err.incompleta');
+      if (pr.length === kk.length - 1 && subsecuencia(pr, kk)) return t('err.falta');
+      if (pr.length === kk.length + 1 && subsecuencia(kk, pr)) {
+        for (j = 0; j < pr.length; j++) if (pr[j] !== kk[j]) break;
+        return t('err.sobra').replace('{r}', orig[j] || pr[j]);
+      }
+    }
+    for (i = 0; i < lista.length; i++) {
+      var pk2 = sinTildes(normalizar(lista[i])).split(' ');
+      if (pk2.length !== pr.length) continue;
+      var dif2 = [];
+      for (j = 0; j < pk2.length; j++) if (pk2[j] !== pr[j]) dif2.push(j);
+      if (dif2.length !== 1) continue;
+      var a = pr[dif2[0]], b = pk2[dif2[0]];
+      return t(distancia(a, b) <= (b.length > 5 ? 2 : 1) ? 'err.ortografia' : 'err.vocab').replace('{r}', orig[dif2[0]] || a);
+    }
     return '';
+  }
+  function subsecuencia(corta, larga) {
+    var i = 0;
+    for (var j = 0; j < larga.length && i < corta.length; j++) if (corta[i] === larga[j]) i++;
+    return i === corta.length;
+  }
+  function distancia(a, b) {
+    var m = a.length, n = b.length, d = [], i, j;
+    for (i = 0; i <= m; i++) { d[i] = [i]; }
+    for (j = 0; j <= n; j++) d[0][j] = j;
+    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[m][n];
   }
   /* tipo: ok | casi | mal | pista */
   function mostrarFb(ctx, tipo, info) {
