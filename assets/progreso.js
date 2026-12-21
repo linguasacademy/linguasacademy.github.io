@@ -204,7 +204,7 @@
      pero no ordena: el orden de la ruta lo da ORDEN, nivel por nivel, con un criterio único: primero las preguntas y formas
      que los demás tableros dan por sabidas, después las situaciones que las combinan, y al final las simulaciones más abiertas.
      PRERREQ dice qué tablero conviene haber visto antes de otro (solo cuando el segundo usa formas del primero).
-     A1  niños: tienes el balde (tengo, tienes, tiene: G3) → dónde está el gato (está + lugar: G6).
+     A1  niños: tienes el balde (tengo, tienes, tiene: G3) → dónde está el gato (está + lugar: G6) → Simón dice (imperativo tú: G10).
          Adultos: café (¿tiene?, hay, ¿cuánto es?, quiero) → plaza (repite «me regala» y «¿cuánto?» y suma vale/valen y cantidades)
          → dónde queda (usa «¿hay un…?» y estrena el imperativo de usted: siga, voltee, cruce) → nos vemos el sábado
          (horas con números, proponer y negarse: la interacción más abierta).
@@ -225,7 +225,7 @@
          → argumentar con matices (escrito argumentativo que lo reúne todo).
      Un tablero nuevo que no esté en ORDEN va al final, por su código del mapa (G antes que S): al publicar uno, ponerlo aquí. */
   var HERRAMIENTA = {
-    'a1-en-el-cafe': 'S2', 'a1-tienes-el-balde': 'G3', 'a1-donde-esta-el-gato': 'G6', 'a1-donde-queda': 'S3', 'a1-en-la-plaza': 'S4', 'a1-nos-vemos-el-sabado': 'S5',
+    'a1-en-el-cafe': 'S2', 'a1-tienes-el-balde': 'G3', 'a1-simon-dice': 'G10', 'a1-donde-esta-el-gato': 'G6', 'a1-donde-queda': 'S3', 'a1-en-la-plaza': 'S4', 'a1-nos-vemos-el-sabado': 'S5',
     'a2-los-juegos-de-antes': 'G14', 'a2-me-lo-prestas': 'G18', 'a2-este-bus-me-sirve': 'S10', 'a2-en-el-medico': 'S11',
     'b1-asi-se-prepara': 'G28', 'b1-para-donde-va': 'G29', 'b1-la-entrevista': 'S19', 'b1-ya-supiste': 'S24',
     'b2-fue-de-chiripa': 'G34', 'b2-redes-a-debate': 'S26', 'b2-la-resena': 'S27', 'b2-se-estima-que': 'S30',
@@ -233,7 +233,7 @@
     'c2-que-maravilla': 'G41', 'c2-diez-dias-en-el-mar': 'G43', 'c2-frases-hechas': 'G44', 'c2-argumentar-con-matices': 'S33'
   };
   var ORDEN = [
-    'a1-tienes-el-balde', 'a1-donde-esta-el-gato',
+    'a1-tienes-el-balde', 'a1-donde-esta-el-gato', 'a1-simon-dice',
     'a1-en-el-cafe', 'a1-en-la-plaza', 'a1-donde-queda', 'a1-nos-vemos-el-sabado',
     'a2-en-el-medico', 'a2-este-bus-me-sirve', 'a2-me-lo-prestas', 'a2-los-juegos-de-antes',
     'b1-asi-se-prepara', 'b1-para-donde-va', 'b1-la-entrevista', 'b1-ya-supiste',
