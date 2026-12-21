@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script src="assets/i18n.js?v=2026122140"></script>
+<script src="assets/i18n.js?v=2026122150"></script>
 <title data-i18n="cat.meta.titulo">Catálogo de tableros · Lingua's Academy</title>
 <meta name="description" data-i18n-content="cat.meta.desc" content="Catálogo de tableros de clase de Lingua's Academy por idioma y nivel. Prueba uno gratis.">
 <meta name="theme-color" content="#111111">
@@ -539,7 +539,9 @@
       const s = tabs[(n + d + tabs.length) % tabs.length]; idioma = s.dataset.idioma; pintar(); s.focus();
     });
   });
-  form.addEventListener('input', () => pintar());
+  /* AUD3-14: el último filtro que se tocó es el primer sospechoso de dejar la lista en cero */
+  let ultimoFiltro = '';
+  form.addEventListener('input', e => { ultimoFiltro = (e && e.target && e.target.name) || ''; pintar(); });
   $('[data-limpiar]').addEventListener('click', () => { form.reset(); pintar(); form.elements.texto.focus(); });
 
   /* Si otra parte de la web cambia <html lang>, se repintan los textos generados aquí */
@@ -858,15 +860,15 @@
     }
 
     const txt = sinTildes(f.texto || '').trim();
-    const hay = delIdioma.filter(t =>
-      (!f.nivel || t.nivel === f.nivel) &&
-      (!f.habilidad || t.habilidad === f.habilidad) &&
-      (!f.consignas || t.consignas === f.consignas) &&
-      (!f.publico || (f.publico === 'prueba' ? t.prueba : t.publico === f.publico)) &&
-      (!f.vivo || t.vivo) &&
-      (!f.fav || favs.has(t.archivo.replace(/\.html$/, ''))) &&
-      (!txt || sinTildes(t.titulo + ' ' + t.desc + ' ' + notaDe(t)).includes(txt))
-    );
+    const pasa = (t, g, q) =>
+      (!g.nivel || t.nivel === g.nivel) &&
+      (!g.habilidad || t.habilidad === g.habilidad) &&
+      (!g.consignas || t.consignas === g.consignas) &&
+      (!g.publico || (g.publico === 'prueba' ? t.prueba : t.publico === g.publico)) &&
+      (!g.vivo || t.vivo) &&
+      (!g.fav || favs.has(t.archivo.replace(/\.html$/, ''))) &&
+      (!q || sinTildes(t.titulo + ' ' + t.desc + ' ' + notaDe(t)).includes(q));
+    const hay = delIdioma.filter(t => pasa(t, f, txt));
     const filtrando = !!(f.nivel || f.habilidad || f.consignas || f.publico || f.vivo || f.fav || txt);
     $('[data-limpiar]').hidden = !filtrando;
     /* el número solo aparece como resultado de una búsqueda o un filtro */
@@ -879,12 +881,53 @@
     if (!hay.length && !nivelVacio) {
       if (f.fav && !favs.size) { lista.appendChild(el('p', 'lead', tr('cat.fav.vacio', 'Aún no tienes favoritos. Toca la estrella de un tablero para guardarlo aquí.'))); return; }
       /* Auditoría 2 (AUD-18): decir qué filtro deja la lista vacía y ofrecer quitarlo de un toque */
+      /* Auditoría 3 (AUD3-14): se busca el filtro que deja la lista en cero (el que, quitado solo, más tableros
+         devuelve) y el mensaje habla de ese filtro, con un botón que quita solo ese. */
+      const activos = [['texto', !!txt], ['nivel', !!f.nivel], ['habilidad', !!f.habilidad], ['publico', !!f.publico], ['vivo', !!f.vivo], ['fav', !!f.fav]]
+        .filter(a => a[1]).map(a => a[0]);
+      let culpa = '', nCulpa = 0;
+      for (const k of activos) {
+        const g = Object.assign({}, f); g[k] = (k === 'vivo' || k === 'fav') ? false : '';
+        const n = delIdioma.filter(t => pasa(t, g, k === 'texto' ? '' : txt)).length;
+        if (n > nCulpa) { culpa = k; nCulpa = n; }
+        if (n > 0 && k === ultimoFiltro) { culpa = k; nCulpa = n; break; }
+      }
+      const elegido = nombre => { const s = form.elements[nombre]; return s && s.selectedOptions && s.selectedOptions[0] ? s.selectedOptions[0].textContent.trim() : ''; };
+      const datos = { q: (f.texto || '').trim(), nivel: f.nivel, hab: elegido('habilidad'), para: elegido('publico'), tableros: nTableros(nCulpa) };
+      const MSG = {
+        texto: ['cat.sin.texto', 'Ningún tablero coincide con «{q}» con estos filtros. Sin la búsqueda hay {tableros}.', 'cat.sin.b.texto', 'Borrar la búsqueda'],
+        nivel: ['cat.sin.nivel', 'En {nivel} no hay tableros con estos filtros. En los otros niveles hay {tableros}.', 'cat.sin.b.nivel', 'Ver todos los niveles'],
+        habilidad: ['cat.sin.habilidad', 'No hay tableros de {hab} con estos filtros. Sin esa habilidad hay {tableros}.', 'cat.sin.b.habilidad', 'Ver todas las habilidades'],
+        publico: ['cat.sin.publico', 'No hay tableros para «{para}» con estos filtros. Sin ese filtro hay {tableros}.', 'cat.sin.b.publico', 'Ver para todos'],
+        vivo: ['cat.sin.vivo', 'Ninguno de estos tableros tiene sala en vivo. Sin ese filtro hay {tableros}.', 'cat.sin.b.vivo', 'Quitar «Solo en vivo»'],
+        fav: ['cat.sin.fav', 'Ninguno de tus favoritos coincide. Fuera de tus favoritos hay {tableros}.', 'cat.sin.b.fav', 'Ver todos, no solo favoritos']
+      };
       const vacio = el('div', 'cat-sin');
-      vacio.appendChild(el('p', 'lead', tr('cat.sinResultados', 'Ningún tablero coincide con estos filtros. Prueba con otro nivel o quita la búsqueda.')));
-      const quitar = el('button', 'btn btn--secondary', tr('cat.f.quitar', 'Quitar los filtros'));
-      quitar.type = 'button';
-      quitar.addEventListener('click', () => $('[data-limpiar]').click());
-      const fila = el('div', 'btn-row'); fila.appendChild(quitar); vacio.appendChild(fila);
+      const m = culpa && MSG[culpa];
+      vacio.appendChild(el('p', 'lead', m ? fmt(tr(m[0], m[1]), datos) : tr('cat.sinResultados', 'Ningún tablero coincide con estos filtros. Prueba con otro nivel o quita la búsqueda.')));
+      if (m) vacio.firstChild.setAttribute('data-sin', culpa);
+      const fila = el('div', 'btn-row');
+      if (m) {
+        const uno = el('button', 'btn btn--secondary', tr(m[2], m[3]));
+        uno.type = 'button'; uno.setAttribute('data-quitar-uno', culpa);
+        uno.addEventListener('click', () => {
+          const e = form.elements[culpa];
+          if (culpa === 'nivel') form.querySelector('input[name="nivel"][value=""]').checked = true;
+          else if (culpa === 'vivo' || culpa === 'fav') e.checked = false;
+          else e.value = '';
+          pintar();
+          const foco = culpa === 'nivel' ? form.querySelector('input[name="nivel"][value=""]') : e;
+          if (foco && foco.focus) foco.focus();
+        });
+        fila.appendChild(uno);
+      }
+      if (!m || activos.length > 1) {
+        const quitar = el('button', 'btn ' + (m ? 'btn--ghost' : 'btn--secondary'), tr('cat.f.quitar', 'Quitar los filtros'));
+        quitar.type = 'button';
+        quitar.addEventListener('click', () => $('[data-limpiar]').click());
+        fila.appendChild(quitar);
+      }
+      vacio.appendChild(fila);
       lista.appendChild(vacio);
       return;
     }
