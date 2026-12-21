@@ -744,3 +744,24 @@ main.panel .alr__acc .btn .ico { width: 15px; height: 15px; }
   #p-inicio .fs { padding: 14px; }
 }
 @media (max-width: 559px) { #p-inicio .tb__que { grid-column: 1; grid-row: 1; } #p-inicio .tb__acc { grid-column: 2; grid-row: 1; } }
+
+/* Auditoría móvil (21-dic): en pantallas táctiles todo botón del panel mide al menos 44 px; con ratón sigue compacto */
+@media (pointer: coarse) {
+  main.panel .btn, main.panel .enlace-btn, main.panel .seg__op, main.panel .ftabs__tab, .ruta a,
+  .gf__faltan summary, .gf__datos summary, main.panel select, main.panel input:not([type="checkbox"]):not([type="radio"]) { min-height: 44px !important; }
+}
+/* la nota empieza en unas 5 líneas y crece con lo escrito */
+.fs__nota textarea { min-height: 120px; field-sizing: content; max-height: 60vh; }
+/* pestañas de la ficha sin desplazamiento horizontal: en celular se reparten el ancho */
+@media (max-width: 479px) {
+  .ftabs { display: flex; justify-content: space-between; gap: 0; overflow: visible; }
+  .ftabs__tab { flex: 0 1 auto; padding-left: 4px; padding-right: 4px; justify-content: center; font-size: 14px; min-width: 0; white-space: nowrap; }
+  .ftabs__tab .seg__n { margin-left: 3px; }
+}
+@media (max-width: 359px) { .ftabs__tab .seg__n { display: none; } .ftabs__tab { font-size: 13.5px; } }
+/* Auditoría móvil (sección 2): en el celular, lo pendiente va primero. Si hay una clase preparada, esa sigue arriba. */
+@media (max-width: 759px) {
+  .fx2 [data-fi-pendientes] { order: 0 !important; }
+  .fx2:has(.fx-c--prep) [data-fi-pendientes] { order: 2 !important; }
+  .fx2:has(.fx-c--prep) .fx-c--prep { order: 0 !important; }
+}

@@ -201,3 +201,17 @@
 .perfil .pf__bloque { margin-top: 0; }
 .perfil.pr-col { gap: 20px; }
 @media (max-width: 559px) { .perfil .pr-h1 { font-size: 26px; } .perfil .pf__h { font-size: 19px; } }
+
+/* Auditoría móvil (21-dic): a 320–379 px ni la barra ni las pestañas del perfil se salen del ancho */
+@media (max-width: 379px) {
+  .est-fila a { padding: 0 6px !important; font-size: 14px; }
+  header .pr-nav__der .pr-apoyo > * { min-width: 30px !important; padding: 0 4px !important; font-size: 12.5px !important; }
+  .pr-nav__der { gap: 4px !important; }
+  .pr-nav .brand img { width: 30px; height: 30px; }
+}
+@media (max-width: 759px) {
+  .pf-vistas { justify-content: space-between; overflow-x: visible; }
+  .pf-vistas a { padding: 10px 6px; min-height: 44px; display: inline-flex; align-items: center; }
+}
+@media (max-width: 379px) { .pf-vistas a { font-size: 13.5px; padding: 10px 3px; } }
+@media (pointer: coarse) { .perfil .pb, .perfil select, .perfil input:not([type="checkbox"]):not([type="radio"]), .perfil textarea { min-height: 44px; } }
