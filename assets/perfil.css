@@ -168,3 +168,15 @@
 .pf__tarea .pf__repasar + .pf__repasar { grid-column: 1; }
 .pf__explorar { margin: 8px 0 0; font-size: 15px; }
 .pf__explorar a { color: var(--ink-2); text-underline-offset: 3px; }
+
+/* «Tu camino» (rutas de aprendizaje, 21-dic-2026) */
+.pf-camino { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.pf-camino__paso { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--card); }
+.pf-camino__paso[data-e="siguiente"] { border-color: #92400e; }
+.pf-camino__paso[data-e="pendiente"] { opacity: .75; }
+.pf-camino__n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 14px; background: var(--paper-2); }
+.pf-camino__t { display: grid; gap: 2px; min-width: 0; font-weight: 600; }
+.pf-camino__o { font-weight: 400; font-size: 14px; color: var(--ink-2); }
+@media (max-width: 520px) { .pf-camino__paso { grid-template-columns: 32px minmax(0, 1fr); } .pf-camino__e { grid-column: 2; justify-self: start; } }
+.pf-est[data-e="encurso"] { background: #e8f0fb; border-color: #9db8ea; color: #1d4ed8; }
+.pf-est[data-e="siguiente"] { background: #fdf3e1; border-color: #e7c38a; color: #92400e; }

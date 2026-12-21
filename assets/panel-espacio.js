@@ -988,7 +988,7 @@
   function progresoFicha(a, d) {
     const uid = a.uid, r = resumen(uid), ts = tareasDe(uid), ent = ts.filter(x => x.entregada);
     const PG = window.LA_PROGRESO, temas = vistosDe(uid, d || {});
-    if (!ent.length && !temas.length) return [h('div.fx', null, tarjetaFx('progreso', 12, T('esp2.ft.progreso'), h('p.fx-meta', { text: T('esp3.prog.vacio') })))];
+    if (!ent.length && !temas.length) return [h('div.fx', null, tarjetaFx('progreso', 12, T('esp2.ft.progreso'), h('p.fx-meta', { text: T('esp3.prog.vacio') })), rutaFicha(a, temas, ts))];
     /* 1. franja de cifras: solo las que tienen datos */
     const cifra = (v, l) => h('div.fx-cifra', null, h('b', { text: v }), h('span', { text: l }));
     const cifras = h('div.fx-cifras', { 'data-w': '12', role: 'group', 'aria-label': T('esp3.prog.cifras') },
@@ -1033,7 +1033,7 @@
           h('span.fx-fila__acc', null, accion));
       })),
       h('details.etapas__ayuda', null, h('summary', { text: T('esp2.est.que') }), h('p.fs__ayuda', { text: T('esp2.est.ayuda') }))) : null;
-    return [h('div.fx', null, cifras, ...filaFx(evol, destrezas), contenidos, erroresRecurrentes(a))];
+    return [h('div.fx', null, cifras, rutaFicha(a, temas, ts, est), ...filaFx(evol, destrezas), contenidos, erroresRecurrentes(a))];
   }
   function rubricaMedia(ts) {
     const v = { e: [], o: [] };
@@ -1041,6 +1041,34 @@
     const m = l => (l.reduce((s0, n) => s0 + n, 0) / l.length).toFixed(1);
     return [v.e.length ? T('esp.fi.comEscrito') + ': ' + T('esp3.rub.media', { m: m(v.e) }) : null,
       v.o.length ? T('esp.fi.comOral') + ': ' + T('esp3.rub.media', { m: m(v.o) }) : null].filter(Boolean).join(' · ');
+  }
+  /* Ruta de aprendizaje del nivel (21-dic-2026, versión sencilla): los tableros de su nivel en el orden del mapa de
+     habilidades, con dónde va (consolidado, practicado, en curso, el siguiente, por ver). No toca los tableros. */
+  const RUTA_ICO = { consolidado: 'circle-check', consolidacion: 'circle-check', practicado: 'check', presentado: 'check', encurso: 'play', siguiente: 'chevron-right', pendiente: null };
+  function rutaFicha(a, temas, ts, est) {
+    const PG = window.LA_PROGRESO; if (!PG || !PG.ruta) return null;
+    const uid = a.uid, cat = window.CATALOGO || [];
+    const vistosN = temas.map(v => v.tablero);
+    const calc = PG.calcular({ agenda: [], tareas: ts, catalogo: cat });
+    const pubs = {}; vistosN.forEach(n => { const c = P.CAT[n]; if (c && c.publico) pubs[c.publico] = (pubs[c.publico] || 0) + 1; });
+    const publico = Object.keys(pubs).sort((x, y) => pubs[y] - pubs[x])[0] || 'adultos';
+    const nivel = a.nivel || calc.nivel || (vistosN[0] && P.CAT[vistosN[0]] && P.CAT[vistosN[0]].nivel);
+    if (!nivel) return tarjetaFx('ruta', 12, T('esp3.ruta.titulo0'), h('p.fx-meta', { text: T('esp3.ruta.sinNivel') }));
+    const curso = tablerosDe(uid).filter(x => !x.completo).map(x => x.tablero);
+    const l = PG.ruta({ catalogo: cat, nivel, idioma: a.idioma || calc.idioma || 'es', publico, est: est || PG.estados(vistosN, ts, null), enCurso: curso });
+    if (!l.length) return null;
+    const hechos = l.filter(x => x.estado === 'consolidado' || x.estado === 'consolidacion' || x.estado === 'practicado').length;
+    const sigNivel = NIVELES[NIVELES.indexOf(nivel) + 1];
+    return tarjetaFx('ruta', 12, T('esp3.ruta.titulo', { nivel }),
+      h('p.fx-meta', { text: T('esp3.ruta.cuenta', { a: hechos, b: l.length }) + ' · ' + T('esp3.ruta.ayuda') }),
+      h('ol.rt', { 'data-ruta': nivel }, l.map((x, i) => h('li.rt__paso', { 'data-e': x.estado, 'data-ruta-tablero': x.tablero },
+        h('span.rt__n', { 'aria-hidden': 'true' }, RUTA_ICO[x.estado] ? ico(RUTA_ICO[x.estado]) : h('span', { text: String(i + 1) })),
+        h('span.rt__t', null, h('span', { lang: lenguaDe(x.tablero), text: tituloDe(x.tablero) }), x.herramienta ? h('span.rt__h', { text: x.herramienta }) : null),
+        h('span.rt__e', { text: T('esp3.ruta.e.' + x.estado) }),
+        h('span.rt__acc', null, x.estado === 'encurso' || curso.includes(x.tablero)
+          ? h('a.btn.btn--primary.btn--sm', { href: x.tablero + '.html?con=' + encodeURIComponent(uid) }, ico('play'), h('span', { text: T('esp.med.continuar') }))
+          : x.estado === 'siguiente' ? h('a.btn.btn--secondary.btn--sm', { href: 'tableros.html#t-' + x.tablero }, h('span', { text: T('esp3.verTablero') })) : null)))),
+      hechos === l.length && sigNivel ? h('p.fx-meta', { 'data-ruta-fin': '' }, h('span', { text: T('esp3.ruta.completa', { nivel, sig: sigNivel }) })) : null);
   }
   function erroresRecurrentes(a) {
     const uid = a.uid;

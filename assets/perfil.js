@@ -153,6 +153,11 @@
       ini_seguirP: 'Continúa donde lo dejaste',
       ini_seguirBtn: 'Continuar la práctica',
       ini_explorar: 'Explorar otras prácticas',
+      camino: 'Tu camino en {nivel}',
+      cam_ayuda: 'Los temas de tu nivel, en orden. Tu profe decide el ritmo en clase.',
+      cam_encurso: 'En clase',
+      cam_siguiente: 'El siguiente',
+      cam_pendiente: 'Más adelante',
       rep_solo: 'Solo los errores de «{t}».',
       sin_tareas_det: 'Cuando tu profe te deje una tarea, aparece aquí.',
       avance: 'Tu avance',
@@ -216,6 +221,11 @@
       ini_seguirP: 'Pick up where you left off',
       ini_seguirBtn: 'Continue the practice',
       ini_explorar: 'Explore other practices',
+      camino: 'Your path in {nivel}',
+      cam_ayuda: 'The topics of your level, in order. Your teacher sets the pace in class.',
+      cam_encurso: 'In class',
+      cam_siguiente: 'Next',
+      cam_pendiente: 'Later',
       rep_solo: 'Only your mistakes from “{t}”.',
       sin_tareas_det: 'When your teacher gives you homework, it shows up here.',
       avance: 'Your progress',
@@ -366,6 +376,11 @@
       ini_seguirP: 'Continue de onde parou',
       ini_seguirBtn: 'Continuar a prática',
       ini_explorar: 'Explorar outras práticas',
+      camino: 'Seu caminho no {nivel}',
+      cam_ayuda: 'Os temas do seu nível, em ordem. Seu professor define o ritmo na aula.',
+      cam_encurso: 'Na aula',
+      cam_siguiente: 'O próximo',
+      cam_pendiente: 'Mais adiante',
       rep_solo: 'Só os erros de “{t}”.',
       sin_tareas_det: 'Quando seu professor deixar uma tarefa, ela aparece aqui.',
       avance: 'Seu progresso',
@@ -1015,12 +1030,27 @@
     const mej = W.LA_PROGRESO.mejorar(p.tareas);
     const serie = W.LA_PROGRESO.serie(p.tareas);
     const enCursoL = (p.enCurso || []).filter(x => x.paso && x.de);
+    /* «Tu camino» (rutas de aprendizaje, 21-dic-2026): los temas de su nivel en orden, dónde va y cuál sigue */
+    function caminoBloque() {
+      const PG = W.LA_PROGRESO; if (!PG.ruta || !P.nivel) return null;
+      const l = PG.ruta({ catalogo: W.CATALOGO || [], nivel: P.nivel, idioma: P.idioma, publico: P.publico, est: est || {}, enCurso: (p.enCurso || []).filter(x => !(x.paso && x.de && x.paso >= x.de)).map(x => x.tablero) });
+      if (!l.length) return null;
+      const LBL = { consolidado: 'est_consolidado', consolidacion: 'est_consolidacion', practicado: 'est_practicado', presentado: 'est_presentado', encurso: 'cam_encurso', siguiente: 'cam_siguiente', pendiente: 'cam_pendiente' };
+      return bloque('camino', t('camino', { nivel: P.nivel }),
+        h('p.pr-muted', { text: t('cam_ayuda') }),
+        h('ol.pf-camino', null, l.map((x, i) => h('li.pf-camino__paso', { 'data-e': x.estado, 'data-cam': x.tablero },
+          h('span.pf-camino__n', { 'aria-hidden': 'true', text: String(i + 1) }),
+          h('span.pf-camino__t', null, h('span', { lang: lenguaDe(x.tablero), text: titulo(x.tablero) }),
+            CAT[x.tablero] && (CAT[x.tablero].puedo || CAT[x.tablero].objetivo) ? h('span.pf-camino__o', { lang: lenguaDe(x.tablero), text: CAT[x.tablero].puedo || CAT[x.tablero].objetivo }) : null),
+          h('span.pf-est.pf-camino__e', { 'data-e': x.estado, text: t(LBL[x.estado]) })))));
+    }
     main.append(h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '', 'data-pf-vista': 'progreso' }, ...cab(t('nav_progreso')),
       h('div.pf__cifras', { 'data-pf-cifras': '' },
         cifra('clases', String(c.clases), t('cifra_clases')),
         cifra('temas', String(c.temas), t('cifra_temas')),
         cifra('tareas', c.tareasTotal ? t('de', { a: c.tareasHechas, b: c.tareasTotal }) : '0', t('cifra_tareas')),
         cifra('aciertos', c.aciertos == null ? '—' : c.aciertos + ' %', t('cifra_aciertos'))),
+      caminoBloque(),
       Object.keys(dest).length ? bloque('destrezas', t('destrezas'),
         h('ul.pf-dest', null, Object.keys(dest).map(k => h('li.pf-dest__fila', null,
           h('span.pf-dest__h', { text: t('hab_' + k) }),

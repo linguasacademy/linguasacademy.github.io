@@ -80,6 +80,7 @@
       .sort(function (x, y) { return x.inicio - y.inicio; })[0] || null;
 
     return {
+      nivel: nivel, idioma: idioma, publico: publico,
       cifras: { clases: hechas.length, temas: vs.length, tareasHechas: ent.length, tareasTotal: tareas.length, aciertos: pct(a, b) },
       porHacer: tareas.filter(function (t) { return t && !t.entregada; }),
       hechas: ent.slice().sort(function (x, y) { return (y.fecha || 0) - (x.fecha || 0); }),
@@ -198,5 +199,42 @@
       .map(function (t) { return { fecha: t.fecha || 0, pct: pct(+t.aciertos || 0, +t.total), tablero: t.tablero }; });
   }
 
-  window.LA_PROGRESO = { calcular: calcular, manejas: manejas, mejorar: mejorar, serie: serie, estados: estados, destrezas: destrezas, ESTADOS: ESTADOS };
+  /* ===== Rutas de aprendizaje (versión sencilla, 21-dic-2026) =====
+     Cada tablero publicado tiene su herramienta del mapa de habilidades (instrucciones/mapa-habilidades.md).
+     La ruta de un nivel = los tableros de ese idioma, nivel y público, en el orden del mapa (primero las G, luego las S,
+     por número). Un tablero nuevo sin código va al final, en el orden del catálogo: al publicar uno, añadir su código aquí. */
+  var HERRAMIENTA = {
+    'a1-en-el-cafe': 'S2', 'a1-donde-esta-el-gato': 'G6', 'a1-donde-queda': 'S3', 'a1-en-la-plaza': 'S4',
+    'a2-los-juegos-de-antes': 'G14', 'a2-este-bus-me-sirve': 'S10', 'a2-en-el-medico': 'S11',
+    'b1-asi-se-prepara': 'G28', 'b1-la-entrevista': 'S19', 'b1-ya-supiste': 'S24',
+    'b2-fue-de-chiripa': 'G34', 'b2-redes-a-debate': 'S26', 'b2-la-resena': 'S27',
+    'c1-una-lengua-muchas-voces': 'G46', 'c1-presentar-un-proyecto': 'S31', 'c1-mediar-entre-vecinos': 'S32',
+    'c2-que-maravilla': 'G41', 'c2-frases-hechas': 'G44', 'c2-argumentar-con-matices': 'S33'
+  };
+  function claveMapa(n, i) {
+    var m = /^([GS])(\d+)$/.exec(HERRAMIENTA[n] || '');
+    return m ? (m[1] === 'G' ? 0 : 1000) + (+m[2]) : 100000 + i;
+  }
+  /* o: { catalogo, nivel, idioma, publico, est (estados por tablero), enCurso: [tablero…] }
+     → [{ tablero, herramienta, estado }] con estado: consolidado · consolidacion · practicado · presentado · encurso · siguiente · pendiente */
+  function ruta(o) {
+    var lista = [];
+    (o.catalogo || []).forEach(function (c, i) {
+      var n = nombreDe(c.archivo);
+      if (c.nivel !== o.nivel || (o.idioma && c.idioma !== o.idioma)) return;
+      if (o.publico && c.publico && c.publico !== o.publico) return;
+      lista.push({ tablero: n, herramienta: HERRAMIENTA[n] || '', k: claveMapa(n, i) });
+    });
+    lista.sort(function (x, y) { return x.k - y.k; });
+    var est = o.est || {}, curso = o.enCurso || [], sig = false;
+    lista.forEach(function (x) {
+      var e = est[x.tablero];
+      if (curso.indexOf(x.tablero) >= 0 && (!e || e === 'presentado')) e = 'encurso';
+      if (!e) { e = sig ? 'pendiente' : 'siguiente'; sig = true; }
+      x.estado = e; delete x.k;
+    });
+    return lista;
+  }
+
+  window.LA_PROGRESO = { calcular: calcular, ruta: ruta, HERRAMIENTA: HERRAMIENTA, manejas: manejas, mejorar: mejorar, serie: serie, estados: estados, destrezas: destrezas, ESTADOS: ESTADOS };
 })();

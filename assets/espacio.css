@@ -635,3 +635,20 @@ main.panel .alr__acc .btn .ico { width: 15px; height: 15px; }
 .ini-res__f .btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 520px) { .ini-res__f { grid-template-columns: auto minmax(0, 1fr); } .ini-res__f .btn { grid-column: 1 / -1; max-width: none; } }
 .ini-stats { margin-top: var(--e4, 20px); opacity: .92; }
+
+/* Ruta de aprendizaje del nivel (ficha › Progreso, 21-dic-2026) */
+.rt { list-style: none; margin: var(--e2, 8px) 0 0; padding: 0; display: grid; gap: 0; }
+.rt__paso { display: grid; grid-template-columns: 32px minmax(0, 1fr) 140px 160px; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line, #d7dde2); position: relative; }
+.rt__n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 600 13px/1 var(--font-ui, Arial, sans-serif); background: var(--paper-2, #eef1f3); color: var(--sec, #5b6770); }
+.rt__n svg { width: 16px; height: 16px; }
+.rt__paso[data-e="consolidado"] .rt__n, .rt__paso[data-e="consolidacion"] .rt__n { background: #e6f2e7; color: #2e7d32; }
+.rt__paso[data-e="practicado"] .rt__n, .rt__paso[data-e="presentado"] .rt__n { background: #e8f0fb; color: #1d4ed8; }
+.rt__paso[data-e="encurso"] .rt__n { background: #1d4ed8; color: #fff; }
+.rt__paso[data-e="siguiente"] .rt__n { background: #fdf3e1; color: #92400e; }
+.rt__t { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; font-weight: 600; }
+.rt__paso[data-e="pendiente"] .rt__t { font-weight: 400; color: var(--sec, #5b6770); }
+.rt__h { font: 600 12px/1 var(--font-ui, Arial, sans-serif); padding: 3px 6px; border-radius: 6px; background: var(--paper-2, #eef1f3); color: var(--sec, #5b6770); }
+.rt__e { font-size: 14px; color: var(--sec, #5b6770); }
+.rt__paso[data-e="siguiente"] .rt__e { color: #92400e; font-weight: 600; }
+.rt__acc { justify-self: end; }
+@media (max-width: 640px) { .rt__paso { grid-template-columns: 32px minmax(0, 1fr); } .rt__e { grid-column: 2; } .rt__acc { grid-column: 2; justify-self: start; } .rt__acc:empty { display: none; } }

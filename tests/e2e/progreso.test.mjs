@@ -125,3 +125,17 @@ test('estados · presentado, practicado, en consolidación y consolidado según 
   assert.equal(d['interaccion-oral'].temas, 4);
   assert.equal(P.manejas(['a1-tres'], { 'a1-tres': { repaso: ['Hola.'] } }, tareas, CAT, e)[0].dominada, true);
 });
+
+test('ruta · tableros del nivel en el orden del mapa (G antes que S), con dónde va y cuál sigue', () => {
+  const cat = [
+    { archivo: 'a2-en-el-medico.html', idioma: 'es', nivel: 'A2', publico: 'adultos' },
+    { archivo: 'a2-los-juegos-de-antes.html', idioma: 'es', nivel: 'A2', publico: 'adultos' },
+    { archivo: 'a2-este-bus-me-sirve.html', idioma: 'es', nivel: 'A2', publico: 'adultos' },
+    { archivo: 'a2-nuevo-sin-codigo.html', idioma: 'es', nivel: 'A2', publico: 'adultos' },
+    { archivo: 'a1-en-el-cafe.html', idioma: 'es', nivel: 'A1', publico: 'adultos' }
+  ];
+  const r = plano(P.ruta({ catalogo: cat, nivel: 'A2', idioma: 'es', publico: 'adultos', est: { 'a2-los-juegos-de-antes': 'consolidado' }, enCurso: ['a2-este-bus-me-sirve'] }));
+  assert.deepEqual(r.map(x => x.tablero), ['a2-los-juegos-de-antes', 'a2-este-bus-me-sirve', 'a2-en-el-medico', 'a2-nuevo-sin-codigo']);
+  assert.deepEqual(r.map(x => x.estado), ['consolidado', 'encurso', 'siguiente', 'pendiente']);
+  assert.equal(r[0].herramienta, 'G14');
+});
