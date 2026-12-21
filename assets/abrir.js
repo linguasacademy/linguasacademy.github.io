@@ -359,6 +359,24 @@
       }
       return { id: est, nombre: v[est] ? v[est].nombre : nombre };
     }
+    /* Auditoría integral §7.2 (21-dic): abrir el tablero ya no da la clase por hecha. Queda «en curso» (con inicio y sin
+       «hecha») y pasa a hecha sola, sin ningún botón, cuando en el tablero se trabaja con ese estudiante: avance.js guarda
+       su índice (avance/<profe>/<ficha>/<tablero>) al pasar de página o responder; el primer cambio después de abrir es la
+       evidencia. Una clase abierta para mirar el material y cerrada sin tocar nada no cuenta en el historial ni en las cifras. */
+    const vigias = new Map();
+    function alTrabajar(db, uid, est, id) {
+      if (vigias.has(id)) return;
+      const ref = db.ref('avance/' + uid + '/' + est + '/' + NOMBRE);
+      let base;
+      const fn = ref.on('value', s => {
+        const j = JSON.stringify(s.val());
+        if (base === undefined) { base = j; return; }
+        if (j === base || !s.exists()) return;
+        ref.off('value', fn);
+        db.ref('clases/' + uid + '/' + id + '/hecha').set(true).catch(e => { console.warn('[abrir] clase hecha:', e); vigias.delete(id); });
+      }, () => vigias.delete(id));
+      vigias.set(id, fn);
+    }
     async function guardar(nombre, otraPersona, fijo) {
       const a = app(), db = a.database(), uid = a.auth().currentUser.uid;
       const quien = await fichaDe(nombre, otraPersona, fijo), est = quien.id;
@@ -375,15 +393,16 @@
       if (existe) await db.ref('clases/' + uid + '/' + id + '/estudiantes/' + est).set(true);
       else if (asignada) {
         id = asignada;
-        await db.ref('clases/' + uid + '/' + id).update({ hecha: true, inicio: Date.now() });
+        await db.ref('clases/' + uid + '/' + id + '/inicio').set(Date.now());
       } else {
         id = azar(10);
         let zona = 'UTC';
         try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) {}
-        await db.ref('clases/' + uid + '/' + id).set({ inicio: Date.now(), zona: zona.slice(0, 60), tablero: NOMBRE, estudiantes: { [est]: true }, hecha: true });
+        await db.ref('clases/' + uid + '/' + id).set({ inicio: Date.now(), zona: zona.slice(0, 60), tablero: NOMBRE, estudiantes: { [est]: true } });
       }
       try { sessionStorage.setItem(CK_CLASE, JSON.stringify({ id, t: Date.now() })); } catch (e) {}
       await db.ref('clasesDe/' + est + '/' + uid + '/' + id).set(true);
+      alTrabajar(db, uid, est, id);
       /* Auditoría de acceso 5.1 (21-dic): con la sala en vivo abierta, la clase la apunta para que el estudiante vea
          «Entrar a la clase» en su perfil (perfil.js lo quita al cerrarse la sala o a las 12 h). Solo el dueño de la sala. */
       if (SALA) {

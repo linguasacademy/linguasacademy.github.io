@@ -101,6 +101,67 @@ def main() -> int:
             expect(page.locator("a[href*='?sala=']")).to_have_count(0)
             ctx.close()
 
+            # ---- Auditoría integral (21-dic, segunda del día) ----
+            # Estudiante de ensayo con 50 actividades acumuladas, varias correcciones y dos profesores (§8.3)
+            def grande(sala=None, corr34="Bien.", extra=None):
+                a = arbol_base(ahora, sala)
+                a["profes"]["profe2"] = {"nombre": "Bea", "correo": "bea@ejemplo.co", "estado": "aprobado"}
+                a["alumnos"]["profe2"] = {"est1": {"nombre": "Valentina Ríos", "unido": 2}}
+                a["estudiantes"]["est1"]["profes"]["profe2"] = "Bea"
+                ts = {}
+                for i in range(50):
+                    cod = "t%09d" % i
+                    x = {"dueno": "profe1" if i % 2 else "profe2", "tablero": "a1-en-el-cafe", "creada": ahora - (60 - i) * 86400000, "para": "est1"}
+                    if i < 46:
+                        x["entregas"] = {"est1": {"nombre": "Vale", "clave": "vale", "fecha": ahora - (59 - i) * 86400000,
+                                                  "puntaje": {"aciertos": 5, "total": 6}, "lengua": "es"}}
+                    if i < 40:
+                        x["comentario"] = {"escrito": corr34 if i == 34 else "Bien.", "fecha": ahora - (58 - i) * 86400000}
+                    ts[cod] = x
+                if extra:
+                    ts.update(extra)
+                a["tareas"], a["tareasDe"] = ts, {"est1": {k: True for k in ts}}
+                return a
+
+            abierta = {"dueno": "profe1", "creada": ahora - 5 * 60000}
+            tn.api(base, "semilla", {"arbol": grande(abierta)})
+            ctx = tn.contexto(nav, base, EST)
+            page = ctx.new_page(); page.on("pageerror", lambda e: errores.append(str(e)))
+            page.goto(base + "/estudiantes.html?perfil=1&v=tareas")
+            fila = page.locator("[data-pf-tarea='t000000034']")
+            expect(fila).to_be_visible(timeout=20000)
+            assert page.locator("[data-pf-tarea]").count() >= 15, "se ven las tareas del estudiante de ensayo"
+            # §8.2: se marca una fila que no va a cambiar y se le da el foco a un enlace suyo
+            page.evaluate("""() => { window.__sinRecargar = 1; const o = document.querySelector("[data-pf-tarea='t000000010']"); o.__marca = 1;
+                const a = o.querySelector('a, button, summary'); if (a) { a.focus(); window.__foco = a; } }""")
+            # §8.3: una corrección ANTIGUA editada (era la n.º 35 de 46 entregas: fuera de las 20 que se escuchaban antes)
+            tn.api(base, "semilla", {"arbol": grande(abierta, "Corregido: revisa los artículos.")})
+            # …y, mientras se lee ese cambio, llega otro (actualizaciones simultáneas): no debe perderse
+            page.wait_for_timeout(900)
+            nueva = {"t000000099": {"dueno": "profe2", "tablero": "a1-en-el-cafe", "creada": ahora, "para": "est1"}}
+            tn.api(base, "semilla", {"arbol": grande(abierta, "Corregido: revisa los artículos.", nueva)})
+            expect(page.locator("[data-pf-tarea='t000000099']").first).to_be_visible(timeout=15000)
+            expect(fila).to_contain_text("Corregido: revisa los artículos.", timeout=15000)
+            r = page.evaluate("""() => { const o = document.querySelector("[data-pf-tarea='t000000010']");
+                return [window.__sinRecargar, o && o.__marca, !window.__foco || document.activeElement === window.__foco]; }""")
+            assert r == [1, 1, True], f"§8.2: la fila que no cambió debe ser el mismo nodo y conservar el foco: {r}"
+            # lo armado por partes es igual a lo que sale al cargar de nuevo (mismo orden y mismo texto)
+            foto_ = lambda: page.evaluate("[...document.querySelectorAll('[data-perfil] [data-pf-tarea]')].map(e => e.getAttribute('data-pf-tarea') + '|' + e.textContent)")
+            por_partes = foto_()
+            page.reload()
+            expect(page.locator("[data-pf-tarea='t000000099']").first).to_be_visible(timeout=20000)
+            assert foto_() == por_partes, "el perfil actualizado por partes difiere del recién cargado"
+            ctx.close()
+
+            # §8.3: la sala vence con la pestaña abierta (creada hace 12 h menos 5 s): «Entrar a la clase» se quita sola
+            tn.api(base, "semilla", {"arbol": arbol_base(ahora, {"dueno": "profe1", "creada": int(time.time() * 1000) - 12 * 3600000 + 6000})})
+            ctx = tn.contexto(nav, base, EST)
+            page = ctx.new_page(); page.on("pageerror", lambda e: errores.append(str(e)))
+            page.goto(base + "/estudiantes.html?perfil=1")
+            expect(page.locator("[data-pf-envivo]")).to_be_visible(timeout=5000)
+            expect(page.locator("[data-pf-envivo]")).to_have_count(0, timeout=20000)
+            ctx.close()
+
             assert not errores, errores
             nav.close()
     finally:

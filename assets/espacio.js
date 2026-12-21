@@ -187,7 +187,10 @@
     if (!(quienes || []).length) throw new Error('sin-estudiantes');
     const c = { inicio: +inicio, zona: String(zona || '').slice(0, 60) || 'UTC', tablero: String(tablero || '').slice(0, 80), estudiantes: mapa(quienes) };
     if (grupo) c.grupo = grupo;
-    for (const k of ['sala', 'hecha']) if (antes && antes[k] != null) c[k] = antes[k];
+    if (antes && antes.hecha != null) c.hecha = antes.hecha;
+    /* Auditoría integral §7.1: la sala se abrió para un tablero. Si la clase cambia de tablero, la sala anterior se suelta
+       (si no, «Entrar a la clase» llevaría al estudiante al tablero nuevo con la sala del viejo); al abrir se crea otra. */
+    if (antes && antes.sala != null && antes.tablero === c.tablero) c.sala = antes.sala;
     await f.db.ref('clases/' + uid + '/' + id).set(c);
     const salieron = lista(antes && antes.estudiantes).filter(e => !quienes.includes(e));
     for (const e of quienes) await f.db.ref('clasesDe/' + e + '/' + uid + '/' + id).set(true);
@@ -514,7 +517,11 @@
         const c = await leerE(f, 'clases/' + p.uid + '/' + id).catch(oNulo);
         if (!c) return;
         const x = Object.assign(deClase(id, c), { profe: p.uid, nombreProfe: p.nombre });
-        if (c.sala) x.salaAbierta = await salaAbierta(f, c.sala);
+        if (c.sala) {
+          x.salaAbierta = await salaAbierta(f, c.sala);
+          /* cuándo vence, para que el perfil la quite a su hora aunque la pestaña siga abierta (auditoría integral §8.3) */
+          if (x.salaAbierta) x.salaVence = window.LA_FB.sala.vence(await leerE(f, 'salas/' + c.sala + '/creada', 8000).catch(() => null));
+        }
         l.push(x);
       }));
     }));

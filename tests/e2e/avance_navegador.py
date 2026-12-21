@@ -136,8 +136,14 @@ def main() -> int:
             # 2 · con ?con= se guarda lo que lleva, con la clase de hoy en su historial
             ctx, page, errores = abrir(b, base, "?con=est1")
             expect(page.locator("[data-la-estudiantes]")).to_contain_text("Valentina Ríos")
+            # auditoría integral §7.2: abrir el tablero deja la clase «en curso»; no cuenta como hecha hasta que se trabaja en él
+            esperar(lambda: (tn.api(base, "arbol").get("clasesDe") or {}).get("est1"), "la clase de hoy queda apuntada al abrir")
+            time.sleep(1.5)
+            clases_ = lambda: list((tn.api(base, "arbol").get("clases") or {}).get("profe1", {}).values())
+            assert len(clases_()) == 1 and "hecha" not in clases_()[0], clases_()
             page.click("#sig"); page.click("#sig")
             esperar(lambda: pantalla_guardada(base) == 2, "se guarda la pantalla 2")
+            esperar(lambda: clases_()[0].get("hecha") is True, "al trabajar en el tablero la clase pasa a hecha")
             t = avance(base)["est1"][TABLERO]
             assert t["titulo"] == "Mucho gusto" and isinstance(t["t"], (int, float)) and set(t) == {"t", "titulo", "paso", "de"}, t
             assert t["paso"] == 3 and t["de"] == 8, t   # pantalla 2 (desde 0) de las 8 del índice

@@ -184,6 +184,20 @@ test('guardarClase de grupo copia sus estudiantes en ese momento', async () => {
   assert.deepEqual(fb.leer('clases/profe1/' + id + '/estudiantes'), { est1: true, est2: true }, 'cambiar el grupo después no cambia la clase');
 });
 
+test('guardarClase · al cambiar de tablero suelta la sala anterior; con el mismo tablero la conserva (auditoría integral §7.1)', async () => {
+  const fb = conAlumnos();
+  const E = cargarEspacio(fb, PROFE);
+  const id = await E.guardarClase(null, clase({ estudiantes: ['est1'] }));
+  const antes = fb.leer('clases/profe1/' + id);
+  fb.arbol.clases.profe1[id].sala = 'salavieja01';
+  await E.guardarClase(id, clase({ estudiantes: ['est1'], inicio: INICIO + 60000 }));
+  assert.equal(fb.leer('clases/profe1/' + id).sala, 'salavieja01', 'mismo tablero: la sala sigue');
+  await E.guardarClase(id, clase({ estudiantes: ['est1'], tablero: antes.tablero === 'a2-en-el-medico' ? 'a1-en-el-cafe' : 'a2-en-el-medico' }));
+  const c = fb.leer('clases/profe1/' + id);
+  assert.equal(c.sala, undefined, 'otro tablero: la sala anterior ya no queda unida a la clase');
+  assert.equal(fb.leer(`clasesDe/est1/profe1/${id}`), true);
+});
+
 test('guardarClase escribe y limpia clasesDe', async () => {
   const fb = conAlumnos();
   const E = cargarEspacio(fb, PROFE);

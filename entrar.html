@@ -49,6 +49,9 @@
 [data-estado-linea] { overflow-wrap: anywhere; }
 [data-modo] { display: none; }
 [data-modo].on { display: grid; }
+/* sin JavaScript no hay nada que esperar: se ve el formulario */
+html:not(.js) [data-modo="entrar"] { display: grid; }
+html:not(.js) [data-espera] { display: none !important; }
 @media (max-width: 1023px) { .login__panel { grid-column: 1 / span 8; } .pila { display: none; } }
 @media (max-width: 639px) { .login { padding-top: calc(var(--nav) + 32px); align-items: start; } .login__panel { grid-column: 1 / -1; } }
 </style>
@@ -80,6 +83,11 @@
   <div class="wrap">
     <div class="login__panel">
 
+      <!-- Estado neutro (auditoría integral §6.2): nada se muestra hasta saber si hay sesión; así no aparece un instante
+           el formulario del profe antes del selector, ni un estudiante puede pulsarlo por accidente -->
+      <p class="cargando" data-espera role="status" style="min-height:260px !important" data-i18n="cat.comprobando">Comprobando tu acceso…</p>
+      <p class="form__status" data-tone="error" role="status" data-espera-aviso hidden data-i18n="entrar.sin_comprobar">No pudimos comprobar si ya tenías la sesión abierta. Puedes entrar de todos modos.</p>
+
       <!-- 0 · ¿profe o estudiante? (auditoría de acceso 4.1). Se ve al llegar sin destino; con sesión abierta, cada uno va a su espacio -->
       <div data-modo="rol" style="gap:28px">
         <div style="display:grid;gap:16px">
@@ -94,7 +102,7 @@
       </div>
 
       <!-- 1 · entrar -->
-      <div data-modo="entrar" class="on" style="gap:28px">
+      <div data-modo="entrar" style="gap:28px">
         <div style="display:grid;gap:16px">
           <h1 data-i18n="entrar.titulo" data-escribir>Entrar al catálogo de tableros</h1>
           <p class="lead" data-i18n="entrar.lead" data-escribir data-escribir-espera="600" data-escribir-vel="14">Elige un tablero y empieza tu clase.</p>
@@ -252,6 +260,7 @@
 
   const modos = [...document.querySelectorAll('[data-modo]')];
   const ir = (m, foco = true) => {
+    document.querySelector('[data-espera]').hidden = true;
     modos.forEach(x => x.classList.toggle('on', x.dataset.modo === m));
     const crear = m === 'crear';
     if (crear !== (location.hash === '#crear')) history.replaceState(null, '', location.pathname + location.search + (crear ? '#crear' : ''));
@@ -266,9 +275,15 @@
     if (b.dataset.ir === 'clave') { const c = document.getElementById('c-correo'); c.value = c.value || document.getElementById('e-correo').value.trim(); }
     ir(b.dataset.ir);
   }));
-  if (location.hash === '#crear') ir('crear', false);
-  /* Sin destino (ni volver, ni motivo, ni #crear, ni ?rol=profe): primero se elige profe o estudiante */
-  else if (!q.get('volver') && !q.get('motivo') && q.get('rol') !== 'profe') ir('rol', false);
+  /* La primera pantalla se decide ya, pero se muestra cuando se sabe si hay sesión (abajo): #crear, el selector de
+     profe o estudiante si no hay destino (ni volver, ni motivo, ni ?rol=profe) o el formulario del profe. */
+  const inicial = location.hash === '#crear' ? 'crear' : !q.get('volver') && !q.get('motivo') && q.get('rol') !== 'profe' ? 'rol' : 'entrar';
+  let resuelto = false;
+  const abrirInicial = fallo => {
+    if (resuelto) return; resuelto = true;
+    if (!modos.some(x => x.classList.contains('on'))) ir(inicial, false);
+    document.querySelector('[data-espera-aviso]').hidden = !fallo;
+  };
   document.querySelector('[data-rol="profe"]').addEventListener('click', () => ir('entrar'));
   addEventListener('hashchange', () => ir(location.hash === '#crear' ? 'crear' : 'entrar'));
 
@@ -315,7 +330,10 @@
     return p;
   }
   /* ¿Ya hay una sesión abierta? Cada uno va a su espacio */
-  LA.estado().then(({ perfil }) => antes(perfil)).then(mostrar).catch(() => {});
+  LA.estado().then(({ perfil }) => antes(perfil)).then(p => { if (!mostrar(p)) abrirInicial(false); else resuelto = true; })
+    .catch(e => { console.warn(e); abrirInicial(true); });
+  /* Si la comprobación tarda (red lenta), no se deja la página en espera: se abre la primera pantalla */
+  setTimeout(() => abrirInicial(false), 4000);
 
   const fe = document.getElementById('f-entrar');
   fe.addEventListener('submit', async e => {

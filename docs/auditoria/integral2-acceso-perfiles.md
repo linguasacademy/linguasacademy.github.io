@@ -1,0 +1,20 @@
+# Nueva auditoría integral (21-dic-2026, versión 373374f) · acceso, clases y perfil del estudiante
+
+Parte de este hilo: §6.2, §7.1, §7.2, §8.2 y §8.3. Sin funciones nuevas ni controles nuevos para el profesor.
+
+Etiquetas: **A** = prueba automatizada (Chromium sin interfaz, emulador con las reglas reales), **S** = simulación, **Prod** = comprobado en la página publicada, **P** = equipo físico. **Nada se comprobó en equipos físicos.**
+
+| Punto | Causa | Solución | Prueba de regresión | Evidencia |
+|---|---|---|---|---|
+| §6.2 formulario del profe visible un instante | `entrar.html` nacía con el formulario activo y después decidía qué mostrar. | La página nace en estado neutro («Comprobando tu acceso…»). Cuando se sabe si hay sesión se muestra el selector, el formulario o se va al espacio de cada uno. Si la comprobación falla, se abre la primera pantalla con un aviso; si tarda más de 4 s, se abre igual. Sin JavaScript se ve el formulario. | `entrar_google_navegador`: anota en cada cuadro qué pantallas se ven durante la carga; solo «rol» (es/en/pt, 390 y 1366). | A |
+| §7.1 sala unida al tablero anterior | `guardarClase()` copiaba siempre `sala` al editar. | La sala solo se conserva si el tablero no cambió; si cambió, la clase queda sin sala y al abrirla se crea otra. | `espacio.test.mjs` «al cambiar de tablero suelta la sala anterior». | A. Nota: hoy el panel no tiene pantalla para editar clases programadas (no hay agenda); el arreglo protege la función y los datos existentes. |
+| §7.2 clase abierta = clase hecha | `abrir.js` escribía `hecha: true` al abrir el tablero con un estudiante. | Al abrir, la clase queda **en curso** (con inicio, sin `hecha`). Pasa a **hecha** sola cuando en el tablero se trabaja con ese estudiante (primer avance guardado después de abrir: pasar de página o responder). Abrir para mirar y cerrar no cuenta en historial, «clases tomadas» ni temas presentados. Sin botones nuevos y sin cambiar las reglas. | `avance_navegador` paso 2: tras abrir no hay `hecha`; tras avanzar, `hecha: true`. | A |
+| §7.2 estados | — | Con lo que ya existe: Preparada = tablero asignado en la ficha; En curso = clase abierta sin `hecha`; Finalizada = `hecha`; Cancelada = abierta y nunca trabajada (no cuenta). «Programada» necesita una agenda, que no existe: **decisión de Arley**, no se creó. | — | — |
+| §8.2 el perfil se reconstruía entero | `ponerAlDia` vaciaba `main` y pintaba todo. | La vista nueva se arma aparte y se compara nodo por nodo con la que está en pantalla: solo se reemplaza la tarjeta, fila o cifra distinta. Lo igual no se toca: conserva el foco, los desplegables abiertos y su lugar. | `acceso_navegador`: una fila marcada y con el foco sigue siendo el mismo nodo y conserva el foco tras dos cambios; lo armado por partes es igual a lo recién cargado. | A |
+| §8.3 actualización ignorada | Si llegaba un cambio durante una lectura, se descartaba. | Se anota y, al terminar, se comprueba una vez más. | `acceso_navegador`: dos cambios seguidos (corrección y tarea nueva); se ven los dos. | A |
+| §8.3 solo 20 tareas escuchadas | Se escuchaban las 20 primeras entregas sin corrección. | Se escuchan todas las entregas (tope de 300), con corrección o sin ella; la firma de cambios incluye la corrección entera. | `acceso_navegador`: estudiante con 50 actividades, 46 entregas, 40 correcciones y dos profes; se edita la corrección n.º 35 y aparece sin recargar. | A |
+| §8.3 sala que vence con la pestaña abierta | Nada cambia en la base cuando pasan las 12 h. | El perfil conoce la hora de vencimiento y vuelve a leer a esa hora. | `acceso_navegador`: sala a 6 s de vencer; «Entrar a la clase» se quita sola. | A |
+
+Regresión que sigue pasando: node (212), verificar.py, entrar ×5, espacio, AUD6 (22), continuidad, clase completa, sala de ensayo, enlace, tareas, sala con diez estudiantes, avance.
+
+Pendiente en equipo físico: Safari de Mac, iPad y Android (entrar, perfil abierto durante una clase real, VoiceOver sobre el perfil que se actualiza).

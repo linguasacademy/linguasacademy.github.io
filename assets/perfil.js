@@ -816,11 +816,12 @@
      archiva una tarea (tareasDe, tareasPara) o publica una corrección (tareas/<cod>/comentario), y vuelve a leer al volver a
      la pestaña. Solo se repinta si algo cambió de verdad, sin mover el foco ni la altura de la página, y nunca mientras el
      estudiante escribe o hace el repaso (queda pendiente para cuando termine). Si la lectura falla, se conserva lo que se ve. */
-  let firma = '', oyentes = [], pendienteAlDia = false, temporizadorAlDia = null, alDiaEnCurso = false;
+  let firma = '', oyentes = [], pendienteAlDia = false, temporizadorAlDia = null, alDiaEnCurso = false, otraVez = false, relojSala = null;
   const firmaDe = p => JSON.stringify([p.nombre, (p.profes || []).map(x => x.uid + x.ficha),
     (p.agenda || []).map(c => [c.id, c.tablero, c.inicio, c.hecha, c.sala, c.salaAbierta]),
-    (p.tareas || []).map(x => [x.tarea, x.entregada, x.comentario ? x.comentario.fecha || 1 : 0, x.aciertos])]);
-  function soltarOyentes() { oyentes.forEach(off => { try { off(); } catch (e) {} }); oyentes = []; }
+    /* la corrección entera: una corrección vieja que el profe edita también cuenta como cambio (§8.3) */
+    (p.tareas || []).map(x => [x.tarea, x.entregada, x.comentario || 0, x.aciertos, x.total])]);
+  function soltarOyentes() { oyentes.forEach(off => { try { off(); } catch (e) {} }); oyentes = []; clearTimeout(relojSala); relojSala = null; }
   async function vigilar(uid, p) {
     soltarOyentes();
     let F; try { F = await W.LA.app(); } catch (e) { return; }
@@ -839,12 +840,60 @@
     const ahora = Date.now();
     (p.agenda || []).filter(c => c.profe && c.id && (c.salaAbierta || Math.abs(ahora - (c.inicio || 0)) < 12 * 3600 * 1000))
       .forEach(c => { oir('clases/' + c.profe + '/' + c.id + '/sala'); if (c.sala) oir('salas/' + c.sala + '/cerrada'); });
-    (p.tareas || []).filter(x => x.entregada && !x.comentario).slice(0, 20).forEach(x => oir('tareas/' + x.tarea + '/comentario'));
+    /* Todas las entregas, con corrección o sin ella (antes solo las 20 primeras sin corregir): así llega la corrección
+       de cualquier tarea y también la que el profe edita después. El tope solo protege de un historial desmedido. */
+    (p.tareas || []).filter(x => x.entregada).slice(0, 300).forEach(x => oir('tareas/' + x.tarea + '/comentario'));
+    /* Una sala vence a las 12 h sin que nada cambie en la base: a esa hora se vuelve a leer (pestaña abierta mucho tiempo) */
+    const vence = (p.agenda || []).filter(c => c.salaAbierta && c.salaVence).map(c => c.salaVence).sort((a, b) => a - b)[0];
+    if (vence) relojSala = setTimeout(alDia, Math.min(Math.max(vence - Date.now(), 0) + 1500, 2147000000));
+  }
+  /* ---------- Auditoría integral §8.2: se cambia solo lo que cambió ----------
+     La vista nueva se arma aparte y se compara con la que está en pantalla, nodo por nodo: lo que quedó igual no se toca
+     (conserva el foco, los desplegables abiertos y su lugar); solo se reemplaza la tarjeta, la fila o la cifra distinta. */
+  const claveNodo = e => e.nodeType !== 1 ? '#' + e.nodeType : e.tagName + '|' +
+    [...e.attributes].filter(a => /^data-pf-|^data-en|^data-perfil/.test(a.name)).map(a => a.name + '=' + a.value).join(',') + '|' + (e.getAttribute('class') || '');
+  const conTexto = e => [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim());
+  function parchar(viejo, nuevo, prof) {
+    if (viejo.isEqualNode(nuevo)) return viejo;
+    if (prof <= 0 || viejo.nodeType !== 1 || nuevo.nodeType !== 1 || viejo.tagName !== nuevo.tagName || claveNodo(viejo) !== claveNodo(nuevo) ||
+        !viejo.firstElementChild || !nuevo.firstElementChild || conTexto(viejo) || conTexto(nuevo)) { viejo.replaceWith(nuevo); return nuevo; }
+    /* atributos (menos «open»: el desplegable queda como lo dejó el estudiante) */
+    [...viejo.attributes].forEach(a => { if (a.name !== 'open' && !nuevo.hasAttribute(a.name)) viejo.removeAttribute(a.name); });
+    [...nuevo.attributes].forEach(a => { if (a.name !== 'open' && viejo.getAttribute(a.name) !== a.value) viejo.setAttribute(a.name, a.value); });
+    const libres = [...viejo.children];
+    let cursor = viejo.firstElementChild;
+    [...nuevo.children].forEach(n => {
+      const k = claveNodo(n), i = libres.findIndex(v => claveNodo(v) === k);
+      if (i < 0) { viejo.insertBefore(n, cursor); return; }
+      const v = libres.splice(i, 1)[0];
+      /* un nodo que sigue más adelante se deja donde está (moverlo le quitaría el foco): lo que hay antes de él
+         se reubica o se quita después. Solo se mueve el que quedó atrás. */
+      const adelante = cursor && (cursor === v || (cursor.compareDocumentPosition(v) & 4));
+      const queda = parchar(v, n, prof - 1);
+      if (!adelante) viejo.insertBefore(queda, cursor);
+      else cursor = queda.nextElementSibling;
+    });
+    libres.forEach(v => v.remove());
+    return viejo;
+  }
+  function repintarPorPartes(p) {
+    const real = main, aparte = D.createElement('div');
+    const pintar = () => vistaPerfil(p);
+    main = aparte;
+    try { pintar(); } finally { main = real; }
+    pintarVista = pintar;
+    const viejo = real.querySelector(':scope > [data-perfil]'), nuevo = aparte.querySelector(':scope > [data-perfil]');
+    if (!viejo || !nuevo || real.children.length !== 1 || aparte.children.length !== 1 ||
+        viejo.getAttribute('data-pf-vista') !== nuevo.getAttribute('data-pf-vista')) { real.textContent = ''; real.append(...aparte.childNodes); return false; }
+    parchar(viejo, nuevo, 8);
+    return true;
   }
   function alDia() { clearTimeout(temporizadorAlDia); temporizadorAlDia = setTimeout(ponerAlDia, 700); }
   const escribiendo = () => { const a = D.activeElement; return !!(a && main && main.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
   async function ponerAlDia() {
-    if (!activo || !main || alDiaEnCurso) return;
+    if (!activo || !main) return;
+    /* §8.3: un cambio que llega mientras se lee no se pierde: al terminar se comprueba una vez más */
+    if (alDiaEnCurso) { otraVez = true; return; }
     if (D.visibilityState === 'hidden' || escribiendo() || vista === 'repaso') { pendienteAlDia = true; return; }
     pendienteAlDia = false; alDiaEnCurso = true;
     try {
@@ -857,13 +906,13 @@
       if (f === firma || !activo || escribiendo() || vista === 'repaso') return;
       firma = f;
       const y = W.scrollY, enMain = main.contains(D.activeElement);
-      pintarVista = () => vistaPerfil(p);
-      main.textContent = ''; pintarVista();
+      repintarPorPartes(p);
       W.scrollTo(0, y);
-      if (enMain) { const t1 = main.querySelector('h1'); if (t1) { t1.tabIndex = -1; t1.focus({ preventScroll: true }); } }
+      /* el foco solo se mueve si lo que lo tenía ya no existe */
+      if (enMain && !main.contains(D.activeElement)) { const t1 = main.querySelector('h1'); if (t1) { t1.tabIndex = -1; t1.focus({ preventScroll: true }); } }
       vigilar(u.uid, p);
     } catch (e) { console.warn(e); }
-    finally { alDiaEnCurso = false; }
+    finally { alDiaEnCurso = false; if (otraVez) { otraVez = false; alDia(); } }
   }
   D.addEventListener('visibilitychange', () => { if (D.visibilityState === 'visible' && firma) alDia(); });
   D.addEventListener('focusout', () => { if (pendienteAlDia) setTimeout(() => { if (pendienteAlDia && !escribiendo()) alDia(); }, 300); });

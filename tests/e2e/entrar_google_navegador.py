@@ -178,8 +178,15 @@ def main() -> int:
             for lengua, ancho, alto in (("es", 390, 844), ("en", 1366, 800), ("pt", 390, 844)):
                 ctx = contexto(nav, base, None, ancho, alto)
                 page = ctx.new_page(); page.on("pageerror", lambda e: errores.append(str(e)))
+                # auditoría integral §6.2: el formulario del profe no se ve NUNCA durante la carga (se anota cada cuadro)
+                page.add_init_script("""window.__vistos = new Set(); (function mira() {
+                    document.querySelectorAll('[data-modo]').forEach(function (m) { if (getComputedStyle(m).display !== 'none') window.__vistos.add(m.dataset.modo); });
+                    requestAnimationFrame(mira); })();""")
                 page.goto(base + "/entrar.html" + ("" if lengua == "es" else "?lang=" + lengua))
                 rol = page.locator('[data-modo="rol"]')
+                expect(rol).to_be_visible()
+                page.wait_for_timeout(300)
+                assert page.evaluate("[...window.__vistos]") == ["rol"], page.evaluate("[...window.__vistos]")
                 expect(rol).to_be_visible()
                 expect(page.locator('[data-modo="entrar"]')).to_be_hidden()
                 assert page.locator('a[data-rol="estudiante"]').get_attribute("href").startswith("estudiantes.html?perfil=1")
