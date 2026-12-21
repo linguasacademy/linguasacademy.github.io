@@ -358,7 +358,7 @@ function rAventura(root,cfg){
   window.addEventListener('keyup',e=>{const a=TECLA[e.key];if(a&&a!=='-'&&K[a]){K[a]=false;miTecla=performance.now()}},OPC);
   window.addEventListener('blur',()=>{K.L=K.R=K.U=false},{signal:sig});
   $$('.av-t',root).forEach(b=>{const a=b.dataset.a;
-    b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture&&b.setPointerCapture(e.pointerId);b.classList.add('on');if(S.fase==='inicio'){pulsa($('.av-jugar',iniE));return}if(S.fase==='juego'&&S.reto==null)pulsar(a,true)});
+    b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');if(S.fase==='inicio'){pulsa($('.av-jugar',iniE));return}if(S.fase==='juego'&&S.reto==null)pulsar(a,true)});
     const off_=()=>{b.classList.remove('on');if(K[a]){K[a]=false;miTecla=performance.now()}};b.addEventListener('pointerup',off_);b.addEventListener('pointercancel',off_);b.addEventListener('lostpointercapture',off_)});
 
   /* ---------------- física (paso fijo de 1/120 s) ----------------
@@ -423,8 +423,10 @@ function rAventura(root,cfg){
   function medir(){reservaAlbum();const w=escE.clientWidth;if(!w){dW=0;return false}let cap=Math.max(260,innerHeight*.62);
     /* dentro del libro: usa el alto libre de la página */
     if(root.hasAttribute('data-lino')&&root.clientHeight){let n=escE;while(n.parentElement&&n.parentElement!==root)n=n.parentElement;const otros=[...root.children].filter(c=>c!==n).reduce((a,c)=>a+c.offsetHeight,0);const gap=parseFloat(getComputedStyle(root).rowGap)||0;cap=Math.max(260,root.clientHeight-otros-gap*(root.children.length-1)-(n.offsetHeight-escE.offsetHeight))}
-    const h=Math.round(Math.min(w*(w<600?.95:9/16),cap));
-    dpr=Math.min(2,devicePixelRatio||1);if(w!==dW||h!==dH){dW=w;dH=h;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+'px'}TS=dH/(w<600?7.5:8.5);return true}
+    let h=Math.round(Math.min(w*(w<600?.95:9/16),cap));
+    /* tablet: con las páginas una debajo de otra el libro no limita el alto; si la página bajaría, el lienzo cede ese sobrante */
+    if(root.hasAttribute('data-lino')){cv.style.height=h+'px';const sob=document.documentElement.scrollHeight-innerHeight;if(sob>0)h=Math.max(220,h-sob)}
+    dpr=Math.min(2,devicePixelRatio||1);cv.style.height=h+'px';if(w!==dW||h!==dH){dW=w;dH=h;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}TS=dH/(w<600?7.5:8.5);return true}
   if(typeof ResizeObserver==='function'){ro=new ResizeObserver(()=>{if(vivo_)medir()});ro.observe(root);ro.observe(albE)}else window.addEventListener('resize',medir,{signal:sig});
   const rr=(x,y,w,h,r)=>{cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)};
   const fuente=(px,peso=600)=>`${peso} ${px}px Arial,Helvetica,sans-serif`;

@@ -382,6 +382,72 @@ def solo(browser, base, nombre, ancho=1366, alto=650):
     ctx.close()
 
 
+TOQUE = """([a, id, tipo]) => { const b = document.querySelector('.doble.activa [data-lino] .av-t[data-a="' + a + '"]');
+  const r = b.getBoundingClientRect();
+  b.dispatchEvent(new PointerEvent(tipo, { pointerId: id, pointerType: 'touch', isPrimary: id === 1, bubbles: true, cancelable: true,
+    clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 })); }"""
+
+
+def tableta(browser, base):
+    """Tablet: botones táctiles visibles, dos dedos a la vez (correr + saltar), girar la tablet a mitad de partida
+    y cambiar de lengua a mitad de partida sin perder lo recogido."""
+    semilla(base)
+    for (w, h) in ((1024, 768), (768, 1024), (1180, 820)):
+        nombre = f"tablet{w}x{h}"
+        ctx = tn.contexto(browser, base, usuario=tn.PROFE, ancho=w, alto=h, movil=True)
+        ctx.route(re.compile(r".*/t/[a-z0-9-]+\.bin(\?.*)?$"), lambda r: r.fulfill(status=200, content_type="application/octet-stream", body=binario()))
+        ctx.add_init_script(OYENTES)
+        ctx.set_default_timeout(20000)
+        page = ctx.new_page()
+        errores = []
+        page.on("pageerror", lambda e: errores.append(str(e)))
+        page.goto(f"{base}/{TABLERO}.html")
+        al_juego(page)
+        if not page.evaluate("matchMedia('(pointer: coarse)').matches"):
+            falla(f"{nombre}: el navegador no se ve como táctil (la prueba no vale)")
+        estable(page, nombre)
+        tact = page.evaluate(f"(() => {{ const t = {R}.querySelector('.av-tactil'); return t && getComputedStyle(t).display !== 'none' && t.getBoundingClientRect().height > 30; }})()")
+        CIFRAS[nombre + ".botones_tactiles"] = tact
+        if not tact:
+            falla(f"{nombre}: no se ven los botones táctiles")
+        # dos dedos: uno mantiene «derecha» y el otro toca «saltar»
+        x0 = page.evaluate(f"{R}._av.P.x")
+        page.evaluate(TOQUE, ["R", 1, "pointerdown"])
+        page.wait_for_timeout(300)
+        y_suelo = page.evaluate(f"{R}._av.P.y")
+        page.evaluate(TOQUE, ["U", 2, "pointerdown"])
+        page.wait_for_timeout(180)
+        sube = page.evaluate(f"{R}._av.P.y") < y_suelo - 0.3
+        page.evaluate(TOQUE, ["U", 2, "pointerup"])
+        page.wait_for_timeout(500)
+        page.evaluate(TOQUE, ["R", 1, "pointerup"])
+        page.wait_for_timeout(300)
+        k = page.evaluate(f"{R}._av.K")
+        avanzo = page.evaluate(f"{R}._av.P.x") - x0
+        CIFRAS[nombre + ".dos_dedos"] = {"avanza": round(avanzo, 2), "salta": sube, "teclas_sueltas": not (k["L"] or k["R"] or k["U"])}
+        if avanzo < 1 or not sube or k["L"] or k["R"] or k["U"]:
+            falla(f"{nombre}: con dos dedos (correr y saltar) no funciona bien {CIFRAS[nombre + '.dos_dedos']}")
+        # girar la tablet a mitad de partida
+        antes = page.evaluate(f"(() => {{ const a = {R}._av; return {{ fase: a.S.fase, pal: a.S.tomadas.size, x: a.P.x }}; }})()")
+        page.set_viewport_size({"width": h, "height": w})
+        page.wait_for_timeout(600)
+        tras = page.evaluate(f"(() => {{ const a = {R}._av; return {{ fase: a.S.fase, pal: a.S.tomadas.size, x: a.P.x }}; }})()")
+        r = page.evaluate(RECTS)
+        CIFRAS[nombre + ".girar"] = {"antes": antes, "despues": tras, "lienzo": r["cv"], "baja": r["scroll"]}
+        if tras["fase"] != antes["fase"] or tras["pal"] != antes["pal"] or abs(tras["x"] - antes["x"]) > 0.5 or not r["cv"] or r["cv"][3] < 150:
+            falla(f"{nombre}: al girar la tablet el juego perdió su estado o el lienzo quedó mal {CIFRAS[nombre + '.girar']}")
+        # cambiar de lengua a mitad de partida: no se pierde lo recogido
+        page.locator('#lenguas button[data-l="en"]').click()
+        page.wait_for_timeout(500)
+        tras_l = page.evaluate(f"(() => {{ const a = {R}._av; return a ? {{ fase: a.S.fase, pal: a.S.tomadas.size, x: a.P.x }} : null; }})()")
+        CIFRAS[nombre + ".cambiar_lengua"] = tras_l
+        if not tras_l or tras_l["fase"] != tras["fase"] or tras_l["pal"] != tras["pal"]:
+            falla(f"{nombre}: al cambiar de lengua a mitad de partida se perdió la partida {tras_l}")
+        if errores:
+            falla(f"{nombre}: errores de JavaScript {errores[:3]}")
+        ctx.close()
+
+
 def reducido(browser, base):
     """Con «reducir movimiento» Lino no respira, no parpadea ni salta de alegría: quieto, el lienzo no cambia.
     Sin esa preferencia sí cambia (respira), así que la prueba distingue los dos casos."""
@@ -423,6 +489,8 @@ def main():
                 print(f"· solo {w}×{h}")
                 solo(browser, base, f"{w}x{h}", w, h)
             if "--solo-sala" not in ARGS:
+                print("· tablet")
+                tableta(browser, base)
                 print("· reducir movimiento")
                 reducido(browser, base)
             if "--sin-sala" not in ARGS:
