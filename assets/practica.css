@@ -988,3 +988,51 @@ body.pr-v2 .pr-cru__pista .pr-cru__num { width: 22px; min-width: 22px; height: 2
 .pr-pendiente .pr-grab .pb, .pr-pendiente > .pb { margin: 0; }
 .pr-pendiente .pr-grab > .pr-mini { display: none; }
 .pr-pendiente .pr-grab__nota:empty { display: none; }
+
+/* Celular (Arley 21-dic-2026: «debo bajar para darle al botón de siguiente todo el tiempo… la letra es bastante
+   grande»). En pantallas angostas: una sola letra de 16 px (18 px la frase del ítem, 17 px la consigna), menos aire
+   arriba, y la barra de botones pegada abajo de la pantalla: «Verificar» y «Siguiente» siempre a la vista. */
+@media (max-width: 559px) {
+  body.pr-v2 .pr-main { padding-top: calc(var(--nav) + 6px); padding-bottom: 0; }
+  body.pr-libro.pr-v2 .pr-practica { padding: 10px 14px 0; border-bottom-width: 0; box-shadow: none; }
+  body.pr-v2 .pr-practica .pr-pcab { gap: 6px; margin-bottom: 10px; }
+  body.pr-v2 .pr-practica .pr-fase { gap: 8px; }
+  body.pr-v2 .pr-practica .pr-fase__cab { gap: 10px; }
+  body.pr-v2 .pr-practica .pr-num { width: 26px; height: 26px; font-size: 15px; }
+  body.pr-v2 .pr-practica .pr-consigna.pr-consigna--h { font: bold 17px/1.3 Arial, Helvetica, sans-serif; }
+  body.pr-v2 .pr-practica .pr-contador { font-size: 15px; }
+  body.pr-v2 .pr-practica { --pl-item: 18px; --pl-apoyo: 16px; --pl-rotulo: 15px; }
+  body.pr-v2 .pr-practica .pr-frase { font-size: 18px; }
+  body.pr-v2 .pr-practica .pr-frase--l1 { font-size: 16px; }
+  body.pr-v2 .pr-practica .pr-item { gap: 12px; padding-top: 4px; }
+  body.pr-v2 .pr-practica .pr-op { min-height: 44px; font-size: 16px; padding: 8px 14px; }
+  body.pr-v2 .pr-practica .pr-ops { gap: 8px; }
+  body.pr-v2 .pr-practica .pr-ficha, body.pr-v2 .pr-practica .pr-chip, body.pr-v2 .pr-practica .pr-par { min-height: 40px; font-size: 16px; padding: 6px 12px; }
+  body.pr-v2 .pr-practica .pr-parejas, body.pr-v2 .pr-practica .pr-parejas__col { gap: 8px; }
+  body.pr-v2 .pr-practica .pr-campo, body.pr-v2 .pr-practica .pr-campo--linea { font-size: 16px; padding: 10px 12px; }
+  body.pr-v2 .pr-practica .pr-chat { gap: 8px; }
+  body.pr-v2 .pr-practica .pr-chat__globo { font-size: 16px; padding: 8px 12px; }
+  body.pr-v2 .pr-practica .pr-chat__quien { height: 32px; min-width: 32px; padding: 0 10px; font-size: 15px; }
+  body.pr-v2 .pr-practica .pr-fase > .pr-fb { min-height: 58px; margin-top: 4px; scroll-margin-bottom: 84px; }
+  /* la barra queda pegada abajo mientras se baja; nada se mueve al aparecer un botón */
+  body.pr-v2 .pr-practica > .pr-fase[data-tipo] > .pr-acciones,
+  body.pr-v2 .pr-practica > .pr-reto > .pr-acciones {
+    position: sticky; bottom: 0; z-index: 6; margin: 0 -14px; min-height: 68px; box-sizing: border-box;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); background: #fff;
+    border-top: 2px solid #e6e6e6; box-shadow: 0 -8px 14px -12px rgba(0,0,0,.35);
+    flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 8px;
+  }
+  body.pr-v2 .pr-practica > .pr-fase[data-tipo] > .pr-acciones .pb, body.pr-v2 .pr-practica > .pr-reto > .pr-acciones .pb { min-height: 46px; padding: 0 16px; }
+  body.pr-v2 .pr-practica > .pr-fase[data-tipo] > .pr-acciones .pb--main, body.pr-v2 .pr-practica > .pr-reto > .pr-acciones .pb--main { flex: 1 1 auto; order: 3; }
+  body.pr-v2 .pr-practica .pr-acciones .pr-pags { margin-right: auto; }
+  /* sin botones todavía (se responde tocando una opción): la barra no ocupa sitio */
+  body.pr-v2 .pr-practica .pr-fase > .pr-acciones--item:not(:has(> *)) { display: none; }
+  /* el ejercicio llena la pantalla: la barra queda abajo aunque el ejercicio sea corto, y el pie del sitio no
+     aparece mientras se practica */
+  body.pr-v2 .pr-practica:has(> .pr-fase[data-tipo]) { display: flex; flex-direction: column; min-height: calc(100dvh - var(--nav) - 6px); box-sizing: border-box; }
+  body.pr-v2 .pr-practica > .pr-fase[data-tipo] { flex: 1 0 auto; display: flex; flex-direction: column; }
+  body.pr-v2 .pr-practica > .pr-fase[data-tipo] > .pr-item { flex: 1 0 auto; }
+  body.pr-v2 .pr-practica > .pr-fase[data-tipo] > .pr-acciones { margin-top: auto; }
+  body.pr-v2:has(.pr-practica > .pr-fase[data-tipo]) .pr-pie,
+  body.pr-v2:has(.pr-practica > .pr-reto) .pr-pie { display: none; }
+}

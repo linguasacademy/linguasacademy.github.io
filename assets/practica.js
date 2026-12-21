@@ -18,7 +18,7 @@
   var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NOMBRE_RE = /^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$/;
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
-  var VERSION = '2026122190';
+  var VERSION = '2026122200';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
   var TAREA = (function () {
     try {
@@ -1376,7 +1376,13 @@
     if (fase.classList.contains('pr-lado')) return;
     /* celular (Arley 20-dic-2026: «algunos letreros tapan los ejercicios»): el aviso no flota; va en su hueco
        reservado entre el ejercicio y los botones (CSS), así no tapa nada ni empuja nada */
-    if (W.innerWidth < 560) { fase.classList.remove('pr-fase--fbflota'); fb.style.bottom = ''; fb.style.right = ''; return; }
+    if (W.innerWidth < 560) {
+      fase.classList.remove('pr-fase--fbflota'); fb.style.bottom = ''; fb.style.right = '';
+      /* la barra de botones va pegada abajo: si el aviso quedó detrás de ella, se sube lo justo para leerlo */
+      var r = fb.getBoundingClientRect(), barra = ac.getBoundingClientRect();
+      if (r.height && barra.height && r.bottom > barra.top && fb.scrollIntoView) fb.scrollIntoView({ block: 'nearest' });
+      return;
+    }
     fase.classList.add('pr-fase--fbflota');
     var pon = function () {
       if (W.innerWidth >= 560) {
