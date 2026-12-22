@@ -641,7 +641,7 @@
          otra, el título sube encima de la foto; en doble página, pasa a la esquina de la foto que esté libre. */
       var pg = z.parentElement, ban = pg && pg.querySelector(':scope > .banda');
       if (ban) {
-        pg.classList.remove('banda-arriba'); ban.classList.remove('b-abajo', 'b-der');
+        pg.classList.remove('banda-arriba'); ban.classList.remove('b-abajo', 'b-der', 'b-tope');
         var vivos = Array.prototype.filter.call(z.querySelectorAll('.pto'), function (b) { return b.style.display !== 'none'; });
         var otros = Array.prototype.filter.call(pg.children, function (e) { return e !== ban && e !== z && e.offsetWidth && getComputedStyle(e).position === 'absolute'; });
         var pisa = function () {
@@ -655,12 +655,13 @@
           var col = getComputedStyle(pg.parentElement).flexDirection.indexOf('column') === 0;
           if (col) pg.classList.add('banda-arriba');
           else {
-            var ok = [['b-abajo'], ['b-der'], ['b-abajo', 'b-der']].some(function (cs) {
-              ban.classList.remove('b-abajo', 'b-der'); cs.forEach(function (c) { ban.classList.add(c); }); return !pisa();
+            /* 22-dic: si ninguna esquina queda libre, el título se pega al borde de arriba (b-tope: 26 px más arriba) */
+            var ok = [['b-abajo'], ['b-der'], ['b-abajo', 'b-der'], ['b-tope'], ['b-tope', 'b-der']].some(function (cs) {
+              ban.classList.remove('b-abajo', 'b-der', 'b-tope'); cs.forEach(function (c) { ban.classList.add(c); }); return !pisa();
             });
             /* 22-dic: si ninguna esquina queda libre (foto angosta en tablet), el título va encima de la foto, como con las páginas apiladas */
             if (!ok) {
-              ban.classList.remove('b-abajo', 'b-der');
+              ban.classList.remove('b-abajo', 'b-der', 'b-tope');
               /* solo en tablet, donde la página que no quepa se apila (dosColumnas); en PC la foto no se recorta por esto */
               if (tabletH()) pg.classList.add('banda-arriba');
             }

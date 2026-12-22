@@ -235,6 +235,7 @@ body{background:#F2F7FC}
 .pag.banda-arriba>.banda{position:static;align-self:stretch}
 .banda.b-abajo{top:auto;bottom:26px}
 .banda.b-der{left:auto;right:0}
+.banda.b-tope{top:0}
 /* Palabras nuevas con foto a la izquierda (Arley, 22-dic-2026): la columna de ejercicios conserva su ancho (820 px);
    la foto real del tema ocupa lo que antes quedaba en blanco. Por debajo de 1200 px la foto se oculta y la página queda como antes. */
 .dpal.cf .fpal{flex:1 1 0;padding:0}

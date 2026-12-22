@@ -68,7 +68,7 @@ def portada(puntos):
 PISA = """() => { const s = document.querySelector('section.activa'), q = s.querySelector('.banda').getBoundingClientRect();
   const pisa = [...s.querySelectorAll('.pto')].filter(b => b.style.display !== 'none' && b.offsetWidth).filter(b => { const t = b.getBoundingClientRect();
     return Math.min(q.right, t.right) - Math.max(q.left, t.left) > 0 && Math.min(q.bottom, t.bottom) - Math.max(q.top, t.top) > 0; }).length;
-  return { apilar: document.documentElement.classList.contains('apilar'), pisa: pisa, arriba: s.querySelector('.pag').classList.contains('banda-arriba'), n: s.querySelectorAll('.pto').length, sw: document.scrollingElement.scrollWidth, ancho: innerWidth }; }"""
+  return { tope: s.querySelector('.banda').classList.contains('b-tope'), corta: s.querySelector('.pag').scrollHeight - s.querySelector('.pag').clientHeight, apilar: document.documentElement.classList.contains('apilar'), pisa: pisa, arriba: s.querySelector('.pag').classList.contains('banda-arriba'), n: s.querySelectorAll('.pto').length, sw: document.scrollingElement.scrollWidth, ancho: innerWidth }; }"""
 
 LARGAS = [("¿Cuánto", "las dos empanadas de la carta?"), ("El jugo de mora y el buñuelo", "siete mil pesos."), ("¿", "tres mil pesos?"), ("No, no", "así.")]
 CORTAS = [("¿Cuánto", "?"), ("Sí,", "."), ("No", "."), ("¿", "?")]
@@ -98,7 +98,9 @@ def main():
                 ctx.close()
             # portada: los círculos llenan las esquinas de la foto angosta de la tablet y el título no puede quedar debajo de uno
             for nombre, puntos, ancho, alto in (("esquinas ocupadas", [(40, 12), (44, 47), (40, 64), (62, 75), (69, 81), (34, 86), (46, 91)], 1024, 768),
-                                               ("una esquina libre", [(20, 14), (30, 20)], 1024, 768), ("una esquina libre", [(20, 14), (30, 20)], 1280, 585)):
+                                               ("una esquina libre", [(20, 14), (30, 20)], 1024, 768), ("una esquina libre", [(20, 14), (30, 20)], 1280, 585),
+                                               # PC, ventana baja, ninguna esquina libre: el título se pega al borde de arriba (b-tope) y la foto no se recorta
+                                               ("pegado arriba", [(33, 25), (57, 22), (50, 48), (78, 45), (22, 62), (21, 82), (92, 78)], 1280, 585)):
                 ctx = b.new_context(viewport={"width": ancho, "height": alto}, has_touch=ancho < 1100, locale="es-CO")
                 ctx.route("**/*", lambda r: r.abort() if not (r.request.url.startswith(base) or r.request.url.startswith("data:")) else r.continue_())
                 ctx.route("**/__portada.html", lambda r, _p=None, f=puntos: r.fulfill(status=200, content_type="text/html; charset=utf-8", body=portada(f)))
@@ -110,6 +112,10 @@ def main():
                 donde = f"portada, {nombre}, {ancho}×{alto}"
                 if "--ver" in sys.argv: print(donde, m)
                 assert m["n"] == len(puntos) and m["pisa"] == 0, f"{donde}: un círculo queda sobre el título"
+                if nombre == "pegado arriba":
+                    assert m["tope"] and not m["arriba"] and m["corta"] <= 2, f"{donde}: el título debía pegarse al borde de arriba sin recortar la foto ({m})"
+                else:
+                    assert not m["tope"], f"{donde}: el título no debía pegarse al borde"
                 if nombre == "una esquina libre":
                     assert not m["arriba"], f"{donde}: con una esquina libre el título debía quedarse sobre la foto"
                 assert m["sw"] <= m["ancho"] + 1, f"{donde}: desborde lateral"
