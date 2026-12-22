@@ -54,7 +54,10 @@ sv.HTML = """<!doctype html><html lang="es"><head><meta charset="utf-8"><title>E
 <button class="flecha" id="ant" aria-label="Anterior">‹</button>
 <section class="doble activa" data-n="1"><div class="ej"><p class="t">¿Qué pides?</p>
   <button class="op" data-g="1" id="o1">un tinto</button><button class="op" data-g="1" data-ok id="o2">un café</button><button class="op" data-g="1" id="o3">una arepa</button>
-  <button class="marca-si" id="m1">listo</button></div></section>
+  <button class="marca-si" id="m1">listo</button></div>
+  <div class="pz" id="pz" style="--r:1.5;width:300px;height:200px"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+  <button class="pto" id="q1" data-w="el mesero" style="left:30%;top:40%">1</button><span class="rot" style="left:30%;top:40%">el mesero</span>
+  <button class="pto" id="q2" data-w="la taza" style="left:70%;top:60%">2</button><span class="rot" style="left:70%;top:60%">la taza</span></div></section>
 <section class="doble" data-n="2"><div class="ej"><p class="t">Completa.</p>
   <input class="hueco" data-a="quiero" id="h1" aria-label="hueco 1"> <button class="comp" id="c1">Comprobar</button>
   <textarea class="escribe" id="ta" aria-label="escribe"></textarea><span class="contador"></span></div></section>
@@ -170,6 +173,23 @@ def main():
             clase(profe, "#o2", "ok")
             sin_clase(profe, "#o1", "mal")
             hechas.append("2 el estudiante responde y el profe ve la respuesta")
+
+            # 16. círculos de la foto (Arley, 22-dic): en pantallas estrechas el motor añade a la foto una capa de
+            # fondo (img.pz-fondo) solo en ese aparato; el clic en un círculo tiene que llegar igual, en los dos sentidos
+            est.evaluate("""() => { const z = document.querySelector('#pz'); if (!z.querySelector('.pz-fondo')) {
+                const f = document.createElement('img'); f.className = 'pz-fondo'; f.alt = ''; f.style.display = 'none'; z.insertBefore(f, z.firstChild); } }""")
+            assert profe.locator("#pz .pz-fondo").count() == 0, "el profe no debía tener la capa de fondo"
+            est.locator("#q1").click()
+            clase(profe, "#q1", "visto")
+            expect(profe.locator("#vt")).to_have_text("el mesero")
+            profe.locator("#velo").click()
+            expect(est.locator("#velo")).not_to_have_class(re.compile(r"\bver\b"))
+            profe.locator("#q2").click()
+            clase(est, "#q2", "visto")
+            expect(est.locator("#vt")).to_have_text("la taza")
+            est.locator("#velo").click()
+            expect(profe.locator("#velo")).not_to_have_class(re.compile(r"\bver\b"))
+            hechas.append("16 los círculos de la foto se sincronizan aunque un aparato tenga la capa de fondo")
 
             # 1. el profe cambia de página y el estudiante la recibe
             profe.locator("#sig").click()
@@ -353,7 +373,7 @@ def main():
         proc.terminate()
         for h in hechas:
             print("[OK]", h)
-    print(f"OK: sala_ensayo_navegador [{NAV}] ({len(hechas)} de 15 pruebas: sección 8 y auditoría de acceso 3.1 y 6)")
+    print(f"OK: sala_ensayo_navegador [{NAV}] ({len(hechas)} de 16 pruebas: sección 8 y auditoría de acceso 3.1 y 6)")
 
 
 if __name__ == "__main__":

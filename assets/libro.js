@@ -266,8 +266,12 @@
   const TAB = {}; let colaP = [], colaE = [], miSeq = 0; const visto = {};
   const clave = () => { const i = estado.p; return { i, f: 'p' + i + '|' + estado.ep + '.' + (estado.rein[i] || 0) }; };
   const docLog = f => 'vivo/' + f.replace(/[^A-Za-z0-9_-]/g, '_');
-  function ruta(el, root) { const a = []; while (el && el !== root) { const p = el.parentElement; if (!p) return null; a.unshift([...p.children].indexOf(el)); el = p; } return el === root ? a.join('.') : null; }
-  function nodoDe(r, root) { let el = root; for (const i of String(r).split('.').filter(x => x !== '')) el = el && el.children[+i]; return el || null; }
+  /* La ruta de un elemento es su puesto entre los hijos de cada nivel, y tiene que ser la misma en las dos pantallas.
+     La capa de fondo que colocarPuntos() añade a la foto solo en pantallas estrechas (img.pz-fondo) no cuenta: si
+     contara, el clic del estudiante en un círculo llegaba al profe apuntando al rótulo vecino (Arley, 22-dic-2026). */
+  const hijos = p => [...p.children].filter(c => !c.classList.contains('pz-fondo'));
+  function ruta(el, root) { const a = []; while (el && el !== root) { const p = el.parentElement; if (!p) return null; a.unshift(hijos(p).indexOf(el)); el = p; } return el === root && !a.includes(-1) ? a.join('.') : null; }
+  function nodoDe(r, root) { let el = root; for (const i of String(r).split('.').filter(x => x !== '')) el = el && hijos(el)[+i]; return el || null; }
   function aplicar(f, p, eco) {
     const i = +f.slice(1, f.indexOf('|')), root = DOB[i]; if (!root) return;
     if (p === 'X') { cerrarVent(); return; }
