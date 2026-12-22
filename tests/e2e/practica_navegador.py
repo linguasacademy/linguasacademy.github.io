@@ -11,6 +11,7 @@ Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome (la prueba se omite).
 from __future__ import annotations
 
 import functools
+import os
 import re
 import http.server
 import socket
@@ -226,7 +227,7 @@ def main() -> int:
     try:
         with sync_playwright() as pw:
             try:
-                browser = pw.chromium.launch(headless=True)
+                browser = pw.chromium.launch(headless=True, executable_path=os.environ.get("CHROME") or None)
             except Exception as exc:
                 print(f"SKIP: no se pudo abrir Chrome ({exc.__class__.__name__})")
                 return 77

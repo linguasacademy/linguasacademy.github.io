@@ -812,6 +812,17 @@
           const volver = encodeURIComponent(location.pathname.split('/').pop() || '');
           c.innerHTML = '<a class="entra" href="entrar.html?volver=' + volver + '">Entrar como profe para abrir una sala</a>' + cerrarX;
           c.querySelector('.x').onclick = plegar;
+          /* auditoría 22-dic (§4.2): sin cuenta de profe (la clase gratuita) la barra se lee en la lengua del tablero */
+          const visita = () => {
+            const en = c.querySelector('.entra'), x = c.querySelector('.x');
+            if (!en || !x || esProfeChip) return;
+            const l = String(document.documentElement.lang || '').slice(0, 2);
+            const T = { en: ['Sign in as a teacher to open a live class', 'Hide the class bar', 'Hide'], pt: ['Entrar como professor para abrir uma sala', 'Ocultar a barra da sala', 'Ocultar'] }[l]
+              || ['Entrar como profe para abrir una sala', 'Ocultar la barra de la sala', 'Ocultar'];
+            en.textContent = T[0]; x.setAttribute('aria-label', T[1]); x.title = T[2];
+          };
+          visita();
+          if (!c.dataset.visita) { c.dataset.visita = '1'; document.addEventListener('libro:pintado', visita); }
           return;
         }
         esProfeChip = true;

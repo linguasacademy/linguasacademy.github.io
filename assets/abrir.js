@@ -588,6 +588,8 @@
       const r = await probar(auth, db, u);
       if (r === 'otro') { location.replace('entrar.html?volver=' + encodeURIComponent(NOMBRE + '.html') + '&motivo=prueba'); return; }
       clave = r;
+      /* Arley 22-dic: en la clase gratuita (sin profe) el tablero da una pista escrita tras un error (libro.js) */
+      if (r) window.LA_PRUEBA = true;
     }
     if (!clave) {
       if (u && !u.isAnonymous) {

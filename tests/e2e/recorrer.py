@@ -27,6 +27,9 @@ PASO = """() => {
 def recorrer(page, limite=900):
     n = 0
     while page.locator(".pr-practica").get_attribute("data-fase") == "ej":
+        # auditoría 22-dic: la pista de arriba y el enunciado no repiten el mismo texto
+        frases = [x.strip() for x in page.locator(".pr-fase .pr-frase").all_inner_texts() if x.strip()]
+        assert len(frases) == len(set(frases)), f"texto repetido en la tarjeta: {frases}"
         r = page.evaluate(PASO)
         assert r, "pantalla de ejercicio sin nada que pulsar: " + page.locator(".pr-fase").inner_text()[:200]
         n += 1

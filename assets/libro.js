@@ -35,6 +35,7 @@
     $$('.t', r).forEach(e => { if (!('es' in e.dataset)) e.dataset.es = e.innerHTML; });
     $$('[data-alt-en]', r).forEach(e => { if (!e.dataset.altEs) e.dataset.altEs = e.getAttribute('alt') || ''; });
   };
+  const MANDOS = { es: ['Reiniciar página', 'Anterior', 'Siguiente'], en: ['Reset page', 'Previous', 'Next'], pt: ['Reiniciar página', 'Anterior', 'Próximo'] };
   function lengua(r) {
     const l = estado.l;
     $$('.t', r).forEach(e => { const v = e.dataset[l] || e.dataset.es; if (e.innerHTML !== v) e.innerHTML = v; });
@@ -106,6 +107,12 @@
       c.dataset.pre = SEC[0]; c.setAttribute('aria-label', SEC[0] + ' ' + (estado.p + 1) + ' ' + SEC[1] + ' ' + DOB.length);
     }
     const a = $('#ant'), s = $('#sig');
+    /* auditoría 22-dic (§4.2): quien conduce sin cuenta de profe (la clase gratuita) lee estos mandos en la lengua
+       del tablero; con cuenta de profe siguen en español (regla: los mandos del profe van en español) */
+    const MAN = W.LA_PROFE === true ? MANDOS.es : (MANDOS[estado.l] || MANDOS.es), r = $('#reini');
+    if (r) r.textContent = MAN[0];
+    if (a) a.setAttribute('aria-label', MAN[1]);
+    if (s) s.setAttribute('aria-label', MAN[2]);
     if (a) a.disabled = estado.p === 0;
     if (s) s.disabled = estado.p === DOB.length - 1;
     Dc.documentElement.lang = estado.l === 'pt' ? 'pt-BR' : estado.l;
@@ -169,6 +176,26 @@
       li.classList.toggle('si', ok);
     });
   }
+  /* Arley 22-dic-2026 (tarjeta «Pista solo en la clase gratuita»): quien prueba sin profe (window.LA_PRUEBA, lo pone
+     abrir.js) lee una pista corta tras un error y puede volver a intentarlo. Flota fija sobre la página: nada se mueve.
+     En los demás tableros y en las salas sigue la regla de solo color (la explicación la da el profe).
+     Un ejercicio puede traer la suya: data-pista / data-pista-en / data-pista-pt en la opción, el hueco o su .ej. */
+  const PISTA = { es: 'Inténtalo otra vez. Lee de nuevo la instrucción.', en: 'Try again. Read the instruction once more.', pt: 'Tente de novo. Leia a instrução outra vez.' };
+  let pistaEl = null, pistaT = 0;
+  function pistaVisita(el) {
+    if (W.LA_PRUEBA !== true || VIVO.rol !== 'solo') return;
+    if (!el) { if (pistaEl) pistaEl.hidden = true; return; }
+    const de = el.closest('[data-pista]'), l = estado.l;
+    const txt = (de && (de.getAttribute('data-pista-' + l) || (l === 'es' && de.getAttribute('data-pista')))) || PISTA[l] || PISTA.es;
+    if (!pistaEl) {
+      pistaEl = Dc.createElement('div'); pistaEl.id = 'lbPista'; pistaEl.setAttribute('role', 'status');
+      pistaEl.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;max-width:min(560px,86vw);padding:10px 18px;border-radius:12px;background:#102A43;color:#fff;font:16px/1.35 Arial,sans-serif;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none';
+      Dc.body.appendChild(pistaEl);
+    }
+    pistaEl.textContent = txt; pistaEl.hidden = false;
+    clearTimeout(pistaT); pistaT = setTimeout(function () { pistaEl.hidden = true; }, 7000);
+  }
+  Dc.addEventListener('libro:pintado', function () { if (pistaEl) pistaEl.hidden = true; });
   function accion(b) {
     if (b.matches('.op')) {
       const g = b.dataset.g, raiz = b.closest('.doble') || Dc;
@@ -176,6 +203,7 @@
       b.classList.add(b.hasAttribute('data-ok') ? 'ok' : 'mal');
       marcarVoz(raiz);
       anunciar(b.classList.contains('ok') ? 1 : 0);
+      pistaVisita(b.classList.contains('mal') ? b : null);
     } else if (b.matches('.comp')) {
       $$('.hueco', b.closest('.ej') || b.parentElement).forEach(h => {
         const v = norm(h.value); h.classList.remove('ok', 'mal'); if (!v) return;
@@ -184,6 +212,7 @@
       const hs = $$('.hueco', b.closest('.ej') || b.parentElement).filter(h => h.value.trim());
       marcarVoz(b.closest('.doble') || Dc);
       if (hs.length) anunciar(hs.filter(h => h.classList.contains('ok')).length, hs.length);
+      pistaVisita(hs.filter(h => h.classList.contains('mal'))[0] || null);
     } else if (b.matches('.pto')) {
       b.classList.add('visto');
       const r = b.nextElementSibling; if (r && r.classList.contains('rot')) r.classList.add('ver');
@@ -213,6 +242,12 @@
   if (bA) bA.addEventListener('click', () => ir(estado.p - 1));
   if (bS) bS.addEventListener('click', () => ir(estado.p + 1));
   if (bR) bR.addEventListener('click', reiniciar);
+  /* auditoría 22-dic (§4.2): la práctica se abre en la lengua en que quedó el tablero */
+  Dc.addEventListener('click', function (e) {
+    const en = e.target && e.target.closest && e.target.closest('a[href*="estudiantes.html"]');
+    if (!en) return;
+    try { const u = new URL(en.href, location.href); u.searchParams.set('l', estado.l); en.href = u.href; } catch (er) { /* nada */ }
+  }, true);
   $$('#lenguas button').forEach(b => b.addEventListener('click', () => ponLengua(b.dataset.l)));
   Dc.addEventListener('keydown', e => {
     if (VIVO.rol === 'alumno' || e.ctrlKey || e.metaKey || e.altKey) return;

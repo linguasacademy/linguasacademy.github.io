@@ -99,6 +99,8 @@ def main():
             # 4 · su tablero de prueba sigue abriendo, por la dirección pelada
             page.goto(base + "/" + PRUEBA + ".html")
             expect(page.locator("#tablero-ok")).to_have_text(PRUEBA)
+            # auditoría 22-dic: la clase gratuita queda marcada (pista escrita tras un error, libro.js) 
+            assert page.evaluate("window.LA_PRUEBA") is True, "la prueba gratis no marca LA_PRUEBA"
 
             # 5 · un enlace de sala sigue el camino de siempre
             page.goto(base + "/" + PRUEBA + ".html?sala=abcd1234ef")

@@ -347,6 +347,12 @@
     return 'en';
   }
   var AP = (EST.apoyo === 'es' || EST.apoyo === 'en' || EST.apoyo === 'pt') ? EST.apoyo : adivinarApoyo();
+  /* auditoría 22-dic (§4.2): el tablero abre su práctica con ?l=<lengua del tablero>; esa lengua manda sobre la
+     guardada de otra vez, para que tablero y práctica no queden en lenguas distintas (el ES/EN/PT sigue sirviendo) */
+  try {
+    var lUrl = new URLSearchParams(W.location.search).get('l');
+    if (lUrl === 'es' || lUrl === 'en' || lUrl === 'pt') { AP = lUrl; EST.apoyo = lUrl; }
+  } catch (e) { /* nada */ }
 
   function t(k, vars) {
     var v = (TX[AP] && TX[AP][k]) != null ? TX[AP][k] : TX.es[k];
@@ -1361,6 +1367,7 @@
        explicación, para no nombrar la forma correcta cuando hay palabras trampa; la explicación sale al responder */
     else if (tipo === 'ordena' && it.pista === 'e' && (txt(it.p) || txt(it.e))) {
       tarjeta.appendChild(h('p', { class: 'pr-frase pr-frase--l1 pr-pista-arriba', text: txt(it.p) || txt(it.e) }));
+      ctx.pistaArriba = true;   /* auditoría 22-dic: pintarOrdena no repite «p» debajo */
       pintarOrdena(ctx);
     }
     else if (tipo === 'ordena') pintarOrdena(ctx);
@@ -1806,7 +1813,7 @@
     }
     var linea = h('div', { class: 'pr-linea', lang: lengua, 'aria-label': t('tu_respuesta') });
     var banco = h('div', { class: 'pr-banco', lang: lengua, role: 'group' });
-    if (it.p && (ctx.tipo || ctx.e.tipo) === 'ordena') ctx.tarjeta.appendChild(h('p', { class: 'pr-frase pr-frase--l1', text: txt(it.p) }));
+    if (it.p && !ctx.pistaArriba && (ctx.tipo || ctx.e.tipo) === 'ordena') ctx.tarjeta.appendChild(h('p', { class: 'pr-frase pr-frase--l1', text: txt(it.p) }));
     var g = glosa(it); if (g) ctx.tarjeta.appendChild(g);
     ctx.tarjeta.appendChild(linea);
     ctx.tarjeta.appendChild(banco);
