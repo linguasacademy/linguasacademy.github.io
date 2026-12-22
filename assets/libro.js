@@ -672,12 +672,24 @@
   function fijarFotos(d) {
     d.querySelectorAll('.pz').forEach(function (z) {
       const r = parseFloat(getComputedStyle(z).getPropertyValue('--r')) || 1.5;
-      z.style.width = ''; z.style.height = '';
+      /* max-width también se limpia: si no, el «none» que deja el angostado de abajo se quedaba para siempre y, al
+         volver a una ventana ancha, la foto salía más ancha que su página, con círculos fuera de la vista. */
+      z.style.width = ''; z.style.height = ''; z.style.maxWidth = '';
       const fila = getComputedStyle(d).flexDirection.indexOf('row') === 0;
       if (fila) {
-        const h = z.offsetHeight; if (!h) return;
-        z.style.width = Math.round(h * r) + 'px';
         const pag = z.closest('.pag');
+        /* Arley, 22-dic-2026 (clase con un estudiante en Safari de Mac): la página de la foto le quedó en 0 de ancho
+           y no vio foto, título ni círculos. Si Safari tampoco da el alto de la foto, se toma el de su página (o el
+           de la doble), y si aun con el ancho en px la foto sigue en 0, se fija en px sin depender de porcentajes. */
+        let h = z.offsetHeight;
+        if (!h && pag) { const cp = getComputedStyle(pag); h = pag.clientHeight - (parseFloat(cp.paddingTop) || 0) - (parseFloat(cp.paddingBottom) || 0); }
+        if (!(h > 0)) h = d.clientHeight;
+        if (!(h > 0)) return;
+        z.style.width = Math.round(h * r) + 'px';
+        if (z.offsetWidth < 2 || z.offsetHeight < 2) {
+          z.style.maxWidth = 'none'; z.style.height = Math.round(h) + 'px';
+          z.style.width = Math.round(Math.min(h * r, d.clientWidth * 0.58)) + 'px';
+        }
         const otras = Array.prototype.filter.call(d.querySelectorAll('.pag'), function (q) { return q !== pag; });
         const ancho = d.clientWidth;
         let w = z.offsetWidth, n = 0;
@@ -685,7 +697,9 @@
           w = Math.round(w - ancho * 0.02); z.style.width = w + 'px'; z.style.maxWidth = 'none';
         }
       } else {
-        const w = z.offsetWidth; if (w) z.style.height = Math.round(w / r) + 'px';
+        let w = z.offsetWidth;
+        if (!w) { const pag = z.closest('.pag') || d, cp = getComputedStyle(pag); w = pag.clientWidth - (parseFloat(cp.paddingLeft) || 0) - (parseFloat(cp.paddingRight) || 0); if (w > 0) { z.style.maxWidth = 'none'; z.style.width = Math.round(w) + 'px'; } }
+        if (w > 0) z.style.height = Math.round(w / r) + 'px';
       }
     });
   }
