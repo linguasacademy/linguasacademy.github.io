@@ -15,7 +15,7 @@ from pathlib import Path
 E2E = Path(__file__).resolve().parent / "e2e"
 # Al día con la interfaz actual (auditoría 2, AUD-12). Las demás *_navegador.py se van sumando al ponerlas al día.
 PUBLICAR = [
-    "entrega_audio", "practica", "respuestas", "sala_vivo", "avance", "plantilla", "prueba", "extremos", "enlace", "tareas", "espacio",
+    "fluidez", "entrega_audio", "practica", "respuestas", "sala_vivo", "avance", "plantilla", "prueba", "extremos", "enlace", "tareas", "espacio",
     "entrar", "entrar_confirmacion", "entrar_errores", "entrar_google", "menu_publico", "movimiento", "ajuste", "transicion", "entrar_clave", "retomar", "corte", "diagnostico", "busqueda_vacia", "celular", "navegacion_practicas", "movil", "continuidad", "aud6", "sala_varios", "sala_ensayo", "clase_completa", "auditoria_integral", "acceso",
 ]
 

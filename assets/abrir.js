@@ -18,6 +18,17 @@
   const PROBAR = q.get('probar') === '1';
 
   const caja = document.getElementById('caja');
+  /* Fluidez (22-dic-2026): cuando el propio tablero se vuelve a abrir (abrir o cerrar la sala), vivo.js deja
+     aquí el texto de su pantalla de carga: se ve una sola pantalla seguida y no «Abriendo el tablero…» otra vez. */
+  const LOGO_CARGA = (() => { const i = caja && caja.querySelector('img'); return i ? i.getAttribute('src') : ''; })();
+  let TXT_CARGA = null;
+  try { TXT_CARGA = sessionStorage.getItem('la-carga-txt'); sessionStorage.removeItem('la-carga-txt'); } catch (e) {}
+  if (TXT_CARGA && caja) { const p0 = caja.querySelector('p'); if (p0) p0.textContent = TXT_CARGA; }
+  /* El motor del tablero se va pidiendo mientras llega la clave (antes se pedía, archivo por archivo, después de descifrar) */
+  const precarga = (href, como) => { try { const l = document.createElement('link'); l.rel = 'preload'; l.as = como; l.href = href; document.head.appendChild(l); } catch (e) {} };
+  precarga('assets/tablero-ajustes.js?v=76', 'script');
+  precarga('assets/avance.js?v=2', 'script');
+  precarga('vivo.js?v=' + VERSION_VIVO, 'script');
   const decir = (html) => { caja.innerHTML = '<img src="assets/logo/nuevo/logo.svg" alt=""><p>' + html + '</p>'; };
   /* avisos para el estudiante: en español y, si su navegador está en inglés o portugués, también en su lengua */
   const LENGUA = ((navigator.language || 'es').slice(0, 2)).toLowerCase();
@@ -45,6 +56,7 @@
     }
   }
   const CK = 'la-clave:' + NOMBRE;
+  const CK_PROFE = 'la-clave-profe:' + NOMBRE;
   function pintar(html, clave, esProfe) {
     try { sessionStorage.setItem(CK, clave); } catch (e) {}
     window.LA_CLAVE = clave;
@@ -85,21 +97,27 @@
     /* Auditoría de acceso (3.1): en una sala, el tablero estilo libro queda tapado por «Preparando tu clase…»
        hasta que libro.js tiene la página, la lengua y las respuestas de la clase (lo quita él; aquí, por si no
        llegara a cargar, a los 12 s). Así no se ve un instante la página 1. */
-    const prep = /[?&]sala=[0-9A-Za-z]/.test(location.search) && !!doc.querySelector('#mesa .doble');
+    /* Fluidez (22-dic-2026): lo mismo al continuar con un estudiante (?con=): antes se veía la página 1 y,
+       al llegar su avance, saltaba a la página guardada. La pantalla de carga sigue hasta tener esa página. */
+    const enSala = /[?&]sala=[0-9A-Za-z]/.test(location.search);
+    const prepCon = !enSala && !!esProfe && !!q.get('con');
+    const prep = (enSala || prepCon) && !!doc.querySelector('#mesa .doble');
     if (prep) document.documentElement.classList.add('lb-prep');
     extraerScripts(doc.head, document.head);
     extraerScripts(doc.body, document.body);
     if (prep && !document.getElementById('lbPrep')) {
       const st = document.createElement('style'); st.id = 'lbPrepCss';
       st.textContent = 'html.lb-prep #mesa,html.lb-prep #barra{visibility:hidden}' +
-        '#lbPrep{position:fixed;inset:0;z-index:40;display:grid;place-items:center;align-content:center;gap:16px;background:#F2F7FC;color:#102A43;font:400 17px/1.55 system-ui,sans-serif;text-align:center;padding:24px}' +
-        '#lbPrep img{width:56px;height:56px}#lbPrep p{margin:0}html:not(.lb-prep) #lbPrep{display:none}';
+        '#lbPrep{position:fixed;inset:0;z-index:40;display:grid;place-items:center;align-content:center;gap:16px;background:#F2F7FC;color:#102A43;font:400 var(--t-body,17px)/var(--lh-texto,1.55) var(--f-texto,system-ui,sans-serif);text-align:center;padding:24px;box-sizing:border-box}' +
+        '#lbPrep img{width:56px;height:56px;filter:drop-shadow(0 12px 5px rgba(16,42,67,.14))}#lbPrep p{margin:0}html:not(.lb-prep) #lbPrep{display:none}';
       document.head.appendChild(st);
       let nl = ''; try { nl = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase(); } catch (e) {}
       const otra = nl.startsWith('pt') ? 'Preparando sua aula…' : nl.startsWith('en') ? 'Preparing your class…' : '';
       const d = document.createElement('div'); d.id = 'lbPrep'; d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
-      d.innerHTML = '<img src="assets/logo/logo-carga.svg?v=1" alt=""><p></p>';
-      d.querySelector('p').textContent = 'Preparando tu clase…' + (otra ? ' / ' + otra : '');
+      /* la misma imagen (misma dirección) que la pantalla «Abriendo el tablero…»: el paso de una a otra no se nota */
+      d.innerHTML = '<img src="assets/logo/logo-carga.svg?v=2" alt=""><p></p>';
+      if (LOGO_CARGA) d.querySelector('img').setAttribute('src', LOGO_CARGA);
+      d.querySelector('p').textContent = TXT_CARGA || (enSala ? 'Preparando tu clase…' + (otra ? ' / ' + otra : '') : 'Abriendo el tablero…');
       document.body.appendChild(d);
       setTimeout(() => { if (!window.LIBRO_LISTO) { document.documentElement.classList.remove('lb-prep'); d.remove(); } }, 12000);
     }
@@ -182,6 +200,11 @@
         if (antes && antes.parentNode === destino) destino.replaceChild(s, antes);
         else destino.appendChild(s);
         if (listo) await listo;
+      }
+      /* un libro.js anterior (en la caché del navegador) no sabe quitar la pantalla de carga de ?con=: se quita aquí */
+      if (prep && prepCon && !window.LIBRO_PREP_CON && !window.LIBRO_LISTO) {
+        document.documentElement.classList.remove('lb-prep');
+        const d0 = document.getElementById('lbPrep'); if (d0) d0.remove();
       }
     })();
   }
@@ -556,12 +579,26 @@
     let clave = null, esProfe = false;
 
     /* 1 · profe con sesión (y no la vista de prueba del estudiante) */
+    let html = null;
     if (u && !u.isAnonymous && !COMO_ALUMNO) {
-      try {
-        clave = await leer2(db.ref('claves/' + NOMBRE));
-        if (clave) esProfe = true;
+      /* Fluidez (22-dic-2026): si este profe ya abrió este tablero en esta pestaña, se usa la clave que quedó
+         en la sesión y no se espera a la base de datos. El permiso se comprueba por detrás: si ya no lo tiene,
+         se borra lo guardado y la página se abre de nuevo por la vía normal. */
+      let previa = null, dueno = null;
+      try { previa = sessionStorage.getItem(CK); dueno = sessionStorage.getItem(CK_PROFE); } catch (e) {}
+      const olvidar = () => { try { sessionStorage.removeItem(CK); sessionStorage.removeItem(CK_PROFE); } catch (e) {} };
+      if (previa && dueno === u.uid) {
+        try { html = await descifrar(previa); clave = previa; esProfe = true; } catch (e) { html = null; olvidar(); }
+        if (html !== null) leer2(db.ref('claves/' + NOMBRE)).then(k => { if (!k) { olvidar(); location.reload(); } },
+          e => { if (denegado(e)) { olvidar(); location.reload(); } });
       }
-      catch (e) { if (!denegado(e)) throw e; }
+      if (!clave) {
+        try {
+          clave = await leer2(db.ref('claves/' + NOMBRE));
+          if (clave) { esProfe = true; try { sessionStorage.setItem(CK_PROFE, u.uid); } catch (e) {} }
+        }
+        catch (e) { if (!denegado(e)) throw e; }
+      }
     }
     /* 2 · enlace de una sala */
     if (!clave && SALA.length >= 8) {
@@ -601,7 +638,7 @@
       return;
     }
 
-    const html = await descifrar(clave);
+    if (html === null) html = await descifrar(clave);
     pintar(html, clave, esProfe);
   }
 

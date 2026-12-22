@@ -60,6 +60,27 @@
   /* ?con=<ficha>: el estudiante cuyo avance se guarda (avance.js); se conserva al abrir o cerrar la sala */
   const conAvance = () => (new URLSearchParams(location.search).get('con') || '').replace(/[^0-9A-Za-z]/g, '').slice(0, 128);
   const sinSala = () => location.pathname + (conAvance() ? '?con=' + conAvance() : '');
+  /* Fluidez (22-dic-2026): abrir o cerrar la sala vuelve a abrir el tablero. Para que no se vea como un reinicio
+     (tablero → «Abriendo el tablero…» → «Preparando tu clase…» → tablero), la pantalla de carga se pone ya aquí,
+     con su texto, y abrir.js sigue con ese mismo texto (sessionStorage la-carga-txt): una sola pantalla seguida. */
+  function irCon(url, texto) {
+    try { sessionStorage.setItem('la-carga-txt', texto); } catch (e) {}
+    try {
+      if (!document.getElementById('laCarga')) {
+        const d = document.createElement('div');
+        d.id = 'laCarga'; d.setAttribute('role', 'status');
+        d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;align-content:center;gap:16px;background:#F2F7FC;color:#102A43;' +
+          'font:400 var(--t-body,17px)/var(--lh-texto,1.55) var(--f-texto,system-ui,sans-serif);text-align:center;padding:24px;box-sizing:border-box';
+        const i = document.createElement('img');
+        i.alt = ''; i.src = 'assets/logo/logo-carga.svg?v=2';
+        i.style.cssText = 'width:56px;height:56px;filter:drop-shadow(0 12px 5px rgba(16,42,67,.14))';
+        const p = document.createElement('p'); p.style.margin = '0'; p.textContent = texto;
+        d.append(i, p);
+        document.body.appendChild(d);
+      }
+    } catch (e) {}
+    location.href = url;
+  }
   const ses = {
     get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
     set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} },
@@ -846,7 +867,7 @@
             /* la misma creación que la clase del panel (LA_FB.sala, fb.js): dueño, «creada» del servidor, clave y avance */
             const id = await SALA_FB.crear(F.db, F.uid, F.TS, { clave: k, d });
             ses.set(PK, '1');   /* la sala nueva se abre con los controles a la vista («Copiar enlace del estudiante») */
-            location.href = location.pathname + '?sala=' + id + (conAvance() ? '&con=' + conAvance() : '');
+            irCon(location.pathname + '?sala=' + id + (conAvance() ? '&con=' + conAvance() : ''), 'Preparando tu clase…');
           } catch (err) { console.error(err); b.disabled = false; b.innerHTML = ico('radio') + 'Abrir sala en vivo'; avisar('No se pudo crear la sala. Revisa la conexión e inténtalo otra vez.'); }
         };
         return;
@@ -929,7 +950,7 @@
           ses.set('la-vivo-aviso', 'Sala cerrada. Tu estudiante ya salió de la clase.');
           /* el último cambio del avance se guarda antes de volver al tablero sin sala */
           if (window.LA_AVANCE) await window.LA_AVANCE.volcar().catch(() => {});
-          location.href = sinSala();
+          irCon(sinSala(), 'Cerrando la sala…');
         }, err => {
           console.error(err);
           c.setAttribute('role', 'region'); c.removeAttribute('aria-describedby');

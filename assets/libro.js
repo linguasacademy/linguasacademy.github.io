@@ -60,7 +60,11 @@
      «Preparando tu clase…» (la pone abrir.js al descifrar; si no, aquí). Así nadie ve un instante la página 1
      antes de la del profe. Si algo no responde en 10 s, se muestra lo que haya y la sala sigue sincronizando. */
   const EN_SALA = /[?&]sala=[0-9A-Za-z]/.test(location.search);
-  let prepHecha = !EN_SALA, llegoEstado = false;
+  /* Fluidez (22-dic-2026): también al continuar con un estudiante (?con=, solo el profe): el tablero espera a su
+     avance guardado en vez de mostrar la página 1 y saltar después. abrir.js pone la pantalla; aquí se quita. */
+  const CON_AVANCE = !EN_SALA && /[?&]con=[0-9A-Za-z]/.test(location.search) && W.LA_PROFE === true && !!W.LA_AVANCE;
+  if (CON_AVANCE) W.LIBRO_PREP_CON = true;
+  let prepHecha = !(EN_SALA || CON_AVANCE), llegoEstado = false;
   const PREP_TXT = { es: 'Preparando tu clase…', en: 'Preparing your class…', pt: 'Preparando sua aula…' };
   function ponPrep() {
     if (prepHecha) return;
@@ -68,16 +72,16 @@
     if (!$('#lbPrepCss')) {
       const st = Dc.createElement('style'); st.id = 'lbPrepCss';
       st.textContent = 'html.lb-prep #mesa,html.lb-prep #barra{visibility:hidden}' +
-        '#lbPrep{position:fixed;inset:0;z-index:40;display:grid;place-items:center;align-content:center;gap:16px;background:#F2F7FC;color:#102A43;font:400 17px/1.55 system-ui,sans-serif;text-align:center;padding:24px}' +
-        '#lbPrep img{width:56px;height:56px}#lbPrep p{margin:0}html:not(.lb-prep) #lbPrep{display:none}';
+        '#lbPrep{position:fixed;inset:0;z-index:40;display:grid;place-items:center;align-content:center;gap:16px;background:#F2F7FC;color:#102A43;font:400 var(--t-body,17px)/var(--lh-texto,1.55) var(--f-texto,system-ui,sans-serif);text-align:center;padding:24px;box-sizing:border-box}' +
+        '#lbPrep img{width:56px;height:56px;filter:drop-shadow(0 12px 5px rgba(16,42,67,.14))}#lbPrep p{margin:0}html:not(.lb-prep) #lbPrep{display:none}';
       Dc.head.appendChild(st);
     }
     if (!$('#lbPrep')) {
       let nl = ''; try { nl = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase(); } catch (e) {}
       const otra = nl.startsWith('pt') ? PREP_TXT.pt : nl.startsWith('en') ? PREP_TXT.en : '';
       const d = Dc.createElement('div'); d.id = 'lbPrep'; d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
-      d.innerHTML = '<img src="assets/logo/logo-carga.svg?v=1" alt=""><p></p>';
-      d.querySelector('p').textContent = PREP_TXT.es + (otra ? ' / ' + otra : '');
+      d.innerHTML = '<img src="assets/logo/logo-carga.svg?v=2" alt=""><p></p>';
+      d.querySelector('p').textContent = CON_AVANCE ? 'Abriendo el tablero…' : PREP_TXT.es + (otra ? ' / ' + otra : '');
       Dc.body.appendChild(d);
     }
   }
