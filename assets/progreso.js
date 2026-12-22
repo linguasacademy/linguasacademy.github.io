@@ -223,7 +223,8 @@
          experiencias, con ya y todavía no) → el día del trasteo (G13: el pretérito
          indefinido completo, regular e irregular, para contar un día) → juegos de antes (el segundo pasado, el
          imperfecto, para narrar) → se fue la luz (G15: los dos pasados juntos, la escena y lo que pasó)
-         → todavía está disponible (G11: ser y estar completos al describir y vender algo usado; la lectura usa los pasados).
+         → todavía está disponible (G11: ser y estar completos al describir y vender algo usado; la lectura usa los pasados)
+         → el año que viene (G16: el futuro, de «voy a viajar» a «viajaré», con «si + presente»).
      B1  así se prepara («se» impersonal y pasiva refleja) → para dónde va (por/para al mandar una encomienda, con el
          indefinido de A2) → entrevista (perífrasis y pasado, termina en simulacro)
          → ojalá que se adapte (estrena el subjuntivo: recomendar y desear con «que» + subjuntivo)
@@ -242,7 +243,7 @@
      Un tablero nuevo que no esté en ORDEN va al final, por su código del mapa (G antes que S): al publicar uno, ponerlo aquí. */
   var HERRAMIENTA = {
     'a1-en-el-cafe': 'S2', 'a1-tienes-el-balde': 'G3', 'a1-simon-dice': 'G10', 'a1-donde-esta-el-gato': 'G6', 'a1-donde-queda': 'S3', 'a1-en-la-plaza': 'S4', 'a1-nos-vemos-el-sabado': 'S5', 'a1-los-domingos-de-ciclovia': 'G4', 'a1-el-paseo-de-olla': 'G13', 'a1-en-el-hostal': 'G1', 'a1-que-te-gusta-hacer': 'G5', 'a1-el-turno-de-noche': 'G8', 'a1-el-puente-festivo': 'G9', 'a1-tengo-que-hacer-vueltas': 'G3', 'a1-la-oficina-nueva': 'G6', 'a1-cuida-mis-matas': 'G10',
-    'a2-los-juegos-de-antes': 'G14', 'a2-se-fue-la-luz': 'G15', 'a2-todavia-esta-disponible': 'G11', 'a2-me-lo-prestas': 'G18', 'a2-has-acampado': 'G12', 'a2-el-dia-del-trasteo': 'G13', 'a2-me-encanta-esa-cancion': 'G21', 'a2-este-bus-me-sirve': 'S10', 'a2-en-el-medico': 'S11',
+    'a2-los-juegos-de-antes': 'G14', 'a2-se-fue-la-luz': 'G15', 'a2-todavia-esta-disponible': 'G11', 'a2-mis-propositos': 'G16', 'a2-me-lo-prestas': 'G18', 'a2-has-acampado': 'G12', 'a2-el-dia-del-trasteo': 'G13', 'a2-me-encanta-esa-cancion': 'G21', 'a2-este-bus-me-sirve': 'S10', 'a2-en-el-medico': 'S11',
     'b1-asi-se-prepara': 'G28', 'b1-para-donde-va': 'G29', 'b1-la-entrevista': 'S19', 'b1-ojala-que-se-adapte': 'G23', 'b1-ya-supiste': 'S24',
     'b2-fue-de-chiripa': 'G34', 'b2-redes-a-debate': 'S26', 'b2-la-resena': 'S27', 'b2-siempre-y-cuando': 'S29', 'b2-se-estima-que': 'S30',
     'c1-una-lengua-muchas-voces': 'G46', 'c1-queridas-familias': 'G45', 'c1-estaba-perdida': 'G42', 'c1-presentar-un-proyecto': 'S31', 'c1-mediar-entre-vecinos': 'S32',
@@ -251,7 +252,7 @@
   var ORDEN = [
     'a1-tienes-el-balde', 'a1-donde-esta-el-gato', 'a1-simon-dice',
     'a1-en-el-cafe', 'a1-en-la-plaza', 'a1-donde-queda', 'a1-nos-vemos-el-sabado', 'a1-los-domingos-de-ciclovia', 'a1-el-paseo-de-olla', 'a1-en-el-hostal', 'a1-que-te-gusta-hacer', 'a1-el-turno-de-noche', 'a1-el-puente-festivo', 'a1-tengo-que-hacer-vueltas', 'a1-la-oficina-nueva', 'a1-cuida-mis-matas',
-    'a2-en-el-medico', 'a2-me-encanta-esa-cancion', 'a2-este-bus-me-sirve', 'a2-me-lo-prestas', 'a2-has-acampado', 'a2-el-dia-del-trasteo', 'a2-los-juegos-de-antes', 'a2-se-fue-la-luz', 'a2-todavia-esta-disponible',
+    'a2-en-el-medico', 'a2-me-encanta-esa-cancion', 'a2-este-bus-me-sirve', 'a2-me-lo-prestas', 'a2-has-acampado', 'a2-el-dia-del-trasteo', 'a2-los-juegos-de-antes', 'a2-se-fue-la-luz', 'a2-todavia-esta-disponible', 'a2-mis-propositos',
     'b1-asi-se-prepara', 'b1-para-donde-va', 'b1-la-entrevista', 'b1-ojala-que-se-adapte', 'b1-ya-supiste',
     'b2-se-estima-que', 'b2-redes-a-debate', 'b2-la-resena', 'b2-siempre-y-cuando', 'b2-fue-de-chiripa',
     'c1-una-lengua-muchas-voces', 'c1-queridas-familias', 'c1-presentar-un-proyecto', 'c1-estaba-perdida', 'c1-mediar-entre-vecinos',

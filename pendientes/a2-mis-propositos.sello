@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "a2-mis-propositos",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "0A5uZHkBwgIWcnl86agzmzbBIJZDvOK0BVxsbgCHyNvOPiTfQlfnIKo4adu0Y6q8kQdYz6YOkjTtW9ycJCf0B5/zaZeQiSsj1KHahpXlPuZgcg99Kgmt0u2VHwbTc5PaEu/UfEdiYnbpxgvKSwzGA/8RscXXuTb0yAa+QzlVVJtHCKIqP2FJfE1PD1wGUoWyWNlVyldup6mD2kXOHPRPdkaNYJ9UgSiT7s/AsRlfNpDstlNjDqZKcUHIHwMrVDX1LoQfTNWM0JMFqZC48n4vgrWRqebIHqEwhcQmCUl0e7ZgJsvOQMW+WkoLtcR6qAaEgWBtHbVRrumqGupYdOoGQtBCgDU7ZdKLkzz+fI7aKSo8XM4ZHK2NZzxXd9cy3shte97t010lkPl+GBdpditvt7X1HLl7HV2yLSStM5AOdEhOHCwsYvFCS+Ga7A+EAIPGmNBUE7qm3Fvs+8zjwDPdpm6mBD28Sqr/ZtrD45wVYbaEb5x8umkBI4WfZf3b9eEglKrC0WyqEcf5vMzk1cvid4qfBzp687yUL8gAH5OZJ5o/rtsJsZjEmt75GKQoZpYReLt9RVuRrLcl0V3ZN2vgQK/KC8te6zcZPz25ZlZ3G+yI30QDvSuN1KLVRaRcKU5y2uEaRepsWp2k2jrj9hi74f9hAgLrdJGaiHgaqeyMqAk=",
+ "bin_sha256": "18df2aeb468244d1cc331baedd93881a127508480c2ac22fe26991b53dfa2d61"
+}
