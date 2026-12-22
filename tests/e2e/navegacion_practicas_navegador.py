@@ -81,9 +81,12 @@ def main():
             c = columnas(page)
             assert c == {"n": "5", "cols": 5}, f"A1 (5 temáticas) en 1366: {c}"
             page.locator(".pr-seg button[data-nivel='C2']").click()
-            expect(page.locator(".pr-temas[data-n='2']")).to_be_visible()
+            expect(page.locator(".pr-seg button[data-nivel='C2'][aria-pressed='true']")).to_be_visible()
+            # cuántas temáticas tiene C2 cambia al publicar tableros: se cuenta en la página (pocas: una columna por temática)
+            n2 = page.locator(".pr-temas .pr-tema").count()
+            assert 1 <= n2 < 5, f"C2 debería tener pocas temáticas para esta prueba: {n2}"
             c = columnas(page)
-            assert c == {"n": "2", "cols": 2}, f"C2 (2 temáticas) en 1366: {c}"
+            assert c == {"n": str(n2), "cols": n2}, f"C2 ({n2} temáticas) en 1366: {c}"
 
             # --- AUD4-10: temática de una sola práctica → la práctica; volver → temáticas del mismo nivel
             inicio(page, base, "A1")
