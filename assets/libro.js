@@ -658,7 +658,12 @@
             var ok = [['b-abajo'], ['b-der'], ['b-abajo', 'b-der']].some(function (cs) {
               ban.classList.remove('b-abajo', 'b-der'); cs.forEach(function (c) { ban.classList.add(c); }); return !pisa();
             });
-            if (!ok) ban.classList.remove('b-abajo', 'b-der');
+            /* 22-dic: si ninguna esquina queda libre (foto angosta en tablet), el título va encima de la foto, como con las páginas apiladas */
+            if (!ok) {
+              ban.classList.remove('b-abajo', 'b-der');
+              /* solo en tablet, donde la página que no quepa se apila (dosColumnas); en PC la foto no se recorta por esto */
+              if (tabletH()) pg.classList.add('banda-arriba');
+            }
           }
         }
       }
