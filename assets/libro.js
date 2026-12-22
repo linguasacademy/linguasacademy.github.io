@@ -772,30 +772,45 @@
      baja lo justo, sin tocar el recuadro del texto. Con las páginas apiladas no hace nada. */
   function despejarLectura() {
     const d = DOB[estado.p]; if (!d) return;
-    d.querySelectorAll('.habla5').forEach(function (h) {
-      const pg = h.parentElement, t = pg && pg.querySelector(':scope > .titulo-lec'); if (!t) return;
-      h.classList.remove('h5-fila'); t.style.top = '';
-      if (getComputedStyle(h).position !== 'absolute' || getComputedStyle(t).position !== 'absolute') return;
-      const AIRE = 16;   /* la punta del globo (12 px) y un respiro */
-      const pisa = function () {
-        const a = h.getBoundingClientRect(), q = t.getBoundingClientRect();
-        return Math.min(a.right, q.right) - Math.max(a.left, q.left) > 0 && a.bottom + AIRE > q.top && a.top < q.bottom;
-      };
-      const p0 = pg.getBoundingClientRect(), tx = pg.querySelector(':scope > .texto-lec');
+    d.querySelectorAll('.titulo-lec').forEach(function (t) {
+      const pg = t.parentElement; if (!pg) return;
+      const h = pg.querySelector(':scope > .habla5'), tx = pg.querySelector(':scope > .texto-lec');
+      if (h) h.classList.remove('h5-fila');
+      t.style.top = '';
+      if (getComputedStyle(t).position !== 'absolute') return;
+      const p0 = pg.getBoundingClientRect();
       const tope = function () { return (tx ? tx.getBoundingClientRect().top - 6 : p0.bottom) - p0.top; };
-      const suelo = function () { return Math.ceil(h.getBoundingClientRect().bottom + AIRE - p0.top); };
-      if (pisa()) {
-        h.classList.add('h5-fila');
-        if (pisa() && suelo() + t.offsetHeight <= tope()) t.style.top = suelo() + 'px';
+      let suelo;
+      if (h && getComputedStyle(h).position === 'absolute') {
+        const AIRE = 16;   /* la punta del globo (12 px) y un respiro */
+        const pisa = function () {
+          const a = h.getBoundingClientRect(), q = t.getBoundingClientRect();
+          return Math.min(a.right, q.right) - Math.max(a.left, q.left) > 0 && a.bottom + AIRE > q.top && a.top < q.bottom;
+        };
+        suelo = function () { return Math.ceil(h.getBoundingClientRect().bottom + AIRE - p0.top) - 4; };
+        if (pisa()) {
+          h.classList.add('h5-fila');
+          if (pisa() && suelo() + 4 + t.offsetHeight <= tope()) t.style.top = (suelo() + 4) + 'px';
+        }
+      } else {
+        /* 22-dic: sin globo, el título puede subir hasta quedar debajo del rótulo «Lectura» */
+        const rot = pg.querySelector(':scope > .seccion'), fijo = rot && getComputedStyle(rot).position === 'absolute';
+        suelo = function () { return fijo ? Math.ceil(rot.getBoundingClientRect().bottom - p0.top) + 6 : 0; };
       }
-      /* título en dos líneas (tablet) que toca el recuadro del texto: sube lo justo, sin llegar al globo */
+      /* el título toca el recuadro del texto (página baja, o título en dos líneas): sube lo justo, sin llegar al globo ni al rótulo */
       const sobra = t.getBoundingClientRect().bottom - p0.top - tope();
-      if (sobra > 0) { const top = Math.floor(t.getBoundingClientRect().top - p0.top - sobra); if (top >= suelo() - 4) t.style.top = top + 'px'; }
+      if (sobra > 0) { const top = Math.floor(t.getBoundingClientRect().top - p0.top - sobra); if (top >= suelo()) t.style.top = top + 'px'; }
     });
   }
   Dc.addEventListener('libro:pintado', function () { requestAnimationFrame(function () { requestAnimationFrame(despejarLectura); }); });
   W.addEventListener('resize', function () { requestAnimationFrame(despejarLectura); });
   W.addEventListener('load', despejarLectura);
+  /* 22-dic: la hoja puede cambiar de ancho después de pintarse (dos columnas, tablet) y el título pasa a dos líneas:
+     se vuelve a medir cuando cambia el tamaño del título o del recuadro. Mover el título no cambia su tamaño: no hay bucle. */
+  if (W.ResizeObserver) {
+    const roLec = new ResizeObserver(function () { requestAnimationFrame(despejarLectura); });
+    Dc.querySelectorAll('.titulo-lec, .titulo-lec ~ .texto-lec').forEach(function (e) { roLec.observe(e); });
+  }
   W.addEventListener('resize', apretar);
   W.addEventListener('load', apretar);
   /* Auditoría 21-dic (4.5): nombres accesibles y aviso en texto para lectores de pantalla.
