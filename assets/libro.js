@@ -766,6 +766,36 @@
   }
 
   Dc.addEventListener('libro:pintado', function () { requestAnimationFrame(apretar); });
+  /* Arley, 22-dic-2026 (a2-en-el-medico, lectura, ventana de 1280×670): el globo de «Habla» (.habla5, arriba a la
+     derecha de la foto) quedaba montado sobre el título de la lectura (.titulo-lec, al 22 % del alto) cuando la
+     página es baja. Si se pisan: 1) la etiqueta y el globo pasan a una sola fila; 2) si aún se pisan, el título
+     baja lo justo, sin tocar el recuadro del texto. Con las páginas apiladas no hace nada. */
+  function despejarLectura() {
+    const d = DOB[estado.p]; if (!d) return;
+    d.querySelectorAll('.habla5').forEach(function (h) {
+      const pg = h.parentElement, t = pg && pg.querySelector(':scope > .titulo-lec'); if (!t) return;
+      h.classList.remove('h5-fila'); t.style.top = '';
+      if (getComputedStyle(h).position !== 'absolute' || getComputedStyle(t).position !== 'absolute') return;
+      const AIRE = 16;   /* la punta del globo (12 px) y un respiro */
+      const pisa = function () {
+        const a = h.getBoundingClientRect(), q = t.getBoundingClientRect();
+        return Math.min(a.right, q.right) - Math.max(a.left, q.left) > 0 && a.bottom + AIRE > q.top && a.top < q.bottom;
+      };
+      const p0 = pg.getBoundingClientRect(), tx = pg.querySelector(':scope > .texto-lec');
+      const tope = function () { return (tx ? tx.getBoundingClientRect().top - 6 : p0.bottom) - p0.top; };
+      const suelo = function () { return Math.ceil(h.getBoundingClientRect().bottom + AIRE - p0.top); };
+      if (pisa()) {
+        h.classList.add('h5-fila');
+        if (pisa() && suelo() + t.offsetHeight <= tope()) t.style.top = suelo() + 'px';
+      }
+      /* título en dos líneas (tablet) que toca el recuadro del texto: sube lo justo, sin llegar al globo */
+      const sobra = t.getBoundingClientRect().bottom - p0.top - tope();
+      if (sobra > 0) { const top = Math.floor(t.getBoundingClientRect().top - p0.top - sobra); if (top >= suelo() - 4) t.style.top = top + 'px'; }
+    });
+  }
+  Dc.addEventListener('libro:pintado', function () { requestAnimationFrame(function () { requestAnimationFrame(despejarLectura); }); });
+  W.addEventListener('resize', function () { requestAnimationFrame(despejarLectura); });
+  W.addEventListener('load', despejarLectura);
   W.addEventListener('resize', apretar);
   W.addEventListener('load', apretar);
   /* Auditoría 21-dic (4.5): nombres accesibles y aviso en texto para lectores de pantalla.
