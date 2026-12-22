@@ -85,7 +85,7 @@
         t("El precio: «cuesta…» o «es gratis».", "The price: «cuesta…» or «es gratis».", "O preço: «cuesta…» ou «es gratis»."),
         t("El lunes: «está abierto» o «está cerrado».", "Monday: «está abierto» or «está cerrado».", "A segunda: «está abierto» ou «está cerrado».")
       ],
-      min: 2, max: 4, unidad: "frases"
+      min: 2, max: 5, unidad: "frases"
     }
   };
 })();
