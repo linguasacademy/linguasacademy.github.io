@@ -9,255 +9,264 @@
 <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/logo/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&family=Caveat:wght@500;600&display=swap">
-<link rel="stylesheet" href="assets/tokens.css">
-<link rel="stylesheet" href="assets/componentes.css">
+<!-- Esta guía carga las mismas hojas que el sitio: lo que aquí se ve es lo que está publicado.
+     Los valores salen de assets/libro-sitio.css (sistema de diseño del sitio), assets/tipografia.css
+     (letra de la interfaz) y assets/libro.css (tableros). Si cambia uno de esos archivos, revisa esta página. -->
+<link rel="stylesheet" href="assets/site.css?v=2026122170">
+<link rel="stylesheet" href="assets/libro-sitio.css?v=2026122210">
+<link rel="preload" href="assets/fuentes/inter-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/tipografia.css?v=2026122090">
 <style>
-/* Solo para maquetar esta guía */
-*, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; }
-body { background: var(--fondo); color: var(--texto); font: var(--peso-texto) var(--t-body)/var(--lh-texto) var(--f-texto); -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { margin: 0; font-family: var(--f-titulo); font-weight: var(--peso-titulo); letter-spacing: var(--tracking-titulo); text-wrap: balance; }
-h1 { font-size: var(--t-h1); line-height: var(--lh-titulo); }
-h2 { font-size: var(--t-h2); line-height: var(--lh-titulo); }
-h3 { font-size: var(--t-h3); line-height: var(--lh-subtitulo); }
-p { margin: 0; text-wrap: pretty; }
-code, .mono { font: 500 var(--t-label)/var(--lh-etiqueta) var(--f-mono); }
-.envoltura { max-width: 1120px; margin: 0 auto; padding: 0 var(--e-5); }
-@media (max-width: 639px) { .envoltura { padding: 0 var(--e-4); } }
-.cabecera { padding: var(--e-4) 0; border-bottom: 1px solid var(--linea); }
-.cabecera .envoltura { display: flex; align-items: center; justify-content: space-between; gap: var(--e-4); flex-wrap: wrap; }
-.heroe { position: relative; overflow: hidden; background: var(--oscuro); color: var(--sobre-oscuro); padding: var(--e-8) 0 var(--e-9); }
-.heroe .envoltura { position: relative; z-index: 1; }
-.heroe p { max-width: 34em; margin-top: var(--e-4); font-size: var(--t-lead); }
-.mano { display: block; margin-top: var(--e-3); font: 600 var(--t-mano)/1.1 var(--f-mano); color: var(--lima); transform: rotate(-2deg); transform-origin: left; }
-.seccion { padding: var(--e-8) 0; }
-.seccion--alterna { background: var(--fondo-alterno); }
-.seccion > .envoltura > p.intro { max-width: 38em; margin: var(--e-3) 0 var(--e-6); color: var(--texto-2); }
-.rejilla { display: grid; gap: var(--e-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
-.rejilla--colores { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
-.rejilla--ancha { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
-.muestra { border: 1px solid var(--linea); border-radius: var(--radio-m); overflow: hidden; background: var(--superficie); }
-.muestra__color { height: 88px; }
-.muestra__datos { padding: var(--e-3) var(--e-4); display: grid; gap: 2px; font-size: var(--t-small); }
-.muestra__datos b { font-weight: var(--peso-fuerte); font-size: var(--t-body); }
-.muestra__datos span { color: var(--texto-2); }
-.fila { display: flex; flex-wrap: wrap; gap: var(--e-4); align-items: center; }
-.bloque-sub { margin-top: var(--e-7); }
-.bloque-sub h3 { margin-bottom: var(--e-4); }
-.tipo { display: grid; gap: 4px; padding: var(--e-4) 0; border-bottom: 1px solid var(--linea); }
-.tipo .mono { color: var(--texto-2); }
-.panel-oscuro { background: var(--oscuro); color: var(--sobre-oscuro); border-radius: var(--radio-l); padding: var(--e-5); }
-.logo-caja { display: grid; place-items: center; min-height: 160px; padding: var(--e-5); border-radius: var(--radio-l); border: 1px solid var(--linea); background: var(--blanco); }
-.logo-caja--oscura { background: var(--oscuro); border-color: var(--oscuro); }
-.logo-caja img { max-width: 100%; height: auto; }
-.pie-logo { display: flex; justify-content: space-between; gap: var(--e-2); margin-top: var(--e-2); font-size: var(--t-small); color: var(--texto-2); }
-.pie-logo a { color: var(--naranja-texto); }
-.formulario { display: grid; gap: var(--e-5); max-width: 440px; }
-.figuras { display: flex; flex-wrap: wrap; gap: var(--e-6); align-items: flex-end; }
-.figuras figure { margin: 0; display: grid; gap: var(--e-2); justify-items: center; }
-.figuras figcaption { font: 500 var(--t-label)/1 var(--f-mono); color: var(--texto-2); }
-.pie { background: var(--oscuro); color: var(--sobre-oscuro); padding: var(--e-6) 0; font-size: var(--t-small); }
+/* Solo para maquetar esta guía (prefijo g-). Colores, espacios, radios y sombras vienen de las variables del sitio. */
+.g-wrap { padding: var(--e-32) clamp(var(--e-16), 4vw, var(--e-48)) var(--e-48); font-family: var(--font-ui); color: var(--texto); }
+.g-cab { display: grid; gap: var(--e-12); padding-bottom: var(--e-32); }
+.g-cab h1 { font-size: var(--t-h1); margin: 0; }
+.g-cab p { margin: 0; max-width: 46em; }
+.g-sec { padding: var(--e-32) 0; border-top: 1px solid var(--p-linea); display: grid; gap: var(--e-16); }
+.g-sec > h2 { font-size: var(--t-h2); margin: 0; }
+.g-sec > h3 { font-size: var(--text-lg); margin: var(--e-16) 0 0; }
+.g-sec p { margin: 0; max-width: 46em; }
+.g-nota { color: var(--p-gris); font-size: var(--text-sm); }
+.g-wrap code { font: 500 var(--text-sm)/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--p-claro); padding: 1px 6px; border-radius: 4px; }
+.g-rej { display: grid; gap: var(--e-16); grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); }
+.g-rej--ancha { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.g-color { border: 1px solid var(--p-linea); border-radius: var(--r-tarjeta); overflow: hidden; background: #fff; }
+.g-color i { display: block; height: 72px; border-bottom: 1px solid var(--p-linea); }
+.g-color div { padding: var(--e-12); display: grid; gap: 2px; justify-items: start; font-size: var(--text-sm); }
+.g-color b { font-size: var(--text-md); color: var(--texto-titulo); }
+.g-color span { color: var(--p-gris); }
+.g-fila { display: flex; flex-wrap: wrap; gap: var(--e-16); align-items: center; }
+.g-tipo { display: grid; gap: var(--e-4); padding: var(--e-12) 0; border-bottom: 1px solid var(--p-linea); }
+.g-tipo small { color: var(--p-gris); font-size: var(--text-sm); }
+.g-tipo p { color: var(--texto-titulo); }
+.g-caja { display: grid; place-items: center; min-height: 150px; padding: var(--e-24); border: 1px solid var(--p-linea); border-radius: var(--r-tarjeta); background: #fff; }
+.g-caja--noche { background: var(--p-noche); border-color: var(--p-noche); }
+.g-caja img { max-width: 100%; height: auto; }
+.g-pie { display: flex; justify-content: space-between; gap: var(--e-8); margin-top: var(--e-8) !important; font-size: var(--text-sm); color: var(--p-gris); }
+.g-esp { display: flex; flex-wrap: wrap; gap: var(--e-24); align-items: flex-end; }
+.g-esp figure { margin: 0; display: grid; gap: var(--e-8); justify-items: start; font-size: var(--text-sm); color: var(--p-gris); }
+.g-esp i { display: block; height: 24px; background: var(--p-azul); border-radius: 2px; }
+.g-forma { width: 150px; height: 84px; background: #fff; border: 1px solid var(--p-linea); display: grid; place-items: center; text-align: center; font-size: var(--text-sm); color: var(--p-gris); }
+.g-lienzo { background: var(--p-claro); padding: var(--e-24); border-radius: var(--r-tarjeta); }
+.g-hoja { background: #fff; border-top: 6px solid var(--p-amarillo); border-radius: 0 0 14px 14px; box-shadow: var(--sombra-2); padding: var(--e-24); max-width: 520px; display: grid; gap: var(--e-8); }
+.g-form { display: grid; gap: var(--e-16); max-width: 420px; }
+.g-lista { margin: 0; padding-left: 1.2em; display: grid; gap: var(--e-8); max-width: 46em; }
+
+/* Muestra del tablero: copia en pequeño de assets/libro.css (marco «Hoja de libro» + página del libro). Letra Arial 16 px. */
+.g-tab { font: 16px/1.4 Arial, Helvetica, sans-serif; color: #1d1d1f; background: #F2F7FC; border: 1px solid var(--p-linea); border-radius: var(--r-tarjeta); overflow: hidden; }
+.g-tab__barra { height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 16px; background: #fff; color: #102A43; border-bottom: 1px solid #DCE5EE; }
+.g-tab__barra b { letter-spacing: .02em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-tab__len { display: flex; gap: 6px; }
+.g-tab__len span { width: 44px; height: 30px; border-radius: 15px; border: 1px solid #B9C6D3; display: grid; place-items: center; }
+.g-tab__len span.on { background: #ffd93b; border-color: #ffd93b; color: #111; }
+.g-tab__mesa { position: relative; padding: 16px 64px; }
+.g-tab__flecha { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; background: #ffd93b; color: #111; display: grid; place-items: center; }
+.g-tab__flecha svg { width: 22px; height: 22px; }
+.g-tab__doble { background: #fff; border-top: 10px solid #ffd93b; border-bottom: 10px solid #ffd93b; box-shadow: 0 1px 2px rgba(16,42,67,.06), 0 18px 40px -24px rgba(16,42,67,.3); display: flex; flex-wrap: wrap; }
+.g-tab__pag { flex: 1 1 300px; min-width: 0; padding: 22px 30px; display: flex; flex-direction: column; gap: 14px; }
+.g-tab__pag + .g-tab__pag { border-left: 1px solid #e6e6e6; }
+.g-tab__sec { font-size: 30px; font-weight: bold; color: #1565b0; letter-spacing: .02em; text-transform: uppercase; line-height: 1; }
+.g-tab__ej { display: flex; gap: 10px; align-items: flex-start; }
+.g-tab__num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #43a047; color: #fff; font-weight: bold; display: grid; place-items: center; }
+.g-tab__amarillo { background: #ffd93b; border-radius: 6px; padding: 12px 16px; box-shadow: 0 2px 0 #f2c200; display: grid; gap: 4px; }
+.g-tab__amarillo b { color: #1565b0; }
+.g-tab__ops { display: flex; flex-wrap: wrap; gap: 8px; }
+.g-tab__op { border: 2px solid #cfd8dc; background: #fff; border-radius: 22px; padding: 6px 14px; min-height: 40px; display: inline-flex; align-items: center; }
+.g-tab__op.ok { border-color: #2e7d32; background: #e3f4e4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232e7d32' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13l5 5L20 6'/%3E%3C/svg%3E") no-repeat right 1px center/9px 9px; }
+.g-tab__op.mal { border-color: #c62828; background: #fde8e8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c62828' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") no-repeat right 1px center/9px 9px; }
+.g-tab__globos { display: flex; flex-wrap: wrap; gap: 16px 18px; }
+.g-tab__globo { background: #fff; border: 3px solid #b7d36b; border-radius: 22px; padding: 8px 16px; }
+.g-tab__globo.b { border-color: #7cc6e8; }
+@media (max-width: 639px) { .g-tab__mesa { padding: 12px; } .g-tab__flecha { display: none; } }
 </style>
 </head>
 <body>
-
-<header class="cabecera">
-  <div class="envoltura">
-    <a class="marca" href="./"><img src="assets/logo/logo-animado.svg" alt="" width="40" height="40"><span>Lingua's Academy</span></a>
-    <span class="etiqueta etiqueta--simple">Guía de estilo</span>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Lingua's Academy, inicio"><img src="assets/logo/logo-animado.svg" alt="" width="40" height="40"><span>Lingua's Academy</span></a>
+    <div class="nav__actions"><span class="tag">Guía de estilo</span></div>
   </div>
 </header>
 
-<section class="heroe oscuro" aria-labelledby="t-guia">
-  <span class="figura figura--abanico figura--absoluta" style="--c: var(--naranja); --t: 260px; right: -30px; top: 24px" aria-hidden="true"></span>
-  <span class="figura figura--hexagono figura--absoluta" style="--c: var(--hoja); --t: 110px; right: 240px; bottom: -36px" aria-hidden="true"></span>
-  <div class="envoltura">
-    <h1 id="t-guia">Guía de estilo</h1>
-    <span class="mano">para el sitio y los tableros</span>
-    <p>Todo sale de dos archivos: <code>tokens.css</code> (colores, letras, espacios) y <code>componentes.css</code> (piezas). Una página o un tablero nuevo carga los dos y usa estas clases.</p>
-    <div class="btn-row" style="margin-top: var(--e-5)">
-      <a class="btn btn--primary" href="#componentes">Ver componentes</a>
-      <a class="btn btn--secondary" href="#logo">Descargar el logo</a>
+<main id="top">
+<div class="g-wrap">
+
+  <header class="g-cab">
+    <p class="mano">para el sitio y los tableros</p>
+    <h1>Guía de estilo</h1>
+    <p class="lead">El estilo vigente es «Hoja de libro»: barra blanca, lienzo azul muy claro y cada página como una hoja blanca con una línea amarilla arriba. No se usa negro. Esta misma página está hecha así.</p>
+    <p class="g-nota">Esta guía carga las hojas de estilo del sitio, así que muestra lo que está publicado. Los valores viven en <code>assets/libro-sitio.css</code> (colores, espacios, radios y sombras), <code>assets/tipografia.css</code> (letra de la interfaz) y <code>assets/libro.css</code> (tableros).</p>
+  </header>
+
+  <section class="g-sec" aria-labelledby="g-hoja">
+    <h2 id="g-hoja">La hoja</h2>
+    <p>Todas las páginas que no son tableros (catálogo, perfiles, prácticas, ingreso, acceso, privacidad) se arman igual: barra blanca fija de 60 px con una línea abajo, lienzo <code>--p-claro</code> y el contenido en una hoja blanca de hasta 1240 px, con línea amarilla de 6 px arriba, esquinas inferiores de 14 px y la sombra <code>--sombra-2</code>. En el celular la hoja ocupa todo el ancho, sin sombra. La portada tiene su propia composición con la misma paleta.</p>
+    <div class="g-lienzo"><div class="g-hoja"><p class="mano">rótulo de sección</p><p>El rótulo azul en mayúsculas abre cada apartado. El pie es claro, con los enlaces en azul.</p></div></div>
+  </section>
+
+  <section class="g-sec" aria-labelledby="g-color">
+    <h2 id="g-color">Color</h2>
+    <p>El azul es el color de acción. El amarillo es solo acento: la línea de la hoja, la lengua activa y la página actual del menú. El rojo y el verde de estado se usan únicamente para error y acierto.</p>
+    <div class="g-rej">
+      <div class="g-color"><i style="background: var(--p-azul)"></i><div><b>Azul</b><code>--p-azul · #1769AA</code><span>Botón principal, enlaces, rótulos, foco</span></div></div>
+      <div class="g-color"><i style="background: var(--p-azul-dk)"></i><div><b>Azul oscuro</b><code>--p-azul-dk · #12568C</code><span>Botón principal al pasar el cursor</span></div></div>
+      <div class="g-color"><i style="background: var(--p-noche)"></i><div><b>Azul noche</b><code>--p-noche · #102A43</code><span>Texto de la barra, avisos flotantes</span></div></div>
+      <div class="g-color"><i style="background: var(--p-amarillo)"></i><div><b>Amarillo</b><code>--p-amarillo · #FFD83D</code><span>Línea de la hoja, lengua activa</span></div></div>
+      <div class="g-color"><i style="background: var(--p-claro)"></i><div><b>Azul muy claro</b><code>--p-claro · #F2F7FC</code><span>Lienzo, pie, cajas de filtros</span></div></div>
+      <div class="g-color"><i style="background: var(--p-claro-2)"></i><div><b>Azul claro</b><code>--p-claro-2 · #EAF2FA</code><span>Fondos suaves</span></div></div>
+      <div class="g-color"><i style="background: #fff"></i><div><b>Blanco</b><code>#FFFFFF</code><span>Barra, hoja y tarjetas</span></div></div>
+      <div class="g-color"><i style="background: var(--p-gris)"></i><div><b>Gris</b><code>--p-gris · #526174</code><span>Texto secundario</span></div></div>
+      <div class="g-color"><i style="background: var(--p-linea)"></i><div><b>Línea</b><code>--p-linea · #DCE5EE</code><span>Filetes y bordes suaves</span></div></div>
+      <div class="g-color"><i style="background: var(--p-borde)"></i><div><b>Borde</b><code>--p-borde · #B9C6D3</code><span>Borde de controles</span></div></div>
+      <div class="g-color"><i style="background: var(--p-verde)"></i><div><b>Verde</b><code>--p-verde · #23856D</code><span>Acento secundario</span></div></div>
+      <div class="g-color"><i style="background: var(--ok)"></i><div><b>Acierto</b><code>--ok · #2E7D32</code><span>Solo respuestas correctas</span></div></div>
+      <div class="g-color"><i style="background: var(--error)"></i><div><b>Error</b><code>--error · #C62828</code><span>Solo errores</span></div></div>
     </div>
-  </div>
-</section>
+  </section>
 
-<main>
-
-<section class="seccion" id="logo" aria-labelledby="t-logo">
-  <div class="envoltura">
-    <h2 id="t-logo">Logo</h2>
-    <p class="intro">El logo completo va en cabeceras; el pájaro solo, en espacios pequeños. Sobre verde bosque se usa la versión oscura. Alrededor del logo se deja libre al menos la mitad de su altura.</p>
-    <div class="rejilla rejilla--ancha">
-      <div><div class="logo-caja"><img src="assets/logo/logo-completo.svg" alt="Logo completo" width="300"></div><p class="pie-logo"><span>Completo</span><a href="assets/logo/logo-completo.svg" download>SVG</a></p></div>
-      <div><div class="logo-caja logo-caja--oscura"><img src="assets/logo/logo-completo-oscuro.svg" alt="Logo completo para fondo oscuro" width="300"></div><p class="pie-logo"><span>Completo, fondo oscuro</span><a href="assets/logo/logo-completo-oscuro.svg" download>SVG</a></p></div>
-      <div><div class="logo-caja"><img src="assets/logo/logo-completo-mono.svg" alt="Logo completo en una tinta" width="300"></div><p class="pie-logo"><span>Completo, una tinta</span><a href="assets/logo/logo-completo-mono.svg" download>SVG</a></p></div>
+  <section class="g-sec" aria-labelledby="g-letra">
+    <h2 id="g-letra">Letra</h2>
+    <p>Dos familias, cada una en su lugar. La interfaz (portada, catálogo, perfiles, panel, formularios) va en <strong>Inter</strong> (<code>--font-ui</code>). Los tableros y las prácticas van en <strong>Arial de 12 pt (16 px)</strong> (<code>--font-learning</code>), igual en todas las pestañas, con títulos en Arial más grandes.</p>
+    <div>
+      <div class="g-tipo"><small>Título de página · Inter 700 · --t-h1 (30 a 40 px)</small><p style="font: 700 var(--t-h1)/1.08 var(--font-ui)">Aprender conversando</p></div>
+      <div class="g-tipo"><small>Título de sección · Inter 700 · --t-h2 (24 a 30 px)</small><p style="font: 700 var(--t-h2)/1.12 var(--font-ui)">Tableros listos para la clase</p></div>
+      <div class="g-tipo"><small>Subtítulo · Inter 600 · --text-xl (22 px)</small><p style="font: 600 var(--text-xl)/1.2 var(--font-ui)">Cómo se vive una clase</p></div>
+      <div class="g-tipo"><small>Entrada · Inter 400 · --text-lg (18 px)</small><p style="font: 400 var(--text-lg)/1.5 var(--font-ui)">Abres un tablero, compartes el enlace y la clase empieza.</p></div>
+      <div class="g-tipo"><small>Texto · Inter 400 · --text-md (16 px)</small><p style="font: 400 var(--text-md)/1.5 var(--font-ui)">Actividades, juego y práctica para trabajar una herramienta de comunicación.</p></div>
+      <div class="g-tipo"><small>Texto pequeño · Inter 500 · --text-sm (14 px) y --text-xs (13 px)</small><p style="font: 500 var(--text-sm)/1.4 var(--font-ui)">Guardado hace un momento</p></div>
+      <div class="g-tipo"><small>Rótulo de sección · Inter 700 · 16 px · mayúsculas · azul (clase <code>mano</code>)</small><p class="mano">para profes de español, inglés y portugués</p></div>
+      <div class="g-tipo"><small>Tablero y práctica · Arial 400 · 16 px</small><p style="font: 400 16px/1.4 Arial, Helvetica, sans-serif">¿Qué vas a pedir? Yo quiero un café con leche, por favor.</p></div>
     </div>
-    <div class="rejilla" style="margin-top: var(--e-5)">
-      <div><div class="logo-caja"><img src="assets/logo/nuevo/logo.svg" alt="Pájaro" width="110" height="110"></div><p class="pie-logo"><span>Pájaro</span><a href="assets/logo/nuevo/logo.svg" download>SVG</a></p></div>
-      <div><div class="logo-caja logo-caja--oscura"><img src="assets/logo/logo-oscuro.svg" alt="Pájaro para fondo oscuro" width="110" height="110"></div><p class="pie-logo"><span>Fondo oscuro</span><a href="assets/logo/logo-oscuro.svg" download>SVG</a></p></div>
-      <div><div class="logo-caja"><img src="assets/logo/logo-mono.svg" alt="Pájaro en una tinta" width="110" height="110"></div><p class="pie-logo"><span>Una tinta</span><a href="assets/logo/logo-mono.svg" download>SVG</a></p></div>
-      <div><div class="logo-caja"><div class="fila"><img src="assets/logo/favicon-32.png" alt="Ícono a 32 píxeles" width="32" height="32"><img src="assets/logo/apple-touch-icon.png" alt="Ícono para celular" width="60" height="60" style="border-radius: 14px"></div></div><p class="pie-logo"><span>Ícono de pestaña y celular</span><a href="assets/logo/icono-512.png" download>PNG</a></p></div>
+    <p class="g-nota">En la gestión solo los códigos de nivel (A1 a C2) van en mayúsculas. La jerarquía la dan el tamaño y el peso; no se mezclan más familias.</p>
+  </section>
+
+  <section class="g-sec" aria-labelledby="g-medidas">
+    <h2 id="g-medidas">Espacios, radios y sombras</h2>
+    <div class="g-esp">
+      <figure><i style="width: var(--e-4)"></i><span>--e-4 · mínimo</span></figure>
+      <figure><i style="width: var(--e-8)"></i><span>--e-8 · relacionados</span></figure>
+      <figure><i style="width: var(--e-12)"></i><span>--e-12 · controles</span></figure>
+      <figure><i style="width: var(--e-16)"></i><span>--e-16 · interno</span></figure>
+      <figure><i style="width: var(--e-24)"></i><span>--e-24 · grupos</span></figure>
+      <figure><i style="width: var(--e-32)"></i><span>--e-32 · apartados</span></figure>
+      <figure><i style="width: var(--e-48)"></i><span>--e-48 · secciones</span></figure>
     </div>
-  </div>
-</section>
-
-<section class="seccion seccion--alterna" aria-labelledby="t-color">
-  <div class="envoltura">
-    <h2 id="t-color">Color</h2>
-    <p class="intro">El texto va en verde bosque sobre blanco o crema, o en blanco hueso sobre verde bosque. Naranja, lima, cielo y hoja son rellenos y figuras; para texto pequeño se usan sus tonos oscuros.</p>
-    <div class="rejilla rejilla--colores">
-      <div class="muestra"><div class="muestra__color" style="background: var(--bosque)"></div><div class="muestra__datos"><b>Verde bosque</b><code>--bosque · #1E3F2F</code><span>Texto, héroe y pie</span></div></div>
-      <div class="muestra"><div class="muestra__color" style="background: var(--blanco); border-bottom: 1px solid var(--linea)"></div><div class="muestra__datos"><b>Blanco</b><code>--blanco · #FFFFFF</code><span>Fondo general y tarjetas</span></div></div>
-      <div class="muestra"><div class="muestra__color" style="background: var(--crema)"></div><div class="muestra__datos"><b>Crema</b><code>--crema · #F3F0E7</code><span>Bandas alternas</span></div></div>
-      <div class="muestra"><div class="muestra__color" style="background: var(--hueso)"></div><div class="muestra__datos"><b>Blanco hueso</b><code>--hueso · #FBFAF6</code><span>Texto sobre verde bosque</span></div></div>
-      <div class="muestra"><div class="muestra__color" style="background: var(--naranja)"></div><div class="muestra__datos"><b>Naranja terracota</b><code>--naranja · #D96C38</code><span>Botón principal, acentos</span></div></div>
-      <div class="muestra"><div class="muestra__color" style="background: var(--lima)"></div><div class="muestra__datos"><b>Verde lima</b><code>--lima · #C6D86B</code><span>Bloques, foco sobre oscuro</span></div></div>
-      <div class="muestra"><div class="muestra__color" style="background: var(--cielo)"></div><div class="muestra__datos"><b>Azul cielo</b><code>--cielo · #7EBFE9</code><span>Información, «en vivo»</span></div></div>
-      <div class="muestra"><div class="muestra__color" style="background: var(--hoja)"></div><div class="muestra__datos"><b>Verde hoja</b><code>--hoja · #5DB46B</code><span>Éxito</span></div></div>
-      <div class="muestra"><div class="muestra__color" style="background: var(--naranja-texto)"></div><div class="muestra__datos"><b>Naranja para texto</b><code>--naranja-texto · 6.0:1</code><span>Enlaces y foco</span></div></div>
-      <div class="muestra"><div class="muestra__color" style="background: var(--hoja-texto)"></div><div class="muestra__datos"><b>Verde para texto</b><code>--hoja-texto · 5.3:1</code><span>Mensajes de éxito</span></div></div>
-      <div class="muestra"><div class="muestra__color" style="background: var(--error)"></div><div class="muestra__datos"><b>Rojo error</b><code>--error · 6.0:1</code><span>Errores</span></div></div>
+    <div class="g-fila">
+      <div class="g-forma" style="border-radius: var(--r-campo)">--r-campo · 8 px</div>
+      <div class="g-forma" style="border-radius: var(--r-tarjeta)">--r-tarjeta · 12 px</div>
+      <div class="g-forma" style="border-radius: 999px">botón · pastilla</div>
+      <div class="g-forma" style="border: 0; border-radius: var(--r-tarjeta); box-shadow: var(--sombra-1)">--sombra-1 · reposo</div>
+      <div class="g-forma" style="border: 0; border-radius: var(--r-tarjeta); box-shadow: var(--sombra-2)">--sombra-2 · hoja</div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="seccion" aria-labelledby="t-letra">
-  <div class="envoltura">
-    <h2 id="t-letra">Letra</h2>
-    <p class="intro">Las cuatro tipografías de siempre. La jerarquía la da el tamaño, no el grosor.</p>
-    <div class="tipo"><span class="mono">Título · Newsreader · --t-h2</span><p style="font: var(--peso-titulo) var(--t-h2)/var(--lh-titulo) var(--f-titulo); letter-spacing: var(--tracking-titulo)">Aprender conversando</p></div>
-    <div class="tipo"><span class="mono">Subtítulo · Newsreader · --t-h3</span><p style="font: var(--peso-titulo) var(--t-h3)/var(--lh-subtitulo) var(--f-titulo)">Tableros listos para la clase</p></div>
-    <div class="tipo"><span class="mono">Texto · Schibsted Grotesk · --t-body</span><p>Abres un tablero, compartes el enlace y la clase empieza: actividades, juego y tarea para trabajar una habilidad.</p></div>
-    <div class="tipo"><span class="mono">A mano · Caveat · --t-mano</span><p style="font: 600 var(--t-mano)/1.1 var(--f-mano); color: var(--naranja-texto)">para profes de español, inglés y portugués</p></div>
-    <div class="tipo"><span class="mono">Etiqueta · IBM Plex Mono · --t-label</span><p class="mono" style="letter-spacing: var(--tracking-etiqueta)">A1 · ESPAÑOL · EXPRESIÓN ORAL</p></div>
-  </div>
-</section>
+  <section class="g-sec" id="componentes" aria-labelledby="g-comp">
+    <h2 id="g-comp">Componentes</h2>
 
-<section class="seccion seccion--alterna" id="componentes" aria-labelledby="t-comp">
-  <div class="envoltura">
-    <h2 id="t-comp">Componentes</h2>
-
-    <div class="bloque-sub">
-      <h3>Botones</h3>
-      <div class="btn-row">
-        <a class="btn btn--primary" href="#componentes">Crear cuenta</a>
-        <a class="btn btn--secondary" href="#componentes">Ver tableros</a>
-        <a class="btn btn--ghost" href="#componentes">Cómo funciona</a>
-        <button class="btn btn--secondary" type="button" disabled>No disponible</button>
-      </div>
-      <div class="panel-oscuro oscuro btn-row" style="margin-top: var(--e-4)">
-        <a class="btn btn--primary" href="#componentes">Crear cuenta</a>
-        <a class="btn btn--secondary" href="#componentes">Ver tableros</a>
-        <a class="btn btn--ghost" href="#componentes">Cómo funciona</a>
-      </div>
-    </div>
-
-    <div class="bloque-sub">
-      <h3>Etiquetas de nivel</h3>
-      <div class="fila">
-        <span class="etiqueta" data-nivel="a1">A1</span>
-        <span class="etiqueta" data-nivel="a2">A2</span>
-        <span class="etiqueta" data-nivel="b1">B1</span>
-        <span class="etiqueta" data-nivel="b2">B2</span>
-        <span class="etiqueta" data-nivel="c1">C1</span>
-        <span class="etiqueta" data-nivel="c2">C2</span>
-        <span class="etiqueta etiqueta--vivo">En vivo</span>
-        <span class="etiqueta etiqueta--simple">Clase de prueba</span>
-      </div>
+    <h3>Botones</h3>
+    <p>Pastilla de 44 px de alto (40 px los pequeños). Un solo botón principal por pantalla; el secundario es blanco con borde y el tercero es solo texto azul.</p>
+    <div class="btn-row">
+      <a class="btn btn--primary" href="#componentes">Crear mi cuenta</a>
+      <a class="btn btn--secondary" href="#componentes">Explorar clases</a>
+      <a class="btn btn--ghost" href="#componentes">Cómo funciona</a>
+      <a class="btn btn--primary btn--sm" href="#componentes">Abrir sala</a>
+      <button class="btn btn--secondary" type="button" disabled>No disponible</button>
     </div>
 
-    <div class="bloque-sub">
-      <h3>Tarjetas</h3>
-      <div class="rejilla rejilla--ancha">
-        <a class="tarjeta tarjeta--enlace" href="#componentes">
-          <div class="fila" style="gap: var(--e-2)"><span class="etiqueta" data-nivel="a1">A1</span><span class="etiqueta etiqueta--simple">Español</span></div>
-          <h4 class="tarjeta__titulo">Un café, por favor</h4>
-          <p class="tarjeta__texto">Pedir en una cafetería, preguntar precios y pagar.</p>
-          <div class="tarjeta__pie"><span class="mono" style="color: var(--texto-2)">Interacción oral</span></div>
-        </a>
-        <a class="tarjeta tarjeta--enlace" href="#componentes">
-          <div class="fila" style="gap: var(--e-2)"><span class="etiqueta" data-nivel="b2">B2</span><span class="etiqueta etiqueta--simple">Español</span></div>
-          <h4 class="tarjeta__titulo">Se me fue el tren: excusas, accidentes y descuidos con nombres larguísimos</h4>
-          <p class="tarjeta__texto">El «se» accidental para contar lo que pasó sin culpar a nadie.</p>
-          <div class="tarjeta__pie"><span class="mono" style="color: var(--texto-2)">Expresión oral</span></div>
-        </a>
-        <div class="tarjeta tarjeta--bloque">
-          <span class="etiqueta etiqueta--vivo">En vivo</span>
-          <h4 class="tarjeta__titulo">Tu clase de hoy</h4>
-          <p class="tarjeta__texto">Comparte el enlace con tu estudiante para empezar.</p>
-          <div class="tarjeta__pie"><a class="btn btn--primary btn--sm" href="#componentes">Abrir sala</a></div>
+    <h3>Etiquetas</h3>
+    <div class="g-fila">
+      <span class="tag">A1</span>
+      <span class="tag">Español</span>
+      <span class="tag">Interacción oral</span>
+      <span class="tag tag--live">En vivo</span>
+      <span class="tag tag--prueba">Clase de prueba</span>
+    </div>
+
+    <h3>Selector de lengua</h3>
+    <p>La lengua activa va en amarillo, en el sitio y en los tableros.</p>
+    <div class="idioma-sel" role="group" aria-label="Lengua de la interfaz">
+      <button type="button" aria-pressed="true">ES</button>
+      <button type="button" aria-pressed="false">EN</button>
+      <button type="button" aria-pressed="false">PT</button>
+    </div>
+
+    <h3>Formularios</h3>
+    <p>Campos con fondo azul muy claro y foco azul de 3 px. El error se dice con palabras debajo del campo, no solo con color.</p>
+    <form class="g-form" novalidate>
+      <div class="field"><label for="g-nombre">Nombre</label><input id="g-nombre" type="text" autocomplete="name"></div>
+      <div class="field"><label for="g-correo">Correo</label><input id="g-correo" type="email" value="profe@" aria-invalid="true" aria-describedby="g-correo-error"><p class="field__error" id="g-correo-error">Falta el final del correo, por ejemplo @gmail.com</p></div>
+      <div class="field"><label for="g-nivel">Nivel</label><select id="g-nivel"><option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option></select><p class="hint">El nivel del estudiante según el MCER.</p></div>
+    </form>
+
+    <h3>Caja de aviso</h3>
+    <div class="notice" style="max-width: 520px"><strong>Tu cuenta está en revisión.</strong><span>Una vez aprobada, podrás acceder al catálogo completo y usar los tableros en tus clases.</span></div>
+  </section>
+
+  <section class="g-sec" aria-labelledby="g-tablero">
+    <h2 id="g-tablero">Tableros</h2>
+    <p>El marco del tablero sigue la misma «Hoja de libro»: barra blanca de 44 px y mesa azul muy clara. Las páginas de adentro conservan su identidad de libro de texto: doble página con borde amarillo arriba y abajo, rótulos azules en mayúsculas, círculo verde numerado, recuadro amarillo de gramática, globos de diálogo y fotos reales grandes. La navegación va en los bordes, a media altura.</p>
+    <div class="g-tab" role="group" aria-label="Muestra del marco y de una página del tablero">
+      <div class="g-tab__barra"><b>En el café</b><div class="g-tab__len"><span class="on">ES</span><span>EN</span><span>PT</span></div></div>
+      <div class="g-tab__mesa">
+        <span class="g-tab__flecha" style="left: 10px" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>
+        <span class="g-tab__flecha" style="right: 10px" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+        <div class="g-tab__doble">
+          <div class="g-tab__pag">
+            <div class="g-tab__sec">Gramática</div>
+            <div class="g-tab__amarillo"><span><b>quiero</b> + cosa: Quiero un café.</span><span><b>quiero</b> + verbo: Quiero pagar.</span></div>
+            <div class="g-tab__globos"><span class="g-tab__globo">¿Qué desea?</span><span class="g-tab__globo b">Un tinto, por favor.</span></div>
+          </div>
+          <div class="g-tab__pag">
+            <div class="g-tab__ej"><span class="g-tab__num">1</span><span>Elige la respuesta.</span></div>
+            <div class="g-tab__ops"><span class="g-tab__op">Sin tocar</span><span class="g-tab__op ok">Correcta</span><span class="g-tab__op mal">Incorrecta</span></div>
+          </div>
         </div>
       </div>
     </div>
+    <ul class="g-lista">
+      <li>Al comprobar solo cambia el color de la opción o del campo y aparece dentro un icono (visto o equis). No aparece texto y nada se mueve ni cambia de tamaño.</li>
+      <li>Colores del tablero (en <code>assets/libro.css</code>): azul <code>#1565B0</code>, amarillo <code>#FFD93B</code>, verde <code>#43A047</code>, acierto <code>#2E7D32</code> y error <code>#C62828</code>.</li>
+      <li>El tablero se ve siempre al 100 %, sin barras de desplazamiento: lo que no cabe pasa de página.</li>
+      <li>Las reglas completas de diseño y pedagogía están en <code>docs/estandar-tableros.md</code>.</li>
+    </ul>
+  </section>
 
-    <div class="bloque-sub">
-      <h3>Avisos</h3>
-      <div style="display: grid; gap: var(--e-3); max-width: 640px">
-        <div class="aviso" role="status"><p><strong>Sala abierta.</strong> Tu estudiante entra con el enlace.</p></div>
-        <div class="aviso aviso--exito" role="status"><p><strong>Cuenta creada.</strong> Ya puedes abrir cualquier tablero.</p></div>
-        <div class="aviso aviso--atencion" role="status"><p><strong>Sin conexión.</strong> Los cambios se guardan cuando vuelva internet.</p></div>
-        <div class="aviso aviso--error" role="alert"><p><strong>No pudimos entrar.</strong> Revisa el correo y la contraseña.</p></div>
-      </div>
+  <section class="g-sec" id="logo" aria-labelledby="g-logo">
+    <h2 id="g-logo">Logo</h2>
+    <p>El logo completo va en cabeceras; el pájaro solo, en espacios pequeños. Va sobre blanco o sobre el lienzo claro. La versión para fondo oscuro queda para usos fuera del sitio, que ya no tiene fondos oscuros. Alrededor del logo se deja libre al menos la mitad de su altura.</p>
+    <div class="g-rej g-rej--ancha">
+      <div><div class="g-caja"><img src="assets/logo/logo-completo.svg" alt="Logo completo" width="300"></div><p class="g-pie"><span>Completo</span><a href="assets/logo/logo-completo.svg" download>SVG</a></p></div>
+      <div><div class="g-caja"><img src="assets/logo/logo-completo-mono.svg" alt="Logo completo en una tinta" width="300"></div><p class="g-pie"><span>Completo, una tinta</span><a href="assets/logo/logo-completo-mono.svg" download>SVG</a></p></div>
+      <div><div class="g-caja g-caja--noche"><img src="assets/logo/logo-completo-oscuro.svg" alt="Logo completo para fondo oscuro" width="300"></div><p class="g-pie"><span>Completo, fondo oscuro</span><a href="assets/logo/logo-completo-oscuro.svg" download>SVG</a></p></div>
     </div>
-
-    <div class="bloque-sub">
-      <h3>Formularios</h3>
-      <form class="formulario" onsubmit="return false" novalidate>
-        <div class="campo">
-          <label class="campo__etiqueta" for="g-nombre">Nombre</label>
-          <input class="campo__control" id="g-nombre" type="text" autocomplete="name">
-        </div>
-        <div class="campo campo--error">
-          <label class="campo__etiqueta" for="g-correo">Correo</label>
-          <input class="campo__control" id="g-correo" type="email" value="profe@" aria-invalid="true" aria-describedby="g-correo-error">
-          <p class="campo__error" id="g-correo-error">Falta el final del correo, por ejemplo @gmail.com</p>
-        </div>
-        <div class="campo">
-          <label class="campo__etiqueta" for="g-clave">Contraseña</label>
-          <input class="campo__control" id="g-clave" type="password" autocomplete="new-password" aria-describedby="g-clave-ayuda">
-          <p class="campo__ayuda" id="g-clave-ayuda">Al menos 8 caracteres.</p>
-        </div>
-        <div class="campo">
-          <label class="campo__etiqueta" for="g-nivel">Nivel</label>
-          <select class="campo__control" id="g-nivel"><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select>
-        </div>
-        <fieldset class="grupo">
-          <legend>Idiomas que enseñas</legend>
-          <label class="opcion"><input type="checkbox" checked> Español</label>
-          <label class="opcion"><input type="checkbox"> Inglés</label>
-          <label class="opcion"><input type="checkbox"> Portugués</label>
-        </fieldset>
-        <div class="btn-row"><button class="btn btn--primary" type="submit">Crear cuenta</button></div>
-      </form>
+    <div class="g-rej">
+      <div><div class="g-caja"><img src="assets/logo/nuevo/logo.svg" alt="Pájaro" width="110" height="110"></div><p class="g-pie"><span>Pájaro</span><a href="assets/logo/nuevo/logo.svg" download>SVG</a></p></div>
+      <div><div class="g-caja"><img src="assets/logo/logo-mono.svg" alt="Pájaro en una tinta" width="110" height="110"></div><p class="g-pie"><span>Una tinta</span><a href="assets/logo/logo-mono.svg" download>SVG</a></p></div>
+      <div><div class="g-caja g-caja--noche"><img src="assets/logo/logo-oscuro.svg" alt="Pájaro para fondo oscuro" width="110" height="110"></div><p class="g-pie"><span>Fondo oscuro</span><a href="assets/logo/logo-oscuro.svg" download>SVG</a></p></div>
+      <div><div class="g-caja"><img src="assets/logo/logo-carga.svg" alt="Pájaro de la pantalla de carga" width="60" height="60"></div><p class="g-pie"><span>Cargando (60 px)</span><a href="assets/logo/logo-carga.svg" download>SVG</a></p></div>
+      <div><div class="g-caja"><div class="g-fila"><img src="assets/logo/favicon-32.png" alt="Ícono a 32 píxeles" width="32" height="32"><img src="assets/logo/apple-touch-icon.png" alt="Ícono para celular" width="60" height="60" style="border-radius: 14px"></div></div><p class="g-pie"><span>Pestaña y celular</span><a href="assets/logo/icono-512.png" download>PNG</a></p></div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="seccion" aria-labelledby="t-fig">
-  <div class="envoltura">
-    <h2 id="t-fig">Figuras</h2>
-    <p class="intro">Formas planas, sin degradados, para decorar héroes y tableros. Toman cualquier color de la paleta y siempre van detrás del texto.</p>
-    <div class="figuras">
-      <figure><span class="figura figura--hexagono" style="--c: var(--hoja)" aria-hidden="true"></span><figcaption>hexagono</figcaption></figure>
-      <figure><span class="figura figura--arco" style="--c: var(--naranja)" aria-hidden="true"></span><figcaption>arco</figcaption></figure>
-      <figure><span class="figura figura--abanico" style="--c: var(--cielo)" aria-hidden="true"></span><figcaption>abanico</figcaption></figure>
-      <figure><span class="figura figura--bloque" style="--c: var(--lima)" aria-hidden="true"></span><figcaption>bloque</figcaption></figure>
-      <figure><span class="figura figura--circulo" style="--c: var(--bosque)" aria-hidden="true"></span><figcaption>circulo</figcaption></figure>
-    </div>
-  </div>
-</section>
+  <section class="g-sec" aria-labelledby="g-acc">
+    <h2 id="g-acc">Accesibilidad</h2>
+    <ul class="g-lista">
+      <li>Contraste de texto de al menos 4,5:1.</li>
+      <li>El resultado nunca depende solo del color: lleva un icono o palabras.</li>
+      <li>Foco visible azul de 3 px; todo se puede hacer con el teclado y con el dedo, en zonas táctiles de 44 px.</li>
+      <li>Toda imagen lleva su texto alternativo y los botones de solo icono, su nombre accesible.</li>
+      <li>El movimiento respeta la preferencia de movimiento reducido.</li>
+    </ul>
+  </section>
 
+</div>
 </main>
 
-<footer class="pie oscuro">
-  <div class="envoltura fila" style="justify-content: space-between">
-    <a class="marca" href="./"><img src="assets/logo/logo-oscuro.svg" alt="" width="40" height="40"><span>Lingua's Academy</span></a>
+<footer class="pie">
+  <div class="wrap">
+    <span><img src="assets/logo/nuevo/logo.svg" alt="" width="28" height="28">© 2026 Lingua's Academy.</span>
     <span>Guía interna. No aparece en buscadores.</span>
   </div>
 </footer>
-
 </body>
 </html>

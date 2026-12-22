@@ -1,5 +1,7 @@
 # Cómo crear un tablero nuevo
 
+> Nota (22 dic. 2026): esta guía corta y `herramientas/plantilla-tablero.html` describen la plantilla anterior (`assets/tokens.css` y `assets/componentes.css`: verde bosque, Newsreader, Caveat). Los tableros publicados usan el estilo libro de `assets/libro.css` con el marco «Hoja de libro». El estilo vigente está en [`estilo.html`](../estilo.html) y las reglas, en [`estandar-tableros.md`](estandar-tableros.md).
+
 Todos los tableros salen de la misma plantilla, así que se ven igual y cambian juntos: si cambia un color en `assets/tokens.css`, cambia en todos.
 
 ## 1. Copia la plantilla fuera del repositorio
@@ -50,7 +52,7 @@ Los tableros no llevan minutos ni cronómetro (Arley, 12 dic. 2026: cada tablero
 | `<p class="mano">` | Una frase corta a mano (Caveat) |
 | `<p class="ayuda">` | Nota de apoyo, en gris |
 | `<button class="btn btn--ghost btn--sm" data-ventana="x">` | Abre la ventana con el contenido de `<template id="v-x">`; el título de la ventana va en `<h3 id="popT">` |
-| Botones, etiquetas, avisos y figuras | Los de `estilo.html` (`btn`, `etiqueta`, `aviso`, `figura`) |
+| Botones, etiquetas, avisos y figuras | Los de `assets/componentes.css` (`btn`, `etiqueta`, `aviso`, `figura`); `estilo.html` ya no los muestra |
 
 Reglas:
 
