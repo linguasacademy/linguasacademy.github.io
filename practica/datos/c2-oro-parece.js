@@ -15,7 +15,7 @@
   (window.PRACTICA = window.PRACTICA || {})["c2-oro-parece"] = {
     repasoTipo: "huecos",
     estilo: "libro",
-    tematica: "noticias",
+    tematica: "opiniones",
     objetivo: t("Al terminar, podrás reconocer por qué una frase tiene dos lecturas y reescribirla para que solo tenga una.", "By the end, you'll be able to recognise why a sentence has two readings and rewrite it so that it has only one.", "Ao terminar, você conseguirá reconhecer por que uma frase tem duas leituras e reescrevê-la para que tenha só uma."),
     repaso: [
       t("Un aviso ambiguo tiene dos lecturas.", "An ambiguous notice has two readings.", "Um aviso ambíguo tem duas leituras."),
