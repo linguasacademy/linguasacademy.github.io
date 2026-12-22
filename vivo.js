@@ -632,13 +632,13 @@
     document.body.replaceChildren();
     try { document.title = "Clase terminada · Lingua's Academy"; } catch (e) {}
     const st = document.createElement('style'); st.id = 'vivoStyle';
-    /* diseño del sitio (21-dic, Arley): barra negra arriba con franja amarilla, tarjeta blanca, Arial */
+    /* diseño del sitio (opción B «Hoja de libro», Arley 21-dic): barra blanca, fondo azul muy claro, tarjeta blanca con línea amarilla, Arial */
     st.textContent = 'html,body{height:100%;margin:0}' +
-      'body{display:grid;place-items:center;background:#f4f4f2;color:#1d1d1f;font:400 16px/1.55 Arial,Helvetica,sans-serif;padding:84px 20px 24px;box-sizing:border-box;' +
-      'background-image:linear-gradient(#111 0 60px,#ffd93b 60px 66px,transparent 66px);background-repeat:no-repeat}' +
+      'body{display:grid;place-items:center;background:#F2F7FC;color:#1d1d1f;font:400 16px/1.55 Arial,Helvetica,sans-serif;padding:84px 20px 24px;box-sizing:border-box;' +
+      'background-image:linear-gradient(#fff 0 60px,#DCE5EE 60px 61px,transparent 61px);background-repeat:no-repeat}' +
       '#vivoFin{width:min(100%,480px);box-sizing:border-box;text-align:center;display:grid;gap:12px;justify-items:center;background:#fff;border-radius:16px;border-top:6px solid #ffd93b;' +
       'box-shadow:0 24px 50px -24px rgba(0,0,0,.35),0 0 0 1px #e6e6e6;padding:32px 28px 28px}' +
-      '#vivoBarra{position:fixed;top:0;left:0;right:0;height:60px;display:flex;align-items:center;gap:12px;padding:0 24px;color:#fff;font:700 18px/1 Arial,Helvetica,sans-serif}#vivoBarra img{width:38px;height:38px}' +
+      '#vivoBarra{position:fixed;top:0;left:0;right:0;height:60px;display:flex;align-items:center;gap:12px;padding:0 24px;color:#102A43;font:700 18px/1 Arial,Helvetica,sans-serif}#vivoBarra img{width:38px;height:38px}' +
       '#vivoFin .marca{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#d6ecf8;color:#1565b0;font:700 22px/1 Arial,sans-serif}#vivoFin h1{font:700 clamp(22px,3.4vw,26px)/1.25 Arial,Helvetica,sans-serif;margin:4px 0 0;color:#1d1d1f}' +
       '#vivoFin p{margin:0;color:#5f6368}#vivoFin p[lang]{font-size:15px;color:#1565b0;border-top:1px solid #e6e6e6;padding-top:12px;margin-top:4px;width:100%}';
     document.head.appendChild(st);

@@ -136,6 +136,7 @@
       nav_progreso: 'Mi progreso',
       nav_cuenta: 'Mi cuenta',
       nav_vistas: 'Secciones de tu perfil',
+      saltar: 'Saltar al contenido',
       ini_sigue: 'Continúa aprendiendo',
       ini_actividad: 'Actividad {a} de {b}',
       ini_pct: 'Llevas el {p} %',
@@ -372,6 +373,7 @@
       nav_progreso: 'My progress',
       nav_cuenta: 'My account',
       nav_vistas: 'Sections of your profile',
+      saltar: 'Skip to content',
       ini_sigue: 'Keep learning',
       ini_actividad: 'Activity {a} of {b}',
       ini_pct: '{p} % done',
@@ -563,6 +565,7 @@
       nav_progreso: 'Meu progresso',
       nav_cuenta: 'Minha conta',
       nav_vistas: 'Seções do seu perfil',
+      saltar: 'Pular para o conteúdo',
       ini_sigue: 'Continue aprendendo',
       ini_actividad: 'Atividade {a} de {b}',
       ini_pct: 'Você já fez {p} %',
@@ -1447,6 +1450,7 @@
     const NAV = { inicio: 'nav_inicio', tareas: 'nav_tareas', progreso: 'nav_progreso', cuenta: 'nav_cuenta' };
     D.querySelectorAll('.pr-nav [data-pf-v]').forEach(el => { el.textContent = t(NAV[el.dataset.pfV] || 'nav_inicio'); el.removeAttribute('aria-current'); });
     if (b) { b.textContent = t('practicar_nav'); b.removeAttribute('aria-current'); }
+    const sk = D.querySelector('.skip-link'); if (sk) sk.textContent = t('saltar');
     if (x) { x.textContent = t('salir'); x.hidden = !pista(); }
     const cu = D.querySelector('.pr-nav [data-pf-v="cuenta"]'); if (cu) cu.hidden = !pista();
     const en = activo && vista !== 'repaso' ? D.querySelector('.pr-nav [data-pf-v="' + vista + '"]') || a : b;

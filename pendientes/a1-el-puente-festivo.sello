@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "a1-el-puente-festivo",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "JJV2tN3mjQA0m4zpmzCz0agJ5jkRmwPxhbV0fgFvNRolTCIFHI2Eyj4pgRukzI3mbh9fcgfT7QoYhbIw1Uwxr48Um0UM7d3g1M48JbXYvPhiz2/EyxFNCcN0L862efUZKUlwfMl0mPFniIG0wTi75lskkQbkHzGT3fn5cKrdih0m0dFSUOad4dXrFM5g2fOh+b7FZ+HAPcpTEnChY3+fpZvt2m/fjvi+qBSwMiP9PBZP3vJmFwDKu0/ro+wtJgwS39ZXil8EDJNpg9UGREWmYyNv9C12z07ar9ghbJOgMrv+O6uoGxfXPIulqJ9eOTKsCsNTJHk0yvfSfNk5OrfXevlDuJYsuynifEuzL+gngfAtnewU5JAeaEoR1o3iuxA5aDN+n0SfbFfqIaGodqYVZdUBMIFhTspVwGLJ4/sQYd01rwQls2novCjU7rVsdV2SqPJ5TelxYkwN0Q526VrFD/FlnooJmHVCuy3cbfYYzBPoMC59SBNWl78MCrA1ev6Q/YRsbVGtuAq6iPD1sxiutY1frv5RliVapEkwvBJfTF4enYg7fkPvm4rvtirsUWu4pvSIKJ6TQOrFPOBVadTLYNSdMOJWSSdPBhHrRKzcayFe2GvLlfUYWsu0Yc95yFMQRSTxAS39BaUFW3W8STed2ZNAC1k1B8hUmqly5gwmpJc=",
+ "bin_sha256": "c5b48197b7555c33d757637384c9bf751abe57a93f70714292fcd65e8a789656"
+}

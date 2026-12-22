@@ -45,8 +45,8 @@ button,input{font:inherit;color:inherit}
 .op:hover{border-color:var(--azul)}
 /* Arley 22-dic-2026 («Color y un icono dentro»): al comprobar, un visto o una equis dentro del mismo elemento, en el
    margen que ya tiene; sin texto, sin cambiar de tamaño y sin mover nada (no depender solo del color). */
-.op.ok{border-color:var(--ok);background:var(--ok-f) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232e7d32' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13l5 5L20 6'/%3E%3C/svg%3E") no-repeat right 2px center/10px 10px}
-.op.mal{border-color:var(--mal);background:var(--mal-f) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c62828' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") no-repeat right 2px center/10px 10px}
+.op.ok{border-color:var(--ok);background:var(--ok-f) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232e7d32' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13l5 5L20 6'/%3E%3C/svg%3E") no-repeat right 1px center/9px 9px}
+.op.mal{border-color:var(--mal);background:var(--mal-f) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c62828' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") no-repeat right 1px center/9px 9px}
 .lista2{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
 .frase{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .frase .op{padding:4px 12px;min-height:36px}
@@ -201,6 +201,8 @@ body.alumno .solo-profe{display:none!important}
    igual que el catálogo, los perfiles y las prácticas. Solo cambia el marco; las páginas del tablero no se tocan. ---- */
 body{background:#F2F7FC}
 #barra{background:#fff;color:#102A43;border-bottom:1px solid #DCE5EE}
+/* el título largo no parte la barra en dos líneas (también a 1000–1199 px en dos columnas) */
+#barra>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lenguas button{border-color:#B9C6D3;color:#102A43}
 #lenguas button.on{background:var(--amarillo);color:#111;border-color:var(--amarillo)}
 #cuenta{color:#526174}
