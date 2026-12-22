@@ -803,7 +803,7 @@
     const ult = ultimaTarea(ts), pend = porCor.concat(ult && !ult.entregada ? [ult] : []);
     /* AUD-09 (segunda auditoría): todo se ve aquí, sin salir de la ficha. Dos grupos (por corregir · sin entregar), el número
        de la cabecera es exactamente lo que hay debajo, y «Ver todas» despliega el resto en el mismo sitio. */
-    const filaPend = x => h('li.fx-fila', { 'data-pend': x.tarea },
+    const filaPend = x => h('li.fx-fila' + (x.entregada ? '' : '.fx-fila--copiar'), { 'data-pend': x.tarea },
       h('span.fx-fila__t', { lang: lenguaDe(x.tablero), text: tituloDe(x.tablero) }),
       h('span.fx-fila__tipo', { text: x.entregada ? (x.reto ? T('esp3.tipo.escritura') : T('esp3.tipo.practica')) : T('esp.te.falta') }),
       h('span.fx-fila__f', { text: fecha(x.entregada ? x.fecha : x.creada) }),
@@ -997,7 +997,7 @@
       ? h('a.btn.btn--ghost.btn--sm', { href: '#t=' + encodeURIComponent(x.tarea) }, h('span', { text: corr ? T('esp2.verCorreccion') : T('esp3.revisar') }))
       : boton('btn--ghost btn--sm', 'copy', T('esp.te.copiar'), { onclick: () => copiarTarea(x) }));
     const fila = h('li.hi__fila', { 'data-tipo': corr ? 'correccion' : 'tarea' });
-    if (!x.entregada) { fila.append(...celdas, acc); return fila; }
+    if (!x.entregada) { fila.classList.add('hi__fila--copiar'); fila.append(...celdas, acc); return fila; }
     /* la tarea y su corrección en una sola fila desplegable (el detalle se arma al abrirla) */
     const det = h('details.hi__det', null, h('summary.hi__sum', null, ...celdas));
     det.addEventListener('toggle', () => {

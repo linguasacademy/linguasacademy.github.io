@@ -225,7 +225,7 @@ a.grupo__nombre:hover { text-decoration: underline; text-underline-offset: 4px; 
 .tk__que { display: grid; gap: 2px; min-width: 0; flex: 1 1 200px; }
 .tk__t { font-weight: 600; overflow-wrap: anywhere; }
 .tk__meta { color: var(--muted); font-size: 13.5px; }
-.tk__pt { display: flex; align-items: center; gap: 10px; }
+.tk__pt { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }   /* en celular el botón «Copiar enlace de la tarea» baja de línea en vez de cortarse */
 .tk__pt b { font: 500 14px/1 var(--f-mono); }
 .tk__pt .pbar { width: 90px; }
 .tk__cuerpo { display: grid; gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -578,6 +578,9 @@ main.panel .fi__cab { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(
   .hi__f, .hi__tipo, .hi__res { grid-column: 1; }
   .hi__t { grid-column: 1; grid-row: 1; }
   .hi__fila:not(.hi__fila--det) .hi__acc { grid-column: 2; grid-row: 1 / span 4; }
+  /* sin entregar: «Copiar enlace de la tarea» baja a su propia línea, para no estrechar el título */
+  .hi__fila--copiar { grid-template-columns: minmax(0, 1fr); }
+  .hi__fila.hi__fila--copiar .hi__acc { grid-column: 1; grid-row: auto; justify-self: start; text-align: left; }
 }
 
 /* --- notas --- */
@@ -703,6 +706,9 @@ main.panel .alr__acc .btn .ico { width: 15px; height: 15px; }
   .fx2 .fx-fila { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "t acc" "m acc"; gap: 2px 12px; }
   .fx2 .fx-fila__t { grid-area: t; } .fx2 .fx-fila__acc { grid-area: acc; }
   .fx2 .fx-fila__tipo { grid-area: m; } .fx2 .fx-fila__f { display: none; }
+  /* sin entregar: «Copiar enlace de la tarea» es largo y baja a su propia línea, para no estrechar el título */
+  .fx2 .fx-fila--copiar { grid-template-columns: minmax(0, 1fr); grid-template-areas: "t" "m" "acc"; }
+  .fx2 .fx-fila--copiar .fx-fila__acc { justify-content: flex-start; }
 }
 /* AUD4-07 Historial: filas más bajas y alineadas (fecha, título, tipo, resultado y acción en la misma línea) */
 .hi__fila { padding: 8px 0; }
