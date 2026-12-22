@@ -227,3 +227,9 @@ body{background:#F2F7FC}
 .pag.banda-arriba>.banda{position:static;align-self:stretch}
 .banda.b-abajo{top:auto;bottom:26px}
 .banda.b-der{left:auto;right:0}
+/* Palabras nuevas con foto a la izquierda (Arley, 22-dic-2026): la columna de ejercicios conserva su ancho (820 px);
+   la foto real del tema ocupa lo que antes quedaba en blanco. Por debajo de 1200 px la foto se oculta y la página queda como antes. */
+.dpal.cf .fpal{flex:1 1 0;padding:0}
+.dpal.cf .fpal .foto{position:absolute;inset:0}
+.dpal.cf .pag:not(.fpal){flex:0 0 auto;width:min(868px,100%);padding:24px;border-left:0}
+@media (max-width:1200px){.dpal.cf .fpal{display:none}.dpal.cf .pag:not(.fpal){width:auto;flex:1 1 50%}}
