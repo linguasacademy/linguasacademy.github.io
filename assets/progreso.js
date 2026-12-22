@@ -303,5 +303,81 @@
     return lista;
   }
 
-  window.LA_PROGRESO = { calcular: calcular, ruta: ruta, HERRAMIENTA: HERRAMIENTA, ORDEN: ORDEN, PRERREQ: PRERREQ, manejas: manejas, mejorar: mejorar, serie: serie, estados: estados, destrezas: destrezas, ESTADOS: ESTADOS };
+  /* ===== El tablero que le conviene (22-dic-2026, Arley: «debe saber qué tablero le conviene al estudiante siguiendo su
+     desempeño») =====
+     Función pura: recibe lo que el panel ya leyó y devuelve el tablero y el motivo, para que el profe vea por qué.
+     El profe decide: esto orienta, no asigna. El tablero sin terminar y el asignado por el profe mandan antes (panel).
+     Qué mira, en este orden:
+       1. Refuerzo. Una de sus 3 últimas tareas quedó por debajo de FLOJO, o el profe valoró un criterio de la rúbrica en
+          «todavía no», y no hay evidencia posterior (el tema sigue en «practicado» y no volvió a abrir ese tablero):
+          conviene otro tablero sin ver con la misma herramienta del mapa (otro tema) o, si no hay, retomar ese.
+       2. Subir. Con MINIMO tareas o más, las 3 últimas en LISTO o más y al menos la mitad de la ruta del nivel vista:
+          el primero de la ruta del nivel siguiente.
+       3. Ruta. El siguiente de la ruta de su nivel (ORDEN y PRERREQ), no el primero del catálogo.
+       4. Sin tableros libres en su nivel: el primero de la ruta del siguiente.
+     Con menos de MINIMO tareas no se saca ninguna conclusión del puntaje: se sigue la ruta y se dice que hay pocos datos.
+     o: { catalogo, idioma, publico, nivel, vistos: [{ tablero, t }], tareas, tarjetas (repaso, opcional) }
+     → { tablero, motivo: retomar · retomarRub · otroTema · subir · ruta · subirFin · nada, tono (solo en ruta: nuevo · pocos ·
+         bien · flojo · normal), nivel, p (% de las 3 últimas tareas, o de la tarea floja), n (tareas con puntaje), de } */
+  var NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  var FLOJO = 60, LISTO = 80, MINIMO = 3;
+  function rubricaFloja(t) {
+    var r = t && t.comentario && t.comentario.rubrica, floja = false;
+    if (r) Object.keys(r).forEach(function (d) { Object.keys(r[d] || {}).forEach(function (k) { if (+r[d][k] === 1) floja = true; }); });
+    return floja;
+  }
+  function recomendar(o) {
+    var idioma = o.idioma || 'es', publico = o.publico || 'adultos';
+    var nivel = NIVELES.indexOf(o.nivel) >= 0 ? o.nivel : 'A1';
+    var catalogo = (o.catalogo || []).filter(function (c) { return c && !c.prueba && c.idioma === idioma && (c.publico || 'adultos') === publico; });
+    var cat = indice(catalogo);
+    var vs = (o.vistos || []).filter(function (v) { return v && v.tablero; });
+    var nombres = vs.map(function (v) { return v.tablero; });
+    var ultimaVez = {};
+    vs.forEach(function (v) { ultimaVez[v.tablero] = Math.max(ultimaVez[v.tablero] || 0, v.t || 0); });
+    var est = estados(nombres, o.tareas, o.tarjetas);
+    var con = entregadas(o.tareas).filter(function (t) { return +t.total > 0; })
+      .sort(function (x, y) { return (y.fecha || 0) - (x.fecha || 0); });
+    var ult = con.slice(0, 3), a = 0, b = 0;
+    ult.forEach(function (t) { a += +t.aciertos || 0; b += +t.total; });
+    var n = con.length, p = pct(a, b);
+    var rutaDe = function (nv) { return ruta({ catalogo: catalogo, nivel: nv, idioma: idioma, publico: publico, est: est }); };
+    var libre = function (l) { return (l.filter(function (x) { return x.estado === 'siguiente'; })[0] || {}).tablero || null; };
+
+    /* 1. refuerzo: la tarea floja más reciente de un tablero que sigue sin evidencia posterior */
+    var floja = null;
+    ult.some(function (t) {
+      var k = t.tablero, pk = pct(+t.aciertos || 0, +t.total), rub = rubricaFloja(t);
+      if (!cat[k] || est[k] !== 'practicado' || (pk >= FLOJO && !rub)) return false;
+      if (con.filter(function (x) { return x.tablero === k; })[0] !== t) return false;   /* ya hay una entrega más nueva */
+      if ((ultimaVez[k] || 0) > (t.fecha || 0)) return false;                              /* ya lo volvió a trabajar */
+      floja = { tablero: k, p: pk, rub: pk >= FLOJO };
+      return true;
+    });
+    if (floja) {
+      var h = HERRAMIENTA[floja.tablero], otro = null;
+      if (h) catalogo.some(function (c) {
+        var k = nombreDe(c.archivo);
+        if (k !== floja.tablero && HERRAMIENTA[k] === h && nombres.indexOf(k) < 0) { otro = k; return true; }
+        return false;
+      });
+      return { tablero: otro || floja.tablero, motivo: otro ? 'otroTema' : floja.rub ? 'retomarRub' : 'retomar',
+        nivel: cat[floja.tablero].nivel, p: floja.p, n: n, de: floja.tablero };
+    }
+
+    var l = rutaDe(nivel), sigNivel = NIVELES[NIVELES.indexOf(nivel) + 1];
+    var arriba = sigNivel ? libre(rutaDe(sigNivel)) : null;
+    var vistosRuta = l.filter(function (x) { return x.estado !== 'siguiente' && x.estado !== 'pendiente'; }).length;
+    /* 2. subir de nivel */
+    if (arriba && n >= MINIMO && p >= LISTO && vistosRuta * 2 >= l.length) return { tablero: arriba, motivo: 'subir', nivel: sigNivel, p: p, n: n };
+    /* 3. la ruta de su nivel */
+    var sig = libre(l);
+    if (sig) return { tablero: sig, motivo: 'ruta', nivel: nivel, p: p, n: n,
+      tono: !n && !nombres.length ? 'nuevo' : n < MINIMO ? 'pocos' : p >= LISTO ? 'bien' : p < FLOJO ? 'flojo' : 'normal' };
+    /* 4. ya vio todo su nivel */
+    if (arriba) return { tablero: arriba, motivo: 'subirFin', nivel: sigNivel, p: p, n: n };
+    return { tablero: null, motivo: 'nada', nivel: nivel, p: p, n: n };
+  }
+
+  window.LA_PROGRESO = { calcular: calcular, recomendar: recomendar, ruta: ruta, HERRAMIENTA: HERRAMIENTA, ORDEN: ORDEN, PRERREQ: PRERREQ, manejas: manejas, mejorar: mejorar, serie: serie, estados: estados, destrezas: destrezas, ESTADOS: ESTADOS };
 })();

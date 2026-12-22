@@ -151,3 +151,99 @@ test('ruta · «siguiente» respeta los prerrequisitos y todo tablero publicado 
   Object.keys(P.PRERREQ).forEach(n => P.PRERREQ[n].forEach(r => assert.ok(P.ORDEN.indexOf(r) < P.ORDEN.indexOf(n), r + ' antes que ' + n)));
   Object.keys(P.HERRAMIENTA).forEach(n => assert.ok(P.ORDEN.indexOf(n) >= 0, n + ' en ORDEN'));
 });
+
+/* ===== recomendar · el tablero que le conviene según su desempeño (22-dic-2026) ===== */
+const CATR = ['a2-en-el-medico', 'a2-me-encanta-esa-cancion', 'a2-este-bus-me-sirve', 'a2-me-lo-prestas', 'b1-asi-se-prepara', 'b1-para-donde-va']
+  .map(n => ({ archivo: n + '.html', idioma: 'es', nivel: n.slice(0, 2).toUpperCase(), publico: 'adultos', titulo: n }));
+const DIA = 86400000;
+const visto = (tablero, dias) => ({ tablero, t: AHORA + dias * DIA, completo: true });
+const rec = o => plano(P.recomendar(Object.assign({ catalogo: CATR, idioma: 'es', publico: 'adultos', nivel: 'A2', vistos: [], tareas: [] }, o)));
+
+test('recomendar · estudiante nuevo: el primero de la ruta de su nivel, y dice que no hay datos', () => {
+  const r = rec({});
+  assert.equal(r.tablero, 'a2-en-el-medico');
+  assert.equal(r.motivo, 'ruta');
+  assert.equal(r.tono, 'nuevo');
+  assert.equal(r.n, 0);
+});
+
+test('recomendar · con menos de 3 tareas sigue la ruta y avisa que hay pocos datos (aunque el puntaje sea alto)', () => {
+  const r = rec({ vistos: [visto('a2-en-el-medico', -5)], tareas: [tarea('a2-en-el-medico', 10, 10, AHORA - 4 * DIA)] });
+  assert.equal(r.tablero, 'a2-me-encanta-esa-cancion');
+  assert.equal(r.motivo, 'ruta');
+  assert.equal(r.tono, 'pocos');
+  assert.equal(r.n, 1);
+});
+
+test('recomendar · tarea reciente por debajo del 60 % y sin evidencia posterior: retomar ese tablero antes de avanzar', () => {
+  const r = rec({ vistos: [visto('a2-me-encanta-esa-cancion', -3), visto('a2-en-el-medico', -9)],
+    tareas: [tarea('a2-en-el-medico', 9, 10, AHORA - 8 * DIA), tarea('a2-me-encanta-esa-cancion', 4, 10, AHORA - 2 * DIA, { errores: [{ escrito: 'me gusta', correcto: 'me gustan' }] })] });
+  assert.equal(r.tablero, 'a2-me-encanta-esa-cancion');
+  assert.equal(r.motivo, 'retomar');
+  assert.equal(r.p, 40);
+});
+
+test('recomendar · si ya volvió a trabajar ese tablero después de la tarea, o ya acertó en el repaso, no se insiste', () => {
+  const tareas = [tarea('a2-en-el-medico', 4, 10, AHORA - 6 * DIA, { errores: [{ escrito: 'a', correcto: 'b' }] })];
+  const otraVez = rec({ vistos: [visto('a2-en-el-medico', -1)], tareas });
+  assert.equal(otraVez.tablero, 'a2-me-encanta-esa-cancion');
+  const repaso = rec({ vistos: [visto('a2-en-el-medico', -9)], tareas, tarjetas: [{ tablero: 'a2-en-el-medico', n: 1 }] });
+  assert.equal(repaso.tablero, 'a2-me-encanta-esa-cancion');
+});
+
+test('recomendar · la rúbrica del profe con un criterio en «todavía no» también pide retomar', () => {
+  const r = rec({ vistos: [visto('a2-en-el-medico', -9)],
+    tareas: [tarea('a2-en-el-medico', 8, 10, AHORA - 2 * DIA, { errores: [{ escrito: 'a', correcto: 'b' }], comentario: { rubrica: { o: { fluidez: 1, gram: 2, pron: 3 } } } })] });
+  assert.equal(r.tablero, 'a2-en-el-medico');
+  assert.equal(r.motivo, 'retomarRub');
+});
+
+test('recomendar · para reforzar prefiere otro tablero sin ver con la misma herramienta (otro tema)', () => {
+  P.HERRAMIENTA['a2-otro-tema'] = P.HERRAMIENTA['a2-en-el-medico'];
+  const cat = CATR.concat([{ archivo: 'a2-otro-tema.html', idioma: 'es', nivel: 'A2', publico: 'adultos', titulo: 'Otro' }]);
+  const r = rec({ catalogo: cat, vistos: [visto('a2-en-el-medico', -9)], tareas: [tarea('a2-en-el-medico', 3, 10, AHORA - 2 * DIA, { errores: [{ escrito: 'a', correcto: 'b' }] })] });
+  delete P.HERRAMIENTA['a2-otro-tema'];
+  assert.equal(r.tablero, 'a2-otro-tema');
+  assert.equal(r.motivo, 'otroTema');
+  assert.equal(r.de, 'a2-en-el-medico');
+});
+
+test('recomendar · sube de nivel con 3 tareas recientes en 80 % o más y la mitad de la ruta vista; si falta ruta, sigue en su nivel', () => {
+  const ts = ['a2-en-el-medico', 'a2-me-encanta-esa-cancion', 'a2-este-bus-me-sirve'].map((n, i) => tarea(n, 9, 10, AHORA - (9 - i) * DIA));
+  const sube = rec({ vistos: [visto('a2-este-bus-me-sirve', -7), visto('a2-me-encanta-esa-cancion', -8), visto('a2-en-el-medico', -10)], tareas: ts });
+  assert.equal(sube.tablero, 'b1-asi-se-prepara');
+  assert.equal(sube.motivo, 'subir');
+  assert.equal(sube.p, 90);
+  const cat = CATR.concat(['a2-has-acampado', 'a2-el-dia-del-trasteo', 'a2-los-juegos-de-antes', 'a2-se-fue-la-luz']
+    .map(n => ({ archivo: n + '.html', idioma: 'es', nivel: 'A2', publico: 'adultos', titulo: n })));
+  const sigue = rec({ catalogo: cat, vistos: [visto('a2-este-bus-me-sirve', -7), visto('a2-me-encanta-esa-cancion', -8), visto('a2-en-el-medico', -10)], tareas: ts });
+  assert.equal(sigue.tablero, 'a2-me-lo-prestas');
+  assert.equal(sigue.motivo, 'ruta');
+  assert.equal(sigue.tono, 'bien');
+});
+
+test('recomendar · con las últimas tareas por debajo del 60 % no sube y lo dice; cuenta lo reciente, no el promedio histórico', () => {
+  const vs = [visto('a2-este-bus-me-sirve', -1), visto('a2-me-encanta-esa-cancion', -1), visto('a2-en-el-medico', -1)];
+  const ts = [tarea('a2-en-el-medico', 5, 10, AHORA - 9 * DIA), tarea('a2-me-encanta-esa-cancion', 5, 10, AHORA - 8 * DIA), tarea('a2-este-bus-me-sirve', 5, 10, AHORA - 7 * DIA)];
+  const r = rec({ vistos: vs, tareas: ts });
+  assert.equal(r.tablero, 'a2-me-lo-prestas');
+  assert.equal(r.tono, 'flojo');
+  const viejas = [tarea('a2-x', 0, 30, AHORA - 90 * DIA)].concat(ts.map(t => Object.assign({}, t, { aciertos: 9 })));
+  assert.equal(rec({ vistos: vs, tareas: viejas }).p, 90);
+});
+
+test('recomendar · sin tableros libres en su nivel pasa al siguiente; sin ninguno, lo dice', () => {
+  const vs = CATR.filter(c => c.nivel === 'A2').map(c => visto(c.archivo.replace('.html', ''), -3));
+  const r = rec({ vistos: vs });
+  assert.equal(r.tablero, 'b1-asi-se-prepara');
+  assert.equal(r.motivo, 'subirFin');
+  const nada = rec({ vistos: CATR.map(c => visto(c.archivo.replace('.html', ''), -3)) });
+  assert.equal(nada.tablero, null);
+  assert.equal(nada.motivo, 'nada');
+});
+
+test('recomendar · nunca sugiere otro idioma, otro público ni una clase de prueba', () => {
+  const cat = [{ archivo: 'en-a2-x.html', idioma: 'en', nivel: 'A2', titulo: 'x' }, { archivo: 'a2-ninos.html', idioma: 'es', nivel: 'A2', publico: 'ninos', titulo: 'n' },
+    { archivo: 'a2-prueba.html', idioma: 'es', nivel: 'A2', publico: 'adultos', prueba: true, titulo: 'p' }].concat(CATR);
+  assert.equal(rec({ catalogo: cat }).tablero, 'a2-en-el-medico');
+});

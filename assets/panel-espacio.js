@@ -579,11 +579,12 @@
   function opcionesProx(a, d) {
     const prim = sugerir(a, d, true);
     const vs = vistosDe(a.uid, d), vistos = new Set(vs.map(v => v.tablero));
-    const cat = P.CAT[(vs[0] || {}).tablero] || {};
-    const idioma = IDIOMAS.includes(a.idioma) ? a.idioma : (cat.idioma || 'es');
-    const nivel = NIV.includes(a.nivel) ? a.nivel : (cat.nivel || 'A1');
+    const { idioma, publico, nivel } = perfilDe(a, vs);
     const sig = NIV[NIV.indexOf(nivel) + 1];
-    const libres = n => Object.entries(P.CAT).filter(([k, c]) => !vistos.has(k) && c.idioma === idioma && c.nivel === n && !c.prueba && k !== prim.tablero).map(([k]) => k);
+    /* las demás, en el orden de la ruta (no en el del catálogo) */
+    const O = (window.LA_PROGRESO || {}).ORDEN || [], lugar = k => (O.indexOf(k) < 0 ? 1e6 : O.indexOf(k));
+    const libres = n => Object.entries(P.CAT).filter(([k, c]) => !vistos.has(k) && c.idioma === idioma && c.nivel === n && (c.publico || 'adultos') === publico && !c.prueba && k !== prim.tablero)
+      .map(([k]) => k).sort((x, y) => lugar(x) - lugar(y));
     const l = prim.tablero ? [prim] : [];
     libres(nivel).forEach(k => l.push({ tablero: k, porque: T('esp.fi.sugSigue', { nivel }) }));
     if (sig) libres(sig).forEach(k => l.push({ tablero: k, porque: T('esp.fi.sugSubir2', { nivel: sig }) }));
@@ -1220,28 +1221,25 @@
     tareasDe(uid).forEach(x => { if (x.tablero && !m.has(x.tablero)) m.set(x.tablero, { tablero: x.tablero, t: x.fecha || x.creada, completo: null }); });
     return [...m.values()].sort((x, y) => (y.t || 0) - (x.t || 0));
   }
-  /* El tablero que sigue: del idioma y el público del estudiante, uno que no haya visto. Si acierta 80 % o más
-     en sus tareas sube de nivel; por debajo de 60 % se queda en su nivel para reforzar; si no, sigue en su nivel
-     y, cuando ya vio todos, pasa al siguiente. */
+  /* El tablero que le conviene (22-dic-2026): lo decide LA_PROGRESO.recomendar (progreso.js) con su desempeño: refuerza lo
+     que quedó flojo en sus últimas tareas, sube de nivel cuando lo reciente lo respalda y, si no, sigue la ruta de su nivel
+     respetando prerrequisitos. Aquí solo se arma la línea que le dice al profe por qué; con pocos datos, lo dice. */
   const NIV = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  const PORQUE = { retomar: 'esp.fi.sugRetomar', retomarRub: 'esp.fi.sugRetomarRub', otroTema: 'esp.fi.sugOtroTema', subir: 'esp.fi.sugSubir', subirFin: 'esp.fi.sugSubir2', nada: 'esp.fi.sugNada',
+    nuevo: 'esp.fi.sugNuevo', pocos: 'esp.fi.sugPocos', bien: 'esp.fi.sugBien', flojo: 'esp.fi.sugFlojo', normal: 'esp.fi.sugNormal' };
+  function perfilDe(a, vistos) {
+    const cat = P.CAT[(vistos[0] || {}).tablero] || {};
+    return { idioma: IDIOMAS.includes(a.idioma) ? a.idioma : (cat.idioma || 'es'), publico: cat.publico || 'adultos', nivel: NIV.includes(a.nivel) ? a.nivel : (cat.nivel || 'A1') };
+  }
   function sugerir(a, d, despues) {
-    const uid = a.uid, r = resumen(uid), vistos = vistosDe(uid, d);
+    const uid = a.uid, vistos = vistosDe(uid, d);
     /* si hay un tablero empezado y sin terminar, se sigue con ese antes de abrir uno nuevo (Arley, 20 dic. 2026).
        Con «despues», el que vendrá cuando termine ese (la ficha ya muestra el que está a medias). */
     const abierto = despues ? null : tablerosDe(uid).find(x => !x.completo && x.guardado && P.CAT[x.tablero]);
     if (abierto) return { tablero: abierto.tablero, continuar: true, porque: abierto.paso && abierto.de
       ? T('esp.fi.sugContinuar', { a: Math.min(abierto.paso, abierto.de), b: abierto.de }) : T('esp.fi.sugContinuar0') };
-    const ya = new Set(vistos.map(v => v.tablero));
-    const cat = P.CAT[(vistos[0] || {}).tablero] || {};
-    const idioma = IDIOMAS.includes(a.idioma) ? a.idioma : (cat.idioma || 'es');
-    const publico = cat.publico || 'adultos';
-    let nivel = NIV.includes(a.nivel) ? a.nivel : (cat.nivel || 'A1');
-    const libres = n => Object.entries(P.CAT).filter(([k, c]) => !ya.has(k) && c.idioma === idioma && c.nivel === n && (c.publico || 'adultos') === publico && !c.prueba).map(([k]) => k);
-    const p = r.promedio, sig = NIV[NIV.indexOf(nivel) + 1];
-    if (p != null && p >= 80 && r.entregadas >= 3 && sig && libres(sig).length) return { tablero: libres(sig)[0], porque: T('esp.fi.sugSubir', { p, nivel: sig }) };
-    if (libres(nivel).length) return { tablero: libres(nivel)[0], porque: p != null && p < 60 ? T('esp.fi.sugReforzar', { p, nivel }) : T('esp.fi.sugSigue', { nivel }) };
-    if (sig && libres(sig).length) return { tablero: libres(sig)[0], porque: T('esp.fi.sugSubir2', { nivel: sig }) };
-    return { tablero: null, porque: T('esp.fi.sugNada') };
+    const r = window.LA_PROGRESO.recomendar(Object.assign(perfilDe(a, vistos), { catalogo: window.CATALOGO || [], vistos, tareas: tareasDe(uid) }));
+    return { tablero: r.tablero, motivo: r.motivo, porque: T(PORQUE[r.motivo === 'ruta' ? r.tono : r.motivo], { p: r.p, n: r.n, nivel: r.nivel, t: r.de ? tituloDe(r.de) : '' }) };
   }
   const hayComentario = x => !!(x.comentario && (x.comentario.escrito || x.comentario.oral || x.comentario.rubrica || x.comentario.consolida));
   /* Rúbrica sencilla (auditoría PED-08): tres criterios por destreza, 1 «todavía no» · 2 «casi» · 3 «logrado» */
