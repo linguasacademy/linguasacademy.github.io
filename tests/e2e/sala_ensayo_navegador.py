@@ -189,6 +189,13 @@ def main():
             expect(est.locator("#vt")).to_have_text("la taza")
             est.locator("#velo").click()
             expect(profe.locator("#velo")).not_to_have_class(re.compile(r"\bver\b"))
+            # la foto cambia de tamaño sin que cambie la ventana (hoja de estilos tardía): los círculos se recolocan
+            antes = profe.evaluate("""() => { const z = document.querySelector('#pz'), q = document.querySelector('#q1');
+                const a = { estilo: z.getAttribute('style'), x: parseFloat(q.style.left), w: z.clientWidth, h: z.clientHeight };
+                z.style.width = a.w / 2 + 'px'; z.style.height = a.h / 2 + 'px'; return a; }""")
+            profe.wait_for_function("x => Math.abs(parseFloat(document.querySelector('#q1').style.left) - x / 2) < 2", arg=antes["x"])
+            profe.evaluate("e => document.querySelector('#pz').setAttribute('style', e)", antes["estilo"])
+            profe.wait_for_function("x => Math.abs(parseFloat(document.querySelector('#q1').style.left) - x) < 2", arg=antes["x"])
             hechas.append("16 los círculos de la foto se sincronizan aunque un aparato tenga la capa de fondo")
 
             # 1. el profe cambia de página y el estudiante la recibe

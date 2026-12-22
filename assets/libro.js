@@ -815,6 +815,15 @@
   Dc.addEventListener('libro:pintado', function () { requestAnimationFrame(colocarPuntos); });
   W.addEventListener('resize', colocarPuntos);
   W.addEventListener('load', colocarPuntos);
+  /* La foto puede cambiar de tamaño sin que cambie la ventana (la hoja de estilos llega después del primer
+     pintado, p. ej. recién publicada y sin caché): los círculos quedaban colocados para el tamaño viejo, fuera de
+     su sitio, hasta redimensionar (visto el 22-dic-2026). Se recolocan cuando cambia la caja de la foto. */
+  if (W.ResizeObserver) {
+    let tPz = 0;
+    const roPz = new ResizeObserver(function () { cancelAnimationFrame(tPz); tPz = requestAnimationFrame(colocarPuntos); });
+    const miraPz = function () { Dc.querySelectorAll('.pz').forEach(function (z) { if (!z._roPz) { z._roPz = true; roPz.observe(z); } }); };
+    Dc.addEventListener('libro:pintado', miraPz); miraPz();
+  }
   /* Auditoría 21-dic (4.3, Arley eligió «Solo en las páginas que caben»): en tablet horizontal
      (1000–1199 px de ancho, más ancha que alta) cada doble va en dos columnas como en PC si cabe entera
      y todos sus círculos se ven; si no, esa doble sigue con las páginas una debajo de otra.
