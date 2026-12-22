@@ -69,6 +69,20 @@
         ]
       },
       {
+        tipo: "completa",
+        consigna: t("Gimnasio de verbos. Escribe el verbo en su forma.", "Verb gym. Write the verb in its form.", "Ginásio de verbos. Escreva o verbo na sua forma."),
+        items: [
+          { p: "(ser) Yo ___ de Cali.", k: ["soy"], e: m("yo → soy") },
+          { p: "(estar) Yo ___ en el hostal.", k: ["estoy"], e: m("yo → estoy") },
+          { p: "(ser) Leo ___ viajero.", k: ["es"], e: m("él → es") },
+          { p: "(estar) Ana ___ cansada.", k: ["está"], e: m("ella → está") },
+          { p: "(ser) Nosotros ___ estudiantes.", k: ["somos"], e: m("nosotros → somos") },
+          { p: "(estar) Nosotros ___ de vacaciones.", k: ["estamos"], e: m("nosotros → estamos") },
+          { p: "(ser) Tú ___ de Brasil.", k: ["eres"], e: m("tú → eres") },
+          { p: "(estar) Mia y Tom ___ en la recepción.", k: ["están"], e: m("ellos → están") }
+        ]
+      },
+      {
         tipo: "transforma",
         consigna: t("Presenta a la persona. Cambia «yo» por el nombre.", "Introduce the person. Change «yo» to the name.", "Apresente a pessoa. Troque «yo» pelo nome."),
         items: [

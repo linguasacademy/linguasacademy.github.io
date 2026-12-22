@@ -69,6 +69,20 @@
         ]
       },
       {
+        tipo: "completa",
+        consigna: t("Gimnasio de verbos. Escribe «gusta» o «gustan».", "Verb gym. Write «gusta» or «gustan».", "Ginásio de verbos. Escreva «gusta» ou «gustan»."),
+        items: [
+          { p: "Me ___ nadar.", k: ["gusta"], e: m("nadar → gusta") },
+          { p: "Me ___ los parques.", k: ["gustan"], e: m("los parques → gustan") },
+          { p: "A Sofi le ___ bailar.", k: ["gusta"], e: m("bailar → gusta") },
+          { p: "Nos ___ la salsa.", k: ["gusta"], e: m("la salsa → gusta") },
+          { p: "¿Te ___ el ajedrez?", k: ["gusta"], e: m("el ajedrez → gusta") },
+          { p: "No me ___ los partidos.", k: ["gustan"], e: m("los partidos → gustan") },
+          { p: "A los niños les ___ el fútbol.", k: ["gusta"], e: m("el fútbol → gusta") },
+          { p: "¿Te ___ los deportes?", k: ["gustan"], e: m("los deportes → gustan") }
+        ]
+      },
+      {
         tipo: "transforma",
         consigna: t("Cuenta qué le gusta a la persona. Cambia «me» por «le» o «les».", "Say what the person likes. Change «me» to «le» or «les».", "Conte do que a pessoa gosta. Troque «me» por «le» ou «les»."),
         items: [

@@ -65,6 +65,20 @@
         ]
       },
       {
+        tipo: "completa",
+        consigna: t("Gimnasio de verbos. Escribe la forma de «tener».", "Verb gym. Write the form of «tener».", "Ginásio de verbos. Escreva a forma de «tener»."),
+        items: [
+          { p: "Yo ___ una cita.", k: ["tengo"], e: m("yo → tengo") },
+          { p: "Rosa ___ que pagar un recibo.", k: ["tiene"], e: m("ella → tiene") },
+          { p: "Tú ___ que hacer fila.", k: ["tienes"], e: m("tú → tienes") },
+          { p: "Nosotros ___ que ir al banco.", k: ["tenemos"], e: m("nosotros → tenemos") },
+          { p: "Mis hijos ___ que firmar un papel.", k: ["tienen"], e: m("ellos → tienen") },
+          { p: "Yo no ___ plata.", k: ["tengo"], e: m("yo → tengo") },
+          { p: "¿Tú ___ el recibo?", k: ["tienes"], e: m("tú → tienes") },
+          { p: "Rosa ___ dos hijos.", k: ["tiene"], e: m("ella → tiene") }
+        ]
+      },
+      {
         tipo: "transforma",
         consigna: t("Cuenta las vueltas de Rosa. Cambia «tengo» por «tiene».", "Tell Rosa's errands. Change «tengo» to «tiene».", "Conte as tarefas da Rosa. Troque «tengo» por «tiene»."),
         items: [

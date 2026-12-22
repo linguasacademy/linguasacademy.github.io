@@ -68,6 +68,20 @@
         ]
       },
       {
+        tipo: "completa",
+        consigna: t("Gimnasio de verbos. Escribe la forma de «ir».", "Verb gym. Write the form of «ir».", "Ginásio de verbos. Escreva a forma de «ir»."),
+        items: [
+          { p: "Mañana yo ___ a viajar.", k: ["voy"], e: m("yo → voy") },
+          { p: "Mañana tú ___ a descansar.", k: ["vas"], e: m("tú → vas") },
+          { p: "Mañana Marta ___ a cocinar.", k: ["va"], e: m("ella → va") },
+          { p: "Mañana nosotros ___ a caminar.", k: ["vamos"], e: m("nosotros → vamos") },
+          { p: "Mañana los niños ___ a jugar.", k: ["van"], e: m("ellos → van") },
+          { p: "El lunes yo ___ a trabajar.", k: ["voy"], e: m("yo → voy") },
+          { p: "Mañana ___ a llover.", k: ["va"], e: m("va a llover") },
+          { p: "¿Tú ___ a leer mañana?", k: ["vas"], e: m("tú → vas") }
+        ]
+      },
+      {
         tipo: "transforma",
         consigna: t("De hoy a mañana. Escribe el plan con «ir a».", "From today to tomorrow. Write the plan with «ir a».", "De hoje para amanhã. Escreva o plano com «ir a»."),
         items: [

@@ -69,6 +69,20 @@
         ]
       },
       {
+        tipo: "completa",
+        consigna: t("Gimnasio de verbos. Escribe «hay», «está» o «están».", "Verb gym. Write «hay», «está» or «están».", "Ginásio de verbos. Escreva «hay», «está» ou «están»."),
+        items: [
+          { p: "En la oficina ___ una cocina.", k: ["hay"], e: m("una cocina → hay") },
+          { p: "La impresora ___ al lado de la puerta.", k: ["está"], e: m("la impresora → está") },
+          { p: "Los baños ___ a la derecha.", k: ["están"], e: m("los baños → están") },
+          { p: "En la oficina ___ seis escritorios.", k: ["hay"], e: m("seis escritorios → hay") },
+          { p: "Las llaves ___ en el estante.", k: ["están"], e: m("las llaves → están") },
+          { p: "El reloj ___ en la pared.", k: ["está"], e: m("el reloj → está") },
+          { p: "¿___ una planta en la oficina?", k: ["hay"], e: m("una planta → hay") },
+          { p: "¿Dónde ___ los sillones?", k: ["están"], e: m("los sillones → están") }
+        ]
+      },
+      {
         tipo: "transforma",
         consigna: t("Di dónde está cada cosa. Usa «el, la, los, las» y «está» o «están».", "Say where each thing is. Use «el, la, los, las» and «está» or «están».", "Diga onde está cada coisa. Use «el, la, los, las» e «está» ou «están»."),
         items: [

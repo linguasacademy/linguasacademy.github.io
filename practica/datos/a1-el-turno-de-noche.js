@@ -66,6 +66,20 @@
         ]
       },
       {
+        tipo: "completa",
+        consigna: t("Gimnasio de verbos. Escribe el verbo en su forma.", "Verb gym. Write the verb in its form.", "Ginásio de verbos. Escreva o verbo na sua forma."),
+        items: [
+          { p: "(levantarse) Yo me ___ tarde.", k: ["levanto"], e: m("yo → me levanto") },
+          { p: "(bañarse) Julio se ___ con agua fría.", k: ["baña"], e: m("él → se baña") },
+          { p: "(despertarse) Yo me ___ en la tarde.", k: ["despierto"], e: m("yo → me despierto") },
+          { p: "(acostarse) Tú te ___ temprano.", k: ["acuestas"], e: m("tú → te acuestas") },
+          { p: "(lavarse) Tú te ___ las manos.", k: ["lavas"], e: m("tú → te lavas") },
+          { p: "(cepillarse) Yo me ___ los dientes.", k: ["cepillo"], e: m("yo → me cepillo") },
+          { p: "(ponerse) Julio se ___ la gorra.", k: ["pone"], e: m("él → se pone") },
+          { p: "(vestirse) Yo me ___ para trabajar.", k: ["visto"], e: m("yo → me visto") }
+        ]
+      },
+      {
         tipo: "transforma",
         consigna: t("Cuenta el día de Julio. Cambia «me» por «se».", "Tell Julio's day. Change «me» to «se».", "Conte o dia de Julio. Troque «me» por «se»."),
         items: [

@@ -68,6 +68,20 @@
         ]
       },
       {
+        tipo: "completa",
+        consigna: t("Gimnasio de verbos. Escribe la instrucción.", "Verb gym. Write the instruction.", "Ginásio de verbos. Escreva a instrução."),
+        items: [
+          { p: "(regar) ___ la mata, por favor.", k: ["Riega"], e: m("regar → riega") },
+          { p: "(abrir) ___ la ventana.", k: ["Abre"], e: m("abrir → abre") },
+          { p: "(poner) ___ el cactus al sol.", k: ["Pon"], e: m("poner → pon") },
+          { p: "(hacer) ___ un café.", k: ["Haz"], e: m("hacer → haz") },
+          { p: "(venir) ___ a mi casa.", k: ["Ven"], e: m("venir → ven") },
+          { p: "(cerrar) ___ la puerta.", k: ["Cierra"], e: m("cerrar → cierra") },
+          { p: "(esperar) ___ dos días.", k: ["Espera"], e: m("esperar → espera") },
+          { p: "(cuidar) ___ mis matas.", k: ["Cuida"], e: m("cuidar → cuida") }
+        ]
+      },
+      {
         tipo: "transforma",
         consigna: t("Cambia la frase por una instrucción. Quita «tú» y la «s».", "Change the sentence into an instruction. Drop «tú» and the «s».", "Troque a frase por uma instrução. Tire «tú» e o «s»."),
         items: [

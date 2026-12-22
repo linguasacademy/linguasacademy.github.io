@@ -68,6 +68,20 @@
         ]
       },
       {
+        tipo: "completa",
+        consigna: t("Gimnasio de verbos. Escribe el verbo en su forma.", "Verb gym. Write the verb in its form.", "Ginásio de verbos. Escreva o verbo na sua forma."),
+        items: [
+          { p: "(montar) Mi hermana ___ en bicicleta.", k: ["monta"], e: m("ella → monta") },
+          { p: "(trotar) Yo ___ por la mañana.", k: ["troto"], e: m("yo → troto") },
+          { p: "(comer) Mis amigos ___ fruta.", k: ["comen"], e: m("ellos → comen") },
+          { p: "(patinar) Ana ___ en la calle.", k: ["patina"], e: m("ella → patina") },
+          { p: "(vivir) Yo ___ en Bogotá.", k: ["vivo"], e: m("yo → vivo") },
+          { p: "(ir) Tú ___ a la ciclovía.", k: ["vas"], e: m("tú → vas") },
+          { p: "(salir) Mi mamá ___ a las ocho.", k: ["sale"], e: m("ella → sale") },
+          { p: "(vender) Ellos ___ jugo.", k: ["venden"], e: m("ellos → venden") }
+        ]
+      },
+      {
         tipo: "transforma",
         consigna: t("Escribe la frase con el verbo en presente.", "Write the sentence with the verb in the present tense.", "Escreva a frase com o verbo no presente."),
         items: [

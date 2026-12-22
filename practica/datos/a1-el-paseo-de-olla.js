@@ -66,6 +66,20 @@
         ]
       },
       {
+        tipo: "completa",
+        consigna: t("Gimnasio de verbos. Escribe el verbo en su forma.", "Verb gym. Write the verb in its form.", "Ginásio de verbos. Escreva o verbo na sua forma."),
+        items: [
+          { p: "(ir) Ayer yo ___ al río.", k: ["fui"], e: m("yo → fui") },
+          { p: "(ir) Ayer nosotros ___ al río.", k: ["fuimos"], e: m("nosotros → fuimos") },
+          { p: "(hacer) Ayer tú ___ el almuerzo.", k: ["hiciste"], e: m("tú → hiciste") },
+          { p: "(comer) Ayer yo ___ sopa.", k: ["comí"], e: m("yo → comí") },
+          { p: "(nadar) Ayer tú ___ en el río.", k: ["nadaste"], e: m("tú → nadaste") },
+          { p: "(llevar) Ayer mi papá ___ una olla.", k: ["llevó"], e: m("él → llevó") },
+          { p: "(cocinar) Ayer yo ___ la sopa.", k: ["cociné"], e: m("yo → cociné") },
+          { p: "(hacer) Ayer nosotros ___ el fuego.", k: ["hicimos"], e: m("nosotros → hicimos") }
+        ]
+      },
+      {
         tipo: "transforma",
         consigna: t("De hoy a ayer. Escribe la frase en pasado.", "From today to yesterday. Write the sentence in the past.", "De hoje para ontem. Escreva a frase no passado."),
         items: [
