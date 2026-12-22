@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "c2-frases-hechas",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "Q5RKrOmkUCGbjkALkWkGKNp0SF7ZXNa/miVPQikYNX1EnBEcaDveU4gE8MPw1T185rJL6ms5X6fvKhqBgJ/J2B5sR9gvhoH8wgXK3sm4QYa8Id1bZjo0XyQfP4IV7tK50jQlju/3cfkQZqaY7t47T+cEyluxk0S52fobN8zPbgoSB1MspwsI9ZnXz+WXnAG/b718TpFMH2HhHUpioPcvhpSvRHXLKYPHwWRJPkB/EsDB5B+2EI587n5hwy03N6zCQXMlkrRbceXPupKjJq5vDD+0bKE1tYGPvQPRN3g3LxDi5nIzR1Ha+hj7rC+4ifcpUDEkXI9xhW4vafqPNASq3KDWd0g8NMJmuCT1NMHoMrgSS/kMFA8FV8bKN/SX40z/u2xzI284TdrOaKCz+ok5ugeW5WtPjqc5NOavSbLcQVUCYpjY/iRYezzNai8vScw7dShz8nRshJb4jcE7IRfH6qHgkQ3lDqdaq/xSf2Ty6Z935ql2jZcqtY7Z72HXSLpX1w5p6oXaatfq3UuKwDhggk4Ao+VOtEaYrR7WXNeVapFWTgT6r4sTKs3emB0UqJ8YAPEuUEzEwOGo7a3lCfpTZqMKVWotMEC15AY02jklftPdY6eTX1fyrugzOBfmZjefpkdoV/jykNkiaud1e6zYl5+myemTRTrNBFxstaItNQc=",
+ "bin_sha256": "d25bf47583cfe5a9c376024d786ccb10d6c618c59de33c3dfc3a5d9f7509bf21"
+}
