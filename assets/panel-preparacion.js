@@ -178,7 +178,8 @@
       /* AUD6-04: cambiar pide confirmación con el tablero actual y el nuevo */
       const linea = t => [tituloDe(t), (P.CAT[t] || {}).nivel].filter(Boolean).join(' · ');
       conf.textContent = '';
-      conf.append(
+      /* append() escribe la palabra «null» si recibe null (pasaba cuando no había preparación que conservar) */
+      conf.append(...[
         h('h3.sel__sub', { id: 'sel-conf-t', text: T('esp6.conf.titulo', { nombre }) }),
         h('dl.sel__cmp', null,
           h('div', null, h('dt', { text: T('esp6.conf.actual') }), h('dd', { 'data-conf-actual': actualT, text: linea(actualT) })),
@@ -187,7 +188,7 @@
         actualP && (actualP.objetivo || actualP.actividad || actualP.nota) ? h('p.sel__conserva', { 'data-conf-conserva': '', text: T('esp7.conf.conserva') }) : null,
         h('div.dlg__acciones', null,
           h('button.btn.btn--secondary.btn--sm', { type: 'button', 'data-conf-no': '', onclick: () => { verLista(); const b = grid.querySelector('[data-sel-asignar="' + CSS.escape(k) + '"]'); if (b) b.focus(); } }, h('span', { text: T('panel.cancelar') })),
-          h('button.btn.btn--primary.btn--sm', { type: 'button', 'data-conf-si': '', onclick: () => guardar(k) }, h('span', { text: T('esp6.conf.si') }))));
+          h('button.btn.btn--primary.btn--sm', { type: 'button', 'data-conf-si': '', onclick: () => guardar(k) }, h('span', { text: T('esp6.conf.si') })))].filter(Boolean));
       lista.hidden = true; conf.hidden = false;
       conf.querySelector('[data-conf-no]').focus();
     }

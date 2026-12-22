@@ -218,6 +218,18 @@ test('AUD5-16: la comparación ignora signos y mayúsculas (control de la propia
   assert.ok(!N('Reacciona con sorpresa ante una noticia inesperada.').includes(N('No me digas')));
 });
 
+/* 22-dic (prueba con estudiante ficticio): en un ítem de elegir, la opción equivocada ya viene bien escrita; el aviso
+   no puede decir que tiene un error de letras aunque se parezca a la correcta («Cuándo» / «Cuánto»). */
+test('elegir: una opción parecida a la correcta no es un error de ortografía', () => {
+  const M = cargarMotor();
+  const it = { tipo: 'dialogo', o: ['Cuánto', 'Cuándo', 'Cuál'], k: 0 };
+  const aviso = M.diagnosticar('Cuándo', it, 'Cuánto');
+  assert.doesNotMatch(aviso, /spelling/);
+  assert.match(aviso, /«Cuándo» is not the word/);
+  /* escrita a mano, la misma diferencia sí es de letras */
+  assert.match(M.diagnosticar('Cuándo', { k: ['Cuánto'] }, ''), /spelling of «Cuándo»/);
+});
+
 /* AUD5-18 (quinta auditoría): la retroalimentación distingue los tipos de error sin dar la respuesta, y una respuesta
    válida no se castiga por signos, mayúsculas ni tildes (las tildes se aceptan con aviso). */
 test('AUD5-18: tipos de error y diferencias irrelevantes', () => {

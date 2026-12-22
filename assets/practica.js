@@ -1531,7 +1531,10 @@
       for (j = 0; j < pk2.length; j++) if (pk2[j] !== pr[j]) dif2.push(j);
       if (dif2.length !== 1) continue;
       var a = pr[dif2[0]], b = pk2[dif2[0]];
-      return t(distancia(a, b) <= (b.length > 5 ? 2 : 1) ? 'err.ortografia' : 'err.vocab').replace('{r}', orig[dif2[0]] || a);
+      /* 22-dic (prueba con estudiante ficticio): en un ítem de elegir la palabra ya viene escrita, así que nunca es
+         un error de letras («Cuándo» por «Cuánto» decía «hay un error de letras»): es otra palabra. */
+      var escrita = !Array.isArray(it.o);
+      return t(escrita && distancia(a, b) <= (b.length > 5 ? 2 : 1) ? 'err.ortografia' : 'err.vocab').replace('{r}', orig[dif2[0]] || a);
     }
     return '';
   }

@@ -309,6 +309,10 @@ def main():
             d = selector(page)
             page.evaluate("document.querySelector('[data-aviso]').textContent = ''; window.__fbRed(false)")
             asignar_en(d, k5)
+            # 22-dic (prueba con estudiante ficticio): sin preparación escrita no hay línea «se conserva»,
+            # y en su lugar no puede quedar la palabra «null»
+            expect(d.locator("[data-conf-conserva]")).to_have_count(0)
+            expect(d.locator("[data-sel-conf]")).not_to_contain_text("null")
             d.locator("[data-conf-si]").click()
             expect(d.locator(".sel__estado")).to_contain_text("Aún no está confirmada", timeout=9000)
             d.locator(".sel__x").click()
