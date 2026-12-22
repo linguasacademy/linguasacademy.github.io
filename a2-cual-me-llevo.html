@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>¿Cuál me llevo?</title>
+<link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/logo/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="assets/tokens.css?v=1">
+<link rel="preconnect" href="https://www.gstatic.com">
+<link rel="preconnect" href="https://linguas-tableros-default-rtdb.firebaseio.com">
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js">
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js">
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js">
+<style>
+html,body{height:100%;margin:0}
+body{display:grid;place-items:center;background:#F2F7FC;color:#102A43;font:400 var(--t-body,17px)/var(--lh-texto,1.55) var(--f-texto,system-ui,sans-serif);padding:24px;box-sizing:border-box}
+.caja{max-width:440px;text-align:center;display:grid;gap:16px;justify-items:center}
+.caja img{width:56px;height:56px}
+.vuela{filter:drop-shadow(0 12px 5px rgba(16,42,67,.14));animation:vuela 2.4s ease-in-out infinite}
+@keyframes vuela{0%,100%{transform:translate(-10px,4px) rotate(-8deg)}25%{transform:translate(0,-8px)}50%{transform:translate(10px,2px) rotate(8deg)}75%{transform:translate(0,-10px)}}
+.caja p{margin:0}
+.caja small{color:var(--texto-2,#1E3F2Fc7)}
+.caja a{color:var(--naranja-texto,#A04A1C);font-weight:var(--peso-fuerte,600)}
+.caja a:focus-visible{outline:3px solid var(--foco,#A04A1C);outline-offset:3px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){.vuela{animation:none}}
+</style>
+</head>
+<body>
+<div class="caja" id="caja" role="status" aria-live="polite">
+  <img class="vuela" src="assets/logo/logo-carga.svg?v=1" alt="">
+  <p>Abriendo el tablero…</p>
+</div>
+<noscript><p>Este tablero necesita JavaScript para abrirse.</p></noscript>
+<script src="assets/fb.js?v=2026111702"></script>
+<script src="assets/abrir.js?v=2026122120"></script>
+</body>
+</html>
