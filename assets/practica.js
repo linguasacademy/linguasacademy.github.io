@@ -44,6 +44,9 @@
   if (!EST.entregas || typeof EST.entregas !== 'object') EST.entregas = {};
   if (!EST.ses || typeof EST.ses !== 'object') EST.ses = {};
   if (!EST.parciales || typeof EST.parciales !== 'object') EST.parciales = {};   /* AUD3-04: entregas sin su audio */   /* AUD3-01: dónde va cada práctica sin terminar */
+  /* Auditoría del 22-dic (4.1): una práctica que solo se abrió no es «la última»; se olvida la anotada así (el inicio
+     del perfil lee EST.ult para su bloque «Sigue con tu práctica») */
+  if (EST.ult && !conTrabajo(EST.ses[EST.ult.t])) { delete EST.ult; guardar(); }
   function guardar() {
     try { W.localStorage.setItem(CLAVE, JSON.stringify(EST)); } catch (e) { /* sin guardar: todo sigue igual */ }
   }
@@ -716,7 +719,9 @@
           lineaEstados(c)))));
     });
     /* AUD-10: el estudiante que vuelve retoma con una sola acción */
-    var ult = EST.ult && EST.ult.t && INDICE.indexOf(EST.ult.t) >= 0 && estadoDe(EST.ult.t) !== 'hecho' ? EST.ult.t : null;
+    /* Auditoría del 22-dic (4.1): la tarjeta es la del nivel que se está mirando (la última práctica empezada de ese
+       nivel), y una práctica solo abierta, sin nada respondido, no cuenta como empezada */
+    var ult = ultimaEmpezada(nivel);
     var seguir = ult ? h('a', { class: 'pr-seguir', href: '?t=' + encodeURIComponent(ult), 'data-continuar': ult,
       onclick: function (ev) { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); ir({ t: ult, seguir: 1 }); } },
       h('span', { class: 'pr-seguir__k', text: t('cont.titulo') }),
@@ -800,7 +805,6 @@
       enfocarTitulo();
       return;
     }
-    EST.ult = { t: nombre, f: Date.now() }; guardar();   /* AUD-10: para «Continuar donde lo dejaste» */
     main.appendChild(h('div', { class: 'pr-wrap pr-col pr-cargando', 'aria-busy': 'true' }, h('div', { class: 'pr-esqueleto' })));
     cargarDatos(nombre).then(function (datos) {
       if (!VISTA || VISTA.p.t !== nombre) return;
@@ -854,7 +858,29 @@
       fbCasi: P.fase === 'ej' && !P.cerrado ? P.fbCasi || null : null,
       pantalla: P.fase === 'ej' ? { emp: P.emp || null, sopa: P.sopa || null, cru: P.cru || null, cla: P.cla || null, vid: P.vid || null } : null
     };
+    /* AUD-10 y auditoría del 22-dic (4.1): «la última práctica» es la última en la que se hizo algo, no la última abierta */
+    if (conTrabajo(EST.ses[P.nombre])) EST.ult = { t: P.nombre, f: Date.now() };
     guardar();
+  }
+  /* ¿Hay algo hecho? Ya pasó de la primera pregunta, gastó un intento, respondió algo o llegó al reto. */
+  function conTrabajo(s) {
+    if (!s) return false;
+    if (s.fase === 'reto') return true;
+    if (s.fase !== 'ej') return false;
+    if (+s.ej > 0 || +s.item > 0 || s.cerrado || +s.intento > 0) return true;
+    var pa = s.pantalla || {};   /* un intento gastado en clasifica o en el video, antes de la primera respuesta anotada */
+    if ((pa.cla && (+pa.cla.pos > 0 || +pa.cla.intento > 0)) || (pa.vid && (+pa.vid.pos > 0 || +pa.vid.intento > 0))) return true;
+    return (s.res || []).some(function (lista) { return (lista || []).some(Boolean); });
+  }
+  /* La práctica sin terminar del nivel en la que se trabajó más recientemente (o null) */
+  function ultimaEmpezada(nivel) {
+    var mejor = null, f = 0;
+    Object.keys(EST.ses || {}).forEach(function (n) {
+      if (INDICE.indexOf(n) < 0 || nivelDe(n) !== nivel || estadoDe(n) === 'hecho') return;
+      var s = sesionDe(n, null);
+      if (conTrabajo(s) && (+s.f || 0) >= f) { mejor = n; f = +s.f || 0; }
+    });
+    return mejor;
   }
   function sesionDe(nombre, datos) {
     var s = EST.ses[nombre];
