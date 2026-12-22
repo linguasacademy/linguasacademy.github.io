@@ -250,8 +250,9 @@ def x(page):
     return page.evaluate(f"{R}._av.P.x")
 
 
-def sala(browser, base, nombre):
-    """5–7. Profe y estudiante a la vez."""
+def sala(browser, base, nombre, est_tam=None):
+    """5–7. Profe y estudiante a la vez. Con est_tam, el estudiante entra en una tablet táctil de ese tamaño
+    (pantallas de distinto tamaño: el profe sigue en 1366×650)."""
     semilla(base)
     errores = []
     cp = contexto(browser, base, tn.PROFE)
@@ -265,7 +266,13 @@ def sala(browser, base, nombre):
     profe.wait_for_url(re.compile(r"\?sala=[0-9a-z]+"))
     sala_id = re.search(r"sala=([0-9A-Za-z]+)", profe.url).group(1)
     al_juego(profe)
-    ce = contexto(browser, base)
+    if est_tam:
+        ce = tn.contexto(browser, base, ancho=est_tam[0], alto=est_tam[1], movil=True)
+        ce.route(re.compile(r".*/t/[a-z0-9-]+\.bin(\?.*)?$"), lambda r: r.fulfill(status=200, content_type="application/octet-stream", body=binario()))
+        ce.add_init_script(OYENTES)
+        ce.set_default_timeout(20000)
+    else:
+        ce = contexto(browser, base)
     est = ce.new_page()
     est.on("pageerror", lambda e: errores.append("estudiante: " + str(e)))
     est.goto(f"{base}/{TABLERO}.html?sala={sala_id}")
@@ -294,6 +301,13 @@ def sala(browser, base, nombre):
                "por_ruta": {k: v - c0["porRuta"].get(k, 0) for k, v in c1["porRuta"].items() if v - c0["porRuta"].get(k, 0)}}
     CIFRAS[nombre + ".trafico_moviendo"] = trafico
     s_profe, s_est = suavidad(xs), suavidad(ys)
+    # lo que el estudiante recogió corriendo está también en el álbum del profe
+    tom = f"[...{R}._av.S.tomadas].sort().join()"
+    profe.wait_for_timeout(600)
+    tp, te = profe.evaluate(tom), est.evaluate(tom)
+    CIFRAS[nombre + ".palabras"] = {"profe": tp, "estudiante": te}
+    if tp != te or not te:
+        falla(f"{nombre}: las palabras recogidas no coinciden (profe «{tp}», estudiante «{te}»)")
     CIFRAS[nombre + ".pantalla_profe"] = s_profe
     CIFRAS[nombre + ".pantalla_estudiante"] = s_est
     dist = abs(x(profe) - x(est))
@@ -358,6 +372,24 @@ def sala(browser, base, nombre):
         est.screenshot(path=f"{CAPTURAS}/{nombre}-estudiante.png")
     if errores:
         falla(f"{nombre}: errores de JavaScript {errores[:3]}")
+    # el estudiante corre y de pronto calla (red cortada, equipo colgado, pestaña oculta): en la pantalla del profe
+    # Lino se detiene pronto en vez de seguir corriendo solo, y al volver la señal las dos pantallas coinciden
+    est.locator(".doble.activa .av-esc").focus()
+    est.keyboard.down("ArrowRight")
+    est.wait_for_timeout(500)
+    ce.set_offline(True)
+    xc = x(profe)
+    profe.wait_for_timeout(2500)
+    xf = x(profe)
+    est.keyboard.up("ArrowRight")
+    ce.set_offline(False)
+    est.wait_for_timeout(4000)
+    xp, xe = x(profe), x(est)
+    CIFRAS[nombre + ".silencio"] = {"profe_sigue_solo": round(xf - xc, 2), "profe_al_volver": round(xp, 2), "estudiante_al_volver": round(xe, 2)}
+    if xf - xc > 4:
+        falla(f"{nombre}: sin señal del estudiante, Lino siguió corriendo solo {xf - xc:.1f} casillas en la pantalla del profe")
+    if abs(xp - xe) > 0.3:
+        falla(f"{nombre}: al volver la señal las pantallas no coinciden (profe {xp:.2f}, estudiante {xe:.2f})")
     cp.close(); ce.close()
 
 
@@ -496,6 +528,8 @@ def main():
             if "--sin-sala" not in ARGS:
                 print("· sala en vivo")
                 sala(browser, base, "sala")
+                print("· sala: profe en PC y estudiante en tablet 1024×768")
+                sala(browser, base, "sala_tablet", (1024, 768))
             browser.close()
     finally:
         srv.terminate()

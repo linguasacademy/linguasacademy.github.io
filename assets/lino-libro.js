@@ -239,11 +239,14 @@ function rAventura(root,cfg){
     if(fl&7)otro.tAct=performance.now();
     if(piloto()&&posValida)return;
     const salto_=!!(fl&16)||!posValida||!g.on||Math.hypot(a[0]-P.x,a[1]-P.y)>1.5;
-    Object.assign(g,{x:a[0],y:a[1],vx:a[2],vy:a[3],f:a[4]||1,suelo:!!(fl&8),coy:fl&8?.1:0,buf:0,on:true});g.K.L=!!(fl&1);g.K.R=!!(fl&2);g.K.U=!!(fl&4);
+    Object.assign(g,{x:a[0],y:a[1],vx:a[2],vy:a[3],f:a[4]||1,suelo:!!(fl&8),coy:fl&8?.1:0,buf:0,on:true});g.K.L=!!(fl&1);g.K.R=!!(fl&2);g.K.U=!!(fl&4);g.tMsg=performance.now();
     if(salto_){off.x=off.y=0;P.x=g.x;P.y=g.y;pX=P.x;pY=P.y}else{off.x=P.x-g.x;off.y=P.y-g.y}
     posValida=true}
   /* la otra pantalla: misma física con las teclas recibidas; la diferencia con lo que se veía se borra en ~0,2 s */
   function seguir(dt){if(!g.on)return;
+    /* quien maneja manda su estado varias veces por segundo mientras se mueve: si calla (equipo lento, pestaña oculta, red cortada)
+       Lino no sigue corriendo solo en esta pantalla; se detiene y espera la próxima posición */
+    if((g.K.L||g.K.R||g.K.U)&&performance.now()-(g.tMsg||0)>400)g.K.L=g.K.R=g.K.U=false;
     const t=Math.min(dt,.1),n=Math.max(1,Math.ceil(t*120));for(let i=0;i<n;i++)fisica(t/n,true,g,g.K);
     const ix=g.x,iy=g.y;
     const k=Math.exp(-dt*7);off.x*=k;off.y*=k;if(Math.abs(off.x)<.002)off.x=0;if(Math.abs(off.y)<.002)off.y=0;
@@ -356,7 +359,9 @@ function rAventura(root,cfg){
     if(retoAct()&&!e.repeat){const b=$(`.av-op[data-tecla="${CSS.escape(e.key)}"]:not(:disabled)`,retoE);if(b){e.preventDefault();e.stopImmediatePropagation();pulsa(b);return}
       if(a){e.preventDefault();e.stopImmediatePropagation()}}},OPC);
   window.addEventListener('keyup',e=>{const a=TECLA[e.key];if(a&&a!=='-'&&K[a]){K[a]=false;miTecla=performance.now()}},OPC);
-  window.addEventListener('blur',()=>{K.L=K.R=K.U=false},{signal:sig});
+  /* al salir de la ventana o de la pestaña se sueltan las teclas y se avisa enseguida a la otra pantalla */
+  const suelta=()=>{const tenia=K.L||K.R||K.U;K.L=K.R=K.U=false;if(tenia){miTecla=performance.now();try{if(posValida&&piloto())manda(0)}catch(e){}}};
+  window.addEventListener('blur',suelta,{signal:sig});document.addEventListener('visibilitychange',()=>{if(document.hidden)suelta()},{signal:sig});
   $$('.av-t',root).forEach(b=>{const a=b.dataset.a;
     b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');if(S.fase==='inicio'){pulsa($('.av-jugar',iniE));return}if(S.fase==='juego'&&S.reto==null)pulsar(a,true)});
     const off_=()=>{b.classList.remove('on');if(K[a]){K[a]=false;miTecla=performance.now()}};b.addEventListener('pointerup',off_);b.addEventListener('pointercancel',off_);b.addEventListener('lostpointercapture',off_)});
