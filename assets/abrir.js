@@ -292,18 +292,19 @@
         zCopiar.hidden = false; zAbrir.hidden = false; zAbrir.href = urlTarea;
       }
     }
-    function copiarTarea(solo) {
+    /* El enlace de la tarea se copia SOLO al tocar su botón. Antes se copiaba solo al crearse y
+       pisaba, sin avisar, el enlace de la sala que el profe acababa de copiar (Arley, 22 dic. 2026). */
+    function copiarTarea() {
       if (!urlTarea || !navigator.clipboard) return;
       navigator.clipboard.writeText(urlTarea).then(() => { zCopiar.textContent = 'Copiado'; setTimeout(() => { zCopiar.textContent = 'Copiar enlace de la tarea'; }, 1800); },
-        () => { if (!solo) zCopiar.textContent = 'Selecciona el enlace y cópialo'; });
+        () => { zCopiar.textContent = 'Selecciona el enlace y cópialo'; });
     }
-    zCopiar.addEventListener('click', () => copiarTarea(false));
+    zCopiar.addEventListener('click', () => copiarTarea());
     document.addEventListener('la:tarea', e => {
       const d = e.detail || {};
       if (d.error || !d.url) { mostrarTarea('error'); return; }
       urlTarea = d.url;
       mostrarTarea('listo');
-      copiarTarea(true);
       if (!caja.hidden) zCopiar.focus();
     });
 
