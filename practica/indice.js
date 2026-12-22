@@ -1,5 +1,6 @@
 /* Generado por herramientas/indice_practica.py a partir de practica/datos/*.js. No lo edites a mano. */
 window.PRACTICA_INDICE = [
+  "a1-a-que-hora-abre",
   "a1-como-se-escribe",
   "a1-cuando-es-tu-cumpleanos",
   "a1-cuida-mis-matas",
@@ -59,6 +60,7 @@ window.PRACTICA_INDICE = [
   "c2-que-maravilla"
 ];
 window.PRACTICA_META = {
+  "a1-a-que-hora-abre": {"tematica": "ciudad", "nivel": "A1", "items": 28},
   "a1-como-se-escribe": {"tematica": "ciudad", "nivel": "A1", "items": 32},
   "a1-cuando-es-tu-cumpleanos": {"tematica": "ocio", "nivel": "A1", "items": 30},
   "a1-cuida-mis-matas": {"tematica": "ocio", "nivel": "A1", "items": 39},
