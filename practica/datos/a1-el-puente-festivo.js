@@ -21,7 +21,7 @@
       t("voy a viajar, vas a viajar, va a viajar", "I'm going to travel, you're going to travel, he/she is going to travel", "vou viajar, você vai viajar, ele vai viajar"),
       t("vamos a viajar, van a viajar", "we're going to travel, they're going to travel", "vamos viajar, eles vão viajar"),
       t("No voy a trabajar el lunes.", "I'm not going to work on Monday.", "Não vou trabalhar na segunda."),
-      t("¿Qué vas a hacer el puente?", "What are you going to do on the long weekend?", "O que você vai fazer no feriado prolongado?"),
+      t("¿Qué vas a hacer este puente?", "What are you going to do on the long weekend?", "O que você vai fazer no feriado prolongado?"),
       t("Va a llover.", "It's going to rain.", "Vai chover.")
     ],
     ejercicios: [
@@ -58,7 +58,7 @@
         consigna: t("Mira, toca y arma.", "Look, tap and build.", "Olhe, toque e monte."),
         items: [
           { tipo: "vf", f: F.maleta, alt: A.maleta, p: "Esta persona va a viajar.", k: 0, e: t("Sí: la maleta está llena de ropa.", "Yes: the suitcase is full of clothes.", "Sim: a mala está cheia de roupa.") },
-          { tipo: "dialogo", l: [["Marta", "¿Qué vas a hacer el puente?"], ["Óscar", "___ a descansar."]], o: [m("Vas"), m("Voy"), m("Va")], k: 1, e: t("Con «yo»: voy a descansar.", "With «yo»: voy a descansar.", "Com «yo»: voy a descansar.") },
+          { tipo: "dialogo", l: [["Marta", "¿Qué vas a hacer este puente?"], ["Óscar", "___ a descansar."]], o: [m("Vas"), m("Voy"), m("Va")], k: 1, e: t("Con «yo»: voy a descansar.", "With «yo»: voy a descansar.", "Com «yo»: voy a descansar.") },
           { tipo: "foto", p: "Aquí voy a descansar.", f: [F.hamaca, F.maleta, F.pueblo], alt: [A.hamaca, A.maleta, A.pueblo], k: 0, e: t("La hamaca es para descansar.", "The hammock is for resting.", "A rede é para descansar.") },
           { tipo: "ordena", p: t("Di que mañana vas a viajar.", "Say that you are going to travel tomorrow.", "Diga que amanhã você vai viajar."), k: "Mañana voy a viajar.", x: ["viajo", "vas"], e: t("Voy + a + viajar.", "Voy + a + viajar.", "Voy + a + viajar.") },
           { tipo: "dialogo", l: [["Abuela", "¿Los niños vienen al pueblo?"], ["Marta", "Sí. ___ a visitar a la abuela."]], o: [m("Van"), m("Va"), m("Vamos")], k: 0, e: t("Con «ellos»: van a visitar.", "With «ellos»: van a visitar.", "Com «ellos»: van a visitar.") },
@@ -84,7 +84,7 @@
     ],
     reto: {
       consigna: t("Cuenta a un amigo tu plan para el próximo puente: adónde vas a ir, con quién y qué vas a hacer. Pero el lunes va a llover todo el día: di también qué vas a hacer ese día. Después, dilo en voz alta sin leer. Si es una tarea de tu profe, grábate al entregar.", "Tell a friend your plan for the next long weekend: where you are going to go, who with and what you are going to do. But on Monday it is going to rain all day: also say what you are going to do that day. Then say it out loud without reading. If your teacher assigned it, record yourself when you hand it in.", "Conte a um amigo o seu plano para o próximo feriado prolongado: aonde você vai, com quem e o que vai fazer. Mas na segunda vai chover o dia todo: diga também o que você vai fazer nesse dia. Depois, diga em voz alta sem ler. Se for uma tarefa do seu professor, grave-se ao entregar."),
-      ruta: ["El puente voy a ir a…", "Voy a… con…", "El lunes va a llover: voy a…"],
+      ruta: ["Este puente voy a ir a…", "Voy a… con…", "El lunes va a llover: voy a…"],
       lista: [
         t("Adónde vas a ir y con quién: «voy a ir a…».", "Where you are going and who with: «voy a ir a…».", "Aonde você vai e com quem: «voy a ir a…»."),
         t("Qué vas a hacer: «voy a…», «vamos a…».", "What you are going to do: «voy a…», «vamos a…».", "O que você vai fazer: «voy a…», «vamos a…»."),
