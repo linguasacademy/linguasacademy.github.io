@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "a1-la-oficina-nueva",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "aZPi4KykZhlSTS4497jhBmnJZtNqBhnQFx3zrU2N6kOuiWYu5m6171V3G2Z987Y7U4VfwOyQ5oWDSSnyO4/AcW3tQ6/oHIANRjmZuAmSQCgYX5oINCfWpoz8eI3wNbUsViMlPlnkeGVB+19arpwPbrEhq500lXmdz5hEjM7JRxp25sJBlDfY6T+xDkp/hk6XU7W2NG4JyufnV6ckelaZsFRW76ZZgZpoy3+eN3S3Kyodub4pU1zi8de950qn2WwwNrsjeSj5u5DYmLvOHb5oUE0RP/jSmBhFupzH0G9oDHBxPv8XOcO3IC5MZLzDRKWhkK8l3vwwOHJ+K+aT9ZY2jLY6mB0C0cnS6oHVhd3DF2PCb3pObF135A5vIXXkGdLDk5Ce7HbgZ7hvOwaU9SaAL2ha50oXbkbsbimz7Ra64GPiv/3tLa8fzzwwrS1A593SRiJFr/ByxeuwXG+Fy/jQeU08kpg3QaGRpnnlKZdzzctVU1rXAD/ZxJeq+tkwgqbqNjYzFGJcUe54NGV9r+2LJbJhBJl0hl1S7Q1MWhdtstrsvFKKZg198eWHyjUUXsN+Qp1m/7+NL/+vLqIzn/V+DPjjSl1lVSrleqFkrBaqVNnRYC+Yuf1aMzOfF3t+AsmQgctECe+AS3Sdp3NxlhvqbyY9PJXVwR88kcyvqxxO/qY=",
+ "bin_sha256": "4a105cd621ba459b94e64fb62189e6d6d3cb89df9a7a45baed800ceda3b96841"
+}
