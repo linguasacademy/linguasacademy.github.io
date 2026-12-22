@@ -62,7 +62,8 @@ sv.HTML = """<!doctype html><html lang="es"><head><meta charset="utf-8"><title>E
   <input class="hueco" data-a="quiero" id="h1" aria-label="hueco 1"> <button class="comp" id="c1">Comprobar</button>
   <textarea class="escribe" id="ta" aria-label="escribe"></textarea><span class="contador"></span></div></section>
 <section class="doble" data-n="3"><div class="ej"><p class="t">Marca.</p>
-  <button class="marca-si" id="m3a">a</button><button class="marca-si" id="m3b">b</button></div></section>
+  <button class="marca-si" id="m3a">a</button><button class="marca-si" id="m3b">b</button>
+  <div class="t" id="tb" data-en='<button class="op" data-g="9" data-ok id="t1">la taza</button><button class="op" data-g="9" id="t2">the cup</button>'><button class="op" data-g="9" data-ok id="t1">la taza</button><button class="op" data-g="9" id="t2">la xícara</button></div></div></section>
 <button class="flecha" id="sig" aria-label="Siguiente">›</button>
 </main>
 <div id="velo"><div id="vent"><b id="vt"></b><span id="vs"></span></div></div>
@@ -362,6 +363,28 @@ def main():
             assert arbol["salas"][sala]["dueno"] == "profe1" and arbol["salas"][sala2]["dueno"] == "profe2"
             hechas.append("6 dos profes con el mismo tablero, salas independientes")
 
+            # 17. (22-dic) un ejercicio dentro de un bloque traducido (.t), como la página de contraste: la respuesta
+            # no se borra al pasar de página y volver, ni en el profe ni en el estudiante
+            profe.locator("#sig").click()
+            profe.locator("#sig").click()
+            expect(cuenta(est)).to_have_text("3 / 3")
+            est.locator("#t2").click()
+            clase(profe, "#t2", "mal")
+            profe.locator("#ant").click()
+            expect(cuenta(est)).to_have_text("2 / 3")
+            profe.locator("#sig").click()
+            expect(cuenta(est)).to_have_text("3 / 3")
+            clase(profe, "#t2", "mal")
+            clase(est, "#t2", "mal")
+            profe.locator("#lenguas [data-l=en]").click()          # al cambiar de lengua el bloque sí se reescribe
+            expect(est.locator("#t2")).to_have_text("the cup")
+            profe.locator("#lenguas [data-l=es]").click()
+            expect(est.locator("#t2")).to_have_text("la xícara")
+            profe.locator("#ant").click()
+            profe.locator("#ant").click()
+            expect(cuenta(est)).to_have_text("1 / 3")
+            hechas.append("17 la respuesta dentro de un bloque traducido no se borra al pasar de página")
+
             assert tn.api(base, "rechazos") == [], tn.api(base, "rechazos")
 
             # 8. se cierra la sala: aviso claro para los participantes; la otra sala sigue
@@ -380,7 +403,7 @@ def main():
         proc.terminate()
         for h in hechas:
             print("[OK]", h)
-    print(f"OK: sala_ensayo_navegador [{NAV}] ({len(hechas)} de 16 pruebas: sección 8 y auditoría de acceso 3.1 y 6)")
+    print(f"OK: sala_ensayo_navegador [{NAV}] ({len(hechas)} de 17 pruebas: sección 8 y auditoría de acceso 3.1 y 6)")
 
 
 if __name__ == "__main__":

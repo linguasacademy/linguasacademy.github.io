@@ -36,9 +36,17 @@
     $$('[data-alt-en]', r).forEach(e => { if (!e.dataset.altEs) e.dataset.altEs = e.getAttribute('alt') || ''; });
   };
   const MANDOS = { es: ['Reiniciar página', 'Anterior', 'Siguiente'], en: ['Reset page', 'Previous', 'Next'], pt: ['Reiniciar página', 'Anterior', 'Próximo'] };
+  /* 22-dic: un bloque .t solo se vuelve a escribir cuando cambia la lengua. Antes se comparaba su HTML con el
+     texto original en cada pintada, y un ejercicio dentro de un bloque .t (la página de contraste) perdía sus
+     respuestas al pasar de página, porque la opción marcada ya no era igual al original. */
+  const PINTADA = new WeakMap();
   function lengua(r) {
     const l = estado.l;
-    $$('.t', r).forEach(e => { const v = e.dataset[l] || e.dataset.es; if (e.innerHTML !== v) e.innerHTML = v; });
+    $$('.t', r).forEach(e => {
+      if (PINTADA.get(e) === l) return;
+      const v = e.dataset[l] || e.dataset.es; if (e.innerHTML !== v) e.innerHTML = v;
+      PINTADA.set(e, l);
+    });
     $$('[data-alt-en]', r).forEach(e => e.setAttribute('alt', e.dataset['alt' + l[0].toUpperCase() + l[1]] || e.dataset.altEs));
     $$('textarea.escribe', r).forEach(cuenta);
   }
