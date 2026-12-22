@@ -351,8 +351,8 @@ html:not([data-sesion]) [data-solo-con-sesion] { display: none !important; }
 /* ===================== Cargando (Arley, 20-dic-2026) =====================
    1) La página blanca llena siempre la pantalla: mientras algo carga ya no se
       asoma la mesa gris ni el pie por debajo.
-   2) Mientras carga, el colibrí del logo «vuela» (sube y baja batiendo) sobre
-      su sombra, encima del texto de espera. Con movimiento reducido solo late. */
+   2) Mientras carga, el colibrí del logo solo parpadea (22-dic, Arley) sobre
+      su sombra, encima del texto de espera. Con movimiento reducido queda quieto. */
 body:not(.pr-libro) > main { min-height: calc(100svh - var(--barra) - 32px); }
 .cargando, .panel__estado:not(.panel__estado--error), .pr-cargando {
   display: flex !important; flex-direction: column; align-items: center; justify-content: center;
@@ -361,22 +361,12 @@ body:not(.pr-libro) > main { min-height: calc(100svh - var(--barra) - 32px); }
 .cargando[hidden], .panel__estado[hidden] { display: none !important; }
 .cargando::before, .panel__estado:not(.panel__estado--error)::before, .pr-cargando::before {
   content: ''; width: 60px; height: 60px; flex: none;
-  background: url('logo/logo-carga.svg?v=1') center / contain no-repeat;
+  background: url('logo/logo-carga.svg?v=2') center / contain no-repeat;
   filter: drop-shadow(0 14px 6px rgba(16, 42, 67, .14));
-  animation: la-vuela 2.4s ease-in-out infinite;
 }
 .cargando .giro { display: none; }
-@keyframes la-vuela {   /* vuelo de colibrí: avanza, se queda suspendido y vuelve, con un leve balanceo */
-  0%   { transform: translate(-10px, 4px) rotate(-8deg); filter: drop-shadow(0 10px 5px rgba(16, 42, 67, .16)); }
-  25%  { transform: translate(0, -8px) rotate(0deg); }
-  50%  { transform: translate(10px, 2px) rotate(8deg); filter: drop-shadow(0 18px 7px rgba(16, 42, 67, .10)); }
-  75%  { transform: translate(0, -10px) rotate(0deg); }
-  100% { transform: translate(-10px, 4px) rotate(-8deg); filter: drop-shadow(0 10px 5px rgba(16, 42, 67, .16)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cargando::before, .panel__estado:not(.panel__estado--error)::before, .pr-cargando::before { animation: la-late 1.6s ease-in-out infinite alternate; }
-  @keyframes la-late { from { opacity: .55; } to { opacity: 1; } }
-}
+/* 22-dic (Arley): el colibrí de carga queda quieto; solo parpadea (el parpadeo va dentro de logo-carga.svg) */
+
 
 /* ===================== Pie en una sola línea en ES/EN/PT (Arley, 20-dic-2026) =====================
    En computador las tres piezas (derechos, sugerencias y privacidad) van en una fila; en celular se apilan. */
