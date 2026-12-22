@@ -926,7 +926,7 @@
     REG1100.forEach(function (o) { if (o.r.media.mediaText !== 'not all') o.r.media.mediaText = 'not all'; });
     h.classList.remove('apilar'); apretar(); colocarPuntos();
     const d = DOB[estado.p]; if (!d) return;
-    const corta = Array.prototype.some.call(d.querySelectorAll('.pag'), function (p) { return p.scrollHeight > p.clientHeight + 2; });
+    const corta = Array.prototype.some.call(d.querySelectorAll('.pag'), function (p) { return p.scrollHeight > p.clientHeight + 2 || p.scrollWidth > p.clientWidth + 2; });   /* 22-dic: también si una frase que no parte línea se sale por el lado */
     const oculto = Array.prototype.some.call(d.querySelectorAll('.pto'), function (b) { return b.style.display === 'none'; });
     /* Si para mostrar todos los círculos hubo que achicar la foto (personas u objetos sin contexto), la doble no cabe en dos columnas. */
     const achicada = Array.prototype.some.call(d.querySelectorAll('img.pz-fondo'), function (f) { return f.style.display !== 'none'; });
