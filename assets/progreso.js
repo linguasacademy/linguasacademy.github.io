@@ -251,7 +251,7 @@
     'b1-asi-se-prepara': 'G28', 'b1-para-donde-va': 'G29', 'b1-la-entrevista': 'S19', 'b1-ojala-que-se-adapte': 'G23', 'b1-ya-supiste': 'S24', 'b1-el-que-busca-encuentra': 'G30',
     'b2-fue-de-chiripa': 'G34', 'b2-redes-a-debate': 'S26', 'b2-la-resena': 'S27', 'b2-siempre-y-cuando': 'S29', 'b2-se-estima-que': 'S30', 'b2-aunque-este-cerrada': 'G35',
     'c1-una-lengua-muchas-voces': 'G46', 'c1-queridas-familias': 'G45', 'c1-estaba-perdida': 'G42', 'c1-presentar-un-proyecto': 'S31', 'c1-mediar-entre-vecinos': 'S32', 'c1-si-no-es-mucha-molestia': 'G40',
-    'c2-que-maravilla': 'G41', 'c2-diez-dias-en-el-mar': 'G43', 'c2-frases-hechas': 'G44', 'c2-argumentar-con-matices': 'S33'
+    'c2-que-maravilla': 'G41', 'c2-diez-dias-en-el-mar': 'G43', 'c2-frases-hechas': 'G44', 'c2-oro-parece': 'G41', 'c2-argumentar-con-matices': 'S33'
   };
   var ORDEN = [
     'a1-tienes-el-balde', 'a1-donde-esta-el-gato', 'a1-simon-dice',
@@ -260,7 +260,7 @@
     'b1-asi-se-prepara', 'b1-para-donde-va', 'b1-la-entrevista', 'b1-ojala-que-se-adapte', 'b1-ya-supiste', 'b1-el-que-busca-encuentra',
     'b2-se-estima-que', 'b2-redes-a-debate', 'b2-la-resena', 'b2-siempre-y-cuando', 'b2-fue-de-chiripa', 'b2-aunque-este-cerrada',
     'c1-una-lengua-muchas-voces', 'c1-queridas-familias', 'c1-presentar-un-proyecto', 'c1-estaba-perdida', 'c1-mediar-entre-vecinos', 'c1-si-no-es-mucha-molestia',
-    'c2-frases-hechas', 'c2-que-maravilla', 'c2-diez-dias-en-el-mar', 'c2-argumentar-con-matices'
+    'c2-frases-hechas', 'c2-que-maravilla', 'c2-diez-dias-en-el-mar', 'c2-oro-parece', 'c2-argumentar-con-matices'
   ];
   var PRERREQ = {
     'a1-en-la-plaza': ['a1-en-el-cafe'], 'a1-donde-queda': ['a1-en-el-cafe'], 'a1-nos-vemos-el-sabado': ['a1-en-el-cafe'],

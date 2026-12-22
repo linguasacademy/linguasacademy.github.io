@@ -60,6 +60,7 @@ window.PRACTICA_INDICE = [
   "c2-argumentar-con-matices",
   "c2-diez-dias-en-el-mar",
   "c2-frases-hechas",
+  "c2-oro-parece",
   "c2-que-maravilla"
 ];
 window.PRACTICA_META = {
@@ -123,5 +124,6 @@ window.PRACTICA_META = {
   "c2-argumentar-con-matices": {"tematica": "opiniones", "nivel": "C2", "items": 34},
   "c2-diez-dias-en-el-mar": {"tematica": "relatos", "nivel": "C2", "items": 34},
   "c2-frases-hechas": {"tematica": "relatos", "nivel": "C2", "items": 33},
+  "c2-oro-parece": {"tematica": "noticias", "nivel": "C2", "items": 33},
   "c2-que-maravilla": {"tematica": "opiniones", "nivel": "C2", "items": 35}
 };
