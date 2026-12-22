@@ -1,8 +1,0 @@
-{
- "v": 1,
- "nombre": "a1-el-turno-de-noche",
- "alg": "RSA-OAEP-256",
- "huella": "80efa00128d26803",
- "clave": "yptwXBjmsVFOeBkrUJxUoSyuZyrrmMuScIy9rD3AIrZ9W0NyyHJNqCf5DC1MYwODxbyVZbQ+FeMMpWdB6RFEBiUJCyWou2ZDu9/U8dgjYtbVK90Mq7RlD0BzaVT4FEbdKGqSKXoFCVnbPg0l+09VVwGqX22DIzPMpsHRL+VKGhMoQWzV/n38ksgD7trY9yEBU2iBSiEjV19Lguy4rsFFFT7djyrceOHH3gfrIqfpO+sNZNHqAY/k/LGq27Zwsju5LTgM1sa7ei3bxffc/7ui0GMZayj5R/3o7arMaXASm+Fa1lB18pHC9/EF91JsSXVpr2Qwr3F2FmRXIGarwidOHJePW/MvKz/oRbS5FXZqMc6EBUgtd6cKoJhWdqlSMcMJLXkFGwKtbkqKSt0uNCGFvSzhkTvBRLoluUFIpjejw81CiH3nMx+qvebC2TbUtS6jZUpPazT1d/PXLtwiIQkWQpdcGxwhYwDIP90piYkO75gFmB+uRe7VdHBAXPvFe6UgdejhRwGHVwTfqi4PP9Je0Tuk3mBee8BGIxiBol0iZdFjLUlMl+4Ya1l+oKejCM9oNZMHL6CUCMU3xziWVNfanQJEJOYnHq0OuJ1BSUfyrcTSfKPJsH1SrcmZ3WiDy+iPunc/oN61qqiRlBLm2tA/G55CTykq6clq/hZ2D/Bng4I=",
- "bin_sha256": "ea73e54cb38b6ef10e3ffeeafae61ebe8a81d39a4e7612de73eec09c300c3eb2"
-}
