@@ -1,0 +1,106 @@
+# Auditoría de código y estilo · 23-dic-2026
+
+Pedido de Arley: auditar la plataforma, decir qué le falta, cómo mejorar sus funciones y dejar un estilo limpio con buenas prácticas de programación.
+
+Las auditorías anteriores (20 a 22-dic) miraron sobre todo la experiencia, la pedagogía, la sala y la seguridad. Esta mira lo que ellas dejaron de lado: **el código mismo**. No repite lo ya cerrado en `estado.md`, `auditoria-integral.md` y `quinta-auditoria.md`.
+
+## 1. ¿Qué se examinó y qué no?
+
+**Sí se examinó**, sobre el commit `8c57593` de `main`:
+
+- `herramientas/verificar.py` y las 232 pruebas de `tests/e2e/*.test.mjs`.
+- Análisis estático de los 26 archivos JavaScript del sitio (ESLint 9, reglas recomendadas) y de los archivos Python de `herramientas/` y `tests/` (ruff, reglas F y B).
+- Referencias entre archivos, CSS, páginas HTML y flujos de GitHub.
+
+**No se examinó**, y por eso nada de lo que sigue lo afirma:
+
+- El sitio en un navegador real. Desde la nube no se llega a Firebase, así que un tablero se queda en «Abriendo…».
+- El interior de los 62 tableros, que están cifrados.
+- Equipos físicos, que siguen pendientes desde `equipos-reales.md`.
+
+## 2. ¿Hay algo roto hoy?
+
+Sí, una cosa, y era urgente.
+
+**Tres pruebas fallan desde hoy a las 00:00 UTC, y con ellas se bloquea cualquier publicación.** «Publicar» solo despliega si pasan las pruebas.
+
+- Causa: las salas sin hora de creación dejaron de valer el 23-dic (`CORTE_VIEJAS` en `assets/fb.js`, repetido en `database.rules.json`). Es la regla de Arley del 21-dic y funciona como debe.
+- Pero cuatro salas de mentira de las pruebas no tenían hora de creación. Ayer valían; hoy están vencidas.
+- Una cuarta prueba pasaba por la razón equivocada: comprobaba que el estudiante no ve la barra del profe, y no la veía porque la sala estaba muerta.
+
+**Arreglado en la rama `claude/auditoria-23dic`**: las salas de las pruebas llevan `creada`. Resultado: 231 pasan, 0 fallan, 1 se salta (necesita Playwright). Falta llevarlo a `main`.
+
+Lección de buena práctica: una prueba no debe depender de la fecha del día. Las pruebas de caducidad ya fijan su propio reloj; estas no lo hacían.
+
+## 3. ¿Qué dice el análisis del código?
+
+| Hallazgo | Cuánto | Dónde, sobre todo | Gravedad |
+|---|---|---|---|
+| Errores silenciados (`catch` vacío) | 100 | `tablero-ajustes.js` 22, `abrir.js` 15, `panel-espacio.js` 15, `vivo.js` 12 | Media |
+| Variables y funciones que nadie usa | 21 | `panel-espacio.js` 8 (entre ellas `graficos`, `irAlGrupo`, `listaErrores`) | Baja |
+| Claves de traducción repetidas | 3 | `i18n.js`, `nav.tableros` dos veces por lengua | Baja, **corregido** |
+| Código que nunca se ejecuta | 1 | `tablero-ajustes.js:85`, `if (false) z *= …` | Baja |
+| Nombres globales implícitos | 28 | `lino-libro.js` usa `ic`, `esc` y `semilla` de `window` | Baja |
+| Importaciones Python sin usar | 4 | pruebas de navegador | Baja, **corregido** |
+| Avisos Python de estilo | 41 | `raise` sin `from`, variables de bucle en funciones | Baja |
+| Líneas de más de 300 caracteres | 122 | una de 4.567 en `tablero-ajustes.js`, una de 1.609 en `lino-libro.js` | Baja |
+
+Lo que el análisis **no** encontró: errores de sintaxis, variables sin definir que rompan algo, ni `TODO` abandonados. Los únicos `console.log` están en el motor `tablero-ajustes.js` (3).
+
+Sobre los `catch` vacíos: muchos son legítimos (el navegador puede negar `sessionStorage`). El problema es que no se distinguen de los que esconden un fallo real. Bastaría un comentario de una palabra en los legítimos y un aviso en los demás.
+
+## 4. ¿El estilo es uno solo?
+
+No. Conviven tres capas, y esa es la deuda de estilo más clara.
+
+1. **`tokens.css` + `componentes.css`**: el estilo anterior (verde bosque, crema, Newsreader).
+2. **`site.css`**: el estilo intermedio.
+3. **`libro-sitio.css`**: «Hoja de libro», el que Arley eligió el 21-dic. No reemplaza a `site.css`: lo pisa por encima, con 67 `!important`.
+
+Consecuencias que se pueden señalar con el dedo:
+
+- Los **62 cargadores de tablero** todavía enlazan `tokens.css`, el archivo del estilo anterior.
+- El recuadro «Estudiante de la clase» que pinta `abrir.js` (líneas 231 a 250) usa verde bosque `#1E3F2F` y naranja `#D96C38`: es el estilo pasado dentro del marco del tablero, que Arley pidió pasar a «Hoja de libro».
+- `componentes.css` ya solo lo usa `herramientas/plantilla-tablero.html`, la plantilla vieja.
+- `tableros.html` lleva 270 líneas de CSS y 634 de JavaScript dentro de la página; `entrar.html`, 204 de JavaScript y 12 estilos en línea. Lo que va dentro de la página no se comparte, no se prueba suelto y no se guarda en caché.
+
+## 5. ¿La estructura ayuda o estorba?
+
+- **Archivos muy grandes**: `i18n.js` 3.352 líneas, `practica.js` 3.160, `tablero-ajustes.js` 1.781, `panel-espacio.js` 1.746, `perfil.js` 1.475. Ya se sabía (quinta auditoría) y se aplazó para no tocar clases en curso.
+- **Copia exacta**: `tablero-ajustes-prueba.js` es idéntico byte a byte a `tablero-ajustes.js`. Se sabía y es a propósito (banco de pruebas). Sigue siendo 1.781 líneas duplicadas que hay que acordarse de copiar.
+- **Hipótesis por comprobar**: `tablero-ajustes.js` nació para la plantilla anterior (`#lamina`, `#lado`, zoom de niños). Los tableros de hoy usan `libro.js`. Es probable que buena parte de ese archivo ya no haga nada, pero no pude comprobarlo sin abrir un tablero. Lo que sí hace todavía es el enlace de la tarea con código de entrega.
+- **Dos estilos de JavaScript**: `practica.js` tiene 604 `var`, `tablero-ajustes.js` 397; `vivo.js`, `fb.js` y `abrir.js` usan `const` y `let`. No es un error, pero delata dos épocas.
+- **Sin herramientas de estilo en el repositorio**: no hay `.editorconfig`, ni configuración de ESLint, ni formateador. La limpieza depende de la memoria de quien escribe.
+- **Regla ya muerta**: la excepción para salas sin `creada` (`now < 1797984000000`) sigue escrita en cada regla de sala de `database.rules.json` y ya nunca se cumple. Se puede quitar, y las reglas quedan más cortas y más fáciles de leer.
+- **Dependencias externas**: Firebase 10.12.2 desde el CDN de Google, sin integridad (SRI) y sin política de contenido (CSP). No vi fallo alguno atribuible a esa versión.
+
+## 6. ¿Qué le falta a la plataforma?
+
+Arley congeló las funciones nuevas el 21-dic, así que esto son faltas ya conocidas que siguen abiertas, comprobadas hoy en el código, y no funciones nuevas:
+
+- **El aviso de «guardado» solo cubre dos sitios.** `LA_estadoGuardado` lo usa únicamente `panel-espacio.js` (nota de la ficha y asignación). Tareas, correcciones y progreso guardan sin decir si se guardó.
+- **El progreso de la práctica no se separa por estudiante.** `practica.js` sigue con una sola clave `la-practica` (pendiente P0-04). En un aparato compartido, dos estudiantes pueden pisarse.
+- **Catálogo de inglés y de portugués vacío**: el catálogo no tiene ningún tablero con otro idioma. La portada ya lo aclara.
+- **Prueba en equipos reales**, sobre todo iPad con Safari (pendiente de `equipos-reales.md`).
+- **Plan de Firebase**: la quinta auditoría anotó que el plan gratuito admite 100 conexiones a la vez y que Arley debía confirmar el plan. No lo volví a medir.
+
+## 7. ¿Qué se hizo y qué se propone?
+
+**Hecho en la rama `claude/auditoria-23dic`** (sin tocar nada que el usuario vea):
+
+- Las tres pruebas vuelven a pasar.
+- Tres claves de traducción repetidas, fuera.
+- Cuatro importaciones Python sin usar, fuera.
+- Este informe.
+
+**Propuesto, en orden, para que Arley decida.** Ninguna cambia lo que ve el estudiante salvo la 3:
+
+1. **Publicar la rama**, en un momento sin clase. Sin esto, nadie puede publicar.
+2. **Poner un vigilante de estilo**: `.editorconfig` y ESLint en «Verificar», solo con las reglas que hoy ya se cumplen, para que la limpieza no dependa de la memoria.
+3. **Pasar el recuadro «Estudiante de la clase» y el cargador a «Hoja de libro»**, con captura de antes y después, y retirar `tokens.css` de los cargadores.
+4. **Quitar lo muerto**: las 21 variables y funciones sin uso, el `if (false)`, y la excepción vencida de las reglas.
+5. **Sacar el CSS y el JavaScript de `tableros.html` y `entrar.html`** a sus archivos.
+6. **Fundir `libro-sitio.css` dentro de `site.css`** y eliminar los `!important` que solo existen para pisar.
+7. **Comprobar qué parte de `tablero-ajustes.js` sigue viva** y retirar el resto. Es el de más riesgo: toca todos los tableros y pide la matriz completa de navegadores.
+
+Los pasos 4 a 7 tocan archivos que se cargan en clase. Conviene hacerlos de uno en uno, cada uno con sus pruebas, y nunca durante una clase.

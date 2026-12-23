@@ -25,7 +25,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
     from playwright.sync_api import sync_playwright, expect
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     import tareas_navegador as tn
     import sala_vivo_navegador as sv
 except Exception:  # pragma: no cover

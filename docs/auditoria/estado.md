@@ -61,3 +61,4 @@ Ver `docs/seguridad/arquitectura.md` y `docs/seguridad/recuperacion.md`. Hay cop
 
 - Auditoría integral, nueva revisión (21-dic): grabaciones pendientes por tarea (§12.2), versionado (§14.1), módulo de audio (§14.2) y privacidad (§15): [integral-2-datos.md](integral-2-datos.md).
 - Matriz de cierre de la nueva revisión (§17) y comprobación integrada: [integral-2-matriz.md](integral-2-matriz.md).
+- Auditoría de código y estilo (23-dic): análisis estático, tres capas de estilo, pruebas que dependían de la fecha y propuestas de limpieza: [codigo-23dic.md](codigo-23dic.md).

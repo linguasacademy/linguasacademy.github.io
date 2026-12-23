@@ -13,7 +13,6 @@ Sin desborde a 390 y 1366. Sale con 0 si todo pasa; 77 si no hay Playwright o Ch
 from __future__ import annotations
 
 import base64
-import json
 import os
 import re
 import sys

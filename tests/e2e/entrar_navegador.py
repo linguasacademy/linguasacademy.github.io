@@ -12,7 +12,6 @@ Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome (la prueba se omite).
 from __future__ import annotations
 
 import functools
-import re
 import http.server
 import socket
 import sys
