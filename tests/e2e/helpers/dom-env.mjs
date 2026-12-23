@@ -742,9 +742,16 @@ export function createFirebaseMock(options = {}) {
         }
       },
       async set(rawVal) {
-        const val = resolveTimestamps(rawVal);
-        if (enforceRules && rulesEvaluator) {
-          const res = rulesEvaluator.canWrite(norm, val, appAuth.currentUser, state.dbData);
+        /* Un solo instante para el valor del servidor y para «now» de las reglas, como en Firebase: sin esto,
+           «newData.val() === now» fallaba al azar cuando el reloj saltaba de milisegundo entre las dos lecturas. */
+        const reloj = Date.now, ahora = reloj();
+        let val, res = null;
+        Date.now = () => ahora;
+        try {
+          val = resolveTimestamps(rawVal);
+          if (enforceRules && rulesEvaluator) res = rulesEvaluator.canWrite(norm, val, appAuth.currentUser, state.dbData);
+        } finally { Date.now = reloj; }
+        if (res) {
           if (!res.allowed) {
             const err = new Error(res.reason);
             err.code = 'PERMISSION_DENIED';
