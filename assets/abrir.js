@@ -228,27 +228,28 @@
       '#vivoChip .la-quienes{padding:0 6px;font-weight:600;max-width:40ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       '#vivoChip .la-quienes:empty{display:none}' +
       '#laEst{position:fixed;left:12px;bottom:72px;z-index:20;width:min(360px,calc(100vw - 24px));box-sizing:border-box;padding:16px;' +
-      'background:var(--hueso,#FBFAF6);color:var(--bosque,#1E3F2F);border:1px solid var(--linea-fuerte,#1E3F2F52);border-radius:14px;' +
-      'box-shadow:4px 4px 0 var(--bosque,#1E3F2F);font:500 16px/1.4 system-ui,\'Segoe UI\',sans-serif}' +
+      /* «Hoja de libro» (Arley, 23-dic-2026): hoja blanca con la línea amarilla arriba, tinta azul noche y Arial, como el sitio */
+      'background:#fff;color:#102A43;border:1px solid #DCE5EE;border-top:4px solid #FFD83D;border-radius:12px;' +
+      'box-shadow:0 1px 2px rgba(16,42,67,.06),0 18px 40px -24px rgba(16,42,67,.28);font:400 16px/1.4 Arial,Helvetica,sans-serif}' +
       '#laEst[hidden]{display:none}' +
       '#laEst form{display:grid;gap:10px;margin:0}' +
       '#laEst label{font-weight:700}' +
-      '#laEst input{font:inherit;color:inherit;min-height:44px;padding:0 12px;border:1.5px solid var(--borde-campo,#6E7F75);border-radius:10px;background:#fff;width:100%;box-sizing:border-box}' +
+      '#laEst input{font:inherit;color:inherit;min-height:44px;padding:0 12px;border:1.5px solid #B9C6D3;border-radius:8px;background:#fff;width:100%;box-sizing:border-box}' +
       '#laEst .fila{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}' +
-      '#laEst button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:999px;cursor:pointer;border:1.5px solid var(--bosque,#1E3F2F)}' +
-      '#laEst button[type=submit]{background:var(--naranja,#D96C38);color:var(--bosque,#1E3F2F)}' +
-      '#laEst button.cerrar{background:transparent;color:inherit}' +
-      '#laEst :focus-visible{outline:3px solid var(--naranja-texto,#A04A1C);outline-offset:2px}' +
+      '#laEst button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:999px;cursor:pointer;border:1.5px solid #1769AA}' +
+      '#laEst button[type=submit]{background:#1769AA;color:#fff}' +
+      '#laEst button.cerrar{background:#fff;color:#1769AA}' +
+      '#laEst :focus-visible{outline:3px solid #1769AA;outline-offset:2px}' +
       '#laEst p{margin:0;font-size:14px}' +
       '#laEst p .fila{display:flex;margin-top:8px;justify-content:flex-start}' +
-      '#laEst p.mal{color:var(--error,#B03A2E)}' +
-      '#laEst .tarea{display:grid;gap:8px;padding:12px;border-radius:12px;background:#F3F0E7;margin-top:2px}' +
+      '#laEst p.mal{color:#c62828}' +
+      '#laEst .tarea{display:grid;gap:8px;padding:12px;border-radius:8px;background:#F2F7FC;margin-top:2px}' +
       '#laEst .tarea[hidden]{display:none}' +
       '#laEst .tarea b{font-size:14px}' +
-      '#laEst .tarea code{display:block;font:500 13px/1.4 ui-monospace,monospace;overflow-wrap:anywhere;color:var(--bosque,#1E3F2F)}' +
+      '#laEst .tarea code{display:block;font:500 13px/1.4 ui-monospace,monospace;overflow-wrap:anywhere;color:#102A43}' +
       '#laEst .tarea .fila{justify-content:flex-start}' +
-      '#laEst .tarea button{background:var(--bosque,#1E3F2F);color:#fff}' +
-      '#laEst .tarea a{color:inherit;font-weight:700;font-size:14px;align-self:center}' +
+      '#laEst .tarea button{background:#fff;color:#1769AA}' +
+      '#laEst .tarea a{color:#1769AA;font-weight:700;font-size:14px;align-self:center}' +
       '#laEst{transform-origin:left bottom;transition:opacity .2s cubic-bezier(.23,1,.32,1),transform .2s cubic-bezier(.23,1,.32,1)}' +
       '@starting-style{#laEst{opacity:0;transform:translateY(6px) scale(.97)}}' +
       '@media (prefers-reduced-motion:reduce){#laEst{transition:opacity .15s}}' +
