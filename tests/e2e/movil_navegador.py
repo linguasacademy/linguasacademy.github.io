@@ -68,6 +68,19 @@ def abrir(pg, base, n, ej):
     pg.locator(".pr-fase[data-tipo]").first.wait_for()
 
 
+def medir(pg, espera=1500):
+    """Barra y aviso, ya asentados. practica.js sube el aviso en el cuadro siguiente (requestAnimationFrame, y otra
+    vez si la frase crece): en una máquina cargada, medir a los 40 ms daba «aviso tapado» sin que lo estuviera.
+    Se vuelve a medir hasta que no haya nada que señalar o pase la espera; lo que quede entonces es un fallo real."""
+    pasado = 0
+    while True:
+        m = pg.evaluate(BARRA) + pg.evaluate(AVISO)
+        if not m or pasado >= espera:
+            return m
+        pg.wait_for_timeout(100)
+        pasado += 100
+
+
 def main():
     httpd, base = pn.servidor()
     fallos = []
@@ -132,7 +145,7 @@ def main():
                         for _ in range(6):
                             if not pg.locator(".pr-fase[data-tipo]").count():
                                 break
-                            for o in pg.evaluate(BARRA) + pg.evaluate(AVISO):
+                            for o in medir(pg):
                                 fallos.append(f"{w}×{h} {n} [ej {ej}]: {o}")
                             if not pg.evaluate(PASO):
                                 break
