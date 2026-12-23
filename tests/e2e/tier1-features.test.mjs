@@ -382,7 +382,7 @@ test('Feature 9: assets/site.js Forma.error and Forma.estado handle null/missing
 });
 
 test('Feature 10: tableros.html sinTildes uses /[\u0300-\u036f]/g', () => {
-  const html = fs.readFileSync(path.join(REPO, 'tableros.html'), 'utf8');
+  const html = ['tableros.html', 'assets/tableros.js', 'assets/tableros.css', 'assets/tableros-final.css'].map(f => fs.readFileSync(path.join(REPO, f), 'utf8')).join('\n');
   assert.ok(html.includes('/[\\u0300-\\u036f]/g'), 'tableros.html must use explicit Unicode escape /[\\u0300-\\u036f]/g in sinTildes');
   const match = html.match(/const sinTildes\s*=\s*([^;]+);/);
   assert.ok(match, 'sinTildes definition must exist');

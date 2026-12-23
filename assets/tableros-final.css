@@ -1,0 +1,80 @@
+/* tableros-final.css · Lingua's Academy — ajustes del catálogo que van DESPUÉS de libro-sitio.css y tipografia.css
+   (mismo orden que tenían dentro de tableros.html). */
+/* Cuarta auditoría (AUD4-26 y sección 9), solo la página del catálogo */
+.filtros { grid-template-columns: minmax(220px, 2fr) minmax(215px, 1.3fr) minmax(150px, 1fr) minmax(150px, auto); }
+.filtros .field select { padding-right: 34px; text-overflow: ellipsis; }
+.resumen { min-height: 0; margin-bottom: 28px; }
+.resumen:has([data-resumen]:not(:empty)), .resumen:has([data-limpiar]:not([hidden])) { min-height: 44px; margin-bottom: 24px; }
+.app__head { margin-bottom: 28px; }
+.app__head h1 { font-size: clamp(28px, 2.6vw, 36px); }
+.t__body h3 { font-size: 19px; line-height: 1.25; }
+.t__acciones { margin-top: auto; }
+@media (max-height: 820px) and (min-width: 1024px) { .t__portada { aspect-ratio: 16 / 8; } }
+@media (max-width: 1023px) { .filtros { grid-template-columns: 1fr 1fr; } }
+/* Auditoría móvil (21-dic): filtros compactos y los tableros enseguida */
+@media (max-width: 720px) {
+  .app__head { margin-bottom: 18px; gap: 14px; }
+  .idiomas { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .idiomas button { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 4px; min-height: 64px; padding: 10px 6px; }
+  .idiomas .flag { width: 26px; height: auto; }
+  .idiomas .nombre { font-size: 16px; font-weight: 700; }
+  .idioma__sub, .idioma__chev { display: none; }
+}
+@media (max-width: 639px) {
+  .filtros { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; padding: 12px; }
+  .filtros > * { min-width: 0; }
+  .filtros .chk { white-space: normal; line-height: 1.2; }
+  .filtros .buscar, .filtros .niveles { grid-column: 1 / -1; }
+  .filtros .field label { font-size: 14px; margin-bottom: 4px; }
+  .filtros .field select { padding-left: 10px; padding-right: 28px; font-size: 15px; }
+  .filtros .chk { min-height: 48px; padding: 0 12px; }
+  .filtros .field:has(#b-habilidad) { grid-column: 1 / -1; }
+  .nv { padding: 10px 11px; }
+  .filtros .niveles legend { font-size: 14px; margin-bottom: 4px; }
+  .filtros .niveles__fila { gap: 6px; }
+  .resumen { margin-bottom: 12px; }
+  .resumen:has([data-resumen]:not(:empty)), .resumen:has([data-limpiar]:not([hidden])) { margin-bottom: 12px; }
+  .nivel__head { margin-bottom: 14px; padding-bottom: 10px; }
+  /* Auditoría integral 21-dic (3.4): buscador y nivel a la vista; lo demás, plegado */
+  .filtros .buscar { order: 1; } .filtros .niveles { order: 2; } .filtros .mas-filtros { order: 3; } .filtros .f-extra { order: 4; }
+  .filtros:not(.filtros--abiertos) .f-extra { display: none !important; }
+  .app { padding-top: var(--e-24, 24px); }
+  .nivel__head { flex-wrap: nowrap; } .nivel__head b { min-width: 44px; height: 44px; font-size: 19px; } .nivel__head h2 { font-size: 22px; } .nivel__head .label:empty { display: none; }
+  .filtros .niveles__fila { flex-wrap: nowrap; gap: 5px; }
+  .filtros .nv { flex: 1 1 auto; justify-content: center; padding: 10px 4px; min-width: 0; }
+  .mas-filtros { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 1px solid #B9C6D3; border-radius: 999px; background: #fff; color: #102A43; font: 600 15px/1 var(--font-ui, Arial, sans-serif); cursor: pointer; }
+  .mas-filtros svg { width: 16px; height: 16px; transition: transform .2s; }
+  .mas-filtros[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .mas-filtros__n:empty { display: none; }
+}
+@media (max-width: 720px) {
+  /* (3.5) los idiomas sin tableros dicen «Próximamente» también en celular */
+  .idiomas .idioma__sub { display: block; font-size: 0; }
+  .idiomas .idioma__rango { display: none; }
+  .idiomas .idioma__sub .cuenta { font-size: 12px; font-weight: 600; }
+}
+.mas-filtros { display: none; }
+@media (max-width: 639px) { .mas-filtros { display: inline-flex; } }
+/* (3.5) idioma todavía sin tableros: tarjeta más tenue y con borde punteado, para que no parezca un error */
+.idiomas button[data-vacio]:not([aria-selected="true"]) { background: #F7FAFD; border-style: dashed; }
+.idiomas button[data-vacio] .flag { opacity: .75; }
+.idiomas button[data-vacio] .cuenta { background: #EAF2FA; color: #12568C; border-radius: 999px; padding: 2px 8px; }
+/* Auditoría 21-dic, nueva revisión (4.2): en celular asoma la primera tarjeta; idiomas en una fila baja */
+@media (max-width: 639px) {
+  .app__head { margin-bottom: 12px; gap: 10px; }
+  .app__head h1 { font-size: 26px; }
+  .app__head .lead { font-size: 15px; line-height: 1.4; }
+  .app__cta .btn { min-height: 44px; padding: 10px 18px; font-size: 15px; }
+  .idiomas { grid-template-columns: .9fr 1fr 1.2fr; gap: 6px; margin-bottom: 10px; }
+  .idiomas button { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 5px; min-height: 48px; padding: 6px 2px; }
+  .idiomas .flag { width: 20px; }
+  .idiomas .idioma__info { display: contents; }
+  .idiomas .nombre { font-size: 14px; white-space: nowrap; }
+  .idiomas .idioma__sub { flex-basis: 100%; text-align: center; line-height: 1; }
+  .idiomas button[data-vacio] .cuenta { font-size: 11px; padding: 1px 6px; white-space: nowrap; }
+  .filtros { padding: 10px; gap: 8px; }
+  .filtros .buscar label, .filtros .niveles legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .nivel__head { margin-bottom: 10px; padding-bottom: 8px; }
+  .nivel__head h2 { font-size: 20px !important; }
+  .nivel__head .label { font-size: 14px; }
+}

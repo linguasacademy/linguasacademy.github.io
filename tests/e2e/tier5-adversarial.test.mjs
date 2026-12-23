@@ -16,6 +16,8 @@ function extractInlineScript(htmlPath) {
   const html = fs.readFileSync(path.join(REPO, htmlPath), 'utf8');
   const matches = [...html.matchAll(/<script(?:\s+[^>]*)?>([\s\S]*?)<\/script>/gi)];
   const inline = matches.map(m => m[1]).filter(s => s.trim().length > 0);
+  /* el catálogo lleva su código en assets/tableros.js (antes era el último script dentro de la página) */
+  if (htmlPath === 'tableros.html') return { html, script: fs.readFileSync(path.join(REPO, 'assets/tableros.js'), 'utf8') };
   return { html, script: inline[inline.length - 1] || '' };
 }
 

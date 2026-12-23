@@ -12,7 +12,9 @@ const REPO = path.resolve(import.meta.dirname, '..', '..');
 function extractInlineScript(relPath) {
   const html = fs.readFileSync(path.join(REPO, relPath), 'utf8');
   const matches = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
-  const script = matches.map(m => m[1]).join('\n');
+  let script = matches.map(m => m[1]).join('\n');
+  /* el catálogo lleva su código en assets/tableros.js (antes iba dentro de la página) */
+  if (relPath === 'tableros.html') script += '\n' + fs.readFileSync(path.join(REPO, 'assets/tableros.js'), 'utf8');
   return { html, script };
 }
 
@@ -354,7 +356,7 @@ test('M3: Filtering (sinTildes, nivel, consignas, publico, vivo) & sessionStorag
 
 test('M3: CSS tokens in assets/site.css and scoped rules in tableros.html are properly configured', () => {
   const siteCss = fs.readFileSync(path.join(REPO, 'assets/site.css'), 'utf8');
-  const tablerosHtml = fs.readFileSync(path.join(REPO, 'tableros.html'), 'utf8');
+  const tablerosHtml = ['tableros.html', 'assets/tableros.js', 'assets/tableros.css', 'assets/tableros-final.css'].map(f => fs.readFileSync(path.join(REPO, f), 'utf8')).join('\n');
 
   for (const lvl of ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']) {
     assert.ok(siteCss.includes(`[data-nivel="${lvl}"]`), `missing [data-nivel="${lvl}"] in assets/site.css`);

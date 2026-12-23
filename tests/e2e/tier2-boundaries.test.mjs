@@ -220,7 +220,7 @@ test('Boundary: Burst of old vs new ev events in vivo.js', async () => {
 });
 
 test('Boundary: sinTildes edge cases (empty, NFC/NFD, punctuation, emojis)', () => {
-  const html = fs.readFileSync(path.join(REPO, 'tableros.html'), 'utf8');
+  const html = ['tableros.html', 'assets/tableros.js', 'assets/tableros.css', 'assets/tableros-final.css'].map(f => fs.readFileSync(path.join(REPO, f), 'utf8')).join('\n');
   const match = html.match(/const sinTildes\s*=\s*([^;]+);/);
   assert.ok(match, 'sinTildes must exist in tableros.html');
   assert.ok(html.includes('/[\\u0300-\\u036f]/g'), 'sinTildes must use /[\\u0300-\\u036f]/g');

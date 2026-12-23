@@ -13,7 +13,9 @@ const REPO = path.resolve(import.meta.dirname, '..', '..');
 function extractInlineScript(relPath) {
   const html = fs.readFileSync(path.join(REPO, relPath), 'utf8');
   const matches = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
-  const script = matches.map(m => m[1]).join('\n');
+  let script = matches.map(m => m[1]).join('\n');
+  /* el catálogo lleva su código en assets/tableros.js (antes iba dentro de la página) */
+  if (relPath === 'tableros.html') script += '\n' + fs.readFileSync(path.join(REPO, 'assets/tableros.js'), 'utf8');
   return { html, script };
 }
 
