@@ -80,7 +80,7 @@
     if (!$('#lbPrepCss')) {
       const st = Dc.createElement('style'); st.id = 'lbPrepCss';
       st.textContent = 'html.lb-prep #mesa,html.lb-prep #barra{visibility:hidden}' +
-        '#lbPrep{position:fixed;inset:0;z-index:40;display:grid;place-items:center;align-content:center;gap:16px;background:#F2F7FC;color:#102A43;font:400 var(--t-body,17px)/var(--lh-texto,1.55) var(--f-texto,system-ui,sans-serif);text-align:center;padding:24px;box-sizing:border-box}' +
+        '#lbPrep{position:fixed;inset:0;z-index:40;display:grid;place-items:center;align-content:center;gap:16px;background:#F2F7FC;color:#102A43;font:400 16px/1.5 Arial,Helvetica,sans-serif;text-align:center;padding:24px;box-sizing:border-box}' +
         '#lbPrep img{width:56px;height:56px;filter:drop-shadow(0 12px 5px rgba(16,42,67,.14))}#lbPrep p{margin:0}html:not(.lb-prep) #lbPrep{display:none}';
       Dc.head.appendChild(st);
     }
