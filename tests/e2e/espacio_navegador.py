@@ -493,6 +493,23 @@ def errores_y_avance(browser, base):
     sin_desborde(page, "tareas 1366")
     foto(page, "tareas-1366")
 
+    # Auditoría del 23-dic: la corrección usa los estados comunes de guardado junto al botón.
+    # Sin red: «Pendiente de conexión» (no se pierde lo escrito); al volver la red se guarda y queda la corrección hecha.
+    fc = vale.locator("form[data-com]")
+    if not fc.is_visible():
+        vale.locator("details.tk__plegar > summary").click()
+    fc.locator("textarea").first.fill("Muy bien el reto. Revisa «fui».")
+    page.evaluate("window.__fbRed(false)")
+    fc.locator("button[type='submit']").click()
+    est = fc.locator(".guardado")
+    expect(est).to_have_attribute("data-estado", "cola", timeout=9000)
+    expect(est).to_contain_text("Pendiente de conexión")
+    page.evaluate("window.__fbRed(true)")
+    expect(vale.locator("form[data-com]")).to_have_count(0, timeout=9000)
+    expect(vale).to_contain_text("Muy bien el reto. Revisa «fui».")
+    import json as _json
+    assert "Muy bien el reto" in _json.dumps(arbol(base, "tareas/t000000001"), ensure_ascii=False), "la corrección llegó a la base"
+
     # lo que era «Avance»: el filtro «Tablero sin terminar» de Estudiantes y el progreso de la ficha
     page.goto(base + "/panel.html#avance")
     expect(page.locator('.nav__links a[data-fila="estudiantes"]')).to_have_attribute("aria-current", "page")

@@ -67,7 +67,8 @@
         ultima = { fn: fn, op: op };
         parar();
         pintar('va', T('guardar.va'));
-        temporizador = W.setTimeout(function () {
+        /* op.sinCola: la operación no queda en cola (tiene su propio límite de tiempo y falla): sigue «Guardando…» */
+        if (!op.sinCola) temporizador = W.setTimeout(function () {
           if (mio === turno && el.dataset.estado === 'va') pintar('cola', T('guardar.cola'));
         }, sinRed() ? 0 : lento);
         var p;

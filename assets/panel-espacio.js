@@ -866,6 +866,12 @@
      + Reintentar. Un estado por elemento, para que una respuesta tardía no pise a una escritura más nueva. */
   const estados = new WeakMap();
   const estadoDe = el => { if (!estados.has(el)) estados.set(el, window.LA_estadoGuardado(el)); return estados.get(el); };
+  /* el estado de guardado que acompaña a un botón (se crea a su lado la primera vez) */
+  const estadoJunto = btn => {
+    let el = btn.nextElementSibling;
+    if (!el || !el.classList.contains('guardado')) { el = h('span.guardado', { role: 'status', 'aria-live': 'polite' }); btn.after(el); }
+    return estadoDe(el);
+  };
   async function guardarCampo(uid, campo, valor, est) {
     if ((notasF()[campo] || '') === valor) return true;
     /* el borrador queda en este equipo hasta que el servidor confirma (AUD5-03) */
@@ -1256,20 +1262,23 @@
     return h('details.tk__plegar', { open: abierto || b.e || b.o || hayRub || b.v ? '' : null },
       h('summary.btn.btn--secondary.btn--sm', null, ico('send'), h('span', { text: T('esp.fi.comAbrir') })), form);
   }
+  /* Auditoría del 23-dic: la corrección usa los estados comunes de guardado, junto al botón (Guardando…, Pendiente de
+     conexión, No se pudo guardar + Reintentar). Al guardarse, el formulario da paso a la corrección ya hecha. */
   async function comentar(x, escrito, oral, btn, form, rubrica, consolida) {
     const hayRub = rubrica && Object.keys(rubrica).length;
     if (!escrito.trim() && !oral.trim() && !hayRub && !consolida) { avisar(T('esp.fi.comVacio'), false); return; }
     btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
-    const lento = setTimeout(() => avisar(T('esp3.nota.enCola'), true), navigator.onLine === false ? 0 : 6000);
-    try {
-      await E.comentarTarea(x.tarea, escrito, oral, rubrica, consolida === true);
-      clearTimeout(lento);
+    const escribir = () => E.comentarTarea(x.tarea, escrito, oral, rubrica, consolida === true).then(() => {
       x.comentario = { escrito: escrito.trim(), oral: oral.trim(), rubrica: hayRub ? rubrica : null, consolida: consolida === true };
       try { localStorage.removeItem(BORR(x.tarea)); } catch (e) {}
       avisar(T('esp.fi.comGuardado'), true);
       const caja = form && (form.closest('.tk__plegar') || form);
       if (caja && caja.isConnected) caja.replaceWith(comentarioHecho(x));
-    } catch (e) { clearTimeout(lento); fallo(e); } finally { btn.removeAttribute('aria-busy'); btn.disabled = false; }
+    });
+    try {
+      if (window.LA_estadoGuardado) { if (!await estadoJunto(btn).guardar(escribir)) avisar(T('panel.error'), false); }
+      else await escribir();
+    } catch (e) { fallo(e); } finally { btn.removeAttribute('aria-busy'); btn.disabled = false; }
   }
   async function dejarTarea(a, tablero, btn, otra) {
     if (!a) { avisar(T('esp.te.err.estudiante'), false); focoEn('#te-est'); return; }
@@ -1278,8 +1287,13 @@
     /* si el profe se va a otra parte mientras se guarda, al terminar no se lo devuelve a Tareas (la falla de CI del 21-dic:
        el cambio de dirección tardío pisaba la ficha que ya había abierto) */
     const hashAntes = location.hash;
+    /* estados comunes de guardado junto al botón; crear una tarea no queda en cola (falla a los 12 s): sin «Pendiente» */
+    const est = window.LA_estadoGuardado ? estadoJunto(btn) : null;
     try {
-      const r = await window.LA_TAREAS.crear(tablero, '', a.uid);
+      let r = null, error = null;
+      const crear = () => window.LA_TAREAS.crear(tablero, '', a.uid).then(v => { r = v; }, e => { error = e; throw e; });
+      if (est) { if (!await est.guardar(crear, { sinCola: true, reintentar: false })) throw error || new Error('tarea'); }
+      else await crear();
       copiar(r.url).then(() => avisar(T('esp.fi.tareaHecha', { nombre: a.nombre || '' }), true),
         () => avisar(T('esp.fi.tareaNoCopia', { url: r.url }), false));
       S.tareas = await E.tareasPorEstudiante().catch(() => S.tareas);

@@ -853,3 +853,7 @@ html { scrollbar-gutter: stable; }
 .guardado[data-estado="ok"] { color: #1F5A2A; }
 .guardado[data-estado="cola"] { color: #92400e; }
 .guardado[data-estado="mal"] { color: #A3261B; }
+
+/* el estado de guardado junto a un botón no ocupa sitio hasta que hay algo que decir (auditoría del 23-dic) */
+.btn + .guardado:empty { display: none; }
+.btn + .guardado { display: inline-block; margin-left: 10px; vertical-align: middle; }
