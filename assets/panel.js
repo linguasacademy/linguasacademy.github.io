@@ -103,7 +103,6 @@
   /* ---------- estado ---------- */
   /* La lista de entregas por tarea (#t=<código>) salió del panel el 9-dic-2026; su código se quitó el 20-dic-2026
      (revisión de los perfiles, paso 9): la corrección vive en panel-espacio.js, pestaña Tareas. */
-  let F = null, uid = null;
   function ponerEstado(texto, aviso) {
     /* [data-esp-estado] y no [data-estado]: ese atributo también lo llevan las filas de la lista de estudiantes, y el
        aviso de conexión reemplazaba el nombre del primer estudiante (hallado en la quinta auditoría, AUD5-03). */
@@ -146,8 +145,7 @@
     if (!r.usuario || !conAcceso(r.perfil)) { location.replace(enlace('entrar.html?volver=panel.html')); return; }
     document.querySelectorAll('[data-salir]').forEach(el => { el.hidden = false; });
     document.querySelectorAll('[data-solo-admin]').forEach(el => { el.hidden = !r.perfil.admin; });
-    try { F = await LA.app(); } catch (e) { fallo(e); return; }
-    uid = r.usuario.uid;
+    try { await LA.app(); } catch (e) { fallo(e); return; }
     listo(r);
   }
   iniciar();

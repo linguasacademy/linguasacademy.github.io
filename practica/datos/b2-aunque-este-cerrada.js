@@ -8,7 +8,6 @@
   var APD = t("«A pesar de» + sustantivo o infinitivo; con verbo conjugado, «a pesar de que».", "«A pesar de» + noun or infinitive; with a conjugated verb, «a pesar de que».", "«A pesar de» + substantivo ou infinitivo; com verbo conjugado, «a pesar de que».");
   var PMQ = t("Un esfuerzo que no alcanza: «por más que» + subjuntivo si mira al futuro.", "An effort that is not enough: «por más que» + subjunctive when it looks ahead.", "Um esforço que não basta: «por más que» + subjuntivo quando olha para o futuro.");
   var AUN = t("«Aun así» va después de una pausa y retoma lo dicho antes. Sin tilde.", "«Aun así» comes after a pause and picks up what was said before. No accent.", "«Aun así» vem depois de uma pausa e retoma o que foi dito antes. Sem acento.");
-  var LOG = t("El resultado ocurre a pesar del obstáculo: busca el que no se esperaba.", "The result happens in spite of the obstacle: look for the unexpected one.", "O resultado acontece apesar do obstáculo: procure o que não se esperava.");
 
   (window.PRACTICA = window.PRACTICA || {})["b2-aunque-este-cerrada"] = {
     repasoTipo: "huecos",

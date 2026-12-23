@@ -1267,7 +1267,6 @@
     P.fase = 'ej'; P.ej = ej; P.item = item; P.intento = 0; P.cerrado = false; P.orden = null; P.ultimoMal = null; P.fbCasi = null; P.emp = null; P.sopa = null; P.cru = null; P.vid = null; P.cla = null;
     pintarFase();
   }
-  function totalItems(e) { return esPantalla(e) ? 1 : (e.items || []).length; }
   /* lista de ítems del ejercicio actual (en modo repetir, solo los fallados) */
   function itemsActivos(ejIdx) {
     var e = P.datos.ejercicios[ejIdx];
@@ -1701,14 +1700,6 @@
     u.rate = lento ? 0.7 : 0.95; u.pitch = 1;
     W.speechSynthesis.speak(u);
     return true;
-  }
-  function pintarAudio(ctx) {
-    var frase = String(Array.isArray(ctx.it.k) ? ctx.it.k[0] : ctx.it.k);
-    if (!W.speechSynthesis) { ctx.tarjeta.appendChild(h('p', { class: 'pr-frase', lang: idiomaDe(P.nombre), text: frase })); return; }
-    ctx.tarjeta.appendChild(h('div', { class: 'pr-audio' },
-      boton(t('b.escuchar'), 'pb--audio', function () { decir(frase, false); }, 'volume-2'),
-      boton(t('b.lento'), 'pb--ghost pb--lento', function () { decir(frase, true); }, 'snail')));
-    setTimeout(function () { decir(frase, false); }, 350);
   }
 
   /* --- elige --- */

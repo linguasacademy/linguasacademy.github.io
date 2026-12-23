@@ -104,3 +104,20 @@ Arley congeló las funciones nuevas el 21-dic, así que esto son faltas ya conoc
 7. **Comprobar qué parte de `tablero-ajustes.js` sigue viva** y retirar el resto. Es el de más riesgo: toca todos los tableros y pide la matriz completa de navegadores.
 
 Los pasos 4 a 7 tocan archivos que se cargan en clase. Conviene hacerlos de uno en uno, cada uno con sus pruebas, y nunca durante una clase.
+
+## 8. Seguimiento del mismo día
+
+**Publicado en `main`** (commits `2150a3a` y `6602bb4`): el arreglo de las tres pruebas, las claves repetidas y este informe.
+
+Al publicar apareció un segundo bloqueo, distinto del primero. La prueba de navegador `movil` falló dos veces seguidas con «aviso tapado», cada vez en una práctica distinta. Causa: `practica.js` sube el aviso en el cuadro siguiente (`requestAnimationFrame`) y la prueba lo medía a los 40 ms fijos; en las máquinas de GitHub, más lentas, medía antes de tiempo. Ahora vuelve a medir hasta 1,5 s. En local pasaba siempre, antes y después. De las 15 corridas anteriores de «Publicar», 5 habían fallado: conviene revisar con el mismo criterio las demás esperas fijas (`continuar_nivel` falló una vez por una espera de 8 s; no se tocó).
+
+**Paso 1 de la limpieza (aprobado por Arley), en la rama `claude/limpieza-23dic`:**
+
+- Fuera 19 funciones y variables sin uso, 123 líneas: 13 en `panel-espacio.js` (las 8 del análisis y 5 que solo usaban ellas: `metaAlumno`, `graficoNiveles`, `graficoTipos`, `quitarMedia`, `tipoNombre`), 2 en `practica.js`, 1 en `perfil.js`, 2 en `panel.js`, y una pista sin uso en la práctica `b2-aunque-este-cerrada`.
+- `.editorconfig` en la raíz.
+- `herramientas/eslint.config.mjs` y un paso «Vigilante de estilo (ESLint)» en «Verificar» y en «Publicar», con 15 reglas que el código ya cumple.
+- Comprobado: `verificar.py`, 231 pruebas y las 41 pruebas de navegador en local, todas en verde.
+
+**No se tocó el motor de los tableros** (`tablero-ajustes.js`, `vivo.js`, `lino-libro.js`): conserva 8 variables sin uso y el `if (false)`. Cambiar el motor obliga a la matriz completa de navegadores (estándar v14, §10.8), que desde la nube no se puede correr. El vigilante los exceptúa con nombre y motivo.
+
+Quedaron sin retirar, porque no son código que se ejecute: las reglas CSS de `.fi__graficos` y `.meta-al` en `espacio.css` y las claves de traducción que solo usaban las funciones borradas.

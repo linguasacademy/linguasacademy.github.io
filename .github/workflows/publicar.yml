@@ -34,6 +34,8 @@ jobs:
         run: python3 herramientas/verificar.py
       - name: Pruebas automáticas
         run: node --test tests/e2e/*.test.mjs
+      - name: Vigilante de estilo (ESLint)
+        run: npx --yes eslint@9.39.5 -c herramientas/eslint.config.mjs assets vivo.js practica
 
   # Auditoría 2 (AUD-12): las pruebas en navegador real también deciden la publicación.
   navegador:

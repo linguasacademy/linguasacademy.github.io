@@ -957,9 +957,6 @@
       h('span.pf__con', { text: t('con', { profe: c.nombreProfe || '—' }) }),
       c.sala && c.salaAbierta && c !== vivaActual ? h('a.pb.pb--pri.pf__entrar', { href: c.tablero + '.html?sala=' + c.sala, text: t('entrar') }) : null);
   }
-  function seccion(titulo, attr, cuerpo) {
-    return h('section.pf__sec', { [attr]: '' }, h('h2.pf__h', { text: titulo }), cuerpo);
-  }
   function vistaEntrar() {
     let estado = null, btn = null;
     poner(() => {

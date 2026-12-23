@@ -56,13 +56,11 @@
   /* un tablero que ya no está en el catálogo se nombra por su archivo, sin nivel ni guiones («Que estas viendo») */
   const tituloDe = (n, guardado) => { const c = P.CAT[n]; if (c) return c.titulo; if (guardado) return guardado;
     const t = String(n || '').replace(/^[abc][12]-/i, '').replace(/-/g, ' '); return t ? t.charAt(0).toLocaleUpperCase() + t.slice(1) : n; };
-  const tipoNombre = x => { const k = 'panel.tipo.' + x; const v = T(k); return v === k || v === 'undefined' ? T('panel.tipo.otro') : v; };
   const registrado = a => !!(a && (a.cuenta || !a.manual));
   const iniciales = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(p => p.charAt(0).toLocaleUpperCase()).join('') || '?';
   const focoEn = sel => requestAnimationFrame(() => { const e = typeof sel === 'string' ? document.querySelector(sel) : sel; if (e) e.focus({ preventScroll: true }); });
   const tituloTablero = (n, guardado, attrs) => h('span', Object.assign({ lang: lenguaDe(n), text: tituloDe(n, guardado) }, attrs || {}));
   const tono = p => p >= 80 ? 'alto' : p < 50 ? 'bajo' : 'medio';
-  const tablerosN = (a, b) => b === 1 ? T('esp.al.tablerosUno', { a }) : T('esp.al.tablerosN', { a, b });
   /* lo que el profe tiene pendiente con cada estudiante: entregadas sin corregir y tareas sin entregar */
   /* Por corregir: TODA entrega sin corrección, sea o no la última (revisión del 20-dic: ninguna se oculta).
      Sin entregar: solo la última tarea; una anterior sin entregar quedó reemplazada por la nueva. */
@@ -190,13 +188,6 @@
   /* Solo la última tarea que se le dejó (Arley, 20 dic. 2026): las anteriores ya no se muestran,
      aunque siguen contando en sus números y en «Para retomar». */
   const ultimaTarea = ts => ts.reduce((u, x) => (!u || (x.creada || 0) > (u.creada || 0) ? x : u), null);
-  /* Lo que se muestra de las tareas de un estudiante (revisión del 20-dic-2026): la última, más cualquier entrega
-     anterior que todavía espera corrección. Las ya corregidas se archivan: no se ven, pero siguen contando. */
-  const tareasVisibles = ts => {
-    const u = ultimaTarea(ts);
-    return ts.filter(x => x === u || (x.entregada && !hayComentario(x)))
-      .sort((x, y) => (y.fecha || y.creada || 0) - (x.fecha || x.creada || 0));
-  };
 
   /* Tableros de un estudiante: lo que guardó avance.js (paso de un total) y las clases hechas con él.
      Completado = llegó a la última pantalla. */
@@ -242,10 +233,6 @@
     });
     return h('div.field.campo-mini', null, h('label', { for: id, text: etiqueta }), sel);
   }
-  const metaAlumno = a => [a.idioma ? may(T('cat.idioma.' + a.idioma)) : null, a.nivel || null].filter(Boolean).join(' · ');
-  /* idioma en texto y el nivel en su etiqueta de color (revisión de UX: el color siempre con el nombre del nivel) */
-  const metaNodo = a => metaAlumno(a) ? h('span.meta-al', null, a.idioma ? h('span', { text: may(T('cat.idioma.' + a.idioma)) }) : null,
-    a.nivel ? h('span.nv-tag', { 'data-nv': a.nivel, text: a.nivel }) : null) : null;
 
   /* Una tarea con su puntaje y todos sus errores (pestaña Tareas y ficha) */
   function tareaItem(x, detalle) {
@@ -281,26 +268,6 @@
     return li;
   }
 
-  /* Un tablero con su estado: completado o sin completar */
-  function tableroItem(uid, x) {
-    const titulo = tituloDe(x.tablero, x.titulo);
-    const nombre = (alumno(uid) || {}).nombre || '';
-    const va = x.paso && x.de ? T('esp.med.va', { a: Math.min(x.paso, x.de), b: x.de }) : null;
-    return h('li.tb' + (x.completo ? '.tb--ok' : ''), { 'data-avance': uid + '/' + x.tablero, 'data-nivel': nivelDe(x.tablero) || null },
-      h('span.tb__niv', { text: nivelDe(x.tablero) || '·', 'data-nv': nivelDe(x.tablero) || null, 'aria-hidden': 'true' }),
-      h('div.tb__que', null,
-        tituloTablero(x.tablero, x.titulo, { class: 'tb__t' }),
-        h('span.tb__meta', { text: [va, x.t ? T('esp.med.cuando', { fecha: fecha(x.t) }) : null].filter(Boolean).join(' · ') }),
-        x.paso && x.de ? barra(pct(Math.min(x.paso, x.de), x.de), x.completo ? 'alto' : 'medio') : null),
-      x.completo ? chip(T('esp.av.completo'), 'ok', 'circle-check') : chip(T('esp.av.sinCompletar'), 'falta', 'circle-dashed'),
-      h('div.tb__acc', null,
-        h('a.btn.btn--secondary.btn--sm', { href: x.tablero + '.html?con=' + encodeURIComponent(uid),
-          'aria-label': T('esp.med.continuar_aria', { tablero: titulo, nombre }) },
-        ico('play'), h('span', { text: x.completo ? T('esp.av.repasar') : T('esp.med.continuar') })),
-        x.guardado ? boton('btn--ghost btn--sm btn--peligro-t btn--solo', 'trash-2', '', {
-          'aria-label': T('esp.med.quitar_aria', { tablero: titulo, nombre }), title: T('esp.med.quitar'),
-          onclick: () => quitarMedia(uid, x.tablero, titulo, nombre) }) : null));
-  }
 
   /* ========== Estudiantes (revisión del 20-dic-2026): buscador y filtros; aquí vive también lo que era «Avance» ========== */
   const FILTROS = 'la-panel-filtros';
@@ -526,28 +493,6 @@
       const y = m.get(k); if (y) y.n++; else m.set(k, { e, x, n: 1 });
     }));
     return [...m.values()].sort((a, b) => (b.n > 1) - (a.n > 1) || b.n - a.n);
-  }
-  function listaErrores(errs, max) {
-    return h('ul.errs.errs--retomar', null, errs.slice(0, max).map(({ e, x, n }) => {
-      const lengua = x.lengua || lenguaDe(x.tablero);
-      return h('li', null,
-        h('p.errs__p', null, h('span', { text: tituloDe(x.tablero) + (e.p ? ' · ' + e.p : '') }),
-          n > 1 ? h('span.chip.chip--corregir.errs__n', { text: T('esp2.err.veces', { n }) }) : null),
-        h('p.errs__fila', null,
-          h('span.errs__mal', null, ico('x'), h('span.visually-hidden', { text: T('panel.escribio') + ': ' }), h('span', { lang: lengua, text: e.escrito || '—' })),
-          h('span.errs__bien', null, ico('check'), h('span.visually-hidden', { text: T('panel.correcto') + ': ' }), h('span', { lang: lengua, text: e.correcto }))));
-    }));
-  }
-  /* una tarea que espera al profe o al estudiante, en una línea, con la acción que toca */
-  function pendienteItem(x, a) {
-    const corregir = x.entregada && !hayComentario(x);
-    return h('li.tk' + (x.entregada ? '' : '.tk--falta'), { 'data-pend': x.tarea },
-      h('div.tk__cab', null,
-        h('div.tk__que', null, tituloTablero(x.tablero, null, { class: 'tk__t' }),
-          h('span.tk__meta', { text: x.entregada ? T('esp.te.entregada', { fecha: fecha(x.fecha) }) : T('esp.te.dejada', { fecha: fecha(x.creada) }) })),
-        h('div.tk__pt', null, corregir
-          ? h('a.btn.btn--primary.btn--sm', { href: '#t=' + encodeURIComponent(x.tarea), 'aria-label': T('esp2.corregir_aria', { tablero: tituloDe(x.tablero), nombre: a.nombre || '' }) }, ico('clipboard-check'), h('span', { text: T('esp2.corregir') }))
-          : boton('btn--ghost btn--sm', 'copy', T('esp.te.copiar'), { onclick: () => copiarTarea(x) }))));
   }
   function copiarTarea(x) {
     const url = window.LA_TAREAS.url(x.tablero, x.tarea);
@@ -1411,52 +1356,9 @@
       n > 1 ? s('text', { x: X(x1), y: H - 8, 'text-anchor': 'end', class: 'gf__eje' }, fecha(x1)) : null),
     tabla([T('esp.av.col.fecha'), T('esp.av.col.tablero'), T('esp.av.col.puntaje')], serie.map(d => [fecha(d.fecha), tituloDe(d.tablero), d.pct + ' %'])));
   }
-  function graficoNiveles(porNivel) {
-    return figura('niveles', T('esp.av.niveles'), null,
-      h('ul.gf__niveles', null, Object.entries(porNivel).map(([nv, v]) => {
-        const t = v.vistos.length + v.faltan.length, p = t ? Math.round(100 * v.vistos.length / t) : 0;
-        return h('li.gf__nivel', null,
-          h('div.gf__nivel-cab', null, h('b', { text: nv }), h('span', { text: t === 1 ? T('esp.av.nivelUno', { v: v.vistos.length }) : T('esp.av.nivelN', { v: v.vistos.length, t }) })),
-          barra(p),
-          h('ul.gf__chips', null, v.vistos.map(n => h('li', { lang: lenguaDe(n), text: tituloDe(n) }))),
-          v.faltan.length ? h('details.gf__faltan', null, h('summary', { text: T('esp.av.faltan', { n: v.faltan.length }) }),
-            h('ul.gf__chips.gf__chips--faltan', null, v.faltan.map(n => h('li', { lang: lenguaDe(n), text: tituloDe(n) })))) : null);
-      })));
-  }
-  function graficoTipos(porTipo) {
-    return figura('tipos', T('esp.av.tipos'), T('esp.av.tiposDesc'),
-      h('ul.gf__barras', null, porTipo.map(x => {
-        const p = Math.round(100 * x.a / x.b);
-        return h('li.gf__barra', { 'data-tipo': x.tipo },
-          h('span.gf__barra-t', { text: tipoNombre(x.tipo) }),
-          barra(Math.max(p, 1), tono(p)),
-          h('span.gf__barra-v', { text: x.a + '/' + x.b + ' · ' + p + ' %' }));
-      })),
-      tabla([T('esp.av.col.tipo'), T('esp.av.col.aciertos'), '%'], porTipo.map(x => [tipoNombre(x.tipo), x.a + '/' + x.b, Math.round(100 * x.a / x.b) + ' %'])));
-  }
-  function graficos(avc) {
-    const c = h('section.fi__avance', { 'data-fi-avance': '', 'aria-labelledby': 'fi-av-t' },
-      h('h3.fs__h', { id: 'fi-av-t' }, ico('chart-line'), h('span', { text: T('esp.av.titulo') })));
-    if (!avc) return c;
-    if (!avc.serie.length) c.append(h('p.fs__vacio', { text: T('esp.av.vacio') }));
-    const fila = h('div.fi__graficos');
-    if (avc.serie.length >= 3) fila.append(graficoSerie(avc.serie));
-    if (avc.porTipo.length) fila.append(graficoTipos(avc.porTipo));
-    if (Object.keys(avc.porNivel).length) fila.append(graficoNiveles(avc.porNivel));
-    if (fila.children.length) c.append(fila);
-    return c;
-  }
 
   /* desde la ficha: abre la pestaña con el grupo de ese estudiante a la vista */
   let enfocar = null, tareaPre = null;
-  function irAlGrupo(cont, sel) {
-    if (!enfocar) return;
-    const g = cont.querySelector(sel.replace('UID', CSS.escape(enfocar)));
-    enfocar = null;
-    if (!g) return;
-    if (g.tagName === 'DETAILS') g.open = true;
-    requestAnimationFrame(() => g.scrollIntoView({ block: 'start', behavior: 'auto' }));
-  }
 
   /* ========== Inicio del profe (revisión del 20-dic-2026): lo inmediato, hecho con lo que ya existe ========== */
   const ini = $('[data-esp-inicio]');
@@ -1549,15 +1451,6 @@
   /* todas las entregas que esperan corrección, de la más antigua a la más reciente (la que más espera, primero) */
   const entregasPorCorregir = () => S.tareas.flatMap(g => g.tareas.filter(x => x.entregada && !hayComentario(x)).map(x => ({ a: alumno(g.uid) || { uid: g.uid, nombre: g.nombre }, x })))
     .sort((p, q) => (p.x.fecha || 0) - (q.x.fecha || 0));
-  async function quitarMedia(uid, tablero, titulo, nombre) {
-    if (!await confirmar(T('esp.med.quitar.titulo', { tablero: titulo, nombre }), T('esp.med.quitar.texto'), T('esp.med.quitar'))) return;
-    try {
-      await E.quitarAMedias(uid, tablero);
-      S.medias = S.medias.filter(m => !(m.ficha === uid && m.tablero === tablero));
-      avisar(T('esp.med.quitado'), true);
-      if (fichaDe === uid) construirFicha(alumno(uid)); else pintarLista(false);
-    } catch (e) { fallo(e); }
-  }
 
   /* ========== Tareas (revisión del 20-dic-2026): Por corregir · Pendientes · Revisadas · Crear tarea.
      Una tarea, un registro y un solo formulario de corrección, que se abre desde aquí, el Inicio o la ficha. ========== */
