@@ -1424,7 +1424,10 @@
         h('div.tb__acc', null, h('a.btn.btn--primary.btn--sm', { href: x.tablero + '.html?con=' + encodeURIComponent(a.uid),
           'aria-label': T('esp.med.continuar_aria', { tablero: tituloDe(x.tablero, x.titulo), nombre: a.nombre || '' }) }, ico('play'), h('span', { text: T('esp.med.continuar') }))))))
         : h('p.fs__vacio', { text: T('esp2.ini.continuarVacio') }),
-      enCursoL.length > 6 ? h('a.enlace-btn', { href: '#estudiantes', onclick: () => { filtro.ver = 'curso'; guardarFiltro(); } }, h('span', { text: T('esp2.verTodos', { n: enCursoL.length }) }), ico('chevron-right')) : null);
+      /* «Ver todos» lleva a la lista completa: antes dejaba puesto el filtro «Tablero sin terminar» y la lista seguía
+         recortada toda la sesión (Arley, 23-dic). El número es el de todos los estudiantes. */
+      enCursoL.length > 6 ? h('a.enlace-btn', { href: '#estudiantes', 'data-ini-todos': '', onclick: () => { Object.assign(filtro, { q: '', idioma: '', nivel: '', ver: '' }); guardarFiltro(); if (!fichaDe) pintarLista(false); } },
+        h('span', { text: T('esp2.verTodos', { n: S.lista.length }) }), ico('chevron-right')) : null);
     /* Cuarta auditoría AUD4-01: una fila por estudiante (antes salía el mismo nombre una vez por entrega); «Corregir» abre
        la entrega que más espera y la línea dice cuántas tiene y de qué tableros. Los números van en las cabeceras. */
     const porEst = [];
