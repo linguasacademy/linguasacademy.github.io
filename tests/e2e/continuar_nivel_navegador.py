@@ -45,7 +45,11 @@ def tarjetas(page, base):
 def empezar(page, base, pr, preguntas=1):
     page.goto(base + f"/estudiantes.html?t={pr}")
     page.locator(".pb--main").click()            # Empezar
-    page.locator(".pb--main").click()            # repaso → ejercicio 1
+    # La primera vez hay una pantalla de repaso; al volver a una práctica ya empezada se entra directo al ejercicio.
+    # Antes se daba aquí un segundo clic a ciegas: fallaba al azar cuando el primer ítem barajado no tenía botón principal.
+    expect(page.locator(".pr-practica[data-fase='repaso'], .pr-practica[data-fase='ej']")).to_be_visible()
+    if page.locator(".pr-practica[data-fase='repaso']").count():
+        page.locator(".pb--main").click()        # repaso → ejercicio 1
     expect(page.locator(".pr-practica[data-fase='ej']")).to_be_visible()
     for _ in range(preguntas):
         if page.locator(".pr-cla__caja").count():
