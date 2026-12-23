@@ -7,15 +7,15 @@ import { readFileSync } from 'node:fs';
 
 const abrir = readFileSync(new URL('../../assets/abrir.js', import.meta.url), 'utf8');
 
-test('abrir.js: el aviso la:tarea muestra el enlace, pero no lo copia', () => {
-  const i = abrir.indexOf("addEventListener('la:tarea'");
-  assert.ok(i > 0, 'sigue existiendo el oyente de la:tarea');
-  const oyente = abrir.slice(i, abrir.indexOf('});', i));
-  assert.match(oyente, /mostrarTarea\('listo'\)/);
-  assert.doesNotMatch(oyente, /copiarTarea|clipboard/);
+/* 23 dic. 2026: el recuadro «Estudiante de la clase», que mostraba ese enlace y traía su botón de copiar,
+   salió de abrir.js (nadie podía abrirlo desde el 20 dic.). Lo que se cuida sigue igual: abrir.js no toca
+   el portapapeles por su cuenta. */
+test('abrir.js: no copia nada al portapapeles por su cuenta', () => {
+  assert.doesNotMatch(abrir, /clipboard/);
 });
 
-test('abrir.js: el enlace de la tarea solo se copia con su botón', () => {
-  assert.equal((abrir.match(/clipboard\.writeText/g) || []).length, 1);
-  assert.match(abrir, /zCopiar\.addEventListener\('click', \(\) => copiarTarea\(\)\)/);
+test('abrir.js: «Continuar» (?con=) sigue avisando al tablero con quién es la clase', () => {
+  assert.match(abrir, /if \(q\.get\('con'\)\) claseCon\(chip\)/);
+  assert.match(abrir, /new CustomEvent\('la:estudiantes'/);
+  assert.doesNotMatch(abrir, /id = 'laEst'|ventanaEstudiante/);
 });

@@ -165,7 +165,7 @@
       document.body.classList.add('con-sala');
       /* sin botón «Estudiante» (Arley, 20 dic. 2026). Pero «Continuar» desde Mi espacio (?con=<ficha>) sigue
          apuntando la clase en su historial y la barra dice con quién es o si el avance no se guarda. */
-      if (q.get('con')) ventanaEstudiante(chip, true);
+      if (q.get('con')) claseCon(chip);
     }
 
     /* Los scripts se ejecutan EN ORDEN, esperando a que cargue cada uno con src antes de seguir.
@@ -217,145 +217,35 @@
      la misma clase; al recargar el tablero en las 4 horas siguientes se sigue usando esa clase. */
   const sinTildes = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
   const azar = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => '0123456789abcdefghijklmnopqrstuvwxyz'[x % 36]).join('');
-  function ventanaEstudiante(chip, sinBoton) {
+  /* «Continuar» desde Mi espacio (?con=<ficha>): apunta la clase en el historial de ese estudiante y la barra dice con
+     quién es o si el avance no se guarda. Hasta el 23-dic-2026 esta función traía además el recuadro «Estudiante de la
+     clase» (escribir el nombre, clase en grupo, cambiar de estudiante); su botón se quitó el 20-dic y desde entonces
+     nadie podía abrirlo, así que el recuadro salió entero (Arley, 23-dic). */
+  function claseCon(chip) {
     const CK_CLASE = 'la-clase-hoy:' + NOMBRE;
     const st = document.createElement('style');
     st.id = 'laEstStyle';
-    st.textContent =
-      '#vivoChip button.la-est{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:10px;padding:8px 12px;background:#ffffff1f;white-space:nowrap}' +
-      '#vivoChip button.la-est:hover{background:#ffffff33}' +
-      '#vivoChip button.la-est:focus-visible{outline:3px solid #F4B51E;outline-offset:2px}' +
-      '#vivoChip .la-quienes{padding:0 6px;font-weight:600;max-width:40ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-      '#vivoChip .la-quienes:empty{display:none}' +
-      '#laEst{position:fixed;left:12px;bottom:72px;z-index:20;width:min(360px,calc(100vw - 24px));box-sizing:border-box;padding:16px;' +
-      /* «Hoja de libro» (Arley, 23-dic-2026): hoja blanca con la línea amarilla arriba, tinta azul noche y Arial, como el sitio */
-      'background:#fff;color:#102A43;border:1px solid #DCE5EE;border-top:4px solid #FFD83D;border-radius:12px;' +
-      'box-shadow:0 1px 2px rgba(16,42,67,.06),0 18px 40px -24px rgba(16,42,67,.28);font:400 16px/1.4 Arial,Helvetica,sans-serif}' +
-      '#laEst[hidden]{display:none}' +
-      '#laEst form{display:grid;gap:10px;margin:0}' +
-      '#laEst label{font-weight:700}' +
-      '#laEst input{font:inherit;color:inherit;min-height:44px;padding:0 12px;border:1.5px solid #B9C6D3;border-radius:8px;background:#fff;width:100%;box-sizing:border-box}' +
-      '#laEst .fila{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}' +
-      '#laEst button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:999px;cursor:pointer;border:1.5px solid #1769AA}' +
-      '#laEst button[type=submit]{background:#1769AA;color:#fff}' +
-      '#laEst button.cerrar{background:#fff;color:#1769AA}' +
-      '#laEst :focus-visible{outline:3px solid #1769AA;outline-offset:2px}' +
-      '#laEst p{margin:0;font-size:14px}' +
-      '#laEst p .fila{display:flex;margin-top:8px;justify-content:flex-start}' +
-      '#laEst p.mal{color:#c62828}' +
-      '#laEst .tarea{display:grid;gap:8px;padding:12px;border-radius:8px;background:#F2F7FC;margin-top:2px}' +
-      '#laEst .tarea[hidden]{display:none}' +
-      '#laEst .tarea b{font-size:14px}' +
-      '#laEst .tarea code{display:block;font:500 13px/1.4 ui-monospace,monospace;overflow-wrap:anywhere;color:#102A43}' +
-      '#laEst .tarea .fila{justify-content:flex-start}' +
-      '#laEst .tarea button{background:#fff;color:#1769AA}' +
-      '#laEst .tarea a{color:#1769AA;font-weight:700;font-size:14px;align-self:center}' +
-      '#laEst{transform-origin:left bottom;transition:opacity .2s cubic-bezier(.23,1,.32,1),transform .2s cubic-bezier(.23,1,.32,1)}' +
-      '@starting-style{#laEst{opacity:0;transform:translateY(6px) scale(.97)}}' +
-      '@media (prefers-reduced-motion:reduce){#laEst{transition:opacity .15s}}' +
-      '@media print{#laEst{display:none}}';
+    st.textContent = '#vivoChip .la-quienes{padding:0 6px;font-weight:600;max-width:40ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
     document.head.appendChild(st);
 
-    const boton = document.createElement('button');
-    boton.type = 'button';
-    boton.className = 'la-est';
-    boton.setAttribute('data-la-estudiante', '');
-    boton.setAttribute('aria-haspopup', 'dialog');
-    boton.setAttribute('aria-expanded', 'false');
-    boton.setAttribute('aria-controls', 'laEst');
-    boton.title = 'Escribe con quién es esta clase: queda en su historial';
-    boton.textContent = 'Estudiante';
     const quienes = document.createElement('span');
     quienes.className = 'la-quienes';
     quienes.setAttribute('data-la-estudiantes', '');
     quienes.setAttribute('aria-live', 'polite');
-    if (!sinBoton) chip.appendChild(boton);
     chip.appendChild(quienes);
-    /* vivo.js repinta la barra (innerHTML) al mostrar «Abrir sala en vivo» o la sala: se vuelven a poner al final */
+    /* vivo.js repinta la barra (innerHTML) al mostrar «Abrir sala en vivo» o la sala: se vuelve a poner al final */
     /* No en la pregunta «¿Cerrar la sala?», que es solo de vivo.js. En la barra plegada vivo.js lo esconde con CSS. */
     if (typeof MutationObserver === 'function') new MutationObserver(() => {
       if (!chip.isConnected) return;
       if (chip.getAttribute('role') === 'alertdialog') return;
-      if (!sinBoton && !chip.contains(boton)) chip.appendChild(boton);
       if (!chip.contains(quienes)) chip.appendChild(quienes);
     }).observe(chip, { childList: true });
-
-    const caja = document.createElement('div');
-    caja.id = 'laEst';
-    caja.hidden = true;
-    caja.setAttribute('role', 'dialog');
-    caja.setAttribute('aria-labelledby', 'laEstEtiqueta');
-    caja.innerHTML =
-      '<form novalidate><label id="laEstEtiqueta" for="laEstNombre">¿Con quién es esta clase?</label>' +
-      '<input id="laEstNombre" list="laEstLista" autocomplete="off" maxlength="80" required>' +
-      '<datalist id="laEstLista"></datalist>' +
-      '<p id="laEstAviso" role="status"></p>' +
-      '<div class="tarea" id="laEstTarea" hidden aria-live="polite"><b id="laEstTareaT"></b><code id="laEstTareaUrl"></code>' +
-      '<div class="fila"><button type="button" id="laEstCopiar" hidden>Copiar enlace de la tarea</button><a id="laEstAbrir" target="_blank" rel="noopener" hidden>Abrir</a></div></div>' +
-      '<div class="fila"><button type="button" class="cerrar">Cerrar</button><button type="submit">Guardar en su historial</button></div></form>';
-    document.body.appendChild(caja);
-    const form = caja.querySelector('form'), campo = caja.querySelector('input'), lista = caja.querySelector('datalist'),
-      aviso = caja.querySelector('#laEstAviso'), enviar = caja.querySelector('button[type=submit]');
-    /* Enlace de la tarea del estudiante: aparece aquí en cuanto se escribe su nombre (9 dic. 2026).
-       Lo crea tablero-ajustes.js (evento la:estudiantes) y lo avisa con la:tarea. */
-    const zTarea = caja.querySelector('#laEstTarea'), zT = caja.querySelector('#laEstTareaT'),
-      zUrl = caja.querySelector('#laEstTareaUrl'), zCopiar = caja.querySelector('#laEstCopiar'), zAbrir = caja.querySelector('#laEstAbrir');
-    let urlTarea = '', esperaTarea = 0;
-    const deQuien = () => elegidos.length === 1 ? 'Tarea de ' + elegidos[0].nombre : 'Tarea de la clase';
-    function mostrarTarea(estado) {
-      zTarea.hidden = false;
-      clearTimeout(esperaTarea);
-      if (estado === 'creando') {
-        zT.textContent = deQuien(); zUrl.textContent = 'Creando el enlace…'; zCopiar.hidden = true; zAbrir.hidden = true;
-        esperaTarea = setTimeout(() => mostrarTarea('error'), 20000);
-      } else if (estado === 'error') {
-        zT.textContent = deQuien(); zUrl.textContent = 'No se pudo crear el enlace de la tarea. Revisa tu conexión y vuelve a escribir el nombre.';
-        zCopiar.hidden = true; zAbrir.hidden = true;
-      } else {
-        zT.textContent = deQuien(); zUrl.textContent = urlTarea.replace(/^https:\/\//, '');
-        zCopiar.hidden = false; zAbrir.hidden = false; zAbrir.href = urlTarea;
-      }
-    }
-    /* El enlace de la tarea se copia SOLO al tocar su botón. Antes se copiaba solo al crearse y
-       pisaba, sin avisar, el enlace de la sala que el profe acababa de copiar (Arley, 22 dic. 2026). */
-    function copiarTarea() {
-      if (!urlTarea || !navigator.clipboard) return;
-      navigator.clipboard.writeText(urlTarea).then(() => { zCopiar.textContent = 'Copiado'; setTimeout(() => { zCopiar.textContent = 'Copiar enlace de la tarea'; }, 1800); },
-        () => { zCopiar.textContent = 'Selecciona el enlace y cópialo'; });
-    }
-    zCopiar.addEventListener('click', () => copiarTarea());
-    document.addEventListener('la:tarea', e => {
-      const d = e.detail || {};
-      if (d.error || !d.url) { mostrarTarea('error'); return; }
-      urlTarea = d.url;
-      mostrarTarea('listo');
-      if (!caja.hidden) zCopiar.focus();
-    });
 
     const app = () => firebase.apps.find(a => a.name === '[DEFAULT]');
     const elegidos = [];   /* [{id, nombre}] de esta clase */
     async function alumnos() {
       const a = app(), uid = a.auth().currentUser.uid;
       return (await a.database().ref('alumnos/' + uid).once('value')).val() || {};
-    }
-    function cerrar() {
-      const abierta = !caja.hidden;
-      caja.hidden = true;
-      boton.setAttribute('aria-expanded', 'false');
-      if (abierta) boton.focus();   /* al elegirlo solo (?con=) el foco se queda donde estaba */
-    }
-    async function abrirCaja() {
-      caja.hidden = false;
-      boton.setAttribute('aria-expanded', 'true');
-      aviso.textContent = ''; aviso.className = '';
-      campo.value = '';
-      if (urlTarea) mostrarTarea('listo');
-      campo.focus();
-      try {
-        const v = await alumnos();
-        lista.replaceChildren(...Object.values(v).map(x => x && x.nombre).filter(Boolean).sort((x, y) => x.localeCompare(y, 'es'))
-          .map(n => { const o = document.createElement('option'); o.value = n; return o; }));
-      } catch (e) { /* sin la lista se puede escribir igual */ }
     }
     function claseGuardada() {
       try {
@@ -364,15 +254,6 @@
       } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
       return null;
     }
-    /* Quien de la lista se parece al nombre escrito, sin ser el mismo («valentina» → «Valentina Ríos») */
-    const parecidos = (v, nombre) => {
-      const n = sinTildes(nombre);
-      if (n.length < 2) return [];
-      return Object.keys(v).filter(k => {
-        const m = sinTildes(v[k] && v[k].nombre);
-        return m && m !== n && (m.split(' ').some(p => p.startsWith(n)) || m.includes(n) || n.includes(m));
-      }).slice(0, 3);
-    };
     /* La ficha de ese nombre en la lista del profe; si no está, se crea un estudiante sin cuenta */
     async function fichaDe(nombre, otraPersona, fijo) {
       const a = app(), db = a.database(), uid = a.auth().currentUser.uid;
@@ -437,50 +318,6 @@
       }
       return quien;
     }
-    /* Otra clase, con otro estudiante, en la misma pestaña: el tablero se abre de nuevo para él
-       (su avance o desde el principio) y su clase se apunta aparte. */
-    async function cambiarA(nombre, otraPersona) {
-      enviar.disabled = true;
-      try {
-        const quien = await fichaDe(nombre, otraPersona);
-        if (window.LA_AVANCE) await window.LA_AVANCE.volcar().catch(() => {});
-        try { sessionStorage.removeItem(CK_CLASE); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
-        location.href = location.pathname + '?con=' + quien.id;
-      } catch (err) {
-        enviar.disabled = false;
-        aviso.className = 'mal';
-        aviso.textContent = 'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.';
-      }
-    }
-    /* Ya hay alguien en esta clase y llega otro nombre: ¿clase en grupo o cambio de estudiante?
-       En grupo comparten el avance del tablero; el cambio no mezcla el avance de uno con el del otro.
-       Con la sala en vivo abierta solo cabe el grupo: para cambiar se cierra la sala. */
-    function elegir(nombre, otraPersona) {
-      const ya = !otraPersona && elegidos.some(x => sinTildes(x.nombre) === sinTildes(nombre));
-      if (!elegidos.length || ya) { confirmar(nombre, otraPersona); return; }
-      const con = elegidos.map(x => x.nombre).join(', ');
-      aviso.className = '';
-      aviso.textContent = SALA ? 'Se suma a la clase con ' + con + ' y comparten el avance de este tablero (el que tuviera aparte se reemplaza). Para cambiar de estudiante, cierra la sala.'
-        : '¿Clase en grupo con ' + con + ' (comparten el avance de este tablero), o cambias de estudiante?';
-      const fila = document.createElement('span');
-      fila.className = 'fila';
-      const grupo = document.createElement('button');
-      grupo.type = 'button'; grupo.className = 'cerrar'; grupo.textContent = 'Clase en grupo';
-      grupo.addEventListener('click', () => confirmar(nombre, otraPersona));
-      fila.appendChild(grupo);
-      if (!SALA) {
-        const cambio = document.createElement('button');
-        cambio.type = 'button'; cambio.className = 'cerrar'; cambio.textContent = 'Cambiar de estudiante';
-        cambio.addEventListener('click', () => cambiarA(nombre, otraPersona));
-        fila.appendChild(cambio);
-      }
-      aviso.appendChild(fila);
-      grupo.focus();
-    }
-
-    boton.addEventListener('click', () => { if (caja.hidden) abrirCaja(); else cerrar(); });
-    caja.querySelector('.cerrar').addEventListener('click', cerrar);
-    caja.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); cerrar(); } });
     let restaurado = false, fallado = false;
     function pintaQuienes() {
       quienes.textContent = fallado ? 'El avance no se está guardando. Recarga la página.'
@@ -488,51 +325,14 @@
       quienes.title = quienes.textContent;
     }
     async function confirmar(nombre, otraPersona, fijo) {
-      enviar.disabled = true; enviar.textContent = 'Guardando…';
       try {
         const quedo = await guardar(nombre, otraPersona, fijo);
         if (!elegidos.some(x => x.id === quedo.id)) elegidos.push(quedo);
         pintaQuienes();
-        /* tablero-ajustes.js deja en el tablero el enlace de la tarea de ese estudiante y lo avisa (la:tarea):
-           la ventana se queda abierta para mostrarlo y copiarlo */
-        mostrarTarea('creando');
-        aviso.className = ''; aviso.textContent = '';
-        if (sinTildes(campo.value) === sinTildes(nombre)) campo.value = '';
+        /* tablero-ajustes.js deja en el tablero el enlace de la tarea de ese estudiante */
         document.dispatchEvent(new CustomEvent('la:estudiantes', { detail: elegidos.slice() }));
-      } catch (err) {
-        aviso.className = 'mal';
-        aviso.textContent = 'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.';
-      } finally {
-        enviar.disabled = false; enviar.textContent = 'Guardar en su historial';
-      }
+      } catch (err) { console.warn('[abrir] clase con estudiante:', err); }
     }
-    form.addEventListener('submit', async e => {
-      e.preventDefault();
-      const nombre = campo.value.replace(/\s+/g, ' ').trim();
-      aviso.className = ''; aviso.textContent = '';
-      if (!nombre) { aviso.className = 'mal'; aviso.textContent = 'Escribe el nombre del estudiante.'; campo.focus(); return; }
-      let v = {};
-      try { v = await alumnos(); } catch (err) { console.warn(err); }
-      const igual = Object.keys(v).some(k => v[k] && sinTildes(v[k].nombre) === sinTildes(nombre));
-      const cerca = igual ? [] : parecidos(v, nombre);
-      if (!cerca.length) { elegir(nombre, false); return; }
-      /* Se parece a alguien de la lista: se pregunta antes de crear un estudiante nuevo */
-      aviso.textContent = '¿Es alguien de tu lista?';
-      const fila = document.createElement('span');
-      fila.className = 'fila';
-      cerca.forEach(k => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'cerrar'; b.textContent = 'Es ' + v[k].nombre;
-        b.addEventListener('click', () => elegir(v[k].nombre, false));
-        fila.appendChild(b);
-      });
-      const otra = document.createElement('button');
-      otra.type = 'button'; otra.className = 'cerrar'; otra.textContent = 'Es otra persona';
-      otra.addEventListener('click', () => elegir(nombre, true));
-      fila.appendChild(otra);
-      aviso.appendChild(fila);
-      fila.firstChild.focus();
-    });
 
     /* avance.js avisa: encontró dónde quedó este estudiante y el tablero sigue desde ahí, o no pudo leer
        lo guardado (entonces no guarda encima y el profe recarga cuando vuelva la conexión) */
