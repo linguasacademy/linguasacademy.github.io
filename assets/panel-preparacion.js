@@ -115,9 +115,9 @@
     const idioma = IDIOMAS.includes(a.idioma) ? a.idioma : (P.CAT[sug || (ult && ult.tablero)] || {}).idioma || '';
     const todos = Object.entries(P.CAT).filter(([, c]) => !c.prueba && (!idioma || c.idioma === idioma))
       .sort(([, x], [, y]) => NIVELES.indexOf(x.nivel) - NIVELES.indexOf(y.nivel) || String(x.titulo).localeCompare(String(y.titulo), 'es'));
-    let f = {}; try { f = JSON.parse(sessionStorage.getItem(SEL_FILTROS) || '{}'); } catch (e) {}
+    let f = {}; try { f = JSON.parse(sessionStorage.getItem(SEL_FILTROS) || '{}'); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
     if (f.uid !== uid) f = { uid, nivel: NIVELES.includes(a.nivel) ? a.nivel : '', hab: '', q: '' };
-    const guardarF = () => { try { sessionStorage.setItem(SEL_FILTROS, JSON.stringify(f)); } catch (e) {} };
+    const guardarF = () => { try { sessionStorage.setItem(SEL_FILTROS, JSON.stringify(f)); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } };
     const habs = [...new Set(todos.map(([, c]) => c.habilidad).filter(Boolean))];
     const selN = h('select', { id: 'sel-nivel', 'data-sel-nivel': '' }, h('option', { value: '', text: T('esp6.sel.todos') }), NIVELES.map(n => h('option', { value: n, text: n })));
     const selH = h('select', { id: 'sel-hab', 'data-sel-hab': '' }, h('option', { value: '', text: T('esp6.sel.todas') }), habs.map(x => h('option', { value: x, text: T('hab.' + x) })));

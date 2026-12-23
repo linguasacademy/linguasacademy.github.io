@@ -107,4 +107,4 @@ window.LA_SUSCRIPCION = window.LA_SUSCRIPCION || {
 
 /* Sesión abierta: el perfil guardado por auth.js marca la página al instante (también en la 404,
    que no carga Firebase); auth.js lo confirma o lo quita cuando revisa la sesión. */
-try { if (localStorage.getItem('la-perfil')) document.documentElement.setAttribute('data-sesion', ''); } catch (e) {}
+try { if (localStorage.getItem('la-perfil')) document.documentElement.setAttribute('data-sesion', ''); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }

@@ -85,7 +85,7 @@
       Dc.head.appendChild(st);
     }
     if (!$('#lbPrep')) {
-      let nl = ''; try { nl = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase(); } catch (e) {}
+      let nl = ''; try { nl = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase(); } catch (e) { /* el navegador no lo admite: no es imprescindible */ }
       const otra = nl.startsWith('pt') ? PREP_TXT.pt : nl.startsWith('en') ? PREP_TXT.en : '';
       const d = Dc.createElement('div'); d.id = 'lbPrep'; d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
       d.innerHTML = '<img src="assets/logo/logo-carga.svg?v=2" alt=""><p></p>';
@@ -184,7 +184,7 @@
     const box = ta.closest('.ej') || ta.parentElement;
     const c = $('.contador', box); if (c) c.textContent = n + ' ' + PAL[estado.l];
     $$('.chequeo li[data-re]', box).forEach(li => {
-      let ok = false; try { const re = new RegExp(li.dataset.re); ok = re.test(t) || re.test(ta.value.toLowerCase()); } catch (e) {}
+      let ok = false; try { const re = new RegExp(li.dataset.re); ok = re.test(t) || re.test(ta.value.toLowerCase()); } catch (e) { console.warn(e); /* patrón mal escrito en el tablero: no cuenta como acierto */ }
       li.classList.toggle('si', ok);
     });
   }
@@ -352,10 +352,10 @@
   const GK = 'la-vivo-pend:' + ((location.search.match(/[?&]sala=([0-9A-Za-z]+)/) || [])[1] || '');
   W.addEventListener('pagehide', () => {
     for (const f in _logT) { clearTimeout(_logT[f]); escribeLog(f); }
-    if (VIVO.rol === 'alumno') { try { sessionStorage.setItem(GK, JSON.stringify({ sid: VIVO.sid, s: miSeq, cola: colaE.filter(e => e.s > ackE) })); } catch (e) {} }
+    if (VIVO.rol === 'alumno') { try { sessionStorage.setItem(GK, JSON.stringify({ sid: VIVO.sid, s: miSeq, cola: colaE.filter(e => e.s > ackE) })); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } }
   });
   function retomarPendientes() {
-    let g = null; try { g = JSON.parse(sessionStorage.getItem(GK) || 'null'); sessionStorage.removeItem(GK); } catch (e) {}
+    let g = null; try { g = JSON.parse(sessionStorage.getItem(GK) || 'null'); sessionStorage.removeItem(GK); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
     if (!g || typeof g.sid !== 'string' || !/^[a-z0-9]{4,12}$/.test(g.sid)) return;
     VIVO.sid = g.sid; miSeq = Math.max(miSeq, +g.s || 0);
     colaE = (Array.isArray(g.cola) ? g.cola : []).filter(e => e && +e.s > 0 && typeof e.k === 'string' && typeof e.p === 'string');
@@ -392,7 +392,7 @@
   }
   async function cargarLog(f) {
     const T = TAB[f]; let acts = [];
-    try { const s = await db.doc(docLog(f)).get(); if (s.exists) acts = (s.data() || {}).acts || []; } catch (e) {}
+    try { const s = await db.doc(docLog(f)).get(); if (s.exists) acts = (s.data() || {}).acts || []; } catch (e) { console.warn(e); }
     if (TAB[f] !== T) return;
     for (const a of acts) { aplicar(f, a.p, false); T.g = Math.max(T.g, +a.g || 0); }
     T.log = acts.slice(); T.listo = true;
@@ -442,7 +442,7 @@
     if (_alDia[f] || VIVO.rol !== 'alumno' || !db) return;
     _alDia[f] = setTimeout(async () => {
       const T = TAB[f]; let acts = null;
-      try { const s = await db.doc(docLog(f)).get(); acts = s.exists ? ((s.data() || {}).acts || []) : []; } catch (e) {}
+      try { const s = await db.doc(docLog(f)).get(); acts = s.exists ? ((s.data() || {}).acts || []) : []; } catch (e) { console.warn(e); }
       delete _alDia[f];
       if (!T || TAB[f] !== T || !T.listo) return;
       if (!acts) { if ((intento || 0) < 5) ponerAlDia(f, (intento || 0) + 1); return; }
@@ -477,7 +477,7 @@
       if (!db || VIVO.rol === 'solo') return;
       presencia();
       if (VIVO.rol === 'alumno') {
-        try { const s = await db.doc('sesion/estado').get(); if (alEstado) alEstado(s); } catch (e) {}
+        try { const s = await db.doc('sesion/estado').get(); if (alEstado) alEstado(s); } catch (e) { console.warn(e); }
         const c = clave(); if (TAB[c.f] && TAB[c.f].listo) ponerAlDia(c.f, 0);
         leerProfe();
       } else leerAlumnos();
@@ -531,7 +531,7 @@
   async function conectar() {
     const usar = async n => { try { return W.claude && W.claude.use ? await W.claude.use(n) : null; } catch (e) { return null; } };
     const user = await usar('user');
-    if (user) { let ed = false; try { ed = await user.canEdit(); } catch (e) {} VIVO.rol = ed ? 'profe' : 'alumno'; }
+    if (user) { let ed = false; try { ed = await user.canEdit(); } catch (e) { console.warn(e); } VIVO.rol = ed ? 'profe' : 'alumno'; }
     db = await usar('db');
     if (!db) { VIVO.rol = 'solo'; Dc.body.classList.remove('alumno'); quizaListo(true); return; }
     Dc.body.classList.toggle('alumno', VIVO.rol === 'alumno');

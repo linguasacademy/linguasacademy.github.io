@@ -3232,13 +3232,13 @@ addEventListener('unhandledrejection', e => {
   const NOMBRE = { es: 'Español', en: 'English', pt: 'Português' };
   const norm = v => { const c = String(v || '').slice(0, 2).toLowerCase(); return IDIOMAS.includes(c) ? c : null; };
   const leer = () => { try { return localStorage.getItem('la-lang'); } catch (e) { return null; } };
-  const guardar = l => { try { localStorage.setItem('la-lang', l); } catch (e) {} };
+  const guardar = l => { try { localStorage.setItem('la-lang', l); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } };
   const delNavegador = () => {
     const l = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
     return l.startsWith('pt') ? 'pt' : l.startsWith('en') ? 'en' : 'es';
   };
   let porUrl = null;
-  try { porUrl = norm(new URLSearchParams(location.search).get('lang')); } catch (e) {}
+  try { porUrl = norm(new URLSearchParams(location.search).get('lang')); } catch (e) { /* el navegador no lo admite: no es imprescindible */ }
   let lang = porUrl || norm(leer()) || delNavegador();
   let explicito = !!porUrl; // el idioma vino de la URL o del selector: los enlaces lo llevan siempre
   if (porUrl) guardar(porUrl);
@@ -3322,7 +3322,7 @@ addEventListener('unhandledrejection', e => {
     try {
       const u = new URL(location.href); u.searchParams.set('lang', l);
       history.replaceState(history.state, '', u.pathname + u.search + u.hash);
-    } catch (e) {}
+    } catch (e) { /* el navegador no lo admite: no es imprescindible */ }
     if (cambia) document.dispatchEvent(new CustomEvent('la:idioma', { detail: { lang: l } }));
   }
 

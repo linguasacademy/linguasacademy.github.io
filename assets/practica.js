@@ -2200,7 +2200,7 @@
       var q = celdaEn(ev.clientX, ev.clientY); if (!q) return;
       arr = { ini: q, camino: [q], id: ev.pointerId };
       if (ev.pointerType !== 'mouse') ev.preventDefault();
-      try { tablero.setPointerCapture(ev.pointerId); } catch (_) {}
+      try { tablero.setPointerCapture(ev.pointerId); } catch (_) { /* el navegador no lo admite: no es imprescindible */ }
       marcarArr();
     });
     tablero.addEventListener('pointermove', function (ev) {

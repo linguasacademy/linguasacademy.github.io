@@ -78,7 +78,7 @@
     return new Promise((ok, mal) => {
       const ta = h('textarea', { readonly: true }); ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
       document.body.append(ta); ta.select();
-      let hecho = false; try { hecho = document.execCommand('copy'); } catch (e) {}
+      let hecho = false; try { hecho = document.execCommand('copy'); } catch (e) { /* el navegador no lo admite: no es imprescindible */ }
       ta.remove(); hecho ? ok() : mal(new Error('copiar'));
     });
   }
@@ -131,7 +131,7 @@
   function fallo(e) {
     console.warn(e); fallado = true;
     let guardado = false;
-    try { guardado = !!JSON.parse(localStorage.getItem('la-panel') || 'null'); } catch (x) {}
+    try { guardado = !!JSON.parse(localStorage.getItem('la-panel') || 'null'); } catch (x) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
     ponerEstado(T(guardado ? 'panel.sinConexionGuardado' : navigator.onLine === false ? 'panel.sinConexion' : 'panel.errorCarga'), guardado);
     if (reintento) return;
     const otraVez = () => { clearTimeout(reintento.t); window.removeEventListener('online', otraVez); reintento = null; iniciar(); };

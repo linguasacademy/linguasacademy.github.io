@@ -48,7 +48,7 @@
       const antes = localStorage.getItem('la-cuenta');
       if (antes && antes !== u.uid) limpiarPersonales(localStorage, PERSONALES_LOCAL), limpiarPersonales(sessionStorage, PERSONALES_SESION);
       if (antes !== u.uid) localStorage.setItem('la-cuenta', u.uid);
-    } catch (e) {}
+    } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
   }
 
 
@@ -61,7 +61,7 @@
     const F = await app();
     const [p, adm] = await Promise.all([leer2(F.db.ref('profes/' + u.uid)), leer2(F.db.ref('admins/' + u.uid)).then(v => v === true)]);
     const r = Object.assign({ uid: u.uid, correo: u.email, estado: 'sin-solicitud', nombre: '', nombreGoogle: u.displayName || '' }, p || {}, { admin: adm });
-    try { localStorage.setItem(CK, JSON.stringify(r)); } catch (e) {}
+    try { localStorage.setItem(CK, JSON.stringify(r)); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
     marcarSesion(true);
     return r;
   }
@@ -168,9 +168,9 @@
     borrar.forEach(k => st.removeItem(k));
   }
   async function salir() {
-    try { limpiarPersonales(localStorage, PERSONALES_LOCAL); } catch (e) {}
+    try { limpiarPersonales(localStorage, PERSONALES_LOCAL); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
     marcarSesion(false);
-    try { limpiarPersonales(sessionStorage, PERSONALES_SESION); } catch (e) {}
+    try { limpiarPersonales(sessionStorage, PERSONALES_SESION); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
     const F = await app(); await F.auth.signOut();
   }
 
@@ -208,5 +208,5 @@
     return 'Algo falló. Inténtalo otra vez en un momento.';
   }
 
-  window.LA = { app, usuario, estado, entrar, conGoogle, crearFicha, solicitar, salir, limpiarPersonales: () => { try { limpiarPersonales(localStorage, PERSONALES_LOCAL); limpiarPersonales(sessionStorage, PERSONALES_SESION); } catch (e) {} }, restablecer, solicitudes, decidir, motivo };
+  window.LA = { app, usuario, estado, entrar, conGoogle, crearFicha, solicitar, salir, limpiarPersonales: () => { try { limpiarPersonales(localStorage, PERSONALES_LOCAL); limpiarPersonales(sessionStorage, PERSONALES_SESION); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } }, restablecer, solicitudes, decidir, motivo };
 })();

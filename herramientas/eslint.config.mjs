@@ -9,6 +9,8 @@ const MOTOR = ['assets/tablero-ajustes.js', 'assets/tablero-ajustes-prueba.js', 
 
 const reglas = {
   'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none' }],
+  /* un catch vacío tiene que decir por qué calla (un comentario basta); el que puede esconder un fallo, avisa por consola */
+  'no-empty': 'error',
   'no-dupe-keys': 'error',
   'no-dupe-args': 'error',
   'no-dupe-else-if': 'error',
@@ -27,5 +29,5 @@ const reglas = {
 
 export default [
   { files: ['**/*.js'], languageOptions: { ecmaVersion: 2023, sourceType: 'script' }, rules: reglas },
-  { files: MOTOR, rules: { 'no-unused-vars': 'off', 'no-constant-condition': 'off', 'no-func-assign': 'off' } },
+  { files: MOTOR, rules: { 'no-empty': 'off', 'no-unused-vars': 'off', 'no-constant-condition': 'off', 'no-func-assign': 'off' } },
 ];

@@ -182,7 +182,7 @@
       const q = new URLSearchParams(location.search);
       if (q.get('con') !== nuevos[0]) {
         q.set('con', nuevos[0]);
-        try { history.replaceState(history.state, '', location.pathname + '?' + q.toString() + location.hash); } catch (err) {}
+        try { history.replaceState(history.state, '', location.pathname + '?' + q.toString() + location.hash); } catch (err) { /* el navegador no lo admite: no es imprescindible */ }
       }
     }
   });

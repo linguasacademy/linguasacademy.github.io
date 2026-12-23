@@ -22,10 +22,10 @@
      aquí el texto de su pantalla de carga: se ve una sola pantalla seguida y no «Abriendo el tablero…» otra vez. */
   const LOGO_CARGA = (() => { const i = caja && caja.querySelector('img'); return i ? i.getAttribute('src') : ''; })();
   let TXT_CARGA = null;
-  try { TXT_CARGA = sessionStorage.getItem('la-carga-txt'); sessionStorage.removeItem('la-carga-txt'); } catch (e) {}
+  try { TXT_CARGA = sessionStorage.getItem('la-carga-txt'); sessionStorage.removeItem('la-carga-txt'); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
   if (TXT_CARGA && caja) { const p0 = caja.querySelector('p'); if (p0) p0.textContent = TXT_CARGA; }
   /* El motor del tablero se va pidiendo mientras llega la clave (antes se pedía, archivo por archivo, después de descifrar) */
-  const precarga = (href, como) => { try { const l = document.createElement('link'); l.rel = 'preload'; l.as = como; l.href = href; document.head.appendChild(l); } catch (e) {} };
+  const precarga = (href, como) => { try { const l = document.createElement('link'); l.rel = 'preload'; l.as = como; l.href = href; document.head.appendChild(l); } catch (e) { /* el navegador no lo admite: no es imprescindible */ } };
   precarga('assets/tablero-ajustes.js?v=76', 'script');
   precarga('assets/avance.js?v=2', 'script');
   precarga('vivo.js?v=' + VERSION_VIVO, 'script');
@@ -58,14 +58,14 @@
   const CK = 'la-clave:' + NOMBRE;
   const CK_PROFE = 'la-clave-profe:' + NOMBRE;
   function pintar(html, clave, esProfe) {
-    try { sessionStorage.setItem(CK, clave); } catch (e) {}
+    try { sessionStorage.setItem(CK, clave); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
     window.LA_CLAVE = clave;
     window.LA_PROFE = !!esProfe;
     let cat = 'tableros.html';
     try {
       const g = sessionStorage.getItem('la-catalogo');
       if (g && /^tableros\.html(\?.*)?$/.test(g)) cat = g;
-    } catch (e) {}
+    } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
     window.LA_CATALOGO = cat;
 
     const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -111,7 +111,7 @@
         '#lbPrep{position:fixed;inset:0;z-index:40;display:grid;place-items:center;align-content:center;gap:16px;background:#F2F7FC;color:#102A43;font:400 16px/1.5 Arial,Helvetica,sans-serif;text-align:center;padding:24px;box-sizing:border-box}' +
         '#lbPrep img{width:56px;height:56px;filter:drop-shadow(0 12px 5px rgba(16,42,67,.14))}#lbPrep p{margin:0}html:not(.lb-prep) #lbPrep{display:none}';
       document.head.appendChild(st);
-      let nl = ''; try { nl = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase(); } catch (e) {}
+      let nl = ''; try { nl = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase(); } catch (e) { /* el navegador no lo admite: no es imprescindible */ }
       const otra = nl.startsWith('pt') ? 'Preparando sua aula…' : nl.startsWith('en') ? 'Preparing your class…' : '';
       const d = document.createElement('div'); d.id = 'lbPrep'; d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
       /* la misma imagen (misma dirección) que la pantalla «Abriendo el tablero…»: el paso de una a otra no se nota */
@@ -136,7 +136,7 @@
     /* Tablero centrado y enlace de la tarea con código de entrega (28 nov. 2026) */
     const aj = document.createElement('script');
     /* banco de pruebas del motor: solo si este navegador lo pidió (sessionStorage la-motor-prueba) */
-    let prueba = null; try { prueba = sessionStorage.getItem('la-motor-prueba'); } catch (e) {}
+    let prueba = null; try { prueba = sessionStorage.getItem('la-motor-prueba'); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
     aj.src = prueba ? 'assets/tablero-ajustes-prueba.js?v=' + Date.now() : 'assets/tablero-ajustes.js?v=76';
     document.head.appendChild(aj);
 
@@ -361,7 +361,7 @@
       try {
         const g = JSON.parse(sessionStorage.getItem(CK_CLASE) || 'null');
         if (g && /^[0-9a-z]{10}$/.test(g.id) && Date.now() - g.t < 4 * 3600 * 1000) return g.id;
-      } catch (e) {}
+      } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
       return null;
     }
     /* Quien de la lista se parece al nombre escrito, sin ser el mismo («valentina» → «Valentina Ríos») */
@@ -422,10 +422,10 @@
       } else {
         id = azar(10);
         let zona = 'UTC';
-        try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) {}
+        try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { /* el navegador no lo admite: no es imprescindible */ }
         await db.ref('clases/' + uid + '/' + id).set({ inicio: Date.now(), zona: zona.slice(0, 60), tablero: NOMBRE, estudiantes: { [est]: true } });
       }
-      try { sessionStorage.setItem(CK_CLASE, JSON.stringify({ id, t: Date.now() })); } catch (e) {}
+      try { sessionStorage.setItem(CK_CLASE, JSON.stringify({ id, t: Date.now() })); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
       await db.ref('clasesDe/' + est + '/' + uid + '/' + id).set(true);
       alTrabajar(db, uid, est, id);
       /* Auditoría de acceso 5.1 (21-dic): con la sala en vivo abierta, la clase la apunta para que el estudiante vea
@@ -444,7 +444,7 @@
       try {
         const quien = await fichaDe(nombre, otraPersona);
         if (window.LA_AVANCE) await window.LA_AVANCE.volcar().catch(() => {});
-        try { sessionStorage.removeItem(CK_CLASE); } catch (e) {}
+        try { sessionStorage.removeItem(CK_CLASE); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
         location.href = location.pathname + '?con=' + quien.id;
       } catch (err) {
         enviar.disabled = false;
@@ -512,7 +512,7 @@
       aviso.className = ''; aviso.textContent = '';
       if (!nombre) { aviso.className = 'mal'; aviso.textContent = 'Escribe el nombre del estudiante.'; campo.focus(); return; }
       let v = {};
-      try { v = await alumnos(); } catch (err) {}
+      try { v = await alumnos(); } catch (err) { console.warn(err); }
       const igual = Object.keys(v).some(k => v[k] && sinTildes(v[k].nombre) === sinTildes(nombre));
       const cerca = igual ? [] : parecidos(v, nombre);
       if (!cerca.length) { elegir(nombre, false); return; }
@@ -565,7 +565,7 @@
       try { await ref.set(MUESTRA); suya = MUESTRA; } catch (e) { if (!denegado(e)) throw e; }
     }
     if (!suya) return null;
-    try { localStorage.setItem('la-prueba', MUESTRA); } catch (e) {}
+    try { localStorage.setItem('la-prueba', MUESTRA); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
     if (!esMuestra) return 'otro';
     try { return await leer2(db.ref('claves/' + NOMBRE)); }
     catch (e) { if (!denegado(e)) throw e; return null; }
@@ -586,8 +586,8 @@
          en la sesión y no se espera a la base de datos. El permiso se comprueba por detrás: si ya no lo tiene,
          se borra lo guardado y la página se abre de nuevo por la vía normal. */
       let previa = null, dueno = null;
-      try { previa = sessionStorage.getItem(CK); dueno = sessionStorage.getItem(CK_PROFE); } catch (e) {}
-      const olvidar = () => { try { sessionStorage.removeItem(CK); sessionStorage.removeItem(CK_PROFE); } catch (e) {} };
+      try { previa = sessionStorage.getItem(CK); dueno = sessionStorage.getItem(CK_PROFE); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
+      const olvidar = () => { try { sessionStorage.removeItem(CK); sessionStorage.removeItem(CK_PROFE); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } };
       if (previa && dueno === u.uid) {
         try { html = await descifrar(previa); clave = previa; esProfe = true; } catch (e) { html = null; olvidar(); }
         if (html !== null) leer2(db.ref('claves/' + NOMBRE)).then(k => { if (!k) { olvidar(); location.reload(); } },
@@ -596,7 +596,7 @@
       if (!clave) {
         try {
           clave = await leer2(db.ref('claves/' + NOMBRE));
-          if (clave) { esProfe = true; try { sessionStorage.setItem(CK_PROFE, u.uid); } catch (e) {} }
+          if (clave) { esProfe = true; try { sessionStorage.setItem(CK_PROFE, u.uid); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } }
         }
         catch (e) { if (!denegado(e)) throw e; }
       }

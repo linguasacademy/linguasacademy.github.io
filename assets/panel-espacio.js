@@ -140,7 +140,7 @@
     t.addEventListener('click', () => {
       mostrar(t.dataset.tab);
       if (t.dataset.tab !== 'estudiantes' || !fichaDe) {
-        try { history.replaceState(history.state, '', location.pathname + location.search + '#' + t.dataset.tab); } catch (e) {}
+        try { history.replaceState(history.state, '', location.pathname + location.search + '#' + t.dataset.tab); } catch (e) { /* el navegador no lo admite: no es imprescindible */ }
       }
     });
     t.addEventListener('keydown', e => {
@@ -272,7 +272,7 @@
   /* ========== Estudiantes (revisión del 20-dic-2026): buscador y filtros; aquí vive también lo que era «Avance» ========== */
   const FILTROS = 'la-panel-filtros';
   const filtro = (() => { try { return Object.assign({ q: '', idioma: '', nivel: '', ver: '' }, JSON.parse(sessionStorage.getItem(FILTROS) || '{}')); } catch (e) { return { q: '', idioma: '', nivel: '', ver: '' }; } })();
-  const guardarFiltro = () => { try { sessionStorage.setItem(FILTROS, JSON.stringify(filtro)); } catch (e) {} };
+  const guardarFiltro = () => { try { sessionStorage.setItem(FILTROS, JSON.stringify(filtro)); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } };
   const DIAS14 = 14 * 864e5;
   /* el tablero que tiene a medias (para «Continuar») y lo último que hizo, tablero o tarea */
   const enCurso = uid => tablerosDe(uid).find(x => !x.completo && x.guardado && P.CAT[x.tablero]) || null;
@@ -394,7 +394,7 @@
     const ultT = tb ? null : ultimaTarea(tareasDe(a.uid));
     return h('li.alr', { 'data-alumno': a.uid, 'data-estado': est.k },
       h('button.alr__quien', { type: 'button', 'data-foco': 'ficha-' + a.uid, 'aria-label': T('esp.fi.ver_aria', { nombre: nombreA }),
-        onclick: () => { try { sessionStorage.setItem(POS_LISTA, String(Math.round(scrollY))); } catch (e) {} verFicha(a.uid, true); } },
+        onclick: () => { try { sessionStorage.setItem(POS_LISTA, String(Math.round(scrollY))); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } verFicha(a.uid, true); } },
       avatar(a.nombre), h('span.alr__nombre', { title: nombreA, text: nombreA || '—' })),
       h('span.alr__nivel', null, a.nivel ? h('span.nv-tag', { 'data-nv': a.nivel, text: a.nivel }) : h('span.muted', { text: T('esp3.sinNivel') }),
         a.idioma ? h('span.alr__idioma', { text: may(T('cat.idioma.' + a.idioma)) }) : null),
@@ -433,7 +433,7 @@
     const de = fichaDe;
     fichaDe = uid;
     fichaTab = uid ? fichaTabDeHash() : 'resumen';
-    if (empujar) { try { history.pushState(history.state, '', location.pathname + location.search + (uid ? '#e=' + uid : '#estudiantes')); } catch (e) {} }
+    if (empujar) { try { history.pushState(history.state, '', location.pathname + location.search + (uid ? '#e=' + uid : '#estudiantes')); } catch (e) { /* el navegador no lo admite: no es imprescindible */ } }
     if (uid && actual !== 'estudiantes') mostrar('estudiantes');
     if (!S.listo) return;
     if (uid) { pintarFicha(true); ponerAlDia(); return; }
@@ -443,7 +443,7 @@
       refrescarClics();
       entrar(caja, -18, 0);
       /* vuelve a la misma altura de la lista que tenía al abrir la ficha */
-      let y = null; try { y = sessionStorage.getItem(POS_LISTA); } catch (e) {}
+      let y = null; try { y = sessionStorage.getItem(POS_LISTA); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
       if (y != null) window.scrollTo({ top: +y || 0, behavior: 'auto' });
       const f = caja.querySelector('[data-foco="ficha-' + CSS.escape(de || '') + '"]');
       if (f) f.focus({ preventScroll: y != null });
@@ -678,7 +678,7 @@
   function irTabFicha(k, empujar, foco) {
     if (!fichaDe) return;
     fichaTab = k;
-    if (empujar) { try { history.replaceState(history.state, '', location.pathname + location.search + '#e=' + fichaDe + (k === 'resumen' ? '' : '/' + k)); } catch (e) {} }
+    if (empujar) { try { history.replaceState(history.state, '', location.pathname + location.search + '#e=' + fichaDe + (k === 'resumen' ? '' : '/' + k)); } catch (e) { /* el navegador no lo admite: no es imprescindible */ } }
     const a = alumno(fichaDe); if (!a || !ficha) return;
     construirFicha(a);
     entrar(caja.querySelector('.fpanel'), 0, 6);
@@ -875,10 +875,10 @@
   async function guardarCampo(uid, campo, valor, est) {
     if ((notasF()[campo] || '') === valor) return true;
     /* el borrador queda en este equipo hasta que el servidor confirma (AUD5-03) */
-    try { localStorage.setItem(BORR_N(uid, campo), valor); } catch (e) {}
+    try { localStorage.setItem(BORR_N(uid, campo), valor); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
     const escribir = () => E.guardarNotaCampo(uid, campo, valor).then(() => {
       if (ficha && ficha.uid === uid) ficha.notas = Object.assign({}, ficha.notas, { [campo]: valor, mod: Date.now() });
-      try { localStorage.removeItem(BORR_N(uid, campo)); } catch (e) {}
+      try { localStorage.removeItem(BORR_N(uid, campo)); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
     });
     if (est && window.LA_estadoGuardado) return estadoDe(est).guardar(escribir);
     try { await escribir(); return true; } catch (e) { console.warn(e); return false; }
@@ -1114,13 +1114,13 @@
     const secciones = APARTADOS.map(c => {
       const id = 'fn-' + c;
       const ta = h('textarea', { id, rows: 2, maxlength: 1500, placeholder: T('esp3.notas.ph.' + c) });
-      let borrador = null; try { borrador = localStorage.getItem(BORR_N(uid, c)); } catch (e) {}
+      let borrador = null; try { borrador = localStorage.getItem(BORR_N(uid, c)); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
       const recuperado = borrador != null && borrador !== (n[c] || '');
       ta.value = recuperado ? borrador : (n[c] || '');
       const est = h('span.guardado', { role: 'status', 'aria-live': 'polite', text: recuperado ? T('esp3.nota.recuperado') : '' });
       let tmr = null;
       const guardar = async () => { tmr = null; if (await guardarCampo(uid, c, ta.value, est)) mod.textContent = T('esp3.notas.mod', { fecha: fecha(Date.now()) }); };
-      ta.addEventListener('input', () => { clearTimeout(tmr); try { localStorage.setItem(BORR_N(uid, c), ta.value); } catch (e) {} tmr = setTimeout(guardar, 900); });
+      ta.addEventListener('input', () => { clearTimeout(tmr); try { localStorage.setItem(BORR_N(uid, c), ta.value); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } tmr = setTimeout(guardar, 900); });
       ta.addEventListener('blur', () => { if (tmr) { clearTimeout(tmr); guardar(); } });
       autoAlto(ta);
       return h('details.fn', { open: '', 'data-nota': c },
@@ -1226,7 +1226,7 @@
   const BORR = t => 'la-com:' + t;
   function formComentario(x, abierto) {
     const id = 'c-' + x.tarea;
-    let b = {}; try { b = JSON.parse(localStorage.getItem(BORR(x.tarea)) || '{}') || {}; } catch (e) {}
+    let b = {}; try { b = JSON.parse(localStorage.getItem(BORR(x.tarea)) || '{}') || {}; } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
     const esc = h('textarea', { id: id + '-e', rows: 3, maxlength: 1500, placeholder: T('esp.fi.comEscritoPh') });
     const ora = h('textarea', { id: id + '-o', rows: 3, maxlength: 1500, placeholder: T('esp.fi.comOralPh') });
     esc.value = b.e || ''; ora.value = b.o || '';
@@ -1238,7 +1238,7 @@
       const v = !!(form && form.querySelector('input[id$="-v"]:checked'));
       if (esc.value || ora.value || Object.keys(r).length || v) localStorage.setItem(BORR(x.tarea), JSON.stringify({ e: esc.value, o: ora.value, r, v }));
       else localStorage.removeItem(BORR(x.tarea));
-    } catch (e) {} };
+    } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } };
     esc.addEventListener('input', guardar); ora.addEventListener('input', guardar);
     const btn = boton('btn--primary btn--sm', 'send', T('esp.fi.comGuardar'), { type: 'submit' });
     /* validación explícita y separada (AUD-02): solo esta casilla da el tema por Consolidado; la rúbrica sola no basta si está incompleta */
@@ -1270,7 +1270,7 @@
     btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
     const escribir = () => E.comentarTarea(x.tarea, escrito, oral, rubrica, consolida === true).then(() => {
       x.comentario = { escrito: escrito.trim(), oral: oral.trim(), rubrica: hayRub ? rubrica : null, consolida: consolida === true };
-      try { localStorage.removeItem(BORR(x.tarea)); } catch (e) {}
+      try { localStorage.removeItem(BORR(x.tarea)); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
       avisar(T('esp.fi.comGuardado'), true);
       const caja = form && (form.closest('.tk__plegar') || form);
       if (caja && caja.isConnected) caja.replaceWith(comentarioHecho(x));
@@ -1523,7 +1523,7 @@
     const n = { corregir: porCorr.length, pendientes: pendientes.length, revisadas: revisadas.length, crear: null };
     const seg = h('div.seg.te-seg', { role: 'tablist', 'aria-label': T('esp.tab.tareas') }, TV.map(v =>
       h('button.seg__op', { type: 'button', role: 'tab', id: 'tv-' + v, 'aria-selected': String(tareasVista === v), 'aria-checked': String(tareasVista === v), tabIndex: tareasVista === v ? 0 : -1,
-        onclick: () => { tareasVista = v; tareaFoco = null; if (tareaDeHash()) { try { history.replaceState(history.state, '', location.pathname + location.search + '#tareas'); } catch (e) {} } pintarTareas(false); focoEn('#tv-' + v); entrar(te.querySelector('.te-vista'), 0, 6); },
+        onclick: () => { tareasVista = v; tareaFoco = null; if (tareaDeHash()) { try { history.replaceState(history.state, '', location.pathname + location.search + '#tareas'); } catch (e) { /* el navegador no lo admite: no es imprescindible */ } } pintarTareas(false); focoEn('#tv-' + v); entrar(te.querySelector('.te-vista'), 0, 6); },
         onkeydown: ev => { const i = TV.indexOf(v), j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TV.length - 1 }[ev.key]; if (j == null) return; ev.preventDefault(); document.getElementById('tv-' + TV[(j + TV.length) % TV.length]).click(); } },
       v === 'crear' ? ico('plus') : null, h('span', { text: T('esp2.tv.' + v) }), n[v] != null ? h('span.seg__n', { text: String(n[v]) }) : null)));
     const vf = volverFicha && cod ? alumno(volverFicha.uid) : null;
@@ -1611,7 +1611,7 @@
   function leerCache() {
     try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); return c && c.uid && c.uid === yoGuardado() ? c.S : null; } catch (e) { return null; }
   }
-  function guardarCache(uid) { try { localStorage.setItem(CACHE, '{"uid":' + JSON.stringify(uid) + ',"S":' + datos() + '}'); } catch (e) {} }
+  function guardarCache(uid) { try { localStorage.setItem(CACHE, '{"uid":' + JSON.stringify(uid) + ',"S":' + datos() + '}'); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } }
   function pintarTodo(animar) {
     estado.hidden = true; estado.classList.add("con-datos"); caja.hidden = false;
     if (fichaDe && alumno(fichaDe)) { if (!ficha) fichaTab = fichaTabDeHash(); pintarFicha(false); } else { fichaDe = null; pintarLista(animar); }

@@ -18,7 +18,7 @@
   const PEDIR = q.get('perfil') === '1';   /* «Mi perfil» desde la cabecera: entrar con Google si hace falta */
   const PISTA = 'la-estudiante';
   const pista = () => { try { return localStorage.getItem(PISTA); } catch (e) { return null; } };
-  const ponerPista = v => { try { v ? localStorage.setItem(PISTA, v) : localStorage.removeItem(PISTA); } catch (e) {} };
+  const ponerPista = v => { try { v ? localStorage.setItem(PISTA, v) : localStorage.removeItem(PISTA); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } };
 
   /* ---------- textos (lengua de apoyo de la práctica) ---------- */
   const TX = {
@@ -647,7 +647,7 @@
   const soloNegado = valor => e => { if (/permission/i.test((e && (e.code || e.message)) || '')) return valor; throw e; };
   const leerUna = (ref, ms = 15000) => Promise.race([ref.once('value'),
     new Promise((ok, ko) => setTimeout(() => ko(new Error('sin-conexion')), ms))]);
-  const sinInvita = () => { try { history.replaceState(null, '', location.pathname); } catch (e) {} };
+  const sinInvita = () => { try { history.replaceState(null, '', location.pathname); } catch (e) { /* el navegador no lo admite: no es imprescindible */ } };
 
   /* Navegadores dentro de otras apps (Instagram, Facebook, TikTok, vistas web de Android): Google no deja entrar
      ahí (error disallowed_useragent en su propia página, que la nuestra no ve). Se avisa antes de intentarlo. */
@@ -674,7 +674,7 @@
      sola la unión que el estudiante ya había pedido: antes tenía que pulsar otra vez y creía que había fallado */
   const PEND = 'la-union-pendiente';
   const pendiente = () => { try { return sessionStorage.getItem(PEND); } catch (e) { return null; } };
-  const ponerPendiente = v => { try { v ? sessionStorage.setItem(PEND, v) : sessionStorage.removeItem(PEND); } catch (e) {} };
+  const ponerPendiente = v => { try { v ? sessionStorage.setItem(PEND, v) : sessionStorage.removeItem(PEND); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } };
   async function volvioDeGoogle(F) {
     try { if (F.auth.getRedirectResult) await F.auth.getRedirectResult(); return null; }
     catch (e) { console.warn(e); return /^auth\//.test((e && e.code) || '') ? e : null; }
@@ -824,7 +824,7 @@
     (p.agenda || []).map(c => [c.id, c.tablero, c.inicio, c.hecha, c.sala, c.salaAbierta]),
     /* la corrección entera: una corrección vieja que el profe edita también cuenta como cambio (§8.3) */
     (p.tareas || []).map(x => [x.tarea, x.entregada, x.comentario || 0, x.aciertos, x.total])]);
-  function soltarOyentes() { oyentes.forEach(off => { try { off(); } catch (e) {} }); oyentes = []; clearTimeout(relojSala); relojSala = null; }
+  function soltarOyentes() { oyentes.forEach(off => { try { off(); } catch (e) { /* ya estaba quitado: nada que hacer */ } }); oyentes = []; clearTimeout(relojSala); relojSala = null; }
   async function vigilar(uid, p) {
     soltarOyentes();
     let F; try { F = await W.LA.app(); } catch (e) { return; }
@@ -1028,7 +1028,7 @@
   /* correcciones ya vistas: se guarda la fecha de la última que abrió (se borra al salir, prefijo la-practica:) */
   const VISTO = 'la-practica:com-visto';
   const comVisto = () => { try { return +localStorage.getItem(VISTO) || 0; } catch (e) { return 0; } };
-  const marcarComVisto = ms => { try { if (ms) localStorage.setItem(VISTO, String(ms)); } catch (e) {} };
+  const marcarComVisto = ms => { try { if (ms) localStorage.setItem(VISTO, String(ms)); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } };
   const fechaCom = x => (x.comentario && x.comentario.fecha) || x.fecha || x.creada || 0;
   function irVista(v, empujar) {
     if (!VALIDAS.includes(v)) v = 'inicio';
@@ -1036,7 +1036,7 @@
     if (v !== 'repaso') repTarea = null;
     vista = v;
     if (pendienteAlDia && v !== 'repaso') alDia();
-    if (empujar) { try { history.pushState({ pf: v }, '', urlVista(v)); } catch (e) {} }
+    if (empujar) { try { history.pushState({ pf: v }, '', urlVista(v)); } catch (e) { /* el navegador no lo admite: no es imprescindible */ } }
     if (activo && pintarVista) { main.textContent = ''; pintarVista(); const t1 = main.querySelector('h1'); if (t1) { t1.tabIndex = -1; t1.focus({ preventScroll: true }); } W.scrollTo(0, 0); }
     rotularEnlace();
   }
@@ -1207,7 +1207,7 @@
         : h('a.pb.pb--pri.pf__hacer', { href: 'estudiantes.html?t=' + x.tablero + '&tarea=' + x.tarea, text: t('hacer') }),
       x.entregada && (x.errores || []).some(e => e && e.correcto)
         ? h('a.pf__repasar', { href: urlVista('repaso') + '&rt=' + x.tarea, 'data-pf-rep-tarea': x.tarea,
-            onclick: e => { if (!activo || !pintarVista || e.metaKey || e.ctrlKey) return; e.preventDefault(); repTarea = x.tarea; sesionRep = null; vista = 'tareas'; irVista('repaso', false); try { history.pushState({ pf: 'repaso' }, '', urlVista('repaso') + '&rt=' + x.tarea); } catch (er) {} },
+            onclick: e => { if (!activo || !pintarVista || e.metaKey || e.ctrlKey) return; e.preventDefault(); repTarea = x.tarea; sesionRep = null; vista = 'tareas'; irVista('repaso', false); try { history.pushState({ pf: 'repaso' }, '', urlVista('repaso') + '&rt=' + x.tarea); } catch (er) { /* el navegador no lo admite: no es imprescindible */ } },
             text: t('repasar_fallos') }) : null,
       x.entregada && conPractica(x.tablero)
         ? h('a.pf__repasar', { href: 'estudiantes.html?t=' + x.tablero, 'data-pf-repetir': x.tablero, text: t('repetir_act') }) : null,
@@ -1233,7 +1233,7 @@
          medias o el tablero de clase), 2 la tarea asignada, 3 la corrección de su profe, 4 el repaso de errores, 5 explorar.
          Cada bloque solo aparece si tiene algo. */
       let ultP = null; try { const ep = JSON.parse(localStorage.getItem('la-practica') || '{}'); const u = ep && ep.ult && ep.ult.t; const r = u && ep.p && ep.p[u];
-        if (u && conPractica(u) && !(r && r.estado === 'hecho') && !pend.some(x => x.tablero === u)) ultP = u; } catch (e) {}
+        if (u && conPractica(u) && !(r && r.estado === 'hecho') && !pend.some(x => x.tablero === u)) ultP = u; } catch (e) { /* dato ilegible: se ignora */ }
       /* Auditoría de acceso 5.1/5.3: la clase con la sala abierta va primero, con «Entrar a la clase»; se va al cerrarla */
       const viva = vivaActual = (p.agenda || []).filter(x => x.sala && x.salaAbierta).sort((a, b) => (b.inicio || 0) - (a.inicio || 0))[0] || null;
       const bloques = [
