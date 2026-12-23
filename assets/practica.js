@@ -46,7 +46,43 @@
   if (!EST.parciales || typeof EST.parciales !== 'object') EST.parciales = {};   /* AUD3-04: entregas sin su audio */   /* AUD3-01: dónde va cada práctica sin terminar */
   /* Auditoría del 22-dic (4.1): una práctica que solo se abrió no es «la última»; se olvida la anotada así (el inicio
      del perfil lee EST.ult para su bloque «Sigue con tu práctica») */
+  /* Auditoría del 23-dic (P0-04, aparato compartido sin cuenta): el avance de una práctica abierta por un enlace de
+     tarea queda anotado a nombre de esa tarea (EST.duenos[práctica] = código). Si en este aparato otra tarea deja
+     avance en la misma práctica, el de la anterior no se borra: se guarda aparte (EST.aparte[código]) y vuelve cuando
+     se abre otra vez su enlace. Sin enlace de tarea no hay forma de saber quién es: todo sigue como antes. */
+  if (!EST.duenos || typeof EST.duenos !== 'object') EST.duenos = {};
+  if (!EST.aparte || typeof EST.aparte !== 'object') EST.aparte = {};
+  function apartar(nombre) {
+    var cod = EST.duenos[nombre];
+    if (cod && (EST.ses[nombre] || EST.p[nombre] || EST.borradores[nombre])) {
+      EST.aparte[cod] = { t: nombre, f: Date.now(), ses: EST.ses[nombre] || null, p: EST.p[nombre] || null, borrador: EST.borradores[nombre] || '' };
+    }
+    delete EST.ses[nombre]; delete EST.p[nombre]; delete EST.borradores[nombre]; delete EST.duenos[nombre];
+    if (EST.ult && EST.ult.t === nombre) delete EST.ult;
+  }
+  (function () {
+    var cambio = false;
+    Object.keys(EST.aparte).forEach(function (c) {   /* lo guardado aparte caduca como una sesión: a los dos meses */
+      var a = EST.aparte[c];
+      if (!a || typeof a !== 'object' || Date.now() - (+a.f || 0) > 60 * 864e5) { delete EST.aparte[c]; cambio = true; }
+    });
+    var mio = TAREA && EST.aparte[TAREA.codigo];
+    if (mio && mio.t === TAREA.t && EST.duenos[TAREA.t] !== TAREA.codigo) {
+      apartar(TAREA.t);   /* lo que haya ahora es de otra tarea (o de nadie): no se pierde si tiene dueño */
+      if (mio.ses) EST.ses[TAREA.t] = mio.ses;
+      if (mio.p) EST.p[TAREA.t] = mio.p;
+      if (mio.borrador) EST.borradores[TAREA.t] = mio.borrador;
+      EST.duenos[TAREA.t] = TAREA.codigo;
+      delete EST.aparte[TAREA.codigo]; cambio = true;
+    }
+    if (cambio) guardar();
+  })();
   if (EST.ult && !conTrabajo(EST.ses[EST.ult.t])) { delete EST.ult; guardar(); }
+  /* ¿El avance guardado de esta práctica lo dejó otra tarea (otro enlace) en este aparato? */
+  function deOtraTarea(nombre) {
+    var d = EST.duenos[nombre];
+    return !!(d && TAREA && TAREA.t === nombre && d !== TAREA.codigo);
+  }
   function guardar() {
     try { W.localStorage.setItem(CLAVE, JSON.stringify(EST)); } catch (e) { /* sin guardar: todo sigue igual */ }
   }
@@ -844,6 +880,7 @@
     if (P.fase === 'fin') { if (EST.ses[P.nombre]) { delete EST.ses[P.nombre]; guardar(); } return; }
     if (FASES_RETOMABLES.indexOf(P.fase) < 0) return;
     var campo = P.fase === 'ej' && !P.cerrado ? main.querySelector('.pr-campo') : null;
+    if (TAREA && TAREA.t === P.nombre && !deOtraTarea(P.nombre)) EST.duenos[P.nombre] = TAREA.codigo;
     EST.ses[P.nombre] = {
       v: 1, f: Date.now(), forma: formaDe(P.datos),
       fase: P.fase, ej: P.ej, item: P.item, cerrado: !!P.cerrado,
@@ -1109,6 +1146,8 @@
     var reg = EST.p[P.nombre];
     var ses = sesionDe(P.nombre, d);   /* AUD3-01 */
     if (!ses && EST.ses[P.nombre]) { delete EST.ses[P.nombre]; guardar(); }
+    /* sin sesión que retomar y con restos de otra tarea (su resultado o su borrador): se guardan aparte y se empieza limpio */
+    if (!ses && deOtraTarea(P.nombre)) { apartar(P.nombre); guardar(); reg = undefined; P.reto = ''; }
     var lista = h('ul', { class: 'pr-indice', role: 'list' },
       h('li', null, icono('list-checks'), h('span', { text: t('pr.repaso') })),
       h('li', null, icono('pencil'), h('span', { text: t('pr.ejercicios', { n: d.ejercicios.length }) })),
@@ -1127,7 +1166,7 @@
         ses ? h('p', { class: 'pr-ultima pr-retomar', 'data-retomar': '', text: t('cont.aviso', { donde: dondeVa(P.nombre) }) })
           : reg && reg.total ? h('p', { class: 'pr-ultima', text: t('pr.ultima', { a: reg.bien, b: reg.total }) }) : null,
         ses ? h('div', { class: 'pr-acciones' },
-          boton(t('cont.reiniciar'), 'pb--ghost', function () { delete EST.ses[P.nombre]; guardar(); P = nuevaPractica(P.nombre, P.datos, P.volver); P.fase = 'repaso'; pintarFase(); enfocarTitulo(); }, 'rotate-ccw'),
+          boton(t('cont.reiniciar'), 'pb--ghost', function () { if (deOtraTarea(P.nombre)) apartar(P.nombre); else delete EST.ses[P.nombre]; guardar(); P = nuevaPractica(P.nombre, P.datos, P.volver); P.fase = 'repaso'; pintarFase(); enfocarTitulo(); }, 'rotate-ccw'),
           boton(t('cont.ir'), 'pb--pri pb--main', function () { retomar(ses); }, 'arrow-right', true))
         : h('div', { class: 'pr-acciones' },
           boton(reg ? t('pr.otra_vez') : t('pr.empezar'), 'pb--pri pb--main', function () { P.fase = 'repaso'; pintarFase(); enfocarTitulo(); }, 'arrow-right', true)))));
