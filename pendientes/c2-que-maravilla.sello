@@ -1,8 +1,0 @@
-{
- "v": 1,
- "nombre": "c2-que-maravilla",
- "alg": "RSA-OAEP-256",
- "huella": "80efa00128d26803",
- "clave": "pk8N3x1dvbdJoLyztaMzIV8aSGxyTiaxASuiuHSyrZLgritkXFztBJPTo7jGKO5xX0iaydyyuCROQNwTdaDunjqtzL46xu2B4C23BsxEDvmuA2Mr2XbqU0a948zhJ+gOao4mOZrE0anf3/BIvBjglhIktvugqnOI3kIwn2AEBryhfB4jRrvOsMSm552OvtLFypumGUpl0LuqYZYtT3HOcS5iJRDt3PpR9UpaQbw+zNNuck9fWXCA7s3zKZjjV3iDnQMtJtLGRAMI+2IvkXlV1NX3iwRDPOB9+RTj1mXmpzVwKIUrWM7SgQZoFMKzmh4r0DxF6IDo2uFbyjX0LBGDa5J3VxEgC7CSK0VnsWFMDvZzeYchIoxa4x5sffvfQkZinkmdnneqsqfPr43VgDuDnw6jwgW93TNHdOJU9l/4YsXsVRMyI0PALVumLVSBiRo7xviEPi0BPabrF8S5aER021U7jfLIp7+0nGCc+/fG6h6uqsokyPxp5XeJj1v/OCyyO2vsH4ZcJv/Oed24Tboo/7eArW2bQ0tIA9SOpPcu/1hwjvrfLDxd0+WeZP3zxg1nSNsH8DHgjtM+dRX83J73rwabMox+qn+cIPtv+k93OKEyMLkzQGAkzv5GqPDaWmbA5RFCDoz91NULGrCwxvCz5MqKHOqd4IdcOnV27xAD5O4=",
- "bin_sha256": "4b2933f07be8e077e02b353aad8b9601838e353ada85a8cbc1697e9b3abd75c7"
-}
