@@ -1,0 +1,71 @@
+# Banco de propuestas
+
+Punto de partida para sugerir, no una lista cerrada. Los títulos son provisionales. «H…» remite a `hallazgos.md`. **Una propuesta está hecha si su tema o su título ya aparece en `assets/catalogo.js`**; no la ofrezcas de nuevo.
+
+Origen: ★ sale de un hueco encontrado en el catálogo. ☆ es una idea añadida para dar variedad; su lengua nueva hay que contrastarla con el Plan curricular antes de construir.
+
+## A1
+
+| | Tablero y situación | Lengua nueva | Retoma | Estructura | Destreza | Por qué |
+|---|---|---|---|---|---|---|
+| ★ | **¿Llevo chaqueta?** Dos amigos hacen la maleta para dos ciudades con climas opuestos | Hace frío, está lloviendo, llueve mucho | Ropa y colores (¿Este o ese?), voy a (El puente festivo) | Información repartida: cada uno conoce el clima de una ciudad | Interacción oral | El tiempo no tiene tablero; H5 |
+| ☆ | **¿Quién es Marta?** Recoger en la terminal a alguien que solo has visto en una foto | Es alta, tiene el pelo corto, lleva gafas | Ser y estar (En el hostal), tener, colores | Imagen detonante | Expresión oral | Prepara para describir una foto; H4 |
+| ☆ | **Mi vida en tres objetos.** Enseñar tres cosas que tienes cerca y contar por qué importan | Primero, después, por último | Posesivos, hay y está, gustar | Presentación del estudiante | Expresión oral | Primera exposición, corta y con cosas propias; H8, H11 |
+
+## A2
+
+| | Tablero y situación | Lengua nueva | Retoma | Estructura | Destreza | Por qué |
+|---|---|---|---|---|---|---|
+| ★ | **¿Qué está pasando?** Transmitir un desfile | Estar + gerundio | Hay y está, ropa, ser y estar | Imagen detonante | Expresión oral | Hecho en diciembre de 2026: sirve de ejemplo |
+| ★ | **¿Hay alguien?** Llegas a una finca alquilada y encuentras rastros de otra persona | Alguien, nadie, algo, nada, ninguno | Indefinido (El día del trasteo), ya y todavía no, lo y la | Historia en tres vueltas, con enigma. No convertirlo en escape room | Comprensión lectora | A2 no tiene lectura principal; H6 |
+| ★ | **Me quedó muy corto.** En la peluquería, el resultado no es lo que pediste | Me queda, muy, demasiado | Gustar, comparativos, era largo y está corto | Juego de rol con giro | Interacción oral | Ser y estar con pasado y presente; H2, H3 |
+| ★ | **¡Cuánto tiempo!** Reencuentro de excompañeros, con fotos de antes y de ahora | Hace… que, ya no, volver a | Imperfecto e indefinido, ser y estar | Presentación del estudiante. Dejar «llevo + gerundio» para B1 | Expresión escrita | A2 no tiene escritura principal; H1, H11 |
+| ★ | **¿Le dejo un recado?** Recepción de un consultorio: tomar un mensaje y pasarlo a otro | Dice que…, quiere saber si… | Números, fechas, se lo, futuro | Información repartida | Comprensión oral | Prepara el estilo indirecto de B1; H5 |
+| ☆ | **Hoy vuelvo.** Regresar a clase tras una pausa y ponerse al día | Ninguna: es repaso | Los tres tiempos de A2 mezclados, ser y estar | Vocabulario primero, recordado sin mirar | Interacción oral | Volver sin culpa; H1, H11 |
+
+## B1
+
+| | Tablero y situación | Lengua nueva | Obliga a usar | Estructura | Destreza | Por qué |
+|---|---|---|---|---|---|---|
+| ★ | **Dos versiones.** Dos testigos de un choque leve entre una bicicleta y un carro | Los tres pasados juntos, estaba + gerundio | Indefinido e imperfecto (Se fue la luz), direcciones, hay y está | Información repartida, con croquis | Expresión oral | Repara el corte de los pasados; H2, H5. **Primero de B1** |
+| ★ | **Dijo que llegaba a las seis.** Organizar una boda con mensajes que se contradicen | Estilo indirecto, también con órdenes | Imperativo, futuro, tener que, se lo | Juego de rol con giro | Comprensión oral | B1 no tiene comprensión oral principal; H9 |
+| ★ | **Para abrir en diez años.** Una cápsula del tiempo y una carta a tu yo futuro | Cuando, antes de que, hasta que + subjuntivo | Ser y estar, gustar, comparativos | Presentación del estudiante, con objetos propios | Expresión escrita | B1 no tiene escritura principal; H11 |
+| ★ | **¿Y tú qué harías?** Alguien encuentra un sobre con dinero en un taxi | Condicional simple | Deberías, comparativos, porque y por eso | Dilema o debate | Interacción oral | El condicional solo aparece dentro de otros temas; H8 |
+| ★ | **Un parque para todos.** Un barrio decide qué hacer con un lote vacío | Para que + subjuntivo | Por y para (¿Para dónde va?), hay que, comparativos | Dilema o debate, con plano | Interacción oral | Por y para no vuelve después de su tablero; H12 |
+
+## B2
+
+| | Tablero y situación | Lengua nueva | Obliga a usar | Estructura | Destreza | Por qué |
+|---|---|---|---|---|---|---|
+| ★ | **Antes y después.** Un teatro abandonado: qué conservar y qué cambiar | Ser y estar + participio (fue restaurado, está restaurado) | Ser y estar, por y para, pasados | Imagen detonante que acaba en debate | Interacción oral | Cierra la espiral de ser y estar; H2, H4. **Primero de B2** |
+| ★ | **Otra vida.** Entrevistar a alguien que cambió de oficio. No es una entrevista de empleo | Ponerse, volverse, hacerse, quedarse | Reflexivos, perfecto, pasados, le y les | Historia en tres vueltas | Comprensión oral | B2 no tiene comprensión oral principal; H6 |
+| ★ | **Se me olvidó avisar.** Un festival salió mal y cada uno cuenta su parte | Se me cayó, se me olvidó; de ahí que, por lo tanto | Porque y por eso, pasados, pronombres | Información repartida | Expresión escrita | Une dos huecos y B2 no tiene escritura principal; H5 |
+
+## C1
+
+| | Tablero y situación | Lengua nueva | Obliga a usar | Estructura | Destreza | Por qué |
+|---|---|---|---|---|---|---|
+| ☆ | **Lo dijo, pero no así.** Contar una discusión sin traicionar a nadie | Insinuar, reprochar, matizar, dar a entender | Estilo indirecto, pasados | Historia en tres vueltas: cada vez, para otro oyente | Interacción oral | Repetir con un oyente distinto; H3 |
+| ☆ | **La visita guiada.** Guiar por un museo que el estudiante imagina con cuatro piezas | Cuyo, el cual, con el que | Ser y estar + participio, por y para, relativos de B1 | Presentación del estudiante | Expresión oral | Exposición con preguntas al final; H8 |
+
+## C2
+
+| | Tablero y situación | Lengua nueva | Obliga a usar | Estructura | Destreza | Por qué |
+|---|---|---|---|---|---|---|
+| ☆ | **La misma noche, tres veces.** Un hecho contado como noticia, como cuento y como confesión | Presente histórico, imperfecto narrativo, cambio de punto de vista | Todos los pasados | Historia en tres vueltas | Expresión escrita | Las formas de A2 con otro efecto; H3, H6 |
+| ☆ | **No tiene traducción.** Explicar una palabra de tu lengua que el español no tiene | Definir y parafrasear con precisión | Ser y estar, relativos, ejemplos en pasado | Presentación del estudiante | Expresión oral | El estudiante es quien sabe; H8, H11 |
+
+## Ser y estar en espiral
+
+- **A1:** quién es y dónde está.
+- **A2:** qué está pasando en una foto; cómo era y cómo está.
+- **B1:** cómo era el lugar y cómo estaban las personas en un relato.
+- **B2:** «fue restaurado» frente a «está restaurado».
+
+## Por dónde empezar
+
+Después de «¿Qué está pasando?», el orden recomendado es: Dos versiones, Antes y después, Dijo que llegaba a las seis, Para abrir en diez años. Cubren primero los cortes más grandes.
+
+## Mantenerlo al día
+
+Al publicar un tablero, escribe aquí «Hecho en (mes y año)» en su fila y añade una idea nueva de ese nivel. Aquí no van datos de estudiantes ni enlaces privados.

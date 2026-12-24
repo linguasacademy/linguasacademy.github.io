@@ -1,20 +1,33 @@
 ---
 name: crear-tablero
-description: Úsala cuando el profe pida en el chat un tablero nuevo, varias propuestas o ideas de tableros para un nivel (por ejemplo «hazme cinco tableros de A2», «dame alternativas para ser y estar», «crea un tablero sobre…»). Propone más ideas de las pedidas, espera la elección, crea un tablero con su práctica, lo prueba y lo entrega sin publicar.
+description: Úsala siempre que el profe pida un tablero nuevo, ideas o alternativas de tableros (por ejemplo «quiero un tablero nuevo», «hazme cinco tableros de A2», «dame alternativas para ser y estar», «crea un tablero sobre…»). Responde primero con una serie de sugerencias sacadas de los hallazgos de la investigación, espera la elección, crea un tablero con su práctica, lo prueba y lo entrega sin publicar.
 ---
 
 # Crear tableros desde el chat
 
-El estándar es `docs/estandar-tableros.md`: léelo completo antes de construir. Aquí solo está el orden del trabajo.
+**Lo primero que ve el profe es una serie de sugerencias**, aunque solo escriba «quiero un tablero nuevo». No le pidas antes que precise nada: si no dice el nivel, sugiere de varios.
+
+- `hallazgos.md` (en esta carpeta): qué dice la investigación, qué técnicas dan los libros y qué le falta al catálogo. Léelo antes de sugerir.
+- `propuestas.md` (en esta carpeta): banco de ideas por nivel, ya cruzadas con esos hallazgos. De aquí salen las sugerencias.
+- `docs/estandar-tableros.md`: léelo completo antes de construir.
 
 ## 1. Mira lo que ya existe
 En `assets/catalogo.js`, para el nivel pedido y el anterior: temas, gramática, destreza y estructura (al comienzo de `paraProfe`; los tableros antiguos no la declaran). En `practica/datos/`, la combinación de ejercicios de las últimas prácticas del nivel. Ningún tema ni foto se repite.
 
-## 2. Propón más de lo que pidieron
-Si piden 5, propón 8; si piden 1, propón 3. Una tabla con: título, situación real, lengua nueva, qué retoma de tableros anteriores, estructura (una de las ocho del §4) y por qué le conviene. Varía temas, destrezas y estructuras. Mezcla formas cuando la situación lo pida de verdad (ser y estar, pasados, presente y estar + gerundio). Marca cuál harías primero y por qué. No inventes códigos del mapa de habilidades: si no lo tienes, dilo.
+## 2. Sugiere más de lo que pidieron
+Si piden 1, sugiere 5; si piden 5, sugiere 8.
+
+1. Toma del banco las del nivel que no estén publicadas y encajen con lo pedido. Si no dice nivel, empieza por «Por dónde empezar» y completa con otros niveles.
+2. Si faltan, inventa otras a partir de un hueco o un hallazgo de `hallazgos.md`, y di que son nuevas. Si el tema lo puso el profe, dale enfoques distintos de ese tema.
+3. Que varíen tema, destreza y estructura: al menos cuatro estructuras distintas entre cinco sugerencias, sin repetir la del último tablero del nivel.
+4. Mezcla formas cuando la situación lo pida de verdad (ser y estar, pasados, presente y estar + gerundio). Desde B1, cada una obliga a usar algo de A1 o A2.
+
+Preséntalas numeradas en una tabla: título y situación, lengua nueva, qué retoma y de qué tablero, estructura, y **por qué**: el hallazgo en palabras sencillas, con su fuente y sin exagerarlo. Al profe no le digas «H5»: explícale la idea. Recomienda una y di la razón. Termina preguntando cuál construir y recordando que puede combinar o cambiar.
+
+No inventes fuentes ni códigos del mapa de habilidades: si no lo tienes, dilo.
 
 ## 3. El profe escoge
-No construyas nada antes. Si ya nombró un tema concreto, muestra la ficha previa (§2 del estándar) y pide el visto bueno.
+No construyas nada antes. Con la elección hecha, muestra la ficha previa (§2 del estándar) y pide el visto bueno.
 
 ## 4. Crea uno solo, con su práctica
 - El original va en `originales/<nombre>.html`: esa carpeta no entra en git. **Nunca pongas un original sin cifrar en el repositorio.**
@@ -33,4 +46,4 @@ No construyas nada antes. Si ya nombró un tema concreto, muestra la ficha previ
 Envía una vista previa que se abra sin conexión y una imagen con todas las páginas. Di la puntuación de la rúbrica (§11), con lo que falta en cada dimensión, y lo que no pudiste comprobar.
 
 ## 7. Publica solo con un sí explícito
-`herramientas/tablero.py agregar`, completar la ficha del catálogo, mover la práctica, `herramientas/indice_practica.py` y `herramientas/verificar.py`. Publicar es subir a `main`: pídelo con esas palabras. Después, el siguiente tablero de la lista.
+`herramientas/tablero.py agregar`, completar la ficha del catálogo, mover la práctica, `herramientas/indice_practica.py` y `herramientas/verificar.py`. Publicar es subir a `main`: pídelo con esas palabras. Después, el siguiente tablero de la lista. Actualiza también `propuestas.md`: marca la fila como hecha y añade una idea nueva.
