@@ -391,7 +391,9 @@ def perfil(browser, base):
             # auditoría de acceso 5.1: «Entrar a la clase» solo si la sala sigue abierta (dueño, sin cerrar, menos de 12 h)
             salas={"sala000001": {"dueno": "profe1", "creada": int(datetime.now(timezone.utc).timestamp() * 1000)}},
             tareas={"t000000001": {"dueno": "profe1", "tablero": "a1-en-el-cafe", "creada": 5, "para": "est1"},
-                    "t000000002": {"dueno": "profe2", "tablero": "a2-en-el-medico", "creada": 6, "para": "est1", "entregas": {"est1": entrega}}},
+                    "t000000002": {"dueno": "profe2", "tablero": "a2-en-el-medico", "creada": 6, "para": "est1", "entregas": {"est1": entrega},
+                                   # rúbrica de la misión (24-dic-2026): criterios, frase marcada y próximo paso, sin texto del profe
+                                   "comentario": {"fecha": 7, "rubrica": {"m": {"enc": 3, "her": 2, "imp": 1}}, "frases": ["Ayer me duele la cabeza."], "paso": "a"}}},
             tareasDe={"est1": {"t000000001": True, "t000000002": True}})
     ctx = tn.contexto(browser, base, EST, zona="America/Sao_Paulo")
     ctx.add_init_script("localStorage.setItem('la-estudiante', 'est1')")
@@ -415,6 +417,17 @@ def perfil(browser, base):
     expect(page).to_have_url(re.compile(r"perfil=1&v=tareas$"))
     expect(page.locator(".pr-nav [data-pf-v=tareas]")).to_have_attribute("aria-current", "page")
     expect(p.locator("[data-pf-tareas] [data-pf-tarea='t000000002']")).to_contain_text("5/6")
+    # lo que lee de la rúbrica: una frase por criterio valorado, la frase marcada, el próximo paso y los puntos al final
+    com = p.locator("[data-pf-tarea='t000000002'] [data-pf-com]")
+    expect(com.locator("[data-pf-crit]")).to_have_count(3)                      # «Se entiende» quedó sin valorar: no sale
+    expect(com.locator("[data-pf-crit='her']")).to_contain_text("Casi")
+    expect(com.locator("[data-pf-crit='her']")).to_contain_text("algunas formas todavía no salen bien")
+    expect(com.locator("[data-pf-marca] q")).to_have_text("Ayer me duele la cabeza.")
+    expect(com.locator("[data-pf-paso]")).to_contain_text("Reescribe la frase marcada")
+    expect(com.locator("[data-pf-puntos]")).to_have_text("Puntos: 6 de 9")
+    assert com.evaluate("e => e.lastElementChild.hasAttribute('data-pf-puntos')"), "los puntos van al final"
+    sin_desborde(page, "mis tareas 1366")
+    foto(page, "rubrica-estudiante-1366")
     page.locator(".pr-nav [data-pf-v=progreso]").click()
     visto = p.locator("[data-pf-vistos]").get_by_role("link", name=re.compile("En el médico"))
     expect(visto).to_have_attribute("href", re.compile(r"estudiantes\.html\?t=a2-en-el-medico$"))
@@ -498,6 +511,26 @@ def errores_y_avance(browser, base):
     fc = vale.locator("form[data-com]")
     if not fc.is_visible():
         vale.locator("details.tk__plegar > summary").click()
+    # Rúbrica de la misión (24-dic-2026): se corrige con toques; el mensaje escrito queda plegado y es opcional
+    expect(fc.locator("[data-rub-bloque]")).to_be_visible()
+    assert not fc.locator("textarea").first.is_visible(), "con texto, el mensaje libre va plegado"
+    for k, n in (("enc", 3), ("her", 2), ("ent", 3), ("imp", 1)):
+        fc.locator(f"[data-crit='{k}'] .rub2__op").nth(n - 1).click()
+    expect(fc.locator("[data-rub-puntos]")).to_have_text("Puntos: 9 de 12")
+    expect(fc.locator(".rub2__paso[aria-pressed='true']")).to_have_attribute("data-paso", "b")   # imprevisto sin resolver
+    fc.locator("[data-crit='imp'] .rub2__op").nth(0).click()                                     # segundo toque: lo quita
+    expect(fc.locator("[data-rub-puntos]")).to_have_text("Puntos: 8 de 9")
+    fc.locator("[data-crit='imp'] .rub2__op").nth(0).click()
+    frases = vale.locator(".tk__reto .rub2__frase")
+    assert frases.count() >= 1, "el texto del estudiante se parte en frases que se tocan"
+    frases.first.click()
+    expect(fc.locator(".rub2__paso[aria-pressed='true']")).to_have_attribute("data-paso", "a")   # con frase marcada: reescribirla
+    expect(fc.locator(".rub2__paso[aria-pressed='true'] em")).to_have_text("Sugerido")
+    frase_marcada = frases.first.inner_text()
+    page.reload(); page.wait_for_timeout(900)                                                    # el borrador sobrevive a recargar
+    expect(fc.locator("[data-crit='her'] input:checked")).to_have_value("2")
+    expect(vale.locator(".tk__reto .rub2__frase[aria-pressed='true']")).to_have_count(1)
+    fc.locator("details.rub2__msj > summary").click()
     fc.locator("textarea").first.fill("Muy bien el reto. Revisa «fui».")
     page.evaluate("window.__fbRed(false)")
     fc.locator("button[type='submit']").click()
@@ -509,6 +542,13 @@ def errores_y_avance(browser, base):
     expect(vale).to_contain_text("Muy bien el reto. Revisa «fui».")
     import json as _json
     assert "Muy bien el reto" in _json.dumps(arbol(base, "tareas/t000000001"), ensure_ascii=False), "la corrección llegó a la base"
+    com = arbol(base, "tareas/t000000001/comentario")
+    assert com["rubrica"] == {"m": {"enc": 3, "her": 2, "ent": 3, "imp": 1}}, com
+    marcadas = com["frases"] if isinstance(com["frases"], list) else list(com["frases"].values())
+    assert com["paso"] == "a" and marcadas == [frase_marcada], com
+    expect(vale.locator("[data-com-puntos]")).to_have_text("Puntos: 9 de 12")
+    expect(vale.locator("[data-com-paso]")).to_contain_text("Reescribe la frase marcada")
+    expect(vale.locator(".tk__reto .rub2__frase[aria-pressed='true']")).to_be_disabled()
     # 24-dic-2026: con cuenta unida, el aviso dice que el estudiante la ve; las pestañas cuentan al momento
     expect(vale.locator("[data-com-hecho] .tk__h")).to_have_text("Corrección enviada: tu estudiante la ve en su perfil.")
     assert vale.locator("[data-com-enlace]").count() == 0
@@ -518,6 +558,8 @@ def errores_y_avance(browser, base):
     fa = angela.locator("form[data-com]")
     if not fa.is_visible():
         angela.locator("details.tk__plegar > summary").click()
+    if not fa.locator("textarea").first.is_visible():
+        fa.locator("details.rub2__msj > summary").click()
     fa.locator("textarea").first.fill("Revisa «tuve».")
     fa.locator("button[type='submit']").click()
     expect(angela.locator("[data-com-hecho] .tk__h")).to_contain_text("Ángela Ruiz todavía no entra con su enlace")

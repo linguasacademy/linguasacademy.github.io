@@ -119,6 +119,9 @@ test('estados · presentado, practicado, en consolidación y consolidado según 
   assert.equal(P.estados(['en-a1-one'], [tarea('en-a1-one', 2, 8, AHORA, { errores: err2, comentario: { rubrica: { e: { claro: 3, gram: 3, voc: 3 } } } })], [])['en-a1-one'], 'consolidacion', 'rúbrica completa sin evidencia propia: en consolidación');
   assert.equal(P.estados(['en-a1-one'], [tarea('en-a1-one', 2, 8, AHORA, { errores: err2, comentario: { rubrica: { e: { claro: 3, gram: 3, voc: 3 } } } })], [{ tablero: 'en-a1-one', n: 1 }])['en-a1-one'], 'consolidado', 'rúbrica completa + acierto en el repaso');
   assert.equal(P.estados(['en-a1-one'], [tarea('en-a1-one', 8, 8, AHORA, { errores: [], comentario: { rubrica: { e: { claro: 3, gram: 3, voc: 3 }, o: { fluidez: 3 } } } })], [])['en-a1-one'], 'consolidacion', 'oral parcial impide consolidar');
+  /* rúbrica de la misión: completa y en «Logrado» cuenta como la anterior; con un criterio sin valorar sigue siendo parcial */
+  assert.equal(P.estados(['en-a1-one'], [tarea('en-a1-one', 8, 8, AHORA, { errores: [], comentario: { rubrica: { m: { enc: 3, her: 3, ent: 3, imp: 3 } } } })], [])['en-a1-one'], 'consolidado', 'misión completa en Logrado + tarea sin errores');
+  assert.equal(P.estados(['en-a1-one'], [tarea('en-a1-one', 2, 8, AHORA, { errores: err2, comentario: { rubrica: { m: { enc: 3, her: 3, ent: 3 } } } })], [])['en-a1-one'], 'practicado', 'misión con un criterio sin valorar: parcial');
   const CATH = CAT.map(c => Object.assign({}, c, { habilidad: c.nivel === 'A2' ? 'expresion-oral' : 'interaccion-oral' }));
   const d = plano(P.destrezas(e, CATH));
   assert.deepEqual(d['expresion-oral'], { temas: 1, presentado: 0, practicado: 0, consolidacion: 0, consolidado: 1 });

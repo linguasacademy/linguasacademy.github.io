@@ -1021,10 +1021,11 @@
     return [h('div.fx', null, cifras, rutaFicha(a, temas, ts, est), erroresRecurrentes(a), stats)];
   }
   function rubricaMedia(ts) {
-    const v = { e: [], o: [] };
-    ts.forEach(x => { const r = x.comentario && x.comentario.rubrica; if (!r) return; ['e', 'o'].forEach(dd => { if (r[dd]) Object.values(r[dd]).forEach(n => { if (n) v[dd].push(+n); }); }); });
+    const v = { e: [], o: [], m: [] };
+    ts.forEach(x => { const r = x.comentario && x.comentario.rubrica; if (!r) return; ['e', 'o', 'm'].forEach(dd => { if (r[dd]) Object.values(r[dd]).forEach(n => { if (n) v[dd].push(+n); }); }); });
     const m = l => (l.reduce((s0, n) => s0 + n, 0) / l.length).toFixed(1);
-    return [v.e.length ? T('esp.fi.comEscrito') + ': ' + T('esp3.rub.media', { m: m(v.e) }) : null,
+    return [v.m.length ? T('esp.rub.media') + ': ' + T('esp3.rub.media', { m: m(v.m) }) : null,
+      v.e.length ? T('esp.fi.comEscrito') + ': ' + T('esp3.rub.media', { m: m(v.e) }) : null,
       v.o.length ? T('esp.fi.comOral') + ': ' + T('esp3.rub.media', { m: m(v.o) }) : null].filter(Boolean).join(' · ');
   }
   /* Ruta de aprendizaje del nivel (21-dic-2026; orden pedagógico de progreso.js ORDEN desde la tercera auditoría): los tableros de su nivel, con dónde va (consolidado, practicado, en curso, el siguiente, por ver). No toca los tableros. */
@@ -1193,96 +1194,163 @@
     const r = window.LA_PROGRESO.recomendar(Object.assign(perfilDe(a, vistos), { catalogo: window.CATALOGO || [], vistos, tareas: tareasDe(uid) }));
     return { tablero: r.tablero, motivo: r.motivo, porque: T(PORQUE[r.motivo === 'ruta' ? r.tono : r.motivo], { p: r.p, n: r.n, nivel: r.nivel, t: r.de ? tituloDe(r.de) : '' }) };
   }
-  const hayComentario = x => !!(x.comentario && (x.comentario.escrito || x.comentario.oral || x.comentario.rubrica || x.comentario.consolida));
-  /* Rúbrica sencilla (auditoría PED-08): tres criterios por destreza, 1 «todavía no» · 2 «casi» · 3 «logrado» */
-  const RUB = (E && E.RUBRICA) || { e: ['claro', 'gram', 'voc'], o: ['fluidez', 'gram', 'pron'] };
+  const hayComentario = x => !!(x.comentario && (x.comentario.escrito || x.comentario.oral || x.comentario.rubrica || (x.comentario.frases || []).length || x.comentario.consolida));
+  /* Rúbrica de la misión (Arley, 24-dic-2026): corregir con toques en vez de escribir. Cuatro criterios (m), cada uno
+     1 «todavía no» · 2 «casi» · 3 «logrado» con su descriptor a la vista; hasta dos frases del texto marcadas; un próximo
+     paso que viene sugerido; y el mensaje libre, plegado y opcional. Las rúbricas anteriores (e, o: PED-08) ya no se piden,
+     pero las correcciones enviadas con ellas se siguen mostrando. */
+  const RUB = (E && E.RUBRICA) || { e: ['claro', 'gram', 'voc'], o: ['fluidez', 'gram', 'pron'], m: ['enc', 'her', 'ent', 'imp'] };
+  const CRIT = RUB.m, PASOS = (E && E.PASOS) || ['a', 'b', 'c', 'd'];
   const rubLinea = (r, d) => r && r[d] ? h('p.rub__linea', null, RUB[d].filter(k => r[d][k]).map((k, i) =>
     h('span.rub__res', { 'data-n': r[d][k] }, (i ? ' · ' : '') + T('esp.rub.' + k) + ': ' + T('esp.rub.n' + r[d][k])))) : null;
-  function rubricaCampo(d, id, previa, alCambiar) {
-    return h('fieldset.rub', { 'data-rub': d },
-      h('legend', { text: T('esp.rub.titulo') }),
-      RUB[d].map(k => h('div.rub__fila', { role: 'radiogroup', 'aria-label': T('esp.rub.' + k) },
-        h('span.rub__crit', { text: T('esp.rub.' + k) }),
-        [1, 2, 3].map(n => h('label.rub__op', null,
-          h('input', { type: 'radio', name: id + '-' + d + '-' + k, value: n, checked: previa && previa[d] && previa[d][k] === n ? '' : null, onchange: alCambiar }),
-          h('span', { text: T('esp.rub.n' + n) }))))));
+  const puntosDe = m => { const ks = CRIT.filter(k => m && m[k]); return ks.length ? { a: ks.reduce((s, k) => s + m[k], 0), b: ks.length * 3 } : null; };
+  /* el paso sale de lo marcado: una frase marcada, el imprevisto sin resolver, otro criterio flojo, o todo logrado */
+  const pasoSugerido = (m, nFrases) => (nFrases ? 'a' : !puntosDe(m) ? '' : m.imp && m.imp < 3 ? 'b' : CRIT.some(k => m[k] && m[k] < 3) ? 'c' : 'd');
+  const textoPaso = (p, nFrases) => T('esp.rub.paso.' + (p === 'a' && nFrases > 1 ? 'a2' : p));
+  function rubricaMision(id, previa, alCambiar) {
+    return h('div.rub2', { 'data-rub': 'm' }, CRIT.map(k => {
+      const fs = h('fieldset.rub2__crit', { 'data-crit': k }, h('legend', { text: T('esp.rub.' + k) }));
+      fs.append(h('div.rub2__ops', null, [1, 2, 3].map(n => {
+        const inp = h('input', { type: 'radio', name: id + '-m-' + k, value: n, checked: previa && previa.m && previa.m[k] === n ? '' : null });
+        if (inp.checked) inp.dataset.on = '1';
+        /* un segundo toque sobre el nivel marcado lo quita: un criterio que no aplica se deja sin valorar */
+        inp.addEventListener('click', () => {
+          if (inp.dataset.on) inp.checked = false;
+          const on = inp.checked;
+          fs.querySelectorAll('input').forEach(i => { delete i.dataset.on; });
+          if (on) inp.dataset.on = '1';
+          alCambiar();
+        });
+        return h('label.rub2__op', null, inp, h('span', null,
+          h('b', null, h('span', { text: T('esp.rub.n' + n) }), h('i', { text: n === 1 ? T('esp.rub.pt1') : T('esp.rub.pt', { n }) })),
+          h('small', { text: T('esp.rub.d.' + k + n) })));
+      })));
+      return fs;
+    }));
   }
   const leerRubrica = form => {
-    const r = {};
-    form.querySelectorAll('fieldset.rub').forEach(fs => !fs.closest('[hidden]') && fs.querySelectorAll('input:checked').forEach(i => {
-      const d = fs.dataset.rub, k = i.name.split('-').pop(); (r[d] = r[d] || {})[k] = Number(i.value);
-    }));
-    return r;
+    const m = {};
+    form.querySelectorAll('[data-rub="m"] input:checked').forEach(i => { if (!i.closest('[hidden]')) m[i.name.split('-').pop()] = Number(i.value); });
+    return Object.keys(m).length ? { m } : {};
   };
+  /* el texto del estudiante, partido en frases que se tocan para marcarlas (dos como mucho) */
+  function frasesTocables(p, marcadas, alCambiar) {
+    const txt = p.textContent, re = /[^\n]+?(?:[.!?…]+["»”’)\]]*(?=\s|$)|$)/gm, bs = [];
+    let m, fin = 0;
+    p.textContent = '';
+    while ((m = re.exec(txt))) {
+      const lead = m[0].length - m[0].trimStart().length, fr = m[0].trim();
+      if (!fr) continue;
+      p.append(txt.slice(fin, m.index + lead));
+      const i = bs.length;
+      const b = h('button.rub2__frase', { type: 'button', 'aria-pressed': marcadas.includes(i) ? 'true' : 'false', 'data-frase': i, text: fr });
+      b.addEventListener('click', () => {
+        const on = b.getAttribute('aria-pressed') === 'true';
+        if (!on && bs.filter(y => y.getAttribute('aria-pressed') === 'true').length >= 2) { avisar(T('esp.rub.max2'), false); return; }
+        b.setAttribute('aria-pressed', on ? 'false' : 'true');
+        alCambiar();
+      });
+      bs.push(b); p.append(b);
+      fin = m.index + lead + fr.length;
+    }
+    p.append(txt.slice(fin));
+    const marcadasAhora = () => bs.map((b, i) => (b.getAttribute('aria-pressed') === 'true' ? i : -1)).filter(i => i >= 0);
+    return { indices: marcadasAhora, textos: () => marcadasAhora().map(i => bs[i].textContent), cerrar: () => bs.forEach(b => { b.disabled = true; }) };
+  }
   /* de quién es la tarea (la ficha del estudiante) */
-  const duenoDe = x => { const g = S.tareas.find(y => y.tareas.includes(x)); return g ? alumno(g.uid) : null; };
+  const duenoDe = x => { const g = S.tareas.find(y => y.tareas.some(z => z === x || z.tarea === x.tarea)); return g ? alumno(g.uid) : null; };
   function copiarEnlaceDe(a, btn) {
     btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
     E.enlaceDe(a.uid).then(r => copiar(r.url).then(() => avisar(T('panel.copiado'), true), () => avisar(T('panel.copiarFallo', { url: r.url }), false)), fallo)
       .finally(() => { btn.removeAttribute('aria-busy'); btn.disabled = false; });
   }
   function comentarioHecho(x) {
-    const r = x.comentario.rubrica;
+    const c = x.comentario, r = c.rubrica, fr = c.frases || [], pts = puntosDe(r && r.m), nueva = !!(pts || fr.length);
     /* sin cuenta unida el estudiante aún no puede leer la corrección: se dice, con su enlace a mano (24-dic-2026) */
     const a = duenoDe(x), sinCuenta = !!(a && !registrado(a));
     return h('div.tk__hecho', { 'data-com-hecho': x.tarea },
       h('p.tk__h', null, ico('circle-check'), h('span', { text: T(sinCuenta ? 'esp.fi.comSinCuenta' : 'esp.fi.comEnviado', { nombre: (a && a.nombre) || '' }) })),
       sinCuenta ? h('div.btn-row', { 'data-com-enlace': '' }, boton('btn--secondary btn--sm', 'copy', T('esp.fi.enlaceCopiar'), { onclick: ev => copiarEnlaceDe(a, ev.currentTarget) })) : null,
-      x.comentario.escrito ? h('p', null, h('b', { text: T('esp.fi.comEscrito') + ': ' }), h('span', { text: x.comentario.escrito })) : null,
+      rubLinea(r, 'm'),
+      fr.length ? h('p', { 'data-com-frases': '' }, h('b', { text: T('esp.rub.marcadas') + ': ' }), fr.flatMap((f, i) => [i ? ' ' : null, h('q.rub2__q', { lang: lenguaDe(x.tablero), text: f })])) : null,
+      c.paso ? h('p', { 'data-com-paso': c.paso }, h('b', { text: T('esp.rub.paso') + ': ' }), h('span', { text: textoPaso(c.paso, fr.length) })) : null,
+      c.escrito ? h('p', null, h('b', { text: (nueva ? T('esp.rub.msjHecho') : T('esp.fi.comEscrito')) + ': ' }), h('span', { text: c.escrito })) : null,
       rubLinea(r, 'e'),
-      x.comentario.oral ? h('p', null, h('b', { text: T('esp.fi.comOral') + ': ' }), h('span', { text: x.comentario.oral })) : null,
+      c.oral ? h('p', null, h('b', { text: T('esp.fi.comOral') + ': ' }), h('span', { text: c.oral })) : null,
       rubLinea(r, 'o'),
-      x.comentario.consolida ? h('p.tk__valida', null, ico('circle-check'), h('span', { text: T('esp3.com.validado') })) : null);
+      pts ? h('p.rub__linea', { 'data-com-puntos': '', text: T('esp.rub.puntos', pts) }) : null,
+      c.consolida ? h('p.tk__valida', null, ico('circle-check'), h('span', { text: T('esp3.com.validado') })) : null);
   }
   const BORR = t => 'la-com:' + t;
   function formComentario(x, abierto) {
     const id = 'c-' + x.tarea;
     let b = {}; try { b = JSON.parse(localStorage.getItem(BORR(x.tarea)) || '{}') || {}; } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
-    const esc = h('textarea', { id: id + '-e', rows: 3, maxlength: 1500, placeholder: T('esp.fi.comEscritoPh') });
-    const ora = h('textarea', { id: id + '-o', rows: 3, maxlength: 1500, placeholder: T('esp.fi.comOralPh') });
-    esc.value = b.e || ''; ora.value = b.o || '';
-    if (!String(x.reto || '').trim()) esc.placeholder = T('esp3.com.generalPh');
-    /* borrador: lo escrito (y la rúbrica marcada) no se pierde si la ficha se vuelve a pintar o se cierra la página */
-    let form;
+    /* solo se valora lo que la entrega trae (Arley, 20-dic): la rúbrica aparece si hay texto o cuando llega el audio;
+       sin producción propia queda solo el comentario general */
+    const conTexto = !!String(x.reto || '').trim();
+    const esc = h('textarea', { id: id + '-e', rows: 3, maxlength: 1500, placeholder: conTexto ? T('esp.rub.msjPh') : T('esp3.com.generalPh') });
+    esc.value = b.e || '';
+    let form, frases = null, paso = PASOS.includes(b.p) ? b.p : '';
+    const nFr = () => (frases ? frases.indices().length : 0);
+    const marcada = () => (form && !bloque.hidden ? leerRubrica(form) : {});
+    const pasoAhora = () => (bloque.hidden ? '' : paso || pasoSugerido(marcada().m, nFr()));
+    const pasos = h('div.rub2__pasos', { role: 'group', 'aria-label': T('esp.rub.paso') });
+    const total = h('span.rub2__pts', { 'data-rub-puntos': '', 'aria-live': 'polite' });
+    function pintar() {
+      const m = marcada().m, sug = pasoSugerido(m, nFr()), act = paso || sug, pts = puntosDe(m);
+      pasos.textContent = '';
+      PASOS.forEach(p => pasos.append(h('button.rub2__paso', { type: 'button', 'data-paso': p, 'aria-pressed': p === act ? 'true' : 'false',
+        onclick: () => { paso = p; pintar(); guardar(); } }, h('span', { text: textoPaso(p, nFr()) }), p === sug ? h('em', { text: T('esp.rub.sugerido') }) : null)));
+      total.textContent = pts ? T('esp.rub.puntos', pts) : '';
+    }
+    /* borrador: lo marcado y lo escrito no se pierden si la ficha se vuelve a pintar o se cierra la página */
     const guardar = () => { try {
-      const r = form ? leerRubrica(form) : (b.r || {});
-      const v = !!(form && form.querySelector('input[id$="-v"]:checked'));
-      if (esc.value || ora.value || Object.keys(r).length || v) localStorage.setItem(BORR(x.tarea), JSON.stringify({ e: esc.value, o: ora.value, r, v }));
+      const r = marcada(), v = !!(form && form.querySelector('input[id$="-v"]:checked')), fr = frases ? frases.indices() : (b.fr || []);
+      if (esc.value || Object.keys(r).length || v || fr.length || paso) localStorage.setItem(BORR(x.tarea), JSON.stringify({ e: esc.value, r, v, fr, p: paso }));
       else localStorage.removeItem(BORR(x.tarea));
     } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } };
-    esc.addEventListener('input', guardar); ora.addEventListener('input', guardar);
+    const alCambiar = () => { pintar(); guardar(); };
+    esc.addEventListener('input', guardar);
     const btn = boton('btn--primary btn--sm', 'send', T('esp.fi.comGuardar'), { type: 'submit' });
     /* validación explícita y separada (AUD-02): solo esta casilla da el tema por Consolidado; la rúbrica sola no basta si está incompleta */
     const valida = h('input', { type: 'checkbox', id: id + '-v', checked: b.v ? '' : null });
     valida.addEventListener('change', () => guardar());
     const cajaValida = h('div.tk__validar', null, valida, h('label', { for: id + '-v' }, h('b', { text: T('esp3.com.validar') }), h('span.fx-meta', { text: ' ' + T('esp3.com.validarAyuda') })));
-    /* solo se pide valorar lo que la entrega trae (Arley, 20-dic): la parte oral aparece cuando llega su audio,
-       la rúbrica de escritura solo si hay texto; sin texto, el comentario es general */
-    const conTexto = !!String(x.reto || '').trim();
-    const oral = h('div.tk__oral', { hidden: '' },
-      h('div.field', null, h('label', { for: id + '-o', text: T('esp.fi.comOral') }), ora),
-      rubricaCampo('o', id, b.r, guardar));
-    form = h('form.tk__com', { 'data-com': x.tarea, onsubmit: ev => { ev.preventDefault(); comentar(x, esc.value, oral.hidden ? '' : ora.value, btn, form, leerRubrica(form), valida.checked); } },
-      h('div.field', null, h('label', { for: id + '-e', text: conTexto ? T('esp.fi.comEscrito') : T('esp3.com.general') }), esc),
-      conTexto ? rubricaCampo('e', id, b.r, guardar) : null,
-      oral,
-      cajaValida,
-      btn);
-    form.mostrarOral = () => { oral.hidden = false; };
+    const bloque = h('div.rub2__bloque', { 'data-rub-bloque': '', hidden: conTexto ? null : '' },
+      h('div.rub2__cab', null, h('b', { text: T('esp.rub.titulo') }), h('span.fx-meta', { text: T('esp.rub.ayuda') })),
+      rubricaMision(id, b.r, alCambiar),
+      h('div.rub2__cab', null, h('b', { text: T('esp.rub.paso') }), h('span.fx-meta', { text: T('esp.rub.pasoAyuda') })),
+      pasos);
+    const msjT = h('span', { text: conTexto ? T('esp.rub.msj') : T('esp3.com.general') });
+    const msj = h('details.rub2__msj', { open: !conTexto || b.e ? '' : null }, h('summary', null, msjT),
+      h('label.visually-hidden', { for: id + '-e', text: conTexto ? T('esp.rub.msj') : T('esp3.com.general') }), esc);
+    form = h('form.tk__com', { 'data-com': x.tarea, onsubmit: ev => { ev.preventDefault();
+      comentar(x, esc.value, btn, form, marcada(), valida.checked, { frases: frases && !bloque.hidden ? frases.textos() : [], paso: pasoAhora() }, frases); } },
+      bloque, msj, cajaValida, h('div.rub2__pie', null, total, btn));
+    /* llega el audio: hay producción que valorar aunque no haya texto */
+    form.mostrarOral = () => { if (!bloque.hidden) return; bloque.hidden = false; msjT.textContent = T('esp.rub.msj'); esc.placeholder = T('esp.rub.msjPh'); pintar(); };
+    /* el bloque de corrección entrega aquí el párrafo con el texto del estudiante para volverlo tocable */
+    form.frasesEn = p => { frases = frasesTocables(p, (b.fr || []).slice(0, 2), alCambiar);
+      p.before(h('span.fx-meta.rub2__ayuda', { 'data-rub-ayuda': '', text: T('esp.rub.frasesAyuda') })); pintar(); };
+    pintar();
     const hayRub = b.r && Object.keys(b.r).length;
-    return h('details.tk__plegar', { open: abierto || b.e || b.o || hayRub || b.v ? '' : null },
+    return h('details.tk__plegar', { open: abierto || b.e || hayRub || b.v || (b.fr || []).length ? '' : null },
       h('summary.btn.btn--secondary.btn--sm', null, ico('send'), h('span', { text: T('esp.fi.comAbrir') })), form);
   }
   /* Auditoría del 23-dic: la corrección usa los estados comunes de guardado, junto al botón (Guardando…, Pendiente de
      conexión, No se pudo guardar + Reintentar). Al guardarse, el formulario da paso a la corrección ya hecha. */
-  async function comentar(x, escrito, oral, btn, form, rubrica, consolida) {
-    const hayRub = rubrica && Object.keys(rubrica).length;
-    if (!escrito.trim() && !oral.trim() && !hayRub && !consolida) { avisar(T('esp.fi.comVacio'), false); return; }
+  async function comentar(x, escrito, btn, form, rubrica, consolida, mas, frases) {
+    const hayRub = rubrica && Object.keys(rubrica).length, fr = (mas && mas.frases) || [];
+    if (!escrito.trim() && !hayRub && !fr.length && !consolida) { avisar(T('esp.fi.comVacio'), false); return; }
+    const paso = hayRub || fr.length ? (mas && mas.paso) || '' : '';
     btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
-    const escribir = () => E.comentarTarea(x.tarea, escrito, oral, rubrica, consolida === true).then(() => {
-      x.comentario = { escrito: escrito.trim(), oral: oral.trim(), rubrica: hayRub ? rubrica : null, consolida: consolida === true };
+    const escribir = () => E.comentarTarea(x.tarea, escrito, '', rubrica, consolida === true, { frases: fr, paso }).then(() => {
+      x.comentario = { escrito: escrito.trim(), oral: '', rubrica: hayRub ? rubrica : null, frases: fr, paso, consolida: consolida === true };
+      /* si la lista se volvió a leer mientras el formulario seguía abierto, la entrega vigente es otro objeto: también queda corregida */
+      S.tareas.forEach(g => g.tareas.forEach(y => { if (y !== x && y.tarea === x.tarea) y.comentario = x.comentario; }));
       try { localStorage.removeItem(BORR(x.tarea)); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
       avisar(T('esp.fi.comGuardado'), true);
+      if (frases) { frases.cerrar(); const ay = form.closest('li') && form.closest('li').querySelector('[data-rub-ayuda]'); if (ay) ay.remove(); }
       const caja = form && (form.closest('.tk__plegar') || form);
       if (caja && caja.isConnected) caja.replaceWith(comentarioHecho(x));
       /* la entrega se queda a la vista, pero las pestañas ya cuentan una menos por corregir y una más revisada */
@@ -1497,6 +1565,8 @@
     li.querySelector('.tk__que').prepend(h('a.tk__quien', { href: '#e=' + encodeURIComponent(a.uid), text: a.nombre || '—' }));
     const voz = h('div.tk__voz', { 'data-voz': x.tarea, hidden: '' }, h('span.tk__h', { text: T('esp.fi.audio') }));
     const corr = hayComentario(x) ? comentarioHecho(x) : formComentario(x, abierto);
+    const fCom = corr.querySelector && corr.querySelector('form.tk__com'), pReto = li.querySelector('.tk__reto p');
+    if (fCom && fCom.frasesEn && pReto) fCom.frasesEn(pReto);
     if (x.quien) E.audioDe(x.tarea, x.quien).then(src => { if (!src) return; voz.append(h('audio', { controls: '', preload: 'metadata', src })); voz.hidden = false;
       const f = corr.querySelector && corr.querySelector('form.tk__com'); if (f && f.mostrarOral) f.mostrarOral(); }).catch(() => {});
     li.append(voz);

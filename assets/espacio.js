@@ -310,7 +310,15 @@
   /* Comentario del profe a una tarea (Arley 19-dic-2026): sobre la escritura (reto) y la expresión oral.
      Vive en tareas/<cod>/comentario: lo lee quien ya puede leer la tarea (el profe y su estudiante). */
   /* Rúbrica sencilla (auditoría PED-08): tres criterios por destreza, cada uno 1 «todavía no», 2 «casi», 3 «logrado» */
-  const RUBRICA = { e: ['claro', 'gram', 'voc'], o: ['fluidez', 'gram', 'pron'] };
+  /* Rúbrica de la misión (Arley, 24-dic-2026): el profe corrige con toques en vez de escribir. Cuatro criterios (m), hasta
+     dos frases del texto marcadas (frases) y un próximo paso (paso). «e» y «o» siguen para las correcciones ya enviadas. */
+  const RUBRICA = { e: ['claro', 'gram', 'voc'], o: ['fluidez', 'gram', 'pron'], m: ['enc', 'her', 'ent', 'imp'] };
+  const PASOS = ['a', 'b', 'c', 'd'];
+  const limpiaFrases = fr => Object.values(fr || {}).map(x => String(x || '').trim().slice(0, 400)).filter(Boolean).slice(0, 2);
+  const limpiaPaso = p => (PASOS.includes(p) ? p : '');
+  /* la corrección tal como la usan el panel y el perfil, venga del formato anterior o del nuevo */
+  const leeComentario = c => ({ escrito: String(c.escrito || ''), oral: String(c.oral || ''), rubrica: limpiaRubrica(c.rubrica),
+    frases: limpiaFrases(c.frases), paso: limpiaPaso(c.paso), consolida: c.consolida === true, fecha: +c.fecha || 0 });
   function limpiaRubrica(r) {
     const out = {};
     for (const [d, ks] of Object.entries(RUBRICA)) {
@@ -319,13 +327,16 @@
     }
     return Object.keys(out).length ? out : null;
   }
-  async function comentarTarea(cod, escrito, oral, rubrica, consolida) {
+  async function comentarTarea(cod, escrito, oral, rubrica, consolida, mas) {
     const { f } = await yo();
     const ref = f.db.ref('tareas/' + cod + '/comentario');
     const e = String(escrito || '').trim().slice(0, 1500), o = String(oral || '').trim().slice(0, 1500);
     const r = limpiaRubrica(rubrica);
-    if (!e && !o && !r && consolida !== true) return ref.remove();
+    const fr = limpiaFrases(mas && mas.frases), paso = limpiaPaso(mas && mas.paso);
+    if (!e && !o && !r && !fr.length && consolida !== true) return ref.remove();
     const v = { fecha: f.TS }; if (e) v.escrito = e; if (o) v.oral = o; if (r) v.rubrica = r;
+    if (fr.length) v.frases = Object.assign({}, fr);
+    if (paso && (r || fr.length)) v.paso = paso;
     if (consolida === true) v.consolida = true; /* validación explícita del profe (AUD-02): el tema queda Consolidado */
     return ref.set(v);
   }
@@ -573,7 +584,7 @@
         r.errores = Object.values(e.errores || {}); r.ejercicios = Object.values(e.ejercicios || {});
         if (e.reto) r.reto = String(e.reto);
       }
-      if (t.comentario && (t.comentario.escrito || t.comentario.oral || t.comentario.rubrica)) r.comentario = { escrito: String(t.comentario.escrito || ''), oral: String(t.comentario.oral || ''), rubrica: limpiaRubrica(t.comentario.rubrica), consolida: t.comentario.consolida === true, fecha: +t.comentario.fecha || 0 };
+      if (t.comentario && (t.comentario.escrito || t.comentario.oral || t.comentario.rubrica || t.comentario.frases)) r.comentario = leeComentario(t.comentario);
       return r;
     }));
     return l.filter(Boolean).sort((a, b) => b.creada - a.creada);
@@ -663,7 +674,7 @@
           errores: e ? Object.values(e.errores || {}) : [], ejercicios: e ? Object.values(e.ejercicios || {}) : [],
           reto: e && e.reto ? String(e.reto) : '', lengua: e && e.lengua ? e.lengua : '',
           quien: e ? (Object.keys(ents).find(k => ents[k] === e) || '') : '',
-          comentario: t.comentario ? { escrito: String(t.comentario.escrito || ''), oral: String(t.comentario.oral || ''), rubrica: limpiaRubrica(t.comentario.rubrica), consolida: t.comentario.consolida === true, fecha: t.comentario.fecha || 0 } : null });
+          comentario: t.comentario ? leeComentario(t.comentario) : null });
       }
       suyas.sort((x, y) => (y.fecha || y.creada) - (x.fecha || x.creada));
       return { uid: id, nombre: (a && a.nombre) || '', tareas: suyas };
@@ -696,6 +707,6 @@
 
   window.LA_ESPACIO = { id10, norm, crearAlumno, aMedias, quitarAMedias, miAvance, miRepaso, guardarRepaso, tareasPorEstudiante, invitacion, nuevaInvitacion, enlaceDe, cambiarEnlace, alumnos, actualizarAlumno, quitarAlumno,
     grupos, guardarGrupo, borrarGrupo, clases, guardarClase, borrarClase, marcarHecha, abrirClase, fechaLocal, leido,
-    ficha, avance, nota, guardarNota, notasFicha, guardarNotaCampo, guardarPrep, preps, asignarTablero, guardarPreparacion, prepGuardada, agregarObs, borrarObs, marcarError, comentarTarea, audioDe, RUBRICA,
+    ficha, avance, nota, guardarNota, notasFicha, guardarNotaCampo, guardarPrep, preps, asignarTablero, guardarPreparacion, prepGuardada, agregarObs, borrarObs, marcarError, comentarTarea, audioDe, RUBRICA, PASOS,
     unirse, unirseConEnlace, miPerfil, dejarProfe, miAgenda, misTareas };
 })();

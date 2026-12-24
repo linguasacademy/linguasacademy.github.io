@@ -346,6 +346,48 @@ html:not([data-sesion]) [data-solo-con-sesion] { display: none !important; }
 .panel .rub__op input:checked + span { background: var(--lb-azul); border-color: var(--lb-azul); color: #fff; }
 .panel .rub__op input:focus-visible + span { outline: 3px solid var(--lb-azul); outline-offset: 2px; }
 .panel .rub__linea, .pf__rub { margin: 0; font-size: 14px; color: var(--lb-tinta); opacity: .85; }
+/* Rúbrica de la misión (24-dic-2026): criterios con su descriptor, frases que se tocan, próximo paso y lo que lee el estudiante */
+.panel .rub2__bloque, .panel .rub2 { display: grid; gap: 12px; }
+.panel .rub2__cab { display: grid; gap: 2px; } .panel .rub2__cab b { font-size: 16px; color: var(--lb-tinta); }
+.panel .rub2__crit { border: 0; padding: 0; margin: 0; min-width: 0; }
+.panel .rub2__crit legend { padding: 0; margin-bottom: 6px; font: 700 15px/1.3 var(--font-ui, Arial, Helvetica, sans-serif); color: var(--lb-tinta); }
+.panel .rub2__ops { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.panel .tk__com .rub2__op { position: relative; display: block; cursor: pointer; font-weight: 400; color: var(--lb-tinta); }
+.panel .rub2__op input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.panel .rub2__op > span { display: block; height: 100%; min-height: 56px; padding: 8px 12px; border: 1.5px solid var(--p-borde); border-radius: 12px; background: #fff; transition: background .15s, border-color .15s, color .15s; }
+.panel .rub2__op b { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; }
+.panel .rub2__op b i { font-style: normal; font-weight: 600; font-size: 13px; color: var(--p-gris); white-space: nowrap; }
+.panel .rub2__op small { display: block; font-size: 14px; line-height: 1.35; color: var(--p-gris); }
+.panel .rub2__op input:checked + span { background: var(--lb-azul); border-color: var(--lb-azul); color: #fff; }
+.panel .rub2__op input:checked + span small, .panel .rub2__op input:checked + span b i { color: #fff; }
+.panel .rub2__op input:focus-visible + span { outline: 3px solid var(--lb-azul); outline-offset: 2px; }
+.panel .rub2__pasos { display: grid; gap: 8px; }
+.panel .rub2__paso { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 12px; text-align: left; font: 400 16px/1.4 var(--font-ui, Arial, Helvetica, sans-serif); color: var(--lb-tinta); background: #fff; border: 1.5px solid var(--p-borde); border-radius: 12px; cursor: pointer; }
+.panel .rub2__paso[aria-pressed="true"] { background: var(--lb-azul); border-color: var(--lb-azul); color: #fff; }
+.panel .rub2__paso em { flex: none; padding: 1px 8px; font-style: normal; font-size: 13px; font-weight: 600; color: #111; background: var(--lb-amarillo); border-radius: 999px; }
+.panel .rub2__msj { padding: 10px 14px; border: 1px solid var(--lb-linea); border-radius: 12px; }
+.panel .rub2__msj summary { cursor: pointer; font-weight: 600; color: var(--lb-tinta); }
+.panel .rub2__msj textarea { margin-top: 10px; }
+.panel .rub2__pie { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.panel .rub2__pts { font-size: 17px; font-weight: 700; color: var(--lb-tinta); }
+.panel .rub2__ayuda { display: block; margin-bottom: 6px; }
+.panel .tk__reto p .rub2__frase { display: inline; margin: 0; padding: 3px 2px; font: inherit; color: inherit; text-align: left; background: none; border: 0; border-bottom: 2px dotted var(--p-borde); border-radius: 6px; cursor: pointer; }
+.panel .tk__reto p:has(.rub2__frase) { line-height: 1.9; }
+.panel .tk__reto p .rub2__frase[aria-pressed="true"] { background: var(--lb-amarillo); border-bottom-color: var(--lb-tinta); color: #111; }
+.panel .tk__reto p .rub2__frase:disabled { cursor: default; border-bottom-color: transparent; }
+.panel .rub2__q { quotes: "«" "»"; font-weight: 600; }
+@media (max-width: 639px) { .panel .rub2__ops { grid-template-columns: 1fr; } }
+.pf__com--rub { gap: 0; padding: 4px 12px 10px; background: #fff; border: 1px solid var(--lb-linea); border-left: 4px solid var(--lb-azul); }
+.pf__crit { padding: 10px 0; border-bottom: 1px solid var(--lb-linea); }
+.pf__crit-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 600; color: var(--p-gris); }
+.pf__niv { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--lb-azul); white-space: nowrap; }
+.pf__pts { display: inline-flex; gap: 3px; } .pf__pts i { width: 10px; height: 10px; border: 2px solid var(--lb-azul); border-radius: 50%; } .pf__pts i.on { background: var(--lb-azul); }
+.pf__marca { margin-top: 12px; padding: 10px 12px; background: var(--p-claro); border-left: 4px solid var(--lb-amarillo); border-radius: 0 10px 10px 0; }
+.pf__marca q { display: block; font-size: 17px; font-weight: 600; quotes: "«" "»"; overflow-wrap: anywhere; } .pf__marca span { font-size: 14px; color: var(--p-gris); }
+.pf__paso { margin-top: 12px; padding: 12px 14px; background: var(--lb-azul-suave); border-left: 4px solid var(--lb-azul); border-radius: 0 10px 10px 0; }
+.pf__paso b, .pf__msj b { display: block; font-size: 14px; } .pf__paso b { color: var(--lb-azul-dk); } .pf__paso p { font-size: 17px; font-weight: 600; }
+.pf__msj { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--lb-linea); border-radius: 10px; } .pf__msj b { color: var(--p-gris); } .pf__msj p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pf__total { margin-top: 12px; font-size: 14px; color: var(--p-gris); text-align: right; }
 @media (max-width: 520px) { .panel .rub__fila { grid-template-columns: repeat(3, auto); } .panel .rub__crit { grid-column: 1 / -1; } }
 
 /* ===================== Cargando (Arley, 20-dic-2026) =====================

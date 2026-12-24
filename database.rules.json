@@ -260,9 +260,22 @@
                 ".validate": "($k === 'fluidez' || $k === 'gram' || $k === 'pron') && (newData.val() === 1 || newData.val() === 2 || newData.val() === 3)"
               }
             },
+            "m": {
+              "$k": {
+                ".validate": "($k === 'enc' || $k === 'her' || $k === 'ent' || $k === 'imp') && (newData.val() === 1 || newData.val() === 2 || newData.val() === 3)"
+              }
+            },
             "$other": {
               ".validate": false
             }
+          },
+          "frases": {
+            "$i": {
+              ".validate": "($i === '0' || $i === '1') && newData.isString() && newData.val().length > 0 && newData.val().length <= 400"
+            }
+          },
+          "paso": {
+            ".validate": "newData.isString() && newData.val().matches(/^[abcd]$/)"
           },
           "fecha": {
             ".validate": "newData.val() === now"

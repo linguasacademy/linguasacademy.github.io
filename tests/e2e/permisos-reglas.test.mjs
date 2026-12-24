@@ -141,6 +141,17 @@ test('Rúbrica (PED-08) · el profe dueño guarda criterios conocidos con nivel 
   assert.equal(escribe(`tareas/${COD}/comentario`, com({ x: { claro: 2 } }), DUENO), false, 'destreza inventada');
   assert.equal(escribe(`tareas/${COD}/comentario`, com({ e: { claro: 2 } }), OTRO), false, 'otro profe no califica');
   assert.equal(escribe(`tareas/${COD}/comentario`, com({ e: { claro: 2 } }), CUENTA), false, 'el estudiante no se califica');
+  /* rúbrica de la misión (24-dic-2026): cuatro criterios, hasta dos frases marcadas y un próximo paso */
+  const mis = { fecha: AHORA, rubrica: { m: { enc: 3, her: 2, ent: 3, imp: 1 } }, frases: { 0: 'Ayer llamo al hotel.' }, paso: 'a' };
+  assert.equal(escribe(`tareas/${COD}/comentario`, mis, DUENO), true, 'rúbrica de la misión con frase y paso');
+  assert.equal(escribe(`tareas/${COD}/comentario`, { fecha: AHORA, rubrica: { m: { enc: 3 } }, paso: 'c' }, DUENO), true, 'un solo criterio');
+  assert.equal(escribe(`tareas/${COD}/comentario`, { ...mis, rubrica: { m: { enc: 4 } } }, DUENO), false, 'nivel fuera de 1–3 en la misión');
+  assert.equal(escribe(`tareas/${COD}/comentario`, { ...mis, rubrica: { m: { claro: 2 } } }, DUENO), false, 'criterio que no es de la misión');
+  assert.equal(escribe(`tareas/${COD}/comentario`, { ...mis, paso: 'z' }, DUENO), false, 'paso inventado');
+  assert.equal(escribe(`tareas/${COD}/comentario`, { ...mis, frases: { 0: 'a', 1: 'b', 2: 'c' } }, DUENO), false, 'más de dos frases');
+  assert.equal(escribe(`tareas/${COD}/comentario`, { ...mis, frases: { 0: 'x'.repeat(401) } }, DUENO), false, 'frase demasiado larga');
+  assert.equal(escribe(`tareas/${COD}/comentario`, { ...mis, frases: { 0: 7 } }, DUENO), false, 'frase que no es texto');
+  assert.equal(escribe(`tareas/${COD}/comentario`, mis, CUENTA), false, 'el estudiante no se pone la rúbrica');
 });
 
 /* Auditoría 2 (sección 8): barrido. En CADA rama de la base que cuelga del uid de un profe, otro profe aprobado,

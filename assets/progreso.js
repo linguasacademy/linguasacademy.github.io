@@ -125,7 +125,7 @@
                      Una rúbrica parcial sigue siendo parcial: nunca consolida (segunda auditoría, AUD-02, 20-dic-2026).
      tarjetas: las del repaso de errores ({ tablero, n }), opcional (el profe no las tiene). */
   var ESTADOS = ['presentado', 'practicado', 'consolidacion', 'consolidado'];
-  var CRITERIOS = { e: ['claro', 'gram', 'voc'], o: ['fluidez', 'gram', 'pron'] };
+  var CRITERIOS = { e: ['claro', 'gram', 'voc'], o: ['fluidez', 'gram', 'pron'], m: ['enc', 'her', 'ent', 'imp'] };
   /* rúbrica completa y toda en 3: cada destreza valorada tiene sus tres criterios, y todos están en «Logrado» */
   function rubricaLograda(t) {
     var r = t && t.comentario && t.comentario.rubrica, hay = 0, ok = true;
