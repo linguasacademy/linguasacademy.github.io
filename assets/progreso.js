@@ -223,6 +223,7 @@
          experiencias, con ya y todavía no) → el día del trasteo (G13: el pretérito
          indefinido completo, regular e irregular, para contar un día) → juegos de antes (el segundo pasado, el
          imperfecto, para narrar) → se fue la luz (G15: los dos pasados juntos, la escena y lo que pasó)
+         → qué está pasando (estar + gerundio para contar lo que pasa ahora; la lectura usa los dos pasados)
          → todavía está disponible (G11: ser y estar completos al describir y vender algo usado; la lectura usa los pasados)
          → el año que viene (G16: el futuro, de «voy a viajar» a «viajaré», con «si + presente»)
          → cuál me llevo (G17: comparar y elegir, con el superlativo; la lectura usa el imperfecto)
@@ -256,7 +257,7 @@
   var ORDEN = [
     'a1-tienes-el-balde', 'a1-donde-esta-el-gato', 'a1-simon-dice',
     'a1-como-se-escribe', 'a1-el-o-la', 'a1-me-repite-el-numero', 'a1-es-tu-hermana', 'a1-este-o-ese', 'a1-que-necesito', 'a1-cuando-es-tu-cumpleanos', 'a1-en-el-cafe', 'a1-en-la-plaza', 'a1-donde-queda', 'a1-nos-vemos-el-sabado', 'a1-los-domingos-de-ciclovia', 'a1-el-paseo-de-olla', 'a1-en-el-hostal', 'a1-que-te-gusta-hacer', 'a1-el-turno-de-noche', 'a1-el-puente-festivo', 'a1-tengo-que-hacer-vueltas', 'a1-la-oficina-nueva', 'a1-cuida-mis-matas', 'a1-a-que-hora-abre',
-    'a2-en-el-medico', 'a2-me-encanta-esa-cancion', 'a2-este-bus-me-sirve', 'a2-me-lo-prestas', 'a2-has-acampado', 'a2-el-dia-del-trasteo', 'a2-los-juegos-de-antes', 'a2-se-fue-la-luz', 'a2-todavia-esta-disponible', 'a2-mis-propositos', 'a2-cual-me-llevo', 'a2-respira-y-no-corras', 'a2-hay-que-subir-despacio', 'a2-por-eso-llegue-tarde', 'a2-las-llaves-del-apartamento',
+    'a2-en-el-medico', 'a2-me-encanta-esa-cancion', 'a2-este-bus-me-sirve', 'a2-me-lo-prestas', 'a2-has-acampado', 'a2-el-dia-del-trasteo', 'a2-los-juegos-de-antes', 'a2-se-fue-la-luz', 'a2-que-esta-pasando', 'a2-todavia-esta-disponible', 'a2-mis-propositos', 'a2-cual-me-llevo', 'a2-respira-y-no-corras', 'a2-hay-que-subir-despacio', 'a2-por-eso-llegue-tarde', 'a2-las-llaves-del-apartamento',
     'b1-asi-se-prepara', 'b1-para-donde-va', 'b1-la-entrevista', 'b1-ojala-que-se-adapte', 'b1-ya-supiste', 'b1-el-que-busca-encuentra',
     'b2-se-estima-que', 'b2-redes-a-debate', 'b2-la-resena', 'b2-siempre-y-cuando', 'b2-fue-de-chiripa', 'b2-aunque-este-cerrada',
     'c1-una-lengua-muchas-voces', 'c1-queridas-familias', 'c1-presentar-un-proyecto', 'c1-estaba-perdida', 'c1-mediar-entre-vecinos', 'c1-si-no-es-mucha-molestia',
