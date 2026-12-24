@@ -214,6 +214,15 @@
         const ahora = Date.now();
         const nuevo = Object.assign({}, g && g.tablero === k ? g : previo || {}, { tablero: k, estado: 'asignada', origen: 'manual', t: ahora, actualizada: ahora });
         ponerPrep(uid, nuevo);
+        /* Arley, 24-dic: si la ficha no dice idioma o nivel, toma los del primer tablero que se le asigna (antes quedaba
+           «Sin indicar» y el filtro por nivel no la encontraba). Solo llena lo vacío; el profe lo cambia en «Editar». */
+        const c = P.CAT[k] || {}, falta = {};
+        if (!IDIOMAS.includes(a.idioma) && IDIOMAS.includes(c.idioma)) falta.idioma = c.idioma;
+        if (!NIVELES.includes(a.nivel) && NIVELES.includes(c.nivel)) falta.nivel = c.nivel;
+        if (Object.keys(falta).length) {
+          try { await E.actualizarAlumno(uid, falta); Object.assign(a, falta); }
+          catch (e) { console.warn(e); } /* la asignación ya quedó; idioma y nivel se pueden poner a mano */
+        }
         /* §7.2 (auditoría integral): si el profe cerró la ventana o se fue a otra parte mientras se guardaba, la respuesta
            tardía solo pone al día los datos de ESTE estudiante y avisa; nunca cambia la ficha ni la vista que tiene abierta */
         const seguia = dlg.open && location.hash === vista;

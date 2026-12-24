@@ -31,12 +31,12 @@ tamaño de las zonas táctiles, títulos y texto. No se usó ninguna cuenta ni e
 5. **Cabecera de «Preparar clase».** Decía «Español» aunque la ficha tuviera el idioma «Sin indicar». Ahora solo
    muestra el idioma que el profe indicó.
 6. **Lector de pantalla.** «1 veces» pasa a «1 vez» (y «once», «1 vez» en inglés y portugués).
+7. **Idioma y nivel desde el primer tablero** (Arley, 24-dic: «Vale, estoy de acuerdo»). Si la ficha está «Sin indicar»,
+   la primera asignación toma el idioma y el nivel del tablero; solo llena lo vacío y el profe los cambia en «Editar».
+   Prueba 26 de `aud6_navegador.py`.
 
 ## Observado y sin tocar (propuestas)
 
-- **Idioma y nivel «Sin indicar» tras asignar.** Al asignar un tablero A1 de español a un estudiante sin idioma ni
-  nivel, la ficha sigue en «Sin indicar» y la lista en «Sin nivel»: el filtro por nivel no lo encuentra. Propuesta: que
-  la primera asignación tome idioma y nivel del tablero, editables después.
 - **Filtros de la lista en celular.** «Todos los idiomas» y «Todos los niveles» se cortan a 390 px.
 - **Nombre del estudiante en la lista, en celular.** Su zona táctil mide 36 px de alto; lo cómodo son 44.
 - **Dos títulos vacíos** (`h3`) en Progreso, dentro de «Estadísticas detalladas».
