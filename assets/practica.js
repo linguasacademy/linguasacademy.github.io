@@ -167,6 +167,7 @@
 'grab.grabando': 'Grabación en curso…', 'grab.preparando': 'Estamos preparando tu audio…', 'grab.larga': 'La grabación quedó demasiado pesada para enviarla. Graba una más corta.', 'grab.error': 'No se pudo preparar la grabación. Graba otra vez.', 'ent.enviando': 'Estamos enviando tu actividad…', 'ent.enviando_audio': 'Estamos enviando tu grabación…', 'ent.lista_audio': 'Tu actividad y tu grabación se enviaron correctamente.', 'ent.parcial': 'Tu actividad se guardó, pero falta enviar el audio. Pulsa «Reintentar el audio».', 'ent.audio_grande': 'Tu actividad se guardó, pero la grabación es demasiado pesada. Graba una más corta y pulsa «Reintentar el audio».', 'ent.parcial_regraba': 'Tu actividad se guardó, pero tu grabación no llegó. Grábala otra vez y pulsa «Reintentar el audio».', 'ent.pend_t': 'Falta tu grabación', 'ent.reintentar_audio': 'Reintentar el audio', 'ent.audio_espera': 'Tu audio todavía se está grabando o preparando. Espera un momento o entrégala sin audio.', 'ent.sin_audio': 'Entregar sin audio',
 'fb.misma': 'Es la misma respuesta de antes. Cámbiala y vuelve a comprobar.', 'b.otra_vez': 'Intentar otra vez', 'casi.sin_pista': 'Mira otra vez la frase y prueba con otra respuesta.', 'repaso.ver_n': 'Mostrar la palabra de la frase {n}', 'grab.t': 'Graba tu voz para tu profe (opcional, máximo 1 minuto). Di tu texto en voz alta.', 'grab.empezar': 'Grabar', 'grab.parar': 'Parar', 'grab.otra': 'Grabar de nuevo', 'grab.lista': 'Audio listo: se envía con tu tarea.', 'grab.sin': 'Este navegador no deja grabar. Puedes entregar sin audio.', 'grab.permiso': 'Permite el micrófono para grabar.',
       'ent.nombre': 'Tu nombre', 'ent.nombre_falta': 'Escribe tu nombre para que tu profe sepa de quién es.',
+      'ent.donde': 'Tu profe la revisará. Leerás su corrección en «Mis tareas», entrando con Google por el enlace personal que te dio tu profe.',
       'ent.lista': 'Entregada.', 'ent.lista_el': 'Entregada el {f}. Si la repites, puedes volver a entregarla.',
       'ent.fallo': 'No se pudo entregar. Revisa tu conexión e inténtalo otra vez, o copia el resumen y envíaselo a tu profe.',
       'ent.cerrada': 'Esta tarea ya no recibe entregas. Copia el resumen y envíaselo a tu profe.',
@@ -252,6 +253,7 @@
 'grab.grabando': 'Recording…', 'grab.preparando': 'Getting your audio ready…', 'grab.larga': 'The recording is too large to send. Record a shorter one.', 'grab.error': "Couldn't prepare the recording. Record again.", 'ent.enviando': 'Sending your activity…', 'ent.enviando_audio': 'Sending your recording…', 'ent.lista_audio': 'Your activity and your recording were sent.', 'ent.parcial': "Your activity was saved, but the audio still hasn't been sent. Tap «Retry the audio».", 'ent.audio_grande': 'Your activity was saved, but the recording is too large. Record a shorter one and tap «Retry the audio».', 'ent.parcial_regraba': "Your activity was saved, but your recording didn't arrive. Record it again and tap «Retry the audio».", 'ent.pend_t': 'Your recording is missing', 'ent.reintentar_audio': 'Retry the audio', 'ent.audio_espera': 'Your audio is still recording or getting ready. Wait a moment or hand in without audio.', 'ent.sin_audio': 'Hand in without audio',
 'fb.misma': 'That is the same answer as before. Change it and check again.', 'b.otra_vez': 'Try again', 'casi.sin_pista': 'Look at the sentence again and try another answer.', 'repaso.ver_n': 'Show the word in sentence {n}', 'grab.t': 'Record your voice for your teacher (optional, 1 minute max). Say your text out loud.', 'grab.empezar': 'Record', 'grab.parar': 'Stop', 'grab.otra': 'Record again', 'grab.lista': 'Audio ready: it goes with your homework.', 'grab.sin': 'This browser can\'t record. You can hand in without audio.', 'grab.permiso': 'Allow the microphone to record.',
       'ent.nombre': 'Your name', 'ent.nombre_falta': 'Write your name so your teacher knows who it is from.',
+      'ent.donde': 'Your teacher will review it. You will read the correction in “My homework”, signing in with Google through the personal link your teacher gave you.',
       'ent.lista': 'Handed in.', 'ent.lista_el': 'Handed in on {f}. If you redo it, you can hand it in again.',
       'ent.fallo': "Couldn't hand it in. Check your connection and try again, or copy the summary and send it to your teacher.",
       'ent.cerrada': 'This homework no longer takes submissions. Copy the summary and send it to your teacher.',
@@ -337,6 +339,7 @@
 'grab.grabando': 'Gravando…', 'grab.preparando': 'Estamos preparando o seu áudio…', 'grab.larga': 'A gravação ficou grande demais para enviar. Grave uma mais curta.', 'grab.error': 'Não foi possível preparar a gravação. Grave de novo.', 'ent.enviando': 'Estamos enviando a sua atividade…', 'ent.enviando_audio': 'Estamos enviando a sua gravação…', 'ent.lista_audio': 'A sua atividade e a sua gravação foram enviadas.', 'ent.parcial': 'A sua atividade foi salva, mas falta enviar o áudio. Toque em «Tentar o áudio de novo».', 'ent.audio_grande': 'A sua atividade foi salva, mas a gravação é grande demais. Grave uma mais curta e toque em «Tentar o áudio de novo».', 'ent.parcial_regraba': 'A sua atividade foi salva, mas a sua gravação não chegou. Grave de novo e toque em «Tentar o áudio de novo».', 'ent.pend_t': 'Falta a sua gravação', 'ent.reintentar_audio': 'Tentar o áudio de novo', 'ent.audio_espera': 'O seu áudio ainda está gravando ou sendo preparado. Espere um momento ou entregue sem áudio.', 'ent.sin_audio': 'Entregar sem áudio',
 'fb.misma': 'É a mesma resposta de antes. Mude e verifique de novo.', 'b.otra_vez': 'Tentar de novo', 'casi.sin_pista': 'Olhe a frase de novo e tente outra resposta.', 'repaso.ver_n': 'Mostrar a palavra da frase {n}', 'grab.t': 'Grave sua voz para o seu professor (opcional, no máximo 1 minuto). Diga seu texto em voz alta.', 'grab.empezar': 'Gravar', 'grab.parar': 'Parar', 'grab.otra': 'Gravar de novo', 'grab.lista': 'Áudio pronto: vai com a sua tarefa.', 'grab.sin': 'Este navegador não deixa gravar. Você pode entregar sem áudio.', 'grab.permiso': 'Permita o microfone para gravar.',
       'ent.nombre': 'Seu nome', 'ent.nombre_falta': 'Escreva seu nome para seu professor saber de quem é.',
+      'ent.donde': 'Seu professor vai corrigir. Você lerá a correção em «Minhas tarefas», entrando com o Google pelo link pessoal que seu professor te deu.',
       'ent.lista': 'Entregue.', 'ent.lista_el': 'Entregue em {f}. Se refizer, pode entregar de novo.',
       'ent.fallo': 'Não foi possível entregar. Confira sua conexão e tente de novo, ou copie o resumo e envie ao seu professor.',
       'ent.cerrada': 'Esta tarefa não recebe mais entregas. Copie o resumo e envie ao seu professor.',
@@ -1470,6 +1473,8 @@
     });
     return f;
   }
+  /* «Entregada» y, enseguida, dónde leerá la corrección (Arley, 24-dic-2026): solo la lee con su cuenta unida por el enlace personal */
+  function entregadaTxt(k, o) { return t(k, o) + ' ' + t('ent.donde'); }
   function glosa(it) { var g = txt(it.g); return g ? h('p', { class: 'pr-glosa', text: g }) : null; }
   function botonPista(ctx) {
     var hint = txt(ctx.it && ctx.it.h);
@@ -2986,7 +2991,7 @@
       if (!d) { estado.textContent = t('ent.parcial_regraba'); return; }
       btn.disabled = true; estado.className = 'pr-enviado'; estado.textContent = t('ent.enviando_audio');
       subirPendiente(cod, parcial.uid, d).then(function () {
-        datos = null; btn.hidden = true; voz.caja.hidden = true; estado.textContent = t('ent.lista_audio'); anunciar(t('ent.lista_audio'));
+        datos = null; btn.hidden = true; voz.caja.hidden = true; estado.textContent = entregadaTxt('ent.lista_audio'); anunciar(t('ent.lista_audio'));
       }, function (e) {
         console.warn(e);
         if (e && e.message === 'audio-otra-cuenta') { btn.hidden = true; caja.remove(); return; }
@@ -3037,7 +3042,7 @@
       enviada = pendiente.datos;
       return subirPendiente(pendiente.cod, pendiente.uid, pendiente.datos).then(function () {
         pendiente = null; btnAudio.hidden = true;
-        marcar(true, t('ent.lista_audio')); anunciar(t('ent.lista_audio'));
+        marcar(true, entregadaTxt('ent.lista_audio')); anunciar(t('ent.lista_audio'));
       }, function (e) {
         console.warn(e);
         btnAudio.hidden = false;
@@ -3055,7 +3060,7 @@
     }
     SIN_ENVIAR.push(function () { return form.isConnected && (voz.ocupado() || !!(pendiente && (pendiente.datos || voz.audio())) || !!(voz.audio() && voz.audio() !== enviada)); });
     if (pendiente) marcar(false, t(pendiente.datos ? 'ent.parcial' : 'ent.parcial_regraba'));
-    else if (previa) marcar(true, t('ent.lista_el', { f: fechaCorta(previa) }));
+    else if (previa) marcar(true, entregadaTxt('ent.lista_el', { f: fechaCorta(previa) }));
     var enviando = false;
     var form = h('form', { class: 'pr-entrega', novalidate: true, onsubmit: function (ev) {
       ev.preventDefault();
@@ -3082,7 +3087,7 @@
         rotulo('ent.otra_vez');
         if (datosAudio && W.LA_TAREAS.audio) { pendiente = { cod: cod, uid: uid, datos: datosAudio }; ocupar(false); return subirAudio(); }
         enviada = voz.audio();
-        marcar(true, t('ent.lista')); anunciar(t('ent.lista'));
+        marcar(true, entregadaTxt('ent.lista')); anunciar(t('ent.lista'));
       }, function (err) {
         var cerrada = W.LA_FB && W.LA_FB.denegado && W.LA_FB.denegado(err);
         marcar(false, t(cerrada ? 'ent.cerrada' : 'ent.fallo'));
