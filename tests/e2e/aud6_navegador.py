@@ -62,7 +62,8 @@ def semilla(base):
                    "profe2": {"nombre": "Bea", "correo": "bea@ejemplo.co", "estado": "aprobado"}},
         "alumnos": {"profe1": {
             "est1": {"nombre": "Valentina Ríos", "unido": 1764000000000, "idioma": "es", "nivel": "A2"},
-            "est3": {"nombre": "Ángela", "unido": 1764000000002, "idioma": "es", "nivel": "A1"}},
+            "est3": {"nombre": "Ángela", "unido": 1764000000002, "idioma": "es", "nivel": "A1"},
+            "est5": {"nombre": "Sin Datos", "unido": 1764000000005}},
             "profe2": {"est9": {"nombre": "Laura", "unido": 1764000000009, "idioma": "es", "nivel": "A1"}}},
         # Valentina dejó «En el médico» a medias (clase pendiente)
         "avance": {"profe1": {"est1": {"a2-en-el-medico": {"titulo": "En el médico", "t": 1796000000000, "paso": 5, "de": 9}}}},
@@ -428,6 +429,20 @@ def main():
             expect(page.locator("#p-tareas")).to_be_visible()
             assert prep(base, "est3") is None or prep(base, "est3").get("tablero") == k3, "cerrar la ventana no asigna nada"
             ok("25", "Cambiar de sección con «Preparar clase» abierta cierra la ventana sin guardar")
+
+            # 26 · La ficha sin idioma ni nivel toma los del primer tablero asignado; lo que el profe ya indicó no se toca
+            abrir_ficha(page, base, "est5")
+            page.locator('[data-fi-principal="preparar"]').click()
+            b1 = [t for t in todos if t["nivel"] == "B1"][0]["k"]
+            asignar_en(selector(page), b1)
+            esperar_prep(page, base, "est5", b1)
+            page.wait_for_function("() => !document.querySelector('dialog[open]')")
+            f5 = arbol(base, "alumnos/profe1/est5")
+            assert f5.get("idioma") == "es" and f5.get("nivel") == "B1", f5
+            expect(page.locator(".fi__cab")).to_contain_text("B1")
+            f3 = arbol(base, "alumnos/profe1/est3")
+            assert f3.get("nivel") == "A1", f3
+            ok("26", "Primera asignación a una ficha «Sin indicar»: toma idioma y nivel del tablero")
             ctx.close()
             assert not errores, errores
             browser.close()
