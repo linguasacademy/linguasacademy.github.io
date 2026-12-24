@@ -45,6 +45,8 @@ Se enseña español latinoamericano con base colombiana (tú, ustedes, carro, ce
    - **Producto final:** qué evidencia deja el estudiante (lo que dice o escribe en la tarea final y en la misión).
    - **Criterio de logro:** qué debe demostrar para dar el objetivo por alcanzado.
    - **Práctica:** qué recupera y en qué contexto nuevo.
+   - **Estructura** (una de las ocho del §4) y por qué le conviene a este tema.
+   - **Retoma:** qué gramática y qué vocabulario de tableros anteriores vuelven a hacer falta, y en qué actividad.
    - Secuencia de las actividades con su momento y su estructura, juego, fotos y fuentes.
    Avanza con la opción recomendada mientras Arley responde. Carga solo las skills que vayas a usar.
 3. **Encuesta a Arley** (tarjeta de decisión, 2–4 opciones, una recomendada, con consecuencia en una línea) cuando: el tablero repetiría herramienta, tema, mecánica, juego o secuencia ya vistos con ese estudiante; dudas entre dos o más herramientas, o el tema no está claro; el estudiante es nuevo y no hay expediente, o ya tiene todas las herramientas de su nivel; el mapa no cubre lo que pide o choca con el expediente. Se pregunta una vez y lo que elija se anota en el expediente.
@@ -62,7 +64,7 @@ Se enseña español latinoamericano con base colombiana (tú, ustedes, carro, ce
   | Momento | Qué pasa | Dónde |
   |---|---|---|
   | Activación | Recupera lo que sabe y despierta curiosidad | Introducción |
-  | Descubrimiento | Observa la MUESTRA en situación y dice qué nota, antes de la regla | Actividad 1 |
+  | Descubrimiento | Observa la MUESTRA en situación y dice qué nota, antes de la regla | Donde lo pida la estructura (§4) |
   | Comprensión | Interpreta un texto oral, escrito o visual | Lectura o escucha |
   | Sistematización | ENTIENDE: regla breve, porqué, ejemplos y contraste | Gramática |
   | Práctica guiada | RECONOCE y MANIPULA con apoyo | Ejercicios |
@@ -73,13 +75,15 @@ Se enseña español latinoamericano con base colombiana (tú, ustedes, carro, ce
   | Misión | Demuestra el objetivo | Tarea |
 
 - **Nivel: sube la lengua y también la operación mental.** A1: reconocer, identificar, nombrar, preguntar y responder. A2: describir, comparar, narrar y resolver situaciones cotidianas. B1: explicar, justificar, relacionar y opinar. B2: argumentar, negociar, contrastar y defender una posición. C1: interpretar, reformular, mediar y matizar. C2: inferir, evaluar críticamente, interpretar ambigüedades y dominar recursos de estilo. Un nivel alto no es un ejercicio con palabras más difíciles o un texto más largo. En B2+ entran literatura, filosofía, arte, tecnología, sociedad, ciencia y problemas actuales.
-- **Vocabulario.** Ninguna palabra sin enseñar, y **todo el vocabulario nuevo se presenta al principio** (introducción, con foto y glosa), nunca por primera vez en una actividad posterior. Vocabulario y expresiones se investigan para cada nivel (Plan curricular del Cervantes y fuentes reales). Léxico: A1 ~500 · A2 ~1.000 · B1 ~2.000 · B2 ~3.500 · C1+ 5.000+. Recicla 2–3 bloques y cambia la familia de tema.
+- **Vocabulario.** Ninguna palabra sin enseñar, y **todo el vocabulario nuevo se presenta al principio o justo después del detonante** (con foto y glosa), nunca por primera vez en una actividad posterior. Vocabulario y expresiones se investigan para cada nivel (Plan curricular del Cervantes y fuentes reales). Léxico: A1 ~500 · A2 ~1.000 · B1 ~2.000 · B2 ~3.500 · C1+ 5.000+. Recicla 2–3 bloques y cambia la familia de tema.
 - **Autenticidad y rigor.** Situaciones auténticas, con referencias colombianas y latinoamericanas, sin estereotipos. Solo español real y con sentido para un nativo (base colombiana): nada de calcos; si dudas de una expresión, no la pongas. Se distinguen los registros formal e informal, y desde B1 se reconoce la diversidad del mundo hispanohablante (otras variantes se aprenden a entender, no se exigen). Todo dato histórico, científico o cultural se verifica. Las fuentes se registran (`fuentes` en el catálogo) y un texto auténtico adaptado se marca como adaptado, con la fuente visible.
 - **Sin patrones en las respuestas:** la correcta no queda siempre en el mismo sitio ni alterna, ni es la más larga o completa; los distractores son verosímiles y de largo y detalle parecidos. `herramientas/patrones.py` lo revisa al publicar.
 - **Respuestas abiertas:** se aceptan las variantes igual de válidas (otra forma correcta, con o sin sujeto, sinónimos del nivel); nunca una única formulación rígida. La escritura libre no se corrige por máquina: lleva lista de comprobación y la valora el profe.
 - **Ítems por ejercicio:** A1 6–8 · A2 8–10 · B1–B2 8–12 · C1–C2 6–10. Ninguna pestaña sin algo que hacer, con retroalimentación inmediata.
 - **Gramática explicada y breve:** regla, porqué y ejemplos en contexto, sin explicaciones largas.
 - **Contraste según la lengua del selector**, adaptado y no traducido. Con brasileños, siempre una pestaña de contraste. Se retoma un error pendiente.
+- **Adquirir es volver a encontrar.** Cada tablero hace necesarias, dentro de una actividad con sentido, formas y palabras de tableros anteriores. Desde B1, al menos un contraste corrige un error de A1 o A2 que sigue vivo en el nivel (ser y estar, hay y está, género, pasados).
+- **Hablar sin miedo.** Primero un intento propio que no se corrige; después el apoyo; después otra vez la misma tarea, para que el estudiante note su avance. Siempre hay una ayuda que se abre solo si se necesita.
 - **Al menos dos escrituras:** una controlada (autocorregida por color, avisa la tilde) y otra con ruta o libre (con contador). Extensión: A1 1–3 frases · A2 3–5 · B1 60–100 palabras · B2 100–150 · C1–C2 150–220.
 - **Se habla en cada actividad.** Rutas visibles en A1, tras «¿Necesitas ayuda?» en A2–B1, y en B2+ solo en la tarea final.
 - **Error.**
@@ -88,8 +92,22 @@ Se enseña español latinoamericano con base colombiana (tú, ustedes, carro, ce
   - *En la práctica:* §8.
 
 ## 4. Estructura (tableros largos y cada actividad distinta)
-- **Introducción:** las palabras clave con foto y glosa; la lámina «Palabras nuevas» lleva una foto real del tema a la izquierda. Activa lo que ya sabe.
-- **Contenido:** la actividad 1 es la MUESTRA; luego las actividades recorren los momentos (§3) hasta la tarea final sobre su vida. Incluye contraste, escritura, lectura o escucha y juego.
+- **Ocho estructuras.** Cada tablero sigue una, declarada en la ficha previa. Cambia el orden y lo que pone en marcha la clase; el diseño (§7) no cambia.
+
+  | Estructura | Cómo empieza | Qué la mueve | Le conviene a |
+  |---|---|---|---|
+  | Vocabulario primero | Las palabras con foto y glosa | Nombrar y combinar antes de hablar | A1 y temas con mucho léxico nuevo |
+  | Imagen detonante | Una foto que se cuenta con lo que ya se sabe | Primer intento, apoyo, segundo intento, sin la foto | Describir, contar lo que pasa, suponer |
+  | Historia en tres vueltas | Un relato que se interrumpe | Predecir, comprobar, contar el final | Pasados, lectura, escucha |
+  | Información repartida | Cada persona sabe la mitad | Preguntar para completar | Preguntas, datos, comparaciones |
+  | Juego de rol con giro | Una situación con papeles | Un imprevisto obliga a reaccionar | Trámites, compras, quejas |
+  | Dilema o debate | Un caso sin respuesta única | Tomar posición y responder a la contraria | B1 en adelante |
+  | Presentación del estudiante | El estudiante prepara y enseña algo suyo | El profe pregunta como público | Expresión oral sostenida |
+  | Escape room | Un lugar cerrado y una pista | Cada cerradura se abre entendiendo la lengua | Repasar varias formas a la vez |
+
+  Ninguna estructura se repite en dos tableros seguidos del mismo nivel ni pasa de un tercio de los tableros del nivel. La introducción, la MUESTRA y la gramática van donde las pida la estructura; el resumen y la misión cierran siempre.
+- **Introducción:** según la estructura, el detonante o las palabras clave con foto y glosa; la lámina «Palabras nuevas» lleva una foto real del tema a la izquierda. Activa lo que ya sabe.
+- **Contenido:** la MUESTRA va en la actividad 1 o, si la estructura empieza con un intento propio, justo después de él; las actividades recorren los momentos (§3) hasta la tarea final sobre su vida. Incluye contraste, escritura, lectura o escucha y juego.
 - **Resumen:** primero **recuperar de memoria** y usar la herramienta sin ayuda (decir o escribir algo). Después, la lámina **«Para recordar»**: la síntesis de lo esencial, corta y para consultar, con lo que corresponda de esta lista: expresiones fundamentales, estructura gramatical, ejemplos en contexto, errores frecuentes, diferencias culturales, falsos amigos y la nota de contraste para quien habla inglés o portugués. Las explicaciones cambian con el selector ES/EN/PT; los ejemplos se quedan en la lengua meta. Va después de la recuperación para no regalar las respuestas.
 - **Tarea:** la misión y la práctica (§8).
 - **Actividades por nivel:** A1 8–10 · A2 8–10 · B1–B2 7–9 · C1–C2 5–7, de 2–3 pestañas cada una. Niños: ~6–8 pestañas (§9).
@@ -123,7 +141,7 @@ Se enseña español latinoamericano con base colombiana (tú, ustedes, carro, ce
 - **Misión:** un solo encargo, corto, que comprueba el objetivo. Lleva un **contexto**, un **destinatario**, una **necesidad comunicativa**, una **producción concreta** (audio o mensaje), un **imprevisto** que obliga a ir más allá del modelo y sus **criterios de logro** como lista de comprobación de 3–4 puntos. Ejemplo A2: «Llegas al hotel y tu reserva tiene la fecha equivocada. Explica qué pasó, da los datos de tu reserva, pide una solución y responde a la alternativa que te ofrecen». Termina con el botón lima a la práctica. El imprevisto que necesita un interlocutor se juega antes, en la tarea final de la clase, con el profe.
 - **Práctica** (`practica/datos/<nombre>.js`, obligatoria, en `estudiantes.html?t=<nombre>`), ligada al objetivo del tablero y nunca una copia suya:
   - Recupera lo estudiado con **ejemplos distintos** de los de la clase y en un **contexto nuevo**, de menor a mayor dificultad, y corresponde a la destreza dominante (si es comprensión oral, se escucha).
-  - Cuatro ejercicios al nivel del estudiante, con uno o dos de pantalla completa (sopa, crucigrama, clasifica o video), sin repetir la combinación anterior. Termina en transforma + reto; el reto es la **producción individual** y usa la herramienta sin ayuda.
+  - Cuatro ejercicios al nivel del estudiante, con uno o dos de pantalla completa (sopa, crucigrama, clasifica o video), sin repetir la combinación anterior. El último ejercicio varía de una práctica a otra (transforma, diálogo seguido, completa, ordena) y prepara el reto; el reto es la **producción individual** y usa la herramienta sin ayuda.
   - **Retroalimentación explicativa:** cada ítem lleva su pista y una explicación breve del porqué, con la misma escalera del §3 (pista, explicación, modelo). Aparecen flotando sobre la barra de abajo; nada se mueve.
   - Guarda el progreso, se puede retomar donde quedó y la entrega llega al panel del profe como evidencia.
   - Video de ~2 minutos, con preguntas sacadas solo de la transcripción real. Tarjetas de repaso solo si hay vocabulario nuevo. Letra fija de `practica.css`.
@@ -164,11 +182,11 @@ Antes de publicar, puntúa el tablero y escribe el total en el mensaje de entreg
 | Práctica autónoma y evaluación | 10 |
 | **Total** | **100** |
 
-95–100: se publica. 90–94: ajustes menores y se vuelve a puntuar. 80–89: revisión. Menos de 80: rediseño. **Con cualquier puntuación, no se publica** un tablero con errores lingüísticos graves, actividades que no se pueden resolver, fallos críticos de sincronización o pérdida de información.
+95–100: se publica. 90–94: ajustes menores y se vuelve a puntuar. 80–89: revisión. Menos de 80: rediseño. **Con cualquier puntuación, no se publica** un tablero con errores lingüísticos graves, actividades que no se pueden resolver, fallos críticos de sincronización o pérdida de información. Tampoco se publica si repite la estructura del tablero anterior de su nivel sin una razón escrita en la ficha.
 
 ## 12. Publicar
 1. Archivo `<nivel>-<tema>.html`, con `noindex` y `vivo.js` antes del script.
-2. Regístralo en `assets/catalogo.js` con nivel y destreza (`habilidad`); la herramienta (código y nombre) va en la línea de tema. Añade, solo para el profe: `objetivo` (el «al terminar puede…» y su criterio de logro), `paraProfe` (notas breves) y `fuentes` (lecturas, noticias, audios y videos con url y fecha). Se ven en el catálogo, en «Para preparar la clase», nunca en el tablero.
+2. Regístralo en `assets/catalogo.js` con nivel y destreza (`habilidad`); la herramienta (código y nombre) va en la línea de tema. Añade, solo para el profe: `objetivo` (el «al terminar puede…» y su criterio de logro), `paraProfe` (notas breves) y `fuentes` (lecturas, noticias, audios y videos con url y fecha). La estructura y lo que retoma se escriben al comienzo de `paraProfe`: «Estructura: … Retoma: …». Se ven en el catálogo, en «Para preparar la clase», nunca en el tablero.
 3. Crea la práctica.
 4. Push a `main`. Si corriges un tablero publicado, usa su misma clave.
 5. En el chat, pocas líneas: enlace, herramienta y cómo se entrena, lo que estrena, la puntuación de la rúbrica y una propuesta.
