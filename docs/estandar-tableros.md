@@ -64,7 +64,7 @@ Se enseña español latinoamericano con base colombiana (tú, ustedes, carro, ce
   | Momento | Qué pasa | Dónde |
   |---|---|---|
   | Activación | Recupera lo que sabe y despierta curiosidad | Introducción |
-  | Descubrimiento | Observa la MUESTRA en situación y dice qué nota, antes de la regla | Donde lo pida la estructura (§4) |
+  | Descubrimiento | Observa la MUESTRA en situación y dice qué nota, antes de la regla | Actividad 1 |
   | Comprensión | Interpreta un texto oral, escrito o visual | Lectura o escucha |
   | Sistematización | ENTIENDE: regla breve, porqué, ejemplos y contraste | Gramática |
   | Práctica guiada | RECONOCE y MANIPULA con apoyo | Ejercicios |
@@ -75,7 +75,7 @@ Se enseña español latinoamericano con base colombiana (tú, ustedes, carro, ce
   | Misión | Demuestra el objetivo | Tarea |
 
 - **Nivel: sube la lengua y también la operación mental.** A1: reconocer, identificar, nombrar, preguntar y responder. A2: describir, comparar, narrar y resolver situaciones cotidianas. B1: explicar, justificar, relacionar y opinar. B2: argumentar, negociar, contrastar y defender una posición. C1: interpretar, reformular, mediar y matizar. C2: inferir, evaluar críticamente, interpretar ambigüedades y dominar recursos de estilo. Un nivel alto no es un ejercicio con palabras más difíciles o un texto más largo. En B2+ entran literatura, filosofía, arte, tecnología, sociedad, ciencia y problemas actuales.
-- **Vocabulario.** Ninguna palabra sin enseñar, y **todo el vocabulario nuevo se presenta al principio o justo después del detonante** (con foto y glosa), nunca por primera vez en una actividad posterior. Vocabulario y expresiones se investigan para cada nivel (Plan curricular del Cervantes y fuentes reales). Léxico: A1 ~500 · A2 ~1.000 · B1 ~2.000 · B2 ~3.500 · C1+ 5.000+. Recicla 2–3 bloques y cambia la familia de tema.
+- **Vocabulario.** Ninguna palabra sin enseñar, y **todo el vocabulario nuevo se presenta al principio** (introducción, con foto y glosa), nunca por primera vez en una actividad posterior, sea cual sea la estructura (§4). Vocabulario y expresiones se investigan para cada nivel (Plan curricular del Cervantes y fuentes reales). Léxico: A1 ~500 · A2 ~1.000 · B1 ~2.000 · B2 ~3.500 · C1+ 5.000+. Recicla 2–3 bloques y cambia la familia de tema.
 - **Autenticidad y rigor.** Situaciones auténticas, con referencias colombianas y latinoamericanas, sin estereotipos. Solo español real y con sentido para un nativo (base colombiana): nada de calcos; si dudas de una expresión, no la pongas. Se distinguen los registros formal e informal, y desde B1 se reconoce la diversidad del mundo hispanohablante (otras variantes se aprenden a entender, no se exigen). Todo dato histórico, científico o cultural se verifica. Las fuentes se registran (`fuentes` en el catálogo) y un texto auténtico adaptado se marca como adaptado, con la fuente visible.
 - **Sin patrones en las respuestas:** la correcta no queda siempre en el mismo sitio ni alterna, ni es la más larga o completa; los distractores son verosímiles y de largo y detalle parecidos. `herramientas/patrones.py` lo revisa al publicar.
 - **Respuestas abiertas:** se aceptan las variantes igual de válidas (otra forma correcta, con o sin sujeto, sinónimos del nivel); nunca una única formulación rígida. La escritura libre no se corrige por máquina: lleva lista de comprobación y la valora el profe.
@@ -83,7 +83,7 @@ Se enseña español latinoamericano con base colombiana (tú, ustedes, carro, ce
 - **Gramática explicada y breve:** regla, porqué y ejemplos en contexto, sin explicaciones largas.
 - **Contraste según la lengua del selector**, adaptado y no traducido. Con brasileños, siempre una pestaña de contraste. Se retoma un error pendiente.
 - **Adquirir es volver a encontrar.** Cada tablero hace necesarias, dentro de una actividad con sentido, formas y palabras de tableros anteriores. Desde B1, al menos un contraste corrige un error de A1 o A2 que sigue vivo en el nivel (ser y estar, hay y está, género, pasados).
-- **Hablar sin miedo.** Primero un intento propio que no se corrige; después el apoyo; después otra vez la misma tarea, para que el estudiante note su avance. Siempre hay una ayuda que se abre solo si se necesita.
+- **Hablar sin miedo.** Con las palabras nuevas ya presentadas, primero un intento propio que no se corrige; después el apoyo; después otra vez la misma tarea, para que el estudiante note su avance. Siempre hay una ayuda que se abre solo si se necesita.
 - **Al menos dos escrituras:** una controlada (autocorregida por color, avisa la tilde) y otra con ruta o libre (con contador). Extensión: A1 1–3 frases · A2 3–5 · B1 60–100 palabras · B2 100–150 · C1–C2 150–220.
 - **Se habla en cada actividad.** Rutas visibles en A1, tras «¿Necesitas ayuda?» en A2–B1, y en B2+ solo en la tarea final.
 - **Error.**
@@ -92,12 +92,12 @@ Se enseña español latinoamericano con base colombiana (tú, ustedes, carro, ce
   - *En la práctica:* §8.
 
 ## 4. Estructura (tableros largos y cada actividad distinta)
-- **Ocho estructuras.** Cada tablero sigue una, declarada en la ficha previa. Cambia el orden y lo que pone en marcha la clase; el diseño (§7) no cambia.
+- **Ocho estructuras.** Cada tablero sigue una, declarada en la ficha previa. Cambia lo que pone en marcha la clase y el orden de las actividades que siguen a la MUESTRA; el diseño (§7) no cambia. En todas, la introducción presenta primero el vocabulario nuevo y la actividad 1 es la MUESTRA.
 
   | Estructura | Cómo empieza | Qué la mueve | Le conviene a |
   |---|---|---|---|
   | Vocabulario primero | Las palabras con foto y glosa | Nombrar y combinar antes de hablar | A1 y temas con mucho léxico nuevo |
-  | Imagen detonante | Una foto que se cuenta con lo que ya se sabe | Primer intento, apoyo, segundo intento, sin la foto | Describir, contar lo que pasa, suponer |
+  | Imagen detonante | Tras las palabras nuevas, una foto que se cuenta con lo que ya se sabe (primer intento, en la introducción) | Primer intento, apoyo, segundo intento, sin la foto | Describir, contar lo que pasa, suponer |
   | Historia en tres vueltas | Un relato que se interrumpe | Predecir, comprobar, contar el final | Pasados, lectura, escucha |
   | Información repartida | Cada persona sabe la mitad | Preguntar para completar | Preguntas, datos, comparaciones |
   | Juego de rol con giro | Una situación con papeles | Un imprevisto obliga a reaccionar | Trámites, compras, quejas |
@@ -105,9 +105,9 @@ Se enseña español latinoamericano con base colombiana (tú, ustedes, carro, ce
   | Presentación del estudiante | El estudiante prepara y enseña algo suyo | El profe pregunta como público | Expresión oral sostenida |
   | Escape room | Un lugar cerrado y una pista | Cada cerradura se abre entendiendo la lengua | Repasar varias formas a la vez |
 
-  Ninguna estructura se repite en dos tableros seguidos del mismo nivel ni pasa de un tercio de los tableros del nivel. La introducción, la MUESTRA y la gramática van donde las pida la estructura; el resumen y la misión cierran siempre.
-- **Introducción:** según la estructura, el detonante o las palabras clave con foto y glosa; la lámina «Palabras nuevas» lleva una foto real del tema a la izquierda. Activa lo que ya sabe.
-- **Contenido:** la MUESTRA va en la actividad 1 o, si la estructura empieza con un intento propio, justo después de él; las actividades recorren los momentos (§3) hasta la tarea final sobre su vida. Incluye contraste, escritura, lectura o escucha y juego.
+  Ninguna estructura se repite en dos tableros seguidos del mismo nivel ni pasa de un tercio de los tableros del nivel. La introducción abre siempre y la MUESTRA es siempre la actividad 1; la gramática va donde la pida la estructura; el resumen y la misión cierran siempre. Cuando la estructura arranca con un detonante o un intento propio (imagen detonante, historia, dilema, presentación), ese arranque va en la introducción, después de las palabras nuevas, como activación.
+- **Introducción:** las palabras clave con foto y glosa; la lámina «Palabras nuevas» lleva una foto real del tema a la izquierda. Después, si la estructura lo pide, el detonante o el primer intento. Activa lo que ya sabe.
+- **Contenido:** la actividad 1 es la MUESTRA; luego las actividades recorren los momentos (§3) hasta la tarea final sobre su vida. Incluye contraste, escritura, lectura o escucha y juego.
 - **Resumen:** primero **recuperar de memoria** y usar la herramienta sin ayuda (decir o escribir algo). Después, la lámina **«Para recordar»**: la síntesis de lo esencial, corta y para consultar, con lo que corresponda de esta lista: expresiones fundamentales, estructura gramatical, ejemplos en contexto, errores frecuentes, diferencias culturales, falsos amigos y la nota de contraste para quien habla inglés o portugués. Las explicaciones cambian con el selector ES/EN/PT; los ejemplos se quedan en la lengua meta. Va después de la recuperación para no regalar las respuestas.
 - **Tarea:** la misión y la práctica (§8).
 - **Actividades por nivel:** A1 8–10 · A2 8–10 · B1–B2 7–9 · C1–C2 5–7, de 2–3 pestañas cada una. Niños: ~6–8 pestañas (§9).

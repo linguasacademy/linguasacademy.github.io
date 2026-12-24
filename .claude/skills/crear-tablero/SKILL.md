@@ -32,6 +32,7 @@ No construyas nada antes. Con la elección hecha, muestra la ficha previa (§2 d
 ## 4. Crea uno solo, con su práctica
 - El original va en `originales/<nombre>.html`: esa carpeta no entra en git. **Nunca pongas un original sin cifrar en el repositorio.**
 - Usa `assets/libro.css` y `assets/libro.js` sin cambiarlos. El diseño no se toca.
+- En cualquier estructura, la introducción presenta primero todo el vocabulario nuevo (con foto y glosa) y la actividad 1 es la MUESTRA. El detonante o el primer intento van en la introducción, después de las palabras.
 - Todo dato de la lectura tiene una fuente que abriste. Si solo viste un extracto, dilo al entregar.
 - Antes de elegir los ejercicios de la práctica, mira en `practica/datos/` la combinación de las últimas del nivel y no la repitas.
 - La práctica se prepara también en `originales/`; pasa a `practica/datos/` al publicar, porque sin su línea en el catálogo `verificar.py` falla.
