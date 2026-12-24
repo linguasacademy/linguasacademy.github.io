@@ -1,6 +1,6 @@
 # Hallazgos para diseñar tableros
 
-Revisión del 24 de diciembre de 2026. Cada hallazgo tiene un número (H1, H2…) que se cita al proponer un tablero.
+Revisión del 24 de diciembre de 2026. Cada hallazgo tiene un número (H1, H2…) que usa `propuestas.md`; es de uso interno, al profe se le explica la idea.
 
 **Qué tan firme es esto.** De los estudios se leyeron los resúmenes, no los artículos completos. Casi todos son de inglés, en grupo y con universitarios o escolares; no apareció ninguno sobre clases individuales de español en línea. Lo que dice «Para el tablero» es una aplicación nuestra, no un resultado de los estudios. De los libros se toman técnicas, nunca textos ni ejercicios.
 

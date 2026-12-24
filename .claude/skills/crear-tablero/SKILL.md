@@ -12,7 +12,7 @@ description: Úsala siempre que el profe pida un tablero nuevo, ideas o alternat
 - `docs/estandar-tableros.md`: léelo completo antes de construir.
 
 ## 1. Mira lo que ya existe
-En `assets/catalogo.js`, para el nivel pedido y el anterior: temas, gramática, destreza y estructura (al comienzo de `paraProfe`; los tableros antiguos no la declaran). En `practica/datos/`, la combinación de ejercicios de las últimas prácticas del nivel. Ningún tema ni foto se repite.
+En `assets/catalogo.js`, para el nivel pedido y el anterior: temas, gramática, destreza y estructura (al comienzo de `paraProfe`; los tableros antiguos no la declaran). El último publicado del nivel se ve con `git log --format=%ad -- <archivo>.html`. Ningún tema ni foto se repite.
 
 ## 2. Sugiere más de lo que pidieron
 Si piden 1, sugiere 5; si piden 5, sugiere 8.
@@ -22,17 +22,18 @@ Si piden 1, sugiere 5; si piden 5, sugiere 8.
 3. Que varíen tema, destreza y estructura: al menos cuatro estructuras distintas entre cinco sugerencias, sin repetir la del último tablero del nivel.
 4. Mezcla formas cuando la situación lo pida de verdad (ser y estar, pasados, presente y estar + gerundio). Desde B1, cada una obliga a usar algo de A1 o A2.
 
-Preséntalas numeradas en una tabla: título y situación, lengua nueva, qué retoma y de qué tablero, estructura, y **por qué**: el hallazgo en palabras sencillas, con su fuente y sin exagerarlo. Al profe no le digas «H5»: explícale la idea. Recomienda una y di la razón. Termina preguntando cuál construir y recordando que puede combinar o cambiar.
+Preséntalas numeradas en una tabla de cuatro columnas cortas, que se lea en el celular: título y situación, lengua nueva, qué retoma y de qué tablero, estructura. Debajo, una línea por idea con el **por qué**: el hallazgo en palabras sencillas, con su fuente y sin exagerarlo. Avisa una sola vez si alguna lengua nueva está por confirmar en el Plan curricular. Al profe no le digas «H5»: explícale la idea. Recomienda una y di la razón. Termina preguntando cuál construir y recordando que puede combinar o cambiar.
 
 No inventes fuentes ni códigos del mapa de habilidades: si no lo tienes, dilo.
 
 ## 3. El profe escoge
-No construyas nada antes. Con la elección hecha, muestra la ficha previa (§2 del estándar) y pide el visto bueno.
+No construyas nada antes. Con la elección hecha, muestra la ficha previa (§2 del estándar) y espera el visto bueno: aquí manda esta guía, aunque el estándar diga que avances mientras el profe responde. Si falta el mapa de habilidades, deja el código como «sin código».
 
 ## 4. Crea uno solo, con su práctica
 - El original va en `originales/<nombre>.html`: esa carpeta no entra en git. **Nunca pongas un original sin cifrar en el repositorio.**
 - Usa `assets/libro.css` y `assets/libro.js` sin cambiarlos. El diseño no se toca.
 - Todo dato de la lectura tiene una fuente que abriste. Si solo viste un extracto, dilo al entregar.
+- Antes de elegir los ejercicios de la práctica, mira en `practica/datos/` la combinación de las últimas del nivel y no la repitas.
 - La práctica se prepara también en `originales/`; pasa a `practica/datos/` al publicar, porque sin su línea en el catálogo `verificar.py` falla.
 
 ## 5. Pruébalo de verdad

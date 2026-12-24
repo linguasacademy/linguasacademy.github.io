@@ -21,7 +21,7 @@ Origen: ★ sale de un hueco encontrado en el catálogo. ☆ es una idea añadid
 | ★ | **Me quedó muy corto.** En la peluquería, el resultado no es lo que pediste | Me queda, muy, demasiado | Gustar, comparativos, era largo y está corto | Juego de rol con giro | Interacción oral | Ser y estar con pasado y presente; H2, H3 |
 | ★ | **¡Cuánto tiempo!** Reencuentro de excompañeros, con fotos de antes y de ahora | Hace… que, ya no, volver a | Imperfecto e indefinido, ser y estar | Presentación del estudiante. Dejar «llevo + gerundio» para B1 | Expresión escrita | A2 no tiene escritura principal; H1, H11 |
 | ★ | **¿Le dejo un recado?** Recepción de un consultorio: tomar un mensaje y pasarlo a otro | Dice que…, quiere saber si… | Números, fechas, se lo, futuro | Información repartida | Comprensión oral | Prepara el estilo indirecto de B1; H5 |
-| ☆ | **Hoy vuelvo.** Regresar a clase tras una pausa y ponerse al día | Ninguna: es repaso | Los tres tiempos de A2 mezclados, ser y estar | Vocabulario primero, recordado sin mirar | Interacción oral | Volver sin culpa; H1, H11 |
+| ☆ | **Hoy vuelvo.** Regresar a clase tras una pausa y ponerse al día | Ninguna: es repaso | Los tres tiempos de A2 mezclados, ser y estar | Dilema o debate: con una agenda llena, elegir qué contar y qué hacer primero | Interacción oral | Volver sin culpa; H1, H11 |
 
 ## B1
 
@@ -64,7 +64,7 @@ Origen: ★ sale de un hueco encontrado en el catálogo. ☆ es una idea añadid
 
 ## Por dónde empezar
 
-Después de «¿Qué está pasando?», el orden recomendado es: Dos versiones, Antes y después, Dijo que llegaba a las seis, Para abrir en diez años. Cubren primero los cortes más grandes.
+Después de «¿Qué está pasando?», el orden recomendado es: Dos versiones, Antes y después, Dijo que llegaba a las seis, Para abrir en diez años. Cubren primero los cortes más grandes. Si el profe pide A2, empieza por «¿Hay alguien?»: el nivel no tiene lectura principal. En A1, por «¿Llevo chaqueta?».
 
 ## Mantenerlo al día
 
