@@ -1181,7 +1181,8 @@
   var REPASOS = ['tarjetas', 'parejas', 'huecos'];  /* 'escucha' se quitó (20-dic: voz robótica) */
   function repasoCaras(r, lengua) {
     var frente = r[lengua] != null ? r[lengua] : txt(r, 'es');
-    var dorsoL = AP !== lengua && r[AP] != null ? AP : (r.en != null ? 'en' : (r.pt != null ? 'pt' : null));
+    /* con las explicaciones en la misma lengua que se aprende («Todo en español») no hay traducción: antes salía en inglés */
+    var dorsoL = AP === lengua ? null : (r[AP] != null ? AP : (r.en != null ? 'en' : (r.pt != null ? 'pt' : null)));
     return { frente: String(frente), dorso: dorsoL ? String(r[dorsoL]) : '', dorsoL: dorsoL || AP };
   }
   function faseRepaso(cont) {
@@ -1192,6 +1193,8 @@
     /* parejas solo si cada significado no repite las palabras del modelo (si no, se unen sin pensar) */
     var paraUnir = datos.filter(function (r) { var c = repasoCaras(r, lengua); return c.dorso && parecido(c.frente, c.dorso) < .5; });
     if (modo === 'parejas' && paraUnir.length < 3) modo = 'huecos';
+    /* sin traducción las tarjetas no tienen dorso: el repaso es de huecos, solo en la lengua que se aprende */
+    if (modo === 'tarjetas' && !datos.some(function (r) { return repasoCaras(r, lengua).dorso; })) modo = 'huecos';
     var cuerpo = h('div', { class: 'pr-repaso pr-repaso--' + modo });
     if (modo === 'parejas') repasoParejas(cuerpo, paraUnir, lengua);
     else if (modo === 'escucha') repasoEscucha(cuerpo, datos, lengua);

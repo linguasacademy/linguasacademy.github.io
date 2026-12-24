@@ -651,7 +651,8 @@
       : curso ? h('a.btn.btn--primary.btn--sm', { href: curso.tablero + '.html?con=' + encodeURIComponent(uid), 'data-fi-principal': 'continuar' }, ico('play'), h('span', { text: T('esp2.continuarClase') }))
       : pend.length ? h('a.btn.btn--primary.btn--sm', { href: '#t=' + encodeURIComponent(pend[0].tarea), 'data-fi-principal': 'revisar' }, ico('clipboard-check'), h('span', { text: T('esp3.revisarEntregas') }))
         : sug.tablero ? h('button.btn.btn--primary.btn--sm', { type: 'button', 'data-fi-principal': 'preparar', onclick: () => abrirSelector(a) }, h('span', { text: T('esp3.prepararClase') })) : null;
-    const ultAct = ultimaActividad(uid);
+    /* «Última clase» es la última clase (tablero abierto con el profe): una tarea entregada no cuenta como clase */
+    const ultAct = Math.max(0, ...tablerosDe(uid).map(x => x.t || 0));
     const meta = [a.idioma ? may(T('cat.idioma.' + a.idioma)) : null, a.lm ? T('esp3.lm', { lm: a.lm }) : null].filter(Boolean);
     const cab = h('header.fi__cab', null,
       avatar(a.nombre, true),
@@ -1213,10 +1214,20 @@
     }));
     return r;
   };
+  /* de quién es la tarea (la ficha del estudiante) */
+  const duenoDe = x => { const g = S.tareas.find(y => y.tareas.includes(x)); return g ? alumno(g.uid) : null; };
+  function copiarEnlaceDe(a, btn) {
+    btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
+    E.enlaceDe(a.uid).then(r => copiar(r.url).then(() => avisar(T('panel.copiado'), true), () => avisar(T('panel.copiarFallo', { url: r.url }), false)), fallo)
+      .finally(() => { btn.removeAttribute('aria-busy'); btn.disabled = false; });
+  }
   function comentarioHecho(x) {
     const r = x.comentario.rubrica;
+    /* sin cuenta unida el estudiante aún no puede leer la corrección: se dice, con su enlace a mano (24-dic-2026) */
+    const a = duenoDe(x), sinCuenta = !!(a && !registrado(a));
     return h('div.tk__hecho', { 'data-com-hecho': x.tarea },
-      h('p.tk__h', null, ico('circle-check'), h('span', { text: T('esp.fi.comEnviado') })),
+      h('p.tk__h', null, ico('circle-check'), h('span', { text: T(sinCuenta ? 'esp.fi.comSinCuenta' : 'esp.fi.comEnviado', { nombre: (a && a.nombre) || '' }) })),
+      sinCuenta ? h('div.btn-row', { 'data-com-enlace': '' }, boton('btn--secondary btn--sm', 'copy', T('esp.fi.enlaceCopiar'), { onclick: ev => copiarEnlaceDe(a, ev.currentTarget) })) : null,
       x.comentario.escrito ? h('p', null, h('b', { text: T('esp.fi.comEscrito') + ': ' }), h('span', { text: x.comentario.escrito })) : null,
       rubLinea(r, 'e'),
       x.comentario.oral ? h('p', null, h('b', { text: T('esp.fi.comOral') + ': ' }), h('span', { text: x.comentario.oral })) : null,
@@ -1274,6 +1285,10 @@
       avisar(T('esp.fi.comGuardado'), true);
       const caja = form && (form.closest('.tk__plegar') || form);
       if (caja && caja.isConnected) caja.replaceWith(comentarioHecho(x));
+      /* la entrega se queda a la vista, pero las pestañas ya cuentan una menos por corregir y una más revisada */
+      const nC = document.querySelector('#tv-corregir .seg__n'), nR = document.querySelector('#tv-revisadas .seg__n');
+      if (nC) nC.textContent = String(entregasPorCorregir().length);
+      if (nR) nR.textContent = String(S.tareas.reduce((n, g) => n + g.tareas.filter(hayComentario).length, 0));
     });
     try {
       if (window.LA_estadoGuardado) { if (!await estadoJunto(btn).guardar(escribir)) avisar(T('panel.error'), false); }

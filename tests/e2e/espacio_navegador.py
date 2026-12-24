@@ -509,6 +509,25 @@ def errores_y_avance(browser, base):
     expect(vale).to_contain_text("Muy bien el reto. Revisa «fui».")
     import json as _json
     assert "Muy bien el reto" in _json.dumps(arbol(base, "tareas/t000000001"), ensure_ascii=False), "la corrección llegó a la base"
+    # 24-dic-2026: con cuenta unida, el aviso dice que el estudiante la ve; las pestañas cuentan al momento
+    expect(vale.locator("[data-com-hecho] .tk__h")).to_have_text("Corrección enviada: tu estudiante la ve en su perfil.")
+    assert vale.locator("[data-com-enlace]").count() == 0
+    expect(page.locator("#tv-corregir .seg__n")).to_have_text("1")
+    expect(page.locator("#tv-revisadas .seg__n")).to_have_text("1")
+    # sin cuenta unida no puede leerla todavía: el aviso lo dice y deja su enlace personal a un clic
+    fa = angela.locator("form[data-com]")
+    if not fa.is_visible():
+        angela.locator("details.tk__plegar > summary").click()
+    fa.locator("textarea").first.fill("Revisa «tuve».")
+    fa.locator("button[type='submit']").click()
+    expect(angela.locator("[data-com-hecho] .tk__h")).to_contain_text("Ángela Ruiz todavía no entra con su enlace")
+    expect(page.locator("#tv-corregir .seg__n")).to_have_text("0")
+    expect(page.locator("#tv-revisadas .seg__n")).to_have_text("2")
+    angela.get_by_role("button", name="Copiar su enlace").click()
+    expect(page.locator("[data-aviso]")).to_contain_text("copiado")
+    if browser.browser_type.name == "chromium":
+        assert re.search(r"/estudiantes\.html\?enlace=[0-9a-z]{16}$", page.evaluate("navigator.clipboard.readText()"))
+    sin_desborde(page, "corrección sin cuenta 1366")
 
     # lo que era «Avance»: el filtro «Tablero sin terminar» de Estudiantes y el progreso de la ficha
     page.goto(base + "/panel.html#avance")
