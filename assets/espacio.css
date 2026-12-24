@@ -735,6 +735,12 @@ main.panel .alr__acc .btn .ico { width: 15px; height: 15px; }
 [data-fi-errores] .fx-fila, [data-fi-errores] .fx-filas-cab { grid-template-columns: minmax(0, .8fr) minmax(0, .8fr) 48px minmax(0, 2.8fr); }
 @media (min-width: 1200px) { [data-fi-errores] .fx-fila__acc { flex-wrap: nowrap !important; } }
 [data-fi-errores] .fx-fila__acc .enlace-btn, [data-fi-errores] .fx-fila__acc .btn { min-height: 32px; padding-left: 6px; padding-right: 6px; }
+/* Auditoría del panel (24-dic): las dos reglas de arriba pisaban la de pantallas angostas y en el celular cada palabra
+   del error se partía letra por letra. Debajo de 720 px: lo escrito y lo correcto a media fila cada uno, y las acciones abajo. */
+@media (max-width: 719px) {
+  [data-fi-errores] .fx-fila { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px; }
+  [data-fi-errores] .fx-fila__acc { grid-column: 1 / -1; justify-content: flex-start; }
+}
 /* AUD4-05 Tareas: los errores de una entrega en cuadrícula compacta (2–3 por fila), y el comentario crece con lo escrito */
 .tk .errs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
 .tk .errs li { padding: 6px 10px; border-radius: 8px; }

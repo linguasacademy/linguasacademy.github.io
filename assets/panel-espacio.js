@@ -155,6 +155,9 @@
   if (window.ResizeObserver) new ResizeObserver(() => moverPista(false)).observe(document.querySelector('[data-pestanas]'));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => moverPista(false));
   addEventListener('hashchange', () => {
+    /* una ventana abierta (elegir tablero, editar, confirmar) no se queda encima de otra sección al ir atrás en el
+       celular: se cierra sin guardar nada, como con Cancelar */
+    document.querySelectorAll('dialog[open]').forEach(d => d.close());
     const n = deHash() || 'inicio';
     const tf = fichaTabDeHash();
     if (n === 'estudiantes' && fichaDe && fichaDe === fichaDeHash() && tf !== fichaTab) { irTabFicha(tf, false); return; }
@@ -399,11 +402,13 @@
       h('span.alr__nivel', null, a.nivel ? h('span.nv-tag', { 'data-nv': a.nivel, text: a.nivel }) : h('span.muted', { text: T('esp3.sinNivel') }),
         a.idioma ? h('span.alr__idioma', { text: may(T('cat.idioma.' + a.idioma)) }) : null),
       h('span.alr__tab', null, tb ? h('span', { lang: lenguaDe(tb.tablero), text: tituloDe(tb.tablero, tb.titulo) })
-        : ultT ? h('span', { lang: lenguaDe(ultT.tablero), text: tituloDe(ultT.tablero) }) : h('span.muted', { text: T('esp2.al.sinTableros') })),
+        : ultT ? h('span', { lang: lenguaDe(ultT.tablero), text: tituloDe(ultT.tablero) })
+        /* con la clase ya preparada, la fila dice cuál es (antes: «Aún sin tableros» junto al botón «Comenzar») */
+        : asig ? h('span', { 'data-al-preparado': asig.tablero, lang: lenguaDe(asig.tablero), text: tituloDe(asig.tablero) }) : h('span.muted', { text: T('esp2.al.sinTableros') })),
       h('span.alr__av', null, tb && tb.de ? [h('span.alr__num', { text: va + '/' + tb.de }), barra(pct(va, tb.de), tb.completo ? 'alto' : 'medio'),
         h('span.visually-hidden', { text: T('esp2.act', { a: va, b: tb.de }) })]
         : tb && tb.t ? h('span.muted', { text: T('esp3.abiertoEl', { fecha: fecha(tb.t) }) })
-        : ultT ? h('span.muted', { text: T('esp3.soloTarea') }) : h('span.muted', { text: '—' })),
+        : ultT ? h('span.muted', { text: T('esp3.soloTarea') }) : h('span.muted', { text: asig ? T('esp6.asignado') : '—' })),
       h('span.alr__est', null, estado),
       h('span.alr__acc', null, accion));
   }
@@ -1091,7 +1096,7 @@
       return h('li.fx-fila.fx-fila--err' + (st === 1 ? '.fx-fila--hecho' : ''), null,
         h('span.fx-fila__t', null, h('span.errs__mal', null, ico('x'), h('span.visually-hidden', { text: T('panel.escribio') + ': ' }), h('span', { lang: lengua, text: e.escrito || '—' }))),
         h('span.fx-fila__tipo', null, h('span.errs__bien', null, ico('check'), h('span.visually-hidden', { text: T('panel.correcto') + ': ' }), h('span', { lang: lengua, text: e.correcto }))),
-        h('span.fx-fila__f', null, h('span', { 'aria-hidden': 'true', text: String(n) }), h('span.visually-hidden', { text: T('esp2.err.veces', { n }) })),
+        h('span.fx-fila__f', null, h('span', { 'aria-hidden': 'true', text: String(n) }), h('span.visually-hidden', { text: n === 1 ? T('esp2.err.vecesUno') : T('esp2.err.veces', { n }) })),
         h('span.fx-fila__acc', null,
           st === 1 ? boton('btn--ghost btn--sm', 'rotate-ccw', T('esp3.err.deshacer'), { onclick: () => marcar(0) })
             : [h('label.fx-chk', null, h('input', { type: 'checkbox', checked: st === 2 ? '' : null, onchange: ev => marcar(ev.target.checked ? 2 : 0) }), h('span', { text: T('esp3.err.proxima') })),

@@ -127,7 +127,7 @@
     const grid = h('ul.sel__grid', { 'data-sel-grid': '' });
     const estado = h('p.sel__estado', { role: 'status', 'aria-live': 'polite' });
     const titulo = h('h2.dlg__t', { id: 'sel-t', text: T(actualT ? 'esp6.sel.tituloCambiar' : 'esp6.sel.titulo', { nombre }) });
-    const ctx = [IDIOMAS.includes(idioma) ? may(T('cat.idioma.' + idioma)) : null, a.nivel || T('esp3.sinNivel'),
+    const ctx = [IDIOMAS.includes(a.idioma) ? may(T('cat.idioma.' + a.idioma)) : null, a.nivel || T('esp3.sinNivel'),
       ult ? T('esp6.sel.ultimo', { t: tituloDe(ult.tablero, ult.titulo) }) : T('esp6.sel.sinUltimo')].filter(Boolean).join(' · ');
     const cerrarB = h('button.btn.btn--ghost.btn--sm.btn--solo.sel__x', { type: 'button', 'aria-label': T('esp6.sel.cerrar'), title: T('esp6.sel.cerrar'), onclick: () => dlg.close() }, ico('x'));
     const tarjetaT = (k, c, marca) => h('li.sel-t' + (k === actualT ? '.sel-t--asig' : ''), { 'data-sel-t': k },

@@ -419,6 +419,15 @@ def main():
             expect(page.locator("[data-fi-proxima] [data-asignado]")).to_have_count(0)
             expect(page.locator('[data-fi-principal="preparar"], [data-fi-proxima] [data-prep-abrir]').first).to_be_visible()
             ok("13", "Tablero asignado terminado: deja de figurar como próxima y se puede preparar otra clase")
+
+            # 25 · Atrás con la ventana abierta (auditoría del panel, 24-dic): la ventana no queda encima de otra sección
+            page.locator('[data-fi-principal="preparar"], [data-fi-proxima] [data-prep-abrir]').first.click()
+            selector(page)
+            page.evaluate("location.hash = '#tareas'")
+            expect(page.locator("dialog[open]")).to_have_count(0)
+            expect(page.locator("#p-tareas")).to_be_visible()
+            assert prep(base, "est3") is None or prep(base, "est3").get("tablero") == k3, "cerrar la ventana no asigna nada"
+            ok("25", "Cambiar de sección con «Preparar clase» abierta cierra la ventana sin guardar")
             ctx.close()
             assert not errores, errores
             browser.close()
