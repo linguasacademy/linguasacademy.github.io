@@ -166,9 +166,29 @@
     if (VIVO.rol === 'alumno' || !LENGUAS.includes(l)) return;
     estado.l = l; pintar(); guardar();
   }
+  /* 25-dic-2026 (Arley, auditoría de la clase en vivo): «Reiniciar página» borra en las dos pantallas lo que se
+     escribió, sin deshacer. Si la página tiene texto escrito, el primer toque solo avisa (un aviso que flota: nada
+     se mueve) y el segundo, dentro de 6 s, reinicia. Con solo clics, reinicia al primer toque, como siempre. */
+  const REINI_TXT = { es: 'Esta página tiene texto escrito. Toca «Reiniciar página» otra vez para borrarlo.',
+    en: 'This page has written text. Tap “Reset page” again to delete it.', pt: 'Esta página tem texto escrito. Toque em «Reiniciar página» de novo para apagá-lo.' };
+  let reiniEl = null, reiniT = 0, reiniDe = -1;
+  const quitaAvisoReini = () => { clearTimeout(reiniT); reiniDe = -1; if (reiniEl) reiniEl.hidden = true; };
+  const tieneTexto = i => !!DOB[i] && $$('input, textarea', DOB[i]).some(c => !/^(checkbox|radio|button|submit|range)$/.test(c.type) && String(c.value || '').trim() !== '');
+  function avisaReini(i) {
+    if (!reiniEl) {
+      reiniEl = Dc.createElement('div'); reiniEl.id = 'lbReini'; reiniEl.setAttribute('role', 'alert');
+      reiniEl.style.cssText = 'position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:60;width:max-content;max-width:min(680px,86vw);padding:10px 18px;border-radius:12px;background:#102A43;color:#fff;font:16px/1.35 Arial,sans-serif;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none';
+      Dc.body.appendChild(reiniEl);
+    }
+    reiniEl.textContent = W.LA_PROFE === true ? REINI_TXT.es : (REINI_TXT[estado.l] || REINI_TXT.es);
+    reiniEl.hidden = false; reiniDe = i;
+    clearTimeout(reiniT); reiniT = setTimeout(quitaAvisoReini, 6000);
+  }
   function reiniciar() {
     if (VIVO.rol === 'alumno') return;
     const i = estado.p;
+    if (reiniDe !== i && tieneTexto(i)) { avisaReini(i); return; }
+    quitaAvisoReini();
     estado.rein[i] = (estado.rein[i] || 0) + 1;
     rehacer(i); pintar(); guardar();
   }
@@ -201,13 +221,14 @@
     const txt = (de && (de.getAttribute('data-pista-' + l) || (l === 'es' && de.getAttribute('data-pista')))) || PISTA[l] || PISTA.es;
     if (!pistaEl) {
       pistaEl = Dc.createElement('div'); pistaEl.id = 'lbPista'; pistaEl.setAttribute('role', 'status');
-      pistaEl.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;max-width:min(560px,86vw);padding:10px 18px;border-radius:12px;background:#102A43;color:#fff;font:16px/1.35 Arial,sans-serif;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none';
+      pistaEl.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;width:max-content;max-width:min(680px,86vw);padding:10px 18px;border-radius:12px;background:#102A43;color:#fff;font:16px/1.35 Arial,sans-serif;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none';
       Dc.body.appendChild(pistaEl);
     }
     pistaEl.textContent = txt; pistaEl.hidden = false;
     clearTimeout(pistaT); pistaT = setTimeout(function () { pistaEl.hidden = true; }, 7000);
   }
   Dc.addEventListener('libro:pintado', function () { if (pistaEl) pistaEl.hidden = true; });
+  Dc.addEventListener('libro:pintado', function (e) { if (reiniDe !== -1 && e.detail && e.detail.p !== reiniDe) quitaAvisoReini(); });
   function accion(b) {
     if (b.matches('.op')) {
       const g = b.dataset.g, raiz = b.closest('.doble') || Dc;

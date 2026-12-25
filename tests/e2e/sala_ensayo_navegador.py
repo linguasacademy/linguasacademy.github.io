@@ -62,6 +62,7 @@ sv.HTML = """<!doctype html><html lang="es"><head><meta charset="utf-8"><title>E
   <input class="hueco" data-a="quiero" id="h1" aria-label="hueco 1"> <button class="comp" id="c1">Comprobar</button>
   <textarea class="escribe" id="ta" aria-label="escribe"></textarea><span class="contador"></span></div></section>
 <section class="doble" data-n="3"><div class="ej"><p class="t">Marca.</p>
+  <a class="lima t" id="lima" href="https://linguasacademy.github.io/estudiantes.html?t=a1-ensayo" target="_blank" data-en="Open the practice" data-pt="Abrir a prática">Abrir la práctica</a>
   <button class="marca-si" id="m3a">a</button><button class="marca-si" id="m3b">b</button>
   <div class="t" id="tb" data-en='<button class="op" data-g="9" data-ok id="t1">la taza</button><button class="op" data-g="9" id="t2">the cup</button>'><button class="op" data-g="9" data-ok id="t1">la taza</button><button class="op" data-g="9" id="t2">la xícara</button></div></div></section>
 <button class="flecha" id="sig" aria-label="Siguiente">›</button>
@@ -313,8 +314,28 @@ def main():
             expect(profe.locator("#h1")).to_have_value("quiero24")
             hechas.append("15 el estudiante vuelve tras una caída y se pone al día sin perder lo suyo")
 
+            # 20. (25-dic) con texto escrito, el primer toque de «Reiniciar página» solo avisa: nada se borra ni se mueve
+            lugar = "() => { const r = document.querySelector('#h1').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }"
+            antes_r = profe.evaluate(lugar)
+            profe.locator("#reini").click()
+            expect(profe.locator("#lbReini")).to_be_visible()
+            expect(profe.locator("#lbReini")).to_contain_text("texto escrito")
+            assert profe.evaluate(lugar) == antes_r, "el aviso movió la página"
+            assert est.locator("#lbReini").count() == 0, "el aviso es solo del profe"
+            expect(profe.locator("#ta")).to_have_value("escrito sin red")
+            expect(est.locator("#ta")).to_have_value("escrito sin red")
+            profe.locator("#ant").click()                           # al cambiar de página se olvida el primer toque
+            expect(profe.locator("#lbReini")).to_be_hidden()
+            profe.locator("#sig").click()
+            expect(cuenta(est)).to_have_text("2 / 3")
+            profe.locator("#reini").click()
+            expect(profe.locator("#lbReini")).to_be_visible()
+            expect(profe.locator("#ta")).to_have_value("escrito sin red")
+            hechas.append("20 reiniciar una página con texto escrito pide un segundo toque")
+
             # 7. el profe reinicia una página: solo esa vuelve a empezar
             profe.locator("#reini").click()
+            expect(profe.locator("#lbReini")).to_be_hidden()
             expect(profe.locator("#h1")).to_have_value("")
             expect(est.locator("#h1")).to_have_value("")
             expect(est.locator("#ta")).to_have_value("")
@@ -412,10 +433,17 @@ def main():
             # 8. se cierra la sala: aviso claro para los participantes; la otra sala sigue
             sv.desplegar(profe, ".sale")
             profe.locator("#vivoChip .sale").click()
+            expect(profe.locator("#vivoPregunta")).to_contain_text("no está a nombre de ningún estudiante")   # 21: sala sin ?con=
+            hechas.append("21 al cerrar una sala sin estudiante elegido se avisa que no se guarda")
             profe.locator("#vivoChip .si").click()
             for pg in (est, tarde):
                 expect(pg.get_by_text(re.compile("cerr", re.I)).first).to_be_visible()
             expect(est.locator("#vivoFin")).to_contain_text("Your teacher ended the class")   # 19: tablero en inglés
+            pr = est.locator("#vivoFin a.practica")                                                           # 22
+            expect(pr).to_be_visible()
+            expect(pr).to_have_text("Open the practice")
+            expect(pr).to_have_attribute("href", "estudiantes.html?t=a1-ensayo&l=en")
+            hechas.append("22 la pantalla de cierre lleva a la práctica del tablero")
             hechas.append("19 los avisos de la sala siguen la lengua del tablero")
             profe2.locator("#ant").click()
             expect(cuenta(est2)).to_have_text("2 / 3")
@@ -427,7 +455,7 @@ def main():
         proc.terminate()
         for h in hechas:
             print("[OK]", h)
-    print(f"OK: sala_ensayo_navegador [{NAV}] ({len(hechas)} de 19 pruebas: sección 8, auditoría de acceso 3.1 y 6 y auditoría de la clase en vivo del 25-dic)")
+    print(f"OK: sala_ensayo_navegador [{NAV}] ({len(hechas)} de 22 pruebas: sección 8, auditoría de acceso 3.1 y 6 y auditoría de la clase en vivo del 25-dic)")
 
 
 if __name__ == "__main__":

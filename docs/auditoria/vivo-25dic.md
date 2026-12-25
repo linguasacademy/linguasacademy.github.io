@@ -31,9 +31,9 @@ No cambia nada más: ni mandos, ni diseño, ni reglas de la base.
 
 | N.º | Hallazgo | Evidencia | Propuesta | Tamaño |
 |---|---|---|---|---|
-| H1 | **«Reiniciar página» borra sin preguntar lo que escribió el estudiante**, en las dos pantallas y sin deshacer. | Sonda: el texto del estudiante queda vacío tras un toque del profe. | Preguntar solo cuando la página tiene texto escrito; con solo clics, reiniciar como hoy. | Pequeño |
-| H2 | **El cierre deja al estudiante sin salida.** La pantalla final dice «Ya puedes cerrar esta pestaña»; la misión y el botón lima de la práctica desaparecen con el tablero. | Sonda: 0 enlaces en la pantalla final. | Un botón a la práctica de ese tablero, en la lengua de la clase. | Pequeño |
-| H3 | **Sala abierta sin estudiante elegido: al cerrar no queda nada de lo escrito.** Abierta desde «Comenzar» o «Continuar» del panel sí se guarda como avance. | Sonda: tras el cierre quedan solo `dueno`, `creada` y `cerrada`. | Que la pregunta de cierre lo diga cuando la clase no está a nombre de nadie. | Pequeño |
+| H1 | **«Reiniciar página» borra sin preguntar lo que escribió el estudiante**, en las dos pantallas y sin deshacer. | Sonda: el texto del estudiante queda vacío tras un toque del profe. | Preguntar solo cuando la página tiene texto escrito; con solo clics, reiniciar como hoy. | Hecho el 25-dic |
+| H2 | **El cierre deja al estudiante sin salida.** La pantalla final dice «Ya puedes cerrar esta pestaña»; la misión y el botón lima de la práctica desaparecen con el tablero. | Sonda: 0 enlaces en la pantalla final. | Un botón a la práctica de ese tablero, en la lengua de la clase. | Hecho el 25-dic |
+| H3 | **Sala abierta sin estudiante elegido: al cerrar no queda nada de lo escrito.** Abierta desde «Comenzar» o «Continuar» del panel sí se guarda como avance. | Sonda: tras el cierre quedan solo `dueno`, `creada` y `cerrada`. | Que la pregunta de cierre lo diga cuando la clase no está a nombre de nadie. | Hecho el 25-dic |
 | H4 | **El profe no puede señalar una palabra dentro del texto del estudiante.** La selección dentro de un campo no viaja. | Sonda: el profe selecciona «cabeza» en el texto y al estudiante no le llega nada. | Que la selección dentro del campo también se vea. Hay que diseñarla. | Mediano |
 | H5 | **Las notas del profe quedan fuera de la clase.** `paraProfe` (63 de 63 tableros: secuencia, lo esencial, preguntas inesperadas) solo se lee en el catálogo. | Lectura del código (`tableros.js`). | Un botón en la barra del profe que las abra en una ventana que el estudiante no ve. | Mediano |
 | H6 | **«← Catálogo» saca al profe de la clase con un toque.** El estudiante se queda esperando; con «atrás» el profe vuelve a la misma sala. | Sonda. | Dentro de una sala abierta, preguntar antes de salir. | Pequeño |
@@ -62,3 +62,11 @@ No concluyente: si la pestaña «Ver como estudiante» hace decir «Estudiante e
 ## 5. Cómo repetirla
 
 `python3 tests/e2e/sala_ensayo_navegador.py chromium`, `clase_completa_navegador.py`, `sala_varios_navegador.py` y `sala_vivo_navegador.py`. Las sondas de esta auditoría (señalar, reiniciar, cierre, catálogo) están en `/mnt/project-files/auditoria/vivo-25dic/`; lo que encontraron en los dos fallos corregidos queda cubierto por las pruebas 18 y 19.
+
+## Decisión y cambios (25-dic, tarde)
+
+Arley eligió publicar los dos arreglos y construir tres protecciones: H1, H2 y H3. Quedan sin hacer H4, H5 y H6.
+
+- H1 (`assets/libro.js`): si la página tiene texto escrito, el primer toque de «Reiniciar página» avisa y el segundo, dentro de 6 segundos, borra. Con solo clics reinicia al primer toque, como antes. Prueba 20.
+- H3 (`vivo.js`): la pregunta de cierre añade «Esta clase no está a nombre de ningún estudiante: lo escrito no se guardará». Prueba 21.
+- H2 (`vivo.js`): la pantalla de cierre lleva el botón de la práctica del tablero, en la lengua de la clase. Los 56 originales revisados traen ese enlace una sola vez. Prueba 22.

@@ -654,6 +654,21 @@
     MENU_BLOQ = false;
     if (_obs) { _obs.disconnect(); _obs = null; }
     apagarEscuchas();
+    /* 25-dic-2026 (Arley): la clase no termina en un callejón. Si el tablero trae el botón de su práctica (el botón
+       lima de la misión), la pantalla de cierre lo conserva, con su mismo texto en la lengua de la clase. Solo cuando
+       el profe acaba de cerrar: quien llega con un enlace viejo no tiene tablero ni botón. */
+    let practica = null;
+    if (ahora) {
+      try {
+        const a = document.querySelector('main a[href*="estudiantes.html?t="]');
+        const u = a && new URL(a.getAttribute('href'), location.href);
+        const t = u ? (u.searchParams.get('t') || '').replace(/[^a-z0-9-]/gi, '') : '';
+        if (t && /(^|\/)estudiantes\.html$/.test(u.pathname)) {
+          const l = String(document.documentElement.lang || '').slice(0, 2).toLowerCase();
+          practica = { href: 'estudiantes.html?t=' + t + (l === 'en' || l === 'pt' ? '&l=' + l : ''), texto: (a.textContent || '').trim().slice(0, 60) };
+        }
+      } catch (e) { /* sin botón de práctica: la pantalla queda como siempre */ }
+    }
     /* la clave del tablero ya no sirve en esta pestaña */
     ses.del('la-clave:' + NOMBRE);
     window.LA_CLAVE = undefined;
@@ -671,6 +686,8 @@
       'box-shadow:0 24px 50px -24px rgba(0,0,0,.35),0 0 0 1px #e6e6e6;padding:32px 28px 28px}' +
       '#vivoBarra{position:fixed;top:0;left:0;right:0;height:60px;display:flex;align-items:center;gap:12px;padding:0 24px;color:#102A43;font:700 18px/1 Arial,Helvetica,sans-serif}#vivoBarra img{width:38px;height:38px}' +
       '#vivoFin .marca{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#d6ecf8;color:#1565b0;font:700 22px/1 Arial,sans-serif}#vivoFin h1{font:700 clamp(22px,3.4vw,26px)/1.25 Arial,Helvetica,sans-serif;margin:4px 0 0;color:#1d1d1f}' +
+      '#vivoFin a.practica{display:inline-block;margin-top:6px;padding:10px 22px;border-radius:999px;background:#c6ef3c;color:#102A43;font:700 16px/1.3 Arial,Helvetica,sans-serif;text-decoration:none}' +
+      '#vivoFin a.practica:hover{background:#b5e01f}#vivoFin a.practica:focus-visible{outline:3px solid #1565b0;outline-offset:3px}' +
       '#vivoFin p{margin:0;color:#5f6368}#vivoFin p[lang]{font-size:15px;color:#1565b0;border-top:1px solid #e6e6e6;padding-top:12px;margin-top:4px;width:100%}';
     document.head.appendChild(st);
     const fin = document.createElement('main');
@@ -690,6 +707,11 @@
       pt.setAttribute('lang', lenguaAviso() === 'pt' ? 'pt-BR' : 'en');
       pt.textContent = t1 + ' ' + t2;
       fin.appendChild(pt);
+    }
+    if (practica && practica.texto) {
+      const a = document.createElement('a');
+      a.className = 'practica'; a.setAttribute('href', practica.href); a.textContent = practica.texto;
+      fin.appendChild(a);
     }
     document.body.appendChild(fin);
     /* Los scripts del tablero siguen vivos en memoria: sus escuchas de teclado y clic ya no deben
@@ -929,10 +951,14 @@
       pintaRed();
     }
 
+    /* 25-dic-2026 (Arley): si lo de la clase no se está guardando a nombre de un estudiante, se dice antes de cerrar */
+    const avisoSinGuardar = () => !conAvance() ? ' Esta clase no está a nombre de ningún estudiante: lo escrito no se guardará.'
+      : !window.LA_AVANCE || window.LA_AVANCE.sinLeer ? ' El avance de esta clase no se está guardando.' : '';
     /* Confirmación propia (sin confirm() nativo): «Cancelar» tiene el foco y Escape cancela. */
     function confirmaCierre(S) {
       c.innerHTML = volverHtml +
-        '<span class="txt" id="vivoPregunta">¿Cerrar la sala? Tu estudiante saldrá de la clase y el enlace dejará de funcionar.</span>' +
+        '<span class="txt" id="vivoPregunta">¿Cerrar la sala? Tu estudiante saldrá de la clase y el enlace dejará de funcionar.' +
+        avisoSinGuardar() + '</span>' +
         '<button class="rojo si" type="button">' + ico('power') + 'Sí, cerrar la sala</button>' +
         '<button class="no" type="button">Cancelar</button>';
       c.setAttribute('role', 'alertdialog');
