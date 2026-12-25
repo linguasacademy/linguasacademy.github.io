@@ -72,11 +72,11 @@
         consigna: t("Pregunta el precio: «¿Cuánto vale…?» o «¿Cuánto valen…?».", "Ask the price: «¿Cuánto vale…?» or «¿Cuánto valen…?».", "Pergunte o preço: «¿Cuánto vale…?» ou «¿Cuánto valen…?»."),
         items: [
           { p: "la piña", k: ["¿Cuánto vale la piña?", "Cuánto vale la piña?", "¿Cuanto vale la piña?"], e: t("una cosa → vale", "one thing → vale", "uma coisa → vale"), h: t("¿Cuánto vale…", "¿Cuánto vale…", "¿Cuánto vale…") },
-          { p: "los mangos", k: ["¿Cuánto valen los mangos?", "Cuánto valen los mangos?", "¿Cuanto valen los mangos?"], e: t("varias cosas → valen", "several things → valen", "várias coisas → valen"), h: t("¿Cuánto valen…", "¿Cuánto valen…", "¿Cuánto valen…") },
-          { p: "el aguacate", k: ["¿Cuánto vale el aguacate?", "Cuánto vale el aguacate?", "¿Cuanto vale el aguacate?"], e: t("el aguacate → vale", "el aguacate → vale", "el aguacate → vale"), h: t("¿Cuánto v…", "¿Cuánto v…", "¿Cuánto v…") },
-          { p: "las fresas", k: ["¿Cuánto valen las fresas?", "Cuánto valen las fresas?", "¿Cuanto valen las fresas?"], e: t("las fresas → valen", "las fresas → valen", "las fresas → valen"), h: t("¿Cuánto v…", "¿Cuánto v…", "¿Cuánto v…") },
-          { p: "la libra de tomate", k: ["¿Cuánto vale la libra de tomate?", "Cuánto vale la libra de tomate?", "¿Cuanto vale la libra de tomate?"], e: t("la libra (una) → vale", "la libra (one) → vale", "la libra (uma) → vale"), h: t("¿Cuánto vale la…", "¿Cuánto vale la…", "¿Cuánto vale la…") },
-          { p: "los huevos", k: ["¿Cuánto valen los huevos?", "Cuánto valen los huevos?", "¿Cuanto valen los huevos?"], e: t("los huevos → valen", "los huevos → valen", "los huevos → valen"), h: t("¿Cuánto valen…", "¿Cuánto valen…", "¿Cuánto valen…") }
+          { p: "los mangos", k: ["¿Cuánto valen los mangos?", "Cuánto valen los mangos?"], e: t("varias cosas → valen", "several things → valen", "várias coisas → valen"), h: t("¿Cuánto valen…", "¿Cuánto valen…", "¿Cuánto valen…") },
+          { p: "el aguacate", k: ["¿Cuánto vale el aguacate?", "Cuánto vale el aguacate?"], e: t("el aguacate → vale", "el aguacate → vale", "el aguacate → vale"), h: t("¿Cuánto v…", "¿Cuánto v…", "¿Cuánto v…") },
+          { p: "las fresas", k: ["¿Cuánto valen las fresas?", "Cuánto valen las fresas?"], e: t("las fresas → valen", "las fresas → valen", "las fresas → valen"), h: t("¿Cuánto v…", "¿Cuánto v…", "¿Cuánto v…") },
+          { p: "la libra de tomate", k: ["¿Cuánto vale la libra de tomate?", "Cuánto vale la libra de tomate?"], e: t("la libra (una) → vale", "la libra (one) → vale", "la libra (uma) → vale"), h: t("¿Cuánto vale la…", "¿Cuánto vale la…", "¿Cuánto vale la…") },
+          { p: "los huevos", k: ["¿Cuánto valen los huevos?", "Cuánto valen los huevos?"], e: t("los huevos → valen", "los huevos → valen", "los huevos → valen"), h: t("¿Cuánto valen…", "¿Cuánto valen…", "¿Cuánto valen…") }
         ]
       }
     ],

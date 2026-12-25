@@ -10,7 +10,7 @@
     sello: t("Una mujer pone un sello en un documento", "A woman stamps a document", "Uma mulher carimba um documento"),
     fila: t("Varias personas hacen fila frente a un edificio", "Several people stand in line outside a building", "Várias pessoas fazem fila diante de um prédio")
   };
-  var V = function (s) { var sin = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); var o = [s, s.replace(/[.]$/, ""), sin, sin.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
+  var V = function (s) { var o = [s, s.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
 
   (window.PRACTICA = window.PRACTICA || {})["a1-tengo-que-hacer-vueltas"] = {
     repasoTipo: "tarjetas",
@@ -27,7 +27,7 @@
     ejercicios: [
       {
         tipo: "sopa",
-        consigna: t("Busca las palabras de las vueltas.", "Find the errand words.", "Encontre as palavras das tarefas de rua."),
+        consigna: t("Busca las palabras de las vueltas.", "Find the errand words.", "Encontre as palavras do dia de resolver coisas na rua."),
         items: [
           { k: "banco", g: t("aquí está tu plata", "bank", "banco") },
           { k: "fila", g: t("esperar tu turno", "line", "fila") },
@@ -56,7 +56,7 @@
         items: [
           { tipo: "vf", f: F.fila, alt: A.fila, p: "Estas personas tienen que hacer fila.", k: 0, e: t("Sí: esperan una detrás de otra.", "Yes: they wait one behind another.", "Sim: esperam uma atrás da outra.") },
           { tipo: "dialogo", l: [["Ana", "¿Vamos al cine?"], ["Rosa", "No puedo, ___ que ir a la notaría."]], o: [m("tienes"), m("tiene"), m("tengo")], k: 2, e: t("Con «yo»: tengo que ir.", "With «yo»: tengo que ir.", "Com «yo»: tengo que ir.") },
-          { tipo: "foto", p: "Tiene que firmar un papel.", f: [F.lista, F.sello, F.fila], alt: [A.lista, A.sello, A.fila], k: 1, e: t("La mujer del sello trabaja con papeles.", "The woman with the stamp works with papers.", "A mulher do carimbo trabalha com papéis.") },
+          { tipo: "foto", p: "Una mujer trabaja con documentos.", f: [F.lista, F.sello, F.fila], alt: [A.lista, A.sello, A.fila], k: 1, e: t("La mujer del sello trabaja con papeles.", "The woman with the stamp works with papers.", "A mulher do carimbo trabalha com papéis.") },
           { tipo: "ordena", p: t("Di que tienes que pagar un recibo.", "Say that you have to pay a bill.", "Diga que você tem que pagar uma conta."), k: "Tengo que pagar un recibo.", x: ["pago", "de"], e: t("Tengo + que + pagar.", "Tengo + que + pagar.", "Tengo + que + pagar.") },
           { tipo: "dialogo", l: [["Rosa", "¿Tu hijo va a la peluquería?"], ["Ana", "Sí, ___ una cita hoy."]], o: [m("tiene"), m("tiene que"), m("tengo")], k: 0, e: t("Una cita es una cosa: tiene una cita.", "An appointment is a thing: tiene una cita.", "Um horário é uma coisa: tiene una cita.") },
           { tipo: "vf", f: F.lista, alt: A.lista, p: "La persona de la foto firma un documento en la notaría.", k: 1, e: t("No: marca una lista en un cuaderno.", "No: the person ticks off a list in a notebook.", "Não: marca uma lista num caderno.") },
@@ -66,21 +66,21 @@
       },
       {
         tipo: "completa",
-        consigna: t("Gimnasio de verbos. Escribe la forma de «tener».", "Verb gym. Write the form of «tener».", "Ginásio de verbos. Escreva a forma de «tener»."),
+        consigna: t("Gimnasio de verbos. Escribe la forma de «tener».", "Verb gym. Write the form of «tener».", "Academia de verbos. Escreva a forma de «tener»."),
         items: [
           { p: "Yo ___ una cita.", k: ["tengo"], e: m("yo → tengo") },
-          { p: "Rosa ___ que pagar un recibo.", k: ["tiene"], e: m("ella → tiene") },
+          { p: "Ana ___ que comprar una medicina.", k: ["tiene"], e: m("ella → tiene") },
           { p: "Tú ___ que hacer fila.", k: ["tienes"], e: m("tú → tienes") },
           { p: "Nosotros ___ que ir al banco.", k: ["tenemos"], e: m("nosotros → tenemos") },
           { p: "Mis hijos ___ que firmar un papel.", k: ["tienen"], e: m("ellos → tienen") },
           { p: "Yo no ___ plata.", k: ["tengo"], e: m("yo → tengo") },
           { p: "¿Tú ___ el recibo?", k: ["tienes"], e: m("tú → tienes") },
-          { p: "Rosa ___ dos hijos.", k: ["tiene"], e: m("ella → tiene") }
+          { p: "Ana ___ el pelo largo.", k: ["tiene"], e: m("ella → tiene") }
         ]
       },
       {
         tipo: "transforma",
-        consigna: t("Cuenta las vueltas de Rosa. Cambia «tengo» por «tiene».", "Tell Rosa's errands. Change «tengo» to «tiene».", "Conte as tarefas da Rosa. Troque «tengo» por «tiene»."),
+        consigna: t("Cuenta las vueltas de Rosa. Cambia «tengo» por «tiene».", "Talk about Rosa's errands. Change «tengo» to «tiene».", "Conte as tarefas da Rosa. Troque «tengo» por «tiene»."),
         items: [
           { p: "Rosa: «Tengo que ir al banco».", k: V("Rosa tiene que ir al banco."), e: t("tengo que → tiene que", "tengo que → tiene que", "tengo que → tiene que"), h: t("Rosa tiene que…", "Rosa tiene que…", "Rosa tiene que…") },
           { p: "Rosa: «Tengo una cita».", k: V("Rosa tiene una cita."), e: t("tengo → tiene", "tengo → tiene", "tengo → tiene"), h: t("Rosa tiene…", "Rosa tiene…", "Rosa tiene…") },
@@ -94,7 +94,7 @@
       }
     ],
     reto: {
-      consigna: t("Cuenta a un amigo tus vueltas de esta semana: adónde tienes que ir y qué tienes que hacer. Pero el banco está cerrado hoy: di también qué tienes que hacer ahora. Después, dilo en voz alta sin leer. Si es una tarea de tu profe, grábate al entregar.", "Tell a friend your errands for this week: where you have to go and what you have to do. But the bank is closed today: also say what you have to do now. Then say it out loud without reading. If your teacher assigned it, record yourself when you hand it in.", "Conte a um amigo as suas tarefas de rua desta semana: aonde você tem que ir e o que tem que fazer. Mas o banco está fechado hoje: diga também o que você tem que fazer agora. Depois, diga em voz alta sem ler. Se for uma tarefa do seu professor, grave-se ao entregar."),
+      consigna: t("Cuenta a un amigo tus vueltas de esta semana: adónde tienes que ir y qué tienes que hacer. Pero el banco está cerrado hoy: di también qué tienes que hacer ahora. Después, dilo en voz alta sin leer. Si es una tarea de tu profe, grábate al entregar.", "Tell a friend your errands for this week: where you have to go and what you have to do. But the bank is closed today: also say what you have to do now. Then say it out loud without reading. If your teacher assigned it, record yourself when you hand it in.", "Conte a um amigo o que você tem para resolver esta semana: aonde você tem que ir e o que tem que fazer. Mas o banco está fechado hoje: diga também o que você tem que fazer agora. Depois, diga em voz alta sem ler. Se for uma tarefa do seu professor, grave-se ao entregar."),
       ruta: ["Esta semana tengo que ir a…", "Tengo que… y tengo que…", "El banco está cerrado: tengo que…"],
       lista: [
         t("Adónde tienes que ir: «tengo que ir a…».", "Where you have to go: «tengo que ir a…».", "Aonde você tem que ir: «tengo que ir a…»."),

@@ -10,7 +10,7 @@
     amigas: t("Dos mujeres miran un celular y se ríen en un centro comercial", "Two women looking at a phone and laughing in a shopping centre", "Duas mulheres olham um celular e riem num shopping"),
     mano: t("Una mano sostiene un celular con la pantalla en blanco", "A hand holding a phone with a blank screen", "Uma mão segura um celular com a tela em branco")
   };
-  var V = function (s) { var sin = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); var o = [s, s.replace(/[.]$/, ""), sin, sin.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
+  var V = function (s) { var o = [s, s.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
 
   (window.PRACTICA = window.PRACTICA || {})["a2-cual-me-llevo"] = {
     repasoTipo: "tarjetas",
@@ -45,12 +45,12 @@
         tipo: "empareja",
         consigna: t("Une las dos frases que dicen lo mismo.", "Match the two sentences that say the same thing.", "Ligue as duas frases que dizem a mesma coisa."),
         pares: [
-          ["Es más caro.", m("Es menos barato.")],
+          ["El tren es más caro que el bus.", m("El bus es más barato que el tren.")],
           ["Es más pesado.", m("Es menos liviano.")],
-          ["Es más rápido.", m("Es menos lento.")],
-          ["Es más grande.", m("Es menos pequeño.")],
-          ["Es mejor.", m("No es tan malo.")],
-          ["Es peor.", m("No es tan bueno.")],
+          ["El bus es más lento que el metro.", m("El metro es más rápido que el bus.")],
+          ["La maleta es más grande que el morral.", m("El morral es más pequeño que la maleta.")],
+          ["Este celular es mejor que ese.", m("Ese celular es peor que este.")],
+          ["Hoy hace tanto calor como ayer.", m("Ayer y hoy hace el mismo calor.")],
           ["Es más nuevo.", m("Es menos viejo.")],
           ["Es más largo.", m("Es menos corto.")]
         ]

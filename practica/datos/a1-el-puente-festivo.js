@@ -10,7 +10,7 @@
     pueblo: t("Una calle de un pueblo con casas blancas", "A street in a small town with white houses", "Uma rua de uma cidade pequena com casas brancas"),
     hamaca: t("Una hamaca entre dos árboles", "A hammock between two trees", "Uma rede entre duas árvores")
   };
-  var V = function (s) { var sin = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); var o = [s, s.replace(/[.]$/, ""), sin, sin.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
+  var V = function (s) { var o = [s, s.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
 
   (window.PRACTICA = window.PRACTICA || {})["a1-el-puente-festivo"] = {
     repasoTipo: "tarjetas",
@@ -69,7 +69,7 @@
       },
       {
         tipo: "completa",
-        consigna: t("Gimnasio de verbos. Escribe la forma de «ir».", "Verb gym. Write the form of «ir».", "Ginásio de verbos. Escreva a forma de «ir»."),
+        consigna: t("Gimnasio de verbos. Escribe la forma de «ir».", "Verb gym. Write the form of «ir».", "Academia de verbos. Escreva a forma de «ir»."),
         items: [
           { p: "Mañana yo ___ a viajar.", k: ["voy"], e: m("yo → voy") },
           { p: "Mañana tú ___ a descansar.", k: ["vas"], e: m("tú → vas") },
@@ -85,12 +85,12 @@
         tipo: "transforma",
         consigna: t("De hoy a mañana. Escribe el plan con «ir a».", "From today to tomorrow. Write the plan with «ir a».", "De hoje para amanhã. Escreva o plano com «ir a»."),
         items: [
-          { p: "Hoy trabajo. Mañana…", k: V("Mañana voy a trabajar."), e: t("trabajo → voy a trabajar", "trabajo → voy a trabajar", "trabajo → voy a trabajar"), h: t("Mañana voy a…", "Mañana voy a…", "Mañana voy a…") },
-          { p: "Hoy descansas. Mañana…", k: V("Mañana vas a descansar."), e: t("descansas → vas a descansar", "descansas → vas a descansar", "descansas → vas a descansar"), h: t("Mañana vas a…", "Mañana vas a…", "Mañana vas a…") },
-          { p: "Hoy Marta cocina. Mañana…", k: V("Mañana Marta va a cocinar.").concat(V("Mañana va a cocinar.")), e: t("cocina → va a cocinar", "cocina → va a cocinar", "cocina → va a cocinar"), h: t("Mañana Marta va a…", "Mañana Marta va a…", "Mañana Marta va a…") },
-          { p: "Hoy caminamos. Mañana…", k: V("Mañana vamos a caminar."), e: t("caminamos → vamos a caminar", "caminamos → vamos a caminar", "caminamos → vamos a caminar"), h: t("Mañana vamos a…", "Mañana vamos a…", "Mañana vamos a…") },
-          { p: "Hoy los niños juegan. Mañana…", k: V("Mañana los niños van a jugar.").concat(V("Mañana van a jugar.")), e: t("juegan → van a jugar", "juegan → van a jugar", "juegan → van a jugar"), h: t("Mañana los niños van a…", "Mañana los niños van a…", "Mañana los niños van a…") },
-          { p: "Hoy leo. Mañana…", k: V("Mañana voy a leer."), e: t("leo → voy a leer", "leo → voy a leer", "leo → voy a leer"), h: t("Mañana voy a…", "Mañana voy a…", "Mañana voy a…") },
+          { p: "Hoy visito a mi mamá. Mañana…", k: ["Mañana voy a visitar a mi mamá."], e: t("visito → voy a visitar", "visito → voy a visitar", "visito → voy a visitar"), h: t("Mañana voy a…", "Mañana voy a…", "Mañana voy a…") },
+          { p: "Hoy comes en la finca. Mañana…", k: ["Mañana vas a comer en la finca."], e: t("comes → vas a comer", "comes → vas a comer", "comes → vas a comer"), h: t("Mañana vas a…", "Mañana vas a…", "Mañana vas a…") },
+          { p: "Hoy llueve. Mañana…", k: ["Mañana va a llover."], e: t("llueve → va a llover", "llueve → va a llover", "llueve → va a llover"), h: t("Mañana va a…", "Mañana va a…", "Mañana va a…") },
+          { p: "Hoy jugamos fútbol. Mañana…", k: ["Mañana vamos a jugar fútbol."], e: t("jugamos → vamos a jugar", "jugamos → vamos a jugar", "jugamos → vamos a jugar"), h: t("Mañana vamos a…", "Mañana vamos a…", "Mañana vamos a…") },
+          { p: "Hoy mis papás viajan. Mañana…", k: ["Mañana mis papás van a viajar.", "Mañana van a viajar.", "Mis papás van a viajar mañana."], e: t("viajan → van a viajar", "viajan → van a viajar", "viajan → van a viajar"), h: t("Mañana mis papás van a…", "Mañana mis papás van a…", "Mañana mis papás van a…") },
+          { p: "Hoy duermo en el pueblo. Mañana…", k: ["Mañana voy a dormir en el pueblo."], e: t("duermo → voy a dormir", "duermo → voy a dormir", "duermo → voy a dormir"), h: t("Mañana voy a…", "Mañana voy a…", "Mañana voy a…") },
           { p: "Hoy viajas. Mañana…", k: V("Mañana vas a viajar."), e: t("viajas → vas a viajar", "viajas → vas a viajar", "viajas → vas a viajar"), h: t("Mañana vas a…", "Mañana vas a…", "Mañana vas a…") },
           { p: "Hoy comemos en casa. Mañana…", k: V("Mañana vamos a comer en casa."), e: t("comemos → vamos a comer", "comemos → vamos a comer", "comemos → vamos a comer"), h: t("Mañana vamos a…", "Mañana vamos a…", "Mañana vamos a…") }
         ]

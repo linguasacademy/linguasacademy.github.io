@@ -44,7 +44,7 @@
           { tipo: "elige", p: "¡No ___ en la casa! (correr)", o: [m("corre"), m("correr"), m("corras")], k: 2, e: NO },
           { tipo: "foto", p: "¡Levanta los brazos!", f: [F.brazos, F.nariz, F.salta], alt: [t("una niña con los brazos arriba", "a girl with her arms up", "uma menina com os braços para cima"), t("un niño toca la nariz", "a boy touches his nose", "um menino toca o nariz"), t("un niño salta", "a boy jumps", "um menino pula")], k: 0, e: t("los brazos arriba", "arms up", "braços para cima") },
           { tipo: "vf", f: F.pie, alt: t("Una niña de pie en un solo pie", "A girl standing on one foot", "Uma menina num pé só"), p: "¡Párate en un pie!", k: 0, e: t("Sí: en un pie.", "Yes: on one foot.", "Sim: num pé só.") },
-          { tipo: "dialogo", l: [["A", "¡___ la boca!"], ["B", "¡Aaaa!"]], o: [m("Abre"), m("Abra"), m("Abrir")], k: 0, e: ER },
+          { tipo: "dialogo", l: [["A", "¡___ la boca!"], ["B", "¡Aaaa!"]], o: [m("Abre"), m("Abres"), m("Abrir")], k: 0, e: ER },
           { tipo: "elige", p: "¡___ los ojos! (cerrar)", o: [m("Cerra"), m("Cierra"), m("Cerrar")], k: 1, e: t("cerrar → ¡Cierra!", "cerrar → ¡Cierra!", "cerrar → ¡Cierra!") }
         ]
       },
@@ -68,7 +68,7 @@
         items: [
           { tipo: "ordena", pista: "e", k: "¡Toca la cabeza!", x: ["tocar", "nariz"], p: t("Pones la mano arriba, en el pelo.", "You put your hand on top, on your hair.", "Você põe a mão em cima, no cabelo."), e: AR },
           { tipo: "completa", p: "¡___ alto! (saltar)", k: ["Salta"], e: AR },
-          { tipo: "ordena", k: "¡No abras los ojos!", p: t("Los ojos se quedan cerrados.", "The eyes stay closed.", "Os olhos ficam fechados."), x: ["abre", "cierra"], e: NO },
+          { tipo: "ordena", k: "¡No abras los ojos!", p: t("Los ojos se quedan cerrados.", "The eyes stay closed.", "Os olhos ficam fechados."), x: ["abre", "abrir"], e: NO },
           { tipo: "completa", p: "¡No ___! (saltar)", k: ["saltes"], e: NO },
           { tipo: "ordena", pista: "e", k: "Simón dice: ¡aplaude!", x: ["aplaudir", "no"], p: t("Simón quiere oír tus manos: plas, plas.", "Simón wants to hear your hands: clap, clap.", "O Simón quer ouvir suas mãos: plas, plas."), e: ER },
           { tipo: "completa", p: "¡___ la boca! (abrir)", k: ["Abre"], e: ER },
@@ -79,10 +79,10 @@
         tipo: "transforma",
         consigna: t("Corrige la orden. Escríbela bien.", "Fix the order. Write it correctly.", "Corrija a ordem. Escreva certo."),
         items: [
-          { p: "¡Saltar alto!", k: ["¡Salta alto!", "Salta alto"], e: AR, h: t("¡Sal…!", "¡Sal…!", "¡Sal…!") },
-          { p: "¡Cerra los ojos!", k: ["¡Cierra los ojos!", "Cierra los ojos"], e: t("cerrar → ¡Cierra!", "cerrar → ¡Cierra!", "cerrar → ¡Cierra!") },
+          { p: "¡Levantar la mano!", k: ["¡Levanta la mano!", "Levanta la mano"], e: AR, h: t("¡Lev…!", "¡Lev…!", "¡Lev…!") },
+          { p: "¡Cerra la boca!", k: ["¡Cierra la boca!", "Cierra la boca"], e: t("cerrar → ¡Cierra!", "cerrar → ¡Cierra!", "cerrar → ¡Cierra!") },
           { p: "¡No corre!", k: ["¡No corras!", "No corras"], e: NO },
-          { p: "¡Abra la boca! (a tu amigo)", k: ["¡Abre la boca!", "Abre la boca"], e: ER },
+          { p: "¡Abrir la boca!", k: ["¡Abre la boca!", "Abre la boca"], e: ER },
           { p: "¡Tocar la nariz!", k: ["¡Toca la nariz!", "Toca la nariz"], e: AR },
           { p: "¡No salta!", k: ["¡No saltes!", "No saltes"], e: NO }
         ]

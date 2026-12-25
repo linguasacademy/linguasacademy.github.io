@@ -71,14 +71,14 @@
         tipo: "transforma",
         consigna: t("Responde sin repetir la cosa. Usa lo, la, los, las o se lo.", "Answer without repeating the thing. Use lo, la, los, las or se lo.", "Responda sem repetir a coisa. Use lo, la, los, las ou se lo."),
         items: [
-          { p: "¿Me prestas el martillo? → Sí, …", k: ["Sí, te lo presto.", "Sí, te lo presto", "Si, te lo presto."], e: t("el martillo → lo", "el martillo → lo", "el martillo → lo"), h: t("Sí, te…", "Sí, te…", "Sí, te…") },
-          { p: "¿Me prestas la carpa? → Sí, …", k: ["Sí, te la presto.", "Sí, te la presto", "Si, te la presto."], e: t("la carpa → la", "la carpa → la", "la carpa → la"), h: t("Sí, te…", "Sí, te…", "Sí, te…") },
-          { p: "¿Cuándo me devuelves los vasos? → mañana", k: ["Te los devuelvo mañana.", "Te los devuelvo mañana", "Te los devuelvo manana."], e: t("los vasos → los", "los vasos → los", "los vasos → los"), h: t("Te…", "Te…", "Te…") },
-          { p: "¿Me presta las sillas? (usted) → Sí, …", k: ["Sí, se las presto.", "Sí, se las presto", "Si, se las presto."], e: t("le + las → se las", "le + las → se las", "le + las → se las"), h: t("Sí, se…", "Sí, se…", "Sí, se…") },
-          { p: "¿Le prestaste el taladro a Juan? → Sí, ayer…", k: ["Sí, se lo presté ayer.", "Sí, se lo presté ayer", "Si, se lo preste ayer."], e: t("le + lo → se lo", "le + lo → se lo", "le + lo → se lo"), h: t("Sí, se…", "Sí, se…", "Sí, se…") },
-          { p: "¿Me prestas las tijeras? → No, …", k: ["No, no te las presto.", "No, no te las presto"], e: t("no + te las + verbo", "no + te las + verb", "no + te las + verbo"), h: t("No, no te…", "No, no te…", "No, no te…") },
-          { p: "¿Me devuelve la escalera? (usted) → Sí, hoy…", k: ["Sí, hoy se la devuelvo.", "Sí, hoy se la devuelvo", "Si, hoy se la devuelvo."], e: t("le + la → se la", "le + la → se la", "le + la → se la"), h: t("Sí, hoy se…", "Sí, hoy se…", "Sí, hoy se…") },
-          { p: "¿Me prestas el coche de bebé? → Sí, …", k: ["Sí, te lo presto.", "Sí, te lo presto", "Si, te lo presto."], e: t("el coche → lo", "el coche → lo", "el coche → lo"), h: t("Sí, te…", "Sí, te…", "Sí, te…") }
+          { p: "¿Me prestas el martillo? → Sí, …", k: ["Sí, te lo presto.", "Sí, te lo presto"], e: t("el martillo → lo", "el martillo → lo", "el martillo → lo"), h: t("Sí, te…", "Sí, te…", "Sí, te…") },
+          { p: "¿Me prestas la carpa? → Sí, …", k: ["Sí, te la presto.", "Sí, te la presto"], e: t("la carpa → la", "la carpa → la", "la carpa → la"), h: t("Sí, te…", "Sí, te…", "Sí, te…") },
+          { p: "¿Cuándo me devuelves los vasos? → mañana", k: ["Te los devuelvo mañana.", "Mañana te los devuelvo.", "Te los devuelvo mañana"], e: t("los vasos → los", "los vasos → los", "los vasos → los"), h: t("Te…", "Te…", "Te…") },
+          { p: "¿Me presta las sillas? (usted) → Sí, …", k: ["Sí, se las presto.", "Sí, se las presto"], e: t("le + las → se las", "le + las → se las", "le + las → se las"), h: t("Sí, se…", "Sí, se…", "Sí, se…") },
+          { p: "¿Le prestaste el taladro a Juan? → Sí, … ayer", k: ["Sí, se lo presté ayer.", "Sí, ayer se lo presté.", "Sí, se lo presté ayer"], e: t("le + lo → se lo", "le + lo → se lo", "le + lo → se lo"), h: t("Sí, se…", "Sí, se…", "Sí, se…") },
+          { p: "¿Me prestas las tijeras? → No, …", k: ["No, no te las presto.", "No, no te las puedo prestar.", "No, no te las presto"], e: t("no + te las + verbo", "no + te las + verb", "no + te las + verbo"), h: t("No, no te…", "No, no te…", "No, no te…") },
+          { p: "¿Me devuelve la escalera? (usted) → Sí, hoy…", k: ["Sí, hoy se la devuelvo.", "Sí, hoy se la devuelvo"], e: t("le + la → se la", "le + la → se la", "le + la → se la"), h: t("Sí, hoy se…", "Sí, hoy se…", "Sí, hoy se…") },
+          { p: "¿Me prestas el coche de bebé? → Sí, …", k: ["Sí, te lo presto.", "Sí, te lo presto"], e: t("el coche → lo", "el coche → lo", "el coche → lo"), h: t("Sí, te…", "Sí, te…", "Sí, te…") }
         ]
       }
     ],

@@ -53,14 +53,14 @@
         tipo: "mezcla",
         consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
-          { tipo: "ordena", pista: "e", k: ["Jugaba golosa con mis primas.", "Jugaba golosa con mis primas"], e: t("jugaba: -aba con b.", "jugaba: -aba with b.", "jugaba: -aba com b.") },
+          { tipo: "ordena", p: t("Cuentas a qué jugabas con tus primas.", "You say what you used to play with your cousins.", "Você conta do que brincava com as suas primas."), pista: "e", k: ["Jugaba golosa con mis primas.", "Jugaba golosa con mis primas"], e: t("jugaba: -aba con b.", "jugaba: -aba with b.", "jugaba: -aba com b.") },
           { tipo: "ordena", pista: "e", k: "Todas las tardes salíamos a jugar.", x: ["salimos", "jugábamos"], p: t("Costumbre del pasado: imperfecto. Después de «a», infinitivo.", "Past habit: imperfect. After «a», infinitive.", "Costume do passado: imperfeito. Depois de «a», infinitivo."), e: t("salir → salíamos.", "salir → salíamos.", "salir → salíamos.") },
-          { tipo: "ordena", pista: "e", k: ["Elevábamos cometa en agosto.", "Elevábamos cometa en agosto"], e: t("elevábamos lleva tilde.", "elevábamos has an accent.", "elevábamos leva acento.") },
+          { tipo: "ordena", p: t("Cuentas qué hacían ustedes en agosto.", "You say what you all used to do in August.", "Você conta o que vocês faziam em agosto."), pista: "e", k: ["Elevábamos cometa en agosto.", "Elevábamos cometa en agosto"], e: t("elevábamos lleva tilde.", "elevábamos has an accent.", "elevábamos leva acento.") },
           { tipo: "dialogo", l: [["Sofía", "¿Tú veías dibujos animados?"], ["Pedro", "Sí, los ___ todos los sábados."]], o: [m("veía"), m("vía"), m("vi")], k: 0, e: t("ver → veía (irregular).", "ver → veía (irregular).", "ver → veía (irregular).") },
           { tipo: "ordena", pista: "e", k: ["Mis hermanos jugaban trompo.", "Mis hermanos jugaban trompo"], e: t("ellos → jugaban.", "they → jugaban.", "eles → jugaban.") },
           { tipo: "ordena", pista: "e", k: "Mi mamá nos llamaba a comer.", x: ["llamó", "comíamos"], p: t("Costumbre del pasado: imperfecto. Después de «a», infinitivo.", "Past habit: imperfect. After «a», infinitive.", "Costume do passado: imperfeito. Depois de «a», infinitivo."), e: t("Costumbre: «llamaba».", "Habit: «llamaba».", "Costume: «llamaba».") },
           { tipo: "ordena", pista: "e", k: ["Yo iba al colegio a pie.", "Yo iba al colegio a pie"], e: t("ir → iba.", "ir → iba.", "ir → iba.") },
-          { tipo: "dialogo", l: [["Abuela", "Jugábamos en la calle hasta la noche."], ["Nieta", "¡Qué ___!"]], o: [m("chévere"), m("bueno"), m("cool")], k: 0, e: t("En Colombia: «¡Qué chévere!».", "In Colombia: «¡Qué chévere!» = how cool!", "Na Colômbia: «¡Qué chévere!» = que legal!") },
+          { tipo: "dialogo", l: [["Abuela", "Jugábamos en la calle hasta la noche."], ["Nieta", "¡Qué ___!"]], o: [m("chévere"), m("triste"), m("cool")], k: 0, e: t("En Colombia: «¡Qué chévere!».", "In Colombia: «¡Qué chévere!» = how cool!", "Na Colômbia: «¡Qué chévere!» = que legal!") },
           { tipo: "ordena", pista: "e", k: ["No teníamos internet.", "No teníamos internet"], e: t("tener → teníamos.", "tener → teníamos.", "tener → teníamos.") },
           { tipo: "ordena", pista: "e", k: "Los domingos íbamos al parque con mi abuelo.", x: ["vamos", "fuimos"], e: t("Los domingos = siempre los domingos.", "Los domingos = every Sunday.", "Los domingos = todo domingo.") }
         ]
@@ -75,7 +75,7 @@
           { p: "Ahora tengo un celular. (Antes… una cometa)", k: ["Antes tenía una cometa.", "Antes tenía una cometa", "Antes yo tenía una cometa."], e: t("tengo → tenía", "tengo → tenía", "tengo → tenía"), h: t("Antes ten…", "Antes ten…", "Antes ten…") },
           { p: "Ahora soy profesora. (Antes… una niña tímida)", k: ["Antes era una niña tímida.", "Antes era una niña tímida", "Antes yo era una niña tímida."], e: t("soy → era (irregular)", "soy → era (irregular)", "soy → era (irregular)"), h: t("Antes e…", "Antes e…", "Antes e…") },
           { p: "Ahora vemos series. (Antes… dibujos animados)", k: ["Antes veíamos dibujos animados.", "Antes veíamos dibujos animados"], e: t("vemos → veíamos (irregular)", "vemos → veíamos (irregular)", "vemos → veíamos (irregular)"), h: t("Antes ve…", "Antes ve…", "Antes ve…") },
-          { p: "Ahora mis hijos juegan en la casa. (Antes… en la calle)", k: ["Antes jugaban en la calle.", "Antes jugaban en la calle", "Antes ellos jugaban en la calle."], e: t("juegan → jugaban", "juegan → jugaban", "juegan → jugaban"), h: t("Antes jug…", "Antes jug…", "Antes jug…") },
+          { p: "Ahora mis hijos juegan en la casa. (Antes… en la calle)", k: ["Antes jugaban en la calle.", "Antes mis hijos jugaban en la calle.", "Antes ellos jugaban en la calle."], e: t("juegan → jugaban", "juegan → jugaban", "juegan → jugaban"), h: t("Antes jug…", "Antes jug…", "Antes jug…") },
           { p: "Ahora salimos poco. (Antes… todas las tardes)", k: ["Antes salíamos todas las tardes.", "Antes salíamos todas las tardes"], e: t("salimos → salíamos", "salimos → salíamos", "salimos → salíamos"), h: t("Antes sal…", "Antes sal…", "Antes sal…") }
         ]
       }

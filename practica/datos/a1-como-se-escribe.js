@@ -28,7 +28,7 @@
     ejercicios: [
       {
         tipo: "sopa",
-        consigna: t("Busca los nombres de ocho letras.", "Find the names of eight letters.", "Encontre os nomes de oito letras."),
+        consigna: t("Busca los nombres de estas ocho letras.", "Find the names of these eight letters.", "Encontre os nomes destas oito letras."),
         items: [
           { k: "hache", g: L("h") },
           { k: "jota", g: L("j") },

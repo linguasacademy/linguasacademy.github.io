@@ -44,7 +44,7 @@
           ["Este es el mostrador", m("donde se reclaman los objetos perdidos.")],
           ["Perdí el cargador", m("que compré ayer en una tienda del centro.")],
           ["Todavía no encuentro", m("lo que guardé en el bolsillo de la chaqueta.")],
-          ["Busco al empleado", m("con quien hablé esta mañana por teléfono.")],
+          ["¿Cómo se llama el empleado", m("con quien hablé esta mañana por teléfono?")],
           ["Esa es la silla", m("en la que dejé mi chaqueta y mi paraguas.")]
         ]
       },
@@ -69,13 +69,13 @@
         consigna: t("Une las dos frases en una. Empieza igual que la primera.", "Join the two sentences into one. Start like the first one.", "Una as duas frases em uma. Comece igual à primeira."),
         items: [
           { p: "Busco una maleta. La maleta tiene una cinta roja.", k: ["Busco una maleta que tiene una cinta roja.", "Busco una maleta que tiene una cinta roja", "Busco la maleta que tiene una cinta roja.", "Busco la maleta que tiene una cinta roja"], e: QUE },
-          { p: "Esta es la cafetería. En la cafetería dejé mi billetera.", k: ["Esta es la cafetería donde dejé mi billetera.", "Esta es la cafetería donde dejé mi billetera", "Esta es la cafetería en la que dejé mi billetera.", "Esta es la cafetería en la que dejé mi billetera", "Esta es la cafetería en donde dejé mi billetera.", "Esta es la cafeteria donde deje mi billetera"], e: DON },
-          { p: "Ese es el empleado. Hablé con el empleado.", k: ["Ese es el empleado con quien hablé.", "Ese es el empleado con quien hablé", "Ese es el empleado con el que hablé.", "Ese es el empleado con el que hablé", "Ese es el empleado con quien hable"], e: QUI },
-          { p: "Necesito una cosa. Esa cosa está en mi maleta.", k: ["Lo que necesito está en mi maleta.", "Lo que necesito está en mi maleta", "Necesito lo que está en mi maleta.", "Necesito lo que está en mi maleta", "Lo que necesito esta en mi maleta"], e: LOQ },
+          { p: "Esta es la cafetería. En la cafetería dejé mi billetera.", k: ["Esta es la cafetería donde dejé mi billetera.", "Esta es la cafetería donde dejé mi billetera", "Esta es la cafetería en la que dejé mi billetera.", "Esta es la cafetería en la que dejé mi billetera", "Esta es la cafetería en donde dejé mi billetera."], e: DON },
+          { p: "Ese es el empleado. Hablé con el empleado.", k: ["Ese es el empleado con quien hablé.", "Ese es el empleado con quien hablé", "Ese es el empleado con el que hablé.", "Ese es el empleado con el que hablé"], e: QUI },
+          { p: "Necesito una cosa. Esa cosa está en mi maleta.", k: ["Necesito lo que está en mi maleta.", "Necesito una cosa que está en mi maleta.", "Lo que necesito está en mi maleta.", "Lo que necesito está en mi maleta", "Necesito lo que está en mi maleta.", "Necesito lo que está en mi maleta"], e: LOQ },
           { p: "Tengo el recibo. Me dieron el recibo en el mostrador.", k: ["Tengo el recibo que me dieron en el mostrador.", "Tengo el recibo que me dieron en el mostrador"], e: NOQ },
           { p: "Esa es la señora. Le entregué mi pasaporte a la señora.", k: ["Esa es la señora a quien le entregué mi pasaporte.", "Esa es la señora a quien le entregué mi pasaporte", "Esa es la señora a la que le entregué mi pasaporte.", "Esa es la señora a la que le entregué mi pasaporte", "Esa es la señora a quien entregué mi pasaporte.", "Esa es la señora a quien le entregue mi pasaporte"], e: QUI },
           { p: "Esta es la puerta. Por la puerta salen los pasajeros.", k: ["Esta es la puerta por donde salen los pasajeros.", "Esta es la puerta por donde salen los pasajeros", "Esta es la puerta por la que salen los pasajeros.", "Esta es la puerta por la que salen los pasajeros"], e: DON },
-          { p: "Encontré unas gafas. Las gafas no son mías.", k: ["Encontré unas gafas que no son mías.", "Encontré unas gafas que no son mías", "Encontre unas gafas que no son mias"], e: QUE }
+          { p: "Encontré unas gafas. Las gafas no son mías.", k: ["Encontré unas gafas que no son mías.", "Encontré unas gafas que no son mías"], e: QUE }
         ]
       }
     ],

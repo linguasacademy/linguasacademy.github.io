@@ -69,7 +69,7 @@ window.PRACTICA_META = {
   "a1-como-se-escribe": {"tematica": "ciudad", "nivel": "A1", "items": 32},
   "a1-cuando-es-tu-cumpleanos": {"tematica": "ocio", "nivel": "A1", "items": 30},
   "a1-cuida-mis-matas": {"tematica": "ocio", "nivel": "A1", "items": 39},
-  "a1-donde-esta-el-gato": {"tematica": "animales", "nivel": "A1", "items": 35},
+  "a1-donde-esta-el-gato": {"tematica": "animales", "nivel": "A1", "items": 34},
   "a1-donde-queda": {"tematica": "ciudad", "nivel": "A1", "items": 30},
   "a1-el-o-la": {"tematica": "compras", "nivel": "A1", "items": 32},
   "a1-el-paseo-de-olla": {"tematica": "ocio", "nivel": "A1", "items": 38},

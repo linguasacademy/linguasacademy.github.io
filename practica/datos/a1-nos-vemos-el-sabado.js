@@ -63,7 +63,7 @@
           { tipo: "ordena", p: t("Propones las cinco.", "You suggest five o'clock.", "Você propõe as cinco."), k: "¿Te parece a las cinco?", x: ["en", "es"], e: t("«a las» + la hora.", "«a las» + the time.", "«a las» + a hora.") },
           { tipo: "vf", f: F.velas, alt: A.velas, p: "Es de día y hay mucha luz.", k: 1, e: t("No: está oscuro y hay velas.", "No: it's dark and there are candles.", "Não: está escuro e há velas.") },
           { tipo: "foto", p: "Cuatro amigas se toman una selfi.", f: [F.celular, F.velas, F.selfi], alt: [A.celular, A.velas, A.selfi], k: 2, e: t("Una amiga tiene el celular arriba.", "One friend holds the phone up.", "Uma amiga segura o celular no alto.") },
-          { tipo: "ordena", p: t("Invitas a un amigo el domingo.", "You invite a friend on Sunday.", "Você convida um amigo no domingo."), k: "¿Nos vemos el domingo?", x: ["en", "los"], e: t("«el domingo»: este domingo, sin «en».", "«el domingo»: this Sunday, no «en».", "«el domingo»: este domingo, sem «en».") },
+          { tipo: "ordena", p: t("Invitas a un amigo para el domingo.", "You invite a friend for Sunday.", "Você convida um amigo para domingo."), k: "¿Nos vemos el domingo?", x: ["en", "los"], e: t("«el domingo»: este domingo, sin «en».", "«el domingo»: this Sunday, no «en».", "«el domingo»: este domingo, sem «en».") },
           { tipo: "dialogo", l: [["Juan", "¿Te parece a las once en el parque?"], ["Sara", "¡___! Nos vemos."]], o: [m("Listo"), m("No puedo"), m("Temprano")], k: 0, e: t("«¡Listo!»: sí, de acuerdo.", "«¡Listo!»: yes, OK.", "«¡Listo!»: sim, combinado.") }
         ]
       },
@@ -71,11 +71,11 @@
         tipo: "transforma",
         consigna: t("Mira la agenda y escribe la cita: «Nos vemos el… a las…».", "Look at the diary and write the plan: «Nos vemos el… a las…».", "Olhe a agenda e escreva o encontro: «Nos vemos el… a las…»."),
         items: [
-          { p: "sábado · 5:00", k: ["Nos vemos el sábado a las cinco.", "Nos vemos el sábado a las cinco", "Nos vemos el sabado a las cinco."], e: t("el sábado + a las cinco", "el sábado + a las cinco", "el sábado + a las cinco"), h: t("Nos vemos el sábado a las…", "Nos vemos el sábado a las…", "Nos vemos el sábado a las…") },
+          { p: "sábado · 5:00", k: ["Nos vemos el sábado a las cinco.", "Nos vemos el sábado a las cinco"], e: t("el sábado + a las cinco", "el sábado + a las cinco", "el sábado + a las cinco"), h: t("Nos vemos el sábado a las…", "Nos vemos el sábado a las…", "Nos vemos el sábado a las…") },
           { p: "domingo · 1:00", k: ["Nos vemos el domingo a la una.", "Nos vemos el domingo a la una"], e: t("1:00 → a la una", "1:00 → a la una", "1:00 → a la una"), h: t("Nos vemos el domingo a la…", "Nos vemos el domingo a la…", "Nos vemos el domingo a la…") },
           { p: "viernes · 7:30", k: ["Nos vemos el viernes a las siete y media.", "Nos vemos el viernes a las siete y media"], e: t("7:30 → a las siete y media", "7:30 → a las siete y media", "7:30 → a las siete y media"), h: t("Nos vemos el viernes a las siete y…", "Nos vemos el viernes a las siete y…", "Nos vemos el viernes a las siete y…") },
           { p: "lunes · 4:15", k: ["Nos vemos el lunes a las cuatro y cuarto.", "Nos vemos el lunes a las cuatro y cuarto"], e: t("4:15 → a las cuatro y cuarto", "4:15 → a las cuatro y cuarto", "4:15 → a las cuatro y cuarto"), h: t("Nos vemos el lunes a las cuatro y…", "Nos vemos el lunes a las cuatro y…", "Nos vemos el lunes a las cuatro y…") },
-          { p: "miércoles · 10:00", k: ["Nos vemos el miércoles a las diez.", "Nos vemos el miércoles a las diez", "Nos vemos el miercoles a las diez."], e: t("el miércoles + a las diez", "el miércoles + a las diez", "el miércoles + a las diez"), h: t("Nos vemos el miércoles a…", "Nos vemos el miércoles a…", "Nos vemos el miércoles a…") },
+          { p: "miércoles · 10:00", k: ["Nos vemos el miércoles a las diez.", "Nos vemos el miércoles a las diez"], e: t("el miércoles + a las diez", "el miércoles + a las diez", "el miércoles + a las diez"), h: t("Nos vemos el miércoles a…", "Nos vemos el miércoles a…", "Nos vemos el miércoles a…") },
           { p: "jueves · 1:30", k: ["Nos vemos el jueves a la una y media.", "Nos vemos el jueves a la una y media"], e: t("1:30 → a la una y media", "1:30 → a la una y media", "1:30 → a la una y media"), h: t("Nos vemos el jueves a la…", "Nos vemos el jueves a la…", "Nos vemos el jueves a la…") }
         ]
       }

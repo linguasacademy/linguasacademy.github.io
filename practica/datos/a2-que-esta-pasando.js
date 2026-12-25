@@ -57,15 +57,15 @@
       },
       {
         tipo: "completa",
-        consigna: t("¿Pasa ahora, siempre o mañana? Escribe el verbo.", "Is it now, always or tomorrow? Write the verb.", "É agora, sempre ou amanhã? Escreva o verbo."),
+        consigna: t("¿Pasa ahora, siempre o mañana? Escribe el verbo. Si pasa ahora, usa «estar» + -ando / -iendo.", "Is it now, always or tomorrow? Write the verb. If it is happening now, use «estar» + -ando / -iendo.", "É agora, sempre ou amanhã? Escreva o verbo. Se está acontecendo agora, use «estar» + -ando / -iendo."),
         items: [
-          { p: "(llover) No salgas ahora: ___ mucho.", k: ["está lloviendo", "esta lloviendo"], e: t("ahora → está lloviendo", "now → está lloviendo", "agora → está lloviendo") },
+          { p: "(llover) No salgas ahora: ___ mucho.", k: ["está lloviendo"], e: t("ahora → está lloviendo", "now → está lloviendo", "agora → está lloviendo") },
           { p: "(correr) Mi vecina ___ en el parque todos los domingos.", k: ["corre"], e: t("todos los domingos → corre", "every Sunday → corre", "todos os domingos → corre") },
           { p: "(viajar) Mañana yo ___ a Cartagena.", k: ["viajo", "voy a viajar"], e: t("mañana → viajo o voy a viajar", "tomorrow → viajo or voy a viajar", "amanhã → viajo ou voy a viajar") },
           { p: "(ser) El concierto ___ en el parque.", k: ["es"], e: t("un concierto, una fiesta: es", "a concert, a party: es", "um show, uma festa: es") },
-          { p: "(dormir) Habla más bajo: los niños ___.", k: ["están durmiendo", "estan durmiendo"], e: t("ahora → están durmiendo", "now → están durmiendo", "agora → están durmiendo") },
-          { p: "(estar) Mis primos ___ cerca del lago.", k: ["están", "estan"], e: t("lugar → están", "place → están", "lugar → están") },
-          { p: "(comer) Nosotros ___ un helado. ¿Quieres uno?", k: ["estamos comiendo"], e: t("ahora → estamos comiendo", "now → estamos comiendo", "agora → estamos comiendo") },
+          { p: "(dormir) Habla más bajo: los niños ___.", k: ["están durmiendo"], e: t("ahora → están durmiendo", "now → están durmiendo", "agora → están durmiendo") },
+          { p: "(estar) Mis primos ___ cerca del lago.", k: ["están"], e: t("lugar → están", "place → están", "lugar → están") },
+          { p: "(comer) Ahora nosotros ___ un helado. ¿Quieres uno?", k: ["estamos comiendo"], e: t("ahora → estamos comiendo", "now → estamos comiendo", "agora → estamos comiendo") },
           { p: "(leer) Por la noche yo siempre ___ un rato.", k: ["leo"], e: t("siempre → leo", "always → leo", "sempre → leo") }
         ]
       },

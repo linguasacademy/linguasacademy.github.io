@@ -10,7 +10,7 @@
     cajas: t("Muchas cajas y plantas en una sala", "Many boxes and plants in a living room", "Muitas caixas e plantas numa sala"),
     ventana: t("Cajas al lado de una ventana con cortina", "Boxes next to a window with a curtain", "Caixas ao lado de uma janela com cortina")
   };
-  var V = function (s) { var sin = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); var o = [s, s.replace(/[.]$/, ""), sin, sin.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
+  var V = function (s) { var o = [s, s.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
 
   (window.PRACTICA = window.PRACTICA || {})["a2-el-dia-del-trasteo"] = {
     repasoTipo: "huecos",

@@ -8,12 +8,11 @@
   var A = {
     burro: t("Un burro en un campo verde", "A donkey in a green field", "Um burro num campo verde"),
     mano: t("Una mano escribe en una hoja", "A hand writing on a sheet of paper", "Uma mão escreve numa folha"),
-    sala: t("Una biblioteca grande con mesas y lámparas", "A big library with tables and lamps", "Uma biblioteca grande com mesas e lâmpadas")
+    sala: t("Una biblioteca grande con mesas y lámparas", "A big library with tables and lamps", "Uma biblioteca grande com mesas e luminárias")
   };
   var V = function (s) {
-    var sin = function (x) { return x.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); };
     var may = s.charAt(0).toUpperCase() + s.slice(1);
-    var o = [s, may, sin(s), sin(may)];
+    var o = [s, may];
     return o.filter(function (x, i) { return o.indexOf(x) === i; });
   };
 
@@ -75,12 +74,12 @@
         tipo: "transforma",
         consigna: t("Lee la respuesta y escribe la palabra para preguntar.", "Read the answer and write the question word.", "Leia a resposta e escreva a palavra para perguntar."),
         items: [
-          { p: "Vivo en Cali. → ¿… vives?", k: V("dónde"), e: m("¿Dónde vives?"), h: m("dón…") },
-          { p: "Me llamo Gloria. → ¿… te llamas?", k: V("cómo"), e: m("¿Cómo te llamas?"), h: m("có…") },
-          { p: "Abre a las ocho. → ¿… abre?", k: V("cuándo"), e: m("¿Cuándo abre?"), h: m("cuán…") },
-          { p: "Cuesta dos mil pesos. → ¿… cuesta?", k: V("cuánto"), e: m("¿Cuánto cuesta?"), h: m("cuán…") },
-          { p: "Es mi profesor. → ¿… es?", k: V("quién"), e: m("¿Quién es?"), h: m("qui…") },
-          { p: "Es un formulario. → ¿… es?", k: V("qué"), e: m("¿Qué es?"), h: m("q…") },
+          { p: "Trabajo en Bogotá. → ¿… trabajas?", k: V("dónde"), e: m("¿Dónde trabajas?"), h: m("dón…") },
+          { p: "Estoy bien, gracias. → ¿… estás?", k: V("cómo"), e: m("¿Cómo estás?"), h: m("có…") },
+          { p: "La fiesta es el viernes. → ¿… es la fiesta?", k: V("cuándo"), e: m("¿Cuándo es la fiesta?"), h: m("cuán…") },
+          { p: "Es gratis. → ¿… cuesta?", k: V("cuánto"), e: m("¿Cuánto cuesta?"), h: m("cuán…") },
+          { p: "Es la bibliotecaria. → ¿… es Gloria?", k: V("quién"), e: m("¿Quién es Gloria?"), h: m("qui…") },
+          { p: "Necesito la cédula. → ¿… necesitas?", k: V("qué"), e: m("¿Qué necesitas?"), h: m("q…") },
           { p: "Tengo dos hermanos. → ¿… hermanos tienes?", k: V("cuántos"), e: m("¿Cuántos hermanos tienes?"), h: m("cuán…") },
           { p: "Hay tres sillas. → ¿… sillas hay?", k: V("cuántas"), e: m("¿Cuántas sillas hay?"), h: m("cuán…") }
         ]

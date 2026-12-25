@@ -10,7 +10,7 @@
     camino: t("Una persona camina sola por un camino de madera hacia las montañas", "A person walking alone on a wooden path towards the mountains", "Uma pessoa caminha sozinha por um caminho de madeira em direção às montanhas"),
     grupo: t("Tres personas con morrales suben una montaña", "Three people with backpacks walking up a mountain", "Três pessoas com mochilas sobem uma montanha")
   };
-  var V = function (s) { var sin = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); var o = [s, s.replace(/[.]$/, ""), sin, sin.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
+  var V = function (s) { var o = [s, s.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
 
   (window.PRACTICA = window.PRACTICA || {})["a2-hay-que-subir-despacio"] = {
     repasoTipo: "tarjetas",
@@ -45,11 +45,11 @@
         tipo: "empareja",
         consigna: t("Une cada problema con su solución.", "Match each problem with its solution.", "Ligue cada problema à sua solução."),
         pares: [
-          ["Tengo frío.", m("Deberías llevar abrigo.")],
-          ["Tengo sed.", m("Deberías tomar agua.")],
-          ["Estoy cansado.", m("Deberías descansar.")],
+          ["No conozco la ciudad.", m("Deberías comprar un mapa.")],
+          ["Se me dañó el celular.", m("Tienes que llevarlo a arreglar.")],
+          ["La maleta pesa mucho.", m("Deberías sacar algunas cosas.")],
           ["Hay mucho sol.", m("Deberías usar bloqueador.")],
-          ["Tengo dolor de cabeza.", m("Deberías tomar una pastilla.")],
+          ["Tengo un examen mañana.", m("Deberías estudiar hoy.")],
           ["No tengo hotel.", m("Tienes que reservar uno.")],
           ["Viajo a otro país.", m("Tienes que llevar pasaporte.")],
           ["El vuelo sale a las seis.", m("Tienes que salir temprano.")]

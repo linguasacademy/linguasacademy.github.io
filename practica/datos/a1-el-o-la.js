@@ -8,9 +8,9 @@
   var A = {
     puesto: t("Una mesa con muchas cosas en un mercado de pulgas", "A table with many things at a flea market", "Uma mesa com muitas coisas num mercado de pulgas"),
     hab: t("Una habitación sin cosas, con una ventana grande", "An empty room with a large window", "Um quarto vazio com uma janela grande"),
-    tienda: t("Una tienda llena de lámparas y cosas viejas", "A shop full of lamps and old things", "Uma loja cheia de lâmpadas e coisas velhas")
+    tienda: t("Una tienda llena de lámparas y cosas viejas", "A shop full of lamps and old things", "Uma loja cheia de luminárias e coisas velhas")
   };
-  var V = function (s) { var sin = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); var o = [s, s.replace(/[.]$/, ""), sin, sin.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
+  var V = function (s) { var o = [s, s.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
 
   (window.PRACTICA = window.PRACTICA || {})["a1-el-o-la"] = {
     repasoTipo: "tarjetas",
@@ -73,13 +73,13 @@
         consigna: t("De una cosa a muchas. Cambia el artículo y la palabra.", "From one thing to many. Change the article and the word.", "De uma coisa a muitas. Troque o artigo e a palavra."),
         items: [
           { p: "la silla", k: V("las sillas"), e: t("la → las; silla + s", "la → las; silla + s", "la → las; silla + s"), h: t("las…", "las…", "las…") },
-          { p: "el libro", k: V("los libros"), e: t("el → los; libro + s", "el → los; libro + s", "el → los; libro + s"), h: t("los…", "los…", "los…") },
-          { p: "el reloj", k: V("los relojes"), e: t("reloj + es", "reloj + es", "reloj + es"), h: t("los…", "los…", "los…") },
-          { p: "la llave", k: V("las llaves"), e: t("llave + s", "llave + s", "llave + s"), h: t("las…", "las…", "las…") },
-          { p: "la ciudad", k: V("las ciudades"), e: t("ciudad + es", "ciudad + es", "ciudad + es"), h: t("las…", "las…", "las…") },
+          { p: "el cuadro", k: V("los cuadros"), e: t("el → los; cuadro + s", "el → los; cuadro + s", "el → los; cuadro + s"), h: t("los…", "los…", "los…") },
+          { p: "el celular", k: V("los celulares"), e: t("celular + es", "celular + es", "celular + es"), h: t("los…", "los…", "los…") },
+          { p: "la moto", k: V("las motos"), e: t("moto + s", "moto + s", "moto + s"), h: t("las…", "las…", "las…") },
+          { p: "el color", k: V("los colores"), e: t("color + es", "color + es", "color + es"), h: t("los…", "los…", "los…") },
           { p: "un espejo", k: V("unos espejos"), e: t("un → unos", "un → unos", "un → unos"), h: t("unos…", "unos…", "unos…") },
           { p: "una taza", k: V("unas tazas"), e: t("una → unas", "una → unas", "una → unas"), h: t("unas…", "unas…", "unas…") },
-          { p: "el mapa", k: V("los mapas"), e: t("el → los; mapa + s", "el → los; mapa + s", "el → los; mapa + s"), h: t("los…", "los…", "los…") }
+          { p: "el día", k: V("los días"), e: t("el → los; día + s", "el → los; día + s", "el → los; día + s"), h: t("los…", "los…", "los…") }
         ]
       }
     ],
