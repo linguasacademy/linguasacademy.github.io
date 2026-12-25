@@ -1040,7 +1040,7 @@
      texto por texto: pedir los recuadros de la selección entera devolvía también los de las cajas que abarca, y al
      subrayar varias frases el estudiante veía pintadas palabras que el profe no había tocado (25-dic-2026).
      Se borra cuando el profe hace clic en otro sitio o cambia de pestaña o de sección.
-     Y con un CLIC sobre una palabra o una foto (25-dic-2026), un punto azul aparece un momento ahí, en las dos
+     Y con un CLIC en cualquier parte del tablero (25-dic-2026), un punto azul aparece un momento ahí, en las dos
      pantallas. Va atado a la letra o al lugar de la foto, no a la posición en la página: el texto se reacomoda en
      cada pantalla. Los botones, los campos y lo que solo ve el profe no llevan punto. */
   function punteros() {
@@ -1095,7 +1095,10 @@
       } catch (e) { return null; }
     }
     /* ----- el punto del clic ----- */
-    const NO_PUNTO = 'a,button,input,textarea,select,label,summary,video,audio,[role=button],[contenteditable],.solo-profe,.av-host';
+    /* sale en todo el tablero (Arley, 25-dic-2026), menos en lo que el estudiante no ve y en los mandos que cambian la página */
+    const NO_PUNTO = '.solo-profe,.flecha,#lenguas,#reini';
+    const MANDO = 'button,a,input,textarea,select,summary,video,audio,canvas,[role=button]';
+    const visible = el => !!el && (!el.checkVisibility || el.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
     /* la foto entera dentro de su caja: con object-fit cada pantalla puede recortarla distinto */
     function cajaFoto(im) {
       const c = im.getBoundingClientRect(), nw = im.naturalWidth, nh = im.naturalHeight, cs = getComputedStyle(im);
@@ -1122,31 +1125,63 @@
       const pila = document.elementsFromPoint(x, y), arriba = pila[0];
       if (!arriba || arriba.closest(NO_PUNTO)) return null;
       const r = raizDe(arriba), root = raiz(r); if (!root || !root.contains(arriba)) return null;
+      const mando = arriba.closest(MANDO) || (arriba.closest('.av-host') ? arriba : null), enCaja = mando && root.contains(mando) && mando !== root ? caja(mando, x, y, root) : null;
       const l = letraEn(x, y);
-      if (l && arriba.contains(l.n)) { const a = ruta(l.n, root); return a && { r, a, i: l.k, c: l.n.data[l.k] }; }
+      /* en un botón, además de la letra viaja su caja: si al pulsarlo cambia el texto, el punto sigue en el botón */
+      if (l && arriba.contains(l.n)) { const a = ruta(l.n, root); return a && Object.assign({ r, a, i: l.k, c: l.n.data[l.k] }, enCaja && { b: enCaja }); }
       for (const el of pila) {
         if (!root.contains(el)) break;
         if (el.tagName === 'IMG' && !el.classList.contains('pz-fondo')) {
-          const f = cajaFoto(el), a = ruta(el, root); if (!a || !f.w || !f.h) return null;
+          const f = cajaFoto(el), a = ruta(el, root); if (!a || !f.w || !f.h) break;
           return { r, a, f: [+((x - f.x) / f.w).toFixed(4), +((y - f.y) / f.h).toFixed(4)] };
         }
+        if (el === mando) break;
         /* una caja con fondo tapa la foto, salvo que sea su marco: ahí el clic cayó en el velo que oscurece la foto */
         if (el.tagName !== 'IMG' && !pila.some(q => q.tagName === 'IMG' && el.contains(q)) && !/^(transparent|rgba\(.*, 0\))$/.test(getComputedStyle(el).backgroundColor)) break;
       }
-      return null;
+      return enCaja ? { r, b: enCaja } : cercano(x, y, r, root);
+    }
+    /* un lugar dentro de un botón o de un campo: la misma fracción de su caja */
+    function caja(el, x, y, root) {
+      const c = el.getBoundingClientRect(), a = ruta(el, root); if (!a || !c.width || !c.height) return null;
+      return { a, t: el.tagName, f: [+((x - c.left) / c.width).toFixed(4), +((y - c.top) / c.height).toFixed(4)] };
+    }
+    /* un espacio vacío no es de nadie y cada pantalla lo reparte distinto: se ata a la letra más cercana y a cuánto quedó de ella */
+    function cercano(x, y, r, root) {
+      const lejos = b => Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom));
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let m = null, d = Infinity;
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        const p = n.parentElement; if (!n.data.trim() || p.closest(NO_PUNTO) || !visible(p)) continue;
+        const g = document.createRange(); g.selectNodeContents(n);
+        for (const b of g.getClientRects()) if (b.width > 0 && lejos(b) < d) { d = lejos(b); m = n; }
+      }
+      if (!m) return null;
+      let k = -1, q = null; d = Infinity;
+      for (let i = 0; i < m.length; i++) { const b = m.data[i].trim() && cajaLetra(m, i); if (b && lejos(b) < d) { d = lejos(b); k = i; q = b; } }
+      const a = q && ruta(m, root); if (!a) return null;
+      return { r, a, i: k, c: m.data[k], d: [Math.round(x - q.left - q.width / 2), Math.round(y - q.top - q.height / 2)] };
     }
     /* dónde queda en ESTA pantalla; null si aquí no se ve o no es lo mismo */
     function lugar(o) {
-      const root = raiz(o.r), n = root && nodo(o.a, root); if (!n) return null;
+      const root = raiz(o.r); if (!root) return null;
+      const n = o.a ? nodo(o.a, root) : null;
+      const enCaja = () => {
+        const el = o.b && nodo(o.b.a, root); if (!el || el.tagName !== o.b.t || !visible(el)) return null;
+        const c = el.getBoundingClientRect(); return c.width ? { x: c.left + o.b.f[0] * c.width, y: c.top + o.b.f[1] * c.height } : null;
+      };
+      if (!n) return enCaja();
       let x, y;
       if (Array.isArray(o.f)) {
         if (n.tagName !== 'IMG') return null;
         const f = cajaFoto(n); x = f.x + o.f[0] * f.w; y = f.y + o.f[1] * f.h;
         if (!f.c.width || x < f.c.left || x > f.c.right || y < f.c.top || y > f.c.bottom) return null;
       } else {
-        if (n.nodeType !== 3 || n.data[o.i] !== o.c) return null;
-        const b = cajaLetra(n, o.i); if (!b) return null;
+        const b = n.nodeType === 3 && n.data[o.i] === o.c && visible(n.parentElement) && cajaLetra(n, o.i); if (!b) return enCaja();
         x = b.left + b.width / 2; y = b.top + b.height / 2;
+        if (o.d) {   /* junto a esa letra; si aquí ese hueco no existe (hay otra palabra o se sale), en la letra misma */
+          const vx = x + o.d[0], vy = y + o.d[1], m = root.getBoundingClientRect();
+          if (vx > m.left && vx < m.right && vy > m.top && vy < m.bottom && !letraEn(vx, vy) && !document.elementsFromPoint(vx, vy).some(e => root.contains(e) && e.closest(MANDO))) { x = vx; y = vy; }
+        }
       }
       const m = n.nodeType === 1 ? n : n.parentElement;
       return getComputedStyle(m).visibility === 'hidden' ? null : { x, y };
@@ -1213,10 +1248,11 @@
           const s = document.getSelection(); if (s && !s.isCollapsed) { quitaPunto(); return; }   /* arrastró o hizo doble clic: ya se ve la selección */
           const o = puntoEn(e.clientX, e.clientY); if (!o) return;
           ponPunto(o); room.emit('punto', o).catch(() => {});
-        });
+        }, true);   /* antes que el botón: al pulsarlo su texto puede cambiar */
         room.on('punto', m => {
-          const o = m && m.data; if (soyProfe || !m || m.peer !== 'P' || !o || !o.a) return;
-          ponPunto(Object.assign({}, o, { a: Object.values(o.a), f: o.f ? Object.values(o.f) : null }));
+          const o = m && m.data; if (soyProfe || !m || m.peer !== 'P' || !o || !(o.a || o.b)) return;
+          const l = v => v ? Object.values(v) : null;   /* la base puede devolver una lista como objeto */
+          ponPunto(Object.assign({}, o, { a: l(o.a), f: l(o.f), d: l(o.d), b: o.b ? { a: l(o.b.a) || [], t: o.b.t, f: l(o.b.f) || [0.5, 0.5] } : null }));
         });
       }
       /* al cambiar de pestaña o de sección la lámina se vuelve a dibujar: la selección se borra */
