@@ -164,11 +164,8 @@
       nav_vistas: 'Secciones de tu perfil',
       saltar: 'Saltar al contenido',
       ini_sigue: 'Continúa aprendiendo',
-      ini_actividad: 'Actividad {a} de {b}',
       ini_pct: 'Llevas el {p} %',
       ini_practicar: 'Practicar este tema',
-      ini_tarea1: 'Tienes una tarea por hacer',
-      ini_tareaN: 'Tienes {n} tareas por hacer',
       ini_verTareas: 'Ver todas mis tareas',
       ini_correccion: 'Tu profe revisó tu tarea',
       ini_correccion1: 'Ya puedes leer sus comentarios sobre «{tablero}».',
@@ -205,7 +202,14 @@
       repetir_act: 'Repetir actividad',
       ini_seguirP: 'Continúa donde lo dejaste',
       ini_seguirBtn: 'Continuar la práctica',
-      ini_explorar: 'Explorar otras prácticas',
+      ini_meta: 'Tu meta:',
+      ini_tareaDe: 'Tarea de {profe}',
+      ini_enClase: 'En clase van en la actividad {a} de {b}',
+      ini_temaClase: 'En clase están viendo:',
+      ini_escribio: '{profe} te escribió',
+      ini_sobre: 'Sobre tu tarea de',
+      ini_acuerdas: '¿Te acuerdas?',
+      ini_verProgreso: 'Ver mi progreso',
       camino: 'Tu camino en {nivel}',
       cam_ayuda: 'Los temas de tu nivel, en orden. Tu profe decide el ritmo en clase.',
       cam_encurso: 'En clase',
@@ -316,7 +320,14 @@
       repetir_act: 'Do the activity again',
       ini_seguirP: 'Pick up where you left off',
       ini_seguirBtn: 'Continue the practice',
-      ini_explorar: 'Explore other practices',
+      ini_meta: 'Your goal:',
+      ini_tareaDe: 'Homework from {profe}',
+      ini_enClase: 'In class you are on activity {a} of {b}',
+      ini_temaClase: 'In class you are working on:',
+      ini_escribio: '{profe} wrote to you',
+      ini_sobre: 'About your homework on',
+      ini_acuerdas: 'Do you remember?',
+      ini_verProgreso: 'See my progress',
       camino: 'Your path in {nivel}',
       cam_ayuda: 'The topics of your level, in order. Your teacher sets the pace in class.',
       cam_encurso: 'In class',
@@ -427,11 +438,8 @@
       nav_vistas: 'Sections of your profile',
       saltar: 'Skip to content',
       ini_sigue: 'Keep learning',
-      ini_actividad: 'Activity {a} of {b}',
       ini_pct: '{p} % done',
       ini_practicar: 'Practise this topic',
-      ini_tarea1: 'You have one homework task to do',
-      ini_tareaN: 'You have {n} homework tasks to do',
       ini_verTareas: 'See all my homework',
       ini_correccion: 'Your teacher reviewed your homework',
       ini_correccion1: 'You can now read their comments on “{tablero}”.',
@@ -534,7 +542,14 @@
       repetir_act: 'Repetir a atividade',
       ini_seguirP: 'Continue de onde parou',
       ini_seguirBtn: 'Continuar a prática',
-      ini_explorar: 'Explorar outras práticas',
+      ini_meta: 'Sua meta:',
+      ini_tareaDe: 'Tarefa de {profe}',
+      ini_enClase: 'Na aula vocês estão na atividade {a} de {b}',
+      ini_temaClase: 'Na aula vocês estão vendo:',
+      ini_escribio: '{profe} escreveu para você',
+      ini_sobre: 'Sobre a sua tarefa de',
+      ini_acuerdas: 'Você se lembra?',
+      ini_verProgreso: 'Ver meu progresso',
       camino: 'Seu caminho no {nivel}',
       cam_ayuda: 'Os temas do seu nível, em ordem. Seu professor define o ritmo na aula.',
       cam_encurso: 'Na aula',
@@ -645,11 +660,8 @@
       nav_vistas: 'Seções do seu perfil',
       saltar: 'Pular para o conteúdo',
       ini_sigue: 'Continue aprendendo',
-      ini_actividad: 'Atividade {a} de {b}',
       ini_pct: 'Você já fez {p} %',
       ini_practicar: 'Praticar este tema',
-      ini_tarea1: 'Você tem uma tarefa para fazer',
-      ini_tareaN: 'Você tem {n} tarefas para fazer',
       ini_verTareas: 'Ver todas as minhas tarefas',
       ini_correccion: 'Seu professor corrigiu sua tarefa',
       ini_correccion1: 'Você já pode ler os comentários sobre «{tablero}».',
@@ -1164,6 +1176,26 @@
     if (x) (x.errores || []).forEach(e => { const c = String((e && e.correcto) || '').trim(); if (c && c.length <= 120) ks.add(claveRep(nrm(String(e.p || '').trim()) + '|' + nrm(c))); });
     return { x, ks };
   }
+  function anotarRep(p, it, ok) {
+    const nuevo = ok ? (it.t && diaDe(it.t) === diaDe(Date.now()) ? it.n : it.n + 1) : 0;
+    it.n = nuevo; it.t = Date.now();
+    p.repaso = Object.assign({}, p.repaso, { [it.k]: { n: nuevo, t: it.t } });
+    W.LA_ESPACIO.guardarRepaso(it.k, nuevo).catch(e => console.warn(e));
+  }
+  /* paso 1: elegir entre su respuesta de entonces y la correcta; el resultado se ve por color en la misma opción */
+  const reconoce = it => it.n === 0 && !!it.escrito;
+  function opcionesRep(caja, it, alResponder) {
+    const ops = claveRep(it.k + 'o') < 'm' ? [it.correcto, it.escrito] : [it.escrito, it.correcto];
+    return h('div.pf-rep__ops', { role: 'group', 'aria-label': t('rep_elige') }, ops.map(o => {
+      const b = h('button.pf-rep__op', { type: 'button', lang: lenguaDe(it.tablero), text: o, onclick: () => {
+        const ok = o === it.correcto;
+        b.dataset.r = ok ? 'bien' : 'mal';
+        caja.querySelectorAll('.pf-rep__op').forEach(x => { if (!ok && x.textContent === it.correcto) x.dataset.r = 'bien'; x.disabled = true; });
+        alResponder(ok, o);
+      } });
+      return b;
+    }));
+  }
   function vistaRepaso(p, cab) {
     const todas = tarjetasRepaso(p.tareas, p.repaso, Date.now());
     const cons = todas.filter(x => x.consolidada).length;
@@ -1192,10 +1224,7 @@
     function responder(ok, texto) {
       if (S.resp != null) return;
       S.resp = { ok, texto }; if (ok) S.bien++;
-      const nuevo = ok ? (it.t && diaDe(it.t) === diaDe(Date.now()) ? it.n : it.n + 1) : 0;
-      it.n = nuevo; it.t = Date.now();
-      p.repaso = Object.assign({}, p.repaso, { [it.k]: { n: nuevo, t: it.t } });
-      W.LA_ESPACIO.guardarRepaso(it.k, nuevo).catch(e => console.warn(e));
+      anotarRep(p, it, ok);
       estado.textContent = ok ? t('rep_bien') : t('rep_mal', { c: it.correcto });
       estado.dataset.ok = ok ? '1' : '0';
       sig.hidden = false; sig.focus();
@@ -1204,21 +1233,11 @@
        de entonces y la correcta), 2 completar (escribir lo que falta, con pista), 3 usar la forma en una frase nueva suya.
        Solo tras el paso 3 queda consolidada: elegir entre dos ya no basta. Sin respuesta de entonces, empieza en el paso 2. */
     const nrm = W.LA_ESPACIO.norm;
-    const modo = it.n >= 2 ? 'usa' : (it.n === 0 && it.escrito ? 'reconoce' : 'completa');
+    const modo = it.n >= 2 ? 'usa' : (reconoce(it) ? 'reconoce' : 'completa');
     tarjeta.dataset.paso = modo;
     tarjeta.insertBefore(h('p.pf-rep__nivel', { 'data-rep-paso': modo, text: t(modo === 'reconoce' ? 'rep_paso1' : modo === 'completa' ? 'rep_paso2' : 'rep_paso3') }), tarjeta.children[1] || null);
     if (modo === 'reconoce') {
-      const ops = claveRep(it.k + 'o') < 'm' ? [it.correcto, it.escrito] : [it.escrito, it.correcto];
-      tarjeta.append(h('p.pf-rep__q', { text: t('rep_elige') }), h('div.pf-rep__ops', { role: 'group', 'aria-label': t('rep_elige') }, ops.map(o => {
-        const b = h('button.pf-rep__op', { type: 'button', lang: lenguaDe(it.tablero), text: o, onclick: () => {
-          const ok = o === it.correcto;
-          b.dataset.r = ok ? 'bien' : 'mal';
-          if (!ok) tarjeta.querySelectorAll('.pf-rep__op').forEach(x => { if (x.textContent === it.correcto) x.dataset.r = 'bien'; });
-          tarjeta.querySelectorAll('.pf-rep__op').forEach(x => { x.disabled = true; });
-          responder(ok, o);
-        } });
-        return b;
-      })));
+      tarjeta.append(h('p.pf-rep__q', { text: t('rep_elige') }), opcionesRep(tarjeta, it, responder));
     } else if (modo === 'completa') {
       const campo = h('input.pf-rep__campo', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', lang: lenguaDe(it.tablero), 'aria-label': t('rep_escribe') });
       const comprobar = h('button.pb.pb--sec', { type: 'button', text: t('rep_comprobar'), onclick: () => {
@@ -1314,71 +1333,116 @@
     const cab = titulo1 => [navVistas(), aviso ? h('p.perfil__aviso', { role: 'status', 'data-perfil-aviso': '', text: aviso }) : null, h('h1.pr-h1', { text: titulo1 })];
 
     if (vista === 'repaso') return vistaRepaso(p, cab);
-    const hoyRep = repasoHoy(p).length;
-    const bloqueRep = () => bloque('repaso', t('rep_titulo'),
-      h('p.pr-muted', { text: hoyRep === 1 ? t('rep_inicio1') : t('rep_inicio', { n: hoyRep }) }),
-      h('div.perfil__acc', null, h('a.pb.pb--pri', { href: urlVista('repaso'), 'data-pf-v': 'repaso', text: t('rep_ir') })));
-
-    /* ---------- Inicio: solo lo que pide algo ---------- */
+    const pasoRep = repasoHoy(p), hoyRep = pasoRep.length;   /* también lo usa «Mi progreso» */
+    /* ---------- Inicio «Tu siguiente paso» (Arley, 25-dic-2026): una acción principal, lo que le escribió su profe,
+       un error para recordar ahí mismo y lo que ya puede hacer. Cada bloque solo aparece si tiene algo. ---------- */
     if (vista === 'inicio') {
       const curso = (p.enCurso || []).filter(x => x.paso && x.de && x.paso < x.de).sort((a, b) => (b.t || 0) - (a.t || 0))[0];
       const pend = P.porHacer;
-      const nuevas = p.tareas.filter(x => x.comentario && fechaCom(x) > comVisto());
-      /* Segunda auditoría §3.3: «¿Qué tengo que hacer ahora?» en este orden: 1 continuar mi actividad (la práctica que dejó a
-         medias o el tablero de clase), 2 la tarea asignada, 3 la corrección de su profe, 4 el repaso de errores, 5 explorar.
-         Cada bloque solo aparece si tiene algo. */
+      const nuevas = p.tareas.filter(x => x.comentario && fechaCom(x) > comVisto()).sort((a, b) => fechaCom(b) - fechaCom(a));
+      const pilaDe = n => String(n || '').trim().split(/\s+/)[0] || '—';
+      /* la práctica que dejó a medias por su cuenta (si es la de una tarea pendiente, manda la tarea) */
       let ultP = null; try { const ep = JSON.parse(localStorage.getItem('la-practica') || '{}'); const u = ep && ep.ult && ep.ult.t; const r = u && ep.p && ep.p[u];
         if (u && conPractica(u) && !(r && r.estado === 'hecho') && !pend.some(x => x.tablero === u)) ultP = u; } catch (e) { /* dato ilegible: se ignora */ }
       /* Auditoría de acceso 5.1/5.3: la clase con la sala abierta va primero, con «Entrar a la clase»; se va al cerrarla */
       const viva = vivaActual = (p.agenda || []).filter(x => x.sala && x.salaAbierta).sort((a, b) => (b.inicio || 0) - (a.inicio || 0))[0] || null;
+      const avanceClase = x => h('div.pf-paso__clase', { 'data-pf-sigue': x.tablero },
+        h('span.pr-muted', { text: t('ini_enClase', { a: x.paso, b: x.de }) }),
+        h('div.pf__barra', { role: 'img', 'aria-label': t('ini_pct', { p: Math.round(100 * x.paso / x.de) }) },
+          h('span', { style: 'width:' + Math.round(Math.min(1, x.paso / x.de) * 100) + '%' })));
+      const foto = n => {
+        const c0 = CAT[n], caja = h('div.pf-paso__foto', { 'aria-hidden': 'true' });
+        if (!c0 || !c0.foto) return null;
+        const u = w => c0.foto.split('?')[0] + '?auto=format&fit=crop&w=' + w + '&q=70';
+        const img = h('img', { alt: '', decoding: 'async', srcset: u(480) + ' 480w, ' + u(800) + ' 800w', sizes: '(max-width: 759px) calc(100vw - 40px), 460px', src: u(800) });
+        img.addEventListener('error', () => img.remove(), { once: true });
+        caja.append(img); return caja;
+      };
+      const metaDe = n => { const c0 = CAT[n]; return c0 ? c0.puedo || String(c0.objetivo || '').split(/\. |; /)[0].replace(/\.$/, '') : ''; };
+      /* la acción principal: un título, para qué sirve, por dónde van en clase y un solo botón */
+      const paso = o => {
+        const f = foto(o.n), meta = metaDe(o.n);
+        return h('section.pf-paso' + (f ? '' : '.pf-paso--sin'), Object.assign({ 'data-pf-paso1': o.tipo, 'aria-labelledby': 'pf-paso-t' }, o.attrs), f,
+          h('div.pf-paso__tx', null,
+            h('p.pf-paso__que', { 'data-tipo': o.tipo, text: o.que }),
+            h('h2.pf-paso__t', { id: 'pf-paso-t', lang: lenguaDe(o.n), text: titulo(o.n) }),
+            o.texto ? h('p', { text: o.texto }) : null,
+            meta && !o.texto ? h('p.pf-paso__meta', null, h('span.pr-muted', { text: t('ini_meta') + ' ' }), h('span', { lang: lenguaDe(o.n), text: meta })) : null,
+            curso && curso.tablero === o.n ? avanceClase(curso) : null,
+            h('div.perfil__acc', null, h('a.pb.pb--pri', { href: o.href, text: o.boton }))));
+      };
+      /* 1 la tarea de su profe · 2 la práctica a medias · 3 el tema que ven en clase · 4 un tema ya visto, si nada más pide algo */
+      const visto = vistos.find(conPractica), T1 = pend[0];
+      let principal = null;
+      if (T1) principal = paso({ tipo: 'tarea', n: T1.tablero, que: t('ini_tareaDe', { profe: pilaDe(T1.nombreProfe) }), boton: t('hacer'),
+        href: 'estudiantes.html?t=' + T1.tablero + '&tarea=' + T1.tarea, attrs: { 'data-pf-pendiente': '', 'data-pf-tarea': T1.tarea } });
+      else if (ultP) principal = paso({ tipo: 'seguir', n: ultP, que: t('ini_seguirP'), boton: t('ini_seguirBtn'), href: 'estudiantes.html?t=' + ultP, attrs: { 'data-pf-seguir': ultP } });
+      else if (curso && conPractica(curso.tablero)) principal = paso({ tipo: 'curso', n: curso.tablero, que: t('ini_sigue'), boton: t('ini_practicar'), href: 'estudiantes.html?t=' + curso.tablero });
+      else if (!hoyRep && visto) principal = paso({ tipo: 'repasar', n: visto, que: t('ini_recom'), texto: t('ini_recomTexto', { titulo: titulo(visto) }), boton: t('ini_practicar'), href: 'estudiantes.html?t=' + visto, attrs: { 'data-pf-practica': '' } });
+      /* Quinta auditoría AUD5-07: un estudiante recién llegado ve qué va a aparecer aquí y las prácticas de su nivel */
+      else if (!hoyRep && !curso) principal = bloque('practica', vistos.length ? t('ini_recom') : t('ini_empezar'),
+        h('p.pr-muted', { text: vistos.length ? t('ini_recomLibre') : t('ini_empezarTexto') }),
+        h('div.perfil__acc', null, h('a.pb.pb--pri', { href: 'estudiantes.html?repaso=1', 'data-pf-explorar': '', text: t('ini_empezarBtn') })));
+      const enPaso = T1 ? T1.tablero : ultP || (curso && conPractica(curso.tablero) ? curso.tablero : null);
+      const fila = (attrs, rotulo, n, extra, enlace) => h('div.pf-paso__fila', attrs, h('p', null, h('span.pr-muted', { text: rotulo + ' ' }), h('b', { lang: lenguaDe(n), text: titulo(n) })), extra, enlace);
+      const enlace = (href, texto) => h('a.pf-enlace', { href, text: texto });
+      const aVista = (v, texto) => h('a.pf-enlace', { href: urlVista(v), 'data-pf-v': v, text: texto });
+      const otras = [
+        pend.length > 1 ? h('p.pf-paso__mas', null, aVista('tareas', t('ini_verTareas') + ' (' + pend.length + ')')) : null,
+        T1 && ultP ? fila({ 'data-pf-seguir': ultP }, t('ini_seguirP') + ':', ultP, null, enlace('estudiantes.html?t=' + ultP, t('ini_seguirBtn'))) : null,
+        curso && curso.tablero !== enPaso ? fila({}, t('ini_temaClase'), curso.tablero, avanceClase(curso),
+          conPractica(curso.tablero) ? enlace('estudiantes.html?t=' + curso.tablero, t('ini_practicar')) : null) : null
+      ].filter(Boolean);
+
+      /* lo que le escribió su profe, con sus palabras; si no escribió, se dice que ya la revisó */
+      const N1 = nuevas[0], dicho = N1 ? String(N1.comentario.escrito || N1.comentario.oral || '').trim() : '';
+      const correccion = N1 ? bloque('correccion', dicho ? t('ini_escribio', { profe: pilaDe(N1.nombreProfe) }) : t('ini_correccion'),
+        dicho ? h('blockquote.pf-cita', { text: dicho }) : null,
+        h('p.pr-muted', null, dicho ? [h('span', { text: t('ini_sobre') + ' ' }), h('span', { lang: lenguaDe(N1.tablero), text: titulo(N1.tablero) })] : t('ini_correccion1', { tablero: titulo(N1.tablero) })),
+        nuevas.length > 1 ? h('p.pr-muted', { text: t('ini_correccionN', { n: nuevas.length }) }) : null,
+        h('p', null, aVista('tareas', t('ini_verCom')))) : null;
+
+      /* un error suyo para recordar ahí mismo; los demás, en el repaso */
+      const cuantos = hoyRep === 1 ? t('rep_inicio1') : t('rep_inicio', { n: hoyRep });
+      const R1 = pasoRep.find(x => reconoce(x) && x.p);
+      const repaso = hoyRep ? bloque('repaso', R1 ? t('ini_acuerdas') : t('rep_titulo')) : null;
+      if (repaso) {
+        if (R1) {
+          const estado = h('p.pf-rep__estado', { role: 'status' });
+          const caja = h('div.pf-rep.pf-rep--ini', { 'data-pf-rep-ini': R1.k }, h('p.pf-rep__p', { lang: lenguaDe(R1.tablero), text: R1.p }));
+          caja.append(opcionesRep(caja, R1, ok => {
+            anotarRep(p, R1, ok); sesionRep = null;
+            estado.textContent = ok ? t('rep_bien') : t('rep_mal', { c: R1.correcto }); estado.dataset.ok = ok ? '1' : '0';
+          }), estado);
+          repaso.append(caja);
+        }
+        repaso.append(h('p.pr-muted', { text: cuantos }), principal ? h('p', null, aVista('repaso', t('rep_ir')))
+          : h('div.perfil__acc', null, h('a.pb.pb--pri', { href: urlVista('repaso'), 'data-pf-v': 'repaso', text: t('rep_ir') })));
+      }
+
+      /* lo que ya puede hacer: solo temas con evidencia (en consolidación o consolidados) */
+      const PG = W.LA_PROGRESO, est0 = PG.estados ? PG.estados(vistos, p.tareas, tarjetasRepaso(p.tareas, p.repaso, Date.now())) : {};
+      const logros = vistos.filter(n => (est0[n] === 'consolidacion' || est0[n] === 'consolidado') && metaDe(n)).slice(0, 3);
+      const dos = [correccion, repaso].filter(Boolean);
       const bloques = [
         viva ? bloque('envivo', t('vivo_titulo'),
           h('p.pr-muted', { text: t('vivo_texto', { tablero: titulo(viva.tablero), profe: viva.nombreProfe || '—' }) }),
           h('div.perfil__acc', null, h('a.pb.pb--pri', { href: viva.tablero + '.html?sala=' + viva.sala, 'data-pf-entrar-sala': viva.sala, text: t('vivo_entrar') }))) : null,
-        ultP ? bloque('seguirPractica', t('ini_seguirP'),
-          h('div.pf__curso', null, h('span.pf__curso-t', { lang: lenguaDe(ultP), text: titulo(ultP) + (CAT[ultP] ? ' · ' + CAT[ultP].nivel : '') }),
-            h('div.perfil__acc', null, h('a.pb.pb--pri', { href: 'estudiantes.html?t=' + ultP, 'data-pf-seguir': ultP, text: t('ini_seguirBtn') })))) : null,
-        curso ? bloque('sigue', t('ini_sigue'),
-          h('div.pf__curso.pf__curso--grande', null,
-            h('span.pf__curso-t', { lang: lenguaDe(curso.tablero), text: titulo(curso.tablero) + (CAT[curso.tablero] ? ' · ' + CAT[curso.tablero].nivel : '') }),
-            h('span.pr-muted', { text: t('ini_actividad', { a: curso.paso, b: curso.de }) }),
-            h('div.pf__barra', { role: 'img', 'aria-label': t('ini_pct', { p: Math.round(100 * curso.paso / curso.de) }) },
-              h('span', { style: 'width:' + Math.round(Math.min(1, curso.paso / curso.de) * 100) + '%' })),
-            conPractica(curso.tablero) ? h('div.perfil__acc', null, h('a.pb.pb--pri', { href: 'estudiantes.html?t=' + curso.tablero, text: t('ini_practicar') })) : null)) : null,
-        pend.length ? bloque('pendiente', pend.length === 1 ? t('ini_tarea1') : t('ini_tareaN', { n: pend.length }),
-          h('ul.pf__lista', null, itemTarea(pend[0])),
-          pend.length > 1 ? h('div.perfil__acc', null, enlaceVista('tareas', t('ini_verTareas'))) : null) : null,
-        nuevas.length ? bloque('correccion', t('ini_correccion'),
-          h('p.pr-muted', { text: nuevas.length === 1 ? t('ini_correccion1', { tablero: titulo(nuevas[0].tablero) }) : t('ini_correccionN', { n: nuevas.length }) }),
-          h('div.perfil__acc', null, enlaceVista('tareas', t('ini_verCom')))) : null,
-        hoyRep ? bloqueRep() : null,
+        principal, ...otras,
+        dos.length ? h('div.pf-dos' + (dos.length === 1 ? '.pf-dos--1' : ''), null, dos) : null,
         proximas.length ? bloque('clases', t('proxima'), clase(proximas[0], true),
           proximas.length > 1 ? h('h3.pf__sub', { text: t('siguientes') }) : null,
-          proximas.length > 1 ? h('ul.pf__lista', null, proximas.slice(1).map(x => clase(x, false))) : null) : null
+          proximas.length > 1 ? h('ul.pf__lista', null, proximas.slice(1).map(x => clase(x, false))) : null) : null,
+        logros.length ? bloque('logros', t('puedo'),
+          h('ul.pf-logros', null, logros.map(n => h('li', { 'data-pf-logro': n, lang: lenguaDe(n) }, h('span', { text: metaDe(n).charAt(0).toLocaleUpperCase() + metaDe(n).slice(1) }), h('span.pr-muted', { text: titulo(n) })))),
+          h('p', null, aVista('progreso', t('ini_verProgreso')))) : null
       ].filter(Boolean);
-      /* sin nada pendiente: una recomendación para practicar */
-      if (!pend.length && !curso && !hoyRep) {
-        const sig = P.siguiente && conPractica(P.siguiente) ? P.siguiente : vistos.find(conPractica);
-        /* Quinta auditoría AUD5-07: un estudiante recién llegado (sin clases ni tareas) no ve «Practicar este tema» sin
-           tema: se le dice qué va a aparecer aquí y se le ofrecen las prácticas de su nivel */
-        const recien = !sig && !bloques.length && !(p.tareas || []).length;
-        bloques.push(recien
-          ? bloque('practica', t('ini_empezar'),
-            h('p.pr-muted', { text: t('ini_empezarTexto') }),
-            h('div.perfil__acc', null, h('a.pb.pb--pri', { href: 'estudiantes.html?repaso=1', 'data-pf-explorar': '', text: t('ini_empezarBtn') })))
-          : bloque('practica', t('ini_recom'),
-            h('p.pr-muted', { text: sig ? t('ini_recomTexto', { titulo: titulo(sig) }) : t('ini_recomLibre') }),
-            h('div.perfil__acc', null, h('a.pb.pb--pri', { href: sig ? 'estudiantes.html?t=' + sig : 'estudiantes.html?repaso=1', text: sig ? t('ini_practicar') : t('ini_empezarBtn') }))));
-      }
-      /* 5. explorar: un enlace discreto, nunca un segundo catálogo dentro del perfil (ni repetido si ya es el botón) */
-      const explorar = bloques.some(b => b.querySelector && b.querySelector('[data-pf-explorar]')) ? null
-        : h('p.pf__explorar', null, h('a', { href: 'estudiantes.html?repaso=1', 'data-pf-explorar': '', text: t('ini_explorar') }));
       /* AUD5-07: qué idioma aprende (y su nivel), a la vista desde el primer día */
-      const cat0 = pend[0] && CAT[pend[0].tablero];
+      const cat0 = T1 && CAT[T1.tablero];
       const idL = P.idioma || (cat0 && cat0.idioma) || '', nvL = P.nivel || (cat0 && cat0.nivel) || '';
       const idiomaM = TX.es['idioma_' + idL] ? t('idioma_' + idL) : '';
       const aprende = idiomaM ? h('p.pr-muted.pf__aprende', { 'data-pf-aprende': '', text: nvL ? t('ini_aprendes', { idioma: idiomaM, nivel: nvL }) : t('ini_aprendesSin', { idioma: idiomaM }) }) : null;
-      main.append(h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '', 'data-pf-vista': 'inicio' }, ...cab(t('hola', { nombre: pila })), aprende, ...bloques, explorar));
+      main.append(h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '', 'data-pf-vista': 'inicio' }, ...cab(t('hola', { nombre: pila })), aprende, ...bloques));
       return;
     }
 
