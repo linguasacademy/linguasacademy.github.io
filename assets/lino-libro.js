@@ -431,7 +431,7 @@ function rAventura(root,cfg){
     let h=Math.round(Math.min(w*(w<600?.95:9/16),cap));
     /* tablet: con las páginas una debajo de otra el libro no limita el alto; si la página bajaría, el lienzo cede ese sobrante */
     if(root.hasAttribute('data-lino')){cv.style.height=h+'px';const sob=document.documentElement.scrollHeight-innerHeight;if(sob>0)h=Math.max(220,h-sob)}
-    dpr=Math.min(2,devicePixelRatio||1);cv.style.height=h+'px';if(w!==dW||h!==dH){dW=w;dH=h;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}TS=dH/(w<600?7.5:8.5);return true}
+    dpr=Math.min(2,(devicePixelRatio||1)*((window.LA_ESC||{}).s||1)); /* la página puede ir agrandada (libro.js, escalar) */cv.style.height=h+'px';if(w!==dW||h!==dH){dW=w;dH=h;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}TS=dH/(w<600?7.5:8.5);return true}
   if(typeof ResizeObserver==='function'){ro=new ResizeObserver(()=>{if(vivo_)medir()});ro.observe(root);ro.observe(albE)}else window.addEventListener('resize',medir,{signal:sig});
   const rr=(x,y,w,h,r)=>{cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)};
   const fuente=(px,peso=600)=>`${peso} ${px}px Arial,Helvetica,sans-serif`;

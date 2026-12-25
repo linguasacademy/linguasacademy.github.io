@@ -2,8 +2,10 @@
 """22-dic: el título de la lectura no puede quedar tapado por el recuadro del texto.
 
 En tres tableros A2 el recuadro de la lectura (.texto-lec, anclado abajo) subía hasta pisar la franja del título
-(.titulo-lec, fija al 22 % de la hoja) en ventanas bajas (1280×585) o cuando el título pasaba a dos líneas (1024×768).
+(.titulo-lec, fija al 22 % de la hoja) en ventanas bajas (1280×585) o cuando el título pasaba a dos líneas (tablet).
 libro.js (despejarLectura) sube el título lo justo, sin llegar al rótulo «Lectura»; si el título cabe, no lo toca.
+25-dic: la hoja es la misma en toda pantalla, a escala: lo que pasa a 1280×585 pasa igual en las demás. En celular y tablet
+vertical, el título, el globo y el texto van en fila y tampoco se tapan.
 Se mide al llegar con clics reales a «Siguiente», en ES, EN y PT, y al volver a la página.
 Sale con 77 si no hay Playwright.
 """
@@ -63,7 +65,7 @@ CASOS = (
     ("Una biblioteca… de cosas", LECTURA, True),          # lectura alta: a 1280×585 el recuadro pisaba el título
     ("El bus que vuela", LECTURA[:330], False),             # lectura corta: el título cabe y se queda donde estaba
 )
-TAMANOS = ((1280, 585), (1366, 650), (1920, 880), (1024, 768))
+TAMANOS = ((1280, 585), (1366, 650), (1920, 880), (1024, 768), (820, 1180), (390, 844))
 
 
 def main():
@@ -94,10 +96,8 @@ def main():
                         assert m["titulo"]["t"] >= m["rotulo"]["b"] - 0.5, f"{donde}: el título se monta sobre el rótulo de la sección"
                         assert m["titulo"]["l"] >= -0.5 and m["titulo"]["r"] <= m["hoja"]["w"] + 0.5, f"{donde}: el título se sale de la hoja"
                         assert m["sw"] <= m["ancho"] + 1, f"{donde}: desborde lateral"
-                        if (ancho, alto) == (1280, 585):
+                        if ancho > alto:
                             assert bool(m["top"]) == mueve, f"{donde}: {'debía subir' if mueve else 'no debía moverse'} (top={m['top']!r})"
-                        if (ancho, alto) == (1920, 880):
-                            assert not m["top"], f"{donde}: en pantalla grande el título se queda en su sitio (top={m['top']!r})"
                         # responder no mueve el título
                         antes = m["titulo"]["t"]
                         page.locator("section.activa .op").first.click()

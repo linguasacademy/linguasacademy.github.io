@@ -30,6 +30,74 @@
   const MOLDE = DOB.map(d => d.innerHTML);
   const velo = $('#velo');
 
+  /* ---------------- el mismo tablero en toda pantalla (Arley, 25-dic-2026) ----------------
+     La página se arma siempre como en el computador del profe (1280 × 585) y se agranda o se achica entera, como una
+     lámina: mismos renglones, mismas fotos y mismos espacios en PC, Mac y tablet. Si para caber hubiera que achicarla por debajo
+     de ESC_MIN (celular, tablet o monitor vertical), se usan las páginas una debajo de otra, con la letra a su tamaño.
+     · Se usa transform y no zoom: el texto se reparte antes de escalar, así que los renglones no cambian.
+     · Las @media de ancho y alto miran la ventana; aquí se resuelven con la medida de la lámina (medidas()).
+     · Lo que mida con getBoundingClientRect y lo compare con px del CSS debe usar caja(), que descuenta la escala. */
+  const LAM_W = 1280, LAM_H = 585, ESC_MIN = 0.75, APILA = 1100;   /* hasta 1100 px de ancho, libro.css pone las páginas una debajo de otra */
+  const ESC = W.LA_ESC = { s: 1, w: W.innerWidth, h: W.innerHeight, fija: false };
+  const MEDIAS = new Map();
+  function medidas() {
+    const px = (n, u) => parseFloat(n) * (/em$/.test(u) ? 16 : 1);
+    [...Dc.styleSheets].forEach(function (h) {
+      let rs; try { rs = h.cssRules; } catch (e) { return; }   /* hoja de otro sitio: no se puede leer */
+      [...rs].forEach(function (r) { if (r.type === 4 && !MEDIAS.has(r) && /(max|min)-(width|height)/.test(r.media.mediaText)) MEDIAS.set(r, r.media.mediaText); });
+    });
+    MEDIAS.forEach(function (txt, r) {
+      let si = true;
+      const resto = txt.replace(/\((max|min)-(width|height):\s*([\d.]+)(px|r?em)\)/g, function (_, lado, eje, n, u) {
+        const v = eje === 'width' ? ESC.w : ESC.h, t = px(n, u);
+        if (lado === 'max' ? v > t : v < t) si = false;
+        return '';
+      }).replace(/\band\b/g, ' ').trim();
+      const nuevo = !si ? 'not all' : /\(/.test(resto) ? resto.replace(/\)\s*\(/g, ') and (') : 'all';
+      if (r.media.mediaText !== nuevo) r.media.mediaText = nuevo;
+    });
+  }
+  function escalar() {
+    const vw = Dc.documentElement.clientWidth || W.innerWidth, vh = W.innerHeight, h = Dc.documentElement;
+    if (!getComputedStyle(h).getPropertyValue('--lamina')) return;   /* libro.css anterior en la caché del navegador: el tablero se ve como antes */
+    /* el teclado de la tablet baja el alto de la ventana en algunos navegadores: mientras se escribe, la página no cambia */
+    const foco = Dc.activeElement;
+    if (ESC.fija && ESC.vw === vw && vh < ESC.vh && foco && foco.matches('input,textarea') && W.matchMedia('(pointer:coarse)').matches) return;
+    ESC.vw = vw; ESC.vh = vh;
+    const s = Math.min(vw / LAM_W, vh / LAM_H);
+    ESC.fija = s >= ESC_MIN && vw > vh;
+    ESC.s = ESC.fija ? s : 1;
+    ESC.w = ESC.fija ? LAM_W : Math.min(vw, APILA);
+    ESC.h = ESC.fija ? LAM_H : vh;
+    h.classList.toggle('lamina', ESC.fija);
+    if (ESC.fija) {
+      const v = { '--esc': s, '--lam-w': ESC.w + 'px', '--lam-h': ESC.h + 'px', '--lam-x': (vw - ESC.w * s) / 2 + 'px', '--lam-y': (vh - ESC.h * s) / 2 + 'px' };
+      Object.keys(v).forEach(function (k) { h.style.setProperty(k, v[k]); });
+    }
+    medidas();
+    h.classList.add('medida');   /* abrir.js muestra el tablero cuando ya tiene su medida */
+  }
+  const caja = function (e) {
+    const r = e.getBoundingClientRect(), s = ESC.s;
+    return { left: r.left / s, top: r.top / s, right: r.right / s, bottom: r.bottom / s, width: r.width / s, height: r.height / s };
+  };
+  /* Android y Chromebook no traen Arial y ponen otra letra, más angosta: los renglones se partirían en otro sitio.
+     Allí «Arial» es Arimo, que tiene las mismas medidas. */
+  if (/Android|CrOS/.test(navigator.userAgent)) {
+    const st = Dc.createElement('style');
+    st.textContent = [[400, 'normal'], [400, 'italic'], [700, 'normal'], [700, 'italic']].map(function (v) {
+      return '@font-face{font-family:Arial;font-weight:' + v[0] + ';font-style:' + v[1] + ';src:url(assets/fuentes/arimo-latin-' + v[0] + '-' + v[1] + '.woff2) format("woff2")}';
+    }).join('');
+    Dc.head.appendChild(st);
+    if (Dc.fonts) Dc.fonts.addEventListener('loadingdone', function () { W.dispatchEvent(new Event('resize')); });
+  }
+  escalar();
+  W.addEventListener('resize', escalar);   /* antes que los demás avisos de resize, que miden la página ya armada */
+  W.addEventListener('load', escalar);
+  /* abrir.js pone las hojas de estilo a la vez que este archivo: si alguna llega después, se vuelve a medir todo */
+  $$('link[rel="stylesheet"]').forEach(function (l) { l.addEventListener('load', function () { W.dispatchEvent(new Event('resize')); }); });
+  Dc.addEventListener('libro:pintado', medidas);
+
   /* ---------------- lengua ---------------- */
   const guardaEs = r => {
     $$('.t', r).forEach(e => { if (!('es' in e.dataset)) e.dataset.es = e.innerHTML; });
@@ -666,12 +734,12 @@
         var vivos = Array.prototype.filter.call(z.querySelectorAll('.pto'), function (b) { return b.style.display !== 'none'; });
         var otros = Array.prototype.filter.call(pg.children, function (e) { return e !== ban && e !== z && e.offsetWidth && getComputedStyle(e).position === 'absolute'; });
         var pisa = function () {
-          var q = ban.getBoundingClientRect();
+          var q = caja(ban);
           var toca = function (t, g) { return Math.min(q.right, t.right) - Math.max(q.left, t.left) > -g && Math.min(q.bottom, t.bottom) - Math.max(q.top, t.top) > -g; };
-          return vivos.some(function (b) { return toca(b.getBoundingClientRect(), 6); }) || otros.some(function (e) { return toca(e.getBoundingClientRect(), 0); });
+          return vivos.some(function (b) { return toca(caja(b), 6); }) || otros.some(function (e) { return toca(caja(e), 0); });
         };
-        var q0 = ban.getBoundingClientRect(); /* lo que ya tocaba al título por diseño no cuenta */
-        otros = otros.filter(function (e) { var t = e.getBoundingClientRect(); return !(Math.min(q0.right, t.right) - Math.max(q0.left, t.left) > 0 && Math.min(q0.bottom, t.bottom) - Math.max(q0.top, t.top) > 0); });
+        var q0 = caja(ban); /* lo que ya tocaba al título por diseño no cuenta */
+        otros = otros.filter(function (e) { var t = caja(e); return !(Math.min(q0.right, t.right) - Math.max(q0.left, t.left) > 0 && Math.min(q0.bottom, t.bottom) - Math.max(q0.top, t.top) > 0); });
         if (pisa()) {
           var col = getComputedStyle(pg.parentElement).flexDirection.indexOf('column') === 0;
           if (col) pg.classList.add('banda-arriba');
@@ -680,12 +748,7 @@
             var ok = [['b-abajo'], ['b-der'], ['b-abajo', 'b-der'], ['b-tope'], ['b-tope', 'b-der']].some(function (cs) {
               ban.classList.remove('b-abajo', 'b-der', 'b-tope'); cs.forEach(function (c) { ban.classList.add(c); }); return !pisa();
             });
-            /* 22-dic: si ninguna esquina queda libre (foto angosta en tablet), el título va encima de la foto, como con las páginas apiladas */
-            if (!ok) {
-              ban.classList.remove('b-abajo', 'b-der', 'b-tope');
-              /* solo en tablet, donde la página que no quepa se apila (dosColumnas); en PC la foto no se recorta por esto */
-              if (tabletH()) pg.classList.add('banda-arriba');
-            }
+            if (!ok) ban.classList.remove('b-abajo', 'b-der', 'b-tope');
           }
         }
       }
@@ -758,11 +821,11 @@
     const d = p.closest('.doble'); if (!d || getComputedStyle(d).flexDirection.indexOf('row') !== 0) return;
     const hijos = Array.prototype.filter.call(p.children, function (c) {
       const s = getComputedStyle(c);
-      return s.display !== 'none' && s.position !== 'absolute' && s.position !== 'fixed' && c.getBoundingClientRect().height > 0;
+      return s.display !== 'none' && s.position !== 'absolute' && s.position !== 'fixed' && caja(c).height > 0;
     });
     if (!hijos.length) return;
-    const fondo = p.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom);
-    const libre = function () { let u = 0; hijos.forEach(function (c) { u = Math.max(u, c.getBoundingClientRect().bottom); }); return fondo - u; };
+    const fondo = caja(p).bottom - parseFloat(cs.paddingBottom);
+    const libre = function () { let u = 0; hijos.forEach(function (c) { u = Math.max(u, caja(c).bottom); }); return fondo - u; };
     let L = libre(); if (L < 30) return;
     /* 1) el cuadro de escritura crece */
     const ta = p.querySelector('textarea');
@@ -805,16 +868,16 @@
       if (h) h.classList.remove('h5-fila');
       t.style.top = '';
       if (getComputedStyle(t).position !== 'absolute') return;
-      const p0 = pg.getBoundingClientRect();
-      const tope = function () { return (tx ? tx.getBoundingClientRect().top - 6 : p0.bottom) - p0.top; };
+      const p0 = caja(pg);
+      const tope = function () { return (tx ? caja(tx).top - 6 : p0.bottom) - p0.top; };
       let suelo;
       if (h && getComputedStyle(h).position === 'absolute') {
         const AIRE = 16;   /* la punta del globo (12 px) y un respiro */
         const pisa = function () {
-          const a = h.getBoundingClientRect(), q = t.getBoundingClientRect();
+          const a = caja(h), q = caja(t);
           return Math.min(a.right, q.right) - Math.max(a.left, q.left) > 0 && a.bottom + AIRE > q.top && a.top < q.bottom;
         };
-        suelo = function () { return Math.ceil(h.getBoundingClientRect().bottom + AIRE - p0.top) - 4; };
+        suelo = function () { return Math.ceil(caja(h).bottom + AIRE - p0.top) - 4; };
         if (pisa()) {
           h.classList.add('h5-fila');
           if (pisa() && suelo() + 4 + t.offsetHeight <= tope()) t.style.top = (suelo() + 4) + 'px';
@@ -822,11 +885,11 @@
       } else {
         /* 22-dic: sin globo, el título puede subir hasta quedar debajo del rótulo «Lectura» */
         const rot = pg.querySelector(':scope > .seccion'), fijo = rot && getComputedStyle(rot).position === 'absolute';
-        suelo = function () { return fijo ? Math.ceil(rot.getBoundingClientRect().bottom - p0.top) + 6 : 0; };
+        suelo = function () { return fijo ? Math.ceil(caja(rot).bottom - p0.top) + 6 : 0; };
       }
       /* el título toca el recuadro del texto (página baja, o título en dos líneas): sube lo justo, sin llegar al globo ni al rótulo */
-      const sobra = t.getBoundingClientRect().bottom - p0.top - tope();
-      if (sobra > 0) { const top = Math.floor(t.getBoundingClientRect().top - p0.top - sobra); if (top >= suelo()) t.style.top = top + 'px'; }
+      const sobra = caja(t).bottom - p0.top - tope();
+      if (sobra > 0) { const top = Math.floor(caja(t).top - p0.top - sobra); if (top >= suelo()) t.style.top = top + 'px'; }
     });
   }
   Dc.addEventListener('libro:pintado', function () { requestAnimationFrame(function () { requestAnimationFrame(despejarLectura); }); });
@@ -918,50 +981,6 @@
     const miraPz = function () { Dc.querySelectorAll('.pz').forEach(function (z) { if (!z._roPz) { z._roPz = true; roPz.observe(z); } }); };
     Dc.addEventListener('libro:pintado', miraPz); miraPz();
   }
-  /* Auditoría 21-dic (4.3, Arley eligió «Solo en las páginas que caben»): en tablet horizontal
-     (1000–1199 px de ancho, más ancha que alta) cada doble va en dos columnas como en PC si cabe entera
-     y todos sus círculos se ven; si no, esa doble sigue con las páginas una debajo de otra.
-     Las reglas @media (max-width:1100px) se copian bajo html.apilar para poder aplicarlas doble por doble. */
-  const REG1100 = []; let dosListo = false;
-  function prepararDos() {
-    if (dosListo) return; dosListo = true;
-    const css = [];
-    const pref = s => s.split(',').map(function (x) {
-      x = x.trim();
-      if (/^html\b/.test(x)) return 'html.apilar' + x.slice(4);
-      return 'html.apilar ' + x;
-    }).join(',');
-    Array.prototype.forEach.call(document.styleSheets, function (sh) {
-      let rs; try { rs = sh.cssRules; } catch (e) { return; }
-      Array.prototype.forEach.call(rs || [], function (r) {
-        if (r.type !== 4 || !/max-width:\s*1100px/.test(r.conditionText || r.media.mediaText)) return;
-        if (/min-width|orientation|pointer/.test(r.media.mediaText)) return;
-        REG1100.push({ r: r, m: r.media.mediaText });
-        Array.prototype.forEach.call(r.cssRules, function (x) { if (x.selectorText) css.push(pref(x.selectorText) + '{' + x.style.cssText + '}'); });
-      });
-    });
-    const st = document.createElement('style'); st.id = 'apilar'; st.textContent = css.join('\n'); document.head.appendChild(st);
-  }
-  const tabletH = () => W.innerWidth >= 1000 && W.innerWidth < 1200 && W.innerWidth > W.innerHeight;
-  function dosColumnas() {
-    const h = document.documentElement;
-    if (!tabletH()) {
-      if (dosListo) REG1100.forEach(function (o) { if (o.r.media.mediaText !== o.m) o.r.media.mediaText = o.m; });
-      h.classList.remove('apilar'); return;
-    }
-    prepararDos();
-    REG1100.forEach(function (o) { if (o.r.media.mediaText !== 'not all') o.r.media.mediaText = 'not all'; });
-    h.classList.remove('apilar'); apretar(); colocarPuntos();
-    const d = DOB[estado.p]; if (!d) return;
-    const corta = Array.prototype.some.call(d.querySelectorAll('.pag'), function (p) { return p.scrollHeight > p.clientHeight + 2 || p.scrollWidth > p.clientWidth + 2; });   /* 22-dic: también si una frase que no parte línea se sale por el lado */
-    const oculto = Array.prototype.some.call(d.querySelectorAll('.pto'), function (b) { return b.style.display === 'none'; });
-    /* Si para mostrar todos los círculos hubo que achicar la foto (personas u objetos sin contexto), la doble no cabe en dos columnas. */
-    const achicada = Array.prototype.some.call(d.querySelectorAll('img.pz-fondo'), function (f) { return f.style.display !== 'none'; });
-    if (corta || oculto || achicada) { h.classList.add('apilar'); apretar(); colocarPuntos(); }
-  }
-  Dc.addEventListener('libro:pintado', function () { requestAnimationFrame(function () { requestAnimationFrame(dosColumnas); }); });
-  W.addEventListener('resize', dosColumnas);
-  W.addEventListener('load', dosColumnas);
   /* Clases en vivo 7.1–7.2 (tablet y celular, páginas una debajo de otra) */
   function franja() {
     const h = document.documentElement;
@@ -980,10 +999,10 @@
     }
   });
   W.addEventListener('resize', franja);
-  W.setInterval(function () { if (W.innerWidth <= 1100) franja(); }, 1500);
+  W.setInterval(function () { if (ESC.w <= 1100) franja(); }, 1500);
   /* el teclado no tapa el campo: al enfocar, si queda bajo el teclado o la franja, se centra */
   mesa.addEventListener('focusin', function (e) {
-    const c = e.target; if (!c.matches || !c.matches('input, textarea') || W.innerWidth > 1100) return;
+    const c = e.target; if (!c.matches || !c.matches('input, textarea') || ESC.w > 1100) return;
     setTimeout(function () {
       const alto = W.visualViewport ? W.visualViewport.height : W.innerHeight;
       const r = c.getBoundingClientRect();

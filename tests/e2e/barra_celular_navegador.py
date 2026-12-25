@@ -3,7 +3,8 @@
 
 A 320, 360, 390 y 430 px: «Reiniciar página» es un icono que no se desborda y conserva su nombre para el lector
 de pantalla; la sección («1 / 3») y las tres lenguas se ven enteras, sin montarse ni salirse; nada desborda a los
-lados. A 768, 1024 y 1280 px la cabecera queda como estaba: el botón con su texto en una línea y las mismas medidas.
+lados. A 768 y 1280 px la cabecera queda como estaba: el botón con su texto en una línea y las mismas medidas. A 1024
+horizontal es la misma de 1280, a escala (25-dic: libro.js, escalar()).
 Sale con 77 si no hay Playwright.
 """
 from __future__ import annotations
@@ -33,13 +34,13 @@ HTML = """<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name=
 
 MIDE = """() => { const q = s => document.querySelector(s), r = e => { const x = e.getBoundingClientRect(); return { l: x.left, r: x.right, t: x.top, b: x.bottom, w: x.width, h: x.height }; };
   const R = q('#reini');
-  return { barra: r(q('#barra')), titulo: r(q('#barra > b')), cuenta: r(q('#cuenta')), reini: r(R),
+  return { s: window.LA_ESC.s, barra: r(q('#barra')), titulo: r(q('#barra > b')), cuenta: r(q('#cuenta')), reini: r(R),
     lenguas: [...document.querySelectorAll('#lenguas button')].map(r), ancho: innerWidth, sw: document.scrollingElement.scrollWidth,
     lineas: Math.round(R.scrollHeight / parseFloat(getComputedStyle(R).lineHeight) || 1), icono: getComputedStyle(R).backgroundImage !== 'none',
     sangria: getComputedStyle(R).textIndent }; }"""
 
 # cómo estaba la cabecera en tablet y PC antes de este cambio: [ancho] = (reinicio: izquierda, ancho, alto)
-IGUAL = {768: (476, 126, 30), 1024: (726, 126, 30), 1280: (982, 126, 30)}
+IGUAL = {768: (476, 126, 30), 1024: (982, 126, 30), 1280: (982, 126, 30)}
 
 
 def main():
@@ -64,7 +65,7 @@ def main():
                     assert a["r"] <= c["l"] + 0.5, f"{donde}: dos elementos de la cabecera se montan"
                 for e in orden[1:]:
                     assert e["l"] >= 0 and e["r"] <= ancho + 0.5 and e["t"] >= m["barra"]["t"] - 0.5 and e["b"] <= m["barra"]["b"] + 0.5, f"{donde}: algo se sale de la cabecera: {e}"
-                assert len(m["lenguas"]) == 3 and all(x["w"] >= 40 for x in m["lenguas"]), f"{donde}: lenguas {m['lenguas']}"
+                assert len(m["lenguas"]) == 3 and all(x["w"] / m["s"] >= 40 for x in m["lenguas"]), f"{donde}: lenguas {m['lenguas']}"
                 assert m["cuenta"]["w"] >= 30, f"{donde}: sin sitio para la sección"
                 if ancho <= 560:
                     assert m["icono"] and m["reini"]["w"] <= 44 and m["reini"]["h"] >= 32, f"{donde}: el reinicio no es un icono cómodo: {m['reini']}"
@@ -77,7 +78,7 @@ def main():
                 else:
                     iz, an, al = IGUAL[ancho]
                     assert not m["icono"] and m["lineas"] == 1, f"{donde}: el botón de reinicio cambió"
-                    assert (round(m["reini"]["l"]), round(m["reini"]["w"]), round(m["reini"]["h"])) == (iz, an, al), f"{donde}: la cabecera se movió: {m['reini']}"
+                    assert tuple(round(m["reini"][k] / m["s"]) for k in ("l", "w", "h")) == (iz, an, al), f"{donde}: la cabecera se movió: {m['reini']}"
                 ctx.close()
             b.close()
     finally:

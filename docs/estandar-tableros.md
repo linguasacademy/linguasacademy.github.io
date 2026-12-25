@@ -14,7 +14,7 @@ Cada regla aparece una sola vez. Si Arley corrige algo después, escríbelo en `
 3. Contenido que Arley no pidió y espacios vacíos. Los huecos grandes se llenan con una imagen real del tema o agrandando lo que hay (fotos, cajas), sin cajones inflados; si un ejercicio no llena la lámina, se centra vertical y horizontalmente. Si dudas, encuesta (§2).
 4. Videos dentro del tablero (solo en la práctica).
 5. Barras de desplazamiento, página que baja o desplazamiento horizontal: lo que no cabe pasa de página en modo libro (‹ 1/n ›).
-6. Zoom. El tablero se ve siempre al 100 %: ni el motor ni el tablero aplican zoom, escala ni encogido. Lo que no cabe pasa de página.
+6. Letra encogida para que algo quepa. La página se arma siempre a 1280×585 (la pantalla del profe), con la letra a 16 px, y el motor la escala entera a la ventana: PC, Mac y tablet horizontal ven la misma página. En celular y tablet vertical, las páginas van una debajo de otra con la letra a su tamaño. El tablero no aplica zoom ni escala propios; lo que no cabe a 1280×585 pasa de página.
 7. Letra distinta de Arial 12 pt (16 px) en el texto del tablero, igual en todas las pestañas; títulos en Arial, más grandes. Sin saltos de tamaño al pasar de ítem o al escribir.
 8. Contenido colapsado, desordenado o desproporcionado: botones centrados y alineados (el botón de una foto, centrado debajo; su rótulo, centrado encima); nada apretado, montado ni amontonado arriba, en ningún tamaño de pantalla.
 9. Clics que mueven el tablero. Al pulsar Comprobar o responder no aparece nada debajo ni al lado, nada cambia de tamaño y nada se mueve: la opción o el campo solo cambia de color (verde acierto, rojo error), sin icono ni texto; la razón la da el profe en voz. Única excepción: el tablero de muestra gratuito (§3, «Error»). «Próximo» fijo a media altura en el borde derecho y «Anterior» en el izquierdo.
@@ -144,12 +144,12 @@ Se enseña español latinoamericano con base colombiana (tú, ustedes, carro, ce
 - `alt` traducido. Sin crédito visible en el tablero; el autor y el enlace se guardan en `banco-imagenes.md`.
 
 ## 7. Diseño
-- Se conserva la identidad visual y la estructura general que ya funciona. El motor (`tablero-ajustes.js`, `vivo.js`, `abrir.js`) resuelve barra con el mouse, sala plegada, vista al 100 %, letra Arial 12, navegación estilo libro, fotos en los huecos, páginas en vez de scroll, selección azul cielo del profe y selector ES/EN/PT. No lo sobrescribas.
+- Se conserva la identidad visual y la estructura general que ya funciona. El motor (`tablero-ajustes.js`, `vivo.js`, `abrir.js`) resuelve barra con el mouse, sala plegada, la misma página en toda pantalla (escala), letra Arial 12, navegación estilo libro, fotos en los huecos, páginas en vez de scroll, selección azul cielo del profe y selector ES/EN/PT. No lo sobrescribas.
 - Plantilla v10: paleta y fondo de la web, iconos Lucide en línea, una sola familia de letra.
 - Jerarquía visual clara y uso intencional del espacio: el ejercicio ocupa la lámina (con imagen si sobra espacio, o centrado si no la llena). Sin cajas beige ni cuadros anidados. Colores, botones y componentes iguales en todo el tablero; botones pequeños y centrados. Glosas en ventanas. Diálogos que avanzan. Foto con pie: nombre arriba y botón debajo, centrados.
 - Un acento dominante, contraste ≥4,5:1, rojo o verde solo para acierto o error.
 - **Accesibilidad:** todo se puede hacer con el dedo (zonas táctiles cómodas, nada depende de pasar el mouse por encima) y con el teclado (orden de tabulación lógico, foco visible, Enter o espacio activan). Toda imagen lleva `alt`; los botones de solo icono, su nombre accesible.
-- Diseña para 1366×650 con el menú cerrado (panel útil ~380 px de alto en 1280×585). Revisa también 1280×585, 1920×880 y tablet (1024×768).
+- Diseña para 1280×585: esa página, a escala, es la que se ve en PC, Mac y tablet horizontal. Revisa también celular (390×844) y tablet vertical (820×1180), donde las páginas van una debajo de otra.
 - Todo en ES/EN/PT con `window.LA_LENGUAS`. La lengua meta no se traduce. Los mandos del profe van en español.
 
 ## 8. Misión y práctica
@@ -168,7 +168,7 @@ Todo es juego, con un personaje guía original. Imagen antes que texto, unas 6�
 
 ## 10. Verificar (una sola ronda, siempre en la página publicada)
 1. `node --check`, búsqueda de emojis vacía, `patrones.py` y `LA_LENGUAS` presente en el HTML que se cifra.
-2. **Capturas** en navegador real a 1280×585, 1366×650 y 1920×880 con el menú cerrado, y en tablet, en ES y una lengua más; vista del estudiante solo en pestañas con juego o secreto. Revisa: zoom 100 %, Arial 12 en todo, sin desborde ni desplazamiento horizontal, foto grande y centrada, botones centrados, Próximo/Anterior en los bordes, nada en otra lengua, nada corrido, colapsado ni desproporcionado, sin huecos. Captura antes y después de cada clic: solo cambia el color; no aparece ningún icono y nada se mueve.
+2. **Capturas** en navegador real a 1280×585, 1366×650 y 1920×880 con el menú cerrado, y en tablet, en ES y una lengua más; vista del estudiante solo en pestañas con juego o secreto. Revisa: la misma página en todos los tamaños, Arial 12 a 1280×585, sin desborde ni desplazamiento horizontal, foto grande y centrada, botones centrados, Próximo/Anterior en los bordes, nada en otra lengua, nada corrido, colapsado ni desproporcionado, sin huecos. Captura antes y después de cada clic: solo cambia el color; no aparece ningún icono y nada se mueve.
 3. **Cada ejercicio funciona:** responde bien y mal, avanza, reinicia la actividad y comprueba que queda limpia; cambia de lengua a mitad de un ejercicio y comprueba que no se pierden las respuestas. Recorre una pestaña solo con el teclado y otra en modo táctil. Una partida de cada juego. Audios e imágenes cargan.
 4. **Recorrido del tablero en la plataforma:** se abre desde el catálogo y desde el perfil del profe; se asigna al estudiante correcto y reemplaza a uno ya elegido; crea sala, el estudiante entra por el enlace, y clics y navegación se sincronizan; se recupera tras cortar la conexión; funciona solo y en vivo; el botón lima abre su práctica, que guarda el progreso, se retoma y llega hasta «Enviar».
 5. **Cuenta las actividades** y comprueba que ninguna repite estructura ni mecánica de su vecina.
