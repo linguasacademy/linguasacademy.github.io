@@ -90,12 +90,29 @@ VIGIA = """(() => {
 })();"""
 
 
+CORTES: list[tuple[str, str]] = []   # peticiones que no terminaron, por pantalla
+
+
 def anota_error(errores, nombre, e):
     # WebKit avisa como error de la página la petición al servidor de pruebas (/__rtdb/, transporte del SDK falso)
     # que la propia recarga corta; con Firebase real no hay tal petición. Cualquier otro error cuenta.
     if "/__rtdb/" in str(e) and "access control checks" in str(e):
         return
     errores.append(f"{nombre}: {e}")
+
+
+def vigila_cortes(pg, cortes, nombre):
+    pg.on("requestfailed", lambda r: cortes.append((nombre, r.url)))
+
+
+def sin_cortes_de_prueba(errores, cortes):
+    """WebKit a veces da ese mismo corte sin decir la dirección («Load failed»): se descarta solo si en esa pantalla
+    lo único que se cortó fueron peticiones al servidor de pruebas (/__rtdb/)."""
+    def de_prueba(x):
+        n, _, m = x.partition(": ")
+        urls = [u for q, u in cortes if q == n]
+        return m in ("Load failed", "TypeError: Load failed") and urls and all("/__rtdb/" in u for u in urls)
+    return [x for x in errores if not de_prueba(x)]
 
 
 def cuenta(pg):
@@ -105,6 +122,7 @@ def cuenta(pg):
 def abrir_sala(browser, base, usuario, errores, nombre):
     c = sv.contexto(browser, base, usuario)
     pg = c.new_page()
+    vigila_cortes(pg, CORTES, nombre)
     pg.on("pageerror", lambda e: anota_error(errores, nombre, e))
     pg.goto(f"{base}/{sv.TABLERO}.html")
     expect(pg.locator("#tablero-ok")).to_be_visible()
@@ -120,6 +138,7 @@ def entrar(browser, base, sala, errores, nombre, ancho=1366, alto=800):
     c = sv.contexto(browser, base)
     pg = c.new_page()
     pg.set_viewport_size({"width": ancho, "height": alto})
+    vigila_cortes(pg, CORTES, nombre)
     pg.on("pageerror", lambda e: anota_error(errores, nombre, e))
     pg.goto(f"{base}/{sv.TABLERO}.html?sala={sala}")
     expect(pg.locator("#tablero-ok")).to_be_visible()
@@ -445,6 +464,42 @@ def main():
             assert not profe.evaluate(punto) and not est.evaluate(punto), "ni el clic del estudiante ni un botón ponen punto"
             hechas.append("23 el clic del profe pone un punto en la misma palabra o el mismo lugar de la foto")
 
+            # 24. (25-dic) al subrayar varias frases solo se pinta el texto subrayado, no las cajas que abarca (antes el estudiante
+            # veía pintadas palabras que el profe no había tocado); sigue al texto si la página se reacomoda o cambia de
+            # lengua, y al pasar de página no queda nada pintado
+            elige = """([a, b]) => { const t = e => document.querySelector(e).firstChild, r = document.createRange();
+                r.setStart(t(a), 1); r.setEnd(t(b), 2); const g = getSelection(); g.removeAllRanges(); g.addRange(r); }"""
+            calza = """sel => { const p = [...document.querySelectorAll('.vivoSel')].map(d => d.getBoundingClientRect());
+                const t = sel.flatMap(([q, i, f]) => { const x = document.querySelector(q).firstChild, r = document.createRange();
+                    r.setStart(x, i); r.setEnd(x, f == null ? x.length : f); return [...r.getClientRects()].filter(c => c.width > 1); });
+                const igual = (a, b) => ['left', 'top', 'width', 'height'].every(k => Math.abs(a[k] - b[k]) < 1.5);
+                return t.length > 0 && p.length === t.length && t.every(a => p.some(b => igual(a, b))); }"""
+            pide = [[".doble.activa .t", 1, None], ["#o1", 0, None], ["#o2", 0, 2]]
+            profe.evaluate(elige, [".doble.activa .t", "#o2"])
+            est.wait_for_function(calza, arg=pide)
+            est.evaluate("() => { document.querySelector('.doble.activa').style.paddingTop = '70px'; }")
+            est.wait_for_function(calza, arg=pide)
+            est.evaluate("() => { document.querySelector('.doble.activa').style.paddingTop = ''; }")
+            profe.locator("#sig").click()
+            expect(cuenta(est)).to_have_text("2 / 3")
+            est.wait_for_function("() => !document.querySelector('.vivoSel')")
+            profe.locator("#sig").click()
+            expect(cuenta(est)).to_have_text("3 / 3")
+            profe.evaluate(elige, ["#lima", "#lima"])
+            est.wait_for_function(calza, arg=[["#lima", 1, 2]])
+            profe.locator("#lenguas [data-l=en]").evaluate("b => b.click()")     # sin tocar la selección
+            expect(est.locator("#lima")).to_have_text("Open the practice")
+            est.wait_for_timeout(700)
+            n = profe.evaluate("() => getSelection().toString().trim().length")
+            assert bool(est.locator(".vivoSel").count()) == bool(n), "tras cambiar de lengua, el estudiante ve lo mismo que el profe"
+            profe.evaluate("() => getSelection().removeAllRanges()")
+            est.wait_for_function("() => !document.querySelector('.vivoSel')")
+            profe.locator("#lenguas [data-l=es]").click()
+            profe.locator("#ant").click()
+            profe.locator("#ant").click()
+            expect(cuenta(est)).to_have_text("1 / 3")
+            hechas.append("24 al subrayar varias frases se pinta solo ese texto, y sigue en su sitio")
+
             # 19. (25-dic) los avisos de la sala que lee el estudiante siguen la lengua del tablero (la que conduce el
             # profe), no solo la de su navegador: el indicador de conexión y la pantalla de cierre
             profe.locator("#lenguas [data-l=en]").click()
@@ -472,13 +527,14 @@ def main():
             expect(cuenta(est2)).to_have_text("2 / 3")
             hechas.append("8 se cierra la sala y los participantes lo ven")
 
-            assert not errores, errores
+            errores = sin_cortes_de_prueba(errores, CORTES)
+            assert not errores, (errores, CORTES[-5:])
             browser.close()
     finally:
         proc.terminate()
         for h in hechas:
             print("[OK]", h)
-    print(f"OK: sala_ensayo_navegador [{NAV}] ({len(hechas)} de 23 pruebas: sección 8, auditoría de acceso 3.1 y 6 y auditoría de la clase en vivo del 25-dic)")
+    print(f"OK: sala_ensayo_navegador [{NAV}] ({len(hechas)} de 24 pruebas: sección 8, auditoría de acceso 3.1 y 6 y auditoría de la clase en vivo del 25-dic)")
 
 
 if __name__ == "__main__":

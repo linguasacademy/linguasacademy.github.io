@@ -1035,8 +1035,10 @@
   /* ---------- señalar en vivo: no se ve el puntero de nadie, solo lo que el profe señala ----------
      El PROFE selecciona con el ratón (arrastrando, doble clic en una palabra o triple clic en una
      línea) y el estudiante ve exactamente la misma selección, con el mismo color, en su pantalla.
-     La selección viaja en la presencia de la sala como inicio y fin (ruta de nodos + posición)
-     dentro de la lámina o de la ventana emergente, así coincide aunque las pantallas midan distinto.
+     La selección viaja en la presencia de la sala como su primera y su última letra (ruta de nodos + posición)
+     dentro de la lámina o de la ventana emergente, así coincide aunque las pantallas midan distinto. Se pinta
+     texto por texto: pedir los recuadros de la selección entera devolvía también los de las cajas que abarca, y al
+     subrayar varias frases el estudiante veía pintadas palabras que el profe no había tocado (25-dic-2026).
      Se borra cuando el profe hace clic en otro sitio o cambia de pestaña o de sección.
      Y con un CLIC sobre una palabra o una foto (25-dic-2026), un punto azul aparece un momento ahí, en las dos
      pantallas. Va atado a la letra o al lugar de la foto, no a la posición en la página: el texto se reacomoda en
@@ -1045,10 +1047,9 @@
     if (!SALA || typeof window.addEventListener !== 'function') return;
     const raiz = r => r === 'V' ? document.getElementById('popC') : (document.getElementById('lamina') || document.querySelector('.lamina') || document.getElementById('escena') || document.querySelector('main'));
     const COLOR = 'background-color:#7EBFE9;color:#1E3F2F';
-    const conHL = !!(window.CSS && CSS.highlights && window.Highlight);
     const st = document.createElement('style');
     st.id = 'vivoPunteroStyle';
-    st.textContent = '::selection{' + COLOR + '}' + (conHL ? '::highlight(vivo-profe){' + COLOR + '}' : '') +
+    st.textContent = '::selection{' + COLOR + '}' +
       '.vivoSel{position:fixed;z-index:40;pointer-events:none;background:#7EBFE9;mix-blend-mode:multiply}' +
       '.vivoPunto{position:fixed;z-index:41;pointer-events:none;width:32px;height:32px;margin:-16px 0 0 -16px;box-sizing:border-box;border-radius:50%;border:2px solid #1565b0;background:rgba(21,101,176,.38);box-shadow:0 0 0 2px #fff;animation:vivoPunto .22s ease-out}' +
       '.vivoPunto.foto{border:5px solid #fff;background:#1565b0;box-shadow:0 0 0 4px #1565b0,0 2px 10px 4px rgba(0,0,0,.45)}' +
@@ -1062,20 +1063,36 @@
     const hijos = pa => [...pa.childNodes].filter(n => !(n.nodeType === 1 && n.classList && n.classList.contains('pz-fondo')));
     function ruta(el, root) { const a = []; while (el && el !== root) { const pa = el.parentNode; if (!pa) return null; const i = hijos(pa).indexOf(el); if (i < 0) return null; a.unshift(i); el = pa; } return el === root ? a : null; }
     function nodo(r, root) { let el = root; for (const i of r) { el = el && hijos(el)[i]; } return el || null; }
+    /* los trozos de texto que abarca un rango, sin espacios sueltos ni lo que queda fuera de la raíz */
+    function trozos(rg, root) {
+      const l = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        if (!rg.intersectsNode(n)) continue;
+        const i = n === rg.startContainer ? rg.startOffset : 0, f = n === rg.endContainer ? rg.endOffset : n.length;
+        if (f > i && n.data.slice(i, f).trim()) l.push([n, i, f]);
+      }
+      return l;
+    }
+    const letras = l => l.map(t => t[0].data.slice(t[1], t[2])).join('').replace(/\s+/g, '');
+    const huella = l => { const x = letras(l); return x.length + ':' + x.slice(0, 12) + x.slice(-12); };
     function codifica(sel) {
       if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return null;
       const rg = sel.getRangeAt(0), base = rg.commonAncestorContainer;
       const el = base.nodeType === 1 ? base : base.parentElement;
-      const r = el && el.closest('#popC') ? 'V' : 'L', root = raiz(r);
-      if (!root || !root.contains(rg.startContainer) || !root.contains(rg.endContainer)) return null;
-      const a = ruta(rg.startContainer, root), b = ruta(rg.endContainer, root);
-      return a && b ? { r, a: [a, rg.startOffset], b: [b, rg.endOffset] } : null;
+      const r = el && el.closest('#popC') ? 'V' : 'L', root = raiz(r); if (!root) return null;
+      const l = trozos(rg, root); if (!l.length) return null;
+      const u = l[l.length - 1], a = ruta(l[0][0], root), b = ruta(u[0], root);
+      return a && b ? { r, a: [a, l[0][1]], b: [b, u[2]], x: huella(l) } : null;
     }
-    function rango(o) {
+    /* los mismos trozos en ESTA pantalla; null si aquí todavía no está el mismo texto (p. ej. está cambiando de lengua) */
+    function decodifica(o) {
       const root = raiz(o.r); if (!root) return null;
       const na = nodo(o.a[0], root), nb = nodo(o.b[0], root); if (!na || !nb) return null;
       const lim = n => n.nodeType === 3 ? n.length : n.childNodes.length;
-      try { const rg = document.createRange(); rg.setStart(na, Math.min(o.a[1], lim(na))); rg.setEnd(nb, Math.min(o.b[1], lim(nb))); return rg; } catch (e) { return null; }
+      try {
+        const rg = document.createRange(); rg.setStart(na, Math.min(o.a[1], lim(na))); rg.setEnd(nb, Math.min(o.b[1], lim(nb)));
+        const l = trozos(rg, root); return o.x && huella(l) !== o.x ? null : l;
+      } catch (e) { return null; }
     }
     /* ----- el punto del clic ----- */
     const NO_PUNTO = 'a,button,input,textarea,select,label,summary,video,audio,[role=button],[contenteditable],.solo-profe,.av-host';
@@ -1149,20 +1166,22 @@
       sigue(); tPunto = setTimeout(quitaPunto, 2500);
     }
 
-    let actual = null;
+    let actual = null, pintado = '';
     function pintar() {
-      if (conHL) CSS.highlights.delete('vivo-profe');
-      capa.innerHTML = '';
-      const rg = !CERRADA && actual && rango(actual);
-      if (!rg) return;
-      if (conHL) { CSS.highlights.set('vivo-profe', new Highlight(rg)); return; }
-      if (!capa.isConnected && document.body) document.body.appendChild(capa);
-      [...rg.getClientRects()].filter(c => c.width > 1 && c.height > 1).forEach(c => {
-        const d = document.createElement('div'); d.className = 'vivoSel';
-        d.style.cssText = 'left:' + c.left + 'px;top:' + c.top + 'px;width:' + c.width + 'px;height:' + c.height + 'px';
-        capa.appendChild(d);
+      const l = !CERRADA && actual && decodifica(actual), cajas = [];
+      (l || []).forEach(([n, i, f]) => {
+        if (getComputedStyle(n.parentElement).visibility === 'hidden') return;
+        const g = document.createRange(); g.setStart(n, i); g.setEnd(n, f);
+        for (const c of g.getClientRects()) if (c.width > 1 && c.height > 1) cajas.push('left:' + c.left + 'px;top:' + c.top + 'px;width:' + c.width + 'px;height:' + c.height + 'px');
       });
+      const f = cajas.join('|'); if (f === pintado) return;
+      pintado = f; capa.innerHTML = '';
+      if (!capa.isConnected && document.body) document.body.appendChild(capa);
+      cajas.forEach(c => { const d = document.createElement('div'); d.className = 'vivoSel'; d.style.cssText = c; capa.appendChild(d); });
     }
+    /* mientras hay algo señalado se revisa su sitio: la página puede llegar después que la señal, pasar a otra,
+       cambiar de lengua o reacomodarse (una foto que carga, la tablet que gira) */
+    setInterval(() => { if (actual || pintado) pintar(); }, 150);
     window.claude.use('room').then(room => {
       if (!room) return;
       let soyProfe = false, firma = '', tEnvio = null;
@@ -1174,9 +1193,8 @@
         actual = o && typeof o === 'object' && Array.isArray(o.a) && Array.isArray(o.b) ? o : null;
         pintar();
       });
-      const repintar = () => { if (!conHL) pintar(); };
-      window.addEventListener('resize', repintar);
-      document.addEventListener('scroll', repintar, true);
+      window.addEventListener('resize', pintar);
+      document.addEventListener('scroll', pintar, true);
       const manda = o => {
         const f = o ? JSON.stringify(o) : '';
         if (f === firma) return;
@@ -1185,6 +1203,8 @@
         tEnvio = setTimeout(() => room.presence({ sena: o || null }).catch(() => {}), 80);
       };
       document.addEventListener('selectionchange', () => { if (soyProfe && !CERRADA) manda(codifica(document.getSelection())); });
+      /* si el texto cambia bajo la selección (otra lengua en el selector), el navegador no avisa: se vuelve a mandar */
+      setInterval(() => { if (soyProfe && !CERRADA && firma) manda(codifica(document.getSelection())); }, 300);
       if (typeof room.emit === 'function') {
         /* e.detail es 0 cuando el clic viene del teclado o de un script: ahí no hay un lugar señalado */
         document.addEventListener('click', e => {
