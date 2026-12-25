@@ -29,12 +29,12 @@
         tipo: "empareja",
         consigna: t("Une cada titular con la misma noticia en pasiva o con «se».", "Match each headline with the same story in the passive or with «se».", "Ligue cada manchete com a mesma notícia na passiva ou com «se»."),
         pares: [
-          ["Los bomberos rescatan a un perro", m("Un perro fue rescatado")],
-          ["La alcaldía cierra el parque", m("Se cierra el parque")],
+          ["Los médicos curan a un delfín", m("Un delfín fue curado")],
+          ["Cerraron dos museos", m("Se cerraron dos museos")],
           ["Calculan que hay 169 animales", m("Se estima que hay 169 animales")],
           ["Venden la casa más antigua", m("Se vende la casa más antigua")],
-          ["El Ministerio declaró invasora la especie", m("La especie fue declarada invasora")],
-          ["Presentaron un plan", m("Se presentó un plan")],
+          ["El Congreso aprobó la ley", m("La ley fue aprobada")],
+          ["Descubrieron una rana nueva", m("Se descubrió una rana nueva")],
           ["Unos estudiantes encuentran una tortuga", m("Una tortuga fue encontrada")],
           ["Cancelan el concierto", m("Se cancela el concierto")]
         ]
@@ -76,18 +76,18 @@
         consigna: t("Escribe el titular en pasiva o con «se».", "Write the headline in the passive or with «se».", "Escreva a manchete na passiva ou com «se»."),
         items: [
           { p: "Esterilizaron veinte animales.", k: ["Se esterilizaron veinte animales.", "Se esterilizaron veinte animales", "Veinte animales fueron esterilizados.", "Veinte animales fueron esterilizados"], e: t("Plural: se esterilizaron.", "Plural: se esterilizaron.", "Plural: se esterilizaron."), h: t("Se…", "Se…", "Se…") },
-          { p: "El Ministerio declaró invasora la especie.", k: ["La especie fue declarada invasora por el Ministerio.", "La especie fue declarada invasora por el Ministerio", "La especie fue declarada invasora.", "La especie fue declarada invasora"], e: t("Femenino: fue declarada.", "Feminine: fue declarada.", "Feminino: fue declarada."), h: t("La especie fue…", "La especie fue…", "La especie fue…") },
+          { p: "El Ministerio declaró invasora la especie.", k: ["La especie fue declarada invasora por el Ministerio.", "La especie fue declarada invasora por el Ministerio", "La especie fue declarada invasora.", "Se declaró invasora la especie.", "La especie fue declarada invasora"], e: t("Femenino: fue declarada.", "Feminine: fue declarada.", "Feminino: fue declarada."), h: t("La especie fue…", "La especie fue…", "La especie fue…") },
           { p: "Calculan que hay mil.", k: ["Se calcula que hay mil.", "Se calcula que hay mil", "Se estima que hay mil.", "Se estima que hay mil"], e: t("Con «que»: se calcula, en singular.", "With «que»: se calcula, singular.", "Com «que»: se calcula, no singular."), h: t("Se…", "Se…", "Se…") },
           { p: "Trasladaron dos hipopótamos.", k: ["Se trasladaron dos hipopótamos.", "Se trasladaron dos hipopótamos", "Dos hipopótamos fueron trasladados.", "Dos hipopótamos fueron trasladados"], e: t("Plural: se trasladaron.", "Plural: se trasladaron.", "Plural: se trasladaron."), h: t("Se…", "Se…", "Se…") },
-          { p: "Los pescadores vieron un hipopótamo.", k: ["Un hipopótamo fue visto por los pescadores.", "Un hipopótamo fue visto por los pescadores"], e: t("Participio irregular: visto.", "Irregular participle: visto.", "Particípio irregular: visto."), h: t("Un hipopótamo fue…", "Un hipopótamo fue…", "Un hipopótamo fue…") },
-          { p: "Publicaron un estudio.", k: ["Se publicó un estudio.", "Se publicó un estudio", "Se publico un estudio.", "Un estudio fue publicado.", "Un estudio fue publicado"], e: t("Singular: se publicó.", "Singular: se publicó.", "Singular: se publicó."), h: t("Se…", "Se…", "Se…") },
-          { p: "Los vecinos limpiaron la playa.", k: ["La playa fue limpiada por los vecinos.", "La playa fue limpiada por los vecinos"], e: t("Femenino: fue limpiada.", "Feminine: fue limpiada.", "Feminino: fue limpiada."), h: t("La playa fue…", "La playa fue…", "La playa fue…") },
+          { p: "Los pescadores vieron un hipopótamo.", k: ["Un hipopótamo fue visto.", "Se vio un hipopótamo.", "Un hipopótamo fue visto por los pescadores.", "Un hipopótamo fue visto por los pescadores"], e: t("Participio irregular: visto.", "Irregular participle: visto.", "Particípio irregular: visto."), h: t("Un hipopótamo fue…", "Un hipopótamo fue…", "Un hipopótamo fue…") },
+          { p: "Publicaron un estudio.", k: ["Se publicó un estudio.", "Se publicó un estudio", "Un estudio fue publicado.", "Un estudio fue publicado"], e: t("Singular: se publicó.", "Singular: se publicó.", "Singular: se publicó."), h: t("Se…", "Se…", "Se…") },
+          { p: "Los niños pintaron el mural.", k: ["El mural fue pintado por los niños.", "El mural fue pintado.", "Se pintó el mural."], e: t("Masculino: fue pintado.", "Masculino: fue pintado.", "Masculino: fue pintado."), h: t("El mural fue…", "El mural fue…", "El mural fue…") },
           { p: "Creen que la medida es cara.", k: ["Se cree que la medida es cara.", "Se cree que la medida es cara"], e: t("Con «que»: se cree.", "With «que»: se cree.", "Com «que»: se cree."), h: t("Se…", "Se…", "Se…") }
         ]
       }
     ],
     reto: {
-      consigna: t("Un amigo te pide que le resumas una noticia de tu país. Di de qué trata, da dos datos con la pasiva o con «se», cita la fuente y cierra con tu opinión. Pero justo antes de enviar ves que la noticia cambió: hay un dato nuevo. Corrige el resumen y explica qué cambió.", "A friend asks you to summarise a news story from your country. Say what it's about, give two facts with the passive or «se», cite the source and close with your opinion. But just before sending it you see the story has changed: there's a new figure. Correct the summary and explain what changed.", "Um amigo pede que você resuma uma notícia do seu país. Diga do que se trata, dê dois dados com a passiva ou com «se», cite a fonte e feche com a sua opinião. Mas logo antes de enviar você vê que a notícia mudou: há um dado novo. Corrija o resumo e explique o que mudou."),
+      consigna: t("Un amigo te pide que le resumas una noticia de tu país. Di de qué trata, da dos datos con la pasiva o con «se», cita la fuente y cierra con tu opinión. Pero justo antes de enviar ves que la noticia cambió: hay un dato nuevo. Corrige el resumen y explica qué cambió. Para terminar, dilo en voz alta sin mirar el texto, como si se lo contaras a alguien. Si es una tarea de tu profe, grábalo al entregar.", "A friend asks you to summarise a news story from your country. Say what it's about, give two facts with the passive or «se», cite the source and close with your opinion. But just before sending it you see the story has changed: there's a new figure. Correct the summary and explain what changed. To finish, say it out loud without looking at the text, as if you were telling someone. If your teacher assigned it, record it when you hand it in.", "Um amigo pede que você resuma uma notícia do seu país. Diga do que se trata, dê dois dados com a passiva ou com «se», cite a fonte e feche com a sua opinião. Mas logo antes de enviar você vê que a notícia mudou: há um dado novo. Corrija o resumo e explique o que mudou. Para terminar, diga em voz alta sem olhar o texto, como se contasse a alguém. Se for uma tarefa do seu professor, grave ao entregar."),
       ruta: ["La noticia trata de…", "Según…, …", "Se estima que… / … fue…", "Además, se…", "Pero hoy se anunció que…", "En resumen, … A mí me parece…"],
       lista: [
         t("De qué trata y la fuente: «según…».", "What it's about and the source: «según…».", "Do que se trata e a fonte: «según…»."),

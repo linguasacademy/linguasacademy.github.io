@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "b1-la-entrevista",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "PvqLqdAKLfbDuahdB+z2S/DCQbXU1C6h/I9UvR9bxnyxkb63hDGQHfqMJz6arR0K1wxkWmMzNrFy2+jz9fv/8RWpyZbK/qcJ7oHTKiYgUBQrtbb2nKdcCIk8dpQIb01uQklYad+0A0X1yt0TEBAIorlvZACyVJqN7ixBXOsYibfByr2leqcyFfas1gF7n1mW0zxaVU65sFsza4JANrw4lcOXKyUdWByIpAyueq9nFlSYKEj1SEbJb6WAIzsFgi9M/oEoVTImauj6ikhFdVf73OpJhLsC3iaaOo5bV7uppBjgfaKL1fgRRgU+FnaaU8CaRRFeku7G3mJhmvbm0PgdQKjleXu2sdG8kzNbXy67VJRyurgvmRoh7YB+o6242a1JwduWFpacPy5v0mJUw6GFiQKiGIwRVxSc+1w4VLAp9XHyEwYmMdcg+n3RJeYbjD5J74COoxLNbSvr3bqI0+1RMFi+/rPaqqpeRDmbW8WtVmDSN68KC98KZz0IeFpwuDubOfpFSmQ4nKKYZDWQw+N0fGu5n+Y17AKIbcetbsijnoX1JHYHJ+HuVoy+QFrMZzqfszL6IMQwAo4S6t+W2oZCzGM6s0cSmsnqaTqMXnljZjQXGNTxxFm8vvVcvpLVhH5oG5HZL29s7mFDCe/5eIOxBT8dUjYW/8goPmBMpqTl+Xs=",
+ "bin_sha256": "86b55ffff957d2233a0375ca5f9640b5f9e4d057a32692aadf7a8dd592690735"
+}

@@ -10,7 +10,7 @@
     manos: t("Las manos de un panadero hacen panes", "A baker's hands shape bread rolls", "As mãos de um padeiro fazem pães"),
     ventana: t("Una persona se estira frente a una ventana", "A person stretches in front of a window", "Uma pessoa se espreguiça diante de uma janela")
   };
-  var V = function (s) { var sin = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); var o = [s, s.replace(/[.]$/, ""), sin, sin.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
+  var V = function (s) { var o = [s, s.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
 
   (window.PRACTICA = window.PRACTICA || {})["a1-el-turno-de-noche"] = {
     repasoTipo: "tarjetas",
@@ -34,8 +34,8 @@
           { k: "temprano", c: "En las primeras horas del día." },
           { k: "turno", c: "Las horas de trabajo: el … de noche." },
           { k: "gorra", c: "La llevas en la cabeza." },
-          { k: "manos", c: "Te las lavas antes de comer." },
-          { k: "dientes", c: "Te los cepillas después de comer." },
+          { k: "manos", c: "Antes de comer, te lavas las…" },
+          { k: "dientes", c: "Después de comer, te cepillas los…" },
           { k: "tarde", c: "No es temprano." }
         ]
       },
@@ -57,20 +57,20 @@
         items: [
           { tipo: "vf", f: F.manos, alt: A.manos, p: "Un panadero hace el pan.", k: 0, e: t("Sí: son las manos de un panadero.", "Yes: they are a baker's hands.", "Sim: são as mãos de um padeiro.") },
           { tipo: "dialogo", l: [["Dani", "¿Te levantas temprano?"], ["Julio", "No. ___ levanto en la tarde."]], o: [m("Se"), m("Te"), m("Me")], k: 2, e: t("Con «yo»: me levanto.", "With «yo»: me levanto.", "Com «yo»: me levanto.") },
-          { tipo: "foto", p: "Tiene mucho sueño.", f: [F.manos, F.sueno, F.ventana], alt: [A.manos, A.sueno, A.ventana], k: 1, e: t("El hombre del sofá abre mucho la boca.", "The man on the sofa is yawning.", "O homem do sofá está bocejando.") },
+          { tipo: "foto", p: "Está en el sofá y quiere dormir.", f: [F.manos, F.sueno, F.ventana], alt: [A.manos, A.sueno, A.ventana], k: 1, e: t("El hombre del sofá abre mucho la boca.", "The man on the sofa is yawning.", "O homem do sofá está bocejando.") },
           { tipo: "ordena", p: t("Di que te acuestas tarde.", "Say that you go to bed late.", "Diga que você se deita tarde."), k: "Me acuesto tarde.", x: ["se", "acuesta"], e: t("Con «yo»: me acuesto.", "With «yo»: me acuesto.", "Com «yo»: me acuesto.") },
           { tipo: "dialogo", l: [["Julio", "¿Dani ya está en la cama?"], ["Mamá", "Sí. ___ acuesta temprano."]], o: [m("Se"), m("Me"), m("Nos")], k: 0, e: t("Con «él»: se acuesta.", "With «él»: se acuesta.", "Com «él»: se acuesta.") },
           { tipo: "vf", f: F.ventana, alt: A.ventana, p: "La persona de la foto se acuesta.", k: 1, e: t("No: se levanta.", "No: the person is getting up.", "Não: a pessoa se levanta.") },
           { tipo: "ordena", p: t("Pregunta a un amigo si se baña en la noche.", "Ask a friend if they shower at night.", "Pergunte a um amigo se ele toma banho à noite."), k: "¿Te bañas en la noche?", x: ["me", "baño"], e: t("Con «tú»: te bañas.", "With «tú»: te bañas.", "Com «tú»: te bañas.") },
-          { tipo: "dialogo", l: [["Dani", "¿Papá y tú madrugan?"], ["Mamá", "Sí, ___ levantamos temprano."]], o: [m("se"), m("nos"), m("te")], k: 1, e: t("Con «nosotros»: nos levantamos.", "With «nosotros»: nos levantamos.", "Com «nosotros»: nos levantamos.") }
+          { tipo: "dialogo", l: [["Dani", "¿La abuela y tú madrugan?"], ["Mamá", "Sí, ___ levantamos temprano."]], o: [m("se"), m("nos"), m("te")], k: 1, e: t("Con «nosotros»: nos levantamos.", "With «nosotros»: nos levantamos.", "Com «nosotros»: nos levantamos.") }
         ]
       },
       {
         tipo: "completa",
-        consigna: t("Gimnasio de verbos. Escribe el verbo en su forma.", "Verb gym. Write the verb in its form.", "Ginásio de verbos. Escreva o verbo na sua forma."),
+        consigna: t("Gimnasio de verbos. Escribe el verbo en su forma.", "Verb gym. Write the verb in its form.", "Academia de verbos. Escreva o verbo na sua forma."),
         items: [
           { p: "(levantarse) Yo me ___ tarde.", k: ["levanto"], e: m("yo → me levanto") },
-          { p: "(bañarse) Julio se ___ con agua fría.", k: ["baña"], e: m("él → se baña") },
+          { p: "(bañarse) Dani se ___ en la mañana.", k: ["baña"], e: m("él → se baña") },
           { p: "(despertarse) Yo me ___ en la tarde.", k: ["despierto"], e: m("yo → me despierto") },
           { p: "(acostarse) Tú te ___ temprano.", k: ["acuestas"], e: m("tú → te acuestas") },
           { p: "(lavarse) Tú te ___ las manos.", k: ["lavas"], e: m("tú → te lavas") },
@@ -81,7 +81,7 @@
       },
       {
         tipo: "transforma",
-        consigna: t("Cuenta el día de Julio. Cambia «me» por «se».", "Tell Julio's day. Change «me» to «se».", "Conte o dia de Julio. Troque «me» por «se»."),
+        consigna: t("Cuenta el día de Julio. Cambia «me» por «se».", "Describe Julio's day. Change «me» to «se».", "Conte o dia de Julio. Troque «me» por «se»."),
         items: [
           { p: "Julio: «Me despierto en la tarde».", k: V("Julio se despierta en la tarde."), e: t("me despierto → se despierta", "me despierto → se despierta", "me despierto → se despierta"), h: t("Julio se desp…", "Julio se desp…", "Julio se desp…") },
           { p: "Julio: «Me levanto tarde».", k: V("Julio se levanta tarde."), e: t("me levanto → se levanta", "me levanto → se levanta", "me levanto → se levanta"), h: t("Julio se lev…", "Julio se lev…", "Julio se lev…") },

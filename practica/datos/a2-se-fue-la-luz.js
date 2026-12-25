@@ -10,7 +10,7 @@
     cena: t("Un grupo de amigos cena con velas", "A group of friends having dinner by candlelight", "Um grupo de amigos janta com velas"),
     tecnico: t("Un técnico arregla los cables de la luz", "A technician repairs the power lines", "Um técnico conserta os cabos de luz")
   };
-  var V = function (s) { var sin = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); var o = [s, s.replace(/[.]$/, ""), sin, sin.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
+  var V = function (s) { var o = [s, s.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
 
   (window.PRACTICA = window.PRACTICA || {})["a2-se-fue-la-luz"] = {
     repasoTipo: "huecos",
@@ -72,13 +72,13 @@
         tipo: "transforma",
         consigna: t("Dos notas, una frase. Une con «cuando».", "Two notes, one sentence. Join them with «cuando».", "Duas notas, uma frase. Una com «cuando»."),
         items: [
-          { p: "yo: cocinar · irse la luz →", k: V("Yo cocinaba cuando se fue la luz."), e: m("cocinaba · se fue"), h: m("Yo cocin… cuando se f… la luz.") },
-          { p: "yo: dormir · sonar el teléfono →", k: V("Yo dormía cuando sonó el teléfono."), e: m("dormía · sonó"), h: m("Yo dorm… cuando son… el teléfono.") },
-          { p: "nosotros: cenar · llegar el vecino →", k: V("Nosotros cenábamos cuando llegó el vecino."), e: m("cenábamos · llegó"), h: m("Nosotros cen… cuando lleg… el vecino.") },
+          { p: "yo: cocinar · irse la luz →", k: V("Yo cocinaba cuando se fue la luz.").concat(V("Cocinaba cuando se fue la luz.")), e: m("cocinaba · se fue"), h: m("Yo cocin… cuando se f… la luz.") },
+          { p: "yo: dormir · sonar el teléfono →", k: V("Yo dormía cuando sonó el teléfono.").concat(V("Dormía cuando sonó el teléfono.")), e: m("dormía · sonó"), h: m("Yo dorm… cuando son… el teléfono.") },
+          { p: "nosotros: cenar · llegar el vecino →", k: V("Nosotros cenábamos cuando llegó el vecino.").concat(V("Cenábamos cuando llegó el vecino.")), e: m("cenábamos · llegó"), h: m("Nosotros cen… cuando lleg… el vecino.") },
           { p: "ella: leer · volver la luz →", k: V("Ella leía cuando volvió la luz."), e: m("leía · volvió"), h: m("Ella le… cuando volv… la luz.") },
-          { p: "ellos: ver una película · llegar tú →", k: V("Ellos veían una película cuando llegaste."), e: m("veían · llegaste"), h: m("Ellos ve… una película cuando lleg…") },
-          { p: "yo: subir las escaleras · llamar mi mamá →", k: V("Yo subía las escaleras cuando llamó mi mamá."), e: m("subía · llamó"), h: m("Yo sub… las escaleras cuando llam… mi mamá.") },
-          { p: "tú: hablar por teléfono · entrar tu mamá →", k: V("Tú hablabas por teléfono cuando entró tu mamá."), e: m("hablabas · entró"), h: m("Tú habl… por teléfono cuando entr… tu mamá.") },
+          { p: "ellos: ver una película · llegar tú →", k: V("Ellos veían una película cuando llegaste.").concat(V("Ellos veían una película cuando tú llegaste."), V("Ellos veían una película cuando llegaste tú."), V("Veían una película cuando llegaste.")), e: m("veían · llegaste"), h: m("Ellos ve… una película cuando lleg…") },
+          { p: "yo: subir las escaleras · llamar mi mamá →", k: V("Yo subía las escaleras cuando llamó mi mamá.").concat(V("Subía las escaleras cuando llamó mi mamá.")), e: m("subía · llamó"), h: m("Yo sub… las escaleras cuando llam… mi mamá.") },
+          { p: "tú: hablar por teléfono · entrar tu mamá →", k: V("Tú hablabas por teléfono cuando entró tu mamá.").concat(V("Hablabas por teléfono cuando entró tu mamá.")), e: m("hablabas · entró"), h: m("Tú habl… por teléfono cuando entr… tu mamá.") },
           { p: "él: estar en la calle · empezar a llover →", k: V("Él estaba en la calle cuando empezó a llover."), e: m("estaba · empezó"), h: m("Él est… en la calle cuando empez… a llover.") }
         ]
       }

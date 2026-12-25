@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "b2-la-resena",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "WgasSpqq3Rzqu+xI4yI6K6hD82m8tck542taGOlef732nYjztCLwE+BIABvTxjeltYCscMavnRiVtXCKLQl+3Tca7OzVUGkJLaxIUL+qh1MSQm4yU8bi2INNvv4L8MrlPj5xHLMR4Q2o1qoMbx21aluFaJxySsmSxEFsxPsifywrHzW+7jiXcw3f533RRhFBwxcSCUrvGdxZutoI2JaF0q4YVQj0KaQXi3WFwSK+MdsnDWnObJkRUKylogptE+Z9ByMn+XVF0KvMpjU/+nmMrgihS5xW7nrKyUgQFbeqUk8fdZ5IoltUYMe0tnS/1Y3j5zKIcO2v6Qk90eqpq4Cdzehm4bRtlPaiTOFPNXNWsfLvdTy8y1KeRV6QZBsI5bHuh6sufLM4Pq8mUQD/sdJb47VXdtAhvKBmF/BM54TkufF40i1zfC2t+dmc6ShDxycCJgUiOL4XSnuR0Z5FibpB8jS8XY2x2P6XIaedO6fLyEy9bIlCGax6JAAxuM3QHyjXaVGwUvW2zv3OrV2G3tDnosSgQqRiMM7f5ArjZd3fW4qrGuC+R27jVTj3xirvGju6PLvcy1/pKdJNSzUtQQ7WjlA2tWcbq50nkRHgO1HRIrgfPpGByOWRuimbLuuFlRK5xrEFNVv68VFpbIDPd8ZPPyEI/xx2SSb4sCcO5UzUDAw=",
+ "bin_sha256": "5f3323abaae38c56e662f4df67929e120a590c89cf012bf9e404e735e781effe"
+}

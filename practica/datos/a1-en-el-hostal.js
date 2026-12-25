@@ -10,7 +10,7 @@
     camas: t("Una habitación de hostal con camarotes", "A hostel room with bunk beds", "Um quarto de hostel com beliches"),
     mesa: t("Dos viajeros sentados en una mesa frente a las montañas", "Two travellers sitting at a table facing the mountains", "Dois viajantes sentados numa mesa de frente para as montanhas")
   };
-  var V = function (s) { var sin = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); var o = [s, s.replace(/[.]$/, ""), sin, sin.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
+  var V = function (s) { var o = [s, s.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
 
   (window.PRACTICA = window.PRACTICA || {})["a1-en-el-hostal"] = {
     repasoTipo: "parejas",
@@ -70,7 +70,7 @@
       },
       {
         tipo: "completa",
-        consigna: t("Gimnasio de verbos. Escribe el verbo en su forma.", "Verb gym. Write the verb in its form.", "Ginásio de verbos. Escreva o verbo na sua forma."),
+        consigna: t("Gimnasio de verbos. Escribe el verbo en su forma.", "Verb gym. Write the verb in its form.", "Academia de verbos. Escreva o verbo na sua forma."),
         items: [
           { p: "(ser) Yo ___ de Cali.", k: ["soy"], e: m("yo → soy") },
           { p: "(estar) Yo ___ en el hostal.", k: ["estoy"], e: m("yo → estoy") },

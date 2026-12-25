@@ -56,14 +56,14 @@
         items: [
           { tipo: "ordena", pista: "e", k: ["¿Qué le pasa?", "Qué le pasa"], e: t("Lo pregunta el médico.", "The doctor asks it.", "O médico pergunta.") },
           { tipo: "dialogo", l: [["Paciente", "Me ___ los oídos."], ["Doctora", "Tome estas gotas."]], o: [m("duelen"), m("duele"), m("tengo")], k: 0, e: t("«los oídos» son dos: «duelen».", "«los oídos» are two: «duelen».", "«los oídos» são dois: «duelen».") },
-          { tipo: "ordena", pista: "e", k: ["Me duele la garganta.", "Me duele la garganta"], e: t("«garganta» con g.", "«garganta» with g.", "«garganta» com g.") },
+          { tipo: "ordena", p: t("Dices que te duele la garganta.", "You say that you have a sore throat.", "Você diz que está com dor de garganta."), pista: "e", k: ["Me duele la garganta.", "Me duele la garganta"], e: t("«garganta» con g.", "«garganta» with g.", "«garganta» com g.") },
           { tipo: "vf", f: F.parque, alt: t("Dos señoras caminan por un parque", "Two women walk in a park", "Duas senhoras caminham num parque"), p: "Las señoras están en el consultorio.", k: 1, e: t("No: están en un parque.", "No: they are in a park.", "Não: estão num parque.") },
-          { tipo: "ordena", pista: "e", k: ["Tienes que descansar.", "Tienes que descansar"], e: t("«Tienes que» + infinitivo.", "«Tienes que» + infinitive.", "«Tienes que» + infinitivo.") },
+          { tipo: "ordena", pista: "e", k: ["Debes tomar mucha agua.", "Debes tomar mucha agua"], p: t("Le das un consejo a tu amigo: agua, mucha.", "You give your friend some advice: water, lots of it.", "Você dá um conselho ao seu amigo: água, muita."), e: t("Consejo más suave: «debes», sin «que».", "Softer advice: «debes», without «que».", "Conselho mais suave: «debes», sem «que».") },
           { tipo: "ordena", p: t("Preguntas si necesitas fórmula.", "Do I need a prescription?", "Preciso de receita?"), k: "¿Necesito fórmula médica?", x: ["necesita", "receto"], e: t("En Colombia: «la fórmula médica».", "In Colombia: «la fórmula médica».", "Na Colômbia: «la fórmula médica»."), h: t("Empieza con «¿Necesito».", "Start with «¿Necesito».", "Comece com «¿Necesito».") },
           { tipo: "dialogo", l: [["Cliente", "¿Tiene algo ___ la tos?"], ["Farmaceuta", "Sí, este jarabe."]], o: [m("para"), m("por"), m("de")], k: 0, e: t("En la droguería: «algo para…».", "At the pharmacy: «algo para…».", "Na farmácia: «algo para…».") },
-          { tipo: "ordena", pista: "e", k: ["¿Tiene algo para la fiebre?", "Tiene algo para la fiebre"], e: t("«fiebre» con ie.", "«fiebre» with ie.", "«fiebre» com ie.") },
+          { tipo: "ordena", p: t("Preguntas en la droguería por algo para la fiebre.", "At the chemist you ask for something for a fever.", "Na farmácia, você pede algo para a febre."), pista: "e", k: ["¿Tiene algo para la fiebre?", "Tiene algo para la fiebre"], e: t("«fiebre» con ie.", "«fiebre» with ie.", "«fiebre» com ie.") },
           { tipo: "ordena", pista: "e", k: "Tome una pastilla cada ocho horas.", x: ["todos", "días"], e: t("El médico habla de usted: «tome».", "The doctor uses «usted»: «tome».", "O médico fala de «usted»: «tome».") },
-          { tipo: "ordena", pista: "e", k: ["Debe tomar este jarabe.", "Debe tomar este jarabe"], e: t("«jarabe» con j.", "«jarabe» with j.", "«jarabe» com j.") }
+          { tipo: "ordena", p: t("La doctora te da un jarabe (de usted).", "The doctor gives you a syrup (using usted).", "A médica lhe dá um xarope (com usted)."), pista: "e", k: ["Debe tomar este jarabe.", "Debe tomar este jarabe"], e: t("«jarabe» con j.", "«jarabe» with j.", "«jarabe» com j.") }
         ]
       },
       {

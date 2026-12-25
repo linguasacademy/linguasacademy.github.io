@@ -10,7 +10,7 @@
     amigos: t("Un grupo de amigos celebra de noche con luces de bengala", "A group of friends celebrating at night with sparklers", "Um grupo de amigos comemora à noite com velas de faísca"),
     cuaderno: t("Un cuaderno abierto con un lápiz sobre un escritorio", "An open notebook with a pencil on a desk", "Um caderno aberto com um lápis sobre uma escrivaninha")
   };
-  var V = function (s) { var sin = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); var o = [s, s.replace(/[.]$/, ""), sin, sin.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
+  var V = function (s) { var o = [s, s.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
 
   (window.PRACTICA = window.PRACTICA || {})["a2-mis-propositos"] = {
     repasoTipo: "tarjetas",
@@ -66,7 +66,7 @@
           { tipo: "vf", f: F.cuaderno, alt: A.cuaderno, p: "En el cuaderno hay muchas frases.", k: 1, e: t("No: el cuaderno no tiene nada escrito.", "No: the notebook has nothing written in it.", "Não: o caderno não tem nada escrito.") },
           { tipo: "dialogo", l: [["Sara", "Si ___, viajaremos en diciembre."], ["Iván", "¡Listo! Empezamos hoy."]], o: [m("ahorramos"), m("ahorraremos"), m("ahorrar")], k: 0, e: t("si + presente: si ahorramos", "si + present: si ahorramos", "si + presente: si ahorramos") },
           { tipo: "foto", p: "Aquí escribirás tus propósitos.", f: [F.cuaderno, F.amigos, F.uvas], alt: [A.cuaderno, A.amigos, A.uvas], k: 0, e: t("Es un cuaderno.", "It is a notebook.", "É um caderno.") },
-          { tipo: "ordena", p: t("Dices que, si tienes tiempo, llamarás a tus papás.", "You say that, if you have time, you will call your parents.", "Você diz que, se tiver tempo, ligará para os seus pais."), k: "Si tengo tiempo llamaré a mis papás.", x: ["tendré", "llamo"], e: t("si + presente, futuro", "si + present, future", "si + presente, futuro") }
+          { tipo: "ordena", p: t("Dices que, si tienes tiempo, llamarás a tus papás.", "You say that, if you have time, you will call your parents.", "Você diz que, se tiver tempo, ligará para os seus pais."), k: "Si tengo tiempo, llamaré a mis papás.", x: ["tendré", "llamo"], e: t("si + presente, futuro", "si + present, future", "si + presente, futuro") }
         ]
       },
       {

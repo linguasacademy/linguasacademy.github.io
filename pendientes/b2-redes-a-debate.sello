@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "b2-redes-a-debate",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "hKEQq6mWD2iQ6NFi5UX80XUdwI2EdeikMcs/OmcLExsl3nUHSdpYmENOOhuf3XnDhU1W14KKHAAHTCadNLrhRdrCwZyE/kn7vJy2azZUjvEj3PikoXd4IxbmCmadcSVIiKh09D7NKiX/qCLJtYu71ZkBRz4luM7y3x1nRnUBXm+t29rqQBVz0FqBJZlJWBnUIkpgfcxML/LOHqL7UArIJt12CfKaIm9NxZq+EOfUHLwAO9F54GTO6nIz8O5NiTAn8+zVHYm7rHWbTZO1IODBbjhjY5SxjiFHfAn2qyP+8aXJV7y8DWdawhpuDgSy9M7vZ0VhMZM8oyKDsjprxN0h9Y/RzNSD1tQ/AwkZOUDHJ1/zpXn8BSBSRLRxNsyt8VNJs1/qa8+z+CGFDMUReLD56R/+h0RUkhQzjEVfmngWFTZfftii4r+8LXqGxft6+3iY6OhyGlYZlePBD52ezbsiOJd60b8rsVBTEV3wiWUFowMjW1VqKZ0kadpN9yTisApMJbqgwMqeWQdNIEC4NmOBdHKcPeoSFS8iXBVBQG9b7noTINvQgVEqcWW4LTXnudyg9m+FpLrrX4cl/h5wvl8LY/YqAuofx1NgIx5w/W5lQuq47gSyhoHl6gQd4QMLnTrQyrPSkE7sF++68alqQRhs8i8Aoq+wU+JVOQSpVisu3ng=",
+ "bin_sha256": "541b9fd5ace86acea3ab8f04be3f854dca15b5b22691b18e26ed651bcb9b0d5c"
+}

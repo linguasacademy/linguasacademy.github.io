@@ -10,7 +10,7 @@
     estrellas: t("Una carpa azul bajo un cielo lleno de estrellas", "A blue tent under a sky full of stars", "Uma barraca azul sob um céu cheio de estrelas"),
     montana: t("Una montaña grande al final del día", "A big mountain at the end of the day", "Uma montanha grande no fim do dia")
   };
-  var V = function (s) { var sin = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); var o = [s, s.replace(/[.]$/, ""), sin, sin.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
+  var V = function (s) { var o = [s, s.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
 
   (window.PRACTICA = window.PRACTICA || {})["a2-has-acampado"] = {
     repasoTipo: "tarjetas",

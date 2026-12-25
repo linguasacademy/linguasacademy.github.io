@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "b1-ojala-que-se-adapte",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "uzPYtCZJ4/tt1pLTusBrE41hXQfsB/F4EkdyixEQkq2rlBH6cybwRi5zzoqke7LHmJp5v2ucrAcjZ91Oa8bROzbw9E4fq2u01hNqX5+KxgZ613kTTo+KrKDDWQcV/T0m4H3FzWlauzjbnSZHt/vyv2z8w0EEfiDN4dAW1yNkB4sJl4C7i3SwrfnoRU9Z+/UE5t5Wkn+v673kIJmdOlLqMRD7A2NkdHDrhXhjQmewYDkU3cZdKVlgzFtfV5YDbZjplLkTCYarGhlVZg+nOxuyDEXzVa7pRgZa97m92LLaueAua/NEpTuLV+kYyHi6VAF7ARnmc0UPFxd2vxuaTVgTdJxV7eNocR+O+0dqPhxGEpP4OW0XeVWHWSL+4Tejv0+nlTOgdRwc2GswJLmic23GfraL4mhCkU8UGysRcCrwh31sBlWgXw8ZFOG4mMe47ty4N1CTbSQB+7mFOqjXwihHiHK8J+r/K9njmAVS4opV+iQuV8+Owq9kUfqXJ0UAeoI2glctAKwzXH3Vb7u+h8d9Dlo3NTRYfsFPKJxlPeUDtAHdb2ihVQ3MREvNz08HyDDnCkgGYT+M8ckViFHU+tpNvHGIszC0ivuWL6T/uG+T25hVuFUc8w39PdQ6NoIXlaqOpCJGl4ELBFLvjNPgvBePShwWs8ogUmG86IVJsu5xpeU=",
+ "bin_sha256": "d9a0e0d3a1fb4588315004a599ddedff4605fd3131b46ac72d8f83572b678d4e"
+}

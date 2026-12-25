@@ -10,7 +10,7 @@
     mesas: t("Una sala grande con mesas largas y muchas sillas", "A large room with long tables and many chairs", "Uma sala grande com mesas compridas e muitas cadeiras"),
     escr: t("Un escritorio blanco con plantas y libros", "A white desk with plants and books", "Uma mesa branca com plantas e livros")
   };
-  var V = function (s) { var sin = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); var o = [s, s.replace(/[.]$/, ""), sin, sin.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
+  var V = function (s) { var o = [s, s.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
 
   (window.PRACTICA = window.PRACTICA || {})["a1-la-oficina-nueva"] = {
     repasoTipo: "tarjetas",
@@ -70,14 +70,14 @@
       },
       {
         tipo: "completa",
-        consigna: t("Gimnasio de verbos. Escribe «hay», «está» o «están».", "Verb gym. Write «hay», «está» or «están».", "Ginásio de verbos. Escreva «hay», «está» ou «están»."),
+        consigna: t("Gimnasio de verbos. Escribe «hay», «está» o «están».", "Verb gym. Write «hay», «está» or «están».", "Academia de verbos. Escreva «hay», «está» ou «están»."),
         items: [
           { p: "En la oficina ___ una cocina.", k: ["hay"], e: m("una cocina → hay") },
-          { p: "La impresora ___ al lado de la puerta.", k: ["está"], e: m("la impresora → está") },
-          { p: "Los baños ___ a la derecha.", k: ["están"], e: m("los baños → están") },
+          { p: "La mesa ___ entre las sillas.", k: ["está"], e: m("la mesa → está") },
+          { p: "Las plantas ___ en la cocina.", k: ["están"], e: m("las plantas → están") },
           { p: "En la oficina ___ seis escritorios.", k: ["hay"], e: m("seis escritorios → hay") },
           { p: "Las llaves ___ en el estante.", k: ["están"], e: m("las llaves → están") },
-          { p: "El reloj ___ en la pared.", k: ["está"], e: m("el reloj → está") },
+          { p: "El tapete ___ en la sala.", k: ["está"], e: m("el tapete → está") },
           { p: "¿___ una planta en la oficina?", k: ["hay"], e: m("una planta → hay") },
           { p: "¿Dónde ___ los sillones?", k: ["están"], e: m("los sillones → están") }
         ]

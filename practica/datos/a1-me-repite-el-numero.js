@@ -10,7 +10,7 @@
     caja: t("Una caja de pizza en una mesa", "A pizza box on a table", "Uma caixa de pizza numa mesa"),
     puerta: t("Una puerta con el número 153", "A door with the number 153", "Uma porta com o número 153")
   };
-  var V = function (s) { var sin = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); var o = [s, sin]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
+  var V = function (s) { var o = [s]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
 
   (window.PRACTICA = window.PRACTICA || {})["a1-me-repite-el-numero"] = {
     repasoTipo: "tarjetas",
@@ -61,7 +61,7 @@
           { tipo: "vf", f: F.puerta, alt: A.puerta, p: "El número de la puerta tiene un uno, un cinco y un tres.", k: 0, e: t("Sí: uno, cinco, tres.", "Yes: uno, cinco, tres.", "Sim: uno, cinco, tres.") },
           { tipo: "dialogo", l: [["Restaurante", "Buenas noches. ¿Cuántas empanadas quiere?"], ["Laura", "Quiero ___ empanadas, por favor."]], o: [m("un"), m("uno"), m("tres")], k: 2, e: t("Empanadas: muchas. Tres empanadas.", "Empanadas: more than one. Tres empanadas.", "Empanadas: várias. Tres empanadas.") },
           { tipo: "foto", p: "El domiciliario llega con el pedido.", f: [F.caja, F.moto, F.puerta], alt: [A.caja, A.moto, A.puerta], k: 1, e: t("El domiciliario va en moto.", "The delivery rider goes by motorbike.", "O entregador vai de moto.") },
-          { tipo: "ordena", p: t("Di tu dirección: calle 45, número 18-30.", "Say your address: calle 45, número 18-30.", "Diga o seu endereço: calle 45, número 18-30."), k: "Mi dirección es calle cuarenta y cinco.", x: ["cuatro", "teléfono"], e: t("45: cuarenta y cinco.", "45: cuarenta y cinco.", "45: cuarenta y cinco.") },
+          { tipo: "ordena", p: t("Di tu dirección: calle 45.", "Say your address: calle 45.", "Diga o seu endereço: calle 45."), k: "Mi dirección es calle cuarenta y cinco.", x: ["cuatro", "teléfono"], e: t("45: cuarenta y cinco.", "45: cuarenta y cinco.", "45: cuarenta y cinco.") },
           { tipo: "dialogo", l: [["Laura", "¿Cuánto es el pedido completo?"], ["Restaurante", "Son ___ mil pesos."]], o: [m("veinte y ocho"), m("veintiocho"), m("veinte ocho")], k: 1, e: t("Del 21 al 29, una sola palabra: veintiocho.", "From 21 to 29, one word: veintiocho.", "Do 21 ao 29, uma palavra só: veintiocho.") },
           { tipo: "vf", f: F.caja, alt: A.caja, p: "En la mesa hay tres cajas de pizza.", k: 1, e: t("No: hay una caja.", "No: there is one box.", "Não: há uma caixa.") },
           { tipo: "ordena", p: t("Pide una bebida: 1 jugo.", "Order a drink: 1 juice.", "Peça uma bebida: 1 suco."), k: "Quiero un jugo, por favor.", x: ["uno", "una"], e: t("Uno + jugo: un jugo.", "Uno + jugo: un jugo.", "Uno + jugo: un jugo.") },

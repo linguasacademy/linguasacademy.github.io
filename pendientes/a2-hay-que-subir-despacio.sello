@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "a2-hay-que-subir-despacio",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "mKWzZWItGOQ6wOTP03dT/SLdZHamNxlnLypfUOZtbPuLOospnc57BCJiT2BBMGSi3aKSHTPaFmSKrYX5qQegzHs7f9n3xXPF0N3FqV7joJjWcKSXsOGEOCgMmTp3mx3/9edcIEOb6CA9zN5N6nSIJXPX1ChcO3Kvwag9J3dKHogjiDKumqa8B3492Cq7eNenpPMnK6UeV88oVpWAUa5zHfF5ymAocecFXJ7/9GlxglwJfgxpNCboshIuEKyM0PLfColWMDzxLh4tcfPcNBXwz4zUkWbVlBH8c5XZeTfJUiszzO+plEbbhyNN9Y+O/vlXc9HojOtGvhlkob+JFXFxXVkmMQ66sg9tUjpc/98VHmlQmQJ3QoXyBiOXbsYOqKWg5m9M/MyciL1/aHm+7dv+YocccPZpar5+m4SZPmuo3Sbtnm/YzNyzxr60Nirvd7k+a122GHBUgxX18D+C3MSqePp0aFzwOwUhAnbADtCCo9KEDjr7GzGXzbinhmuXl0dICV8V0bq6GNJ5RYeiplqhT55WatxAfQ+y13m/6Xocz0yP/qyoqEo5SnwHep1DUzRtiOkBio6PTbR1bc7oyyj2fd8+K1HZbE8DAK8PLYp1nYILk06+c+Jm7k0ANZLp6fEFWXCJTsa2Dg2V1PO/VLGVHkNdg1i2VeHFRVetdMmaPMQ=",
+ "bin_sha256": "0c8de98bf2ccd7bcf02618105f1f08a570cb6e951c11ef116ab398736dc049ed"
+}

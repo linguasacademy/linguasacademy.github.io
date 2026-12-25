@@ -10,7 +10,7 @@
     rio: t("Unos amigos en un río entre piedras", "Some friends in a river among rocks", "Uns amigos num rio entre pedras"),
     familia: t("Un papá y sus dos hijos sentados en las piedras de un río", "A father and his two children sitting on river rocks", "Um pai e seus dois filhos sentados nas pedras de um rio")
   };
-  var V = function (s) { var sin = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); var o = [s, s.replace(/[.]$/, ""), sin, sin.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
+  var V = function (s) { var o = [s, s.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
 
   (window.PRACTICA = window.PRACTICA || {})["a1-el-paseo-de-olla"] = {
     repasoTipo: "tarjetas",
@@ -67,7 +67,7 @@
       },
       {
         tipo: "completa",
-        consigna: t("Gimnasio de verbos. Escribe el verbo en su forma.", "Verb gym. Write the verb in its form.", "Ginásio de verbos. Escreva o verbo na sua forma."),
+        consigna: t("Gimnasio de verbos. Escribe el verbo en su forma.", "Verb gym. Write the verb in its form.", "Academia de verbos. Escreva o verbo na sua forma."),
         items: [
           { p: "(ir) Ayer yo ___ al río.", k: ["fui"], e: m("yo → fui") },
           { p: "(ir) Ayer nosotros ___ al río.", k: ["fuimos"], e: m("nosotros → fuimos") },
@@ -83,14 +83,14 @@
         tipo: "transforma",
         consigna: t("De hoy a ayer. Escribe la frase en pasado.", "From today to yesterday. Write the sentence in the past.", "De hoje para ontem. Escreva a frase no passado."),
         items: [
-          { p: "Hoy voy al río.", k: V("Ayer fui al río."), e: t("voy → fui", "voy → fui", "voy → fui"), h: t("Ayer f…", "Ayer f…", "Ayer f…") },
+          { p: "Hoy voy al parque.", k: ["Ayer fui al parque."], e: t("voy → fui", "voy → fui", "voy → fui"), h: t("Ayer f…", "Ayer f…", "Ayer f…") },
           { p: "Hoy llevo una olla.", k: V("Ayer llevé una olla."), e: t("llevo → llevé", "llevo → llevé", "llevo → llevé"), h: t("Ayer llev…", "Ayer llev…", "Ayer llev…") },
-          { p: "Hoy mi mamá cocina.", k: V("Ayer mi mamá cocinó."), e: t("cocina → cocinó", "cocina → cocinó", "cocina → cocinó"), h: t("Ayer mi mamá cocin…", "Ayer mi mamá cocin…", "Ayer mi mamá cocin…") },
+          { p: "Hoy mi hermana nada.", k: ["Ayer mi hermana nadó."], e: t("nada → nadó", "nada → nadó", "nada → nadó"), h: t("Ayer mi hermana nad…", "Ayer mi hermana nad…", "Ayer mi hermana nad…") },
           { p: "Hoy comemos sopa.", k: V("Ayer comimos sopa."), e: t("comemos → comimos", "comemos → comimos", "comemos → comimos"), h: t("Ayer com…", "Ayer com…", "Ayer com…") },
-          { p: "Hoy mi papá hace el fuego.", k: V("Ayer mi papá hizo el fuego."), e: t("hace → hizo", "hace → hizo", "hace → hizo"), h: t("Ayer mi papá h…", "Ayer mi papá h…", "Ayer mi papá h…") },
+          { p: "Hoy mi mamá hace la sopa.", k: ["Ayer mi mamá hizo la sopa."], e: t("hace → hizo", "hace → hizo", "hace → hizo"), h: t("Ayer mi mamá h…", "Ayer mi mamá h…", "Ayer mi mamá h…") },
           { p: "Hoy nado en el río.", k: V("Ayer nadé en el río."), e: t("nado → nadé", "nado → nadé", "nado → nadé"), h: t("Ayer nad…", "Ayer nad…", "Ayer nad…") },
-          { p: "Hoy el día está bonito.", k: V("Ayer el día estuvo bonito."), e: t("está → estuvo", "está → estuvo", "está → estuvo"), h: t("Ayer el día est…", "Ayer el día est…", "Ayer el día est…") },
-          { p: "Hoy hago el almuerzo.", k: V("Ayer hice el almuerzo."), e: t("hago → hice", "hago → hice", "hago → hice"), h: t("Ayer h…", "Ayer h…", "Ayer h…") }
+          { p: "Hoy estoy en casa.", k: ["Ayer estuve en casa."], e: t("estoy → estuve", "estoy → estuve", "estoy → estuve"), h: t("Ayer est…", "Ayer est…", "Ayer est…") },
+          { p: "Hoy salgo con mis amigos.", k: ["Ayer salí con mis amigos."], e: t("salgo → salí", "salgo → salí", "salgo → salí"), h: t("Ayer sal…", "Ayer sal…", "Ayer sal…") }
         ]
       }
     ],

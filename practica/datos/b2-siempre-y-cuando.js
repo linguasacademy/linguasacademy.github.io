@@ -71,12 +71,12 @@
         tipo: "transforma",
         consigna: t("Corrige la frase. Escríbela bien.", "Fix the sentence. Write it correctly.", "Corrija a frase. Escreva certo."),
         items: [
-          { p: "Lo hago siempre y cuando me pagas la mitad.", k: ["Lo hago siempre y cuando me pagues la mitad."], e: COND },
+          { p: "Trabajo el sábado siempre y cuando me avisas antes.", k: ["Trabajo el sábado siempre y cuando me avises antes."], e: COND },
           { p: "Si me pagarías antes, te haría un descuento.", k: ["Si me pagaras antes, te haría un descuento.", "Si me pagases antes, te haría un descuento."], e: HIP },
-          { p: "No lo rebajo, a menos que quitas una parte.", k: ["No lo rebajo, a menos que quites una parte."], e: COND },
-          { p: "Con tal de que firmamos hoy, empiezo mañana.", k: ["Con tal de que firmemos hoy, empiezo mañana."], e: COND },
+          { p: "No firmo, a menos que cambias la fecha.", k: ["No firmo, a menos que cambies la fecha."], e: COND },
+          { p: "Con tal de que me mandas las fotos, lo termino el lunes.", k: ["Con tal de que me mandes las fotos, lo termino el lunes."], e: COND },
           { p: "Estoy dispuesta de negociar la tarifa.", k: ["Estoy dispuesta a negociar la tarifa.", "Estaría dispuesta a negociar la tarifa."], e: t("«dispuesto a», no «de».", "«dispuesto a», not «de».", "«dispuesto a», não «de».") },
-          { p: "Te cargo por hora.", k: ["Te cobro por hora."], e: t("«to charge» = cobrar.", "«to charge» = cobrar.", "cobrar = cobrar.") },
+          { p: "Te cargo por hora.", k: ["Te cobro por hora."], e: t("Pedir dinero por un trabajo es «cobrar», no «cargar».", "«to charge» = cobrar.", "Pedir dinheiro por um trabalho é «cobrar», não «cargar».") },
           { p: "Si el plazo fuera más largo, te cobrara menos.", k: ["Si el plazo fuera más largo, te cobraría menos."], e: HIP },
           { p: "Te mando la cuenta de cobrar mañana.", k: ["Te mando la cuenta de cobro mañana."], e: t("En Colombia: «la cuenta de cobro».", "In Colombia: «la cuenta de cobro».", "Na Colômbia: «la cuenta de cobro».") }
         ]

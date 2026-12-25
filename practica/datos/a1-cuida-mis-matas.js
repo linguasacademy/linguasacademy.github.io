@@ -10,7 +10,7 @@
     ventana: t("Una planta en una matera al lado de una ventana", "A plant in a pot next to a window", "Uma planta num vaso ao lado de uma janela"),
     flores: t("Matas con flores en una ventana con cortinas", "Flowering plants on a windowsill with curtains", "Plantas com flores numa janela com cortinas")
   };
-  var V = function (s) { var sin = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); var o = [s, s.replace(/[.]$/, ""), sin, sin.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
+  var V = function (s) { var o = [s, s.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
 
   (window.PRACTICA = window.PRACTICA || {})["a1-cuida-mis-matas"] = {
     repasoTipo: "tarjetas",
@@ -69,7 +69,7 @@
       },
       {
         tipo: "completa",
-        consigna: t("Gimnasio de verbos. Escribe la instrucción.", "Verb gym. Write the instruction.", "Ginásio de verbos. Escreva a instrução."),
+        consigna: t("Gimnasio de verbos. Escribe la instrucción.", "Verb gym. Write the instruction.", "Academia de verbos. Escreva a instrução."),
         items: [
           { p: "(regar) ___ la mata, por favor.", k: ["Riega"], e: m("regar → riega") },
           { p: "(abrir) ___ la ventana.", k: ["Abre"], e: m("abrir → abre") },
@@ -83,16 +83,16 @@
       },
       {
         tipo: "transforma",
-        consigna: t("Cambia la frase por una instrucción. Quita «tú» y la «s».", "Change the sentence into an instruction. Drop «tú» and the «s».", "Troque a frase por uma instrução. Tire «tú» e o «s»."),
+        consigna: t("Cambia la frase por una instrucción. Quita «tú» y la «s». Recuerda: pon, haz, ven.", "Change the sentence into an instruction. Drop «tú» and the «s». Remember: pon, haz, ven.", "Troque a frase por uma instrução. Tire «tú» e o «s». Lembre: pon, haz, ven."),
         items: [
-          { p: "Tú riegas la mata.", k: V("Riega la mata."), e: t("riegas → riega", "riegas → riega", "riegas → riega"), h: t("Riega…", "Riega…", "Riega…") },
-          { p: "Tú abres la ventana.", k: V("Abre la ventana."), e: t("abres → abre", "abres → abre", "abres → abre"), h: t("Abre…", "Abre…", "Abre…") },
+          { p: "Tú tocas la tierra.", k: ["Toca la tierra."], e: t("tocas → toca", "tocas → toca", "tocas → toca"), h: t("Toca…", "Toca…", "Toca…") },
+          { p: "Tú usas poca agua.", k: ["Usa poca agua."], e: t("usas → usa", "usas → usa", "usas → usa"), h: t("Usa…", "Usa…", "Usa…") },
           { p: "Tú cortas las hojas secas.", k: V("Corta las hojas secas."), e: t("cortas → corta", "cortas → corta", "cortas → corta"), h: t("Corta…", "Corta…", "Corta…") },
-          { p: "Tú cierras la puerta.", k: V("Cierra la puerta."), e: t("cierras → cierra", "cierras → cierra", "cierras → cierra"), h: t("Cierra…", "Cierra…", "Cierra…") },
-          { p: "Tú pones el cactus al sol.", k: V("Pon el cactus al sol."), e: t("pones → pon", "pones → pon", "pones → pon"), h: t("Pon…", "Pon…", "Pon…") },
-          { p: "Tú haces un café.", k: V("Haz un café."), e: t("haces → haz", "haces → haz", "haces → haz"), h: t("Haz…", "Haz…", "Haz…") },
-          { p: "Tú vienes a mi casa.", k: V("Ven a mi casa."), e: t("vienes → ven", "vienes → ven", "vienes → ven"), h: t("Ven…", "Ven…", "Ven…") },
-          { p: "Tú esperas dos días.", k: V("Espera dos días."), e: t("esperas → espera", "esperas → espera", "esperas → espera"), h: t("Espera…", "Espera…", "Espera…") }
+          { p: "Tú cambias el agua.", k: ["Cambia el agua."], e: t("cambias → cambia", "cambias → cambia", "cambias → cambia"), h: t("Cambia…", "Cambia…", "Cambia…") },
+          { p: "Tú pones la matera en la mesa.", k: ["Pon la matera en la mesa."], e: t("pones → pon", "pones → pon", "pones → pon"), h: t("Pon…", "Pon…", "Pon…") },
+          { p: "Tú haces una lista.", k: ["Haz una lista."], e: t("haces → haz", "haces → haz", "haces → haz"), h: t("Haz…", "Haz…", "Haz…") },
+          { p: "Tú vienes el sábado.", k: ["Ven el sábado."], e: t("vienes → ven", "vienes → ven", "vienes → ven"), h: t("Ven…", "Ven…", "Ven…") },
+          { p: "Tú vas a la cocina.", k: ["Ve a la cocina."], e: t("vas → ve", "vas → ve", "vas → ve"), h: t("Ve…", "Ve…", "Ve…") }
         ]
       }
     ],

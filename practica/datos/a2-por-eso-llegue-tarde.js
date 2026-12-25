@@ -12,7 +12,7 @@
   };
   var V = function (s) {
     var o = [], base = [s, s.replace(/,/g, "")];
-    base.forEach(function (b) { var sin = b.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); [b, b.replace(/[.]$/, ""), sin, sin.replace(/[.]$/, "")].forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); }); });
+    base.forEach(function (b) { [b, b.replace(/[.]$/, "")].forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); }); });
     return o;
   };
 
@@ -47,13 +47,13 @@
         tipo: "empareja",
         consigna: t("Une cada causa con su resultado.", "Match each cause with its result.", "Ligue cada causa ao seu resultado."),
         pares: [
-          ["Había trancón,", m("por eso llegué tarde.")],
+          ["Había una obra en la calle,", m("por eso los carros iban despacio.")],
           ["No sonó el despertador,", m("por eso no me levanté.")],
-          ["Llovía mucho,", m("por eso tomé un taxi.")],
+          ["Llovía mucho,", m("por eso llevé abrigo.")],
           ["No había ascensor,", m("por eso subí caminando.")],
-          ["Perdí el bus,", m("por eso caminé.")],
+          ["El bus ya no estaba en el paradero,", m("por eso esperé otro bus.")],
           ["Tenía sueño,", m("por eso tomé café.")],
-          ["Iba tarde,", m("por eso avisé.")],
+          ["No podía llegar a la reunión,", m("por eso avisé a mi jefe.")],
           ["No tenía hambre,", m("por eso no desayuné.")]
         ]
       },
@@ -75,11 +75,11 @@
         tipo: "transforma",
         consigna: t("Di la misma idea con «por eso»: primero la causa y después el resultado.", "Say the same idea with «por eso»: first the cause and then the result.", "Diga a mesma ideia com «por eso»: primeiro a causa e depois o resultado."),
         items: [
-          { p: "Llegué tarde porque había trancón. →", k: V("Había trancón, por eso llegué tarde."), e: m("causa + por eso + resultado"), h: m("Había trancón, por eso…") },
-          { p: "Tomé un taxi porque llovía. →", k: V("Llovía, por eso tomé un taxi."), e: m("causa + por eso + resultado"), h: m("Llovía, por eso…") },
-          { p: "No desayuné porque era tarde. →", k: V("Era tarde, por eso no desayuné."), e: m("causa + por eso + resultado"), h: m("Era tarde, por eso…") },
-          { p: "Caminé porque perdí el bus. →", k: V("Perdí el bus, por eso caminé."), e: m("causa + por eso + resultado"), h: m("Perdí el bus, por eso…") },
-          { p: "Avisé porque iba tarde. →", k: V("Iba tarde, por eso avisé."), e: m("causa + por eso + resultado"), h: m("Iba tarde, por eso…") },
+          { p: "No fui a la reunión porque estaba enfermo. →", k: V("Estaba enfermo, por eso no fui a la reunión."), e: m("causa + por eso + resultado"), h: m("Estaba enfermo, por eso…") },
+          { p: "Compré un despertador porque siempre llego tarde. →", k: V("Siempre llego tarde, por eso compré un despertador."), e: m("causa + por eso + resultado"), h: m("Siempre llego tarde, por eso…") },
+          { p: "Salí temprano porque tenía una cita. →", k: V("Tenía una cita, por eso salí temprano."), e: m("causa + por eso + resultado"), h: m("Tenía una cita, por eso…") },
+          { p: "Me fui a pie porque no pasaba el bus. →", k: V("No pasaba el bus, por eso me fui a pie."), e: m("causa + por eso + resultado"), h: m("No pasaba el bus, por eso…") },
+          { p: "Llamé a mi jefe porque no podía llegar a tiempo. →", k: V("No podía llegar a tiempo, por eso llamé a mi jefe."), e: m("causa + por eso + resultado"), h: m("No podía llegar a tiempo, por eso…") },
           { p: "Tomé café porque tenía sueño. →", k: V("Tenía sueño, por eso tomé café."), e: m("causa + por eso + resultado"), h: m("Tenía sueño, por eso…") },
           { p: "Subí caminando porque no había ascensor. →", k: V("No había ascensor, por eso subí caminando."), e: m("causa + por eso + resultado"), h: m("No había ascensor, por eso…") },
           { p: "Corrí porque era tarde. →", k: V("Era tarde, por eso corrí."), e: m("causa + por eso + resultado"), h: m("Era tarde, por eso…") }

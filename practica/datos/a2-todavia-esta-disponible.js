@@ -10,7 +10,7 @@
     mercado: t("Dos personas miran objetos usados en un mercado", "Two people looking at second-hand objects at a market", "Duas pessoas olham objetos usados numa feira"),
     sillas: t("Una mano toma una foto de dos sillas con el celular", "A hand taking a photo of two chairs with a phone", "Uma mão tira uma foto de duas cadeiras com o celular")
   };
-  var V = function (s) { var sin = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); var o = [s, s.replace(/[.]$/, ""), sin, sin.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
+  var V = function (s) { var o = [s, s.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
 
   (window.PRACTICA = window.PRACTICA || {})["a2-todavia-esta-disponible"] = {
     repasoTipo: "tarjetas",
@@ -71,14 +71,14 @@
         tipo: "transforma",
         consigna: t("El verbo está mal. Escribe la frase bien.", "The verb is wrong. Write the sentence correctly.", "O verbo está errado. Escreva a frase certa."),
         items: [
-          { p: "La mesa está de madera. →", k: V("La mesa es de madera."), e: m("material → es"), h: m("La mesa e… de madera.") },
-          { p: "El sofá es en la sala. →", k: V("El sofá está en la sala."), e: m("lugar → está"), h: m("El sofá est… en la sala.") },
-          { p: "La bicicleta es dañada. →", k: V("La bicicleta está dañada."), e: m("estado → está"), h: m("La bicicleta est… dañada.") },
-          { p: "La entrega está el sábado. →", k: V("La entrega es el sábado."), e: m("cuándo es → es"), h: m("La entrega e… el sábado.") },
-          { p: "Las sillas son en buen estado. →", k: V("Las sillas están en buen estado."), e: m("estado → están"), h: m("Las sillas est… en buen estado.") },
+          { p: "La lámpara está de metal. →", k: V("La lámpara es de metal."), e: m("material → es"), h: m("La lámpara e… de metal.") },
+          { p: "El espejo es en el baño. →", k: V("El espejo está en el baño."), e: m("lugar → está"), h: m("El espejo est… en el baño.") },
+          { p: "La nevera es rayada. →", k: V("La nevera está rayada."), e: m("estado → está"), h: m("La nevera est… rayada.") },
+          { p: "La cita está el lunes. →", k: V("La cita es el lunes."), e: m("cuándo es → es"), h: m("La cita e… el lunes.") },
+          { p: "Las llantas son como nuevas. →", k: V("Las llantas están como nuevas."), e: m("estado → están"), h: m("Las llantas est… como nuevas.") },
           { p: "El precio está 50.000 pesos. →", k: V("El precio es 50.000 pesos."), e: m("precio → es"), h: m("El precio e… 50.000 pesos.") },
           { p: "Yo soy en mi casa hoy. →", k: V("Yo estoy en mi casa hoy."), e: m("lugar → estoy"), h: m("Yo est… en mi casa hoy.") },
-          { p: "La fiesta está en mi casa. →", k: V("La fiesta es en mi casa."), e: m("una fiesta → es"), h: m("La fiesta e… en mi casa.") }
+          { p: "La reunión está en mi oficina. →", k: V("La reunión es en mi oficina."), e: m("una reunión → es"), h: m("La reunión e… en mi oficina.") }
         ]
       }
     ],

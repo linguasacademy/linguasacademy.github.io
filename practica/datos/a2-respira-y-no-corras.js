@@ -10,7 +10,7 @@
     rutina: t("Un entrenador y una mujer miran una rutina en una hoja, sentados en un gimnasio", "A trainer and a woman looking at a routine on a sheet, sitting in a gym", "Um treinador e uma mulher olham uma rotina numa folha, sentados numa academia"),
     estira: t("Una mujer estira una pierna sobre una colchoneta", "A woman stretching one leg on a mat", "Uma mulher estica uma perna sobre um colchonete")
   };
-  var V = function (s) { var sin = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); var o = [s, s.replace(/[.]$/, ""), sin, sin.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
+  var V = function (s) { var o = [s, s.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
 
   (window.PRACTICA = window.PRACTICA || {})["a2-respira-y-no-corras"] = {
     repasoTipo: "tarjetas",
@@ -71,12 +71,12 @@
         tipo: "transforma",
         consigna: t("Di que no. Escribe la frase con «no».", "Say no. Write the sentence with «no».", "Diga que não. Escreva a frase com «no»."),
         items: [
-          { p: "Levanta la barra. →", k: V("No levantes la barra."), e: m("levanta → no levantes"), h: m("No levant… la barra.") },
-          { p: "Corre en el parque. →", k: V("No corras en el parque."), e: m("corre → no corras"), h: m("No corr… en el parque.") },
+          { p: "Camina rápido. →", k: V("No camines rápido."), e: m("camina → no camines"), h: m("No camin… rápido.") },
+          { p: "Usa el celular aquí. →", k: V("No uses el celular aquí."), e: m("usa → no uses"), h: m("No us… el celular aquí.") },
           { p: "Sube por las escaleras. →", k: V("No subas por las escaleras."), e: m("sube → no subas"), h: m("No sub… por las escaleras.") },
-          { p: "Dobla la espalda. →", k: V("No dobles la espalda."), e: m("dobla → no dobles"), h: m("No dobl… la espalda.") },
+          { p: "Estira la pierna. →", k: V("No estires la pierna."), e: m("estira → no estires"), h: m("No estir… la pierna.") },
           { p: "Baje rápido. →", k: V("No baje rápido."), e: m("usted: baje, no baje"), h: m("No baj… rápido.") },
-          { p: "Come antes de la rutina. →", k: V("No comas antes de la rutina."), e: m("come → no comas"), h: m("No com… antes de la rutina.") },
+          { p: "Bebe café. →", k: V("No bebas café."), e: m("bebe → no bebas"), h: m("No beb… café.") },
           { p: "Abra la ventana. →", k: V("No abra la ventana."), e: m("usted: abra, no abra"), h: m("No abr… la ventana.") },
           { p: "Descansa hoy. →", k: V("No descanses hoy."), e: m("descansa → no descanses"), h: m("No descans… hoy.") }
         ]

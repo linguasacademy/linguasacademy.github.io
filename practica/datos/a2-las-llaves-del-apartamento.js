@@ -60,7 +60,7 @@
         consigna: t("Lee, elige y arma.", "Read, choose and build.", "Leia, escolha e monte."),
         items: [
           { tipo: "elige", p: "La habitación ___ amoblada.", o: ["es", m("está"), m("hay")], k: 1, e: EST },
-          { tipo: "dialogo", l: [["A", "¿Se puede tener mascotas?"], ["B", "Gatos sí, pero no se ___ tener perros."]], o: ["puede", m("puedo"), m("pueden tener")], k: 0, e: SEP },
+          { tipo: "dialogo", l: [["A", "¿Se puede tener mascotas?"], ["B", "Gatos sí, pero no se ___ tener perros."]], o: ["puede", m("puedo"), m("puedes")], k: 0, e: SEP },
           { tipo: "ordena", k: "Los servicios están incluidos en el arriendo", x: ["son", "es"], p: t("Explicas que no pagas el agua ni la luz aparte.", "You explain that you don't pay water or electricity separately.", "Você explica que não paga a água nem a luz à parte."), e: EST },
           { tipo: "elige", p: "La casa ___ cerca de una estación de bus.", o: ["cuesta", m("tiene"), m("queda")], k: 2, e: QUE },
           { tipo: "dialogo", l: [["A", "¿La casa ___ lavadora?"], ["B", "Sí, está al lado de la cocina."]], o: ["está", m("tiene"), m("queda")], k: 1, e: TIE },
@@ -74,14 +74,14 @@
         tipo: "transforma",
         consigna: t("Quieres saber esto de una habitación. Escribe la pregunta completa.", "You want to know this about a room. Write the full question.", "Você quer saber isto sobre um quarto. Escreva a pergunta completa."),
         items: [
-          { p: "el precio del arriendo", k: ["¿Cuánto cuesta el arriendo?", "Cuánto cuesta el arriendo?", "Cuánto cuesta el arriendo", "¿Cuanto cuesta el arriendo?", "Cuanto cuesta el arriendo", "¿Cuánto cuesta el arriendo al mes?", "Cuánto cuesta el arriendo al mes", "¿Cuánto es el arriendo?", "¿Cuánto vale el arriendo?"], e: CUE },
-          { p: "servicios: ¿incluidos?", k: ["¿Los servicios están incluidos?", "Los servicios están incluidos?", "Los servicios están incluidos", "¿Están incluidos los servicios?", "Están incluidos los servicios", "¿Los servicios estan incluidos?", "Los servicios estan incluidos", "¿Estan incluidos los servicios?"], e: EST },
-          { p: "habitación: ¿amoblada?", k: ["¿La habitación está amoblada?", "La habitación está amoblada?", "La habitación está amoblada", "¿Está amoblada la habitación?", "Está amoblada la habitación", "¿Está amoblada?", "Está amoblada", "¿La habitacion esta amoblada?", "La habitacion esta amoblada", "¿Esta amoblada?"], e: EST },
-          { p: "mascotas: ¿sí o no?", k: ["¿Se puede tener mascotas?", "Se puede tener mascotas?", "Se puede tener mascotas", "¿Se pueden tener mascotas?", "Se pueden tener mascotas", "¿Puedo tener mascotas?", "Puedo tener mascotas"], e: SEP },
-          { p: "lavadora: ¿sí o no?", k: ["¿La casa tiene lavadora?", "La casa tiene lavadora?", "La casa tiene lavadora", "¿Tiene lavadora?", "Tiene lavadora", "¿Tiene lavadora la casa?", "¿Hay lavadora?", "Hay lavadora", "¿Hay lavadora en la casa?", "Hay lavadora en la casa"], e: TIE },
-          { p: "el lugar de la casa", k: ["¿Dónde queda la casa?", "Dónde queda la casa?", "Dónde queda la casa", "¿Donde queda la casa?", "Donde queda la casa", "¿Dónde queda?", "Dónde queda", "¿Dónde está la casa?", "Dónde está la casa", "¿Donde esta la casa?"], e: QUE },
-          { p: "cocinar de noche: ¿sí o no?", k: ["¿Se puede cocinar de noche?", "Se puede cocinar de noche?", "Se puede cocinar de noche", "¿Se puede cocinar por la noche?", "Se puede cocinar por la noche", "¿Se puede cocinar en la noche?", "Se puede cocinar en la noche", "¿Puedo cocinar de noche?", "Puedo cocinar de noche"], e: SEP },
-          { p: "el precio del depósito", k: ["¿Cuánto cuesta el depósito?", "Cuánto cuesta el depósito?", "Cuánto cuesta el depósito", "¿De cuánto es el depósito?", "De cuánto es el depósito", "¿Cuánto es el depósito?", "Cuánto es el depósito", "¿Cuanto cuesta el deposito?", "Cuanto cuesta el deposito", "¿Cuanto es el deposito?"], e: CUE }
+          { p: "el precio del arriendo", k: ["¿Cuánto cuesta el arriendo?", "Cuánto cuesta el arriendo?", "Cuánto cuesta el arriendo", "¿Cuánto cuesta el arriendo al mes?", "Cuánto cuesta el arriendo al mes", "¿Cuánto es el arriendo?", "¿Cuánto vale el arriendo?"], e: CUE },
+          { p: "servicios: ¿incluidos?", k: ["¿Los servicios están incluidos?", "Los servicios están incluidos?", "Los servicios están incluidos", "¿Están incluidos los servicios?", "¿Están los servicios incluidos?", "Están incluidos los servicios"], e: EST },
+          { p: "habitación: ¿amoblada?", k: ["¿La habitación está amoblada?", "La habitación está amoblada?", "La habitación está amoblada", "¿Está amoblada la habitación?", "Está amoblada la habitación", "¿Está amoblada?", "Está amoblada"], e: EST },
+          { p: "fiestas: ¿sí o no?", k: ["¿Se puede hacer fiestas?", "Se puede hacer fiestas?", "Se puede hacer fiestas", "¿Se pueden hacer fiestas?", "Se pueden hacer fiestas", "¿Puedo hacer fiestas?", "Puedo hacer fiestas"], e: SEP },
+          { p: "escritorio: ¿sí o no?", k: ["¿La habitación tiene escritorio?", "La habitación tiene escritorio?", "La habitación tiene escritorio", "¿Tiene escritorio?", "Tiene escritorio", "¿Tiene escritorio la habitación?", "¿Hay escritorio?", "Hay escritorio", "¿Hay escritorio en la habitación?", "Hay escritorio en la habitación"], e: TIE },
+          { p: "el lugar de la casa", k: ["¿Dónde queda la casa?", "¿En dónde queda la casa?", "¿Dónde queda la habitación?", "¿Dónde está la habitación?", "Dónde queda la casa?", "Dónde queda la casa", "¿Dónde queda?", "Dónde queda", "¿Dónde está la casa?", "Dónde está la casa"], e: QUE },
+          { p: "cocinar de noche: ¿sí o no?", k: ["¿Se puede cocinar de noche?", "¿Puedo cocinar por la noche?", "¿Puedo cocinar en la noche?", "Se puede cocinar de noche?", "Se puede cocinar de noche", "¿Se puede cocinar por la noche?", "Se puede cocinar por la noche", "¿Se puede cocinar en la noche?", "Se puede cocinar en la noche", "¿Puedo cocinar de noche?", "Puedo cocinar de noche"], e: SEP },
+          { p: "el precio del depósito", k: ["¿Cuánto cuesta el depósito?", "¿Cuánto vale el depósito?", "Cuánto cuesta el depósito?", "Cuánto cuesta el depósito", "¿De cuánto es el depósito?", "De cuánto es el depósito", "¿Cuánto es el depósito?", "Cuánto es el depósito"], e: CUE }
         ]
       }
     ],

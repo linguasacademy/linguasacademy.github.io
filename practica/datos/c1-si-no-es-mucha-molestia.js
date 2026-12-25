@@ -62,11 +62,11 @@
         items: [
           { tipo: "elige", p: "Disculpe, ¿le ___ cerrar la puerta? Hay mucho ruido.", o: ["importa que", m("importaría"), m("importando")], k: 1, e: CON },
           { tipo: "dialogo", l: [["A", "¿Me ayuda con este contrato esta tarde?"], ["B", "Uy, esta tarde ___ va a estar difícil."]], o: ["como que", m("como si"), m("tal como")], k: 0, e: ROD },
-          { tipo: "ordena", k: "Quería pedirle un favorcito si no es mucha molestia", x: ["quiero", "favor"], p: t("Abres una petición delicada a una jefa que casi no conoces.", "You open a delicate request to a boss you hardly know.", "Você abre um pedido delicado a uma chefe que mal conhece."), e: IMP },
+          { tipo: "ordena", k: "Quería pedirle un favorcito si no es mucha molestia", x: ["quiero", "favores"], p: t("Abres una petición delicada a una jefa que casi no conoces.", "You open a delicate request to a boss you hardly know.", "Você abre um pedido delicado a uma chefe que mal conhece."), e: IMP },
           { tipo: "elige", p: "Yo de usted, ___ el correo antes de mandarlo.", o: ["reviso", m("revise"), m("revisaría")], k: 2, e: CON },
           { tipo: "dialogo", l: [["A", "¿Qué le pareció mi propuesta?"], ["B", "Interesante. No es ___ barata, eso sí."]], o: ["precisamente", m("exactitud"), m("por poco")], k: 0, e: LIT },
           { tipo: "elige", p: "Deme un ___ y ya lo atiendo.", o: ["momentón", m("momentico"), m("momentazo")], k: 1, e: DIM },
-          { tipo: "ordena", k: "No sé si sería posible aplazar la reunión", x: ["es", "será"], p: t("Propones un cambio sin dar por hecho que te dirán que sí.", "You suggest a change without assuming they will say yes.", "Você propõe uma mudança sem dar por certo que dirão sim."), e: CON },
+          { tipo: "ordena", k: "No sé si sería posible aplazar la reunión", x: ["siendo", "aplace"], p: t("Propones un cambio sin dar por hecho que te dirán que sí.", "You suggest a change without assuming they will say yes.", "Você propõe uma mudança sem dar por certo que dirão sim."), e: CON },
           { tipo: "elige", p: "En este chat, «lo veo complicado» quiere decir ___.", o: ["que no", m("que sí"), m("que duda")], k: 0, e: ROD }
         ]
       },
@@ -74,14 +74,14 @@
         tipo: "transforma",
         consigna: t("Di lo mismo con tacto. Empieza con las palabras que están entre paréntesis.", "Say the same thing tactfully. Start with the words in brackets.", "Diga a mesma coisa com tato. Comece com as palavras entre parênteses."),
         items: [
-          { p: "Cierre la ventana. (¿Le importaría…)", k: ["¿Le importaría cerrar la ventana?", "Le importaría cerrar la ventana?", "Le importaría cerrar la ventana", "¿Le importaria cerrar la ventana?", "Le importaria cerrar la ventana", "¿Le importaría cerrar la ventana, por favor?"], e: CON },
-          { p: "Quiero pedirle un favor. (Quería…)", k: ["Quería pedirle un favor.", "Quería pedirle un favor", "Quería pedirle un favorcito.", "Quería pedirle un favorcito", "Queria pedirle un favor"], e: IMP },
-          { p: "Mande el informe. (¿Podría…)", k: ["¿Podría mandar el informe?", "Podría mandar el informe?", "Podría mandar el informe", "¿Podría mandarme el informe?", "Podría mandarme el informe", "¿Podria mandar el informe?", "¿Podría mandar el informe, por favor?"], e: CON },
+          { p: "Cierre la ventana. (¿Le importaría…)", k: ["¿Le importaría cerrar la ventana?", "Le importaría cerrar la ventana?", "Le importaría cerrar la ventana", "¿Le importaría cerrar la ventana, por favor?"], e: CON },
+          { p: "Quiero pedirle un favor. (Quería…)", k: ["Quería pedirle un favor.", "Quería pedirle un favor", "Quería pedirle un favorcito.", "Quería pedirle un favorcito"], e: IMP },
+          { p: "Mande el informe. (¿Podría…)", k: ["¿Podría mandar el informe?", "Podría mandar el informe?", "Podría mandar el informe", "¿Podría mandarme el informe?", "Podría mandarme el informe", "¿Podría mandar el informe, por favor?"], e: CON },
           { p: "El informe es confuso. (No es precisamente…)", k: ["No es precisamente claro.", "No es precisamente claro", "El informe no es precisamente claro.", "El informe no es precisamente claro", "No es precisamente sencillo.", "No es precisamente sencillo"], e: LIT },
-          { p: "Cambie el título. (Yo de usted…)", k: ["Yo de usted cambiaría el título.", "Yo de usted cambiaría el título", "Yo de usted, cambiaría el título.", "Yo de usted, cambiaría el título", "Yo de usted cambiaria el titulo", "Yo de usted, le cambiaría el título."], e: CON },
+          { p: "Cambie el título. (Yo de usted…)", k: ["Yo de usted cambiaría el título.", "Yo de usted cambiaría el título", "Yo de usted, cambiaría el título.", "Yo de usted, cambiaría el título", "Yo de usted, le cambiaría el título."], e: CON },
           { p: "Espere un momento. (Deme un…)", k: ["Deme un momentico.", "Deme un momentico", "Deme un momentito.", "Deme un momentito", "Deme un momentico, por favor.", "Deme un momentito, por favor.", "Deme un momentico por favor"], e: DIM },
-          { p: "Aplace la reunión. (No sé si sería posible…)", k: ["No sé si sería posible aplazar la reunión.", "No sé si sería posible aplazar la reunión", "No se si seria posible aplazar la reunion", "No sé si sería posible aplazar la reunión."], e: CON },
-          { p: "Págueme la factura. (Le agradecería que…)", k: ["Le agradecería que me pagara la factura.", "Le agradecería que me pagara la factura", "Le agradecería que me pagase la factura.", "Le agradecería que pagara la factura.", "Le agradecería que pagara la factura", "Le agradeceria que me pagara la factura"], e: MIS }
+          { p: "Aplace la reunión. (No sé si sería posible…)", k: ["No sé si sería posible aplazar la reunión.", "No sé si sería posible aplazar la reunión", "No sé si sería posible aplazar la reunión."], e: CON },
+          { p: "Págueme la factura. (Le agradecería que…)", k: ["Le agradecería que me pagara la factura.", "Le agradecería que me pagara la factura", "Le agradecería que me pagase la factura.", "Le agradecería que pagara la factura.", "Le agradecería que pagara la factura"], e: MIS }
         ]
       }
     ],

@@ -69,7 +69,7 @@
       },
       {
         tipo: "completa",
-        consigna: t("Gimnasio de verbos. Escribe el verbo en su forma.", "Verb gym. Write the verb in its form.", "Ginásio de verbos. Escreva o verbo na sua forma."),
+        consigna: t("Gimnasio de verbos. Escribe el verbo en su forma.", "Verb gym. Write the verb in its form.", "Academia de verbos. Escreva o verbo na sua forma."),
         items: [
           { p: "(montar) Mi hermana ___ en bicicleta.", k: ["monta"], e: m("ella → monta") },
           { p: "(trotar) Yo ___ por la mañana.", k: ["troto"], e: m("yo → troto") },
@@ -87,12 +87,12 @@
         items: [
           { p: "yo · montar en bicicleta", k: ["Monto en bicicleta.", "Yo monto en bicicleta.", "Monto en bicicleta", "Yo monto en bicicleta"], e: t("yo → -o: monto", "yo → -o: monto", "yo → -o: monto"), h: t("Mont…", "Mont…", "Mont…") },
           { p: "mi hermano · trotar", k: ["Mi hermano trota.", "Mi hermano trota"], e: t("él → -a: trota", "he → -a: trota", "ele → -a: trota"), h: t("Mi hermano trot…", "Mi hermano trot…", "Mi hermano trot…") },
-          { p: "nosotros · comer fruta", k: ["Comemos fruta.", "Nosotros comemos fruta.", "Comemos fruta", "Nosotros comemos fruta"], e: t("nosotros → -emos: comemos", "we → -emos: comemos", "nós → -emos: comemos"), h: t("Com…", "Com…", "Com…") },
+          { p: "nosotros · tomar jugo", k: ["Tomamos jugo.", "Nosotros tomamos jugo."], e: t("nosotros → -amos: tomamos", "nosotros → -amos: tomamos", "nosotros → -amos: tomamos"), h: t("Tom…", "Tom…", "Tom…") },
           { p: "mis amigos · patinar", k: ["Mis amigos patinan.", "Mis amigos patinan"], e: t("ellos → -an: patinan", "they → -an: patinan", "eles → -an: patinan"), h: t("Mis amigos patin…", "Mis amigos patin…", "Mis amigos patin…") },
-          { p: "tú · vivir en Bogotá", k: ["Vives en Bogotá.", "Tú vives en Bogotá.", "Vives en Bogota.", "Tu vives en Bogota.", "Vives en Bogotá", "Tú vives en Bogotá"], e: t("tú → -es: vives", "you → -es: vives", "você (tú) → -es: vives"), h: t("Viv…", "Viv…", "Viv…") },
+          { p: "tú · vivir en Bogotá", k: ["Vives en Bogotá.", "Tú vives en Bogotá.", "Vives en Bogotá", "Tú vives en Bogotá"], e: t("tú → -es: vives", "you → -es: vives", "você (tú) → -es: vives"), h: t("Viv…", "Viv…", "Viv…") },
           { p: "yo · ir al parque", k: ["Voy al parque.", "Yo voy al parque.", "Voy al parque", "Yo voy al parque"], e: t("ir, con «yo»: voy", "ir, with «yo»: voy", "ir, com «yo»: voy"), h: t("V…", "V…", "V…") },
           { p: "yo · salir a las ocho", k: ["Salgo a las ocho.", "Yo salgo a las ocho.", "Salgo a las ocho", "Yo salgo a las ocho"], e: t("salir, con «yo»: salgo", "salir, with «yo»: salgo", "salir, com «yo»: salgo"), h: t("Sal…", "Sal…", "Sal…") },
-          { p: "mi mamá · vender jugo", k: ["Mi mamá vende jugo.", "Mi mama vende jugo.", "Mi mamá vende jugo"], e: t("ella → -e: vende", "she → -e: vende", "ela → -e: vende"), h: t("Mi mamá vend…", "Mi mamá vend…", "Mi mamá vend…") }
+          { p: "mi mamá · vender jugo", k: ["Mi mamá vende jugo.", "Mi mamá vende jugo"], e: t("ella → -e: vende", "she → -e: vende", "ela → -e: vende"), h: t("Mi mamá vend…", "Mi mamá vend…", "Mi mamá vend…") }
         ]
       }
     ],

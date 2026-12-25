@@ -67,15 +67,15 @@
       },
       {
         tipo: "transforma",
-        consigna: t("Escribe la fecha con palabras.", "Write the date in words.", "Escreva a data com palavras."),
+        consigna: t("Escribe la fecha con el mes en palabras.", "Write the date with the month in words.", "Escreva a data com o mês por extenso."),
         items: [
-          { p: "8/3", k: V("8 de marzo"), e: m("el 8 de marzo"), h: m("el 8 de…") },
-          { p: "20/7", k: V("20 de julio"), e: m("el 20 de julio"), h: m("el 20 de…") },
-          { p: "25/12", k: V("25 de diciembre"), e: m("el 25 de diciembre"), h: m("el 25 de…") },
-          { p: "1/1", k: V("primero de enero").concat(V("1 de enero")), e: m("el primero de enero"), h: m("el primero de…") },
-          { p: "7/8", k: V("7 de agosto"), e: m("el 7 de agosto"), h: m("el 7 de…") },
-          { p: "12/10", k: V("12 de octubre"), e: m("el 12 de octubre"), h: m("el 12 de…") },
-          { p: "14/2", k: V("14 de febrero"), e: m("el 14 de febrero"), h: m("el 14 de…") },
+          { p: "9/6", k: V("9 de junio"), e: m("el 9 de junio"), h: m("el 9 de…") },
+          { p: "16/9", k: V("16 de septiembre"), e: m("el 16 de septiembre"), h: m("el 16 de…") },
+          { p: "24/11", k: V("24 de noviembre"), e: m("el 24 de noviembre"), h: m("el 24 de…") },
+          { p: "1/3", k: V("primero de marzo").concat(V("1 de marzo")), e: m("el primero de marzo"), h: m("el primero de…") },
+          { p: "5/5", k: V("5 de mayo"), e: m("el 5 de mayo"), h: m("el 5 de…") },
+          { p: "18/10", k: V("18 de octubre"), e: m("el 18 de octubre"), h: m("el 18 de…") },
+          { p: "23/1", k: V("23 de enero"), e: m("el 23 de enero"), h: m("el 23 de…") },
           { p: "30/4", k: V("30 de abril"), e: m("el 30 de abril"), h: m("el 30 de…") }
         ]
       }

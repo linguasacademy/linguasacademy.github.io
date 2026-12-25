@@ -10,7 +10,7 @@
     pared: t("Una pared llena de fotos con marco", "A wall full of framed photos", "Uma parede cheia de fotos com moldura"),
     campo: t("Una familia grande en el campo", "A big family in the countryside", "Uma família grande no campo")
   };
-  var V = function (s) { var sin = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); var o = [s, s.replace(/[.]$/, ""), sin, sin.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
+  var V = function (s) { var o = [s, s.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
 
   (window.PRACTICA = window.PRACTICA || {})["a1-es-tu-hermana"] = {
     repasoTipo: "tarjetas",
@@ -59,7 +59,7 @@
           { tipo: "dialogo", l: [["Andrés", "¿Quién es la persona de la foto?"], ["Camila", "Es ___ prima Laura."]], o: [m("mis"), m("mi"), m("sus")], k: 1, e: t("Una prima: mi prima.", "One cousin: mi prima.", "Uma prima: mi prima.") },
           { tipo: "foto", p: "Aquí está toda la familia: abuelos, hijos y nietos.", f: [F.pared, F.celular, F.campo], alt: [A.pared, A.celular, A.campo], k: 2, e: t("Es la familia grande en el campo.", "It is the big family in the countryside.", "É a família grande no campo.") },
           { tipo: "ordena", p: t("Di cómo se llaman tus papás: Rosa y Luis.", "Say your parents' names: Rosa and Luis.", "Diga como se chamam os seus pais: Rosa e Luis."), k: "Mis papás se llaman Rosa y Luis.", x: ["mi", "llama"], e: t("Dos personas: mis papás se llaman.", "Two people: mis papás se llaman.", "Duas pessoas: mis papás se llaman.") },
-          { tipo: "dialogo", l: [["Andrés", "¿Laura tiene hijos? ¿Cómo se llaman?"], ["Camila", "Sí. ___ hijos se llaman Leo y Sara."]], o: [m("Sus"), m("Su"), m("Mis")], k: 0, e: t("Los hijos de Laura: sus hijos.", "Laura's children: sus hijos.", "Os filhos da Laura: sus hijos.") },
+          { tipo: "dialogo", l: [["Andrés", "¿Laura tiene hijos? ¿Cómo se llaman?"], ["Camila", "Sí. ___ hijos se llaman Pablo y Sofía."]], o: [m("Sus"), m("Su"), m("Mis")], k: 0, e: t("Los hijos de Laura: sus hijos.", "Laura's children: sus hijos.", "Os filhos da Laura: sus hijos.") },
           { tipo: "vf", f: F.pared, alt: A.pared, p: "En la pared hay una sola foto.", k: 1, e: t("No: hay muchas fotos.", "No: there are many photos.", "Não: há muitas fotos.") },
           { tipo: "ordena", p: t("Tú y tu hermano tienen un perro: Max.", "You and your brother have a dog: Max.", "Você e o seu irmão têm um cachorro: Max."), k: "Nuestro perro se llama Max.", x: ["nuestra", "sus"], e: t("El perro: nuestro perro.", "El perro: nuestro perro.", "El perro: nuestro perro.") },
           { tipo: "dialogo", l: [["Camila", "Aquí están mis papás. ¿Y tus papás?"], ["Andrés", "___ papás viven en Cali."]], o: [m("Tus"), m("Mi"), m("Mis")], k: 2, e: t("Habla Andrés de sus papás: mis papás.", "Andrés talks about his parents: mis papás.", "O Andrés fala dos pais dele: mis papás.") }

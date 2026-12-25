@@ -10,7 +10,7 @@
     baile: t("Muchas personas bailan en parejas en una plaza", "Many people dance in pairs in a square", "Muitas pessoas dançam em pares numa praça"),
     partido: t("Un partido de fútbol en un parque grande", "A football match in a large park", "Uma partida de futebol num parque grande")
   };
-  var V = function (s) { var sin = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); var o = [s, s.replace(/[.]$/, ""), sin, sin.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
+  var V = function (s) { var o = [s, s.replace(/[.]$/, "")]; return o.filter(function (x, i) { return o.indexOf(x) === i; }); };
 
   (window.PRACTICA = window.PRACTICA || {})["a1-que-te-gusta-hacer"] = {
     repasoTipo: "huecos",
@@ -70,16 +70,16 @@
       },
       {
         tipo: "completa",
-        consigna: t("Gimnasio de verbos. Escribe «gusta» o «gustan».", "Verb gym. Write «gusta» or «gustan».", "Ginásio de verbos. Escreva «gusta» ou «gustan»."),
+        consigna: t("Gimnasio de verbos. Escribe «me», «te», «le», «nos» o «les».", "Verb gym. Write «me», «te», «le», «nos» or «les».", "Academia de verbos. Escreva «me», «te», «le», «nos» ou «les»."),
         items: [
-          { p: "Me ___ nadar.", k: ["gusta"], e: m("nadar → gusta") },
-          { p: "Me ___ los parques.", k: ["gustan"], e: m("los parques → gustan") },
-          { p: "A Sofi le ___ bailar.", k: ["gusta"], e: m("bailar → gusta") },
-          { p: "Nos ___ la salsa.", k: ["gusta"], e: m("la salsa → gusta") },
-          { p: "¿Te ___ el ajedrez?", k: ["gusta"], e: m("el ajedrez → gusta") },
-          { p: "No me ___ los partidos.", k: ["gustan"], e: m("los partidos → gustan") },
-          { p: "A los niños les ___ el fútbol.", k: ["gusta"], e: m("el fútbol → gusta") },
-          { p: "¿Te ___ los deportes?", k: ["gustan"], e: m("los deportes → gustan") }
+          { p: "A mí ___ gusta leer.", k: ["me"], e: m("a mí → me") },
+          { p: "A nosotros ___ gustan las fiestas.", k: ["nos"], e: m("a nosotros → nos") },
+          { p: "A mi hermana ___ gusta la música.", k: ["le"], e: m("a mi hermana → le") },
+          { p: "¿A ti ___ gusta trotar?", k: ["te"], e: m("a ti → te") },
+          { p: "A mis papás no ___ gustan los lunes.", k: ["les"], e: m("a mis papás → les") },
+          { p: "A Ramiro ___ gusta el café.", k: ["le"], e: m("a Ramiro → le") },
+          { p: "A los niños ___ gusta el fútbol.", k: ["les"], e: m("a los niños → les") },
+          { p: "A mí no ___ gustan los deportes.", k: ["me"], e: m("a mí → me") }
         ]
       },
       {

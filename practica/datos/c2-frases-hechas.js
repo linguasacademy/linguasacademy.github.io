@@ -52,28 +52,28 @@
         tipo: "mezcla",
         consigna: t("Lee, arma y cuida el registro.", "Read, build and mind the register.", "Leia, monte e cuide do registro."),
         items: [
-          { tipo: "ordena", pista: "e", k: ["Del dicho al hecho hay mucho trecho.", "Del dicho al hecho hay mucho trecho"], e: t("«Hecho» con h; «trecho» sin h.", "«Hecho» with h; «trecho» without.", "«Hecho» com h; «trecho» sem.") },
+          { tipo: "ordena", pista: "e", k: ["Del dicho al hecho hay mucho trecho.", "Del dicho al hecho hay mucho trecho"], e: t("Prometer es fácil; cumplir, no.", "Promising is easy; delivering isn't.", "Prometer é fácil; cumprir, não.") },
           { tipo: "vf", f: F.diccionario, alt: t("Página abierta de un diccionario", "An open dictionary page", "Página aberta de um dicionário"), p: "Es la página de un periódico.", k: 1, e: t("No: es un diccionario, como el Diccionario de colombianismos.", "No: it is a dictionary, like the Diccionario de colombianismos.", "Não: é um dicionário, como o Diccionario de colombianismos.") },
-          { tipo: "ordena", pista: "e", k: ["En boca cerrada no entran moscas.", "En boca cerrada no entran moscas"], e: t("«Cerrada» con rr.", "«Cerrada» with rr.", "«Cerrada» com rr.") },
-          { tipo: "ordena", pista: "e", k: ["Estamos en la olla.", "Estamos en la olla"], e: t("«Olla» con ll.", "«Olla» with ll.", "«Olla» com ll.") },
-          { tipo: "dialogo", l: [["Jefa", "¿Cómo va el proyecto?"], ["Tú", "Me temo que ___."]], o: [m("tenemos un problema serio"), m("estamos en la olla"), m("nos tocó bailar con la más fea")], k: 0, e: t("En un correo formal no va «estar en la olla».", "In a formal email, no «estar en la olla».", "Num e-mail formal não vai «estar en la olla».") },
-          { tipo: "ordena", pista: "e", k: ["Eso fue pan comido.", "Eso fue pan comido"], e: t("«Comido», participio de «comer».", "«Comido», participle of «comer».", "«Comido», particípio de «comer».") },
-          { tipo: "ordena", pista: "e", k: ["No tires la toalla.", "No tires la toalla"], e: t("«Toalla» con ll.", "«Toalla» with ll.", "«Toalla» com ll.") },
-          { tipo: "ordena", pista: "e", k: ["Lo compré a precio de huevo.", "Lo compre a precio de huevo"], e: t("«Huevo» empieza con h.", "«Huevo» starts with h.", "«Huevo» começa com h.") }
+          { tipo: "ordena", pista: "e", k: ["En boca cerrada no entran moscas.", "En boca cerrada no entran moscas"], e: t("A veces es mejor callar.", "Sometimes it's better to keep quiet.", "Às vezes é melhor calar.") },
+          { tipo: "ordena", pista: "e", k: ["Estamos en la olla.", "Estamos en la olla"], e: t("Tenemos un problema serio, dicho entre amigos.", "We have a serious problem, said among friends.", "Temos um problema sério, dito entre amigos.") },
+          { tipo: "dialogo", l: [["Jefa", "¿Cómo va el proyecto?"], ["Tú", "Me temo que ___."]], o: [m("tenemos un problema serio"), m("estamos en la olla"), m("nos tocó bailar con la más fea")], k: 0, e: t("Con la jefa, en registro formal, no va «estar en la olla».", "With your boss, in formal register, no «estar en la olla».", "Com a chefe, em registro formal, não vai «estar en la olla».") },
+          { tipo: "ordena", pista: "e", k: ["Eso fue pan comido.", "Eso fue pan comido"], e: t("No tuve que esforzarme.", "I didn't have to try hard.", "Não precisei me esforçar.") },
+          { tipo: "ordena", pista: "e", k: ["No tires la toalla.", "No tires la toalla"], e: t("Anima a alguien a no rendirse.", "Encourage someone not to give up.", "Anime alguém a não desistir.") },
+          { tipo: "ordena", pista: "e", k: ["Lo compré a precio de huevo."], e: t("Me costó muy poco.", "It cost me very little.", "Custou muito pouco.") }
         ]
       },
       {
         tipo: "transforma",
-        consigna: t("Pasa la frase neutra a coloquial, con una frase hecha. Escribe la frase completa.", "Turn the neutral sentence into an informal one with an idiom. Write the whole sentence.", "Passe a frase neutra para o coloquial, com uma expressão. Escreva a frase completa."),
+        consigna: t("Le escribes a tu jefe: cambia la frase hecha por una versión neutra. Escribe la frase completa.", "You are writing to your boss: replace the idiom with a neutral version. Write the whole sentence.", "Você escreve ao seu chefe: troque a expressão por uma versão neutra. Escreva a frase completa."),
         items: [
-          { p: "Cometí un error.", k: ["Metí la pata."], e: t("equivocarse → meter la pata.", "make a mistake → meter la pata.", "errar → meter la pata."), h: m("Metí…") },
-          { p: "Tienes que esforzarte.", k: ["Tienes que ponerte las pilas.", "Ponte las pilas."], e: t("esforzarse → ponerse las pilas.", "make an effort → ponerse las pilas.", "esforçar-se → ponerse las pilas."), h: m("Tienes que ponerte…") },
-          { p: "Fue muy fácil.", k: ["Fue pan comido."], e: t("muy fácil → pan comido.", "very easy → pan comido.", "muito fácil → pan comido."), h: m("Fue pan…") },
-          { p: "No te rindas.", k: ["No tires la toalla."], e: t("rendirse → tirar la toalla.", "give up → tirar la toalla.", "desistir → tirar la toalla."), h: m("No tires…") },
-          { p: "Estamos en una situación difícil.", k: ["Estamos en la olla."], e: t("en problemas → en la olla (Colombia).", "in trouble → en la olla (Colombia).", "em apuros → en la olla (Colômbia)."), h: m("Estamos en…") },
-          { p: "Cuida tus cosas.", k: ["No des papaya."], e: t("descuidarse → dar papaya; aquí, negativo.", "be careless → dar papaya; here, negative.", "dar bobeira → dar papaya; aqui, negativo."), h: m("No des…") },
-          { p: "Lo compré muy barato.", k: ["Lo compré a precio de huevo."], e: t("muy barato → a precio de huevo (Colombia).", "very cheap → a precio de huevo (Colombia).", "baratíssimo → a precio de huevo (Colômbia)."), h: m("Lo compré a precio…") },
-          { p: "Algo bueno va a salir de esto.", k: ["No hay mal que por bien no venga."], e: t("El refrán completo, sin cambios.", "The whole saying, unchanged.", "O ditado completo, sem mudanças."), h: m("No hay mal…") }
+          { p: "Metí la pata.", k: ["Cometí un error.", "Cometí una equivocación."], e: t("meter la pata → cometer un error", "meter la pata → cometer un error", "meter la pata → cometer un error"), h: t("Cometí un…", "Cometí un…", "Cometí un…") },
+          { p: "Tenemos que ponernos las pilas.", k: ["Tenemos que esforzarnos.", "Tenemos que esforzarnos más."], e: t("ponerse las pilas → esforzarse", "ponerse las pilas → esforzarse", "ponerse las pilas → esforzarse"), h: t("Tenemos que esfor…", "Tenemos que esfor…", "Tenemos que esfor…") },
+          { p: "El trámite fue pan comido.", k: ["El trámite fue muy fácil.", "El trámite fue muy sencillo.", "El trámite fue fácil.", "El trámite fue sencillo."], e: t("pan comido → muy fácil", "pan comido → muy fácil", "pan comido → muy fácil"), h: t("El trámite fue muy…", "El trámite fue muy…", "El trámite fue muy…") },
+          { p: "No vamos a tirar la toalla.", k: ["No vamos a rendirnos.", "No nos vamos a rendir."], e: t("tirar la toalla → rendirse", "tirar la toalla → rendirse", "tirar la toalla → rendirse"), h: t("No vamos a rend…", "No vamos a rend…", "No vamos a rend…") },
+          { p: "Estamos en la olla.", k: ["Estamos en una situación difícil.", "Estamos en una situación complicada.", "Estamos en una situación delicada.", "Estamos en una situación grave."], e: t("estar en la olla → una situación difícil", "estar en la olla → una situación difícil", "estar en la olla → una situación difícil"), h: t("Estamos en una situación…", "Estamos en una situación…", "Estamos en una situación…") },
+          { p: "No demos papaya con las claves.", k: ["No descuidemos las claves.", "No nos descuidemos con las claves."], e: t("dar papaya → descuidar", "dar papaya → descuidar", "dar papaya → descuidar"), h: t("No descuid…", "No descuid…", "No descuid…") },
+          { p: "Lo compramos a precio de huevo.", k: ["Lo compramos muy barato.", "Lo compramos a un precio muy bajo."], e: t("a precio de huevo → muy barato", "a precio de huevo → muy barato", "a precio de huevo → muy barato"), h: t("Lo compramos muy…", "Lo compramos muy…", "Lo compramos muy…") },
+          { p: "Nos tocó bailar con la más fea.", k: ["Nos tocó la parte más difícil.", "Nos tocó la parte más complicada.", "Nos tocó la parte más dura."], e: t("bailar con la más fea → la parte más difícil", "bailar con la más fea → la parte más difícil", "bailar con la más fea → la parte más difícil"), h: t("Nos tocó la parte más…", "Nos tocó la parte más…", "Nos tocó la parte más…") }
         ]
       }
     ],

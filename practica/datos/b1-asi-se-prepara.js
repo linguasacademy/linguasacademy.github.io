@@ -77,14 +77,14 @@
         tipo: "transforma",
         consigna: t("Pasa la orden a una receta con «se».", "Turn the command into a recipe step with «se».", "Passe a ordem para uma receita com «se»."),
         items: [
-          { p: "Pela las papas.", k: ["Se pelan las papas.", "Se pelan las papas"], e: t("las papas → se pelan", "las papas → se pelan", "las papas → se pelan"), h: t("Se pel…", "Se pel…", "Se pel…") },
-          { p: "Pica la cebolla.", k: ["Se pica la cebolla.", "Se pica la cebolla"], e: t("la cebolla → se pica", "la cebolla → se pica", "la cebolla → se pica"), h: t("Se pic…", "Se pic…", "Se pic…") },
+          { p: "Pela las zanahorias.", k: ["Se pelan las zanahorias."], e: t("las zanahorias → se pelan", "las zanahorias → se pelan", "las zanahorias → se pelan"), h: t("Se pel…", "Se pel…", "Se pel…") },
+          { p: "Lava el arroz.", k: ["Se lava el arroz."], e: t("el arroz → se lava", "el arroz → se lava", "el arroz → se lava"), h: t("Se lav…", "Se lav…", "Se lav…") },
           { p: "Échale sal a la sopa.", k: ["Se le echa sal a la sopa.", "Se le echa sal a la sopa", "Se le echa sal."], e: t("échale → se le echa", "échale → se le echa", "échale → se le echa"), h: t("Se le…", "Se le…", "Se le…") },
-          { p: "Calienta el aceite.", k: ["Se calienta el aceite.", "Se calienta el aceite"], e: t("el aceite → se calienta", "el aceite → se calienta", "el aceite → se calienta"), h: t("Se cal…", "Se cal…", "Se cal…") },
-          { p: "Bate los huevos.", k: ["Se baten los huevos.", "Se baten los huevos"], e: t("los huevos → se baten", "los huevos → se baten", "los huevos → se baten"), h: t("Se bat…", "Se bat…", "Se bat…") },
+          { p: "Corta el pollo.", k: ["Se corta el pollo."], e: t("el pollo → se corta", "el pollo → se corta", "el pollo → se corta"), h: t("Se cort…", "Se cort…", "Se cort…") },
+          { p: "Exprime los limones.", k: ["Se exprimen los limones."], e: t("los limones → se exprimen", "los limones → se exprimen", "los limones → se exprimen"), h: t("Se exprim…", "Se exprim…", "Se exprim…") },
           { p: "Agrega los tomates.", k: ["Se agregan los tomates.", "Se agregan los tomates"], e: t("los tomates → se agregan", "los tomates → se agregan", "los tomates → se agregan"), h: t("Se agreg…", "Se agreg…", "Se agreg…") },
           { p: "Cocina todo a fuego lento.", k: ["Se cocina todo a fuego lento.", "Se cocina todo a fuego lento"], e: t("todo → se cocina", "todo → se cocina", "todo → se cocina"), h: t("Se coc…", "Se coc…", "Se coc…") },
-          { p: "Sirve las arepas calientes.", k: ["Se sirven las arepas calientes.", "Se sirven las arepas calientes", "Las arepas se sirven calientes."], e: t("las arepas → se sirven", "las arepas → se sirven", "las arepas → se sirven"), h: t("Se sirv…", "Se sirv…", "Se sirv…") }
+          { p: "Sirve las papas con salsa.", k: ["Se sirven las papas con salsa.", "Las papas se sirven con salsa."], e: t("las papas → se sirven", "las papas → se sirven", "las papas → se sirven"), h: t("Se sirv…", "Se sirv…", "Se sirv…") }
         ]
       }
     ],

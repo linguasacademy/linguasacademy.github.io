@@ -56,11 +56,11 @@
         items: [
           { tipo: "elige", p: "El zoológico abre a ___ nueve.", o: ["la", m("las"), m("los")], k: 1, e: ALAS },
           { tipo: "dialogo", l: [["A", "¿___ cuesta la entrada?"], ["B", "Diez mil pesos."]], o: ["Cuánto", m("Cuándo"), m("Cuál")], k: 0, e: CUES },
-          { tipo: "ordena", k: "A qué hora cierra la piscina", x: ["cuesta", "en"], p: t("Quieres saber hasta qué hora puedes nadar.", "You want to know until what time you can swim.", "Você quer saber até que horas pode nadar."), e: HORA },
+          { tipo: "ordena", k: "¿A qué hora cierra la piscina?", x: ["cuesta", "en"], p: t("Quieres saber hasta qué hora puedes nadar.", "You want to know until what time you can swim.", "Você quer saber até que horas pode nadar."), e: HORA },
           { tipo: "elige", p: "___ lunes el museo está cerrado.", o: ["En", m("A"), m("Los")], k: 2, e: LOS },
           { tipo: "dialogo", l: [["A", "¿Puedo entrar ahora al cine?"], ["B", "No, ahora está ___. Abre a las tres."]], o: ["gratis", m("cerrado"), m("abierto")], k: 1, e: CERR },
           { tipo: "elige", p: "La piscina cierra a ___ una.", o: ["la", m("las"), m("el")], k: 0, e: ALAS },
-          { tipo: "ordena", k: "El cine abre de martes a domingo", x: ["en", "los"], p: t("Dices qué días puedes ir al cine.", "You say which days you can go to the cinema.", "Você diz em que dias pode ir ao cinema."), e: DEA },
+          { tipo: "ordena", k: "El zoológico abre de martes a domingo.", x: ["en", "los"], p: t("Dices qué días puedes ir al zoológico.", "You say which days you can go to the zoo.", "Você diz em que dias pode ir ao zoológico."), e: DEA },
           { tipo: "dialogo", l: [["A", "¿Cuánto cuesta el parque?"], ["B", "Nada. Es ___."]], o: ["cerrado", m("abierto"), m("gratis")], k: 2, e: CUES }
         ]
       },
@@ -70,9 +70,9 @@
         items: [
           { p: "El cine · abre · 3:00", k: ["El cine abre a las tres.", "El cine abre a las tres", "El cine abre a las 3.", "El cine abre a las 3", "El cine abre a las 3:00.", "El cine abre a las 3:00"], e: ALAS },
           { p: "La piscina · cierra · 1:00", k: ["La piscina cierra a la una.", "La piscina cierra a la una", "La piscina cierra a la 1.", "La piscina cierra a la 1", "La piscina cierra a la 1:00.", "La piscina cierra a la 1:00"], e: ALAS },
-          { p: "El zoológico · entrada · $ 15.000", k: ["La entrada al zoológico cuesta quince mil pesos.", "La entrada al zoológico cuesta quince mil pesos", "La entrada al zoologico cuesta quince mil pesos", "La entrada del zoológico cuesta quince mil pesos.", "La entrada del zoológico cuesta quince mil pesos", "El zoológico cuesta quince mil pesos.", "El zoológico cuesta quince mil pesos", "La entrada al zoológico cuesta 15.000 pesos.", "La entrada al zoológico cuesta 15.000 pesos", "La entrada al zoológico cuesta 15000 pesos", "El zoológico cuesta 15.000 pesos.", "El zoológico cuesta 15.000 pesos", "La entrada cuesta quince mil pesos.", "La entrada cuesta quince mil pesos"], e: CUES },
+          { p: "El zoológico · entrada · $ 15.000", k: ["La entrada al zoológico cuesta quince mil pesos.", "La entrada al zoológico vale quince mil pesos.", "La entrada vale quince mil pesos.", "El zoológico vale quince mil pesos.", "La entrada al zoológico cuesta quince mil.", "La entrada cuesta quince mil.", "La entrada cuesta 15.000 pesos.", "La entrada al zoológico cuesta quince mil pesos", "La entrada del zoológico cuesta quince mil pesos.", "La entrada del zoológico cuesta quince mil pesos", "El zoológico cuesta quince mil pesos.", "El zoológico cuesta quince mil pesos", "La entrada al zoológico cuesta 15.000 pesos.", "La entrada al zoológico cuesta 15.000 pesos", "La entrada al zoológico cuesta 15000 pesos", "El zoológico cuesta 15.000 pesos.", "El zoológico cuesta 15.000 pesos", "La entrada cuesta quince mil pesos.", "La entrada cuesta quince mil pesos"], e: CUES },
           { p: "El parque · $ 0", k: ["El parque es gratis.", "El parque es gratis", "La entrada al parque es gratis.", "La entrada al parque es gratis", "La entrada es gratis.", "La entrada es gratis"], e: CUES },
-          { p: "El cine · martes · cerrado", k: ["Los martes el cine está cerrado.", "Los martes el cine está cerrado", "El cine está cerrado los martes.", "El cine está cerrado los martes", "Los martes el cine esta cerrado", "El cine esta cerrado los martes", "El martes el cine está cerrado.", "El cine está cerrado el martes."], e: LOS },
+          { p: "El cine · martes · cerrado", k: ["Los martes el cine está cerrado.", "Los martes el cine está cerrado", "El cine está cerrado los martes.", "El cine está cerrado los martes", "El martes el cine está cerrado.", "El cine está cerrado el martes."], e: LOS },
           { p: "La piscina · 7:00 – 1:00", k: ["La piscina abre de siete a una.", "La piscina abre de siete a una", "La piscina abre de 7 a 1.", "La piscina abre de 7 a 1", "La piscina abre a las siete y cierra a la una.", "La piscina abre a las siete y cierra a la una", "La piscina abre a las 7 y cierra a la 1.", "La piscina abre a las 7 y cierra a la 1"], e: DEA }
         ]
       }

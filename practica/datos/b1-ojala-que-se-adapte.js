@@ -61,7 +61,7 @@
           { tipo: "ordena", k: "Es importante que tengas paciencia", x: ["tienes", "tener"], p: t("Los primeros días son difíciles. Dale tiempo.", "The first days are hard. Give it time.", "Os primeiros dias são difíceis. Dê tempo."), e: t("tener → tengas (irregular).", "tener → tengas (irregular).", "tener → tengas (irregular).") },
           { tipo: "vf", f: F.reja, alt: t("Dos perros miran por entre una reja", "Two dogs look out through a gate", "Dois cachorros olham por um portão"), p: "Estos perros esperan detrás de una reja.", k: 0, e: t("Sí: detrás de una reja.", "Yes: behind a gate.", "Sim: atrás de um portão.") },
           { tipo: "dialogo", l: [["A", "¿Vas a adoptar?"], ["B", "Sí, quiero ___ una gata criolla."]], o: ["que adopte", m("adopte"), m("adoptar")], k: 2, e: INF },
-          { tipo: "elige", p: "La fundación quiere que los adoptantes ___ responsables.", o: ["son", m("sean"), m("ser")], k: 1, e: t("ser → sean (irregular).", "ser → sean (irregular).", "ser → sean (irregular).") },
+          { tipo: "elige", p: "El veterinario quiere que las vacunas ___ al día.", o: [m("están"), m("estén"), m("estar")], k: 1, e: t("estar → estén.", "estar → estén.", "estar → estén.") },
           { tipo: "ordena", k: "Espero que me mandes fotos de Luna", x: ["mandas", "mandar"], p: t("Quieres ver cómo está la gata en su casa nueva.", "You want to see how the cat is doing in her new home.", "Você quer ver como a gata está na casa nova."), e: SUB },
           { tipo: "foto", p: "Es mejor que no lo dejes solo detrás de una malla.", f: [F.gatico, F.malla, F.perro], alt: [t("un gatico en una jaula", "a kitten in a cage", "um gatinho numa gaiola"), t("un perro detrás de una malla", "a dog behind a wire fence", "um cachorro atrás de uma tela"), t("un perro feliz con pañoleta", "a happy dog with a bandana", "um cachorro feliz com bandana")], k: 1, e: t("la malla: el perro está detrás.", "the wire fence: the dog is behind it.", "a tela: o cachorro está atrás.") }
         ]
@@ -71,13 +71,13 @@
         consigna: t("Corrige la frase. Escríbela bien.", "Fix the sentence. Write it correctly.", "Corrija a frase. Escreva certo."),
         items: [
           { p: "Te recomiendo que lo llevas al veterinario.", k: ["Te recomiendo que lo lleves al veterinario.", "Te recomiendo que lo lleves al veterinario"], e: SUB },
-          { p: "Ojalá que se adapta pronto.", k: ["Ojalá que se adapte pronto.", "Ojalá que se adapte pronto", "Ojala que se adapte pronto"], e: OJ },
-          { p: "Quiero que adopto un perro.", k: ["Quiero adoptar un perro.", "Quiero adoptar un perro"], e: INF },
+          { p: "Ojalá que se adapta pronto.", k: ["Ojalá que se adapte pronto.", "Ojalá que se adapte pronto"], e: OJ },
+          { p: "Quiero que adopto un perro.", k: ["Quiero adoptar un perro.", "Quiero que adoptes un perro.", "Quiero adoptar un perro"], e: INF },
           { p: "Es importante que tiene su placa.", k: ["Es importante que tenga su placa.", "Es importante que tenga su placa"], e: t("tener → tenga.", "tener → tenga.", "tener → tenga.") },
           { p: "Espero que es muy feliz.", k: ["Espero que sea muy feliz.", "Espero que sea muy feliz"], e: t("ser → sea.", "ser → sea.", "ser → sea.") },
           { p: "Mis papás quieren que yo paseo al perro.", k: ["Mis papás quieren que yo pasee al perro.", "Mis papás quieren que pasee al perro.", "Mis papás quieren que yo pasee al perro", "Mis papás quieren que pasee al perro"], e: SUB },
           { p: "Es mejor que le das menos comida.", k: ["Es mejor que le des menos comida.", "Es mejor que le des menos comida"], e: t("dar → des.", "dar → des.", "dar → des.") },
-          { p: "Necesito que vas conmigo a la fundación.", k: ["Necesito que vayas conmigo a la fundación.", "Necesito que vayas conmigo a la fundación", "Necesito que vayas conmigo a la fundacion"], e: t("ir → vayas (irregular).", "ir → vayas (irregular).", "ir → vayas (irregular).") }
+          { p: "Necesito que vas conmigo a la fundación.", k: ["Necesito que vayas conmigo a la fundación.", "Necesito que vayas conmigo a la fundación"], e: t("ir → vayas (irregular).", "ir → vayas (irregular).", "ir → vayas (irregular).") }
         ]
       }
     ],

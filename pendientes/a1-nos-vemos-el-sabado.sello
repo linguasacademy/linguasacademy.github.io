@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "a1-nos-vemos-el-sabado",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "m4WBl9w8mrb4e3ozsylvHydgRP40OUj06yc90lmfvEMYbqDwvieu1wlpiTuPFFm0z+6Q+2/xlXDYgpSKTIqMqneuP3h8Ajbkie/eE4hrJq05VOeI45FDCy8YzOtvYsjGJlNjeMJQ3Cy5B1nuwHY4EEPe+BN0Cp0+WtErrQfUs1wDcrzthppJ+oDPGAUUR5dda+cXpIe+qMPnkCZDI1SA0qnIntF/QesYW6/aWDyqLSCEsldTLg7HywKYHW7ZzBweZ5RGezg9mYbMIX2tYk2uB1KK9styh9eUbIHMOlV6mbWaeS0qG/UPuzM+6thsRqTcBLgE4i0hvZOCWkczKfd/wuJZn6vypJiN03KHWXQWOhRNKak9MdeH0ijvjAeMJWLonltANFoI6aDcQx7pfu59JxwHt/hNATz9nBwc7+Be/CWgsyINFOgL3BOfwm/xkKWkmeE5/2pP5S+ktzAnEXXgHjK8NM+M0uNTNYrNRmmKW2JqczhWgGA7MGbtC3XAaSJLE14z7GqZkAEj2X6Z5IZCVb/5f9MFOjfq2V2YXlsuKADnR4aiJz0NadqLkn7mzPckiHhBE4whFdWDj6MB4WM3Y+mA6tQCIa7UFnult6S/CphExxmUMMtEgwYBFWqWoWFpZhV2kodFNvldFCnBIwL6hzMc5Q2iRTVzilyiEEoAlcA=",
+ "bin_sha256": "50998935d4e95a1c0a11c0f92fe65e066457286ea3fb1c448d5b8d8892a3e49c"
+}

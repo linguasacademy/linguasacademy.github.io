@@ -64,7 +64,7 @@
           { tipo: "elige", p: "En «si quieres que te lo diga, espera», la respuesta sale por ___.", o: ["polisemia", m("calambur"), m("homonimia")], k: 1, e: SON },
           { tipo: "dialogo", l: [["A", "Titular: «Hallan a un hombre dormido en su casa». ¿La casa de quién?"], ["B", "No se sabe: el problema está en ___."]], o: ["«hallan»", m("«dormido»"), m("«su»")], k: 2, e: POS },
           { tipo: "elige", p: "«Nada» (de nadar) y «nada» (ninguna cosa) son ___.", o: ["homónimos", m("sinónimos"), m("antónimos")], k: 0, e: HOM },
-          { tipo: "ordena", k: "El ministro habló en el avión de la crisis", x: ["sobre", "desde"], p: t("La crisis no es del avión: el ministro iba en el avión cuando habló.", "The crisis is not the plane's: the minister was on the plane when he spoke.", "A crise não é do avião: o ministro estava no avião quando falou."), e: ORD },
+          { tipo: "ordena", k: ["En el avión el ministro habló de la crisis", "El ministro en el avión habló de la crisis"], x: ["desde", "con"], p: t("La crisis no es del avión: el ministro iba en el avión cuando habló.", "The crisis is not the plane's: the minister was on the plane when he spoke.", "A crise não é do avião: o ministro estava no avião quando falou."), e: ORD },
           { tipo: "elige", p: "Un titular ambiguo a propósito busca ___.", o: ["informar mejor", m("llamar la atención"), m("ahorrar palabras")], k: 1, e: REC }
         ]
       },
@@ -72,14 +72,14 @@
         tipo: "transforma",
         consigna: t("Reescribe la frase para que solo tenga una lectura. Empieza con las palabras que están entre paréntesis.", "Rewrite the sentence so that it has only one reading. Start with the words in brackets.", "Reescreva a frase para que tenha só uma leitura. Comece com as palavras entre parênteses."),
         items: [
-          { p: "Vi a tu prima saliendo del cine. (Cuando yo salía…)", k: ["Cuando yo salía del cine, vi a tu prima.", "Cuando yo salía del cine, vi a tu prima", "Cuando yo salía del cine vi a tu prima.", "Cuando yo salía del cine vi a tu prima", "Cuando yo salia del cine vi a tu prima", "Cuando yo salia del cine, vi a tu prima"], e: ORD },
-          { p: "Vendo cama para niño de madera. (Vendo cama de…)", k: ["Vendo cama de madera para niño.", "Vendo cama de madera para niño", "Vendo cama de madera para nino"], e: ORD },
-          { p: "Se alquila apartamento a estudiante con balcón. (Se alquila apartamento con…)", k: ["Se alquila apartamento con balcón a estudiante.", "Se alquila apartamento con balcón a estudiante", "Se alquila apartamento con balcon a estudiante", "Se alquila apartamento con balcón a un estudiante.", "Se alquila apartamento con balcón a un estudiante", "Se alquila apartamento con balcón para estudiante.", "Se alquila apartamento con balcón para estudiante"], e: ORD },
+          { p: "Vi a tu prima saliendo del cine. (Cuando yo salía…)", k: ["Cuando yo salía del cine, vi a tu prima.", "Cuando yo salía del cine, vi a tu prima", "Cuando yo salía del cine vi a tu prima.", "Cuando yo salía del cine vi a tu prima"], e: ORD },
+          { p: "Vendo cama para niño de madera. (Vendo cama de…)", k: ["Vendo cama de madera para niño.", "Vendo cama de madera para niño"], e: ORD },
+          { p: "Se alquila apartamento a estudiante con balcón. (Se alquila apartamento con…)", k: ["Se alquila apartamento con balcón a estudiante.", "Se alquila apartamento con balcón a estudiante", "Se alquila apartamento con balcón a un estudiante.", "Se alquila apartamento con balcón a un estudiante", "Se alquila apartamento con balcón para estudiante.", "Se alquila apartamento con balcón para estudiante"], e: ORD },
           { p: "Hablaron del partido en la oficina. (En la oficina…)", k: ["En la oficina, hablaron del partido.", "En la oficina, hablaron del partido", "En la oficina hablaron del partido.", "En la oficina hablaron del partido"], e: ORD },
-          { p: "Recibió a los invitados en pantuflas. (Estaba en pantuflas cuando…)", k: ["Estaba en pantuflas cuando recibió a los invitados.", "Estaba en pantuflas cuando recibió a los invitados", "Estaba en pantuflas cuando recibio a los invitados"], e: ORD },
+          { p: "Recibió a los invitados en pantuflas. (Estaba en pantuflas cuando…)", k: ["Estaba en pantuflas cuando recibió a los invitados.", "Estaba en pantuflas cuando recibió a los invitados"], e: ORD },
           { p: "Regalo gatos a familias sin vacunar. (Regalo gatos sin…)", k: ["Regalo gatos sin vacunar a familias.", "Regalo gatos sin vacunar a familias", "Regalo gatos sin vacunar a las familias.", "Regalo gatos sin vacunar a las familias"], e: ORD },
-          { p: "Ana quiere más a su perro que Luis. (Ana quiere a su perro más que a…)", k: ["Ana quiere a su perro más que a Luis.", "Ana quiere a su perro más que a Luis", "Ana quiere a su perro mas que a Luis"], e: ORD },
-          { p: "El banco está roto. (El banco del parque…)", k: ["El banco del parque está roto.", "El banco del parque está roto", "El banco del parque esta roto"], e: PAL }
+          { p: "Ana quiere más a su perro que Luis. (Ana quiere a su perro más que a…)", k: ["Ana quiere a su perro más que a Luis.", "Ana quiere a su perro más que a Luis"], e: ORD },
+          { p: "El banco está roto. (El banco del parque…)", k: ["El banco del parque está roto.", "El banco del parque está roto"], e: PAL }
         ]
       }
     ],
