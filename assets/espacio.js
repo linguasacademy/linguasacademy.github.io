@@ -428,12 +428,13 @@
     const { f, uid } = await yo();
     return (await leer(f, 'fichaNotas/' + uid + '/' + uidEst + '/prep')) || null;
   }
-  /* Tablero asignado (preparado) de cada estudiante del profe, para la lista: { <uidEst>: prep } */
+  /* Tablero asignado (preparado) de cada estudiante del profe, para la lista y el Inicio: { <uidEst>: prep }. Lleva además
+     notaProx, la nota para la próxima clase (apartado «proxima»): solo para mostrarla, no se escribe en prep. */
   async function preps() {
     const { f, uid } = await yo();
     const v = (await leer(f, 'fichaNotas/' + uid)) || {};
     const out = {};
-    for (const e in v) if (v[e] && v[e].prep && v[e].prep.tablero) out[e] = v[e].prep;
+    for (const e in v) if (v[e] && v[e].prep && v[e].prep.tablero) out[e] = Object.assign({}, v[e].prep, v[e].proxima ? { notaProx: v[e].proxima } : null);
     return out;
   }
   async function agregarObs(uidEst, texto) {

@@ -475,7 +475,9 @@
   const notaPrep = () => String((notasF().prep || {}).nota || '').trim();
   const NOTA_MAX = 1500;
   function textoCampo(c) {
-    const t = String(notasF()[c] || ''), p = c === 'proxima' ? notaPrep() : '';
+    return unirNota(String(notasF()[c] || ''), c === 'proxima' ? notaPrep() : '');
+  }
+  function unirNota(t, p) {
     if (!p || t.includes(p)) return t;
     const junta = t.trim() ? t.trim() + '\n' + p : p;
     return junta.length <= NOTA_MAX ? junta : t;
@@ -929,6 +931,7 @@
     try { localStorage.setItem(BORR_N(uid, campo), valor); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
     const escribir = () => E.guardarNotaCampo(uid, campo, valor, absorbe).then(() => {
       if (ficha && ficha.uid === uid) ficha.notas = Object.assign({}, ficha.notas, { [campo]: valor, mod: Date.now() });
+      if (campo === 'proxima' && S.preps && S.preps[uid]) S.preps = Object.assign({}, S.preps, { [uid]: Object.assign({}, S.preps[uid], { notaProx: valor }) });
       if (absorbe) prepM().sinNota(uid);
       try { localStorage.removeItem(BORR_N(uid, campo)); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
     });
@@ -1554,8 +1557,9 @@
         h('span', { text: (mismo ? '' : ' · ') + [ult.completo ? T('esp.av.completo') : act(ult), ult.t ? fecha(ult.t) : null].filter(Boolean).join(' · ') })].filter(Boolean));
     }
     if (prep && String(prep.actividad || '').trim()) fila('actividad', T('esp3.prep.actividad'), String(prep.actividad).trim());
-    if (prep && String(prep.nota || '').trim()) fila('nota', T('esp3.prep.nota'), String(prep.nota).trim());
-    const revisar = prep && (propio || prep.actividad || prep.nota) && prep.t && prep.actualizada && prep.actualizada <= prep.t;
+    const nota = prep ? unirNota(String(prep.notaProx || ''), String(prep.nota || '').trim()).trim() : '';
+    if (nota) fila('nota', T('esp3.prep.nota'), nota);
+    const revisar = prep && (propio || prep.actividad) && prep.t && prep.actualizada && prep.actualizada <= prep.t;
     /* los errores de la última tarea que entregó, tal como los escribió */
     const hecha = tareasDe(uid).filter(x => x.entregada).sort((x, y) => (y.fecha || 0) - (x.fecha || 0))[0];
     const errs = hecha ? (hecha.errores || []).filter(e => e && e.escrito && e.correcto).slice(0, 3) : [];

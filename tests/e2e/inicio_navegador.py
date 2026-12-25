@@ -109,14 +109,14 @@ def profe(b, base):
           "e3": {"b1-la-entrevista": avance("La entrevista", 6, 4)},
           "e5": {"b1-asi-se-prepara": avance("Así se prepara", 15, 9)},
           "e7": {"b2-la-resena": avance("La reseña", 40, 4)}}
-    notas = {"e3": {"prep": {"tablero": "b1-ojala-que-se-adapte", "nota": "Retomar «me gustaría»", "t": AHORA - DIA}}}
+    notas = {"e3": {"proxima": "Llevar el audio", "prep": {"tablero": "b1-ojala-que-se-adapte", "nota": "Retomar «me gustaría»", "t": AHORA - DIA}}}
     sembrar(base, al, ts, av, notas)
     ctx, page = abrir(b, base, PROFE, "/panel.html#inicio")
     d = page.locator("[data-ini-destacado]")
     expect(d).to_have_attribute("data-ini-destacado", "e3")   # la clase preparada va primero
     expect(d.locator("[data-ini-clase]")).to_have_attribute("href", "b1-ojala-que-se-adapte.html?con=e3")
     expect(d.locator("[data-ini-clase]")).to_have_text("Comenzar la clase")
-    expect(d.locator("[data-ini-nota]")).to_have_text("Retomar «me gustaría»")
+    expect(d.locator("[data-ini-nota]")).to_have_text("Llevar el audio Retomar «me gustaría»")   # una sola nota: la de la próxima clase y la antigua de la preparación
     expect(d.locator("[data-ini-errores] li")).to_have_count(2)
     expect(d.locator("[data-ini-otro] a")).to_have_attribute("href", "b1-la-entrevista.html?con=e3")
     ok("Profe: la clase preparada, con su nota, los errores de la última tarea y el tablero que quedó sin terminar")

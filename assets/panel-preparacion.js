@@ -44,8 +44,9 @@
   const revisarPrep = p => !!(p && p.t && p.actualizada && p.actualizada <= p.t);
   /* guarda en memoria lo que el servidor ya confirmó, para que la ficha, la lista y el Inicio lo muestren igual */
   function ponerPrep(uid, prep) {
+    const n = V.ficha && V.ficha.uid === uid && V.ficha.notas ? V.ficha.notas.proxima : ((S.preps || {})[uid] || {}).notaProx;
     S.preps = Object.assign({}, S.preps);
-    if (prep) S.preps[uid] = prep; else delete S.preps[uid];
+    if (prep) S.preps[uid] = Object.assign({}, prep, { notaProx: n || '' }); else delete S.preps[uid];
     S.prepsOk = true;
     if (V.ficha && V.ficha.uid === uid) V.ficha.notas = Object.assign({}, V.ficha.notas, { prep: prep || null });
     if (V.yoUid) guardarCache(V.yoUid);
