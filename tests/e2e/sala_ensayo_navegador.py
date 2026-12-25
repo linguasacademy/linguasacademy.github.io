@@ -23,6 +23,7 @@ Auditoría de acceso y clases en vivo (21-dic):
  14. (6.1) el profe pierde la conexión mientras el estudiante hace 25 acciones → al volver llegan las 25.
  15. (6.2) el estudiante se queda sin conexión mientras el profe hace 25 cambios → al volver se pone al día
      sin perder lo que él escribió entretanto.
+Clase en vivo (25-dic): 16 a 23, descritas en su sitio.
 Sale con 0 si todo pasa; 77 si falta Playwright.
 """
 from __future__ import annotations
@@ -422,6 +423,28 @@ def main():
             est.wait_for_function("() => !document.querySelector('.vivoSel')")
             hechas.append("18 lo que el profe señala llega al mismo texto aunque un aparato tenga la capa de fondo")
 
+            # 23. (25-dic) un clic del profe sobre una palabra o una foto pone un punto un momento en el mismo lugar de la otra
+            # pantalla, aunque mida distinto; en un botón o en un hueco vacío no hay punto, y el del estudiante no viaja
+            centro = """([sel, i, fx, fy]) => { const e = document.querySelector(sel); let b = e.getBoundingClientRect();
+                if (i != null) { const r = document.createRange(); r.setStart(e.firstChild, i); r.setEnd(e.firstChild, i + 1); b = r.getBoundingClientRect(); }
+                return [b.left + b.width * fx, b.top + b.height * fy]; }"""
+            punto = """() => { const d = document.querySelector('.vivoPunto'); if (!d) return null; const b = d.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }"""
+            for pg in (profe, est):   # la foto de ensayo es un cuadrado de 1 px: sin recorte, el lugar es la misma fracción de la caja
+                pg.evaluate("() => { document.querySelector('#pz img:not(.pz-fondo)').style.objectFit = 'fill'; }")
+            for lugar in (["#pz img:not(.pz-fondo)", None, 0.2, 0.8], [".doble.activa .t", 5, 0.5, 0.5]):
+                profe.mouse.click(*profe.evaluate(centro, lugar))
+                est.wait_for_function(punto)
+                est.wait_for_timeout(300)   # termina la entrada del punto
+                a, b = est.evaluate(punto), est.evaluate(centro, lugar)
+                assert abs(a[0] - b[0]) < 3 and abs(a[1] - b[1]) < 3, f"el punto no cae donde el profe hizo clic: {lugar} {a} {b}"
+                assert profe.evaluate(punto), "el profe también ve su punto"
+                est.wait_for_function("() => !document.querySelector('.vivoPunto')", timeout=5000)   # se quita solo
+            est.mouse.click(*est.evaluate(centro, [".doble.activa .t", 5, 0.5, 0.5]))
+            profe.locator("#m1").click()
+            profe.wait_for_timeout(600)
+            assert not profe.evaluate(punto) and not est.evaluate(punto), "ni el clic del estudiante ni un botón ponen punto"
+            hechas.append("23 el clic del profe pone un punto en la misma palabra o el mismo lugar de la foto")
+
             # 19. (25-dic) los avisos de la sala que lee el estudiante siguen la lengua del tablero (la que conduce el
             # profe), no solo la de su navegador: el indicador de conexión y la pantalla de cierre
             profe.locator("#lenguas [data-l=en]").click()
@@ -455,7 +478,7 @@ def main():
         proc.terminate()
         for h in hechas:
             print("[OK]", h)
-    print(f"OK: sala_ensayo_navegador [{NAV}] ({len(hechas)} de 22 pruebas: sección 8, auditoría de acceso 3.1 y 6 y auditoría de la clase en vivo del 25-dic)")
+    print(f"OK: sala_ensayo_navegador [{NAV}] ({len(hechas)} de 23 pruebas: sección 8, auditoría de acceso 3.1 y 6 y auditoría de la clase en vivo del 25-dic)")
 
 
 if __name__ == "__main__":

@@ -1032,12 +1032,15 @@
     }, true);
   }
 
-  /* ---------- señalar en vivo: no se ve el puntero de nadie ----------
+  /* ---------- señalar en vivo: no se ve el puntero de nadie, solo lo que el profe señala ----------
      El PROFE selecciona con el ratón (arrastrando, doble clic en una palabra o triple clic en una
      línea) y el estudiante ve exactamente la misma selección, con el mismo color, en su pantalla.
      La selección viaja en la presencia de la sala como inicio y fin (ruta de nodos + posición)
      dentro de la lámina o de la ventana emergente, así coincide aunque las pantallas midan distinto.
-     Se borra cuando el profe hace clic en otro sitio o cambia de pestaña o de sección. */
+     Se borra cuando el profe hace clic en otro sitio o cambia de pestaña o de sección.
+     Y con un CLIC sobre una palabra o una foto (25-dic-2026), un punto azul aparece un momento ahí, en las dos
+     pantallas. Va atado a la letra o al lugar de la foto, no a la posición en la página: el texto se reacomoda en
+     cada pantalla. Los botones, los campos y lo que solo ve el profe no llevan punto. */
   function punteros() {
     if (!SALA || typeof window.addEventListener !== 'function') return;
     const raiz = r => r === 'V' ? document.getElementById('popC') : (document.getElementById('lamina') || document.querySelector('.lamina') || document.getElementById('escena') || document.querySelector('main'));
@@ -1046,7 +1049,10 @@
     const st = document.createElement('style');
     st.id = 'vivoPunteroStyle';
     st.textContent = '::selection{' + COLOR + '}' + (conHL ? '::highlight(vivo-profe){' + COLOR + '}' : '') +
-      '.vivoSel{position:fixed;z-index:40;pointer-events:none;background:#7EBFE9;mix-blend-mode:multiply}';
+      '.vivoSel{position:fixed;z-index:40;pointer-events:none;background:#7EBFE9;mix-blend-mode:multiply}' +
+      '.vivoPunto{position:fixed;z-index:41;pointer-events:none;width:32px;height:32px;margin:-16px 0 0 -16px;box-sizing:border-box;border-radius:50%;border:2px solid #1565b0;background:rgba(21,101,176,.38);box-shadow:0 0 0 2px #fff;animation:vivoPunto .22s ease-out}' +
+      '.vivoPunto.foto{border:5px solid #fff;background:#1565b0;box-shadow:0 0 0 4px #1565b0,0 2px 10px 4px rgba(0,0,0,.45)}' +
+      '@keyframes vivoPunto{from{opacity:0;transform:scale(1.8)}}@media (prefers-reduced-motion:reduce){.vivoPunto{animation:none}}';
     (document.head || document.documentElement).appendChild(st);
     const capa = document.createElement('div');
     capa.setAttribute('aria-hidden', 'true');
@@ -1071,6 +1077,78 @@
       const lim = n => n.nodeType === 3 ? n.length : n.childNodes.length;
       try { const rg = document.createRange(); rg.setStart(na, Math.min(o.a[1], lim(na))); rg.setEnd(nb, Math.min(o.b[1], lim(nb))); return rg; } catch (e) { return null; }
     }
+    /* ----- el punto del clic ----- */
+    const NO_PUNTO = 'a,button,input,textarea,select,label,summary,video,audio,[role=button],[contenteditable],.solo-profe,.av-host';
+    /* la foto entera dentro de su caja: con object-fit cada pantalla puede recortarla distinto */
+    function cajaFoto(im) {
+      const c = im.getBoundingClientRect(), nw = im.naturalWidth, nh = im.naturalHeight, cs = getComputedStyle(im);
+      let w = c.width, h = c.height;
+      if (nw && nh && /cover|contain/.test(cs.objectFit)) { const k = Math[cs.objectFit === 'cover' ? 'max' : 'min'](c.width / nw, c.height / nh); w = nw * k; h = nh * k; }
+      const pos = cs.objectPosition.split(' '), en = (v, libre) => /%$/.test(v || '50%') ? libre * parseFloat(v || '50%') / 100 : parseFloat(v);
+      return { c, x: c.left + en(pos[0], c.width - w), y: c.top + en(pos[1], c.height - h), w, h };
+    }
+    const raizDe = el => el.closest('#popC') ? 'V' : 'L';
+    function letraEn(x, y) {
+      let n, i;
+      if (document.caretPositionFromPoint) { const c = document.caretPositionFromPoint(x, y); n = c && c.offsetNode; i = c && c.offset; }
+      else if (document.caretRangeFromPoint) { const c = document.caretRangeFromPoint(x, y); n = c && c.startContainer; i = c && c.startOffset; }
+      if (!n || n.nodeType !== 3) return null;
+      for (const k of [i, i - 1]) {   /* el cursor cae entre dos letras: vale la que está debajo del clic */
+        if (k < 0 || k >= n.length || !n.data[k].trim()) continue;
+        const b = cajaLetra(n, k);
+        if (b && x >= b.left - 2 && x <= b.right + 2 && y >= b.top && y <= b.bottom) return { n, k };
+      }
+      return null;
+    }
+    function cajaLetra(n, k) { const g = document.createRange(); g.setStart(n, k); g.setEnd(n, k + 1); return [...g.getClientRects()].find(b => b.width > 0 && b.height > 0) || null; }
+    function puntoEn(x, y) {
+      const pila = document.elementsFromPoint(x, y), arriba = pila[0];
+      if (!arriba || arriba.closest(NO_PUNTO)) return null;
+      const r = raizDe(arriba), root = raiz(r); if (!root || !root.contains(arriba)) return null;
+      const l = letraEn(x, y);
+      if (l && arriba.contains(l.n)) { const a = ruta(l.n, root); return a && { r, a, i: l.k, c: l.n.data[l.k] }; }
+      for (const el of pila) {
+        if (!root.contains(el)) break;
+        if (el.tagName === 'IMG' && !el.classList.contains('pz-fondo')) {
+          const f = cajaFoto(el), a = ruta(el, root); if (!a || !f.w || !f.h) return null;
+          return { r, a, f: [+((x - f.x) / f.w).toFixed(4), +((y - f.y) / f.h).toFixed(4)] };
+        }
+        if (el.tagName !== 'IMG' && !/^(transparent|rgba\(.*, 0\))$/.test(getComputedStyle(el).backgroundColor)) break;   /* una caja que tapa la foto */
+      }
+      return null;
+    }
+    /* dónde queda en ESTA pantalla; null si aquí no se ve o no es lo mismo */
+    function lugar(o) {
+      const root = raiz(o.r), n = root && nodo(o.a, root); if (!n) return null;
+      let x, y;
+      if (Array.isArray(o.f)) {
+        if (n.tagName !== 'IMG') return null;
+        const f = cajaFoto(n); x = f.x + o.f[0] * f.w; y = f.y + o.f[1] * f.h;
+        if (!f.c.width || x < f.c.left || x > f.c.right || y < f.c.top || y > f.c.bottom) return null;
+      } else {
+        if (n.nodeType !== 3 || n.data[o.i] !== o.c) return null;
+        const b = cajaLetra(n, o.i); if (!b) return null;
+        x = b.left + b.width / 2; y = b.top + b.height / 2;
+      }
+      const m = n.nodeType === 1 ? n : n.parentElement;
+      return getComputedStyle(m).visibility === 'hidden' ? null : { x, y };
+    }
+    let puntoEl = null, tPunto = null;
+    function quitaPunto() { clearTimeout(tPunto); if (puntoEl) puntoEl.remove(); puntoEl = null; }
+    function ponPunto(o) {
+      quitaPunto();
+      if (!lugar(o)) return;
+      /* sobre la letra, transparente para que se lea; sobre la foto, lleno para que se vea */
+      const d = puntoEl = document.createElement('div'); d.className = 'vivoPunto' + (o.f ? ' foto' : ''); d.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(d);
+      const sigue = () => {   /* si la página se mueve o cambia mientras se ve, el punto va con su palabra o se quita */
+        if (puntoEl !== d) return;
+        const l = CERRADA ? null : lugar(o); if (!l) { quitaPunto(); return; }
+        d.style.left = l.x + 'px'; d.style.top = l.y + 'px'; requestAnimationFrame(sigue);
+      };
+      sigue(); tPunto = setTimeout(quitaPunto, 2500);
+    }
+
     let actual = null;
     function pintar() {
       if (conHL) CSS.highlights.delete('vivo-profe');
@@ -1107,6 +1185,19 @@
         tEnvio = setTimeout(() => room.presence({ sena: o || null }).catch(() => {}), 80);
       };
       document.addEventListener('selectionchange', () => { if (soyProfe && !CERRADA) manda(codifica(document.getSelection())); });
+      if (typeof room.emit === 'function') {
+        /* e.detail es 0 cuando el clic viene del teclado o de un script: ahí no hay un lugar señalado */
+        document.addEventListener('click', e => {
+          if (!soyProfe || CERRADA || !e.isTrusted || !e.detail) return;
+          const s = document.getSelection(); if (s && !s.isCollapsed) { quitaPunto(); return; }   /* arrastró o hizo doble clic: ya se ve la selección */
+          const o = puntoEn(e.clientX, e.clientY); if (!o) return;
+          ponPunto(o); room.emit('punto', o).catch(() => {});
+        });
+        room.on('punto', m => {
+          const o = m && m.data; if (soyProfe || !m || m.peer !== 'P' || !o || !o.a) return;
+          ponPunto(Object.assign({}, o, { a: Object.values(o.a), f: o.f ? Object.values(o.f) : null }));
+        });
+      }
       /* al cambiar de pestaña o de sección la lámina se vuelve a dibujar: la selección se borra */
       const obs = new MutationObserver(() => { if (soyProfe) manda(null); else pintar(); });
       const vigila = () => { const l = raiz('L'); if (l) obs.observe(l, { childList: true }); };
