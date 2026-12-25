@@ -36,16 +36,22 @@ def portada(browser, base):
     for viejo in ["Explorar clases", "Ver todas las clases", "Probar esta clase", "Elige tu clase"]:
         assert viejo not in texto, f"portada: queda «{viejo}»"
     assert "Probar una clase gratis" in texto
-    for lado in ["profe", "est"]:
-        n = page.locator(f".lado li:has([data-i18n^='p.dos.{lado}.'])").count()
-        assert n == 3, f"dos experiencias, {lado}: {n} puntos"
+    # Portada del 25-dic: cada pestaña de «Un tablero por dentro» enseña su propia página
+    tabs = page.locator("[data-dentro] [role=tab]")
+    assert tabs.count() == 6, f"un tablero por dentro: {tabs.count()} pestañas"
+    for i in range(6):
+        tabs.nth(i).click()
+        expect(page.locator("[data-dentro] [role=tabpanel]:visible")).to_have_count(1)
+        expect(page.locator(f"#dp-{i + 1}")).to_be_visible()
+    expect(page.locator("#niveles .niv")).to_have_count(6)
+    page.evaluate("scrollTo(0, 0)")
     top = page.evaluate("document.querySelector('.vista').getBoundingClientRect().top")
     assert top < 800 - 120, f"la vista del tablero empieza en {top}px a 360×800"
     alto = page.evaluate("document.querySelector('.puertas .btn--primary').getBoundingClientRect().height")
     assert alto >= 48, f"botón principal de {alto}px"
     faq = page.evaluate("document.body.textContent")
     assert "desde el computador o el celular" not in faq
-    assert "recomendamos utilizar un computador o una tablet" in faq
+    assert "un computador o una tablet" in faq
     # 2.5 (Arley eligió mailto): el correo del pie abre el programa de correo y la dirección se ve para copiarla
     a = page.locator(".pie__correo a")
     assert (a.get_attribute("href") or "").startswith("mailto:"), a.get_attribute("href")
