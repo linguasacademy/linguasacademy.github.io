@@ -13,6 +13,7 @@ on:
     paths:
       - 'database.rules.json'
       - 'herramientas/respaldo.py'
+      - 'herramientas/caducar_audios.py'
       - 'herramientas/ensayo_recuperacion.py'
       - 'tests/respaldo/**'
       - '.github/workflows/respaldo.yml'
@@ -31,6 +32,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 7 * * *'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      ok: ${{ steps.listo.outputs.ok }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -73,6 +76,24 @@ jobs:
           gh api repos/${{ github.repository }}/issues -f title="ALERTA: posible borrado masivo en Firebase ($(date -u +%F))" \
             -f body="$(printf 'La copia diaria detectó una caída grande de datos frente a la anterior.\n\n```\n%s\n```\n\nNo borres nada. Sigue docs/seguridad/recuperacion.md (sección «Borrado masivo»). La copia anterior al borrado está en el bucket y no se puede eliminar durante el periodo de retención.' "$(cat vigilar.txt)")"
           exit 1
+
+  # Las grabaciones de tareas se borran a los 90 días (decisión de Arley, 25-dic-2026). Solo si la copia de hoy
+  # terminó bien y sin alerta: si «copia» falla, este trabajo no corre.
+  caducar:
+    needs: copia
+    if: needs.copia.outputs.ok == 'si'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install --quiet cryptography
+      - name: Borrar grabaciones de más de 90 días
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+        run: python3 herramientas/caducar_audios.py
 
   simulacro:
     if: github.event_name != 'schedule' || github.event.schedule == '41 8 * * 1'
