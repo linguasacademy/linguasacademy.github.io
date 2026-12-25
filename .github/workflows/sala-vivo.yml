@@ -12,6 +12,8 @@ on:
       - 'database.rules.json'
       - 'tests/e2e/sala_vivo_navegador.py'
       - 'assets/libro.js'
+      - 'assets/libro.css'
+      - 'tests/e2e/misma_lamina_navegador.py'
       - 'tests/e2e/sala_ensayo_navegador.py'
       - 'tests/e2e/helpers/**'
       - '.github/workflows/sala-vivo.yml'
@@ -47,3 +49,6 @@ jobs:
       # Auditoría de acceso y clases en vivo (3.1, 3.2, 6): el motor real de los tableros, también en Firefox y WebKit
       - name: Sala de ensayo (motor de los tableros) en ${{ matrix.navegador }}
         run: python3 tests/e2e/sala_ensayo_navegador.py ${{ matrix.navegador }}
+      # 25-dic: la página del tablero sale igual en Mac, PC y tablet, también en Firefox y WebKit
+      - name: La misma página en toda pantalla en ${{ matrix.navegador }}
+        run: python3 tests/e2e/misma_lamina_navegador.py ${{ matrix.navegador }}

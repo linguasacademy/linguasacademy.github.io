@@ -443,7 +443,7 @@ def main():
             hechas.append("18 lo que el profe señala llega al mismo texto aunque un aparato tenga la capa de fondo")
 
             # 23. (25-dic) un clic del profe sobre una palabra o una foto pone un punto un momento en el mismo lugar de la otra
-            # pantalla, aunque mida distinto; en un botón o en un hueco vacío no hay punto, y el del estudiante no viaja
+            # pantalla, aunque mida distinto; también en botones, campos y espacios vacíos; el del estudiante no viaja
             centro = """([sel, i, fx, fy]) => { const e = document.querySelector(sel); let b = e.getBoundingClientRect();
                 if (i != null) { const r = document.createRange(); r.setStart(e.firstChild, i); r.setEnd(e.firstChild, i + 1); b = r.getBoundingClientRect(); }
                 return [b.left + b.width * fx, b.top + b.height * fy]; }"""
@@ -466,10 +466,39 @@ def main():
             profe.evaluate("() => { document.querySelector('#velo-ensayo').remove(); document.querySelector('#pz').style.background = ''; }")
             est.wait_for_function("() => !document.querySelector('.vivoPunto')", timeout=5000)
             est.mouse.click(*est.evaluate(centro, [".doble.activa .t", 5, 0.5, 0.5]))
-            profe.locator("#m1").click()
             profe.wait_for_timeout(600)
-            assert not profe.evaluate(punto) and not est.evaluate(punto), "ni el clic del estudiante ni un botón ponen punto"
-            hechas.append("23 el clic del profe pone un punto en la misma palabra o el mismo lugar de la foto")
+            assert not profe.evaluate(punto) and not est.evaluate(punto), "el clic del estudiante no pone punto"
+            # también en un botón (que sigue funcionando), en un espacio vacío y en un campo para escribir
+            def en_los_dos(lugar, margen):
+                profe.mouse.click(*profe.evaluate(centro, lugar))
+                est.wait_for_function(punto)
+                est.wait_for_timeout(300)
+                a, b = est.evaluate(punto), est.evaluate(centro, lugar)
+                assert abs(a[0] - b[0]) < margen and abs(a[1] - b[1]) < margen, f"el punto no cae en el mismo lugar: {lugar} {a} {b}"
+                est.wait_for_function("() => !document.querySelector('.vivoPunto')", timeout=5000)
+            antes = profe.locator("#o3").get_attribute("class")
+            en_los_dos(["#o3", 1, 0.5, 0.5], 3)
+            assert profe.locator("#o3").get_attribute("class") != antes, "el botón señalado también se pulsa"
+            expect(est.locator("#o3")).to_have_class(profe.locator("#o3").get_attribute("class"))
+            b = profe.evaluate("""() => { const d = document.querySelector('.doble.activa').getBoundingClientRect();
+                for (let y = d.top + 6; y < d.bottom - 4; y += 6) for (let x = d.left + 6; x < d.right - 4; x += 6)
+                    if (document.elementsFromPoint(x, y).every(e => !e.closest('button,img,.t,.rot,#vivoChip,.flecha')) && document.elementFromPoint(x, y).closest('.doble')) return [x, y]; }""")
+            assert b, "la página de ensayo no tiene ningún espacio vacío"
+            profe.mouse.click(*b)
+            est.wait_for_function(punto)
+            est.wait_for_function("() => !document.querySelector('.vivoPunto')", timeout=5000)
+            profe.locator("#sig").click()
+            expect(cuenta(est)).to_have_text("2 / 3")
+            en_los_dos(["#ta", None, 0.7, 0.5], 3)
+            # lo que solo ve el profe no se señala
+            profe.evaluate("() => { const g = document.createElement('p'); g.className = 'solo-profe'; g.id = 'guion'; g.textContent = 'guion del profe'; document.querySelector('.doble.activa .ej').prepend(g); }")
+            profe.mouse.click(*profe.evaluate(centro, ["#guion", 2, 0.5, 0.5]))
+            profe.wait_for_timeout(600)
+            assert not profe.evaluate(punto) and not est.evaluate(punto), "en el guion del profe no hay punto"
+            profe.evaluate("() => document.querySelector('#guion').remove()")
+            profe.locator("#ant").click()
+            expect(cuenta(est)).to_have_text("1 / 3")
+            hechas.append("23 el clic del profe pone un punto en el mismo lugar: palabra, foto, botón, campo o espacio vacío")
 
             # 24. (25-dic) al subrayar varias frases solo se pinta el texto subrayado, no las cajas que abarca (antes el estudiante
             # veía pintadas palabras que el profe no había tocado); sigue al texto si la página se reacomoda o cambia de
