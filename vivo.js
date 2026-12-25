@@ -1146,6 +1146,8 @@
       const c = el.getBoundingClientRect(), a = ruta(el, root); if (!a || !c.width || !c.height) return null;
       return { a, t: el.tagName, f: [+((x - c.left) / c.width).toFixed(4), +((y - c.top) / c.height).toFixed(4)] };
     }
+    /* cada pantalla muestra la página a su escala (libro.js, escalar): las distancias viajan sin ella */
+    const escala = () => (window.LA_ESC && window.LA_ESC.s) || 1;
     /* un espacio vacío no es de nadie y cada pantalla lo reparte distinto: se ata a la letra más cercana y a cuánto quedó de ella */
     function cercano(x, y, r, root) {
       const lejos = b => Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom));
@@ -1159,7 +1161,7 @@
       let k = -1, q = null; d = Infinity;
       for (let i = 0; i < m.length; i++) { const b = m.data[i].trim() && cajaLetra(m, i); if (b && lejos(b) < d) { d = lejos(b); k = i; q = b; } }
       const a = q && ruta(m, root); if (!a) return null;
-      return { r, a, i: k, c: m.data[k], d: [Math.round(x - q.left - q.width / 2), Math.round(y - q.top - q.height / 2)] };
+      return { r, a, i: k, c: m.data[k], d: [Math.round((x - q.left - q.width / 2) / escala()), Math.round((y - q.top - q.height / 2) / escala())] };
     }
     /* dónde queda en ESTA pantalla; null si aquí no se ve o no es lo mismo */
     function lugar(o) {
@@ -1179,7 +1181,7 @@
         const b = n.nodeType === 3 && n.data[o.i] === o.c && visible(n.parentElement) && cajaLetra(n, o.i); if (!b) return enCaja();
         x = b.left + b.width / 2; y = b.top + b.height / 2;
         if (o.d) {   /* junto a esa letra; si aquí ese hueco no existe (hay otra palabra o se sale), en la letra misma */
-          const vx = x + o.d[0], vy = y + o.d[1], m = root.getBoundingClientRect();
+          const vx = x + o.d[0] * escala(), vy = y + o.d[1] * escala(), m = root.getBoundingClientRect();
           if (vx > m.left && vx < m.right && vy > m.top && vy < m.bottom && !letraEn(vx, vy) && !document.elementsFromPoint(vx, vy).some(e => root.contains(e) && e.closest(MANDO))) { x = vx; y = vy; }
         }
       }

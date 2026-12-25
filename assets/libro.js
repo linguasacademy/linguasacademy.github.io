@@ -69,7 +69,7 @@
     ESC.s = ESC.fija ? s : 1;
     ESC.w = ESC.fija ? LAM_W : Math.min(vw, APILA);
     ESC.h = ESC.fija ? LAM_H : vh;
-    h.classList.toggle('lamina', ESC.fija);
+    h.classList.toggle('a-escala', ESC.fija);   /* no «lamina»: vivo.js busca .lamina en los tableros antiguos */
     if (ESC.fija) {
       const v = { '--esc': s, '--lam-w': ESC.w + 'px', '--lam-h': ESC.h + 'px', '--lam-x': (vw - ESC.w * s) / 2 + 'px', '--lam-y': (vh - ESC.h * s) / 2 + 'px' };
       Object.keys(v).forEach(function (k) { h.style.setProperty(k, v[k]); });

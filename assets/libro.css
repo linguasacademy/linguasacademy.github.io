@@ -260,14 +260,14 @@ body{background:#F2F7FC}
 /* El mismo tablero en toda pantalla (Arley, 25-dic-2026): la página se arma a 1280 × 585, como en el computador del profe,
    y se escala entera (libro.js, escalar()). La barra blanca y el fondo llegan a los bordes de la ventana. */
 :root{--lamina:1}
-html.lamina,html.lamina body{height:100%;overflow:hidden}
-html.lamina #barra,html.lamina #mesa{position:absolute;left:var(--lam-x);width:var(--lam-w);transform:scale(var(--esc));transform-origin:0 0}
-html.lamina #barra{top:0;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax -1px)}
-html.lamina #mesa{top:calc(var(--lam-y) + 44px*var(--esc));height:calc(var(--lam-h) - 44px)}
-html.lamina #vent{transform:scale(var(--esc))}
+html.a-escala,html.a-escala body{height:100%;overflow:hidden}
+html.a-escala #barra,html.a-escala #mesa{position:absolute;left:var(--lam-x);width:var(--lam-w);transform:scale(var(--esc));transform-origin:0 0}
+html.a-escala #barra{top:0;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax -1px)}
+html.a-escala #mesa{top:calc(var(--lam-y) + 44px*var(--esc));height:calc(var(--lam-h) - 44px)}
+html.a-escala #vent{transform:scale(var(--esc))}
 @media (pointer:coarse){
- html.lamina .pto::after,html.lamina .mas::after,html.lamina .menos::after{width:calc(44px/min(1,var(--esc)));height:calc(44px/min(1,var(--esc)))}
- html.lamina .op::after,html.lamina .tile::after,html.lamina .marca-si::after,html.lamina .comp::after{width:max(100%,calc(44px/min(1,var(--esc))))}
+ html.a-escala .pto::after,html.a-escala .mas::after,html.a-escala .menos::after{width:calc(44px/min(1,var(--esc)));height:calc(44px/min(1,var(--esc)))}
+ html.a-escala .op::after,html.a-escala .tile::after,html.a-escala .marca-si::after,html.a-escala .comp::after{width:max(100%,calc(44px/min(1,var(--esc))))}
 }
 /* Páginas una debajo de otra: el título, el globo y el recuadro de la lectura van en fila sobre la foto. Antes iban anclados a los
    bordes y, con la hoja angosta, el recuadro tapaba el título. */
