@@ -140,10 +140,10 @@
   }
 
   /* Borrado completo de una tarea (auditoría P0-02): la tarea con sus entregas y comentarios,
-     sus grabaciones (audios/<cod>, ruta aparte) y los índices del profe y del estudiante.
+     sus grabaciones (audios/<cod> y, de «Escúchate», audios2/<cod>; rutas aparte) y los índices del profe y del estudiante.
      Devuelve las rutas para un único update() atómico. */
   function rutasBorrado(t, uidProfe) {
-    const r = { ['tareas/' + t.cod]: null, ['audios/' + t.cod]: null, ['tareasPorProfe/' + uidProfe + '/' + t.cod]: null };
+    const r = { ['tareas/' + t.cod]: null, ['audios/' + t.cod]: null, ['audios2/' + t.cod]: null, ['tareasPorProfe/' + uidProfe + '/' + t.cod]: null };
     if (t.para) { r['tareasDe/' + t.para + '/' + t.cod] = null; r['tareasPara/' + uidProfe + '/' + t.para + '/' + t.cod] = null; }
     return r;
   }
