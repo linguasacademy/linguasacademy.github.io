@@ -1035,20 +1035,21 @@
   /* ---------- señalar en vivo: no se ve el puntero de nadie, solo lo que el profe señala ----------
      El PROFE selecciona con el ratón (arrastrando, doble clic en una palabra o triple clic en una
      línea) y el estudiante ve exactamente la misma selección, con el mismo color, en su pantalla.
-     La selección viaja en la presencia de la sala como inicio y fin (ruta de nodos + posición)
-     dentro de la lámina o de la ventana emergente, así coincide aunque las pantallas midan distinto.
+     La selección viaja en la presencia de la sala como su primera y su última letra (ruta de nodos + posición)
+     dentro de la lámina o de la ventana emergente, así coincide aunque las pantallas midan distinto. Se pinta
+     texto por texto: pedir los recuadros de la selección entera devolvía también los de las cajas que abarca, y al
+     subrayar varias frases el estudiante veía pintadas palabras que el profe no había tocado (25-dic-2026).
      Se borra cuando el profe hace clic en otro sitio o cambia de pestaña o de sección.
-     Y con un CLIC sobre una palabra o una foto (25-dic-2026), un punto azul aparece un momento ahí, en las dos
+     Y con un CLIC en cualquier parte del tablero (25-dic-2026), un punto azul aparece un momento ahí, en las dos
      pantallas. Va atado a la letra o al lugar de la foto, no a la posición en la página: el texto se reacomoda en
      cada pantalla. Los botones, los campos y lo que solo ve el profe no llevan punto. */
   function punteros() {
     if (!SALA || typeof window.addEventListener !== 'function') return;
     const raiz = r => r === 'V' ? document.getElementById('popC') : (document.getElementById('lamina') || document.querySelector('.lamina') || document.getElementById('escena') || document.querySelector('main'));
     const COLOR = 'background-color:#7EBFE9;color:#1E3F2F';
-    const conHL = !!(window.CSS && CSS.highlights && window.Highlight);
     const st = document.createElement('style');
     st.id = 'vivoPunteroStyle';
-    st.textContent = '::selection{' + COLOR + '}' + (conHL ? '::highlight(vivo-profe){' + COLOR + '}' : '') +
+    st.textContent = '::selection{' + COLOR + '}' +
       '.vivoSel{position:fixed;z-index:40;pointer-events:none;background:#7EBFE9;mix-blend-mode:multiply}' +
       '.vivoPunto{position:fixed;z-index:41;pointer-events:none;width:32px;height:32px;margin:-16px 0 0 -16px;box-sizing:border-box;border-radius:50%;border:2px solid #1565b0;background:rgba(21,101,176,.38);box-shadow:0 0 0 2px #fff;animation:vivoPunto .22s ease-out}' +
       '.vivoPunto.foto{border:5px solid #fff;background:#1565b0;box-shadow:0 0 0 4px #1565b0,0 2px 10px 4px rgba(0,0,0,.45)}' +
@@ -1062,23 +1063,42 @@
     const hijos = pa => [...pa.childNodes].filter(n => !(n.nodeType === 1 && n.classList && n.classList.contains('pz-fondo')));
     function ruta(el, root) { const a = []; while (el && el !== root) { const pa = el.parentNode; if (!pa) return null; const i = hijos(pa).indexOf(el); if (i < 0) return null; a.unshift(i); el = pa; } return el === root ? a : null; }
     function nodo(r, root) { let el = root; for (const i of r) { el = el && hijos(el)[i]; } return el || null; }
+    /* los trozos de texto que abarca un rango, sin espacios sueltos ni lo que queda fuera de la raíz */
+    function trozos(rg, root) {
+      const l = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        if (!rg.intersectsNode(n)) continue;
+        const i = n === rg.startContainer ? rg.startOffset : 0, f = n === rg.endContainer ? rg.endOffset : n.length;
+        if (f > i && n.data.slice(i, f).trim()) l.push([n, i, f]);
+      }
+      return l;
+    }
+    const letras = l => l.map(t => t[0].data.slice(t[1], t[2])).join('').replace(/\s+/g, '');
+    const huella = l => { const x = letras(l); return x.length + ':' + x.slice(0, 12) + x.slice(-12); };
     function codifica(sel) {
       if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return null;
       const rg = sel.getRangeAt(0), base = rg.commonAncestorContainer;
       const el = base.nodeType === 1 ? base : base.parentElement;
-      const r = el && el.closest('#popC') ? 'V' : 'L', root = raiz(r);
-      if (!root || !root.contains(rg.startContainer) || !root.contains(rg.endContainer)) return null;
-      const a = ruta(rg.startContainer, root), b = ruta(rg.endContainer, root);
-      return a && b ? { r, a: [a, rg.startOffset], b: [b, rg.endOffset] } : null;
+      const r = el && el.closest('#popC') ? 'V' : 'L', root = raiz(r); if (!root) return null;
+      const l = trozos(rg, root); if (!l.length) return null;
+      const u = l[l.length - 1], a = ruta(l[0][0], root), b = ruta(u[0], root);
+      return a && b ? { r, a: [a, l[0][1]], b: [b, u[2]], x: huella(l) } : null;
     }
-    function rango(o) {
+    /* los mismos trozos en ESTA pantalla; null si aquí todavía no está el mismo texto (p. ej. está cambiando de lengua) */
+    function decodifica(o) {
       const root = raiz(o.r); if (!root) return null;
       const na = nodo(o.a[0], root), nb = nodo(o.b[0], root); if (!na || !nb) return null;
       const lim = n => n.nodeType === 3 ? n.length : n.childNodes.length;
-      try { const rg = document.createRange(); rg.setStart(na, Math.min(o.a[1], lim(na))); rg.setEnd(nb, Math.min(o.b[1], lim(nb))); return rg; } catch (e) { return null; }
+      try {
+        const rg = document.createRange(); rg.setStart(na, Math.min(o.a[1], lim(na))); rg.setEnd(nb, Math.min(o.b[1], lim(nb)));
+        const l = trozos(rg, root); return o.x && huella(l) !== o.x ? null : l;
+      } catch (e) { return null; }
     }
     /* ----- el punto del clic ----- */
-    const NO_PUNTO = 'a,button,input,textarea,select,label,summary,video,audio,[role=button],[contenteditable],.solo-profe,.av-host';
+    /* sale en todo el tablero (Arley, 25-dic-2026), menos en lo que el estudiante no ve y en los mandos que cambian la página */
+    const NO_PUNTO = '.solo-profe,.flecha,#lenguas,#reini';
+    const MANDO = 'button,a,input,textarea,select,summary,video,audio,canvas,[role=button]';
+    const visible = el => !!el && (!el.checkVisibility || el.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
     /* la foto entera dentro de su caja: con object-fit cada pantalla puede recortarla distinto */
     function cajaFoto(im) {
       const c = im.getBoundingClientRect(), nw = im.naturalWidth, nh = im.naturalHeight, cs = getComputedStyle(im);
@@ -1105,30 +1125,63 @@
       const pila = document.elementsFromPoint(x, y), arriba = pila[0];
       if (!arriba || arriba.closest(NO_PUNTO)) return null;
       const r = raizDe(arriba), root = raiz(r); if (!root || !root.contains(arriba)) return null;
+      const mando = arriba.closest(MANDO) || (arriba.closest('.av-host') ? arriba : null), enCaja = mando && root.contains(mando) && mando !== root ? caja(mando, x, y, root) : null;
       const l = letraEn(x, y);
-      if (l && arriba.contains(l.n)) { const a = ruta(l.n, root); return a && { r, a, i: l.k, c: l.n.data[l.k] }; }
+      /* en un botón, además de la letra viaja su caja: si al pulsarlo cambia el texto, el punto sigue en el botón */
+      if (l && arriba.contains(l.n)) { const a = ruta(l.n, root); return a && Object.assign({ r, a, i: l.k, c: l.n.data[l.k] }, enCaja && { b: enCaja }); }
       for (const el of pila) {
         if (!root.contains(el)) break;
         if (el.tagName === 'IMG' && !el.classList.contains('pz-fondo')) {
-          const f = cajaFoto(el), a = ruta(el, root); if (!a || !f.w || !f.h) return null;
+          const f = cajaFoto(el), a = ruta(el, root); if (!a || !f.w || !f.h) break;
           return { r, a, f: [+((x - f.x) / f.w).toFixed(4), +((y - f.y) / f.h).toFixed(4)] };
         }
-        if (el.tagName !== 'IMG' && !/^(transparent|rgba\(.*, 0\))$/.test(getComputedStyle(el).backgroundColor)) break;   /* una caja que tapa la foto */
+        if (el === mando) break;
+        /* una caja con fondo tapa la foto, salvo que sea su marco: ahí el clic cayó en el velo que oscurece la foto */
+        if (el.tagName !== 'IMG' && !pila.some(q => q.tagName === 'IMG' && el.contains(q)) && !/^(transparent|rgba\(.*, 0\))$/.test(getComputedStyle(el).backgroundColor)) break;
       }
-      return null;
+      return enCaja ? { r, b: enCaja } : cercano(x, y, r, root);
+    }
+    /* un lugar dentro de un botón o de un campo: la misma fracción de su caja */
+    function caja(el, x, y, root) {
+      const c = el.getBoundingClientRect(), a = ruta(el, root); if (!a || !c.width || !c.height) return null;
+      return { a, t: el.tagName, f: [+((x - c.left) / c.width).toFixed(4), +((y - c.top) / c.height).toFixed(4)] };
+    }
+    /* un espacio vacío no es de nadie y cada pantalla lo reparte distinto: se ata a la letra más cercana y a cuánto quedó de ella */
+    function cercano(x, y, r, root) {
+      const lejos = b => Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom));
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let m = null, d = Infinity;
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        const p = n.parentElement; if (!n.data.trim() || p.closest(NO_PUNTO) || !visible(p)) continue;
+        const g = document.createRange(); g.selectNodeContents(n);
+        for (const b of g.getClientRects()) if (b.width > 0 && lejos(b) < d) { d = lejos(b); m = n; }
+      }
+      if (!m) return null;
+      let k = -1, q = null; d = Infinity;
+      for (let i = 0; i < m.length; i++) { const b = m.data[i].trim() && cajaLetra(m, i); if (b && lejos(b) < d) { d = lejos(b); k = i; q = b; } }
+      const a = q && ruta(m, root); if (!a) return null;
+      return { r, a, i: k, c: m.data[k], d: [Math.round(x - q.left - q.width / 2), Math.round(y - q.top - q.height / 2)] };
     }
     /* dónde queda en ESTA pantalla; null si aquí no se ve o no es lo mismo */
     function lugar(o) {
-      const root = raiz(o.r), n = root && nodo(o.a, root); if (!n) return null;
+      const root = raiz(o.r); if (!root) return null;
+      const n = o.a ? nodo(o.a, root) : null;
+      const enCaja = () => {
+        const el = o.b && nodo(o.b.a, root); if (!el || el.tagName !== o.b.t || !visible(el)) return null;
+        const c = el.getBoundingClientRect(); return c.width ? { x: c.left + o.b.f[0] * c.width, y: c.top + o.b.f[1] * c.height } : null;
+      };
+      if (!n) return enCaja();
       let x, y;
       if (Array.isArray(o.f)) {
         if (n.tagName !== 'IMG') return null;
         const f = cajaFoto(n); x = f.x + o.f[0] * f.w; y = f.y + o.f[1] * f.h;
         if (!f.c.width || x < f.c.left || x > f.c.right || y < f.c.top || y > f.c.bottom) return null;
       } else {
-        if (n.nodeType !== 3 || n.data[o.i] !== o.c) return null;
-        const b = cajaLetra(n, o.i); if (!b) return null;
+        const b = n.nodeType === 3 && n.data[o.i] === o.c && visible(n.parentElement) && cajaLetra(n, o.i); if (!b) return enCaja();
         x = b.left + b.width / 2; y = b.top + b.height / 2;
+        if (o.d) {   /* junto a esa letra; si aquí ese hueco no existe (hay otra palabra o se sale), en la letra misma */
+          const vx = x + o.d[0], vy = y + o.d[1], m = root.getBoundingClientRect();
+          if (vx > m.left && vx < m.right && vy > m.top && vy < m.bottom && !letraEn(vx, vy) && !document.elementsFromPoint(vx, vy).some(e => root.contains(e) && e.closest(MANDO))) { x = vx; y = vy; }
+        }
       }
       const m = n.nodeType === 1 ? n : n.parentElement;
       return getComputedStyle(m).visibility === 'hidden' ? null : { x, y };
@@ -1149,20 +1202,22 @@
       sigue(); tPunto = setTimeout(quitaPunto, 2500);
     }
 
-    let actual = null;
+    let actual = null, pintado = '';
     function pintar() {
-      if (conHL) CSS.highlights.delete('vivo-profe');
-      capa.innerHTML = '';
-      const rg = !CERRADA && actual && rango(actual);
-      if (!rg) return;
-      if (conHL) { CSS.highlights.set('vivo-profe', new Highlight(rg)); return; }
-      if (!capa.isConnected && document.body) document.body.appendChild(capa);
-      [...rg.getClientRects()].filter(c => c.width > 1 && c.height > 1).forEach(c => {
-        const d = document.createElement('div'); d.className = 'vivoSel';
-        d.style.cssText = 'left:' + c.left + 'px;top:' + c.top + 'px;width:' + c.width + 'px;height:' + c.height + 'px';
-        capa.appendChild(d);
+      const l = !CERRADA && actual && decodifica(actual), cajas = [];
+      (l || []).forEach(([n, i, f]) => {
+        if (getComputedStyle(n.parentElement).visibility === 'hidden') return;
+        const g = document.createRange(); g.setStart(n, i); g.setEnd(n, f);
+        for (const c of g.getClientRects()) if (c.width > 1 && c.height > 1) cajas.push('left:' + c.left + 'px;top:' + c.top + 'px;width:' + c.width + 'px;height:' + c.height + 'px');
       });
+      const f = cajas.join('|'); if (f === pintado) return;
+      pintado = f; capa.innerHTML = '';
+      if (!capa.isConnected && document.body) document.body.appendChild(capa);
+      cajas.forEach(c => { const d = document.createElement('div'); d.className = 'vivoSel'; d.style.cssText = c; capa.appendChild(d); });
     }
+    /* mientras hay algo señalado se revisa su sitio: la página puede llegar después que la señal, pasar a otra,
+       cambiar de lengua o reacomodarse (una foto que carga, la tablet que gira) */
+    setInterval(() => { if (actual || pintado) pintar(); }, 150);
     window.claude.use('room').then(room => {
       if (!room) return;
       let soyProfe = false, firma = '', tEnvio = null;
@@ -1174,9 +1229,8 @@
         actual = o && typeof o === 'object' && Array.isArray(o.a) && Array.isArray(o.b) ? o : null;
         pintar();
       });
-      const repintar = () => { if (!conHL) pintar(); };
-      window.addEventListener('resize', repintar);
-      document.addEventListener('scroll', repintar, true);
+      window.addEventListener('resize', pintar);
+      document.addEventListener('scroll', pintar, true);
       const manda = o => {
         const f = o ? JSON.stringify(o) : '';
         if (f === firma) return;
@@ -1185,6 +1239,8 @@
         tEnvio = setTimeout(() => room.presence({ sena: o || null }).catch(() => {}), 80);
       };
       document.addEventListener('selectionchange', () => { if (soyProfe && !CERRADA) manda(codifica(document.getSelection())); });
+      /* si el texto cambia bajo la selección (otra lengua en el selector), el navegador no avisa: se vuelve a mandar */
+      setInterval(() => { if (soyProfe && !CERRADA && firma) manda(codifica(document.getSelection())); }, 300);
       if (typeof room.emit === 'function') {
         /* e.detail es 0 cuando el clic viene del teclado o de un script: ahí no hay un lugar señalado */
         document.addEventListener('click', e => {
@@ -1192,10 +1248,11 @@
           const s = document.getSelection(); if (s && !s.isCollapsed) { quitaPunto(); return; }   /* arrastró o hizo doble clic: ya se ve la selección */
           const o = puntoEn(e.clientX, e.clientY); if (!o) return;
           ponPunto(o); room.emit('punto', o).catch(() => {});
-        });
+        }, true);   /* antes que el botón: al pulsarlo su texto puede cambiar */
         room.on('punto', m => {
-          const o = m && m.data; if (soyProfe || !m || m.peer !== 'P' || !o || !o.a) return;
-          ponPunto(Object.assign({}, o, { a: Object.values(o.a), f: o.f ? Object.values(o.f) : null }));
+          const o = m && m.data; if (soyProfe || !m || m.peer !== 'P' || !o || !(o.a || o.b)) return;
+          const l = v => v ? Object.values(v) : null;   /* la base puede devolver una lista como objeto */
+          ponPunto(Object.assign({}, o, { a: l(o.a), f: l(o.f), d: l(o.d), b: o.b ? { a: l(o.b.a) || [], t: o.b.t, f: l(o.b.f) || [0.5, 0.5] } : null }));
         });
       }
       /* al cambiar de pestaña o de sección la lámina se vuelve a dibujar: la selección se borra */
