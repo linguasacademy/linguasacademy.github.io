@@ -158,7 +158,7 @@ def estudiante(b, base):
     assert arbol(base, "cuentaEn/est1/profe1") == MANUAL
     pf = page.locator("[data-perfil]")
     expect(pf).to_contain_text("En el café")
-    expect(pf).to_contain_text("Tienes una tarea por hacer")   # la t000000002, sin entregar
+    expect(pf.locator("[data-pf-pendiente]")).to_contain_text("Tarea de Ana")   # la t000000002, sin entregar
     # «Mis tareas» (perfil por vistas, 20-dic-2026): la pendiente y la entregada sin cuenta (6 de 8)
     page.goto(base + "/estudiantes.html?perfil=1&v=tareas")
     expect(pf.locator("[data-pf-tarea='t000000002']")).to_be_visible()
@@ -251,7 +251,7 @@ def panel(b, base):
         page.on("pageerror", lambda e: errores.append(str(e)))
         page.goto(base + "/estudiantes.html")
         pf = page.locator("[data-perfil]")
-        expect(pf.locator("[data-pf-sigue]")).to_contain_text("Actividad 3 de 8")
+        expect(pf.locator("[data-pf-sigue]")).to_contain_text("actividad 3 de 8")
         expect(pf.locator("[data-pf-pendiente]")).to_contain_text("Hacer la tarea")
         expect(pf.locator("[data-pf-repaso]")).to_be_visible()
         tn.sin_desborde(page, f"inicio {ancho}"); tn.sin_emojis(page, f"inicio {ancho}")

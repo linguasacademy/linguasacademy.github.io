@@ -593,11 +593,6 @@ main.panel .alr__acc .btn .ico { width: 15px; height: 15px; }
 .fx-prep textarea { min-height: 0; }
 .fx-prep-errs ul { margin: 4px 0 0; padding-left: 20px; }
 .fx-prep-errs li { margin: 2px 0; }
-.ini-buscar__fila { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--e2, 8px) var(--e3, 12px); }
-.ini-buscar__fila .field { flex: 1 1 240px; margin: 0; position: relative; }
-.ini-buscar { margin: 0 0 var(--e4, 20px); }
-.ini-buscar__l { display: block; font-weight: 600; margin-bottom: 6px; }
-.ini-buscar__tab { flex: none; }
 .ini-res { list-style: none; margin: var(--e2, 8px) 0 0; padding: 0; display: grid; gap: 6px; }
 .ini-res:empty { display: none; }
 .ini-res__f { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line, #d7dde2); border-radius: 10px; }
@@ -606,7 +601,6 @@ main.panel .alr__acc .btn .ico { width: 15px; height: 15px; }
 .ini-res__f .btn { max-width: 240px; }
 .ini-res__f .btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 520px) { .ini-res__f { grid-template-columns: auto minmax(0, 1fr); } .ini-res__f .btn { grid-column: 1 / -1; max-width: none; } }
-.ini-stats { margin-top: var(--e4, 20px); opacity: .92; }
 
 /* Ruta de aprendizaje del nivel (ficha › Progreso, 21-dic-2026) */
 .rt { list-style: none; margin: var(--e2, 8px) 0 0; padding: 0; display: grid; gap: 0; }
@@ -642,16 +636,7 @@ main.panel .alr__acc .btn .ico { width: 15px; height: 15px; }
 @media print { .fx-stats > summary { display: none; } .fx-stats { border: 0; } }
 
 /* ===== Cuarta auditoría (21-dic) · AUD4-01 Inicio del profe: filas compactas, nombres en una línea, nada vacío ===== */
-.ini-buscar__l { display: flex; align-items: baseline; gap: 8px; }
-.ini-buscar__n { font-weight: 400; font-size: 14px; color: var(--sec); }
 .fi__cols--1 { grid-template-columns: minmax(0, 1fr); }
-#p-inicio .fs { padding: var(--e4, 20px); }
-#p-inicio .tbs, #p-inicio .tks { gap: 6px; }
-#p-inicio .tb, #p-inicio .tk { padding: 8px 12px; }
-#p-inicio .tb__t, #p-inicio .tk__t { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#p-inicio .tb__que, #p-inicio .tk__que { min-width: 0; }
-#p-inicio .tk__meta { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.ini-nada { margin: 0; padding: var(--e4, 20px); border: 1px solid var(--sep); border-radius: 8px; background: #fff; }
 /* AUD4-02 Mis estudiantes: los nombres largos no deforman la fila (dos líneas como mucho) */
 .alr__nombre { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
@@ -713,15 +698,6 @@ main.panel .alr__acc .btn .ico { width: 15px; height: 15px; }
 .tk .errs__p { margin: 0; }
 .tk textarea { field-sizing: content; min-height: 4.2em; max-height: 20em; }
 .tk__cuerpo { gap: 10px; }
-@media (max-width: 559px) {
-  /* Inicio del profe en celular: nombre y botón en la misma fila, sin avatar */
-  #p-inicio .tb { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
-  #p-inicio .tb > .avatar { display: none; }
-  #p-inicio .tb__acc .btn, #p-inicio .tk__pt .btn { min-height: 36px; padding: 0 12px; }
-  #p-inicio .tk__cab { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
-  #p-inicio .fs { padding: 14px; }
-}
-@media (max-width: 559px) { #p-inicio .tb__que { grid-column: 1; grid-row: 1; } #p-inicio .tb__acc { grid-column: 2; grid-row: 1; } }
 
 /* Auditoría móvil (21-dic): en pantallas táctiles todo botón del panel mide al menos 44 px; con ratón sigue compacto */
 @media (pointer: coarse) {
@@ -829,6 +805,53 @@ html { scrollbar-gutter: stable; }
 /* el estado de guardado junto a un botón no ocupa sitio hasta que hay algo que decir (auditoría del 23-dic) */
 .btn + .guardado:empty { display: none; }
 .btn + .guardado { display: inline-block; margin-left: 10px; vertical-align: middle; }
+
+/* ===== Inicio del profe «Preparar la clase» (Arley, 25-dic-2026) ===== */
+.ini-cab { align-items: center; }
+.ini-q { position: relative; flex: 0 1 330px; margin: 0; }
+.ini-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 20px 0 14px; }
+.ini-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 240px; padding: 5px 14px 5px 6px; border: 1px solid var(--p-borde); border-radius: 99px; background: #fff; color: var(--p-noche); font: 600 15px/1.2 var(--font-ui, Arial, sans-serif); cursor: pointer; }
+.ini-chip > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ini-chip .avatar { width: 32px; height: 32px; font-size: 12px; flex: none; }
+.ini-chip[aria-pressed="true"] { border-color: var(--p-azul); box-shadow: inset 0 0 0 1px var(--p-azul); background: var(--p-claro-2); }
+.ini-chip:focus-visible { outline: 3px solid var(--p-azul); outline-offset: 2px; }
+.ini-clase { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); border: 1px solid var(--p-linea); background: #fff; }
+.ini-foto { position: relative; min-height: 330px; background: var(--p-claro-2); overflow: hidden; }
+.ini-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ini-clase__tx { display: grid; gap: 16px; align-content: center; padding: 24px 28px; min-width: 0; }
+.panel .ini-clase__t { margin: 0; font: 700 24px/1.25 var(--font-ui, Arial, sans-serif); overflow-wrap: anywhere; }
+.ini-clase__t .nv-tag { vertical-align: 3px; }
+.ini-clase__m { margin: 4px 0 0; font-size: 15px; color: var(--p-gris); }
+.ini-clase__m a { color: var(--p-azul); font-weight: 600; text-underline-offset: 3px; }
+.ini-clase__dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin: 0; }
+.ini-clase__dl dt { max-width: 170px; font-size: 15px; line-height: 1.6; color: var(--p-gris); }
+.ini-clase__dl dd { margin: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.panel .ini-errs h4 { margin: 0 0 4px; font: 600 16px/1.35 var(--font-ui, Arial, sans-serif); }
+.ini-errs ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.ini-errs li { overflow-wrap: anywhere; }
+.ini-errs del { color: var(--p-gris); }
+.ini-errs ins { font-weight: 600; text-decoration: none; }
+.ini-clase__acc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.ini-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: 28px; }
+.ini-cols--1 { grid-template-columns: minmax(0, 1fr); }
+.panel .ini-col__t { margin: 0 0 8px; font: 600 19px/1.3 var(--font-ui, Arial, sans-serif); }
+.ini-filas { list-style: none; margin: 0; padding: 0; }
+.ini-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--p-linea); }
+.ini-fila__q { min-width: 0; display: grid; gap: 2px; }
+.ini-fila__t { font-weight: 600; overflow-wrap: anywhere; }
+.ini-fila__m { margin: 0; font-size: 15px; line-height: 1.45; color: var(--p-gris); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ini-nada { margin: 0; color: var(--p-gris); }
+@media (max-width: 959px) {
+  .ini-clase, .ini-cols { grid-template-columns: minmax(0, 1fr); }
+  .ini-foto { min-height: 0; aspect-ratio: 2 / 1; }
+  .ini-clase__tx { padding: 18px; }
+}
+@media (max-width: 639px) {
+  .ini-q { flex: 1 1 100%; }
+  .ini-clase__dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .ini-clase__dl dt { max-width: none; }
+  .ini-clase__dl dd + dt { margin-top: 8px; }
+}
 
 /* ---------- ficha: «Escúchate: antes y ahora» (25 dic. 2026) ---------- */
 .fx-esc, .fx-voces, .fx-voz { display: grid; gap: var(--e3); min-width: 0; }

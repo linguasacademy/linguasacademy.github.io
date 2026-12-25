@@ -3,7 +3,7 @@
    Perfil del estudiante e invitación (estudiantes.html, assets/perfil.js).
    Usa los tokens de site.css y las piezas de practica.css.
    ===================================================================== */
-.perfil { display: grid; gap: 20px; padding-top: 8px; padding-bottom: 48px; }
+.perfil { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 8px; padding-bottom: 48px; }
 .perfil .pr-h1 { overflow-wrap: anywhere; }
 .perfil__acc { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .perfil__google svg { width: 20px; height: 20px; flex: none; background: #fff; border-radius: 50%; padding: 2px; box-sizing: content-box; }
@@ -98,7 +98,7 @@
 .pr-nav__cuenta:focus-visible { outline: 3px solid var(--lb-amarillo, #ffd93b); outline-offset: 2px; }
 /* las vistas dentro del perfil solo se ven cuando la fila de arriba no cabe entera */
 .pf-vistas { display: none; }
-@media (max-width: 1023px) { .pr-nav .brand span { display: none; } }
+@media (max-width: 1100px) { .pr-nav .brand span { display: none; } }
 @media (max-width: 759px) {
   .est-fila__mas, .pr-nav__cuenta { display: none !important; }
   .pf-vistas { display: flex; gap: 2px; margin: -8px 0 0; border-bottom: 1.5px solid var(--line); overflow-x: auto; scrollbar-width: none; }
@@ -162,10 +162,8 @@
 .perfil .pb--pri { background: #1565b0; border-color: #1565b0; color: #fff; }
 .perfil .pb--pri:hover { background: #0f4f8c; border-color: #0f4f8c; }
 
-/* Segunda auditoría: dos acciones distintas en cada tarea con errores, y «Explorar» discreto al final del Inicio */
+/* Segunda auditoría: dos acciones distintas en cada tarea con errores */
 .pf__tarea .pf__repasar + .pf__repasar { grid-column: 1; }
-.pf__explorar { margin: 8px 0 0; font-size: 15px; }
-.pf__explorar a { color: var(--ink-2); text-underline-offset: 3px; }
 
 /* «Tu camino» (rutas de aprendizaje, 21-dic-2026) */
 .pf-camino { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
@@ -208,9 +206,10 @@
   .pr-nav .brand img { width: 30px; height: 30px; }
 }
 @media (max-width: 759px) {
-  .pf-vistas { justify-content: space-between; overflow-x: visible; }
+  .pf-vistas { justify-content: space-between; }
   .pf-vistas a { padding: 10px 6px; min-height: 44px; display: inline-flex; align-items: center; }
 }
+@media (max-width: 419px) { .pf-vistas a { font-size: 14px; padding: 10px 4px; } }   /* en portugués no cabían a 390 px */
 @media (max-width: 379px) { .pf-vistas a { font-size: 13.5px; padding: 10px 3px; } }
 /* en portugués las cuatro vistas son más largas: a 390 px la fila se salía 24 px de la pantalla */
 @media (max-width: 459px) { :lang(pt) .pf-vistas a { font-size: 13.5px; padding: 10px 3px; } }
@@ -223,6 +222,40 @@ html:not([data-fuente="arial"]) { scrollbar-gutter: stable; }
 .perfil__app .perfil__acc { display: flex; flex-wrap: wrap; gap: 10px; }
 .perfil__app details summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
 .perfil__app details ol { margin: 4px 0 0; padding-left: 22px; display: grid; gap: 6px; }
+
+/* ===== Inicio «Tu siguiente paso» (Arley, 25-dic-2026) ===== */
+.perfil .pb { font-family: var(--font-ui, Arial, Helvetica, sans-serif); }
+.perfil.pr-col[data-pf-vista="inicio"] { max-width: calc(1080px + 2 * var(--gut)); }
+.pf-paso { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); border: 1px solid var(--line); background: #fff; }
+.pf-paso--sin { grid-template-columns: minmax(0, 1fr); }
+.pf-paso__foto { position: relative; min-height: 320px; background: var(--p-claro-2, #EAF2FA); overflow: hidden; }
+.pf-paso__foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pf-paso__tx { display: grid; gap: 14px; align-content: center; padding: 26px 30px; min-width: 0; }
+.pf-paso__tx p { margin: 0; }
+.pf-paso__que { font-weight: 600; font-size: 15px; color: var(--p-gris, #526174); }
+.pf-paso__que[data-tipo="tarea"] { color: #92400e; }
+.perfil .pf-paso__t { margin: 0; font: 700 clamp(24px, 1vw + 18px, 30px)/1.2 var(--font-ui, Arial, sans-serif); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.pf-paso__meta { font-size: 17px; line-height: 1.5; }
+.pf-paso__clase { display: grid; gap: 6px; font-size: 15px; }
+.pf-paso__fila { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
+.pf-paso__fila p, .pf-paso__mas, .pf-dos p, [data-pf-logros] p { margin: 0; }
+.pf-enlace { display: inline-flex; align-items: center; min-height: 44px; color: var(--p-azul, #1769AA); font-weight: 600; text-underline-offset: 3px; }
+.pf-enlace:focus-visible { outline: 3px solid var(--en); outline-offset: 2px; border-radius: 4px; }
+.pf-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: 8px; }
+.pf-dos--1 { grid-template-columns: minmax(0, 1fr); }
+.pf-dos > .pf__bloque { align-content: start; }
+.pf-cita { margin: 0; padding: 0; border: 0; font-size: 20px; line-height: 1.45; font-weight: 500; white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.pf-rep--ini { padding: 0; border: 0; background: none; gap: 12px; }
+.pf-rep--ini .pf-rep__ops { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 420px; }
+.pf-rep--ini .pf-rep__op { text-align: center; }
+.pf-logros { list-style: none; margin: 0; padding: 0; }
+.pf-logros li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 20px; padding: 12px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+@media (max-width: 759px) {
+  .pf-paso, .pf-dos { grid-template-columns: minmax(0, 1fr); }
+  .pf-paso__foto { min-height: 0; aspect-ratio: 2 / 1; }
+  .pf-paso__tx { padding: 18px; }
+  .pf-logros li { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* ---------- «Escúchate: antes y ahora» (25 dic. 2026) ---------- */
 .pf-esc { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; }
