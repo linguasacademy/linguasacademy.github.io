@@ -103,6 +103,14 @@
     const prepCon = !enSala && !!esProfe && !!q.get('con');
     const prep = (enSala || prepCon) && !!doc.querySelector('#mesa .doble');
     if (prep) document.documentElement.classList.add('lb-prep');
+    /* 25-dic: libro.js escala la página a la pantalla; hasta entonces no se ve, para que no cambie de tamaño a la vista.
+       Si libro.js no llega (o es uno anterior, en la caché), se muestra a los 3 s. */
+    if (doc.querySelector('#mesa .doble')) {
+      const sm = document.createElement('style'); sm.id = 'sinMedida';
+      sm.textContent = 'html:not(.medida) #mesa,html:not(.medida) #barra{visibility:hidden}';
+      doc.head.appendChild(sm);
+      setTimeout(() => document.documentElement.classList.add('medida'), 3000);
+    }
     extraerScripts(doc.head, document.head);
     extraerScripts(doc.body, document.body);
     if (prep && !document.getElementById('lbPrep')) {
