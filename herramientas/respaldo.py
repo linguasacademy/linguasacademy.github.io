@@ -48,6 +48,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cryptography.hazmat.primitives import hashes, serialization  # noqa: E402
 from cryptography.hazmat.primitives.asymmetric import padding, rsa  # noqa: E402
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # noqa: E402
+from caducar_audios import DIAS, contar_vencidas  # noqa: E402
 from tablero import DB_URL, Fallo, Firebase, enmascarar  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
@@ -202,7 +203,9 @@ def cmd_exportar(a) -> int:
     (salida / (nombre + ".lar")).write_bytes(cifrado)
     manifiesto = {"v": 1, "archivo": nombre + ".lar", "fecha": ahora.isoformat(), "commit": commit,
                   "sha256": hashlib.sha256(cifrado).hexdigest(), "bytes": len(cifrado),
-                  "sha256_datos": huella_datos(datos), "reglas": origen_reglas, "resumen": resumen(datos)}
+                  "sha256_datos": huella_datos(datos), "reglas": origen_reglas, "resumen": resumen(datos),
+                  # grabaciones que caducar_audios.py puede borrar antes de la copia siguiente (margen de 10 días)
+                  "audios_por_vencer": contar_vencidas(datos, ahora.timestamp() * 1000, DIAS - 10)}
     (salida / (nombre + ".manifiesto.json")).write_text(json.dumps(manifiesto, indent=1, ensure_ascii=False) + "\n")
     print(f"Copia {nombre}.lar · {len(cifrado)} bytes · nodos: {', '.join(manifiesto['resumen'])}")
     return 0
@@ -265,6 +268,8 @@ def caidas(nuevo: dict, anterior: dict) -> list[str]:
     for nodo, cuenta in ra.items():
         antes = cuenta.get("nietos") or cuenta.get("hijos") or 0
         ahora = (rn.get(nodo) or {}).get("nietos") or (rn.get(nodo) or {}).get("hijos") or 0
+        if nodo == "audios":   # las que vencen a los 90 días se borran solas: no son una pérdida
+            antes = max(0, antes - int(anterior.get("audios_por_vencer") or 0))
         if nodo not in rn and antes:
             avisos.append(f"desapareció el nodo «{nodo}» ({antes} registros)")
         elif antes >= 5 and ahora < antes * (1 - CAIDA_MAXIMA):
