@@ -346,6 +346,37 @@
     const { f } = await yo();
     return (await leer(f, 'audios/' + cod + '/' + quien + '/d').catch(() => null)) || null;
   }
+  /* «Escúchate: antes y ahora» (Arley, 25-dic-2026): el profe propone regrabar una misión que el estudiante ya grabó y
+     después los dos oyen las dos grabaciones, sin nota. tareas/<cod>/escucha = { pedida, quien (la entrega de antes), hecha };
+     la grabación nueva va aparte, en audios2/<cod>. Solo tareas dirigidas a un estudiante. */
+  const leeEscucha = t => { const e = t.escucha, x = e && e.quien && (t.entregas || {})[e.quien];
+    return x ? { quien: String(e.quien), pedida: +e.pedida || 0, hecha: +e.hecha || 0, fecha: +x.fecha || 0 } : null; };
+  /* de las entregas dadas ([{ tarea, quien }]), cuáles traen grabación: se lee solo la fecha, nunca el audio entero */
+  async function conGrabacion(l) {
+    const { f } = await yo();
+    const r = await Promise.all(l.map(x => leer(f, 'audios/' + x.tarea + '/' + x.quien + '/fecha').catch(() => null)));
+    return l.filter((x, i) => r[i]);
+  }
+  async function pedirEscucha(cod, quien) {
+    const { f } = await yo();
+    await f.db.ref('tareas/' + cod + '/escucha').set({ pedida: f.TS, quien });
+    return { quien, pedida: Date.now(), hecha: 0 };
+  }
+  async function quitarEscucha(cod) {
+    const { f } = await yo();
+    await f.db.ref().update({ ['tareas/' + cod + '/escucha']: null, ['audios2/' + cod]: null });
+  }
+  /* las dos grabaciones; si una lectura falla se avisa a quien llama (no se confunde con «no hay») */
+  async function dosAudios(cod, quien) {
+    const { f } = await yo();
+    const [antes, ahora] = await Promise.all([leer(f, 'audios/' + cod + '/' + quien + '/d'), leer(f, 'audios2/' + cod + '/d')]);
+    return { antes: antes || null, ahora: ahora || null };
+  }
+  async function guardarEscucha(cod, datos) {
+    if (!/^data:audio\//.test(datos || '')) throw new Error('audio-formato');
+    const { f } = await yo();
+    await window.LA_FB.conTiempo(f.db.ref().update({ ['audios2/' + cod]: { d: datos, fecha: f.TS }, ['tareas/' + cod + '/escucha/hecha']: f.TS }), 30000);
+  }
   /* Notas por apartados de la ficha (revisión 20-dic-2026, §7): fichaNotas/<profe>/<estudiante>
      { objetivo, intereses, dificultades, proxima (texto), obs/<id> {t, x} (observaciones con fecha),
        err/<clave> (1 = ya trabajado en clase, 2 = para la próxima clase), mod (última modificación) }.
@@ -586,6 +617,7 @@
         if (e.reto) r.reto = String(e.reto);
       }
       if (t.comentario && (t.comentario.escrito || t.comentario.oral || t.comentario.rubrica || t.comentario.frases)) r.comentario = leeComentario(t.comentario);
+      if (e && t.escucha) r.escucha = leeEscucha(t);
       return r;
     }));
     return l.filter(Boolean).sort((a, b) => b.creada - a.creada);
@@ -675,7 +707,7 @@
           errores: e ? Object.values(e.errores || {}) : [], ejercicios: e ? Object.values(e.ejercicios || {}) : [],
           reto: e && e.reto ? String(e.reto) : '', lengua: e && e.lengua ? e.lengua : '',
           quien: e ? (Object.keys(ents).find(k => ents[k] === e) || '') : '',
-          comentario: t.comentario ? leeComentario(t.comentario) : null });
+          comentario: t.comentario ? leeComentario(t.comentario) : null, escucha: leeEscucha(t) });
       }
       suyas.sort((x, y) => (y.fecha || y.creada) - (x.fecha || x.creada));
       return { uid: id, nombre: (a && a.nombre) || '', tareas: suyas };
@@ -708,6 +740,6 @@
 
   window.LA_ESPACIO = { id10, norm, crearAlumno, aMedias, quitarAMedias, miAvance, miRepaso, guardarRepaso, tareasPorEstudiante, invitacion, nuevaInvitacion, enlaceDe, cambiarEnlace, alumnos, actualizarAlumno, quitarAlumno,
     grupos, guardarGrupo, borrarGrupo, clases, guardarClase, borrarClase, marcarHecha, abrirClase, fechaLocal, leido,
-    ficha, avance, nota, guardarNota, notasFicha, guardarNotaCampo, guardarPrep, preps, asignarTablero, guardarPreparacion, prepGuardada, agregarObs, borrarObs, marcarError, comentarTarea, audioDe, RUBRICA, PASOS,
+    ficha, avance, nota, guardarNota, notasFicha, guardarNotaCampo, guardarPrep, preps, asignarTablero, guardarPreparacion, prepGuardada, agregarObs, borrarObs, marcarError, comentarTarea, audioDe, conGrabacion, pedirEscucha, quitarEscucha, dosAudios, guardarEscucha, RUBRICA, PASOS,
     unirse, unirseConEnlace, miPerfil, dejarProfe, miAgenda, misTareas };
 })();

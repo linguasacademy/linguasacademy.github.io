@@ -149,6 +149,26 @@
       rep_mal: 'Era: {c}',
       rep_fin: 'Acertaste {a} de {b}',
       rep_fin_texto: 'Los que aún no están consolidados vuelven en los próximos días.',
+      esc_t: 'Escúchate: antes y ahora',
+      esc_intro: 'Tu profe eligió una misión que grabaste el {f}. Grábala otra vez, como te salga hoy.',
+      esc_ir: 'Grabar la misión',
+      esc_mision: 'La misión',
+      esc_grab: 'Graba tu voz. Un minuto como máximo.',
+      esc_lista: 'Tu grabación está lista. Puedes oírla o grabarla de nuevo.',
+      esc_sin: 'Este navegador no deja grabar. Abre esta página en otro navegador o en tu celular.',
+      esc_cierra: 'La grabación de antes se abre cuando guardes la nueva.',
+      esc_guardar: 'Guardar y escuchar las dos',
+      esc_guardando: 'Guardando tu grabación…',
+      esc_fallo: 'Tu grabación no se guardó. Sigue aquí: inténtalo otra vez.',
+      esc_antes: 'Antes',
+      esc_ahora: 'Ahora',
+      esc_cargando: 'Abriendo las grabaciones…',
+      esc_noabre: 'No se pudieron abrir las grabaciones.',
+      esc_nohay: 'Esta grabación ya no está.',
+      esc_preg: '¿Qué dices ahora que antes no podías?',
+      esc_cuenta: 'Piénsalo y cuéntaselo a tu profe en la próxima clase.',
+      esc_oir: 'Escuchar mis dos grabaciones',
+      esc_nada: 'Esta misión ya no está propuesta.',
       rep_volver: 'Volver al inicio',
       rep_nada: 'Hoy no tienes errores por repasar. Vuelve mañana.',
       rep_sin: 'Cuando entregues tareas, aquí repasarás tus errores.',
@@ -410,6 +430,26 @@
       rep_mal: 'It was: {c}',
       rep_fin: 'You got {a} out of {b}',
       rep_fin_texto: 'The ones not yet consolidated come back over the next few days.',
+      esc_t: 'Listen to yourself: then and now',
+      esc_intro: 'Your teacher chose a mission you recorded on {f}. Record it again, the way it comes out today.',
+      esc_ir: 'Record the mission',
+      esc_mision: 'The mission',
+      esc_grab: 'Record your voice. One minute at most.',
+      esc_lista: 'Your recording is ready. You can listen to it or record it again.',
+      esc_sin: "This browser can't record. Open this page in another browser or on your phone.",
+      esc_cierra: 'Your earlier recording opens once you save the new one.',
+      esc_guardar: 'Save and listen to both',
+      esc_guardando: 'Saving your recording…',
+      esc_fallo: "Your recording wasn't saved. It's still here: try again.",
+      esc_antes: 'Then',
+      esc_ahora: 'Now',
+      esc_cargando: 'Opening the recordings…',
+      esc_noabre: "The recordings couldn't be opened.",
+      esc_nohay: 'This recording is no longer available.',
+      esc_preg: "What can you say now that you couldn't say before?",
+      esc_cuenta: 'Think about it and tell your teacher in your next class.',
+      esc_oir: 'Listen to my two recordings',
+      esc_nada: 'This mission is no longer suggested.',
       rep_volver: 'Back to home',
       rep_nada: 'No mistakes to review today. Come back tomorrow.',
       rep_sin: 'Once you hand in homework, you will review your mistakes here.',
@@ -627,6 +667,26 @@
       rep_mal: 'Era: {c}',
       rep_fin: 'Você acertou {a} de {b}',
       rep_fin_texto: 'Os que ainda não estão consolidados voltam nos próximos dias.',
+      esc_t: 'Escute-se: antes e agora',
+      esc_intro: 'Seu professor escolheu uma missão que você gravou em {f}. Grave de novo, do jeito que sair hoje.',
+      esc_ir: 'Gravar a missão',
+      esc_mision: 'A missão',
+      esc_grab: 'Grave sua voz. Um minuto no máximo.',
+      esc_lista: 'Sua gravação está pronta. Você pode ouvir ou gravar de novo.',
+      esc_sin: 'Este navegador não permite gravar. Abra esta página em outro navegador ou no seu celular.',
+      esc_cierra: 'A gravação de antes abre quando você salvar a nova.',
+      esc_guardar: 'Salvar e ouvir as duas',
+      esc_guardando: 'Salvando sua gravação…',
+      esc_fallo: 'Sua gravação não foi salva. Ela continua aqui: tente de novo.',
+      esc_antes: 'Antes',
+      esc_ahora: 'Agora',
+      esc_cargando: 'Abrindo as gravações…',
+      esc_noabre: 'Não foi possível abrir as gravações.',
+      esc_nohay: 'Esta gravação não está mais aqui.',
+      esc_preg: 'O que você diz agora que antes não conseguia?',
+      esc_cuenta: 'Pense nisso e conte ao seu professor na próxima aula.',
+      esc_oir: 'Ouvir minhas duas gravações',
+      esc_nada: 'Esta missão não está mais proposta.',
       rep_volver: 'Voltar ao início',
       rep_nada: 'Hoje você não tem erros para revisar. Volte amanhã.',
       rep_sin: 'Quando você entregar tarefas, vai revisar seus erros aqui.',
@@ -898,7 +958,7 @@
   const firmaDe = p => JSON.stringify([p.nombre, (p.profes || []).map(x => x.uid + x.ficha),
     (p.agenda || []).map(c => [c.id, c.tablero, c.inicio, c.hecha, c.sala, c.salaAbierta]),
     /* la corrección entera: una corrección vieja que el profe edita también cuenta como cambio (§8.3) */
-    (p.tareas || []).map(x => [x.tarea, x.entregada, x.comentario || 0, x.aciertos, x.total])]);
+    (p.tareas || []).map(x => [x.tarea, x.entregada, x.comentario || 0, x.aciertos, x.total, x.escucha || 0])]);
   function soltarOyentes() { oyentes.forEach(off => { try { off(); } catch (e) { /* ya estaba quitado: nada que hacer */ } }); oyentes = []; clearTimeout(relojSala); relojSala = null; }
   async function vigilar(uid, p) {
     soltarOyentes();
@@ -981,7 +1041,7 @@
     if (!activo || !main) return;
     /* §8.3: un cambio que llega mientras se lee no se pierde: al terminar se comprueba una vez más */
     if (alDiaEnCurso) { otraVez = true; return; }
-    if (D.visibilityState === 'hidden' || escribiendo() || vista === 'repaso') { pendienteAlDia = true; return; }
+    if (D.visibilityState === 'hidden' || escribiendo() || enFoco(vista)) { pendienteAlDia = true; return; }
     pendienteAlDia = false; alDiaEnCurso = true;
     try {
       const u = await W.LA.usuario();
@@ -990,7 +1050,7 @@
       if (!p) return;
       await completar(p);
       const f = firmaDe(p);
-      if (f === firma || !activo || escribiendo() || vista === 'repaso') return;
+      if (f === firma || !activo || escribiendo() || enFoco(vista)) return;
       firma = f;
       const y = W.scrollY, enMain = main.contains(D.activeElement);
       repintarPorPartes(p);
@@ -1097,7 +1157,8 @@
      Inicio muestra solo lo que tiene algo que hacer; Mis tareas reúne entregas y correcciones;
      Mi progreso reúne cifras, avance, lo que ya maneja, lo que debe mejorar y sus clases. */
   const VISTAS = ['inicio', 'tareas', 'progreso', 'cuenta'];
-  const VALIDAS = VISTAS.concat('repaso');   /* el repaso de errores se abre desde Inicio y Mi progreso */
+  const VALIDAS = VISTAS.concat('repaso', 'escucha');   /* el repaso de errores y «Escúchate» se abren desde Inicio y otras vistas */
+  const enFoco = v => v === 'repaso' || v === 'escucha';   /* a mitad de un ejercicio o de una grabación no se repinta */
   let vista = VALIDAS.includes(q.get('v')) ? q.get('v') : 'inicio';
   const urlVista = v => 'estudiantes.html?perfil=1' + (v === 'inicio' ? '' : '&v=' + v);
   /* correcciones ya vistas: se guarda la fecha de la última que abrió (se borra al salir, prefijo la-practica:) */
@@ -1109,13 +1170,14 @@
     if (!VALIDAS.includes(v)) v = 'inicio';
     if (v === 'repaso' && vista !== 'repaso') sesionRep = null;
     if (v !== 'repaso') repTarea = null;
+    if (v !== 'escucha' && escGrab) { escGrab.parar(); escGrab = null; }   /* lo grabado queda en escSin */
     vista = v;
-    if (pendienteAlDia && v !== 'repaso') alDia();
+    if (pendienteAlDia && !enFoco(v)) alDia();
     if (empujar) { try { history.pushState({ pf: v }, '', urlVista(v)); } catch (e) { /* el navegador no lo admite: no es imprescindible */ } }
     if (activo && pintarVista) { main.textContent = ''; pintarVista(); const t1 = main.querySelector('h1'); if (t1) { t1.tabIndex = -1; t1.focus({ preventScroll: true }); } W.scrollTo(0, 0); }
     rotularEnlace();
   }
-  W.addEventListener('popstate', () => { if (!activo) return; const v = new URLSearchParams(location.search).get('v'); irVista(VALIDAS.includes(v) ? v : 'inicio', false); });
+  W.addEventListener('popstate', () => { if (!activo) return; const u = new URLSearchParams(location.search), v = u.get('v'); if (v === 'escucha') escCod = u.get('ec'); irVista(VALIDAS.includes(v) ? v : 'inicio', false); });
   /* los enlaces de la fila de arriba cambian de vista sin recargar cuando el perfil ya está en pantalla */
   D.addEventListener('click', e => {
     const a = e.target.closest('[data-pf-v]');
@@ -1129,6 +1191,7 @@
      Cada error de sus tareas entregadas es una tarjeta. Sale hoy si nunca la acertó; tras acertarla un día vuelve
      al día siguiente, y tras acertarla en dos días distintos, a los tres días. Acertada en tres días distintos queda
      consolidada y no vuelve. Un fallo la devuelve a cero. Se guarda en estudiantes/<uid>/repaso (espacio.js). */
+  const COD_T = /^[0-9a-z]{10}$/;
   const REP_META = 3, REP_ESPERA = [0, 1, 3], DIA = 86400000;
   const claveRep = s => { let a = 5381, b = 52711; for (const ch of s) { const c = ch.codePointAt(0); a = Math.imul(a, 33) ^ c; b = Math.imul(b, 31) ^ c; } return ((a >>> 0).toString(36) + (b >>> 0).toString(36)).slice(0, 14); };
   const diaDe = ms => { const d = new Date(ms); return d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate(); };
@@ -1155,7 +1218,7 @@
   let sesionRep = null;   /* { lista, i, bien, resp } mientras repasa */
   /* AUD-06 (segunda auditoría): «Repasar mis errores» de una tarea abre SOLO los errores de esa entrega (?v=repaso&rt=<tarea>),
      aunque hoy no les toque; «Repetir actividad» es otra acción (la práctica completa). */
-  let repTarea = /^[0-9a-z]{10}$/.test(q.get('rt') || '') ? q.get('rt') : null;
+  let repTarea = COD_T.test(q.get('rt') || '') ? q.get('rt') : null;
   function clavesDeTarea(p, cod) {
     const x = (p.tareas || []).find(y => y.tarea === cod), nrm = W.LA_ESPACIO.norm, ks = new Set();
     if (x) (x.errores || []).forEach(e => { const c = String((e && e.correcto) || '').trim(); if (c && c.length <= 120) ks.add(claveRep(nrm(String(e.p || '').trim()) + '|' + nrm(c))); });
@@ -1257,6 +1320,71 @@
     sec.append(tarjeta);
   }
 
+  /* ===== «Escúchate: antes y ahora» (Arley, 25-dic-2026) =====
+     El profe propone regrabar una misión que el estudiante ya grabó. La graba sin oír antes la anterior; al guardarla se
+     abren las dos. Sin nota ni puntos: queda una pregunta para hablar en clase. (?perfil=1&v=escucha&ec=<tarea>) */
+  let escCod = COD_T.test(q.get('ec') || '') ? q.get('ec') : null, escGrab = null;
+  const escSin = {}, escPar = {};   /* grabadas y aún sin guardar; las dos ya leídas */
+  const fechaLarga = ms => { try { return new Date(ms).toLocaleDateString(lengua() === 'pt' ? 'pt-BR' : lengua(), { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } };
+  const urlEsc = cod => urlVista('escucha') + '&ec=' + cod;
+  const enlaceEsc = (sel, x, texto) => h(sel, { href: urlEsc(x.tarea), 'data-pf-esc': x.tarea, text: texto,
+    onclick: e => { if (!activo || !pintarVista || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); escCod = x.tarea; irVista('escucha', false);
+      try { history.pushState({ pf: 'escucha' }, '', urlEsc(x.tarea)); } catch (er) { /* el navegador no lo admite: no es imprescindible */ } } });
+  W.addEventListener('beforeunload', ev => { if (Object.keys(escSin).length || (escGrab && escGrab.ocupado())) { ev.preventDefault(); ev.returnValue = ''; } });
+  function vistaEscucha(p, cab) {
+    if (escGrab) { escGrab.parar(); escGrab = null; }
+    const x = (p.tareas || []).find(y => y.tarea === escCod && y.escucha);
+    const sec = h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '', 'data-pf-vista': 'escucha' }, ...cab(t('esc_t')));
+    main.append(sec);
+    const volver = () => h('div.perfil__acc', null, enlaceVista('inicio', t('rep_volver')));
+    if (!x) { sec.append(h('p.pr-muted', { text: t('esc_nada') }), volver()); return; }
+    const cod = x.tarea, L = lenguaDe(x.tablero);
+    if (x.escucha.hecha) {
+      const caja = h('div.pf-esc', { 'data-pf-esc-dos': cod });
+      sec.append(h('p.pr-lead', { lang: L, text: titulo(x.tablero) }), caja,
+        h('div.pf-esc__preg', null, h('p', { text: t('esc_preg') }), h('p.pr-muted', { text: t('esc_cuenta') })), volver());
+      const voz = (k, ms, src) => h('div.pf-esc__voz', { 'data-esc-voz': k }, h('h2.pf__sub', null, h('span', { text: t('esc_' + k) }), h('small', { text: fechaLarga(ms) })),
+        src ? h('audio', { controls: true, preload: 'metadata', src, 'aria-label': t('esc_' + k) + ', ' + fechaLarga(ms) }) : h('p.pr-muted', { text: t('esc_nohay') }));
+      const ver = () => { const v = escPar[cod]; caja.replaceChildren(voz('antes', x.escucha.fecha, v.antes), voz('ahora', x.escucha.hecha, v.ahora)); };
+      const leer = () => {
+        caja.replaceChildren(h('p.pr-muted', { role: 'status', text: t('esc_cargando') }));
+        W.LA_ESPACIO.dosAudios(cod, x.escucha.quien).then(v => { escPar[cod] = v; ver(); }, e => { console.warn(e);
+          caja.replaceChildren(h('p.pr-muted', { role: 'status', text: t('esc_noabre') }), h('button.pb.pb--sec', { type: 'button', text: t('reintentar'), onclick: leer })); });
+      };
+      if (escPar[cod]) ver(); else leer();
+      return;
+    }
+    const mision = h('p', { 'data-pf-esc-mision': '' });
+    const ponerMision = () => {
+      const r = ((W.PRACTICA || {})[x.tablero] || {}).reto, c = r && r.consigna;
+      /* la última frase de la consigna habla de grabarse al entregar la tarea: aquí sobra */
+      mision.textContent = String(c ? c[lengua()] || c.es || c : '').replace(/\s*(Si es una tarea de tu profe|If your teacher assigned it|If this is homework from your teacher|Se for uma tarefa do seu professor),[^.]*\.\s*$/, '');
+      mision.hidden = !mision.textContent;
+    };
+    ponerMision();
+    if (mision.hidden && conPractica(x.tablero)) cargarPractica(x.tablero).then(ponerMision);
+    const estado = h('p.perfil__estado', { role: 'status' });
+    const guardar = h('button.pb.pb--pri', { type: 'button', 'data-pf-esc-guardar': '', text: t('esc_guardar'), hidden: !escSin[cod], onclick: async () => {
+      const d = escSin[cod]; if (!d) return;
+      guardar.disabled = true; estado.textContent = t('esc_guardando');
+      const boton = g.caja.querySelector('button'); if (boton) boton.disabled = true;
+      try {
+        await W.LA_ESPACIO.guardarEscucha(cod, d);
+        delete escSin[cod]; x.escucha.hecha = Date.now(); escGrab = null;
+        if (vista === 'escucha' && escCod === cod) { main.textContent = ''; pintarVista(); const t1 = main.querySelector('h1'); if (t1) { t1.tabIndex = -1; t1.focus({ preventScroll: true }); } W.scrollTo(0, 0); }
+      } catch (e) { console.warn(e); estado.textContent = t('esc_fallo'); guardar.disabled = false; if (boton) boton.disabled = false; }
+    } });
+    const g = W.LinguasPractica.grabador({ t: t('esc_grab'), lista: t('esc_lista'), sin: t('esc_sin'), previo: escSin[cod], alCambiar: d => {
+      if (d) escSin[cod] = d; else delete escSin[cod];
+      guardar.hidden = !d; estado.textContent = '';
+      /* cambió de lengua o de vista mientras grababa: lo grabado se conserva y se muestra en la vista actual */
+      if (d && g !== escGrab && vista === 'escucha' && escCod === cod && pintarVista) { main.textContent = ''; pintarVista(); }
+    } });
+    escGrab = g;
+    sec.append(h('p.pr-lead', { text: t('esc_intro', { f: fechaLarga(x.escucha.fecha) }) }),
+      h('div.pf-esc__mision', null, h('h2.pf__sub', null, h('span', { text: t('esc_mision') + ': ' }), h('span', { lang: L, text: titulo(x.tablero) })), mision),
+      g.caja, h('div.perfil__acc', null, guardar), estado, h('p.pr-muted', { text: t('esc_cierra') }));
+  }
   function vistaPerfil(p) {
     const pila = (p.nombre || '').split(' ')[0];
     const P = W.LA_PROGRESO.calcular({ agenda: p.agenda, tareas: p.tareas, catalogo: W.CATALOGO || [], ahora: Date.now() });
@@ -1303,6 +1431,7 @@
             text: t('repasar_fallos') }) : null,
       x.entregada && conPractica(x.tablero)
         ? h('a.pf__repasar', { href: 'estudiantes.html?t=' + x.tablero, 'data-pf-repetir': x.tablero, text: t('repetir_act') }) : null,
+      x.escucha ? enlaceEsc('a.pf__repasar', x, t(x.escucha.hecha ? 'esc_oir' : 'esc_ir')) : null,
       x.comentario ? comentario(x) : null);
     /* en el celular la fila de arriba solo cabe con Inicio y Practicar: las vistas van también aquí, arriba del título */
     const NAVV = { inicio: 'nav_inicio', tareas: 'nav_tareas', progreso: 'nav_progreso', cuenta: 'nav_cuenta' };
@@ -1311,6 +1440,8 @@
     const cab = titulo1 => [navVistas(), aviso ? h('p.perfil__aviso', { role: 'status', 'data-perfil-aviso': '', text: aviso }) : null, h('h1.pr-h1', { text: titulo1 })];
 
     if (vista === 'repaso') return vistaRepaso(p, cab);
+    if (vista === 'escucha') return vistaEscucha(p, cab);
+    const escP = (p.tareas || []).filter(x => x.escucha && !x.escucha.hecha).sort((a, b) => b.escucha.pedida - a.escucha.pedida)[0];
     const hoyRep = repasoHoy(p).length;
     const bloqueRep = () => bloque('repaso', t('rep_titulo'),
       h('p.pr-muted', { text: hoyRep === 1 ? t('rep_inicio1') : t('rep_inicio', { n: hoyRep }) }),
@@ -1345,6 +1476,9 @@
         pend.length ? bloque('pendiente', pend.length === 1 ? t('ini_tarea1') : t('ini_tareaN', { n: pend.length }),
           h('ul.pf__lista', null, itemTarea(pend[0])),
           pend.length > 1 ? h('div.perfil__acc', null, enlaceVista('tareas', t('ini_verTareas'))) : null) : null,
+        escP ? bloque('escucha', t('esc_t'),
+          h('p.pr-muted', { text: t('esc_intro', { f: fechaLarga(escP.escucha.fecha) }) }),
+          h('div.perfil__acc', null, enlaceEsc('a.pb.pb--pri', escP, t('esc_ir')))) : null,
         nuevas.length ? bloque('correccion', t('ini_correccion'),
           h('p.pr-muted', { text: nuevas.length === 1 ? t('ini_correccion1', { tablero: titulo(nuevas[0].tablero) }) : t('ini_correccionN', { n: nuevas.length }) }),
           h('div.perfil__acc', null, enlaceVista('tareas', t('ini_verCom')))) : null,
@@ -1354,7 +1488,7 @@
           proximas.length > 1 ? h('ul.pf__lista', null, proximas.slice(1).map(x => clase(x, false))) : null) : null
       ].filter(Boolean);
       /* sin nada pendiente: una recomendación para practicar */
-      if (!pend.length && !curso && !hoyRep) {
+      if (!pend.length && !curso && !hoyRep && !escP) {
         const sig = P.siguiente && conPractica(P.siguiente) ? P.siguiente : vistos.find(conPractica);
         /* Quinta auditoría AUD5-07: un estudiante recién llegado (sin clases ni tareas) no ve «Practicar este tema» sin
            tema: se le dice qué va a aparecer aquí y se le ofrecen las prácticas de su nivel */

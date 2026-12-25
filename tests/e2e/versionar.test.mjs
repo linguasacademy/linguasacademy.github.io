@@ -26,7 +26,9 @@ test('versionar: cada recurso queda con la huella de su contenido, la misma en t
   assert.equal(py(dir, '--comprobar').status, 0, py(dir, '--comprobar').stderr);
   assert.equal(fs.readFileSync(path.join(REPO, 'index.html'), 'utf8'), antes, 'el repositorio no se toca');
   const h = huella(path.join(dir, 'practica/indice.js'));
-  for (const pag of ['index.html', 'estudiantes.html', 'tableros.html', 'panel.html']) {
+  // la portada (25-dic) ya no carga el índice de prácticas: en ella se mira el catálogo
+  assert.match(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), new RegExp(`assets/catalogo\\.js\\?v=${huella(path.join(dir, 'assets/catalogo.js'))}"`), 'index.html');
+  for (const pag of ['estudiantes.html', 'tableros.html', 'panel.html']) {
     assert.match(fs.readFileSync(path.join(dir, pag), 'utf8'), new RegExp(`practica/indice\\.js\\?v=${h}"`), pag);
   }
   // practica.js pide los datos con una VERSION que cambia si cambia una práctica
