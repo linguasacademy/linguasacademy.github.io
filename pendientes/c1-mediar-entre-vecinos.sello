@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "c1-mediar-entre-vecinos",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "r1b+xQk9NXW94KMP63pbZSDOmR8rd8f0/OjGfo4OtTQFw+FSq0S/jOc7CpVfdMVBjMNXkXgGij2faY2rwY6uH0hJee++CBIBWLt/g5+ksCluUTLoYPqUkrN+RezECvGlCegQsVNPwgBDm20g4wD4f9EvdVqX5F4Cw4ktIZ6jetje/lojwCZUSsFH+LAnab5tPuUYAqWWtle7yx64olOULSg9SjLu0776SsoSilkVLEWaQ98CedPU/Swd7kPHGptxdeSFNZRPOKrnoL6B/0lJAgMG4yzAtf2Zh7YmuvoYHfKKCRvFjLL7U58T2+3gAHREG9Z5JGdnZ4Xcb2QTcVOvDs+q3eIwFFWIeKWuv4DExHquPw+8ViRgifI242fivVpqzjSy35g/H4KSiPqfBgc+uE6uZgz2jiUNibr0Fn/rDTt/8HoR79Qp+L949Vagr4Db39g7kQy7+4rYrQFIUXfjvF837IT3k1zmXWHwh7+b25JQnwPd1kpUZLI2Ke6JYmVhHRoTzsoOnnBeaMjH5542+pw2VGCP5XXRhOfkQ3lAhfs8MYR8N1mhnEMF5cMdOi8V7P8MgN/UqDtssih67w/uVFtJV6i399imxscEHemeegyuF6/hZ/ODb7fUIpwnOwY2/vqPcN2tjgz+j2jGRBSgbi57fUeuEerwObpA3NZ796g=",
+ "bin_sha256": "e801cddece91fd7f48d65f2664eb381f76e011821ad14ffdb58c0bb5c8af6588"
+}
