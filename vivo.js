@@ -1130,7 +1130,8 @@
           const f = cajaFoto(el), a = ruta(el, root); if (!a || !f.w || !f.h) return null;
           return { r, a, f: [+((x - f.x) / f.w).toFixed(4), +((y - f.y) / f.h).toFixed(4)] };
         }
-        if (el.tagName !== 'IMG' && !/^(transparent|rgba\(.*, 0\))$/.test(getComputedStyle(el).backgroundColor)) break;   /* una caja que tapa la foto */
+        /* una caja con fondo tapa la foto, salvo que sea su marco: ahí el clic cayó en el velo que oscurece la foto */
+        if (el.tagName !== 'IMG' && !pila.some(q => q.tagName === 'IMG' && el.contains(q)) && !/^(transparent|rgba\(.*, 0\))$/.test(getComputedStyle(el).backgroundColor)) break;
       }
       return null;
     }

@@ -458,6 +458,13 @@ def main():
                 assert abs(a[0] - b[0]) < 3 and abs(a[1] - b[1]) < 3, f"el punto no cae donde el profe hizo clic: {lugar} {a} {b}"
                 assert profe.evaluate(punto), "el profe también ve su punto"
                 est.wait_for_function("() => !document.querySelector('.vivoPunto')", timeout=5000)   # se quita solo
+            # una foto con un velo que la oscurece (.foto:after de las portadas y misiones) también se puede señalar
+            profe.evaluate("""() => { const z = document.querySelector('#pz'); z.style.background = '#ddd'; const e = document.createElement('style'); e.id = 'velo-ensayo';
+                e.textContent = '#pz:after{content:"";position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.4)}#pz{position:relative}'; document.head.append(e); }""")
+            profe.mouse.click(*profe.evaluate(centro, ["#pz img:not(.pz-fondo)", None, 0.2, 0.8]))
+            est.wait_for_function(punto)
+            profe.evaluate("() => { document.querySelector('#velo-ensayo').remove(); document.querySelector('#pz').style.background = ''; }")
+            est.wait_for_function("() => !document.querySelector('.vivoPunto')", timeout=5000)
             est.mouse.click(*est.evaluate(centro, [".doble.activa .t", 5, 0.5, 0.5]))
             profe.locator("#m1").click()
             profe.wait_for_timeout(600)
