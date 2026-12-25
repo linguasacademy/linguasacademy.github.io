@@ -58,7 +58,7 @@
 .pf__num { font: 400 clamp(28px, 1.2vw + 22px, 40px)/1.05 var(--f-display); overflow-wrap: anywhere; }
 .pf__rot { font-size: 15px; color: var(--ink-2); }
 .pf__repasar { grid-column: 1; font-size: 15px; color: var(--ink); text-underline-offset: 3px; }
-.pf__repasar:focus-visible, .pf__siguiente a:focus-visible { outline: 3px solid var(--en); outline-offset: 2px; }
+.pf__repasar:focus-visible { outline: 3px solid var(--en); outline-offset: 2px; }
 .pf__graf { margin: 0; display: grid; gap: 6px; }
 .pf__svg { width: 100%; max-width: 560px; height: auto; display: block; }
 .pf__rejilla { stroke: var(--line); stroke-width: 1; }
@@ -80,8 +80,6 @@
 .pf__nivel-cab { margin: 0; }
 .pf__barra { height: 8px; border-radius: 999px; background: var(--paper-2); overflow: hidden; }
 .pf__barra span { display: block; height: 100%; background: var(--ink); border-radius: inherit; }
-.pf__siguiente { margin: 0; font-weight: 500; }
-.pf__siguiente a { color: var(--ink); text-underline-offset: 3px; }
 
 /* tableros que va trabajando: título, barra y «vas en la 3 de 8» */
 .pf__curso { display: grid; gap: 6px; }

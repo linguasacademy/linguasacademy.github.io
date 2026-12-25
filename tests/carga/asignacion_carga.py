@@ -118,7 +118,7 @@ def main():
                 for e in orden:
                     page.goto(base + "/panel.html#e=" + e)
                     expect(page.locator("[data-ficha] h2").first).to_have_text(alumnos[p][e]["nombre"])
-                    href = page.locator("[data-fi-proxima] [data-prep-comenzar]").get_attribute("href")
+                    href = page.locator('[data-fi-principal="preparada"]').get_attribute("href")
                     if href != f"{esperado[(p, e)]}.html?con={e}":
                         res["fallos"].append(f"{p}/{e}: Comenzar abre {href}")
                     res["aperturas_comprobadas"] += 1

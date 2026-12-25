@@ -102,12 +102,16 @@ def main():
             # «Otra opción» ofrece seguir la ruta: el profe decide
             caja.locator("[data-otra]").click()
             expect(page.locator("[data-fi-proxima] [data-sugerido]")).to_have_attribute("data-sugerido", "a2-este-bus-me-sirve")
-            # el selector marca la misma sugerencia
+            # el selector recomienda el que quedó a la vista (Arley, 25-dic-2026: antes volvía al primero)
             page.locator('[data-fi-proxima] [data-prep-abrir]').first.click()
             d = page.locator("dialog[data-selector][open]")
-            expect(d.locator("[data-sel-sug]")).to_have_attribute("data-sel-sug", "a2-me-encanta-esa-cancion")
+            expect(d.locator("[data-sel-sug]")).to_have_attribute("data-sel-sug", "a2-este-bus-me-sirve")
             foto("3-selector")
             d.locator(".sel__x").click()
+            # «Ver el tablero» lo abre en otra pestaña, igual que al preparar
+            ver = page.locator("[data-fi-proxima] [data-ver-tablero]")
+            expect(ver).to_have_attribute("href", "a2-este-bus-me-sirve.html")
+            expect(ver).to_have_attribute("target", "_blank")
             print("[OK] 2 tarea floja sin superar: retomar ese tablero, con su porqué; «Otra opción» sigue la ruta; el selector coincide")
 
             caja = sugerido(page, base, "pocos", "a2-me-encanta-esa-cancion")
@@ -118,6 +122,10 @@ def main():
             caja = sugerido(page, base, "bien", "b2-se-estima-que")
             expect(caja).to_contain_text("está listo para B2")
             foto("5-sube")
+            # la cabecera sigue a «Otra opción» y «Preparar clase» no sale dos veces
+            page.goto(base + "/panel.html#e=nueva")
+            expect(page.locator("[data-ficha]")).to_have_attribute("data-ficha", "nueva")
+            expect(page.locator("[data-ficha]").get_by_role("button", name="Preparar clase")).to_have_count(1)
             print("[OK] 4 tres tareas recientes altas y media ruta vista: sugiere el primero de la ruta del nivel siguiente")
 
             # la lista de estudiantes ofrece preparar con la misma sugerencia

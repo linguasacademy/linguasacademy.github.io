@@ -11,40 +11,6 @@
 .panel__sub { color: var(--muted); font-size: var(--t-lead); max-width: 52ch; }
 .ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- pestañas: segmento con pastilla que se desliza ---------- */
-.pest-barra {
-  position: sticky; top: var(--nav); z-index: 5; margin: 0 calc(-1 * var(--gut)) 28px; padding: 10px var(--gut);
-  background: color-mix(in srgb, var(--fondo-suave, #FBFAF6) 82%, transparent);
-  -webkit-backdrop-filter: saturate(160%) blur(14px); backdrop-filter: saturate(160%) blur(14px);
-}
-.pest {
-  position: relative; display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px;
-  background: #EDE9DD; box-shadow: inset 0 1px 2px rgba(30, 63, 47, .08); max-width: 100%;
-}
-.pest__pista {
-  position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 999px; background: var(--card);
-  box-shadow: 0 1px 2px rgba(30, 63, 47, .1), 0 4px 12px -4px rgba(30, 63, 47, .22);
-  transition: transform 420ms var(--curva), width 420ms var(--curva); will-change: transform; opacity: 0;
-}
-.pest__pista[data-lista] { opacity: 1; }
-.pest__tab {
-  position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: none; cursor: pointer;
-  font: 600 15.5px/1 var(--f-text); color: var(--muted); white-space: nowrap; -webkit-tap-highlight-color: transparent;
-  transition: color 240ms var(--ease-out), transform 140ms var(--ease-out);
-}
-.pest__tab .ico { width: 18px; height: 18px; opacity: .8; }
-.pest__tab[aria-selected="true"] { color: var(--ink); }
-.pest__tab[aria-selected="true"] .ico { opacity: 1; color: var(--action-dk); }
-.pest__tab:active { transform: scale(.97); }
-.pest__tab:focus-visible { outline: 3px solid var(--en); outline-offset: 1px; border-radius: 999px; }
-@media (hover: hover) and (pointer: fine) { .pest__tab:not([aria-selected="true"]):hover { color: var(--ink); } }
-@media (max-width: 639px) {
-  .pest-barra { margin-bottom: 20px; padding-top: 8px; padding-bottom: 8px; }
-  .pest { display: flex; width: 100%; }
-  .pest__tab { flex: 1 1 0; padding: 0 8px; font-size: 14.5px; gap: 6px; }
-}
-@media (max-width: 379px) { .pest__tab .ico { display: none; } }
 
 .esp-vista { position: relative; }
 .esp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
@@ -236,7 +202,7 @@ a.grupo__nombre:hover { text-decoration: underline; text-underline-offset: 4px; 
 .errs li { padding: 10px 12px; background: var(--card); border-radius: 10px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pest__pista, .pest__tab, .al__card, .pbar i, .grupo__chev, .volver, .volver .ico { transition: none; }
+  .al__card, .pbar i, .grupo__chev, .volver, .volver .ico { transition: none; }
   .grupo--plegable::details-content { transition: none; }
   .giro { animation-duration: 2s; }
 }
@@ -280,7 +246,7 @@ a.grupo__nombre:hover { text-decoration: underline; text-underline-offset: 4px; 
 .errs--retomar { margin: 0; }
 /* DOC-07: la ficha se imprime (o se guarda en PDF) como informe de avance, sin mandos ni formularios */
 @media print {
-  .nav, .sheet, .skip-link, .pest-barra, .site-footer, footer, .aviso,
+  .nav, .sheet, .skip-link, .site-footer, footer, .aviso,
   .fi .volver, .fi__pie, .fi .tk__plegar, .fi .fs--enlace, .fi .tb__acc, .fi .stat svg { display: none !important; }
   body, .panel { background: #fff !important; }
   .fi__cols { display: block !important; }

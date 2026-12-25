@@ -68,27 +68,18 @@
       <h1 data-i18n="esp.titulo">Tu espacio</h1>
       <p class="panel__sub" data-i18n="esp.sub">Tus estudiantes, sus tareas y por dónde van en cada tablero.</p>
     </div>
-    <div class="pest-barra" hidden>
-      <div class="pest" role="tablist" aria-label="Secciones de tu espacio" data-i18n-aria="esp.pestanas_aria" data-pestanas>
-        <span class="pest__pista" aria-hidden="true" data-pista></span>
-        <button class="pest__tab" type="button" role="tab" id="tab-inicio" aria-controls="p-inicio" aria-selected="true" data-tab="inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-i18n="esp.tab.inicio">Inicio</span></button>
-        <button class="pest__tab" type="button" role="tab" id="tab-estudiantes" aria-controls="p-estudiantes" aria-selected="false" tabindex="-1" data-tab="estudiantes"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="esp.tab.estudiantes">Estudiantes</span></button>
-        <button class="pest__tab" type="button" role="tab" id="tab-tareas" aria-controls="p-tareas" aria-selected="false" tabindex="-1" data-tab="tareas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg><span data-i18n="esp.tab.tareas">Tareas</span></button>
-      </div>
-    </div>
-
     <div class="esp-vista">
       <p class="panel__estado" role="status" data-esp-estado data-i18n="cat.comprobando">Comprobando tu acceso…</p>
 
-      <section class="esp" id="p-inicio" role="tabpanel" aria-labelledby="tab-inicio" data-panel="inicio">
+      <section class="esp" id="p-inicio" role="region" aria-label="Inicio" data-i18n-aria="esp.tab.inicio" data-panel="inicio">
         <div class="esp__cuerpo" data-esp-inicio></div>
       </section>
 
-      <section class="esp" id="p-estudiantes" role="tabpanel" aria-labelledby="tab-estudiantes" data-panel="estudiantes" hidden>
+      <section class="esp" id="p-estudiantes" role="region" aria-label="Estudiantes" data-i18n-aria="esp.tab.estudiantes" data-panel="estudiantes" hidden>
         <div class="esp__cuerpo" data-esp-estudiantes hidden></div>
       </section>
 
-      <section class="esp" id="p-tareas" role="tabpanel" aria-labelledby="tab-tareas" data-panel="tareas" hidden>
+      <section class="esp" id="p-tareas" role="region" aria-label="Tareas" data-i18n-aria="esp.tab.tareas" data-panel="tareas" hidden>
         <div class="esp__cuerpo" data-esp-tareas-est></div>
       </section>
     </div>

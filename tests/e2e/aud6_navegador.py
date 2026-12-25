@@ -166,7 +166,7 @@ def main():
             card = page.locator("[data-fi-proxima]")
             expect(card.locator("[data-prep]")).to_have_attribute("data-prep", k1)
             expect(card.locator("[data-asignado]")).to_have_text("Tablero asignado")
-            expect(card.locator("[data-prep-comenzar]")).to_have_attribute("href", k1 + ".html?con=est3")
+            expect(card.get_by_text("Comenzar la clase")).to_have_count(0)   # 25-dic: solo en la cabecera, no dos veces
             expect(page.locator('[data-fi-principal="preparada"]')).to_have_attribute("href", k1 + ".html?con=est3")
             foto(page, "02-ficha-asignada-1366")
             ok("02", f"Asignar un tablero de otro nivel ({k1}): guardado con estado, origen y hora del servidor")
@@ -177,17 +177,17 @@ def main():
             expect(page.locator("[data-fi-proxima] [data-prep]")).to_have_attribute("data-prep", k1)
             ok("03", "Recargar: la asignación sigue")
 
-            # Editar preparación (nota) para comprobar que cambiar de tablero la conserva
+            # Editar preparación (actividad) para comprobar que cambiar de tablero la conserva
             page.locator("[data-prep-editar]").click()
             form = page.locator("[data-prep-form]")
-            form.get_by_label("Nota privada").fill("Repasar los números")
+            form.get_by_label("Actividad complementaria").fill("Repasar los números")
             form.get_by_role("button", name="Guardar preparación").click()
             expect(page.locator("[data-aviso]")).to_contain_text("Preparación guardada")
             for _ in range(40):
-                if prep(base, "est3").get("nota") == "Repasar los números":
+                if prep(base, "est3").get("actividad") == "Repasar los números":
                     break
                 page.wait_for_timeout(100)
-            assert prep(base, "est3").get("nota") == "Repasar los números" and prep(base, "est3")["tablero"] == k1, prep(base, "est3")
+            assert prep(base, "est3").get("actividad") == "Repasar los números" and prep(base, "est3")["tablero"] == k1, prep(base, "est3")
 
             # 06 · Cambiar el tablero, con confirmación; 07 · cancelar un cambio
             k2 = a1[0]["k"] if a1[0]["k"] != k1 else a1[1]["k"]
@@ -218,7 +218,7 @@ def main():
             d.locator("[data-conf-si]").click()
             expect(page.locator("[data-aviso]")).to_contain_text("ha sido asignado correctamente")
             esperar_prep(page, base, "est3", k2)
-            assert prep(base, "est3").get("nota") == "Repasar los números", prep(base, "est3")
+            assert prep(base, "est3").get("actividad") == "Repasar los números", prep(base, "est3")
             expect(page.locator("[data-fi-proxima] [data-prep]")).to_have_attribute("data-prep", k2)
             # §7.3: lo que escribió el profe se conserva, pero se le pide revisarlo
             expect(page.locator("[data-fi-proxima] [data-prep-revisar]")).to_contain_text("antes de cambiar de tablero")
@@ -226,9 +226,9 @@ def main():
             page.locator("[data-prep-editar]").click()
             page.locator("[data-prep-form] button[type=submit]").click()
             expect(page.locator("[data-fi-proxima] [data-prep-revisar]")).to_have_count(0)
-            assert prep(base, "est3").get("nota") == "Repasar los números", prep(base, "est3")
+            assert prep(base, "est3").get("actividad") == "Repasar los números", prep(base, "est3")
             ok("21", "Cambiar de tablero: los textos del profe se conservan con aviso de revisarlos; al guardarlos, el aviso se va")
-            ok("06", "Cambiar el tablero: confirmación con actual y nuevo; reemplaza y conserva la nota privada")
+            ok("06", "Cambiar el tablero: confirmación con actual y nuevo; reemplaza y conserva la actividad")
 
             # 08 · Otro estudiante: asignaciones independientes; 10 · clase incompleta y nueva asignación
             abrir_ficha(page, base, "est1")
@@ -244,7 +244,6 @@ def main():
             pend = page.locator("[data-fi-pendiente]")
             expect(pend).to_contain_text("Clase pendiente")
             expect(pend.locator("[data-fi-continuar]")).to_have_attribute("href", "a2-en-el-medico.html?con=est1")
-            expect(page.locator("[data-fi-proxima] [data-prep-comenzar]")).to_have_attribute("href", k4 + ".html?con=est1")
             expect(page.locator('[data-fi-principal="preparada"]')).to_have_attribute("href", k4 + ".html?con=est1")
             foto(page, "10-pendiente-y-proxima-1366")
             ok("10", "Clase incompleta + nueva: dos tarjetas, «Continuar la clase» y «Comenzar la clase»")
@@ -347,6 +346,41 @@ def main():
                     break
                 page.wait_for_timeout(100)
             assert (arbol(base, "fichaNotas/profe1/est1") or {}).get("proxima") == "Repasar el imperfecto"
+            # 27 · una sola nota: la «Nota privada» de antes se lee en la nota del profesor y, al guardar, queda solo allí
+            t = tn.api(base, "arbol")
+            t["fichaNotas"]["profe1"]["est1"]["prep"]["nota"] = "Traer el audio"
+            tn.api(base, "semilla", {"arbol": t})
+            page.reload()
+            nota = page.locator("[data-fi-nota-rapida]")
+            expect(nota).to_contain_text("Repasar el imperfecto")
+            expect(nota).to_contain_text("Traer el audio")
+            expect(page.locator("[data-fi-proxima]")).not_to_contain_text("Traer el audio")
+            page.locator("[data-nota-editar]").click()
+            expect(page.locator("#fx-nota-ta")).to_have_value("Repasar el imperfecto\nTraer el audio")
+            page.locator("#fx-nota-ta").fill("Traer el audio y el libro")
+            page.locator("#fx-nota-ta").blur()
+            for _ in range(60):
+                if (arbol(base, "fichaNotas/profe1/est1") or {}).get("proxima") == "Traer el audio y el libro":
+                    break
+                page.wait_for_timeout(100)
+            g = arbol(base, "fichaNotas/profe1/est1")
+            assert g["proxima"] == "Traer el audio y el libro" and "nota" not in g["prep"] and g["prep"]["tablero"], g
+            # si se quita la asignación sin haberla tocado, la nota antigua también se conserva
+            t = tn.api(base, "arbol")
+            t["fichaNotas"]["profe1"]["est1"]["prep"]["nota"] = "Llamar antes"
+            tn.api(base, "semilla", {"arbol": t})
+            page.reload()
+            page.locator("[data-prep-editar]").click()
+            page.locator("[data-prep-quitar]").click()
+            page.locator("dialog[open]").get_by_role("button", name="Quitar la asignación").click()
+            expect(page.locator("[data-aviso]")).to_contain_text("Asignación quitada")
+            g = arbol(base, "fichaNotas/profe1/est1")
+            assert g["proxima"] == "Traer el audio y el libro\nLlamar antes" and "prep" not in g, g
+            expect(nota).to_contain_text("Llamar antes")
+            t["fichaNotas"]["profe1"]["est1"]["prep"].pop("nota")   # vuelve la asignación: la usan los casos que siguen
+            tn.api(base, "semilla", {"arbol": t})
+            page.reload()
+            ok("27", "Una sola nota: la de la preparación pasa a la nota del profesor al guardar o al quitar la asignación")
             ok("24", "Nota de la ficha: «Pendiente de conexión» sin red y «Guardado a las…» al volver (estados comunes)")
             ctx.close()
 
@@ -403,9 +437,9 @@ def main():
             ctx.set_default_timeout(15000)
             page = ctx.new_page()
             abrir_ficha(page, base, "est3")
-            href = page.locator("[data-prep-comenzar]").get_attribute("href")
+            href = page.locator('[data-fi-principal="preparada"]').get_attribute("href")
             assert href == k3 + ".html?con=est3", href
-            page.locator("[data-prep-comenzar]").click()
+            page.locator('[data-fi-principal="preparada"]').click()
             page.wait_for_url("**/" + k3 + ".html?con=est3")
             assert prep(base, "est3")["tablero"] == k3, "abrir la clase no borra la asignación"
             ok("11", "Comenzar la clase abre exactamente el tablero asignado, con el estudiante en ?con=")

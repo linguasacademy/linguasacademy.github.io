@@ -9,7 +9,7 @@
 (() => {
   'use strict';
   window.LA_PANEL_PREP = function crear(x) {
-  const { P, E, S, V, T, h, boton, avisar, ico, IDIOMAS, NIVELES, asignadoDe, construirFicha, enCurso, erroresVigentes, estadoErr, fallo, focoEn, guardarCache, irTabFicha, lenguaDe, may, pintarInicio, pintarLista, soltarVentana, sugerir, tablerosDe, tarjetaFx, tituloDe, ventanaAbierta, verFicha } = x;
+  const { P, E, S, V, T, h, boton, avisar, ico, IDIOMAS, NIVELES, asignadoDe, construirFicha, enCurso, erroresVigentes, estadoErr, fallo, focoEn, guardarCache, irTabFicha, lenguaDe, may, notaUnida, textoCampo, pintarInicio, pintarLista, soltarVentana, sugerir, tablerosDe, tarjetaFx, tituloDe, ventanaAbierta, verFicha } = x;
 
   /* ---------- Próxima clase: asignar, cambiar y preparar (sexta auditoría, AUD6, 21-dic-2026) ----------
      Preparar clase → elegir tablero → Asignar tablero → Comenzar la clase. Con una asignación: Cambiar tablero → elegir otro
@@ -22,7 +22,7 @@
     /* §7.3 (auditoría integral 21-dic): el objetivo del tablero (catálogo) es automático y cambia con el tablero; lo que
        escribe el profe es suyo y se conserva, pero si lo escribió antes del último cambio de tablero se le pide revisarlo */
     const propio = String(prep.objetivo || '').trim(), obj = propio || String(c.objetivo || '').trim();
-    const revisar = !!(propio || prep.actividad || prep.nota) && revisarPrep(prep);
+    const revisar = !!(propio || prep.actividad) && revisarPrep(prep);
     const t = tarjetaFx('proxima', 6, T('esp6.proxima'),
       h('p.fx-tit', { 'data-prep': prep.tablero }, h('span', { lang: lenguaDe(prep.tablero), text: tituloDe(prep.tablero) })),
       linea ? h('p.fx-meta', { 'data-prep-linea': '', text: linea }) : null,
@@ -32,9 +32,9 @@
       errs.length ? h('div.fx-prep-errs', null, h('b', { text: T('esp3.prep.errores') + ': ' }),
         h('ul', null, errs.slice(0, 4).map(({ e, x }) => h('li', { lang: x.lengua || lenguaDe(x.tablero), text: e.correcto })))) : null,
       prep.actividad ? h('p', null, h('b', { text: T('esp3.prep.actividad') + ': ' }), h('span', { text: prep.actividad })) : null,
-      prep.nota ? h('p.fx-meta', null, h('b', { text: T('esp3.prep.nota') + ': ' }), h('span', { text: prep.nota })) : null,
+      /* solo si no cupo en la nota del profesor (textoCampo en panel-espacio.js) */
+      prep.nota && !notaUnida() ? h('p.fx-meta', null, h('b', { text: T('esp3.prep.nota') + ': ' }), h('span', { text: prep.nota })) : null,
       h('div.fx-acc', null,
-        h('a.btn.btn--primary.btn--sm', { href: prep.tablero + '.html?con=' + encodeURIComponent(uid), 'data-prep-comenzar': prep.tablero }, ico('play'), h('span', { text: T('esp3.prep.comenzar') })),
         h('button.btn.btn--secondary.btn--sm', { type: 'button', 'data-prep-cambiar': '', onclick: () => abrirSelector(a) }, ico('refresh-cw'), h('span', { text: T('esp6.cambiar') })),
         h('button.btn.btn--ghost.btn--sm', { type: 'button', 'data-prep-editar': '', onclick: () => editarPrep(a, t, prep) }, ico('pencil'), h('span', { text: T('esp6.editarPrep') }))));
     return t;
@@ -56,7 +56,14 @@
     else if (!V.fichaDe && V.actual === 'estudiantes') pintarLista(false);
     else if (V.actual === 'inicio') pintarInicio(false);
   }
-  /* Editar preparación: objetivo, actividad y nota de la clase ya asignada (el tablero se cambia con «Cambiar tablero») */
+  /* la nota de la preparación ya está dentro de la nota del profesor: se quita también de lo que hay en memoria */
+  function sinNota(uid) {
+    const sin = p => { const n = Object.assign({}, p); delete n.nota; return n; };
+    if (S.preps && S.preps[uid]) S.preps = Object.assign({}, S.preps, { [uid]: sin(S.preps[uid]) });
+    if (V.ficha && V.ficha.uid === uid && (V.ficha.notas || {}).prep) V.ficha.notas = Object.assign({}, V.ficha.notas, { prep: sin(V.ficha.notas.prep) });
+    if (V.yoUid) guardarCache(V.yoUid);
+  }
+  /* Editar preparación: objetivo y actividad de la clase ya asignada (el tablero se cambia con «Cambiar tablero») */
   function editarPrep(a, tarjeta, pre) {
     const uid = a.uid, id = 'prep-' + uid;
     const campo = (k, max, filas) => { const t = h('textarea', { id: id + '-' + k, rows: filas, maxlength: max }); t.value = pre[k] || ''; return h('div.field', null, h('label', { for: id + '-' + k, text: T('esp3.prep.' + k) }), t); };
@@ -66,12 +73,12 @@
     const form = h('form.fx-prep', { 'data-prep-form': '', onsubmit: async ev => {
         ev.preventDefault();
         if (btn.disabled) return;
-        const v = { objetivo: val('objetivo'), actividad: val('actividad'), nota: val('nota') };
+        const v = { objetivo: val('objetivo'), actividad: val('actividad') };
         btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
         try {
           await E.guardarPreparacion(uid, v);
           const n = Object.assign({}, asignadoDe(uid) || pre, { actualizada: Date.now() });
-          ['objetivo', 'actividad', 'nota'].forEach(k => { const x = String(v[k] || '').trim(); if (x) n[k] = x; else delete n[k]; });
+          ['objetivo', 'actividad'].forEach(k => { const x = String(v[k] || '').trim(); if (x) n[k] = x; else delete n[k]; });
           ponerPrep(uid, n);
           avisar(T('esp6.prepGuardada'), true);
           repintarPrep(a, '[data-prep-editar]');
@@ -82,13 +89,19 @@
       h('p.fx-meta', { 'data-prep-errores': '' }, h('span', { text: marcados ? T('esp3.prep.marcados', { n: marcados }) : T('esp3.prep.sinMarcados') + ' ' }),
         marcados ? null : h('a.enlace-btn', { href: '#e=' + uid + '/progreso', onclick: ev => { ev.preventDefault(); irTabFicha('progreso', true); focoEn('#fx-errores'); } }, h('span', { text: T('esp3.verProgreso') }))),
       campo('actividad', 500, 2),
-      campo('nota', 1500, 2),
       h('div.fx-acc', null, btn,
         h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => construirFicha(a) }, h('span', { text: T('esp3.prep.cancelar') })),
         h('button.enlace-btn', { type: 'button', 'data-prep-quitar': '', onclick: async () => {
           const si = await P.confirmar(T('esp6.quitarConf', { nombre: a.nombre || '' }), T('esp6.conf.texto'), T('esp6.quitar'));
           if (!si) return;
-          try { await E.guardarPrep(uid, null); ponerPrep(uid, null); avisar(T('esp6.quitada'), true); repintarPrep(a, '[data-fi-principal]'); } catch (e) { fallo(e); }
+          try {
+            /* quitar la asignación borra la preparación: la nota que quedara allí pasa antes a la nota del profesor */
+            if (V.ficha && V.ficha.uid === uid && ((V.ficha.notas || {}).prep || {}).nota && notaUnida()) {
+              const junta = textoCampo('proxima');
+              await E.guardarNotaCampo(uid, 'proxima', junta, true);
+              V.ficha.notas = Object.assign({}, V.ficha.notas, { proxima: junta });
+            }
+            await E.guardarPrep(uid, null); ponerPrep(uid, null); avisar(T('esp6.quitada'), true); repintarPrep(a, '[data-fi-principal]'); } catch (e) { fallo(e); }
         } }, h('span', { text: T('esp6.quitar') }))));
     const hh = tarjeta.querySelector('.fx-h'); if (hh) hh.textContent = T('esp6.editarPrep');
     [...tarjeta.children].filter(n => !n.classList.contains('fx-h')).forEach(n => n.remove());
@@ -105,12 +118,13 @@
     const l = document.documentElement.lang || 'es';
     return (l === 'en' ? c.notaEn : l === 'pt' ? c.notaPt : c.nota) || c.nota || '';
   }
-  function abrirSelector(a) {
+  /* preferido: el tablero que el profe tiene a la vista en la ficha; si no llega, manda la sugerencia */
+  function abrirSelector(a, preferido) {
     if (ventanaAbierta()) return;
     const uid = a.uid, nombre = a.nombre || '';
     const actualP = asignadoDe(uid), actualT = actualP ? actualP.tablero : null;
     const dF = V.ficha && V.ficha.uid === uid ? V.ficha.datos : {};
-    const sug = sugerir(a, dF, true).tablero || null;
+    const sug = (P.CAT[preferido] ? preferido : sugerir(a, dF, true).tablero) || null;
     const ult = enCurso(uid) || tablerosDe(uid)[0] || null;
     const idioma = IDIOMAS.includes(a.idioma) ? a.idioma : (P.CAT[sug || (ult && ult.tablero)] || {}).idioma || '';
     const todos = Object.entries(P.CAT).filter(([, c]) => !c.prueba && (!idioma || c.idioma === idioma))
@@ -185,7 +199,7 @@
           h('div', null, h('dt', { text: T('esp6.conf.actual') }), h('dd', { 'data-conf-actual': actualT, text: linea(actualT) })),
           h('div', null, h('dt', { text: T('esp6.conf.nuevo') }), h('dd', { 'data-conf-nuevo': k, text: linea(k) }))),
         h('p.dlg__lead', { text: T('esp6.conf.texto') }),
-        actualP && (actualP.objetivo || actualP.actividad || actualP.nota) ? h('p.sel__conserva', { 'data-conf-conserva': '', text: T('esp7.conf.conserva') }) : null,
+        actualP && (actualP.objetivo || actualP.actividad) ? h('p.sel__conserva', { 'data-conf-conserva': '', text: T('esp7.conf.conserva') }) : null,
         h('div.dlg__acciones', null,
           h('button.btn.btn--secondary.btn--sm', { type: 'button', 'data-conf-no': '', onclick: () => { verLista(); const b = grid.querySelector('[data-sel-asignar="' + CSS.escape(k) + '"]'); if (b) b.focus(); } }, h('span', { text: T('panel.cancelar') })),
           h('button.btn.btn--primary.btn--sm', { type: 'button', 'data-conf-si': '', onclick: () => guardar(k) }, h('span', { text: T('esp6.conf.si') })))].filter(Boolean));
@@ -229,7 +243,7 @@
         if (dlg.open) dlg.close();
         avisar(T('esp6.ok', { t: tituloDe(k), nombre }), true);
         if (seguia && V.fichaDe !== uid) verFicha(uid, true); /* vuelve a la ficha del estudiante (AUD6-02 paso 7) */
-        else repintarPrep(a, seguia ? '[data-prep-comenzar]' : null);
+        else repintarPrep(a, seguia ? '[data-fi-principal]' : null);
         return;
       }
       if (!dlg.open) { avisar(nombre + ': ' + T(g !== undefined && ((g && g.tablero) || null) === (previo ? previo.tablero : null) ? 'esp6.err.conserva' : 'esp6.err.incierto'), false); return; }
@@ -248,6 +262,6 @@
     (dlg.querySelector('[data-sel-sug] [data-sel-asignar]') || selN).focus();
   }
 
-  return { tarjetaPrep, abrirSelector };
+  return { tarjetaPrep, abrirSelector, sinNota };
   };
 })();

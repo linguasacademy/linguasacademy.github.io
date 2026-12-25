@@ -237,96 +237,6 @@
   const ICO_VISTA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>';
   /* Lucide (ISC): star */
   const ICO_FAV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>';
-  const ICO_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-  /* tableros con práctica para el estudiante (practica/indice.js); sin ese archivo, ninguna tarjeta ofrece «Tarea» */
-  const URL_TAREA = n => 'https://linguasacademy.github.io/estudiantes.html?t=' + encodeURIComponent(n);
-
-  /* «Enlace copiado»: un aviso breve abajo, que también lee el lector de pantalla */
-  let tAviso = 0;
-  function avisar(texto, ok) {
-    const a = $('[data-aviso]');
-    if (!a) return;
-    a.innerHTML = ok ? ICO_OK : '';
-    a.appendChild(document.createTextNode(texto));
-    a.setAttribute('data-on', '');
-    clearTimeout(tAviso);
-    tAviso = setTimeout(() => a.removeAttribute('data-on'), ok ? 2000 : 6000);
-  }
-  function copiar(texto) {
-    if (navigator.clipboard && window.isSecureContext !== false) return navigator.clipboard.writeText(texto);
-    return new Promise((ok, mal) => {
-      const ta = document.createElement('textarea');
-      ta.value = texto; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      let hecho = false; try { hecho = document.execCommand('copy'); } catch (e) { /* el navegador no lo admite: no es imprescindible */ }
-      ta.remove(); hecho ? ok() : mal(new Error('copiar'));
-    });
-  }
-
-  /* «Tarea» del profe: diálogo con etiqueta opcional → crea tareas/<código> y copia el enlace con &tarea= */
-  const dlg = document.getElementById('dlg-tarea');
-  const dlgForm = dlg.querySelector('[data-form-tarea]');
-  const dlgCrear = dlg.querySelector('[data-crear]');
-  const dlgUrl = dlg.querySelector('[data-tarea-url]');
-  let dlgTablero = null, dlgOrigen = null, dlgOcupado = false, dlgHecha = null;
-  function rotuloCrear(clave, es) { dlgCrear.querySelector('span').textContent = tr(clave, es); }
-  /* Nadie llama ya a esta ventana (crear la tarea desde la tarjeta): las tareas se crean en el panel. Queda señalada
-     en el informe del 23-dic; quitarla con su diálogo es decisión aparte. */
-  // eslint-disable-next-line no-unused-vars
-  function abrirTarea(t, origen) {
-    dlgTablero = t; dlgOrigen = origen; dlgHecha = null;
-    dlg.querySelector('[data-dlg-titulo]').textContent = t.titulo;
-    dlgForm.elements.etiqueta.value = '';
-    dlgForm.elements.etiqueta.closest('.field').hidden = false;
-    dlgUrl.hidden = true;
-    rotuloCrear('cat.tarea.crear', 'Copiar enlace de la tarea');
-    dlgCrear.disabled = false;
-    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
-    dlgForm.elements.etiqueta.focus();
-  }
-  function cerrarTarea() {
-    if (dlg.open) { if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open'); }
-  }
-  dlg.addEventListener('close', () => { dlgOcupado = false; if (dlgOrigen && document.contains(dlgOrigen)) dlgOrigen.focus(); });
-  dlg.addEventListener('click', e => { if (e.target === dlg && !dlgOcupado) cerrarTarea(); });
-  dlg.addEventListener('cancel', e => { if (dlgOcupado) e.preventDefault(); });
-  dlg.querySelector('[data-cancelar]').addEventListener('click', () => { if (!dlgOcupado) cerrarTarea(); });
-  dlgForm.addEventListener('submit', async e => {
-    e.preventDefault();
-    if (dlgOcupado || !dlgTablero) return;
-    const nombre = dlgTablero.archivo.replace(/\.html$/, '');
-    /* ya creada pero sin copiar (el navegador no dejó): este toque copia */
-    if (dlgHecha) {
-      return copiar(dlgHecha).then(() => { cerrarTarea(); avisar(tr('cat.tarea.copiada', 'Enlace de la tarea copiado'), true); }, () => {
-        const i = dlgUrl.querySelector('input'); i.focus(); i.select();
-      });
-    }
-    dlgOcupado = true; dlgCrear.disabled = true; rotuloCrear('cat.tarea.creando', 'Creando…');
-    let hecha = null, fallo = null;
-    try { hecha = await LA_TAREAS.crear(nombre, dlgForm.elements.etiqueta.value); } catch (err) { fallo = err; console.warn(err); }
-    dlgOcupado = false; dlgCrear.disabled = false;
-    if (!hecha) {
-      const url = URL_TAREA(nombre);
-      const sinSesion = fallo && /sin-sesion/.test(fallo.message || '');
-      cerrarTarea();
-      return copiar(url).then(() => avisar(sinSesion ? tr('cat.tarea.sinSesion', 'Enlace copiado. Entra con tu cuenta para recibir las entregas en Tareas.')
-        : tr('cat.tarea.fallo', 'No se pudo crear la tarea: se copió el enlace sin entregas.'), false))
-        .catch(() => avisar(fmt(tr('cat.copiarFallo', 'Copia este enlace: {url}'), { url }), false));
-    }
-    try {
-      await copiar(hecha.url);
-      cerrarTarea();
-      avisar(tr('cat.tarea.copiada', 'Enlace de la tarea copiado'), true);
-    } catch (err) {
-      /* creada, pero el portapapeles no respondió: se muestra el enlace y el botón copia con un toque nuevo */
-      dlgHecha = hecha.url;
-      dlgForm.elements.etiqueta.closest('.field').hidden = true;
-      dlgUrl.hidden = false;
-      const i = dlgUrl.querySelector('input'); i.value = hecha.url; i.focus(); i.select();
-      rotuloCrear('cat.tarea.crear', 'Copiar enlace de la tarea');
-    }
-  });
-
   /* tablero de la prueba gratis de este navegador (lo guarda abrir.js; la verdad está en Firebase) */
   const PRUEBA = (() => { try { return localStorage.getItem('la-prueba') || ''; } catch (e) { return ''; } })();
   const MUESTRA = 'a1-en-el-cafe';   /* la misma de abrir.js y de las reglas (claves, prueba) */
@@ -339,10 +249,7 @@
   function pronto(n) {
     const box = el('div', 'pronto');
     box.appendChild(el('p', 'mano', tr('cat.pronto', 'pronto')));
-    box.appendChild(el('p', null, fmt(tr('cat.pronto.texto', 'Estamos preparando los tableros de {nivel}. ¿Quieres que te avisemos?'), { nivel: n })));
-    const a = el('a', 'link', tr('cat.pronto.avisar', 'Avísame cuando estén listos'));
-    a.href = enlace('entrar.html');
-    box.appendChild(a);
+    box.appendChild(el('p', null, fmt(tr('cat.pronto.texto', 'Estamos preparando los tableros de {nivel}.'), { nivel: n })));
     return box;
   }
 

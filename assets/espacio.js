@@ -355,11 +355,12 @@
     const { f, uid } = await yo();
     return (await leer(f, 'fichaNotas/' + uid + '/' + uidEst)) || {};
   }
-  async function guardarNotaCampo(uidEst, campo, texto) {
+  /* sinNotaPrep: la nota de la preparación ya va dentro del texto; se borra de allí en la misma escritura */
+  async function guardarNotaCampo(uidEst, campo, texto, sinNotaPrep) {
     if (!NOTA_CAMPOS.includes(campo)) throw new Error('campo');
     const { f, uid } = await yo();
     const v = String(texto || '').slice(0, 1500);
-    await f.db.ref('fichaNotas/' + uid + '/' + uidEst).update({ [campo]: v.trim() ? v : null, mod: f.TS });
+    await f.db.ref('fichaNotas/' + uid + '/' + uidEst).update(Object.assign({ [campo]: v.trim() ? v : null, mod: f.TS }, sinNotaPrep ? { 'prep/nota': null } : null));
   }
   /* Preparar la próxima clase (AUD-13): tablero elegido, objetivo comunicativo, actividad complementaria y nota privada.
      Los errores para retomar son los ya marcados «para la próxima clase» (err/<k> = 2). Vacío = se borra. */
@@ -384,11 +385,11 @@
     await f.db.ref('fichaNotas/' + uid + '/' + uidEst).update({
       'prep/tablero': tb, 'prep/estado': 'asignada', 'prep/origen': 'manual', 'prep/t': f.TS, 'prep/actualizada': f.TS, mod: f.TS });
   }
-  /* objetivo, actividad y nota de la clase ya asignada (el tablero no cambia aquí) */
+  /* objetivo y actividad de la clase ya asignada: solo se escribe lo que llega (el tablero no cambia aquí) */
   async function guardarPreparacion(uidEst, campos) {
     const { f, uid } = await yo();
     const o = { 'prep/actualizada': f.TS, mod: f.TS };
-    [['objetivo', 500], ['actividad', 500], ['nota', 1500]].forEach(([k, n]) => { const x = String((campos && campos[k]) || '').trim().slice(0, n); o['prep/' + k] = x || null; });
+    [['objetivo', 500], ['actividad', 500]].forEach(([k, n]) => { if (!campos || !(k in campos)) return; o['prep/' + k] = String(campos[k] || '').trim().slice(0, n) || null; });
     await f.db.ref('fichaNotas/' + uid + '/' + uidEst).update(o);
   }
   /* lo guardado de verdad en el servidor (para no confirmar ni negar un guardado a ciegas) */

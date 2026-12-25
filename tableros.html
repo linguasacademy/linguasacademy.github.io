@@ -41,7 +41,7 @@
     </nav>
     <div class="nav__actions">
       <div class="nav__idioma" data-selector-idioma></div>
-      <a class="nav__entrar" href="entrar.html" data-entrar hidden data-i18n="cat.publico.entrar">Entrar</a>
+      <a class="nav__entrar" href="entrar.html" data-entrar hidden data-i18n="cat.publico.entrar">Iniciar sesión</a>
       <button class="btn btn--secondary btn--sm" type="button" data-salir hidden data-i18n="nav.salir">Salir</button>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir el menú" data-i18n-aria="nav.menu_abrir_aria" data-txt-abrir-aria="Abrir el menú" data-txt-cerrar-aria="Cerrar el menú" data-i18n-txt-abrir-aria="nav.menu_abrir_aria" data-i18n-txt-cerrar-aria="nav.menu_cerrar_aria"><svg class="menu-btn__ico" viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
     </div>
@@ -53,7 +53,7 @@
   <a href="panel.html#estudiantes" data-fila="estudiantes" data-solo-profe hidden data-i18n="esp.tab.estudiantes">Estudiantes</a>
   <a href="panel.html#tareas" data-fila="tareas" data-solo-profe hidden data-i18n="esp.tab.tareas">Tareas</a>
   <a href="admin.html" data-fila="solicitudes" data-solo-admin hidden data-i18n="nav.solicitudes">Solicitudes</a>
-  <a href="entrar.html" data-entrar hidden data-i18n="cat.publico.entrar">Entrar</a>
+  <a href="entrar.html" data-entrar hidden data-i18n="cat.publico.entrar">Iniciar sesión</a>
   <button class="btn btn--secondary" type="button" data-salir hidden data-i18n="nav.salir">Salir</button>
 </div>
 <script>/* La barra sale completa desde el primer momento si este navegador ya tiene un profe con acceso
@@ -130,28 +130,6 @@
   </div>
 </main>
 
-<p class="aviso" role="status" aria-live="polite" data-aviso></p>
-
-<dialog class="dlg" id="dlg-tarea" aria-labelledby="dlg-tarea-t">
-  <form class="dlg__caja" data-form-tarea novalidate>
-    <p class="label" data-i18n="cat.tarea">Tarea</p>
-    <h2 class="dlg__t" id="dlg-tarea-t" data-dlg-titulo></h2>
-    <p class="dlg__lead" data-i18n="cat.tarea.lead">Tus estudiantes la hacen sin cuenta y la entregan; lo que entreguen llega a Tareas.</p>
-    <div class="field">
-      <label for="tarea-etiqueta" data-i18n="cat.tarea.etiqueta">Etiqueta (opcional)</label>
-      <input id="tarea-etiqueta" name="etiqueta" type="text" maxlength="60" autocomplete="off" data-i18n-placeholder="cat.tarea.etiquetaEj" placeholder="Ej. grupo del martes">
-    </div>
-    <div class="field" data-tarea-url hidden>
-      <label for="tarea-url" data-i18n="panel.enlace">Enlace para tus estudiantes</label>
-      <input id="tarea-url" type="text" readonly class="dlg__url">
-    </div>
-    <div class="dlg__acciones">
-      <button class="btn btn--secondary btn--sm" type="button" data-cancelar data-i18n="cat.tarea.cancelar">Cancelar</button>
-      <button class="btn btn--primary btn--sm" type="submit" data-crear><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span data-i18n="cat.tarea.crear">Copiar enlace de la tarea</span></button>
-    </div>
-  </form>
-</dialog>
-
 <template id="tpl-vacio">
   <div class="vacio">
     <div class="photo"><img alt="" width="1100" height="733" loading="lazy"></div>
@@ -168,7 +146,6 @@
 <script src="assets/site.js?v=2026122150"></script>
 <script src="assets/fb.js?v=2026111802"></script>
 <script src="assets/auth.js?v=2026122010"></script>
-<script src="assets/tareas.js?v=2026122180"></script>
 <script src="assets/tableros.js?v=1"></script>
 <script src="assets/fila-profe.js?v=2026122060"></script>
 </body>

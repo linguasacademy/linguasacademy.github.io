@@ -236,7 +236,6 @@
       correcto: 'Lo correcto',
       cuesta: 'Lo que más te cuesta: {tipo} ({pct} % de aciertos).',
       sin_mejorar: 'Cuando entregues tareas, aquí verás qué repasar.',
-      te_espera: 'Te espera: {titulo}',
       repasar: 'Repasar',
       tipo_elige: 'elegir la forma correcta', tipo_completa: 'completar', tipo_empareja: 'emparejar', tipo_ordena: 'ordenar', tipo_transforma: 'transformar frases', tipo_sopa: 'la sopa de letras', tipo_crucigrama: 'el crucigrama', tipo_video: 'entender el video', tipo_clasifica: 'clasificar'
     },
@@ -347,7 +346,6 @@
       correcto: 'Correct',
       cuesta: 'What you find hardest: {tipo} ({pct} % correct).',
       sin_mejorar: 'When you hand in homework, you will see here what to review.',
-      te_espera: 'Up next: {titulo}',
       repasar: 'Review',
       tipo_elige: 'choosing the right form', tipo_completa: 'filling in', tipo_empareja: 'matching', tipo_ordena: 'ordering', tipo_transforma: 'transforming sentences', tipo_sopa: 'the word search', tipo_crucigrama: 'the crossword', tipo_video: 'understanding the video', tipo_clasifica: 'sorting',
       hola: 'Hi, {nombre}',
@@ -565,7 +563,6 @@
       correcto: 'O correto',
       cuesta: 'O que mais custa: {tipo} ({pct} % de acertos).',
       sin_mejorar: 'Quando você entregar tarefas, aqui verá o que revisar.',
-      te_espera: 'Próximo tema: {titulo}',
       repasar: 'Revisar',
       tipo_elige: 'escolher a forma certa', tipo_completa: 'completar', tipo_empareja: 'relacionar', tipo_ordena: 'ordenar', tipo_transforma: 'transformar frases', tipo_sopa: 'o caça-palavras', tipo_crucigrama: 'as palavras cruzadas', tipo_video: 'entender o vídeo', tipo_clasifica: 'classificar',
       hola: 'Olá, {nombre}',
@@ -1515,10 +1512,7 @@
           }),
           vistos.length ? h('ul.pf__vistos', { 'data-pf-vistos': '' }, vistos.map(n => h('li', null, conPractica(n)
             ? h('a', { href: 'estudiantes.html?t=' + n, lang: lenguaDe(n), text: titulo(n) })
-            : h('span', { lang: lenguaDe(n), text: titulo(n) }), chipEst(n)))) : null,
-          P.siguiente ? h('p.pf__siguiente', { 'data-pf-siguiente': '' }, conPractica(P.siguiente)
-            ? h('a', { href: 'estudiantes.html?t=' + P.siguiente, text: t('te_espera', { titulo: titulo(P.siguiente) }) })
-            : h('span', { text: t('te_espera', { titulo: titulo(P.siguiente) }) })) : null]
+            : h('span', { lang: lenguaDe(n), text: titulo(n) }), chipEst(n)))) : null]
         : h('p.pr-muted', { text: t('sin_vistos') }))));
   }
   function repintarYFoco(sel) {

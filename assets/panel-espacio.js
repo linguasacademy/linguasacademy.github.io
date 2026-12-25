@@ -90,9 +90,8 @@
     return a.finished.then(() => a, () => a).then(x => { requestAnimationFrame(() => x.cancel()); });
   }
 
-  /* ---------- pestañas (role=tablist; flechas, Inicio y Fin) ---------- */
-  const tabs = [...document.querySelectorAll('[data-pestanas] [role="tab"]')];
-  const pista = $('[data-pista]');
+  /* ---------- secciones del panel (se cambian con la barra de arriba) ---------- */
+  const SECCIONES = ['inicio', 'estudiantes', 'tareas'];
   const deHash = () => {
     const x = location.hash || '';
     if (/^#(t=|tareas$)/.test(x)) return 'tareas';
@@ -100,60 +99,24 @@
     /* la antigua sección Avance vive ahora en Estudiantes, con el filtro de tableros sin terminar */
     if (x === '#agenda' || x === '#avance') { filtro.ver = 'curso'; return 'estudiantes'; }
     const m = /^#([a-z]+)/.exec(x);
-    return m && tabs.some(t => t.dataset.tab === m[1]) ? m[1] : null;
+    return m && SECCIONES.includes(m[1]) ? m[1] : null;
   };
-  /* La pastilla del segmento activo se desliza bajo la pestaña elegida */
-  function moverPista(animar) {
-    const t = tabs.find(x => x.getAttribute('aria-selected') === 'true');
-    if (!pista || !t || !t.offsetWidth) return;
-    if (!animar || quieto.matches) pista.style.transition = 'none';
-    pista.style.width = t.offsetWidth + 'px';
-    pista.style.transform = 'translateX(' + t.offsetLeft + 'px)';
-    pista.dataset.lista = '';
-    if (!animar || quieto.matches) requestAnimationFrame(() => requestAnimationFrame(() => { pista.style.transition = ''; }));
-  }
   let actual = null, turno = 0;
-  async function mostrar(nombre, foco) {
-    const tab = tabs.find(t => t.dataset.tab === nombre);
-    if (nombre === actual) { if (foco) tab.focus(); return; }
-    const antes = actual, iA = tabs.findIndex(t => t.dataset.tab === antes), iN = tabs.indexOf(tab);
+  async function mostrar(nombre) {
+    if (nombre === actual) return;
+    const antes = actual, iA = SECCIONES.indexOf(antes), iN = SECCIONES.indexOf(nombre);
     actual = nombre;
     const mio = ++turno;
-    tabs.forEach(t => {
-      const on = t === tab;
-      t.setAttribute('aria-selected', String(on));
-      t.tabIndex = on ? 0 : -1;
-      if (on && foco) t.focus();
-    });
-    moverPista(antes != null);
     const nuevo = document.getElementById('p-' + nombre);
     const viejo = antes ? document.getElementById('p-' + antes) : null;
     if (viejo && !viejo.hidden) { await salir(viejo); if (mio !== turno) return; }
-    tabs.forEach(t => { const p = document.getElementById(t.getAttribute('aria-controls')); if (p !== nuevo) p.hidden = true; });
+    SECCIONES.forEach(s => { const p = document.getElementById('p-' + s); if (p !== nuevo) p.hidden = true; });
     nuevo.hidden = false;
     if (nombre === 'inicio') pintarInicio(true);
     if (nombre === 'tareas') pintarTareas(true);
     if (nombre === 'estudiantes' && !fichaDe && S.listo && focoTrasLista) { const f = focoTrasLista; focoTrasLista = null; focoEn(f); }
     if (antes != null) entrar(nuevo, iN > iA ? 18 : -18, 0);
   }
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => {
-      mostrar(t.dataset.tab);
-      if (t.dataset.tab !== 'estudiantes' || !fichaDe) {
-        try { history.replaceState(history.state, '', location.pathname + location.search + '#' + t.dataset.tab); } catch (e) { /* el navegador no lo admite: no es imprescindible */ }
-      }
-    });
-    t.addEventListener('keydown', e => {
-      const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
-      if (j == null) return;
-      e.preventDefault();
-      const d = tabs[(j + tabs.length) % tabs.length];
-      d.click(); d.focus();
-    });
-  });
-  addEventListener('resize', () => moverPista(false));
-  if (window.ResizeObserver) new ResizeObserver(() => moverPista(false)).observe(document.querySelector('[data-pestanas]'));
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => moverPista(false));
   addEventListener('hashchange', () => {
     /* una ventana abierta (elegir tablero, editar, confirmar) no se queda encima de otra sección al ir atrás en el
        celular: se cierra sin guardar nada, como con Cancelar */
@@ -510,6 +473,18 @@
   const DIAS30 = 30 * 864e5;
   const claveErr = k => { let x = 5381; for (const ch of k) x = ((x * 33) ^ ch.charCodeAt(0)) >>> 0; return 'e' + x.toString(36); };
   const notasF = () => (ficha && ficha.notas) || {};
+  /* Una sola nota para la próxima clase (Arley, 25-dic-2026). La «Nota privada» que se escribía al preparar (prep.nota) se lee
+     al final de esta; al guardar pasa a formar parte de ella y se borra de allí, en la misma escritura. Si juntas no caben en
+     1500 caracteres, la antigua se sigue viendo aparte en la tarjeta de la clase preparada: nada se pierde ni se corta. */
+  const notaPrep = () => String((notasF().prep || {}).nota || '').trim();
+  const NOTA_MAX = 1500;
+  function textoCampo(c) {
+    const t = String(notasF()[c] || ''), p = c === 'proxima' ? notaPrep() : '';
+    if (!p || t.includes(p)) return t;
+    const junta = t.trim() ? t.trim() + '\n' + p : p;
+    return junta.length <= NOTA_MAX ? junta : t;
+  }
+  const notaUnida = () => !notaPrep() || textoCampo('proxima').includes(notaPrep());
   const estadoErr = k => (notasF().err || {})[claveErr(k)] || 0;
   /* fila de la cuadrícula: si solo queda un bloque, ocupa todo el ancho */
   function filaFx(...bloques) {
@@ -540,6 +515,11 @@
     if (sig) libres(sig).forEach(k => l.push({ tablero: k, porque: T('esp.fi.sugSubir2', { nivel: sig }) }));
     return { lista: l, nada: prim.porque };
   }
+  /* la opción que está a la vista en «Próxima clase recomendada» (cambia con «Otra opción») */
+  function proxDe(a, d) {
+    const op = opcionesProx(a, d), idx = (otraProx.get(a.uid) || 0) % Math.max(1, op.lista.length);
+    return { op, idx, prox: op.lista[idx] };
+  }
 
   /* menú ⋯ de la ficha: editar, enlace, objetivos, informe y, aparte, desvincular */
   function menuFicha(a) {
@@ -548,7 +528,6 @@
       ['pencil', T('esp3.menu.editar'), () => editarAlumno(a)],
       !registrado(a) ? ['link', T('esp3.menu.enlace'), () => { if (ficha.enlace) copiarEnlace(); else avisar(T('panel.error'), false); }] : null,
       !registrado(a) ? ['refresh-cw', T('esp.fi.enlaceCambiar'), () => cambiarEnlace(a.uid)] : null,
-      ['sticky-note', T('esp3.menu.objetivos'), () => { irTabFicha('notas', true); focoEn('#fn-objetivo'); }],
       ['printer', T('esp3.menu.informe'), () => imprimirInforme()],
       'sep',
       ['user-minus', T('esp3.menu.desvincular'), () => quitar(a), true]
@@ -638,6 +617,7 @@
     nom.focus();
   }
 
+  let prepararArriba = false;
   function construirFicha(a) {
     const uid = a.uid, d = ficha.datos;
     if (!FT.includes(fichaTab)) fichaTab = 'resumen';
@@ -652,10 +632,11 @@
     const curso = enCurso(uid), pend = tareasDe(uid).filter(x => x.entregada && !hayComentario(x)).sort((x, y) => (x.fecha || 0) - (y.fecha || 0));
     const sug = sugerir(a, d, true);
     const asig = asignadoDe(uid);
+    /* «Preparar clase» de la cabecera recomienda el mismo tablero que la tarjeta tenga a la vista (también tras «Otra opción») */
     const principal = asig ? h('a.btn.btn--primary.btn--sm', { href: asig.tablero + '.html?con=' + encodeURIComponent(uid), 'data-fi-principal': 'preparada' }, ico('play'), h('span', { text: T('esp3.prep.comenzar') }))
       : curso ? h('a.btn.btn--primary.btn--sm', { href: curso.tablero + '.html?con=' + encodeURIComponent(uid), 'data-fi-principal': 'continuar' }, ico('play'), h('span', { text: T('esp2.continuarClase') }))
       : pend.length ? h('a.btn.btn--primary.btn--sm', { href: '#t=' + encodeURIComponent(pend[0].tarea), 'data-fi-principal': 'revisar' }, ico('clipboard-check'), h('span', { text: T('esp3.revisarEntregas') }))
-        : sug.tablero ? h('button.btn.btn--primary.btn--sm', { type: 'button', 'data-fi-principal': 'preparar', onclick: () => abrirSelector(a) }, h('span', { text: T('esp3.prepararClase') })) : null;
+        : sug.tablero ? h('button.btn.btn--primary.btn--sm', { type: 'button', 'data-fi-principal': 'preparar', onclick: () => abrirSelector(a, (proxDe(a, d).prox || {}).tablero) }, h('span', { text: T('esp3.prepararClase') })) : null;
     /* «Última clase» es la última clase (tablero abierto con el profe): una tarea entregada no cuenta como clase */
     const ultAct = Math.max(0, ...tablerosDe(uid).map(x => x.t || 0));
     const meta = [a.idioma ? may(T('cat.idioma.' + a.idioma)) : null, a.lm ? T('esp3.lm', { lm: a.lm }) : null].filter(Boolean);
@@ -676,6 +657,8 @@
           if (j == null) return; ev.preventDefault(); irTabFicha(FT[(j + FT.length) % FT.length], true, true);
         } }, h('span', { text: T('esp2.ft.' + k) }),
         k === 'resumen' && porCorregir(uid) ? h('span.seg__n', { text: String(porCorregir(uid)) }) : null)));
+    /* una acción que ya está en la cabecera no se repite en la tarjeta (Arley, 25-dic-2026) */
+    prepararArriba = !!principal && principal.dataset.fiPrincipal === 'preparar';
     const cuerpo = h('div.fpanel', { role: 'tabpanel', id: 'fp-' + fichaTab, 'aria-labelledby': 'ft-' + fichaTab });
     cuerpo.append(...({ resumen: resumenFicha, historial: historialFicha, progreso: progresoFicha, notas: notasFicha }[fichaTab])(a, d));
     caja.textContent = '';
@@ -720,16 +703,14 @@
       if (pendiente) ultima.setAttribute('data-fi-pendiente', '');
     }
     /* B. próxima clase recomendada (nunca el tablero que sigue abierto), con «Otra opción» */
-    const op = opcionesProx(a, d);
-    const idx = (otraProx.get(uid) || 0) % Math.max(1, op.lista.length);
-    const prox = op.lista[idx];
+    const { op, idx, prox } = proxDe(a, d);
     let proxima;
     if (dormido && clase) {
       proxima = tarjetaFx('proxima', 6, T('esp3.repasoRec'),
         h('p.fx-tit', null, h('span', { lang: lenguaDe(clase.tablero), text: tituloDe(clase.tablero, clase.titulo) })),
         h('p.fx-porque', { text: T('esp3.repasoPorque') }),
         h('div.fx-acc', null, h('a.btn.btn--secondary.btn--sm', { href: clase.tablero + '.html?con=' + encodeURIComponent(uid) }, ico('rotate-ccw'), h('span', { text: T('esp3.retomar') })),
-          h('button.btn.btn--ghost.btn--sm', { type: 'button', 'data-prep-abrir': clase.tablero, onclick: () => abrirSelector(a) }, h('span', { text: T('esp3.prepararClase') })),
+          prepararArriba ? null : h('button.btn.btn--ghost.btn--sm', { type: 'button', 'data-prep-abrir': clase.tablero, onclick: () => abrirSelector(a) }, h('span', { text: T('esp3.prepararClase') })),
           prox ? h('a.enlace-btn', { href: 'tableros.html#t-' + prox.tablero }, h('span', { text: T('esp3.despues', { t: tituloDe(prox.tablero) }) }), ico('chevron-right')) : null));
     } else if (prox) {
       const c = P.CAT[prox.tablero] || {};
@@ -739,8 +720,8 @@
         c.objetivo ? h('p.fx-obj', { 'data-objetivo': '', text: c.objetivo }) : null,
         h('p.fx-porque', { text: prox.porque }),
         h('div.fx-acc', null,
-          h('button.btn.btn--secondary.btn--sm', { type: 'button', 'data-prep-abrir': prox.tablero, onclick: () => abrirSelector(a, prox.tablero) }, h('span', { text: T('esp3.prepararClase') })),
-          h('a.btn.btn--ghost.btn--sm', { href: 'tableros.html#t-' + prox.tablero }, h('span', { text: T('esp3.verTablero') })),
+          prepararArriba ? null : h('button.btn.btn--secondary.btn--sm', { type: 'button', 'data-prep-abrir': prox.tablero, onclick: () => abrirSelector(a, prox.tablero) }, h('span', { text: T('esp3.prepararClase') })),
+          verTablero(prox.tablero, 'btn--ghost'),
           (window.PRACTICA_INDICE || []).includes(prox.tablero) ? h('a.btn.btn--ghost.btn--sm', { href: '#tareas', 'data-sug-tarea': '',
             onclick: () => { enfocar = uid; tareaPre = prox.tablero; tareasVista = 'crear'; } }, ico('clipboard-check'), h('span', { text: T('esp.fi.sugTarea') })) : null,
           op.lista.length > 1 ? h('button.enlace-btn', { type: 'button', 'data-otra': '', onclick: () => { otraProx.set(uid, idx + 1); construirFicha(a); focoEn('[data-otra]'); } },
@@ -818,7 +799,7 @@
         h('p', null, h('span', { lang: lenguaDe(sug.tablero), text: tituloDe(sug.tablero) + ' ' }), P.CAT[sug.tablero] ? h('span.nv-tag', { 'data-nv': P.CAT[sug.tablero].nivel, text: P.CAT[sug.tablero].nivel }) : null),
         P.CAT[sug.tablero] && P.CAT[sug.tablero].objetivo ? h('p.fx-obj', { text: P.CAT[sug.tablero].objetivo }) : null,
         h('p.fx-meta', { text: sug.porque }),
-        asignadoDe(a.uid) ? null : h('div.fx-acc', null, h('button.btn.btn--secondary.btn--sm', { type: 'button', 'data-prep-abrir': sug.tablero,
+        prepararArriba ? null : h('div.fx-acc', null, h('button.btn.btn--secondary.btn--sm', { type: 'button', 'data-prep-abrir': sug.tablero,
           onclick: () => abrirSelector(a) }, h('span', { text: T('esp3.prepararClase') })))) : null,
       registrado(a) ? null : h('div.pp__fila', { 'data-fi-enlace': '', 'data-codigo': ficha.enlace ? ficha.enlace.codigo : '' }, h('b', { text: T('esp.fi.enlace') }),
         h('p.fx-meta', { 'data-fi-registro': '', text: T('esp.fi.enlaceTexto') }),
@@ -837,23 +818,27 @@
   }
   /* ---------- Próxima clase: preparar, asignar y cambiar (AUD6) → assets/panel-preparacion.js (auditoría integral §9.1) ---------- */
   let prepMod = null;
-  const prepM = () => prepMod || (prepMod = window.LA_PANEL_PREP({ P, E, S, T, h, boton, avisar, ico, IDIOMAS, NIVELES, asignadoDe, construirFicha, enCurso, erroresVigentes, estadoErr, fallo, focoEn, guardarCache, irTabFicha, lenguaDe, may, pintarInicio, pintarLista, soltarVentana, sugerir, tablerosDe, tarjetaFx, tituloDe, ventanaAbierta, verFicha,
+  const prepM = () => prepMod || (prepMod = window.LA_PANEL_PREP({ P, E, S, T, h, boton, avisar, ico, IDIOMAS, NIVELES, asignadoDe, construirFicha, enCurso, erroresVigentes, estadoErr, fallo, focoEn, guardarCache, irTabFicha, lenguaDe, may, notaUnida, textoCampo, pintarInicio, pintarLista, soltarVentana, sugerir, tablerosDe, tarjetaFx, tituloDe, ventanaAbierta, verFicha,
     V: { get ficha() { return ficha; }, get fichaDe() { return fichaDe; }, get actual() { return actual; }, get yoUid() { return yoUid; } } }));
   function tarjetaPrep(a, prep) { return prepM().tarjetaPrep(a, prep); }
-  function abrirSelector(a) { return prepM().abrirSelector(a); }
+  function abrirSelector(a, preferido) { return prepM().abrirSelector(a, preferido); }
+  /* «Ver el tablero» hace lo mismo en la ficha, en la ruta y al preparar: lo abre en otra pestaña, sin registrar clase */
+  function verTablero(k, clase) {
+    return h('a.btn.' + clase + '.btn--sm', { href: k + '.html', target: '_blank', rel: 'noopener', 'data-ver-tablero': k }, ico('external-link'), h('span', { text: T('esp3.verTablero') }));
+  }
   /* nota para la próxima clase (apartado «Próxima clase» de Notas), editable sin salir del Resumen */
   function notaRapida(a) {
     const cuerpo = h('div.fx-nota');
     const ver = () => {
       cuerpo.textContent = '';
-      const t = String(notasF().proxima || '').trim() || String(ficha.nota || '').trim();
+      const t = textoCampo('proxima').trim() || String(ficha.nota || '').trim();
       if (t) cuerpo.append(h('p.fx-nota__t', { text: t }));
       cuerpo.append(enlaceFx(t ? T('esp2.notaEditar') : T('esp3.nota.escribir'), editar, { 'data-nota-editar': '' }));
     };
     const editar = () => {
       cuerpo.textContent = '';
       const ta = h('textarea', { id: 'fx-nota-ta', rows: 3, maxlength: 1500, 'aria-label': T('esp3.notas.proxima') });
-      ta.value = String(notasF().proxima || '');
+      ta.value = textoCampo('proxima');
       const est = h('span.guardado', { role: 'status', 'aria-live': 'polite' });
       const listo = boton('btn--secondary btn--sm', 'check', T('esp3.listo'), { onclick: async () => { await guardarCampo(a.uid, 'proxima', ta.value, est); ver(); focoEn('[data-nota-editar]'); } });
       autoAlto(ta);
@@ -879,11 +864,13 @@
     return estadoDe(el);
   };
   async function guardarCampo(uid, campo, valor, est) {
-    if ((notasF()[campo] || '') === valor) return true;
+    if (textoCampo(campo) === valor) return true;
+    const absorbe = campo === 'proxima' && !!notaPrep() && notaUnida();
     /* el borrador queda en este equipo hasta que el servidor confirma (AUD5-03) */
     try { localStorage.setItem(BORR_N(uid, campo), valor); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
-    const escribir = () => E.guardarNotaCampo(uid, campo, valor).then(() => {
+    const escribir = () => E.guardarNotaCampo(uid, campo, valor, absorbe).then(() => {
       if (ficha && ficha.uid === uid) ficha.notas = Object.assign({}, ficha.notas, { [campo]: valor, mod: Date.now() });
+      if (absorbe) prepM().sinNota(uid);
       try { localStorage.removeItem(BORR_N(uid, campo)); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
     });
     if (est && window.LA_estadoGuardado) return estadoDe(est).guardar(escribir);
@@ -1075,7 +1062,7 @@
         h('span.rt__e', { text: T('esp3.ruta.e.' + x.estado) }),
         h('span.rt__acc', null, x.estado === 'encurso' || curso.includes(x.tablero)
           ? h('a.btn.btn--primary.btn--sm', { href: x.tablero + '.html?con=' + encodeURIComponent(uid) }, ico('play'), h('span', { text: T('esp.med.continuar') }))
-          : x.estado === 'siguiente' ? h('a.btn.btn--secondary.btn--sm', { href: 'tableros.html#t-' + x.tablero }, h('span', { text: T('esp3.verTablero') })) : null)))),
+          : x.estado === 'siguiente' ? verTablero(x.tablero, 'btn--secondary') : null)))),
       hechos === l.length && sigNivel ? h('p.fx-meta', { 'data-ruta-fin': '' }, h('span', { text: T('esp3.ruta.completa', { nivel, sig: sigNivel }) })) : null);
   }
   function erroresRecurrentes(a) {
@@ -1122,8 +1109,8 @@
       const id = 'fn-' + c;
       const ta = h('textarea', { id, rows: 2, maxlength: 1500, placeholder: T('esp3.notas.ph.' + c) });
       let borrador = null; try { borrador = localStorage.getItem(BORR_N(uid, c)); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
-      const recuperado = borrador != null && borrador !== (n[c] || '');
-      ta.value = recuperado ? borrador : (n[c] || '');
+      const recuperado = borrador != null && borrador !== textoCampo(c);
+      ta.value = recuperado ? borrador : textoCampo(c);
       const est = h('span.guardado', { role: 'status', 'aria-live': 'polite', text: recuperado ? T('esp3.nota.recuperado') : '' });
       let tmr = null;
       const guardar = async () => { tmr = null; if (await guardarCampo(uid, c, ta.value, est)) mod.textContent = T('esp3.notas.mod', { fecha: fecha(Date.now()) }); };
@@ -1690,7 +1677,6 @@
     if (!S.listo) return;
     if (fichaDe && alumno(fichaDe) && ficha) construirFicha(alumno(fichaDe)); else if (!fichaDe) pintarLista(false);
     pintarInicio(false); pintarTareas(false);
-    moverPista(false);
   });
   mostrar(deHash() || 'inicio');
   /* Ya dentro de la plataforma no se vuelve a ver «Comprobando tu acceso» (Arley 19-dic-2026): lo último que se
@@ -1707,7 +1693,6 @@
     if (fichaDe && alumno(fichaDe)) { if (!ficha) fichaTab = fichaTabDeHash(); pintarFicha(false); } else { fichaDe = null; pintarLista(animar); }
     if (actual === 'inicio') pintarInicio(animar);
     if (actual === 'tareas') pintarTareas(animar);
-    moverPista(false);
   }
   /* Poner al día sin recargar (19-dic-2026): al abrir una ficha, cambiar de pestaña o volver al navegador se leen
      los datos otra vez; si algo cambió (una entrega nueva, por ejemplo) se repinta lo que está a la vista.
