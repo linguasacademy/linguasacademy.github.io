@@ -42,6 +42,8 @@
     'chart-line': '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>',
     search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
     plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    'volume-2': '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+    'mic': '<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
     'sticky-note': '<path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/>'
   });
   const ico = P.icono;
@@ -795,9 +797,72 @@
        preparada · última clase · pendientes · dificultades · nota · ruta (order en CSS). */
     const orden = (el, n) => { if (el) el.style.order = String(n); return el; };
     const izq = [orden(proxima, 1), orden(pendientes, 3), orden(retomar, 4)].filter(Boolean);
-    const der = [orden(ultima, 2), orden(notaRapida(a), 5), orden(rutaR, 6)].filter(Boolean);
+    const der = [orden(ultima, 2), orden(notaRapida(a), 5), orden(tarjetaEscucha(a), 6), orden(rutaR, 7)].filter(Boolean);
     return [h('div.fx2', null, h('div.fx2__col.fx2__col--main', null, ...izq), der.length ? h('div.fx2__col.fx2__col--lado', null, ...der) : null)];
   }
+  /* ---------- «Escúchate: antes y ahora» (Arley, 25-dic-2026) ----------
+     El profe propone que el estudiante grabe otra vez una misión que ya grabó; después los dos oyen las dos, sin nota.
+     La tarjeta sale solo si hay algo que proponer u oír. Los audios se descargan al pedirlos, nunca al abrir la ficha. */
+  const conVoz = new Map();   /* ficha → { k, l }: sus entregas con grabación (se vuelve a mirar si llega otra entrega) */
+  let escOtra = null;         /* ficha con «Proponer otra misión» abierto */
+  function tarjetaEscucha(a) {
+    const uid = a.uid, sitio = h('div', { hidden: '' }), ts = tareasDe(uid);
+    const posibles = ts.filter(x => x.para && x.entregada && x.quien).sort((x, y) => x.fecha - y.fecha);
+    const k = posibles.map(x => x.tarea + x.quien).join(), g = conVoz.get(uid);
+    const poner = l => {
+      const hechas = ts.filter(x => x.escucha && x.escucha.hecha).sort((x, y) => y.escucha.hecha - x.escucha.hecha);
+      const espera = ts.find(x => x.escucha && !x.escucha.hecha), libres = l.filter(x => !x.escucha);
+      if (!hechas.length && !espera && !libres.length) return;
+      const elegir = !espera && libres.length ? elegirEscucha(a, libres) : null;
+      const abrir = elegir && hechas.length && escOtra !== uid;
+      const c = tarjetaFx('escucha', 5, T('esp.esc.titulo'), espera ? esperaEscucha(a, espera) : null, hechas.map(x => dosVoces(x)),
+        abrir ? h('div.fx-acc', null, h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => { escOtra = uid; construirFicha(a); focoEn('#esc-mision'); } }, h('span', { text: T('esp.esc.otra') }))) : elegir);
+      c.style.order = sitio.style.order; sitio.replaceWith(c);
+    };
+    if (g && g.k === k) queueMicrotask(() => poner(posibles.filter(x => g.l.includes(x.tarea))));
+    else if (posibles.length) E.conGrabacion(posibles).then(l => { conVoz.set(uid, { k, l: l.map(x => x.tarea) }); poner(l); }, e => console.warn(e));
+    return sitio;
+  }
+  const vozEsc = (clave, ms, src) => h('div.fx-voz', { 'data-esc-voz': clave }, h('span.fx-sub', null, h('span', { text: T('esp.esc.' + clave) }), h('span.fx-meta', { text: fecha(ms) })),
+    src ? h('audio', { controls: '', preload: 'metadata', src, 'aria-label': T('esp.esc.' + clave) + ', ' + fecha(ms) }) : h('p.fx-meta', { text: T('esp.esc.noHay') }));
+  /* botón que trae el audio al tocarlo: si falla, se avisa y queda para tocarlo otra vez */
+  function botonVoz(texto, traer, caja) {
+    const b = boton('btn--secondary btn--sm', 'volume-2', texto, { onclick: () => { b.disabled = true; b.setAttribute('aria-busy', 'true');
+      traer().then(els => { caja.replaceChildren(...els); b.hidden = true; const au = caja.querySelector('audio'); if (au) au.focus(); }, fallo)
+        .finally(() => { b.disabled = false; b.removeAttribute('aria-busy'); }); } });
+    return b;
+  }
+  const titEsc = x => h('p.fx-tit', { lang: lenguaDe(x.tablero), text: tituloDe(x.tablero) });
+  function dosVoces(x) {
+    const caja = h('div.fx-voces');
+    return h('div.fx-esc', { 'data-esc-hecha': x.tarea }, titEsc(x), h('p.fx-meta', { text: T('esp.esc.hecha', { f: fecha(x.escucha.hecha) }) }), caja,
+      h('div.fx-acc', null, botonVoz(T('esp.esc.oirDos'), () => E.dosAudios(x.tarea, x.escucha.quien).then(v => [
+        vozEsc('antes', x.escucha.fecha, v.antes), vozEsc('ahora', x.escucha.hecha, v.ahora),
+        h('div', null, h('h4.fx-sub', { text: T('esp.esc.hablar') }), h('ul.fx-preg', null, ['p1', 'p2', 'p3'].map(p => h('li', { text: T('esp.esc.' + p) }))))]), caja)));
+  }
+  function esperaEscucha(a, x) {
+    const quitar = boton('btn--ghost btn--sm', 'x', T('esp.esc.retirar'), { onclick: () => { quitar.disabled = true;
+      E.quitarEscucha(x.tarea).then(() => { cambiaEscucha(x, null); avisar(T('esp.esc.retirada'), true); construirFicha(a); }, e => { quitar.disabled = false; fallo(e); }); } });
+    return h('div.fx-esc', { 'data-esc-espera': x.tarea }, titEsc(x), h('p.fx-meta', { text: T('esp.esc.propuesta', { f: fecha(x.escucha.pedida) }) }),
+      registrado(a) ? null : h('p.fx-aviso', { text: T('esp.esc.sinCuenta', { nombre: a.nombre || '' }) }),
+      h('div.fx-acc', null, registrado(a) ? null : boton('btn--secondary btn--sm', 'copy', T('esp.fi.enlaceCopiar'), { onclick: ev => copiarEnlaceDe(a, ev.currentTarget) }), quitar));
+  }
+  function elegirEscucha(a, libres) {
+    const sel = h('select', { id: 'esc-mision' }, libres.map(x => h('option', { value: x.tarea, text: T('esp.esc.op', { t: tituloDe(x.tablero), f: fecha(x.fecha) }) })));
+    const de = () => libres.find(x => x.tarea === sel.value) || libres[0], caja = h('div.fx-voces');
+    const oir = botonVoz(T('esp.esc.oirAntes'), () => { const x = de(); return E.audioDe(x.tarea, x.quien).then(src => (x === de() ? [vozEsc('antes', x.fecha, src)] : [])); }, caja);
+    oir.classList.replace('btn--secondary', 'btn--ghost');
+    sel.addEventListener('change', () => { caja.textContent = ''; oir.hidden = false; });
+    const pro = boton('btn--secondary btn--sm', 'mic', T('esp.esc.proponer'), { 'data-esc-proponer': '', onclick: () => { const x = de(); pro.disabled = true;
+      E.pedirEscucha(x.tarea, x.quien).then(r => { cambiaEscucha(x, Object.assign(r, { fecha: x.fecha })); escOtra = null; avisar(T('esp.esc.hecho'), true); construirFicha(a); },
+        e => { pro.disabled = false; fallo(e); }); } });
+    return h('div.fx-esc', { 'data-esc-elegir': '' }, h('p.fx-porque', { text: T('esp.esc.que') }),
+      h('div.field', null, h('label', { for: 'esc-mision', text: T('esp.esc.mision') }), sel, h('span.hint', { text: T('esp.esc.cuando') })), caja,
+      h('div.fx-acc', null, pro, oir));
+  }
+  /* la lista pudo volver a leerse mientras tanto: el cambio queda también en el objeto vigente */
+  function cambiaEscucha(x, v) { x.escucha = v; S.tareas.forEach(g => g.tareas.forEach(y => { if (y.tarea === x.tarea) y.escucha = v; })); }
+
   /* estudiante nuevo: nivel, objetivo, primera clase e invitación (sin gráficos ni ceros) */
   function primerosPasos(a, d) {
     const sug = sugerir(a, d, true), obj = String(notasF().objetivo || '').trim();

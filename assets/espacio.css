@@ -886,3 +886,13 @@ html { scrollbar-gutter: stable; }
   .ini-clase__dl dt { max-width: none; }
   .ini-clase__dl dd + dt { margin-top: 8px; }
 }
+
+/* ---------- ficha: «Escúchate: antes y ahora» (25 dic. 2026) ---------- */
+.fx-esc, .fx-voces, .fx-voz { display: grid; gap: var(--e3); min-width: 0; }
+.fx-voces:empty, .fx-esc .btn[hidden] { display: none; }
+.fx-esc + .fx-esc { padding-top: var(--e4); border-top: 1px solid var(--sep); }
+.fx-voz { gap: var(--e1); }
+.fx-voz .fx-sub { justify-content: space-between; margin: 0; }
+.fx-voz audio { width: 100%; }
+.fx-preg { display: grid; gap: 4px; margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.5; }
+.panel .fx-esc select { width: 100%; min-width: 0; }
