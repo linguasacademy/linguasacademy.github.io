@@ -36,19 +36,21 @@ Se enseña español latinoamericano con base colombiana (tú, ustedes, carro, ce
 
 ## 2. Antes de construir
 1. Lee el expediente y los errores recientes de `panel.html`. Elige la **siguiente herramienta del mapa** que el estudiante no tenga, respetando prerrequisitos. Revisa `assets/catalogo.js`: **ninguna temática se repite**; la gramática puede volver, pero con otro uso, otro contexto y otro contraste.
-2. **Cuestionario de secuencia (siempre, y antes que nada).** Así se construye cada tablero: Arley elige cómo va la secuencia, para que ninguna se repita por costumbre. No se diseña ni se construye nada antes de su respuesta.
-   - **Primero, analiza el nivel** con «Punto de partida por nivel» (`mapa-habilidades.md`): qué se ve normalmente en ese nivel, qué debería saber ya el estudiante y qué tiene de verdad según su expediente y el catálogo. Lo que debería saber y no tiene se dice en el cuestionario.
-   - **Después, muestra el cuestionario:** una línea con ese análisis y cinco preguntas numeradas. Cada pregunta trae de 2 a 4 opciones con letra, **solo las que convienen a ese nivel y a esa herramienta**, cada una con su consecuencia en una línea; una va recomendada, con la razón y su fuente. Arley responde con las letras («1B 2A 3C 4A 5B»), mezcla, cambia o pide otras opciones.
+2. **Encuesta de secuencia (siempre, y antes que nada).** Así se construye cada tablero: Arley elige cómo va la secuencia, para que ninguna se repita por costumbre. No se diseña ni se construye nada antes de su respuesta.
+   - **Primero, analiza el nivel** con «Punto de partida por nivel» (`mapa-habilidades.md`): qué se ve normalmente en ese nivel, qué debería saber ya el estudiante y qué tiene de verdad según su expediente y el catálogo. Lo que debería saber y no tiene se dice en la encuesta.
+   - **Después, arma tú las secuencias y muéstralas como encuesta.** Con lo investigado, combina estas cinco decisiones en **tres o cuatro secuencias completas y distintas entre sí**, pensadas para ese nivel y esa herramienta:
      1. **Arranque:** una de las estructuras del §4 que no repita la del último tablero del nivel.
      2. **Camino de la gramática:** regla breve y luego práctica · descubrir con guía y confirmar la regla · intentar primero y regla después.
      3. **Centro del tablero:** la destreza dominante y el texto o la tarea que la sostiene (escucha, lectura, conversación, texto escrito).
      4. **Práctica y juego:** cómo se pasa de la práctica guiada a la libre (bloque y luego mezcla, la misma tarea repetida con un cambio, vacío de información, variación) y qué juego.
      5. **Retoma y cierre:** qué vuelve de tableros anteriores y cómo se recupera de memoria en el resumen.
+
+     La encuesta es una tarjeta de decisión que Arley responde con un toque: cada opción es una secuencia con nombre corto y su recorrido en una línea; una va recomendada, con la razón. Encima de la tarjeta, una línea con el análisis del nivel; debajo, en pocas líneas, en qué se apoya cada secuencia y su fuente. Arley puede elegir una, pedir que se mezclen dos o pedir otras.
    - **No se pregunta lo que es fijo:** palabras nuevas al principio, MUESTRA como actividad 1, resumen (recuperar y «Para recordar»), misión y práctica.
-   - **Innovar con fundamento:** en cada cuestionario, al menos una opción es una secuencia o una técnica que ese nivel no ha tenido, marcada como «nueva», con lo que la respalda o con el aviso de que es una apuesta nuestra.
+   - **Innovar con fundamento:** en cada encuesta, al menos una secuencia trae un arranque o una técnica que ese nivel no ha tenido, marcada como «nueva», con lo que la respalda o con el aviso de que es una apuesta nuestra.
    - **Contrastar con la investigación:** cada recomendación se apoya en investigación reciente sobre aprendizaje de lenguas (`.claude/skills/crear-tablero/hallazgos.md`, que se actualiza al buscar). Solo se cita un estudio cuyo resumen se leyó y cuyo enlace abre; se dice su límite (lengua, edad, tamaño, si fue en grupo) y no se exagera. Si no hay evidencia, se dice. Los recursos del Drive y de TEACH SPANISH sirven de idea, nunca de texto.
    - **Después de la elección:** la combinación elegida se convierte en la secuencia de la ficha previa, se anota en el expediente y abre `paraProfe` («Secuencia: …»). La misma combinación no se usa en dos tableros seguidos del nivel.
-3. Con el cuestionario respondido, manda una **ficha previa corta** con estos elementos (van en la ficha y en el catálogo, nunca escritos en el tablero):
+3. Con la secuencia elegida, manda una **ficha previa corta** con estos elementos (van en la ficha y en el catálogo, nunca escritos en el tablero):
    - **Nivel** del MCER y **herramienta** (código del mapa).
    - **Destreza dominante**, una sola.
    - **Objetivo comunicativo:** «al terminar puede…», una acción concreta, observable y evaluable.
@@ -104,7 +106,7 @@ Se enseña español latinoamericano con base colombiana (tú, ustedes, carro, ce
   - *En la práctica:* §8.
 
 ## 4. Estructura (tableros largos y cada actividad distinta)
-- **Ocho estructuras.** Cada tablero sigue una, elegida por Arley en el cuestionario de secuencia (§2) y declarada en la ficha previa. Cambia lo que pone en marcha la clase y el orden de las actividades que siguen a la MUESTRA; el diseño (§7) no cambia. En todas, la introducción presenta primero el vocabulario nuevo y la actividad 1 es la MUESTRA.
+- **Ocho estructuras.** Cada tablero sigue una, elegida por Arley en la encuesta de secuencia (§2) y declarada en la ficha previa. Cambia lo que pone en marcha la clase y el orden de las actividades que siguen a la MUESTRA; el diseño (§7) no cambia. En todas, la introducción presenta primero el vocabulario nuevo y la actividad 1 es la MUESTRA.
 
   | Estructura | Cómo empieza | Qué la mueve | Le conviene a |
   |---|---|---|---|

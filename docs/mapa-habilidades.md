@@ -104,9 +104,9 @@ El orden es una sugerencia de progreso. Antes de elegir, mira el expediente (qu�
 - **S32** Mediar entre personas
 - **S33** Argumentar por escrito con matices
 
-## Punto de partida por nivel (para el cuestionario de secuencia)
+## Punto de partida por nivel (para la encuesta de secuencia)
 
-Se lee antes de cada cuestionario (§2 del estándar). «Ya debería saber» se comprueba siempre con el expediente: si falta algo, se retoma en el tablero. Las columnas de arranque y de gramática son recomendaciones, no límites. Los contenidos siguen el MCER y este mapa; el Plan curricular del Instituto Cervantes no se pudo abrir desde aquí y queda por contrastar.
+Se lee antes de cada encuesta (§2 del estándar). «Ya debería saber» se comprueba siempre con el expediente: si falta algo, se retoma en el tablero. Las columnas de arranque y de gramática son recomendaciones, no límites. Los contenidos siguen el MCER y este mapa; el Plan curricular del Instituto Cervantes no se pudo abrir desde aquí y queda por contrastar.
 
 | Nivel | Ya debería saber | Lo que se ve | Operación mental | Arranques que convienen | Camino de la gramática recomendado |
 |---|---|---|---|---|---|

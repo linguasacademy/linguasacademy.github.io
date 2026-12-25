@@ -10,7 +10,7 @@ description: Úsala siempre que el profe pida un tablero nuevo, ideas o alternat
 - `hallazgos.md` (en esta carpeta): qué dice la investigación, qué técnicas dan los libros y qué le falta al catálogo. Léelo antes de sugerir.
 - `propuestas.md` (en esta carpeta): banco de ideas por nivel, ya cruzadas con esos hallazgos. De aquí salen las sugerencias.
 - `docs/estandar-tableros.md`: léelo completo antes de construir.
-- `docs/mapa-habilidades.md`: herramientas por nivel y punto de partida de cada nivel, para el cuestionario de secuencia.
+- `docs/mapa-habilidades.md`: herramientas por nivel y punto de partida de cada nivel, para la encuesta de secuencia.
 
 ## 1. Mira lo que ya existe
 En `assets/catalogo.js`, para el nivel pedido y el anterior: temas, gramática, destreza y estructura (al comienzo de `paraProfe`; los tableros antiguos no la declaran). El último publicado del nivel se ve con `git log --format=%ad -- <archivo>.html`. Ningún tema ni foto se repite.
@@ -28,9 +28,9 @@ Preséntalas numeradas en una tabla de cuatro columnas cortas, que se lea en el 
 No inventes fuentes ni códigos del mapa de habilidades: si no lo tienes, dilo.
 
 ## 3. El profe escoge
-No construyas nada antes. Con la idea elegida, muestra el **cuestionario de secuencia** (§2 del estándar): analiza el nivel con «Punto de partida por nivel» de `docs/mapa-habilidades.md` y con lo que hay en el catálogo, y presenta las cinco preguntas (arranque, camino de la gramática, centro del tablero, práctica y juego, retoma y cierre), con 2 a 4 opciones por pregunta pensadas para ese nivel, una recomendada con su razón y su fuente, y al menos una opción nueva. El profe responde con las letras. La estructura que traía la sugerencia es solo la recomendada de la pregunta 1: el profe puede cambiarla.
+No construyas nada antes. Con la idea elegida, haz la **encuesta de secuencia** (§2 del estándar): analiza el nivel con «Punto de partida por nivel» de `docs/mapa-habilidades.md` y con lo que hay en el catálogo, y arma tú tres o cuatro secuencias completas y distintas (arranque, camino de la gramática, centro del tablero, práctica y juego, retoma y cierre). Preséntalas como opciones para elegir con un toque (o numeradas, si no hay tarjetas): nombre corto, recorrido en una línea, una recomendada con su razón y al menos una nueva. Debajo, en qué se apoya cada una y su fuente. La estructura que traía la sugerencia es solo un punto de partida: el profe puede cambiarla.
 
-Con el cuestionario respondido, muestra la ficha previa (§2 del estándar) y espera el visto bueno. Si una herramienta no está en el mapa, deja el código como «sin código».
+Con la secuencia elegida, muestra la ficha previa (§2 del estándar) y espera el visto bueno. Si una herramienta no está en el mapa, deja el código como «sin código».
 
 ## 4. Crea uno solo, con su práctica
 - El original va en `originales/<nombre>.html`: esa carpeta no entra en git. **Nunca pongas un original sin cifrar en el repositorio.**
