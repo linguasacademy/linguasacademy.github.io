@@ -6,11 +6,11 @@
 <meta name="robots" content="noindex">
 <title>Prueba gratis · Lingua's Academy</title>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="canonical" href="https://linguasacademy.github.io/#muestras">
+<link rel="canonical" href="https://linguasacademy.github.io/#dentro">
 <!-- Las muestras sueltas se retiraron: ahora cualquiera puede probar un tablero completo, gratis.
      Esta página solo redirige los enlaces viejos (muestra.html?t=<nombre>&lang=…):
      a la prueba del tablero si está en el catálogo; si no, a la sección de muestras de la portada. -->
-<noscript><meta http-equiv="refresh" content="0; url=./#muestras"></noscript>
+<noscript><meta http-equiv="refresh" content="0; url=./#dentro"></noscript>
 <script src="assets/catalogo.js?v=2026122170"></script>
 <script>
 (function () {
@@ -20,13 +20,13 @@
   var lang = (q.get('lang') || '').toLowerCase();
   var sufijo = /^(es|en|pt)$/.test(lang) ? '?lang=' + lang : '';
   var hay = (window.CATALOGO || []).some(function (x) { return x.archivo === t + '.html'; });
-  var destino = t && hay ? t + '.html?probar=1' : './' + sufijo + '#muestras';
+  var destino = t && hay ? t + '.html?probar=1' : './' + sufijo + '#dentro';
   location.replace(destino);
 })();
 </script>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F6F3EC;color:#14213A;font:400 17px/1.5 system-ui,sans-serif;padding:24px}a{color:#B93A28;font-weight:600}</style>
 </head>
 <body>
-<p><a href="./#muestras">Ver una clase de muestra</a></p>
+<p><a href="./#dentro">Ver una clase de muestra</a></p>
 </body>
 </html>
