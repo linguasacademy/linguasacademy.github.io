@@ -2917,7 +2917,10 @@
      Safari ignora audioBitsPerSecond y graba ~200 kb/s; el tope anterior (420.000, pensado para 24 kb/s) no dejaba
      pasar ni 13 s. Ahora cabe el minuto entero en cualquier navegador (igual en database.rules.json y tareas.js). */
   /* Auditoría integral 2 (§14.2): los límites y la copia temporal viven en assets/practica-audio.js (window.LA_AUDIO) */
-  function grabador() {
+  /* op (perfil.js, «Escúchate»): t, lista y sin (textos propios), previo (una grabación aún sin guardar) y alCambiar(datos o null) */
+  function grabador(op) {
+    op = op || {};
+    var cambio = op.alCambiar || function () { };
     var listo = null, rec = null, trozos = [], tope = null, fase = 'nada';
     var nota = h('p', { class: 'pr-grab__nota', role: 'status' });
     var oir = h('audio', { class: 'pr-grab__oir', controls: true, hidden: true });
@@ -2930,7 +2933,7 @@
       if (fase === 'preparando') return;
       if (rec && rec.state === 'recording') return parar();
       navigator.mediaDevices.getUserMedia({ audio: true }).then(function (flujo) {
-        trozos = []; listo = null; oir.hidden = true;
+        trozos = []; listo = null; oir.hidden = true; cambio(null);
         try { rec = new MediaRecorder(flujo, { audioBitsPerSecond: 24000 }); } catch (e) { rec = new MediaRecorder(flujo); }
         rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) trozos.push(ev.data); };
         rec.onstop = function () {
@@ -2940,7 +2943,7 @@
           fr.onload = function () {
             var d = String(fr.result);
             if (d.length > W.LA_AUDIO.MAX_DATOS) { listo = null; fase = 'nada'; oir.hidden = true; nota.textContent = t('grab.larga'); }
-            else { listo = d; fase = 'lista'; oir.src = listo; oir.hidden = false; nota.textContent = t('grab.lista'); }
+            else { listo = d; fase = 'lista'; oir.src = listo; oir.hidden = false; nota.textContent = op.lista || t('grab.lista'); cambio(d); }
           };
           fr.onerror = function () { listo = null; fase = 'nada'; nota.textContent = t('grab.error'); };
           fr.readAsDataURL(b);
@@ -2951,8 +2954,9 @@
       }, function () { nota.textContent = t('grab.permiso'); });
     });
     var caja = h('div', { class: 'pr-grab', 'data-grabar': '' },
-      h('p', { class: 'pr-mini', text: t('grab.t') }),
-      puede ? btn : h('p', { class: 'pr-grab__nota', text: t('grab.sin') }), oir, nota);
+      h('p', { class: 'pr-mini', text: op.t || t('grab.t') }),
+      puede ? btn : h('p', { class: 'pr-grab__nota', text: op.sin || t('grab.sin') }), oir, nota);
+    if (op.previo) { listo = op.previo; fase = 'lista'; oir.src = listo; oir.hidden = false; nota.textContent = op.lista || t('grab.lista'); rot('grab.otra', 'mic'); }
     return { caja: caja, audio: function () { return listo; }, ocupado: function () { return fase === 'grabando' || fase === 'preparando'; }, parar: parar };
   }
   /* ---------- Tercera auditoría (AUD3-04): el audio pendiente sobrevive a una recarga ----------
@@ -3191,7 +3195,7 @@
   /* para las pruebas */
   W.LinguasPractica = { normalizar: normalizar, sinTildes: sinTildes, comparar: comparar, diagnosticar: diagnosticar, contar: contar, txt: txt, ordenMezcla: ordenMezcla,
     /* perfil.js devuelve la página a la práctica, y lee la lengua de apoyo elegida */
-    pintar: function () { pintar(params()); }, apoyo: function () { return AP; } };
+    pintar: function () { pintar(params()); }, apoyo: function () { return AP; }, grabador: grabador };
 
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', arrancar);
   else arrancar();

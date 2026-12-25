@@ -211,7 +211,7 @@ test('Borrar (P0-02) · el dueño borra también las grabaciones de la tarea y l
   db.tareasDe = { est1: { [COD]: true } };
   db.tareasPara = { profe1: { est1: { [COD]: true } } };
   /* cada ruta del update() atómico de LA_TAREAS.rutasBorrado(), evaluada sobre los datos de antes */
-  for (const ruta of [T(), `audios/${COD}`, `tareasPorProfe/profe1/${COD}`, `tareasDe/est1/${COD}`, `tareasPara/profe1/est1/${COD}`]) {
+  for (const ruta of [T(), `audios/${COD}`, `audios2/${COD}`, `tareasPorProfe/profe1/${COD}`, `tareasDe/est1/${COD}`, `tareasPara/profe1/est1/${COD}`]) {
     assert.equal(rules.canWrite(ruta, null, PROFE, db).allowed, true, `el dueño borra ${ruta}`);
   }
   assert.equal(rules.canWrite(`audios/${COD}`, null, OTRO_PROFE, db).allowed, false, 'otro profe no borra las grabaciones');
@@ -251,4 +251,58 @@ test('una grabación de 1 minuto de Safari (~200 kb/s) se puede entregar; nada m
   const tope = 'data:audio/mp4;base64,' + 'A'.repeat(2800000 - 22);
   assert.equal(rules.canWrite(`audios/${COD}/anon1`, { d: tope, fecha: AHORA }, ALUMNO, db).allowed, true, '= 2.800.000');
   assert.equal(rules.canWrite(`audios/${COD}/anon1`, { d: tope + 'A', fecha: AHORA }, ALUMNO, db).allowed, false, '> 2.800.000');
+});
+
+/* «Escúchate: antes y ahora» (Arley, 25-dic-2026) */
+const CUENTA = { uid: 'google1', isAnonymous: false, provider: 'google.com' };
+const audioV = (extra = {}) => ({ d: 'data:audio/webm;base64,AAAA', fecha: AHORA, ...extra });
+const conEscucha = (escucha, extra = {}) => ({
+  ...base({ alumnos: { profe1: { m1: { nombre: 'Prueba', cuenta: 'google1' }, m2: { nombre: 'Leo', cuenta: 'google2' } } } }),
+  tareas: { [COD]: tarea({ para: 'm1', entregas: { anon1: entrega(), anon2: entrega() }, ...(escucha ? { escucha } : {}), ...extra }) },
+  audios: { [COD]: { anon1: audioV(), anon2: audioV() } }
+});
+const PEDIDA = { pedida: AHORA - 900, quien: 'anon1' };
+
+test('Escúchate · solo el profe dueño la propone y la retira, sobre una entrega que existe', () => {
+  const db = conEscucha(), v = { pedida: AHORA, quien: 'anon1' }, r = T('escucha');
+  assert.equal(rules.canWrite(r, v, PROFE, db).allowed, true);
+  for (const u of [OTRO_PROFE, CUENTA, ALUMNO, ADMIN, null]) assert.equal(rules.canWrite(r, v, u, db).allowed, false);
+  assert.equal(rules.canWrite(r, { ...v, quien: 'anon9' }, PROFE, db).allowed, false, 'sin esa entrega');
+  assert.equal(rules.canWrite(r, { ...v, pedida: AHORA - 1 }, PROFE, db).allowed, false);
+  assert.equal(rules.canWrite(r, { ...v, otra: 1 }, PROFE, db).allowed, false);
+  assert.equal(rules.canWrite(r, v, PROFE, conEscucha(null, { para: null })).allowed, false, 'tarea sin destinatario');
+  assert.equal(rules.canWrite(r, null, PROFE, conEscucha(PEDIDA)).allowed, true);
+  assert.equal(rules.canWrite(r, null, CUENTA, conEscucha(PEDIDA)).allowed, false, 'el estudiante no la borra');
+});
+
+test('Escúchate · el estudiante unido graba la segunda una sola vez, y solo si se la propusieron', () => {
+  const a2 = `audios2/${COD}`, h = T('escucha/hecha'), con = conEscucha(PEDIDA), hecha = conEscucha({ ...PEDIDA, hecha: AHORA - 10 });
+  assert.equal(rules.canWrite(a2, audioV(), CUENTA, con).allowed, true);
+  assert.equal(rules.canWrite(h, AHORA, CUENTA, con).allowed, true);
+  assert.equal(rules.canWrite(a2, audioV(), CUENTA, conEscucha()).allowed, false, 'sin propuesta');
+  assert.equal(rules.canWrite(h, AHORA, CUENTA, conEscucha()).allowed, false, 'sin propuesta');
+  assert.equal(rules.canWrite(a2, audioV(), CUENTA, hecha).allowed, false, 'ya grabada');
+  assert.equal(rules.canWrite(h, AHORA, CUENTA, hecha).allowed, false, 'ya grabada');
+  for (const u of [ALUMNO, OTRO_PROFE, { ...CUENTA, uid: 'google2' }, null]) {
+    assert.equal(rules.canWrite(a2, audioV(), u, con).allowed, false);
+    assert.equal(rules.canWrite(h, AHORA, u, con).allowed, false);
+  }
+  assert.equal(rules.canWrite(a2, audioV({ d: 'hola' }), CUENTA, con).allowed, false, 'solo audio');
+  assert.equal(rules.canWrite(a2, audioV({ d: 'data:audio/webm;base64,' + 'A'.repeat(2800000) }), CUENTA, con).allowed, false, 'tope');
+  assert.equal(rules.canWrite(a2, null, CUENTA, hecha).allowed, true, 'borra la suya');
+  assert.equal(rules.canWrite(a2, null, PROFE, hecha).allowed, true, 'el profe la quita');
+  assert.equal(rules.canWrite(a2, null, OTRO_PROFE, hecha).allowed, false);
+});
+
+test('Escúchate · la grabación de antes se abre solo a su estudiante y solo la que el profe propuso', () => {
+  const con = conEscucha({ ...PEDIDA, hecha: AHORA }); con.audios2 = { [COD]: audioV() };
+  assert.equal(rules.canRead(`audios/${COD}/anon1/d`, CUENTA, con).allowed, true, 'la propuesta');
+  assert.equal(rules.canRead(`audios/${COD}/anon2/d`, CUENTA, con).allowed, false, 'otra entrega, no');
+  assert.equal(rules.canRead(`audios/${COD}/anon1/d`, CUENTA, conEscucha()).allowed, false, 'sin propuesta, no');
+  assert.equal(rules.canRead(`audios2/${COD}/d`, CUENTA, con).allowed, true);
+  assert.equal(rules.canRead(`audios2/${COD}/d`, PROFE, con).allowed, true);
+  for (const u of [ALUMNO, OTRO_PROFE, ADMIN, { ...CUENTA, uid: 'google2' }, null]) {
+    assert.equal(rules.canRead(`audios2/${COD}/d`, u, con).allowed, false);
+    if (u !== ALUMNO) assert.equal(rules.canRead(`audios/${COD}/anon1/d`, u, con).allowed, false);
+  }
 });
