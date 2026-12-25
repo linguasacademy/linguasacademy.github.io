@@ -87,14 +87,22 @@
     del: k => { try { sessionStorage.removeItem(k); } catch (e) {} }
   };
 
-  /* Textos que ve el ESTUDIANTE: en español y, si su navegador está en inglés o portugués, también en su lengua
-     (en A1–A2 las consignas van en su lengua: un aviso solo en español puede no entenderse).
-     Los mandos del profe van siempre en español. */
-  const LENGUA = (() => {
+  /* Textos que ve el ESTUDIANTE: en español y, además, en la lengua de la clase. Manda la lengua en que el profe
+     tiene el tablero (ES/EN/PT, que el tablero deja en <html lang>); si el tablero está en español, la del
+     navegador del estudiante, cuando es inglés o portugués (en A1–A2 las consignas van en su lengua: un aviso
+     solo en español puede no entenderse). Los mandos del profe van siempre en español.
+     25-dic-2026: antes solo contaba el navegador, y con el tablero en inglés el cierre de la clase y el
+     indicador de conexión salían solo en español para quien tiene el navegador en otra lengua. */
+  const LENGUA_NAV = (() => {
     let l = '';
     try { l = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase(); } catch (e) {}
     return l.startsWith('pt') ? 'pt' : l.startsWith('en') ? 'en' : '';
   })();
+  const lenguaAviso = () => {
+    let l = '';
+    try { l = String(document.documentElement.lang || '').toLowerCase(); } catch (e) {}
+    return l.startsWith('pt') ? 'pt' : l.startsWith('en') ? 'en' : LENGUA_NAV;
+  };
   const TRAD = {
     'Tu profe cerró la clase. ¡Hasta la próxima!': ['Your teacher ended the class. See you next time!', 'Seu professor encerrou a aula. Até a próxima!'],
     'Ya puedes cerrar esta pestaña.': ['You can close this tab now.', 'Você já pode fechar esta aba.'],
@@ -117,7 +125,7 @@
     'Guardando tus respuestas…': ['Saving your answers…', 'Salvando suas respostas…'],
     'La clase ha terminado': ['The class has ended', 'A aula terminou']
   };
-  const trad = es => (LENGUA && TRAD[es] && TRAD[es][LENGUA === 'en' ? 0 : 1]) || '';
+  const trad = es => { const l = lenguaAviso(); return (l && TRAD[es] && TRAD[es][l === 'en' ? 0 : 1]) || ''; };
   const bi = es => { const t = trad(es); return t ? es + ' / ' + t : es; };
 
   /* Estado global de la sala en esta pestaña */
@@ -137,6 +145,8 @@
   const RED_TXT_EST = { ok: 'Conectado', pend: 'Guardando tus respuestas…', fin: 'La clase ha terminado' };
   const tableroListo = () => RED.listo || window.LIBRO_LISTO === true || typeof document === 'undefined' || !document.querySelector || !document.querySelector('#mesa .doble');
   if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('libro:listo', () => { RED.listo = true; pintaRed(); });
+  /* el profe cambió la lengua del tablero: el aviso de conexión del estudiante la sigue */
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('libro:pintado', () => pintaRed());
   function estadoRed() {
     if (CERRADA) return 'fin';
     const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
@@ -677,7 +687,7 @@
     const t1 = trad(h.textContent), t2 = trad(p.textContent);
     if (t1) {
       const pt = document.createElement('p');
-      pt.setAttribute('lang', LENGUA === 'pt' ? 'pt-BR' : 'en');
+      pt.setAttribute('lang', lenguaAviso() === 'pt' ? 'pt-BR' : 'en');
       pt.textContent = t1 + ' ' + t2;
       fin.appendChild(pt);
     }
@@ -1014,8 +1024,12 @@
     (document.head || document.documentElement).appendChild(st);
     const capa = document.createElement('div');
     capa.setAttribute('aria-hidden', 'true');
-    function ruta(el, root) { const a = []; while (el && el !== root) { const pa = el.parentNode; if (!pa) return null; a.unshift([...pa.childNodes].indexOf(el)); el = pa; } return el === root ? a : null; }
-    function nodo(r, root) { let el = root; for (const i of r) { el = el && el.childNodes[i]; } return el || null; }
+    /* La ruta tiene que ser la misma en las dos pantallas: la capa de fondo que el tablero añade a la foto solo en
+       pantallas estrechas (img.pz-fondo) no cuenta. Si contara, lo que el profe señala dentro de la foto le llegaba
+       al estudiante corrido al elemento vecino (25-dic-2026; el mismo caso de los clics del 22-dic en libro.js). */
+    const hijos = pa => [...pa.childNodes].filter(n => !(n.nodeType === 1 && n.classList && n.classList.contains('pz-fondo')));
+    function ruta(el, root) { const a = []; while (el && el !== root) { const pa = el.parentNode; if (!pa) return null; const i = hijos(pa).indexOf(el); if (i < 0) return null; a.unshift(i); el = pa; } return el === root ? a : null; }
+    function nodo(r, root) { let el = root; for (const i of r) { el = el && hijos(el)[i]; } return el || null; }
     function codifica(sel) {
       if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return null;
       const rg = sel.getRangeAt(0), base = rg.commonAncestorContainer;

@@ -385,6 +385,28 @@ def main():
             expect(cuenta(est)).to_have_text("1 / 3")
             hechas.append("17 la respuesta dentro de un bloque traducido no se borra al pasar de página")
 
+            # 18. (25-dic) lo que el profe señala con la selección llega al mismo texto aunque el aparato del estudiante
+            # tenga la capa de fondo de la foto (img.pz-fondo, solo en pantallas estrechas): antes llegaba corrido al círculo vecino
+            est.evaluate("""() => { const z = document.querySelector('#pz'); if (!z.querySelector('.pz-fondo')) {
+                const f = document.createElement('img'); f.className = 'pz-fondo'; f.alt = ''; f.style.display = 'none'; z.insertBefore(f, z.firstChild); } }""")
+            assert profe.locator("#pz .pz-fondo").count() == 0, "el profe no debía tener la capa de fondo"
+            expect(est.locator("#pz .rot.ver").last).to_have_text("la taza")   # el rótulo ya se ve (prueba 16)
+            profe.evaluate("""() => { const s = [...document.querySelectorAll('#pz .rot')].find(x => x.textContent === 'la taza');
+                const r = document.createRange(); r.selectNodeContents(s); const g = getSelection(); g.removeAllRanges(); g.addRange(r); }""")
+            est.wait_for_function("""() => { const d = document.querySelector('.vivoSel'); if (!d) return false;
+                const s = [...document.querySelectorAll('#pz .rot')].find(x => x.textContent === 'la taza');
+                const r = d.getBoundingClientRect(), t = s.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+                return r.width > 20 && x > t.left && x < t.right && y > t.top && y < t.bottom; }""")   # el resaltado cae sobre el rótulo
+            profe.evaluate("() => getSelection().removeAllRanges()")
+            est.wait_for_function("() => !document.querySelector('.vivoSel')")
+            hechas.append("18 lo que el profe señala llega al mismo texto aunque un aparato tenga la capa de fondo")
+
+            # 19. (25-dic) los avisos de la sala que lee el estudiante siguen la lengua del tablero (la que conduce el
+            # profe), no solo la de su navegador: el indicador de conexión y la pantalla de cierre
+            profe.locator("#lenguas [data-l=en]").click()
+            expect(est.locator("#vivo")).to_have_text(re.compile("Your teacher is online"))
+            expect(est.locator("#vivoRed")).to_have_attribute("title", re.compile("Connected"))
+
             assert tn.api(base, "rechazos") == [], tn.api(base, "rechazos")
 
             # 8. se cierra la sala: aviso claro para los participantes; la otra sala sigue
@@ -393,6 +415,8 @@ def main():
             profe.locator("#vivoChip .si").click()
             for pg in (est, tarde):
                 expect(pg.get_by_text(re.compile("cerr", re.I)).first).to_be_visible()
+            expect(est.locator("#vivoFin")).to_contain_text("Your teacher ended the class")   # 19: tablero en inglés
+            hechas.append("19 los avisos de la sala siguen la lengua del tablero")
             profe2.locator("#ant").click()
             expect(cuenta(est2)).to_have_text("2 / 3")
             hechas.append("8 se cierra la sala y los participantes lo ven")
@@ -403,7 +427,7 @@ def main():
         proc.terminate()
         for h in hechas:
             print("[OK]", h)
-    print(f"OK: sala_ensayo_navegador [{NAV}] ({len(hechas)} de 17 pruebas: sección 8 y auditoría de acceso 3.1 y 6)")
+    print(f"OK: sala_ensayo_navegador [{NAV}] ({len(hechas)} de 19 pruebas: sección 8, auditoría de acceso 3.1 y 6 y auditoría de la clase en vivo del 25-dic)")
 
 
 if __name__ == "__main__":
