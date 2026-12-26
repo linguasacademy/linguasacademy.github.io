@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "b2-casa-u-oficina",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "HEEEKiCMX/oLz5NDuiWQq/o4HL7stkuoRDDURBJ47sxU9alNcI/tMdh/IRWAt+gkX8NYE4CNF9OFUMOumcB/rOcrjA8o7zdX4y4Ey3z8yrDv5UpzHURNJ8ruz1tPPMUkhhdN2VvnmrkfVruR0vZfUQwM3x+xIkoMbOvborjqWzbU1TK7dKnrKTvMt5WGmHS1lNZs3VYEM0rMO/sXvK6ZmpTeLhTx0ptJBFbn6k1fuT/SLxTpmjvz1XyE3GtClT3U7uH67cJZpKB6nUy63YrhJ4yYzQroGZ4YWIzmyD7Bw8T7MHc4ZhBSZ/i9k5RHDMzJFkWbPLtr+x4IAXDTnMYLtxlLz/eNDsSDI36C1yjHu7uItx3kiwii2KvBZikuMhvyhVKvervoaxk6YYwc0tQjLI6awVzpGiDMKs/bhc7bRfjx8B4WO6zRYzCsKtJw/DAEWXBeIIPqdijGqqRm+98TKlivQOlizQTs64QQT+bAwoiXgR1rBwo+g6wkbmYMkKw0p1h/IjELjJjfOaGjjI6QTdpThwx6N1x+J09ZWvDrsl/dj2+ihK5UZgsQ9FdewAxnp0Zq5O8oZZu2vSmSLLfnwKNafbFErdnfaTqphZCbSFVl5L3jOZz2n3sZFpFccJ/EfFar5oI1Ip+CgeNjVJgzI/Iz/ZZqAiJzgK3hnWphEPU=",
+ "bin_sha256": "dbf11feca8a2ec58cf051af542150981c01171fcf35523fa788940386d0d3e30"
+}
