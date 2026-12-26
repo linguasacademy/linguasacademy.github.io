@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "b1-cambio-de-vida",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "N4g457nNNQP50FqeHR5Bv1zoresLhv6GNgoIBOdTf50Ph5ILDMquw9wBwfvb+KbEFzjDvPYuEtRCq2EQW+VNYqlKh5uWKOja7hCPe2YX6TTPn+2IljKwU3JoknDTgRszotrnEY1YNRM2mmwypMsTrIYJfUDJxtuAqjOFhuOCa7M40ynI0l91lAWDUTnCfVKnDfOLXTsfkrVYIWP9ncTkBHfNHgHfB37D4TmEX4T7A0Wiq6OpF2IA2YnoJ0fQwaxGiP4beqODakDaSXxdtGevpYWXdxnbtriLrITDS8apBjLuK6qUB6g8lkpSqcWjFrAj2eJza3olljKtQHkdl1XaOkrDzUI4rnzn9O8XK8Yv3rHgEmmEhPWyq2VRnRmmbMlSqW2r90cBsQq40Ucr9DlMYRYwZDvEQtGKAlBiI3vSZ5G1snVxc4TacMDa3mvzINDyRnqBAePDcyUag590/0qh/0EhJT4bPnTIn8CzMmNur6iVR4gM9R0Q+0HkZl3WyaucaM5r5YYn9uGTRnlV8U/gKVg5Zk8Hl7VZS98HSL8u3mslYfKVk2rKIYA13Ps3c+w8EQ+iYMIn/LURxna0FizdCKuxgs6FXctcxRbbNN/A1zk48NBBlXHS1NIz/wSAechobP66ZYr08qwhS3zyMftHHuqzsb7988xjDOkcVttgXdA=",
+ "bin_sha256": "fd5c598ea76b2c55a2ffa8603bce5f0be2ac0192fd3f67a68cdfb770f9d50cd3"
+}
