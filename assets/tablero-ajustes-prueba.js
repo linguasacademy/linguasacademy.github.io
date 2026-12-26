@@ -508,7 +508,10 @@
   }
   function completar(a) {
     if (!codigo) return;
-    var nuevo = BASE + '?t=' + encodeURIComponent(NOMBRE) + '&tarea=' + codigo;
+    /* 25-dic-2026: la lengua que puso el tablero (?l=, libro.js y la pantalla de cierre de vivo.js) se conserva;
+       sin esto, la práctica de una clase en inglés se abría en la lengua del navegador */
+    var l = (/[?&]l=(es|en|pt)(?:&|#|$)/.exec(a.getAttribute('href') || '') || [])[1];
+    var nuevo = BASE + '?t=' + encodeURIComponent(NOMBRE) + '&tarea=' + codigo + (l ? '&l=' + l : '');
     if (a.getAttribute('href') !== nuevo) a.setAttribute('href', nuevo);
     a.setAttribute('data-tarea', codigo);
   }

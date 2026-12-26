@@ -63,7 +63,7 @@ sv.HTML = """<!doctype html><html lang="es"><head><meta charset="utf-8"><title>E
   <input class="hueco" data-a="quiero" id="h1" aria-label="hueco 1"> <button class="comp" id="c1">Comprobar</button>
   <textarea class="escribe" id="ta" aria-label="escribe"></textarea><span class="contador"></span></div></section>
 <section class="doble" data-n="3"><div class="ej"><p class="t">Marca.</p>
-  <a class="lima t" id="lima" href="https://linguasacademy.github.io/estudiantes.html?t=a1-ensayo" target="_blank" data-en="Open the practice" data-pt="Abrir a prática">Abrir la práctica</a>
+  <a class="lima t" id="lima" href="https://linguasacademy.github.io/estudiantes.html?t=a1-en-el-cafe" target="_blank" data-en="Open the practice" data-pt="Abrir a prática">Abrir la práctica</a>
   <button class="marca-si" id="m3a">a</button><button class="marca-si" id="m3b">b</button>
   <div class="t" id="tb" data-en='<button class="op" data-g="9" data-ok id="t1">la taza</button><button class="op" data-g="9" id="t2">the cup</button>'><button class="op" data-g="9" data-ok id="t1">la taza</button><button class="op" data-g="9" id="t2">la xícara</button></div></div></section>
 <button class="flecha" id="sig" aria-label="Siguiente">›</button>
@@ -556,7 +556,12 @@ def main():
             pr = est.locator("#vivoFin a.practica")                                                           # 22
             expect(pr).to_be_visible()
             expect(pr).to_have_text("Open the practice")
-            expect(pr).to_have_attribute("href", "estudiantes.html?t=a1-ensayo&l=en")
+            # con el código de la tarea (tablero-ajustes.js) y en la lengua de la clase, también en el momento del clic
+            con_todo = re.compile(r"estudiantes\.html\?t=a1-en-el-cafe&tarea=[0-9a-z]{10}&l=en$")
+            expect(pr).to_have_attribute("href", con_todo)
+            est.evaluate("""() => window.addEventListener('click', e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); window.__ira = a.href; } })""")
+            pr.click()
+            assert con_todo.search(est.evaluate("window.__ira") or ""), est.evaluate("window.__ira")
             hechas.append("22 la pantalla de cierre lleva a la práctica del tablero")
             hechas.append("19 los avisos de la sala siguen la lengua del tablero")
             profe2.locator("#ant").click()
