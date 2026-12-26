@@ -1,8 +1,0 @@
-{
- "v": 1,
- "nombre": "a2-el-vecino-de-asiento",
- "alg": "RSA-OAEP-256",
- "huella": "80efa00128d26803",
- "clave": "djD1DdGwyLnvYIheg2Jwq7vqWV78VGQuxpu7kwKYYBTgxujp71nbP7bKauAUCwPUk1MiFhONMOizocYnDDSRuFtECW5DrgcvjnaP5/x9SPrNgFuRCSrPp8cuHFaATn8EPqjRFAPhmZWVfNNxIsVYQNR5pkfBPcw1bRxAxZQSVYgpEkO+oFIUA8741lUvgCpt120Lf0Kwa0iy4bP0tvE2/MoJAMPN6Yae5JSi+r7hrsdffwFi2LPolT7aB3xOv3mN6jHtbkfKELHMoyPcUp8vMdPvyrWST9G6JJ+o7kO1teFKOW8IibzskKX3E2wncoqTN1C6H45dsK9d2DOjop0qdT6lBj8OsVPsZD/agzDaHSM7ffYauzE689AkBus/HsF+4eusvM4sY5PgEf/qI2VRq2pbAkILtUg/ACUdC0u6byhvxisJ6AdK+dh+DS3eGkjLablPDTzPbHRomf6T8OEZcVU2+vtaoarpwkjrVTuDFu6ElPKXiYfZrzNFkRengz0EeRxpLDg4g2OWp4Jl4XxYbE267JJO9/KlLCTpBmh2OGLVjDsh17H1o0ICi5k05F3Mj4JbswpWPn92EITD07OnKC/J+3pDVnHvdr++mwaYsiLW6JBPTDbFveNkoxxXMCv8V0WyrpaMksHZb0sgSOZ68stdebKBYekwawYwhSVnf7E=",
- "bin_sha256": "a57f3a1ac3d92dd51fa1b846ed15e5ccef72ece76c66c980f85ab4ec7bdd041a"
-}
