@@ -7,6 +7,7 @@ aquí se comprueba que el panel la muestra con su porqué. Sale con 0 si todo pa
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -37,6 +38,14 @@ def hecho(titulo, t):
     return {"titulo": titulo, "t": t, "paso": 9, "de": 9}
 
 
+def media_ruta(nivel):
+    """La primera mitad (o un tablero más) de la ruta del nivel, leída de assets/progreso.js: crece al publicar tableros."""
+    js = (Path(__file__).resolve().parents[2] / "assets" / "progreso.js").read_text(encoding="utf-8")
+    ruta = re.findall(rf"'({nivel}-[a-z0-9-]+)'", js[js.index("var ORDEN = ["):].split("];", 1)[0])
+    assert len(ruta) >= 6, ruta
+    return ruta[:(len(ruta) + 1) // 2]
+
+
 def semilla(base):
     tn.api(base, "semilla", {"arbol": {
         "admins": {},
@@ -49,8 +58,7 @@ def semilla(base):
         "avance": {"profe1": {
             "floja": {"a2-en-el-medico": hecho("En el médico", T0), "a2-me-encanta-esa-cancion": hecho("Me encanta esa canción", T0 + 7 * DIA)},
             "pocos": {"a2-en-el-medico": hecho("En el médico", T0)},
-            "bien": {"b1-asi-se-prepara": hecho("Así se prepara", T0), "b1-para-donde-va": hecho("¿Para dónde va?", T0 + 7 * DIA),
-                     "b1-la-entrevista": hecho("La entrevista", T0 + 14 * DIA)}}},
+            "bien": {n: hecho(n, T0 + 7 * i * DIA) for i, n in enumerate(media_ruta("b1"))}}},
         "tareasPorProfe": {"profe1": {f"t00000000{i}": True for i in range(1, 7)}},
         "tareas": {
             "t000000001": tarea("a2-en-el-medico", "floja", 9, 10, T0 + DIA, 1),
