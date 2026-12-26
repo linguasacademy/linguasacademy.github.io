@@ -25,7 +25,7 @@
       t("la ganancia", "the profit", "o lucro"),
       t("el turno", "the shift", "o turno"),
       t("la clientela", "the customers", "a clientela"),
-      t("salir a cuenta", "to be worth the money", "compensar financeiramente")
+      t("ser rentable", "to be profitable", "ser rentável, dar lucro")
     ],
     ejercicios: [
       {
@@ -47,7 +47,7 @@
         consigna: t("Rubén habla sin rodeos. Une cada frase con la forma que mejor negocia.", "Rubén is blunt. Match each sentence with the version that negotiates best.", "O Rubén fala sem rodeios. Ligue cada frase à forma que negocia melhor."),
         pares: [
           ["Los domingos, no.", m("Entiendo tu idea, pero el domingo es mi único descanso.")],
-          ["Así perdemos plata.", m("Ahora bien, habría que mirar si sale a cuenta.")],
+          ["Así perdemos plata.", m("Ahora bien, habría que mirar si es rentable.")],
           ["Tú abres y punto.", m("¿Y si nos turnáramos para abrir?")],
           ["Quiero un ayudante.", m("Lo que propongo es que contratemos a alguien.")],
           ["Eso no va a servir.", m("Podríamos dejarlo a prueba un mes.")],

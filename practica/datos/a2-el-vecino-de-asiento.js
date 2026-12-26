@@ -73,14 +73,14 @@
         tipo: "transforma",
         consigna: t("Daniela escribió esto en la playa. Hoy ya está en casa: escribe lo mismo en pasado.", "Daniela wrote this at the beach. Today she is back home: write the same in the past.", "A Daniela escreveu isto na praia. Hoje já está em casa: escreva o mesmo no passado."),
         items: [
-          { p: "Voy a la playa en lancha.", k: S("Fui a la playa en lancha."), e: PAS, h: m("Fui…") },
-          { p: "Comemos arroz con coco.", k: S("Comimos arroz con coco."), e: PAS, h: m("Comimos…") },
+          { p: "Voy a la playa en lancha.", k: S("Fui a la playa en lancha.", "Yo fui a la playa en lancha."), e: PAS, h: m("Fui…") },
+          { p: "Comemos arroz con coco.", k: S("Comimos arroz con coco.", "Nosotras comimos arroz con coco.", "Nosotros comimos arroz con coco."), e: PAS, h: m("Comimos…") },
           { p: "Mi prima pierde el sombrero.", k: S("Mi prima perdió el sombrero."), e: PAS, h: m("Mi prima perdió…") },
           { p: "Un señor nos ayuda.", k: S("Un señor nos ayudó."), e: PAS, h: m("Un señor nos…") },
-          { p: "Me quedo dos días más.", k: S("Me quedé dos días más."), e: PAS, h: m("Me quedé…") },
+          { p: "Me quedo dos días más.", k: S("Me quedé dos días más.", "Yo me quedé dos días más."), e: PAS, h: m("Me quedé…") },
           { p: "La gente baila en la calle.", k: S("La gente bailó en la calle.", "La gente bailaba en la calle."), e: t("«La gente» es una sola: bailó.", "«La gente» is singular: bailó.", "«La gente» é singular: bailó.") },
-          { p: "Conozco a una familia de Chile.", k: S("Conocí a una familia de Chile."), e: PAS, h: m("Conocí…") },
-          { p: "Volvemos muy cansadas.", k: S("Volvimos muy cansadas."), e: PAS, h: m("Volvimos…") }
+          { p: "Conozco a una familia de Chile.", k: S("Conocí a una familia de Chile.", "Yo conocí a una familia de Chile."), e: PAS, h: m("Conocí…") },
+          { p: "Volvemos muy cansadas.", k: S("Volvimos muy cansadas.", "Nosotras volvimos muy cansadas."), e: PAS, h: m("Volvimos…") }
         ]
       }
     ],
