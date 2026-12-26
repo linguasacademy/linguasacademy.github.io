@@ -65,7 +65,10 @@ def catalogo(browser, base):
     page = ctx.new_page()
     page.goto(base + "/tableros.html")
     page.wait_for_selector(".t", timeout=8000)
-    assert page.locator("#b-publico option[value='prueba']").evaluate("o => o.hidden"), "«Clase de prueba» sin tableros sigue a la vista"
+    # «Clase de prueba» se ofrece solo si el catálogo tiene alguna (la primera, a1-el-taller-de-ceramica, el 26-dic)
+    oculta = page.locator("#b-publico option[value='prueba']").evaluate("o => o.hidden")
+    hay = page.evaluate("window.CATALOGO.some(t => t.prueba && t.idioma === 'es')")
+    assert oculta == (not hay), f"«Clase de prueba»: oculta={oculta} y hay tableros={hay}"
     assert not page.locator("input[name='vivo']").is_visible(), "«Solo en vivo» no reduce nada y sigue a la vista"
     assert not page.locator("#b-habilidad").is_visible(), "habilidad debería ir plegada en el celular"
     assert page.locator("#b-texto").is_visible() and page.locator(".niveles").is_visible()
@@ -88,6 +91,11 @@ def catalogo(browser, base):
     page.goto(base + "/tableros.html")
     page.wait_for_selector(".t", timeout=8000)
     assert page.locator("#b-habilidad").is_visible() and not page.locator("[data-mas-filtros]").is_visible()
+    if hay:   # el filtro deja exactamente las clases de prueba
+        n = page.evaluate("window.CATALOGO.filter(t => t.prueba && t.idioma === 'es').length")
+        page.select_option("#b-publico", "prueba")
+        expect(page.locator(".t")).to_have_count(n)
+        expect(page.locator(".t .tag--prueba")).to_have_count(n)
     ctx.close()
 
 
