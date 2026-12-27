@@ -85,7 +85,7 @@
       }
     ],
     reto: {
-      consigna: t("La tortuga y el conejo hacen otra carrera. Escribe qué pasa. ¡Ups! Llega un perro: escribe qué hace. Después, cuéntalo en voz alta sin leer. Si es una tarea de tu profe, grábate al entregar.", "The tortoise and the rabbit have another race. Write what happens. Oops! A dog arrives: write what it does. Then tell it out loud without reading. If your teacher assigned it, record yourself when you hand it in.", "A tartaruga e o coelho fazem outra corrida. Escreva o que acontece. Ops! Chega um cachorro: escreva o que ele faz. Depois, conte em voz alta sem ler. Se for uma tarefa do seu professor, grave-se ao entregar."),
+      consigna: t("La tortuga y el conejo hacen otra carrera. Escribe qué pasa. ¡Ups! Llega un perro: escribe qué hace. Después, cuéntalo en voz alta sin leer. Si es una tarea de tu profe, puedes grabarte al entregar o entregar sin audio.", "The tortoise and the rabbit have another race. Write what happens. Oops! A dog arrives: write what it does. Then tell it out loud without reading. If your teacher assigned it, you can record yourself when you hand it in, or hand it in without audio.", "A tartaruga e o coelho fazem outra corrida. Escreva o que acontece. Ops! Chega um cachorro: escreva o que ele faz. Depois, conte em voz alta sem ler. Se for uma tarefa do seu professor, você pode se gravar ao entregar ou entregar sem áudio."),
       ruta: ["La tortuga ___.", "El conejo ___.", "Llega un perro y ___."],
       lista: [
         t("Digo qué hace la tortuga.", "I say what the tortoise does.", "Digo o que a tartaruga faz."),
