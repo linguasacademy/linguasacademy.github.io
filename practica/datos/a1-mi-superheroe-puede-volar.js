@@ -87,7 +87,7 @@
       }
     ],
     reto: {
-      consigna: t("Inventa un robot para tu casa y preséntalo. ¡Ups! Hoy no hay luz: escribe qué no puede hacer. Después, dilo en voz alta sin leer. Si es una tarea de tu profe, grábate al entregar.", "Invent a robot for your home and present it. Oops! There is no electricity today: write what it can't do. Then say it out loud without reading. If your teacher assigned it, record yourself when you hand it in.", "Invente um robô para a sua casa e apresente-o. Ops! Hoje não há luz: escreva o que ele não consegue fazer. Depois, diga em voz alta sem ler. Se for uma tarefa do seu professor, grave-se ao entregar."),
+      consigna: t("Inventa un robot para tu casa y preséntalo. ¡Ups! Hoy no hay luz: escribe qué no puede hacer. Después, dilo en voz alta sin leer. Si es una tarea de tu profe, puedes grabarte al entregar o entregar sin audio.", "Invent a robot for your home and present it. Oops! There is no electricity today: write what it can't do. Then say it out loud without reading. If your teacher assigned it, you can record yourself when you hand it in, or hand it in without audio.", "Invente um robô para a sua casa e apresente-o. Ops! Hoje não há luz: escreva o que ele não consegue fazer. Depois, diga em voz alta sem ler. Se for uma tarefa do seu professor, você pode se gravar ao entregar ou entregar sem áudio."),
       ruta: ["Mi robot se llama ___.", "Puede ___ y puede ___.", "Hoy no puede ___."],
       lista: [
         t("Digo cómo se llama.", "I say its name.", "Digo como se chama."),

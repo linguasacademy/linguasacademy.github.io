@@ -88,7 +88,7 @@
       }
     ],
     reto: {
-      consigna: t("Se perdió una cosa tuya en el colegio. Escribe un aviso para la oficina. ¡Ups! Hay otra casi igual: escribe algo que la tuya no tiene. Después, dilo en voz alta sin leer. Si es una tarea de tu profe, grábate al entregar.", "You lost something at school. Write a notice for the office. Oops! There is another one almost the same: write something yours doesn't have. Then say it out loud without reading. If your teacher assigned it, record yourself when you hand it in.", "Você perdeu uma coisa na escola. Escreva um aviso para a secretaria. Ops! Há outra quase igual: escreva algo que a sua não tem. Depois, diga em voz alta sem ler. Se for uma tarefa do seu professor, grave-se ao entregar."),
+      consigna: t("Se perdió una cosa tuya en el colegio. Escribe un aviso para la oficina. ¡Ups! Hay otra casi igual: escribe algo que la tuya no tiene. Después, dilo en voz alta sin leer. Si es una tarea de tu profe, puedes grabarte al entregar o entregar sin audio.", "You lost something at school. Write a notice for the office. Oops! There is another one almost the same: write something yours doesn't have. Then say it out loud without reading. If your teacher assigned it, you can record yourself when you hand it in, or hand it in without audio.", "Você perdeu uma coisa na escola. Escreva um aviso para a secretaria. Ops! Há outra quase igual: escreva algo que a sua não tem. Depois, diga em voz alta sem ler. Se for uma tarefa do seu professor, você pode se gravar ao entregar ou entregar sem áudio."),
       ruta: ["Se perdió mi ___.", "Es ___. Tiene ___.", "No tiene ___."],
       lista: [
         t("Digo qué es y su color.", "I say what it is and its colour.", "Digo o que é e a cor."),
