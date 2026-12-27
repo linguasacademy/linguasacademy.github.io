@@ -1428,14 +1428,16 @@
     const est = window.LA_estadoGuardado ? estadoJunto(btn) : null;
     try {
       let r = null, error = null;
-      const crear = () => window.LA_TAREAS.crear(tablero, '', a.uid).then(v => { r = v; }, e => { error = e; throw e; });
+      /* si ya tiene esa tarea por hacer, se copia el mismo enlace: otra igual le saldría repetida en su perfil */
+      const ya = tareasDe(a.uid).find(x => x.para && !x.entregada && x.tablero === tablero);
+      const crear = () => (ya ? Promise.resolve({ codigo: ya.tarea, url: window.LA_TAREAS.url(tablero, ya.tarea) }) : window.LA_TAREAS.crear(tablero, '', a.uid)).then(v => { r = v; }, e => { error = e; throw e; });
       if (est) { if (!await est.guardar(crear, { sinCola: true, reintentar: false })) throw error || new Error('tarea'); }
       else await crear();
       copiar(r.url).then(() => avisar(T('esp.fi.tareaHecha', { nombre: a.nombre || '' }), true),
         () => avisar(T('esp.fi.tareaNoCopia', { url: r.url }), false));
       S.tareas = await E.tareasPorEstudiante().catch(() => S.tareas);
       /* la nueva queda en Pendientes, a la vista (una corrección pedida de nuevo, también) */
-      tareasVista = 'pendientes'; tareaFoco = r.cod || null;
+      tareasVista = 'pendientes'; tareaFoco = r.codigo || null;
       if (otra && fichaDe) { if (ficha) construirFicha(alumno(fichaDe)); }
       else if (location.hash !== hashAntes) { /* ya está en otra vista: no se la cambiamos */ }
       else { if (actual !== 'tareas') location.hash = '#tareas'; else pintarTareas(false); }

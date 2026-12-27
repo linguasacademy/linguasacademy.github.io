@@ -236,6 +236,28 @@ def main() -> int:
             assert t["de"] == 6, t   # doble 2 (desde 0) de las 6 dobles
             assert not errores, errores
             ctx.close()
+
+            # 9 · terminado una vez, volver atrás a repasar no lo deja a medias (la tarea del estudiante depende de esto)
+            a = tn.api(base, "arbol")
+            a["avance"]["profe1"]["est2"][TABLERO].update(paso=6)
+            # 10 · con más de 80 tareas, abrir el tablero otra vez reutiliza la de ese estudiante (27-dic-2026)
+            a["tareas"] = {}
+            a["tareas"].update({f"z{i:09d}": {"dueno": "profe1", "tablero": "a1-otro", "creada": 5} for i in range(120)})
+            a["tareas"]["b000000001"] = {"dueno": "profe1", "tablero": TABLERO, "creada": 9, "para": "est2", "etiqueta": "Desde el tablero · Mateo Gil"}
+            a["tareas"]["b000000002"] = {"dueno": "profe1", "tablero": TABLERO, "creada": 9, "etiqueta": "Desde el tablero"}
+            a["tareasPorProfe"] = {"profe1": {k: True for k in sorted(a["tareas"])}}   # Firebase las da por orden de código
+            tn.api(base, "semilla", {"arbol": a})
+            ctx, page, errores = abrir(b, base, "?con=est2")
+            expect(page.locator("#practica")).to_have_attribute("href", re.compile("tarea=b000000001"))
+            antes = avance(base)["est2"][TABLERO]["t"]
+            page.click("#sig")
+            esperar(lambda: avance(base)["est2"][TABLERO]["t"] > antes, "se guarda al pasar de página")
+            t = avance(base)["est2"][TABLERO]
+            assert t["paso"] == t["de"], ("volver atrás dejó a medias un tablero terminado", t)
+            nuevas = set(tn.api(base, "arbol")["tareas"]) - set(a["tareas"])
+            assert not nuevas, ("se creó otra tarea igual", nuevas)
+            assert not errores, errores
+            ctx.close()
             b.close()
     finally:
         proc.terminate()

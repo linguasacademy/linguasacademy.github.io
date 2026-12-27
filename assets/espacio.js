@@ -591,6 +591,30 @@
   /* Tareas que sus profes le dejaron (tareasDe/<uid> y, de cada ficha unida, tareasPara/<profe>/<ficha>):
      pendientes y entregadas, las más nuevas primero. Una tarea dirigida a su ficha es suya: cuenta la entrega
      de su cuenta y, si no la hay, la más reciente (la pudo hacer sin cuenta). */
+  /* Una sola tarea por hacer de cada tablero (Arley, 27-dic-2026: «aparece unas 4 veces y lleva al mismo enlace»). Las que
+     creó solo el tablero («Desde el tablero») sobran si ya entregó ese tablero; una que el profe dejó a mano después de la
+     entrega sí queda. Entre las que quedan, la más nueva. Las entregadas se conservan todas: son su historial. */
+  const DEL_TABLERO = /^Desde el tablero/;
+  /* La que crea solo el tablero aparece cuando el profe llega a la última página con ese estudiante (Arley, 27-dic-2026: «Al
+     terminar el tablero»); mientras tanto el tablero sale como tema de clase. Una que el profe deja a mano aparece enseguida.
+     av: el índice avance/<profe>/<ficha>, o undefined si no se pudo leer (entonces no se esconde nada). */
+  const terminado = (av, tablero) => {
+    if (av === undefined) return true;
+    const x = (av || {})[tablero];
+    return !!x && (!x.de || (+x.paso || 0) >= +x.de);
+  };
+  /* preferida(x): la que ya tiene avance en este aparato gana a una repetida más nueva, para no empezar de cero */
+  function sinRepetir(l, preferida) {
+    const gana = (x, y) => { const a = preferida && preferida(x) ? 1 : 0, b = preferida && preferida(y) ? 1 : 0; return a !== b ? a > b : (x.creada || 0) > (y.creada || 0); };
+    const k = x => (x.profe || '') + '|' + x.tablero, entrega = {}, queda = {};
+    l.filter(x => x.entregada).forEach(x => { entrega[k(x)] = Math.max(entrega[k(x)] || 0, x.fecha || 0); });
+    l.filter(x => !x.entregada).forEach(x => {
+      if (k(x) in entrega && (x.sola || (x.creada || 0) <= entrega[k(x)])) return;
+      const y = queda[k(x)];
+      if (!y || gana(x, y)) queda[k(x)] = x;
+    });
+    return l.filter(x => x.entregada || queda[k(x)] === x).map(({ sola, ...x }) => x);
+  }
   async function misTareas() {
     const { f, uid } = await yo();
     const est = await leerE(f, 'estudiantes/' + uid).catch(oNulo);
@@ -602,6 +626,7 @@
     for (const p of profes.filter(x => x.ficha !== uid)) {
       Object.keys(anotar('tareasPara/' + p.uid + '/' + p.ficha, await leerE(f, 'tareasPara/' + p.uid + '/' + p.ficha).catch(oNulo)) || {}).forEach(c => codigos.add(c));
     }
+    const avances = Object.fromEntries(await Promise.all(profes.map(async p => [p.uid, await leerE(f, 'avance/' + p.uid + '/' + p.ficha).catch(() => undefined)])));
     const l = await Promise.all([...codigos].map(async c => {
       const t = await leerE(f, 'tareas/' + c).catch(oNulo);
       anotar('tareas/' + c + '/comentario', t && t.comentario);
@@ -611,7 +636,8 @@
           ? Object.values(t.entregas).sort((a, b) => (b.fecha || 0) - (a.fecha || 0))[0]
           : null))
         : null;
-      const r = { profe: t.dueno, nombreProfe: nombres[t.dueno], tarea: c, tablero: t.tablero, creada: t.creada || 0, entregada: !!e };
+      const r = { profe: t.dueno, nombreProfe: nombres[t.dueno], tarea: c, tablero: t.tablero, creada: t.creada || 0, entregada: !!e, sola: DEL_TABLERO.test(t.etiqueta || '') };
+      if (!e && r.sola && !terminado(avances[t.dueno], t.tablero)) return null;
       if (e) {
         r.aciertos = +(e.puntaje || {}).aciertos || 0; r.total = +(e.puntaje || {}).total || 0; r.fecha = e.fecha || 0;
         r.errores = Object.values(e.errores || {}); r.ejercicios = Object.values(e.ejercicios || {});
@@ -621,7 +647,9 @@
       if (e && t.escucha) r.escucha = leeEscucha(t);
       return r;
     }));
-    return l.filter(Boolean).sort((a, b) => b.creada - a.creada);
+    let duenos = {};
+    try { duenos = JSON.parse(localStorage.getItem('la-practica') || '{}').duenos || {}; } catch (e) { /* sin almacenamiento o dato ilegible: gana la más nueva */ }
+    return sinRepetir(l.filter(Boolean), x => duenos[x.tablero] === x.tarea).sort((a, b) => b.creada - a.creada);
   }
   async function dejarProfe(uidProfe) {
     const { f, uid } = await yo();
@@ -688,7 +716,8 @@
      sin cuenta). Con sus errores, ejercicios y reto, para retomarlos en clase. Lo más reciente primero. */
   async function tareasPorEstudiante() {
     const { f, uid } = await yo();
-    const [fichas, indice] = await Promise.all([leer(f, 'alumnos/' + uid), leer(f, 'tareasPorProfe/' + uid).catch(() => null)]);
+    const [fichas, indice, avances] = await Promise.all([leer(f, 'alumnos/' + uid), leer(f, 'tareasPorProfe/' + uid).catch(() => null),
+      leer(f, 'avance/' + uid).catch(() => undefined)]);
     const tareas = (await Promise.all(Object.keys(indice || {}).map(c => leer(f, 'tareas/' + c).then(t => [c, t]).catch(() => [c, null]))))
       .filter(([, t]) => t);
     return Object.entries(fichas || {}).map(([id, a]) => {
@@ -702,16 +731,18 @@
           (t.para === id ? recientes[0] : null) ||
           (!t.para && n ? recientes.find(x => norm(x.nombre) === n) : null) || null;
         if (!e && (t.para !== id || t.archivada)) continue;
+        /* el profe ve por hacer lo mismo que ve su estudiante */
+        if (!e && DEL_TABLERO.test(t.etiqueta || '') && !terminado(avances === undefined ? undefined : (avances || {})[id], t.tablero)) continue;
         const p = (e && e.puntaje) || {};
         suyas.push({ tarea: c, tablero: t.tablero, creada: t.creada || 0, entregada: !!e, fecha: e ? e.fecha || 0 : 0,
-          aciertos: +p.aciertos || 0, total: +p.total || 0, para: t.para === id,
+          aciertos: +p.aciertos || 0, total: +p.total || 0, para: t.para === id, sola: DEL_TABLERO.test(t.etiqueta || ''),
           errores: e ? Object.values(e.errores || {}) : [], ejercicios: e ? Object.values(e.ejercicios || {}) : [],
           reto: e && e.reto ? String(e.reto) : '', lengua: e && e.lengua ? e.lengua : '',
           quien: e ? (Object.keys(ents).find(k => ents[k] === e) || '') : '',
           comentario: t.comentario ? leeComentario(t.comentario) : null, escucha: leeEscucha(t) });
       }
       suyas.sort((x, y) => (y.fecha || y.creada) - (x.fecha || x.creada));
-      return { uid: id, nombre: (a && a.nombre) || '', tareas: suyas };
+      return { uid: id, nombre: (a && a.nombre) || '', tareas: sinRepetir(suyas) };
     }).sort((x, y) => x.nombre.localeCompare(y.nombre, 'es'));
   }
   const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();

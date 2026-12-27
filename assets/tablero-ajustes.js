@@ -547,12 +547,23 @@
     });
   }
 
-  /* Las tareas vigentes del profe para este tablero (las 80 más nuevas de su lista) */
+  /* Las tareas vigentes del profe para este tablero, de la más nueva a la más vieja. 27-dic-2026: antes solo se miraban 80
+     códigos, creyendo que eran los más nuevos; los códigos son al azar, así que con más de 80 tareas casi nunca encontraba la
+     que ya existía y creaba otra cada vez que se abría el tablero. Ahora se mira el tablero de todas (un dato corto) y solo se
+     lee entera la que coincide. Una lectura que falla por la red no cuenta como «no hay»: no se crea nada. */
   function tareasDeEsteTablero(db, u) {
+    function leerO(ruta) {
+      return leer(db.ref(ruta)).catch(function (e) {
+        if (/permission/i.test((e && (e.code || e.message)) || '')) return null;   /* una tarea ya borrada */
+        throw e;
+      });
+    }
     return leer(db.ref('tareasPorProfe/' + u.uid)).then(function (lista) {
-      var cods = Object.keys(lista || {}).filter(function (c) { return COD_RE.test(c); }).slice(-80);
+      var cods = Object.keys(lista || {}).filter(function (c) { return COD_RE.test(c); });
       return Promise.all(cods.map(function (c) {
-        return leer(db.ref('tareas/' + c)).then(function (t) { return t ? { c: c, t: t } : null; }, function () { return null; });
+        return leerO('tareas/' + c + '/tablero').then(function (n) {
+          return n === NOMBRE ? leerO('tareas/' + c).then(function (t) { return t ? { c: c, t: t } : null; }) : null;
+        });
       }));
     }).then(function (ts) {
       return ts.filter(function (x) { return x && x.t.tablero === NOMBRE && !x.t.archivada && x.t.dueno === u.uid; })

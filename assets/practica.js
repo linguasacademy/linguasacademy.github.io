@@ -20,12 +20,13 @@
   var URL_BASE = 'https://linguasacademy.github.io/estudiantes.html';
   var VERSION = '2026122400';
   /* ?t=<tablero>&tarea=<código>: tarea con entrega (la crea el profe en el catálogo) */
-  var TAREA = (function () {
+  function leerTarea() {
     try {
       var u = new URLSearchParams(W.location.search), c = u.get('tarea') || '', n = u.get('t') || '';
       return /^[0-9a-z]{10}$/.test(c) && n ? { codigo: c, t: n } : null;
     } catch (e) { return null; }
-  })();
+  }
+  var TAREA = leerTarea();
 
   var CAT = {};
   CATALOGO.forEach(function (c) { CAT[String(c.archivo || '').replace(/\.html$/, '')] = c; });
@@ -39,6 +40,7 @@
     } catch (e) { return {}; }
   }
   var EST = leerEstado();
+  function completarEstado() {
   if (!EST.p || typeof EST.p !== 'object') EST.p = {};
   if (!EST.borradores || typeof EST.borradores !== 'object') EST.borradores = {};
   if (!EST.entregas || typeof EST.entregas !== 'object') EST.entregas = {};
@@ -52,6 +54,8 @@
      se abre otra vez su enlace. Sin enlace de tarea no hay forma de saber quién es: todo sigue como antes. */
   if (!EST.duenos || typeof EST.duenos !== 'object') EST.duenos = {};
   if (!EST.aparte || typeof EST.aparte !== 'object') EST.aparte = {};
+  }
+  completarEstado();
   function apartar(nombre) {
     var cod = EST.duenos[nombre];
     if (cod && (EST.ses[nombre] || EST.p[nombre] || EST.borradores[nombre])) {
@@ -60,7 +64,7 @@
     delete EST.ses[nombre]; delete EST.p[nombre]; delete EST.borradores[nombre]; delete EST.duenos[nombre];
     if (EST.ult && EST.ult.t === nombre) delete EST.ult;
   }
-  (function () {
+  function reponerAparte() {
     var cambio = false;
     Object.keys(EST.aparte).forEach(function (c) {   /* lo guardado aparte caduca como una sesión: a los dos meses */
       var a = EST.aparte[c];
@@ -76,8 +80,15 @@
       delete EST.aparte[TAREA.codigo]; cambio = true;
     }
     if (cambio) guardar();
-  })();
-  if (EST.ult && !conTrabajo(EST.ses[EST.ult.t])) { delete EST.ult; guardar(); }
+    if (EST.ult && !conTrabajo(EST.ses[EST.ult.t])) { delete EST.ult; guardar(); }
+  }
+  reponerAparte();
+  /* 27-dic-2026: el perfil y la práctica se cambian sin recargar. Lo guardado se vuelve a leer, como hacía la recarga: si
+     en el perfil entró otra cuenta, auth.js ya borró lo de la anterior y no puede volver desde la memoria de la página. */
+  function releerEstado() {
+    try { W.localStorage.getItem(CLAVE); } catch (e) { return; }   /* sin almacenamiento: vale lo que hay en memoria */
+    EST = leerEstado(); completarEstado(); reponerAparte();
+  }
   /* ¿El avance guardado de esta práctica lo dejó otra tarea (otro enlace) en este aparato? */
   function deOtraTarea(nombre) {
     var d = EST.duenos[nombre];
@@ -618,7 +629,9 @@
   function enfocarTitulo() { var t1 = main.querySelector('h1'); if (t1) { t1.setAttribute('tabindex', '-1'); t1.focus({ preventScroll: true }); } }
 
   var VISTA = null; /* { tipo, p } */
+  var AQUI = '', SOLTAR = null;   /* la dirección de la práctica en pantalla; cómo parar una grabación en curso */
   function pintar(p) {
+    AQUI = W.location.pathname + W.location.search;
     P = null;
     p = p || params();
     VISTA = { p: p };
@@ -658,6 +671,7 @@
       /* AUD4-12: cambiar la lengua de apoyo no devuelve intentos ni reabre la pregunta ya respondida */
       if (P.cerrado) { AP = l; EST.apoyo = l; guardar(); D.documentElement.lang = l === 'pt' ? 'pt-BR' : l; siguiente(); pintarSelector(); return; }
     }
+    if (W.LA_PERFIL && W.LA_PERFIL.activo()) releerEstado();
     AP = l; EST.apoyo = l; guardar();
     D.documentElement.lang = l === 'pt' ? 'pt-BR' : l;
     pintarSelector();
@@ -2949,7 +2963,7 @@
           fr.readAsDataURL(b);
           rot('grab.otra', 'mic');
         };
-        rec.start(); fase = 'grabando'; nota.textContent = t('grab.grabando'); rot('grab.parar', 'square');
+        rec.start(); SOLTAR = parar; fase = 'grabando'; nota.textContent = t('grab.grabando'); rot('grab.parar', 'square');
         tope = setTimeout(parar, W.LA_AUDIO.MAX_MS);
       }, function () { nota.textContent = t('grab.permiso'); });
     });
@@ -2968,7 +2982,8 @@
   /* Auditoría integral 2 (§12.2): una clave por tarea y entrega («la-practica:audio:<código>», con su uid dentro).
      Antes había UNA sola clave para todas: entregar o grabar la tarea B sustituía o borraba la grabación pendiente
      de la tarea A. Ahora cada operación toca solo el audio de su tarea, y solo se borra el confirmado. */
-  var SIN_ENVIAR = [];
+  var SIN_ENVIAR = [], ENTREGO = false;
+  function sinEnviar() { return SIN_ENVIAR.some(function (f) { return f(); }); }
   function audioGuardado(cod, uid) { return W.LA_AUDIO.leer(cod, uid); }
   function guardarAudio(cod, v) { if (v) W.LA_AUDIO.guardar(cod, v.uid, v.d); else W.LA_AUDIO.borrar(cod); }
   function subirPendiente(cod, uid, datos) {
@@ -2983,7 +2998,7 @@
     });
   }
   if (W.addEventListener) W.addEventListener('beforeunload', function (ev) {
-    if (SIN_ENVIAR.some(function (f) { return f(); })) { ev.preventDefault(); ev.returnValue = ''; return ''; }
+    if (sinEnviar()) { ev.preventDefault(); ev.returnValue = ''; return ''; }
   });
   /* al abrir la tarea otra vez: la entrega llegó pero su grabación no → enviarla o grabarla de nuevo, sin rehacer nada */
   function bloqueAudioPendiente(cod) {
@@ -3085,9 +3100,11 @@
       var datosAudio = sinAudio ? null : voz.audio();
       sinAudio = false; pendiente = null; btnAudio.hidden = true;
       ocupar(true, 'ent.entregando'); marcar(true, t('ent.enviando'));
-      cargarTareas().then(function () { return W.LA_TAREAS.entregar(cod, datosEntrega(nombre)); }).then(function (uid) {
-        EST.entregas[cod] = new Date().toISOString();
+      var datos = datosEntrega(nombre);   /* antes de esperar: el estudiante puede pasar a otra pantalla mientras se envía */
+      cargarTareas().then(function () { return W.LA_TAREAS.entregar(cod, datos); }).then(function (uid) {
+        EST.entregas[cod] = new Date().toISOString(); ENTREGO = true;
         delete EST.parciales[cod]; guardar(); guardarAudio(cod, null);
+        W.dispatchEvent(new Event('la-entregada'));
         rotulo('ent.otra_vez');
         if (datosAudio && W.LA_TAREAS.audio) { pendiente = { cod: cod, uid: uid, datos: datosAudio }; ocupar(false); return subirAudio(); }
         enviada = voz.audio();
@@ -3179,7 +3196,7 @@
     if (!main) return;
     D.documentElement.lang = AP === 'pt' ? 'pt-BR' : AP;
     pintarSelector();
-    W.addEventListener('popstate', function () { if (W.LA_PERFIL && W.LA_PERFIL.activo()) return; recordarPos(); pintar(params()); });
+    W.addEventListener('popstate', function () { if (W.LA_PERFIL && W.LA_PERFIL.activo()) return; recordarPos(); if (params().t) TAREA = leerTarea(); pintar(params()); });
     /* Enter fuera de un campo: avanza si ya hay respuesta */
     D.addEventListener('keydown', function (ev) {
       if (ev.key !== 'Enter' || !P || P.fase !== 'ej' || !P.cerrado) return;
@@ -3195,7 +3212,12 @@
   /* para las pruebas */
   W.LinguasPractica = { normalizar: normalizar, sinTildes: sinTildes, comparar: comparar, diagnosticar: diagnosticar, contar: contar, txt: txt, ordenMezcla: ordenMezcla,
     /* perfil.js devuelve la página a la práctica, y lee la lengua de apoyo elegida */
-    pintar: function () { pintar(params()); }, apoyo: function () { return AP; }, grabador: grabador };
+    pintar: function () { pintar(params()); },
+    /* pasar del perfil a la práctica y volver sin recargar la página (perfil.js, navegar) */
+    abrir: function () { guardarSesion(); recordarPos(); P = null; TAREA = leerTarea(); releerEstado(); pintar(params()); },
+    dejar: function () { if (SOLTAR) { SOLTAR(); SOLTAR = null; } guardarSesion(); recordarPos(); P = null; VISTA = null; vaciar(); },
+    sinEnviar: sinEnviar, aqui: function () { return AQUI; },
+    entrego: function () { var v = ENTREGO; ENTREGO = false; return v; }, apoyo: function () { return AP; }, grabador: grabador };
 
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', arrancar);
   else arrancar();

@@ -84,17 +84,29 @@
     return de > 1 && de <= 1000 && paso <= de ? { paso, de } : { paso };
   }
 
+  /* Tablero terminado = llegó a la última página. Volver atrás a repasar no lo deja otra vez a medias: la tarea que ya le
+     apareció al estudiante no se le esconde (27-dic-2026). Se recuerda por ficha; lo de otros días se lee del índice. */
+  const terminado = {}, leido = {};
+  const llego = x => !!(x && x.paso && x.de && x.paso >= x.de);
+  async function terminadoYa(f) {
+    if (!leido[f]) { leido[f] = true; try { if (llego(await leer(indice(f)))) terminado[f] = true; } catch (e) { leido[f] = false; } }
+    return !!terminado[f];
+  }
+
   /* cada ficha por separado: si una falla, las demás se guardan; lo que falló se reintenta en el próximo cambio */
   async function volcar() {
     clearTimeout(reloj); reloj = null;
     if (esperando) await esperando;
     if (sinLeer || !fichas.length || !sucios.size || !uid()) return;
+    if (fichas.some(f => !leido[f])) await Promise.all(fichas.map(terminadoYa));
     const claves = [...sucios].filter(k => mem.has(k) && mem.get(k).length <= MAX);
     sucios.clear();
     const t = Date.now(), titulo = String(document.title || NOMBRE).slice(0, 200);
     const ind = Object.assign({ t, titulo }, progreso());
+    if (llego(ind)) fichas.forEach(f => { terminado[f] = true; });
     await Promise.all(fichas.map(f => {
-      const upd = { [indice(f)]: ind };
+      const suyo = terminado[f] && ind.de ? Object.assign({}, ind, { paso: ind.de }) : ind;
+      const upd = { [indice(f)]: suyo };
       claves.forEach(k => { upd[docs(f) + '/' + k] = { j: mem.get(k), t }; });
       return app().database().ref().update(upd).catch(e => {
         console.warn('[avance] no se guardó:', e);

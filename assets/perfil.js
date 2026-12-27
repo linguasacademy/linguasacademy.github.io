@@ -11,11 +11,15 @@
   'use strict';
 
   const W = window, D = document;
-  const q = new URLSearchParams(location.search);
-  const INVITA = q.has('invita') ? (q.get('invita') || '') : null;
-  const ENLACE = q.has('enlace') ? (q.get('enlace') || '') : null;   /* enlace personal del estudiante (su profe se lo manda) */
-  const LIBRE = ['t', 'tema', 'nivel', 'repaso', 'tarea'].some(k => q.get(k));
-  const PEDIR = q.get('perfil') === '1';   /* «Mi perfil» desde la cabecera: entrar con Google si hace falta */
+  let q, INVITA, ENLACE, LIBRE, PEDIR;
+  function leerUrl() {
+  q = new URLSearchParams(location.search);
+  INVITA = q.has('invita') ? (q.get('invita') || '') : null;
+  ENLACE = q.has('enlace') ? (q.get('enlace') || '') : null;   /* enlace personal del estudiante (su profe se lo manda) */
+  LIBRE = ['t', 'tema', 'nivel', 'repaso', 'tarea'].some(k => q.get(k));
+  PEDIR = q.get('perfil') === '1';   /* «Mi perfil» desde la cabecera: entrar con Google si hace falta */
+  }
+  leerUrl();
   const PISTA = 'la-estudiante';
   const pista = () => { try { return localStorage.getItem(PISTA); } catch (e) { return null; } };
   const ponerPista = v => { try { v ? localStorage.setItem(PISTA, v) : localStorage.removeItem(PISTA); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } };
@@ -217,6 +221,7 @@
       cifra_aciertos: 'de aciertos',
       de: '{a} de {b}',
       por_hacer: 'Por hacer',
+      salir_grab: 'Tu grabación no se ha enviado. Si sales, se pierde. ¿Quieres salir?',
       hechas: 'Hechas',
       repasar_fallos: 'Repasar mis errores',
       repetir_act: 'Repetir actividad',
@@ -334,6 +339,7 @@
       cifra_aciertos: 'correct',
       de: '{a} of {b}',
       por_hacer: 'To do',
+      salir_grab: 'Your recording has not been sent. If you leave, you will lose it. Do you want to leave?',
       hechas: 'Done',
       repasar_fallos: 'Review my mistakes',
       repetir_act: 'Do the activity again',
@@ -575,6 +581,7 @@
       cifra_aciertos: 'de acertos',
       de: '{a} de {b}',
       por_hacer: 'A fazer',
+      salir_grab: 'Sua gravação não foi enviada. Se você sair, ela se perde. Quer sair?',
       hechas: 'Feitas',
       repasar_fallos: 'Revisar meus erros',
       repetir_act: 'Repetir a atividade',
@@ -767,7 +774,9 @@
 
   /* ---------- estado ---------- */
   let main = null, activo = false, pintarVista = null;
+  let turno = 0, visita = 0, ultimo = null;   /* turno: descarta una carga del perfil que ya se dejó atrás; ultimo: { uid, p } lo último pintado */
   function poner(fn) {
+    if (!activo) return;
     pintarVista = fn;
     main.textContent = '';
     fn();
@@ -775,7 +784,8 @@
     if (t1) { t1.tabIndex = -1; t1.focus({ preventScroll: true }); }
   }
   function soltar() {
-    activo = false; pintarVista = null; ponerPista(null); soltarOyentes(); firma = '';
+    activo = false; pintarVista = null; ultimo = null; ponerPista(null); soltarOyentes(); firma = '';
+    letra();
     rotularEnlace();
     main.textContent = '';
     if (W.LinguasPractica) W.LinguasPractica.pintar();
@@ -941,12 +951,17 @@
 
   /* ---------- perfil ---------- */
   async function perfil() {
+    const n = ++turno, sigue = () => activo && n === turno;
     const u = await W.LA.usuario();
+    if (!sigue()) return;
     if (!u || u.isAnonymous) return PEDIR ? vistaEntrar() : soltar();
     const p = await W.LA_ESPACIO.miPerfil();
+    if (!sigue()) return;
     if (!p) return PEDIR ? vistaSinPerfil() : soltar();
     ponerPista(u.uid);
     await completar(p);
+    if (!sigue()) return;
+    ultimo = { uid: u.uid, p };
     poner(() => vistaPerfil(p));
     firma = firmaDe(p);
     vigilar(u.uid, p);
@@ -972,9 +987,12 @@
     /* la corrección entera: una corrección vieja que el profe edita también cuenta como cambio (§8.3) */
     (p.tareas || []).map(x => [x.tarea, x.entregada, x.comentario || 0, x.aciertos, x.total, x.escucha || 0])]);
   function soltarOyentes() { oyentes.forEach(off => { try { off(); } catch (e) { /* ya estaba quitado: nada que hacer */ } }); oyentes = []; clearTimeout(relojSala); relojSala = null; }
+  const terminados = v => JSON.stringify(Object.keys(v || {}).filter(k => v[k] && v[k].de && v[k].paso >= v[k].de).sort());
   async function vigilar(uid, p) {
     soltarOyentes();
+    const n = turno;
     let F; try { F = await W.LA.app(); } catch (e) { return; }
+    if (!activo || n !== turno) return;
     /* El primer aviso de cada oyente trae el valor de ese momento. Si no es el que se leyó para pintar (cambió en el hueco
        entre leer y escuchar), se vuelve a leer; si no se sabe qué se leyó, también. Los siguientes avisos son cambios. */
     const oir = (ruta, igual) => {
@@ -994,6 +1012,16 @@
     (p.profes || []).forEach(x => {
       oir('clasesDe/' + x.ficha + '/' + x.uid);
       if (x.ficha !== uid) oir('tareasPara/' + x.uid + '/' + x.ficha);
+      /* el tablero terminado hace aparecer su tarea; pasar de página en clase no vuelve a leer nada */
+      const ref = F.db.ref('avance/' + x.uid + '/' + x.ficha);
+      let antes = null;
+      const cb = s => {
+        const ya = terminados(s && s.val ? s.val() : null);
+        if (antes !== null ? antes !== ya : JSON.parse(ya).some(k => !(p.enCurso || []).some(y => y.tablero === k && y.de && y.paso >= y.de))) alDia();
+        antes = ya;
+      };
+      ref.on('value', cb, () => {});
+      oyentes.push(() => ref.off('value', cb));
     });
     const ahora = Date.now();
     (p.agenda || []).filter(c => c.profe && c.id && (c.salaAbierta || Math.abs(ahora - (c.inicio || 0)) < 12 * 3600 * 1000))
@@ -1063,7 +1091,7 @@
       await completar(p);
       const f = firmaDe(p);
       if (f === firma || !activo || escribiendo() || enFoco(vista)) return;
-      firma = f;
+      firma = f; ultimo = { uid: u.uid, p };
       const y = W.scrollY, enMain = main.contains(D.activeElement);
       repintarPorPartes(p);
       W.scrollTo(0, y);
@@ -1189,12 +1217,81 @@
     if (activo && pintarVista) { main.textContent = ''; pintarVista(); const t1 = main.querySelector('h1'); if (t1) { t1.tabIndex = -1; t1.focus({ preventScroll: true }); } W.scrollTo(0, 0); }
     rotularEnlace();
   }
-  W.addEventListener('popstate', () => { if (!activo) return; const u = new URLSearchParams(location.search), v = u.get('v'); if (v === 'escucha') escCod = u.get('ec'); irVista(VALIDAS.includes(v) ? v : 'inicio', false); });
+  /* ---------- Del perfil a la práctica y de vuelta sin recargar (Arley, 27-dic-2026) ----------
+     Las dos viven en estudiantes.html, pero los enlaces entre ellas volvían a cargar la página, Firebase y todos los datos.
+     Ahora solo cambia el contenido; al volver se pinta al momento lo último leído y se pone al día por detrás. */
+  const letra = () => { if (activo) delete D.documentElement.dataset.fuente; else D.documentElement.dataset.fuente = 'arial'; };
+  const TITULO = D.title;
+  /* sin parámetros, la página es del perfil si aquí hay un estudiante; la práctica deja su marca ({}) en el historial */
+  function esDelPerfil(busca, estado) {
+    const u = new URLSearchParams(busca);
+    if (u.get('perfil') === '1' || u.has('invita') || u.has('enlace')) return true;
+    if (['t', 'tema', 'nivel', 'repaso', 'tarea'].some(k => u.get(k))) return false;
+    return !!pista() && !(estado && !estado.pf);
+  }
+  function vistaDeUrl() {
+    const v = q.get('v');
+    repTarea = COD_T.test(q.get('rt') || '') ? q.get('rt') : null;
+    if (v === 'escucha') escCod = COD_T.test(q.get('ec') || '') ? q.get('ec') : null;
+    return VALIDAS.includes(v) ? v : 'inicio';
+  }
+  function dejarPerfil() {
+    activo = false; pintarVista = null; turno++; visita++; soltarOyentes(); firma = '';
+    pendienteAlDia = false; clearTimeout(temporizadorAlDia);
+    if (escGrab) { escGrab.parar(); escGrab = null; }
+    main.textContent = '';
+  }
+  function aplicarUrl(alPerfil) {
+    const LP = W.LinguasPractica;
+    leerUrl();
+    if (!alPerfil) {
+      if (activo) dejarPerfil();
+      letra(); LP.abrir(); rotularEnlace(); W.scrollTo(0, 0);
+      return;
+    }
+    if (activo) { sesionRep = null; irVista(vistaDeUrl(), false); return; }
+    LP.dejar();
+    main = main || D.getElementById('pr-app'); activo = true; letra(); D.title = TITULO;
+    sesionRep = null; vista = vistaDeUrl();
+    if (LP.entrego()) ultimo = null;   /* acaba de entregar: se lee de nuevo, para no enseñar la tarea como pendiente */
+    if (ultimo && ultimo.uid === pista() && INVITA == null && ENLACE == null) {
+      const { uid, p } = ultimo;
+      firma = firmaDe(p); poner(() => vistaPerfil(p)); vigilar(uid, p); alDia();
+    } else arrancar();
+    rotularEnlace(); W.scrollTo(0, 0);
+  }
+  W.addEventListener('popstate', e => {
+    const alPerfil = esDelPerfil(location.search, history.state);
+    /* «Atrás» con una grabación sin enviar: ya no hay recarga que lo pregunte, así que se pregunta aquí */
+    if (!activo && W.LinguasPractica.sinEnviar() && !W.confirm(t('salir_grab'))) {
+      e.stopImmediatePropagation();
+      try { history.pushState({}, '', W.LinguasPractica.aqui()); } catch (er) { /* el navegador no lo admite: sigue en la práctica */ }
+      return;
+    }
+    if (!activo && !alPerfil) return;   /* de una práctica a otra: practica.js */
+    e.stopImmediatePropagation(); aplicarUrl(alPerfil);
+  });
+  /* la entrega terminó de llegar cuando el estudiante ya había vuelto a su perfil */
+  W.addEventListener('la-entregada', () => { if (activo && W.LinguasPractica.entrego()) alDia(); });
   /* los enlaces de la fila de arriba cambian de vista sin recargar cuando el perfil ya está en pantalla */
   D.addEventListener('click', e => {
     const a = e.target.closest('[data-pf-v]');
     if (!a || !activo || !pintarVista || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault(); irVista(a.dataset.pfV, true);
+  });
+  D.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest('a[href]');
+    if (!a || !W.LinguasPractica || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || u.pathname !== location.pathname || !u.search || u.hash) return;
+    if (u.searchParams.has('invita') || u.searchParams.has('enlace')) return;
+    if (W.LinguasPractica.sinEnviar()) return;   /* hay una grabación sin enviar: el navegador pregunta antes de salir */
+    e.preventDefault();
+    const alPerfil = esDelPerfil(u.search, null);
+    if (!activo) W.LinguasPractica.dejar();   /* guarda dónde iba antes de cambiar la dirección */
+    try { history.pushState(alPerfil ? { pf: u.searchParams.get('v') || 'inicio' } : {}, '', u.pathname + u.search); } catch (er) { location.href = u.href; return; }
+    aplicarUrl(alPerfil);
   });
   const bloque = (clave, titulo, ...cuerpo) => h('section.pf__sec.pf__bloque', { ['data-pf-' + clave]: '' }, h('h2.pf__h', { text: titulo }), ...cuerpo);
   const enlaceVista = (v, texto) => h('a.pb.pb--sec', { href: urlVista(v), 'data-pf-v': v, text: texto });
@@ -1724,7 +1821,8 @@
 
   function arrancar() {
     cargando();
-    (ENLACE != null ? porEnlace() : INVITA != null ? invitacion() : perfil()).catch(e => { console.warn(e); vistaError(arrancar); });
+    const n = ++visita;   /* si ya salió del perfil o volvió a entrar, el fallo de esta carga no pisa lo que se ve */
+    (ENLACE != null ? porEnlace() : INVITA != null ? invitacion() : perfil()).catch(e => { console.warn(e); if (n === visita) vistaError(arrancar); });
   }
 
   /* «Mi perfil» en la cabecera de estudiantes.html */
@@ -1749,7 +1847,7 @@
   W.LA_PERFIL = {
     toma(m) {
       if (INVITA == null && ENLACE == null && !PEDIR && (LIBRE || !pista())) return false;
-      main = m; activo = true;
+      main = m; activo = true; letra();
       arrancar(); rotularEnlace();
       return true;
     },

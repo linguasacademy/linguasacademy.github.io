@@ -340,6 +340,25 @@ test('misTareas lista las tareas dirigidas, pendientes y hechas, con su profe', 
   ]);
 });
 
+test('Una tarea por hacer de cada tablero, y la que crea el tablero solo al terminarlo (27-dic-2026)', async () => {
+  const auto = (tablero, creada, mas = {}) => ({ dueno: 'profe1', tablero, creada, para: 'est1', etiqueta: 'Desde el tablero · Vale', ...mas });
+  const hecha = { entregas: { est1: entrega(1, 2, 50) } };
+  const T = { a000000001: auto('x-terminado', 10), b000000001: auto('x-terminado', 20), c000000001: auto('x-a-medias', 10),
+    d000000001: auto('x-sin-empezar', 10), e000000001: auto('x-a-medias', 5, { etiqueta: '' }), f000000001: auto('x-hecha', 10, hecha),
+    g000000001: auto('x-hecha', 60), h000000001: auto('x-otra-vez', 10, hecha), i000000001: auto('x-otra-vez', 60, { etiqueta: '' }) };
+  const si = Object.fromEntries(Object.keys(T).map(k => [k, true]));
+  const fin = { t: 1, paso: 9, de: 9 };
+  const fb = crearFalso(base({
+    alumnos: { profe1: { est1: { nombre: 'Valentina', unido: 1 } } },
+    estudiantes: { est1: { nombre: 'Valentina', creado: 1, profes: { profe1: 'Ana Gómez' } } },
+    tareas: T, tareasDe: { est1: si }, tareasPorProfe: { profe1: si },
+    avance: { profe1: { est1: { 'x-terminado': fin, 'x-a-medias': { t: 1, paso: 3, de: 9 }, 'x-hecha': fin, 'x-otra-vez': fin } } }
+  }));
+  const quedan = l => plano(l).map(x => x.tarea[0]).sort().join('');
+  assert.equal(quedan(await cargarEspacio(fb, EST).misTareas()), 'befhi', 'estudiante');
+  assert.equal(quedan((await cargarEspacio(fb, PROFE).tareasPorEstudiante())[0].tareas), 'befhi', 'el profe ve lo mismo');
+});
+
 /* ------------------------------------------------------------ Tarea 6b */
 
 const CATALOGO = [
