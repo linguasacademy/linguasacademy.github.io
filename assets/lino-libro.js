@@ -219,7 +219,7 @@ function rAventura(root,cfg){
   const sala=()=>{const r=VIVO.room;return r&&typeof r.emit==='function'?r:null};
   /* estado que se manda: posición, velocidad, dirección y teclas (1 L · 2 R · 4 U · 8 en el suelo · 16 salto a otro sitio) */
   let pX=P.x,pY=P.y,posValida=false,miSeq=0,ultEnvio=0,ultFirma='',ultTeclas=-1,ultSuelo=true,saltoPos=false;
-  const g={x:P.x,y:P.y,vx:0,vy:0,f:1,suelo:true,coy:0,buf:0,cae:0,K:{L:false,R:false,U:false},on:false},off={x:0,y:0};
+  const g={x:P.x,y:P.y,vx:0,vy:0,f:1,suelo:true,coy:0,buf:0,cae:0,K:{L:false,R:false,U:false},on:false},off={x:0,y:0,vx:0,vy:0};
   const teclas_=()=>(K.L?1:0)|(K.R?2:0)|(K.U?4:0);
   function manda(extra){const r=sala();if(!r||!vivo_)return;let c;try{c=claveActual()}catch(e){return}const nodo=cache.get(c.b);if(!nodo||!nodo.contains(root))return;
     const fl=teclas_()|(P.suelo?8:0)|(extra&16?16:0);ultEnvio=performance.now();
@@ -240,17 +240,20 @@ function rAventura(root,cfg){
     if(piloto()&&posValida)return;
     const salto_=!!(fl&16)||!posValida||!g.on||Math.hypot(a[0]-P.x,a[1]-P.y)>1.5;
     Object.assign(g,{x:a[0],y:a[1],vx:a[2],vy:a[3],f:a[4]||1,suelo:!!(fl&8),coy:fl&8?.1:0,buf:0,on:true});g.K.L=!!(fl&1);g.K.R=!!(fl&2);g.K.U=!!(fl&4);g.tMsg=performance.now();
-    if(salto_){off.x=off.y=0;P.x=g.x;P.y=g.y;pX=P.x;pY=P.y}else{off.x=P.x-g.x;off.y=P.y-g.y}
+    if(salto_){off.x=off.y=off.vx=off.vy=0;P.x=g.x;P.y=g.y;pX=P.x;pY=P.y}else{off.x=P.x-g.x;off.y=P.y-g.y;off.vx=enlaza(off.x,P.vx-g.vx);off.vy=enlaza(off.y,P.vy-g.vy)}
     posValida=true}
-  /* la otra pantalla: misma física con las teclas recibidas; la diferencia con lo que se veía se borra en ~0,2 s */
+  /* la otra pantalla: misma física con las teclas recibidas; la diferencia con lo que se veía se borra en ~0,2 s con un
+     resorte sin rebote que sigue a la velocidad que ya se veía (borrarla de golpe daba un tirón en cada mensaje) */
+  const RES=16,enlaza=(d,v)=>d*v<0?Math.sign(v)*Math.min(Math.abs(v),RES*Math.abs(d)):v;
+  const resorte=(d,v,dt)=>{const c=v+RES*d,e=Math.exp(-RES*dt);return [(d+c*dt)*e,(v-RES*c*dt)*e]};
   function seguir(dt){if(!g.on)return;
     /* quien maneja manda su estado varias veces por segundo mientras se mueve: si calla (equipo lento, pestaña oculta, red cortada)
        Lino no sigue corriendo solo en esta pantalla; se detiene y espera la próxima posición */
     if((g.K.L||g.K.R||g.K.U)&&performance.now()-(g.tMsg||0)>400)g.K.L=g.K.R=g.K.U=false;
     const t=Math.min(dt,.1),n=Math.max(1,Math.ceil(t*120));for(let i=0;i<n;i++)fisica(t/n,true,g,g.K);
     const ix=g.x,iy=g.y;
-    const k=Math.exp(-dt*7);off.x*=k;off.y*=k;if(Math.abs(off.x)<.002)off.x=0;if(Math.abs(off.y)<.002)off.y=0;
-    pX=P.x;pY=P.y;P.x=ix+off.x;P.y=iy+off.y;P.vx=g.vx;P.vy=g.vy;P.f=g.f;P.suelo=g.suelo}
+    [off.x,off.vx]=resorte(off.x,off.vx,dt);[off.y,off.vy]=resorte(off.y,off.vy,dt);
+    pX=P.x;pY=P.y;P.x=ix+off.x;P.y=iy+off.y;P.vx=g.vx+off.vx;P.vy=g.vy+off.vy;P.f=g.f;P.suelo=g.suelo}
   function conectaSala(){const r=sala();if(!r||offLino||!vivo_)return;try{offLino=r.on('lino',oyeLino)||null}catch(e){return}
     tarde(()=>manda(32),400)}
 
@@ -262,12 +265,12 @@ function rAventura(root,cfg){
     else if(k[0]==='t'){const i=+k.slice(1);if(S.trampas.has(i))return;S.trampas.add(i);const o=objDe('t'+i),t=TRA[i];fx('trampa',o);
       nota(`<b>${U.trampa}</b> <span class="tachada">${t.es}</span> ${t.fb}`,4200)}
     else if(k[0]==='g'){const i=+k.slice(1);if(S.abiertas.has(i)||S.reto!=null)return;S.reto=i;S.int=0;S.fb='';S.orden=[];
-      const gp=M.puertas[i];P.x=Math.min(P.x,gp.x-.36);P.vx=0;P.vy=0;P.y=gp.suelo;P.suelo=true;g.on=false;off.x=off.y=0;K.L=K.R=K.U=false;pintar()}
+      const gp=M.puertas[i];P.x=Math.min(P.x,gp.x-.36);P.vx=0;P.vy=0;P.y=gp.suelo;P.suelo=true;g.on=false;off.x=off.y=off.vx=off.vy=0;K.L=K.R=K.U=false;pintar()}
     else if(k==='fin'){if(S.fase!=='juego')return;K.L=K.R=K.U=false;
       S.rep=S.fallos.concat(REC.map((_,k)=>NG+k));S.ri=0;S.int=0;S.fb='';S.orden=[];S.fase=S.rep.length?'repaso':'fin';pintar()}
     else if(k==='cae'){fx('plaf',{x:P.x,y:P.y});alPunto();nota(U.plaf)}});
   /* Lino vuelve al último punto de control (caída, o al recuperar una partida) y la otra pantalla lo pone igual */
-  function alPunto(){P.x=chk.x;P.y=chk.y;P.vx=P.vy=0;P.suelo=true;g.on=false;off.x=off.y=0;pX=P.x;pY=P.y;saltoPos=true}
+  function alPunto(){P.x=chk.x;P.y=chk.y;P.vx=P.vy=0;P.suelo=true;g.on=false;off.x=off.y=off.vx=off.vy=0;pX=P.x;pY=P.y;saltoPos=true}
   const suelo=x=>{for(let y=0;y<M.H;y++)if(M.g[y][x]==='#')return y;return 9};
   /* punto de regreso siempre sobre tierra firme (nunca sobre un charco) */
   const firme=x=>{const c=Math.floor(x);for(let d=0;d<8;d++)for(const s of [-1,1]){const k=c+s*d;if(k<0||k>=M.W)continue;for(let y=0;y<M.H;y++){if(M.g[y][k]==='#'){if(y>0&&M.g[y-1][k]!=='#')return {x:k+.5,y};break}}}return {x:x,y:9}};
@@ -335,7 +338,7 @@ function rAventura(root,cfg){
     else iniE.innerHTML='';
     const j=$('.av-jugar:not(.av-otra)',iniE);if(j)j.onclick=()=>{S.fase='juego';pintar();nota(U.vamos,2600);escE.focus({preventScroll:true})};
     const o=$('.av-otra',iniE);if(o)o.onclick=()=>{S.fase='juego';S.tomadas.clear();S.abiertas.clear();S.reto=null;S.primera=0;S.fallos=[];S.extra=false;S.fb='';S.trampas.clear();
-      for(const k in abreT)delete abreT[k];chk={...M.ini};Object.assign(P,{x:M.ini.x,y:M.ini.y,vx:0,vy:0,f:1});g.on=false;off.x=off.y=0;pX=P.x;pY=P.y;saltoPos=true;albumVacia();hud();pintar();escE.focus({preventScroll:true})}}
+      for(const k in abreT)delete abreT[k];chk={...M.ini};Object.assign(P,{x:M.ini.x,y:M.ini.y,vx:0,vy:0,f:1});g.on=false;off.x=off.y=off.vx=off.vy=0;pX=P.x;pY=P.y;saltoPos=true;albumVacia();hud();pintar();escE.focus({preventScroll:true})}}
   function pintar(){
     wrap.dataset.fase=S.fase;wrap.classList.toggle('con-reto',!!retoAct());
     if(faseHecha!==S.fase){faseHecha=S.fase;pantalla()}
