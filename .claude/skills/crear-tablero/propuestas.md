@@ -8,14 +8,16 @@ Origen: ★ sale de un hueco encontrado en el catálogo. ☆ es una idea añadid
 
 | | Tablero y situación | Lengua nueva | Retoma | Estructura | Destreza | Por qué |
 |---|---|---|---|---|---|---|
-| ★ | **¿Llevo chaqueta?** Dos amigos hacen la maleta para dos ciudades con climas opuestos | Hace frío, está lloviendo, llueve mucho | Ropa y colores (¿Este o ese?), voy a (El puente festivo) | Información repartida: cada uno conoce el clima de una ciudad | Interacción oral | El tiempo no tiene tablero; H5 |
-| ☆ | **¿Quién es Marta?** Recoger en la terminal a alguien que solo has visto en una foto | Es alta, tiene el pelo corto, lleva gafas | Ser y estar (En el hostal), tener, colores | Imagen detonante | Expresión oral | Prepara para describir una foto; H4 |
+| ★ | **¿Llevo chaqueta?** Dos amigos hacen la maleta para dos ciudades con climas opuestos. Hecho en diciembre de 2026 | Hace frío, está lloviendo, llueve mucho | Ropa y colores (¿Este o ese?), voy a (El puente festivo) | Información repartida: cada uno conoce el clima de una ciudad | Interacción oral | El tiempo no tiene tablero; H5 |
+| ☆ | **¿Quién es Marta?** Recoger en la terminal a alguien que solo has visto en una foto. Hecho en diciembre de 2026 | Es alta, tiene el pelo corto, lleva gafas | Ser y estar (En el hostal), tener, colores | Imagen detonante | Expresión oral | Prepara para describir una foto; H4 |
 | ☆ | **Mi vida en tres objetos.** Enseñar tres cosas que tienes cerca y contar por qué importan | Primero, después, por último | Posesivos, hay y está, gustar | Presentación del estudiante | Expresión oral | Primera exposición, corta y con cosas propias; H8, H11 |
 | ★ | **Se perdió mi peluche** (niños). Una oficina de objetos perdidos: escuchar avisos y encontrar el peluche. Hecho en diciembre de 2026 | Es, tiene, colores | Tener (¿Tienes el balde?) | Información repartida | Comprensión oral | Los niños no tenían escucha |
 | ★ | **La heladería de frutas** (niños). Pedir un helado cuando se acaba el sabor. Hecho en diciembre de 2026 | Me gusta, me gustan | Pedir por favor | Juego de rol con giro | Interacción oral | Gustar no tenía tablero de niños |
 | ★ | **El renacuajo paseador** (niños). Un cuento de Rafael Pombo, adaptado. Hecho en diciembre de 2026 | Presente con él y ella | Verbos de Simón dice | Historia en tres vueltas | Comprensión lectora | Los niños no tenían lectura |
 | ★ | **Mi superhéroe puede volar** (niños). Inventar un héroe y presentarlo. Hecho en diciembre de 2026 | Poder + infinitivo | Tener, el cuerpo | Presentación del estudiante | Expresión oral | Los niños no tenían exposición |
 | ☆ | **El tesoro del patio** (niños). Dar pistas para llegar a un tesoro escondido | Primero, después; cerca, lejos | Órdenes (Simón dice), dónde está (el gato) | Información repartida | Expresión escrita | Los niños aún no tienen escritura; por contrastar |
+| ★ | **Tú empiezas**, **Casi nunca**, **¿Lo guardo o lo regalo?**, **¿Qué le regalo?** y **Mañana madrugamos**. Hechos en diciembre de 2026 | Cambio de vocal; siempre y nunca; lo, la; me, te, le; verbos en -se con otro verbo | Presente, rutina, ir a | Historia, presentación, dilema, información repartida, rol con giro | Lectora, escrita, interacción, comprensión oral | Faltaban en la gramática de A1 |
+| ★ | **¿Sabes nadar?** Armar un equipo para un fin de semana en el río: quién sabe hacer qué y quién puede ir | Saber, poder, conocer; conmigo, contigo, para mí | Cambio de vocal (Tú empiezas), lo y la (¿Lo guardo o lo regalo?) | Información repartida | Interacción oral | Es lo que aún falta en la gramática de A1; por contrastar |
 
 ## A2
 
