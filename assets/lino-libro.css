@@ -205,6 +205,8 @@ body.alumno .av .solo-profe{display:none!important}
 .llv-ok{margin:4px 0 0;padding:10px 14px;border-radius:12px;background:var(--lima);font-weight:600;color:var(--tinta)}
 /* v3.3: en pantallas bajas la tarjeta de inicio se desplaza y el botón Jugar queda siempre a la vista */
 .av-ic .av-jugar{position:sticky;bottom:0;z-index:1;box-shadow:0 0 0 14px #FFFFFF,0 -18px 16px 6px #FFFFFF}
+/* tarjeta de inicio más ancha, con las teclas y Jugar en la misma fila: con el álbum de dos renglones el botón tapaba las teclas */
+@media (min-width:700px){.av-ic:not(.av-fin){width:min(760px,100%);grid-template-columns:1fr auto;padding:16px 22px;gap:8px 12px}.av-ic:not(.av-fin) dl div{grid-template-columns:150px 1fr}.av-ic:not(.av-fin)>*{grid-column:1/-1}.av-ic:not(.av-fin)>.av-teclas{grid-column:1}.av-ic:not(.av-fin)>.av-jugar{grid-column:2;align-self:center;box-shadow:none}}
 @media (max-width:520px){.av-ic{padding:14px 16px;gap:8px;font-size:15px}.av-ic h3{font-size:22px}.av-ic .av-jugar{width:100%;justify-content:center}}
 
 /* pantalla final (auditoría 21-dic): primero qué se logró, después las cifras y lo que sigue */

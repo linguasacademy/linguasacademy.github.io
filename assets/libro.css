@@ -281,3 +281,5 @@ html.a-escala #vent{transform:scale(var(--esc))}
  /* «Palabras nuevas»: la foto va arriba (antes no se veía en celular ni en tablet vertical) */
  .dpal.cf .fpal{display:block!important;min-height:46vw}
 }
+/* Portada: la punta de los globos no pisa las frases de apoyo que van debajo */
+.d1 .globos+.rutas{margin-top:12px}

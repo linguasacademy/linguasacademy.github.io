@@ -40,7 +40,7 @@ const ruta=(el,root)=>window.LIBRO_MOTOR.vivo.ruta(el,root);
    Uso: {k:'juego',para:'…',pasos:[…],r:el=>rAventura(el,AVENTURA)}. Ver LEEME.md.
    ========================================================================== */
 const AV_UI={
- es:{jugar:'Jugar',queHacer:'Qué hacer',comoGana:'Cómo se gana',mover:'Moverte',saltar:'Saltar',
+ es:{jugar:'Jugar',espacio:'Espacio',queHacer:'Qué hacer',comoGana:'Cómo se gana',mover:'Moverte',saltar:'Saltar',
   teclasMover:'Flechas o A y D',teclasSaltar:'Espacio, flecha arriba o W',salto:'Deja oprimida la tecla para saltar más alto',
   palabras:'Palabras',puertas:'Puertas',estrellas:'estrellas',album:'Tus palabras',
   puerta:(i,n)=>`Puerta ${i} de ${n}`,repaso:'Antes de encender el faro, recuerda',queHace:'¿Qué hace?',si:'¡Sí!',otraFoto:'Mira bien la foto: ¿qué hace este animal?',comprobar:'Comprobar',escribe:'Escribe aquí',
@@ -53,7 +53,7 @@ const AV_UI={
   vamos:'¡Vamos a descubrir nuevas palabras!',ahoraSi:'¡Ahora sí! Lo descubriste.',mision:'¡Misión cumplida!',
   descubriste:n=>`Descubriste ${n} ${n===1?'palabra':'palabras'}.`,superaste:n=>`Superaste ${n} ${n===1?'reto':'retos'}.`,corregiste:n=>`Corregiste ${n} ${n===1?'respuesta':'respuestas'} con ayuda.`,
   movil:'Usa los botones de abajo',aria:'Juego: mueve a Lino con las flechas y salta con Espacio.'},
- en:{jugar:'Play',queHacer:'What to do',comoGana:'How to win',mover:'Move',saltar:'Jump',
+ en:{jugar:'Play',espacio:'Space',queHacer:'What to do',comoGana:'How to win',mover:'Move',saltar:'Jump',
   teclasMover:'Arrow keys or A and D',teclasSaltar:'Space, up arrow or W',salto:'Hold the key to jump higher',
   palabras:'Words',puertas:'Gates',estrellas:'stars',album:'Your words',
   puerta:(i,n)=>`Gate ${i} of ${n}`,repaso:'Before lighting the lighthouse, remember',queHace:'What is it doing?',si:'Yes!',otraFoto:'Look at the photo again: what is this animal doing?',comprobar:'Check',escribe:'Write here',
@@ -66,7 +66,7 @@ const AV_UI={
   vamos:"Let's discover new words!",ahoraSi:'Yes, now you got it!',mision:'Mission complete!',
   descubriste:n=>`You discovered ${n} ${n===1?'word':'words'}.`,superaste:n=>`You passed ${n} ${n===1?'challenge':'challenges'}.`,corregiste:n=>`You fixed ${n} ${n===1?'answer':'answers'} with help.`,
   movil:'Use the buttons below',aria:'Game: move Lino with the arrow keys and jump with Space.'},
- pt:{jugar:'Jogar',queHacer:'O que fazer',comoGana:'Como se ganha',mover:'Mover',saltar:'Pular',
+ pt:{jugar:'Jogar',espacio:'Espaço',queHacer:'O que fazer',comoGana:'Como se ganha',mover:'Mover',saltar:'Pular',
   teclasMover:'Setas ou A e D',teclasSaltar:'Espaço, seta para cima ou W',salto:'Segure a tecla para pular mais alto',
   palabras:'Palavras',puertas:'Portas',estrellas:'estrelas',album:'Suas palavras',
   puerta:(i,n)=>`Porta ${i} de ${n}`,repaso:'Antes de acender o farol, lembre',queHace:'O que ele faz?',si:'Sim!',otraFoto:'Olhe bem a foto: o que esse animal faz?',comprobar:'Conferir',escribe:'Escreva aqui',
@@ -326,7 +326,7 @@ function rAventura(root,cfg){
   function pantalla(){
     if(S.fase==='inicio')iniE.innerHTML=`<div class="av-ic"><span class="av-etq">${esc(cfg.etiqueta||'')}</span><h3>${cfg.titulo}</h3>
       <dl><div><dt>${U.queHacer}</dt><dd>${cfg.hacer}</dd></div><div><dt>${U.comoGana}</dt><dd>${cfg.gana}</dd></div></dl>
-      <div class="av-teclas"><span>${keycap(ic('chevron-left',16))}${keycap(ic('chevron-right',16))}<small>${U.mover}</small></span><span>${keycap('Espacio',1)}<small>${U.saltar}</small></span></div>
+      <div class="av-teclas"><span>${keycap(ic('chevron-left',16))}${keycap(ic('chevron-right',16))}<small>${U.mover}</small></span><span>${keycap(U.espacio,1)}<small>${U.saltar}</small></span></div>
       <button class="av-jugar" data-tecla="Enter">${ic('play',18)} ${U.jugar}</button></div>`;
     else if(S.fase==='fin'){const est_=Array.from({length:NG},(_,i)=>`<i class="${i<S.primera?'on':''}">${ic('star',18)}</i>`).join(''),corr=S.fallos.length;
       iniE.innerHTML=`<div class="av-ic av-fin"><h3>${U.mision}</h3><p class="av-logro">${cfg.logro||U.meta}</p>
@@ -567,7 +567,7 @@ function rAventura(root,cfg){
       cx.fillStyle='#D96C38';for(let i=0;i<3;i++){const y1=b-hh*(i*.33+.1),y2=y1-hh*.14,f=v=>w/2-(w*.15)*((b-v)/hh);cx.beginPath();cx.moveTo(x-f(y1),y1);cx.lineTo(x+f(y1),y1);cx.lineTo(x+f(y2),y2);cx.lineTo(x-f(y2),y2);cx.fill()}
       cx.fillStyle=on?'#FFE58A':'#7EBFE9';rr(x-w*.3,b-hh-TS*.55,w*.6,TS*.5,TS*.08);cx.fill();cx.fillStyle='#1E3F2F';cx.beginPath();cx.moveTo(x-w*.42,b-hh-TS*.55);cx.lineTo(x,b-hh-TS*.95);cx.lineTo(x+w*.42,b-hh-TS*.55);cx.fill()}
     /* guía de teclas al comienzo (se va cuando ya la usaste) */
-    if(S.fase==='juego'&&!tactil){const a=X(M.ini.x+1.2),b=Y(M.ini.y-3.2);if(!usado.mover)teclas(a,b,['L','R'],U.mover);else if(!usado.saltar&&P.x<M.ini.x+12)teclas(X(Math.max(P.x,M.ini.x)+.5),Y(P.y-2.8),['Espacio'],U.saltar)}}
+    if(S.fase==='juego'&&!tactil){const a=X(M.ini.x+1.2),b=Y(M.ini.y-3.2);if(!usado.mover)teclas(a,b,['L','R'],U.mover);else if(!usado.saltar&&P.x<M.ini.x+12)teclas(X(Math.max(P.x,M.ini.x)+.5),Y(P.y-2.8),[U.espacio],U.saltar)}}
   function teclas(x,y,ks,txt){const s=TS*.52;cx.save();cx.globalAlpha=.6+.4*(reduce?1:Math.abs(Math.sin(tiempo*2)));let w=0;const ws=ks.map(k=>k.length>1?s*3:s);w=ws.reduce((a,b)=>a+b,0)+(ks.length-1)*6;let xx=x-w/2;
     ks.forEach((k,i)=>{cx.fillStyle='#FFFFFF';rr(xx,y,ws[i],s,8);cx.fill();cx.strokeStyle='rgba(30,63,47,.35)';cx.lineWidth=1.5;cx.stroke();cx.fillStyle='rgba(30,63,47,.18)';cx.fillRect(xx+4,y+s-3,ws[i]-8,2);
       cx.strokeStyle='#1E3F2F';cx.lineWidth=2.4;cx.lineCap='round';cx.lineJoin='round';
