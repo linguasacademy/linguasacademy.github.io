@@ -83,7 +83,7 @@ def recorrido(b, base, ancho, movil):
     assert page.evaluate("document.documentElement.dataset.fuente") is None
     assert not page.evaluate("document.body.matches('.pr-libro, .pr-v2')")
     misma(page, "de la práctica al inicio")
-    page.locator("[data-practicar-link]").click()
+    page.locator("[data-practicar-link]:visible, .pf-vistas a[href*='repaso=1']:visible").first.click()   # en el celular está en las pestañas
     expect(page.locator("[data-practica], .pr-tema, .pr-barra").first).to_be_visible()
     misma(page, "practicar")
     ok(f"{ancho}: tarea, inicio y practicar sin recargar")
@@ -110,7 +110,7 @@ def recorrido(b, base, ancho, movil):
     ok(f"{ancho}: atrás con una grabación sin enviar pregunta antes de perderla")
 
     vistas("inicio").click()
-    page.locator("[data-practicar-link]").click()
+    page.locator("[data-practicar-link]:visible, .pf-vistas a[href*='repaso=1']:visible").first.click()   # en el celular está en las pestañas
     tn.api(base, "semilla", {"arbol": arbol_con(base)})
     page.locator(".pr-nav [data-pf-v=inicio]").click()
     vistas("tareas").click()
@@ -121,7 +121,7 @@ def recorrido(b, base, ancho, movil):
     # clic y otra vista antes de que termine de cargar
     page.goto(base + "/estudiantes.html?perfil=1", wait_until="domcontentloaded")
     marcar(page)
-    page.locator("[data-practicar-link]").click()
+    page.locator("[data-practicar-link]:visible, .pf-vistas a[href*='repaso=1']:visible").first.click()   # en el celular está en las pestañas
     page.wait_for_timeout(1500)
     expect(page.locator("[data-perfil]")).to_have_count(0)
     misma(page, "practicar durante la carga")
