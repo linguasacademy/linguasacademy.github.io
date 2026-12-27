@@ -39,9 +39,12 @@ Origen: ★ sale de un hueco encontrado en el catálogo. ☆ es una idea añadid
 
 | | Tablero y situación | Lengua nueva | Obliga a usar | Estructura | Destreza | Por qué |
 |---|---|---|---|---|---|---|
-| ★ | **Antes y después.** Un teatro abandonado: qué conservar y qué cambiar | Ser y estar + participio (fue restaurado, está restaurado) | Ser y estar, por y para, pasados | Imagen detonante que acaba en debate | Interacción oral | Cierra la espiral de ser y estar; H2, H4. **Primero de B2** |
-| ★ | **Otra vida.** Entrevistar a alguien que cambió de oficio. No es una entrevista de empleo | Ponerse, volverse, hacerse, quedarse | Reflexivos, perfecto, pasados, le y les | Historia en tres vueltas | Comprensión oral | B2 no tiene comprensión oral principal; H6 |
-| ★ | **Se me olvidó avisar.** Un festival salió mal y cada uno cuenta su parte | Se me cayó, se me olvidó; de ahí que, por lo tanto | Porque y por eso, pasados, pronombres | Información repartida | Expresión escrita | Une dos huecos y B2 no tiene escritura principal; H5 |
+| ★ | **El teatro vacío** (antes «Antes y después»). Un teatro abandonado: qué conservar y qué cambiar | Ser y estar + participio (fue restaurado, está restaurado) | Ser y estar, por y para, pasados | Imagen detonante que acaba en debate | Interacción oral | Cierra la espiral de ser y estar; H2, H4. Hecho en diciembre de 2026 |
+| ★ | **¿Qué fue de Rocío?** (antes «Otra vida»). Entrevistar a alguien que cambió de oficio. No es una entrevista de empleo | Ponerse, volverse, hacerse, quedarse | Reflexivos, perfecto, pasados, le y les | Historia en tres vueltas | Comprensión oral | B2 no tiene comprensión oral principal; H6. Hecho en diciembre de 2026 |
+| ★ | **Se me olvidó avisar.** Un festival salió mal y cada uno cuenta su parte | Se me cayó, se me olvidó; de ahí que, por lo tanto | Porque y por eso, pasados, pronombres | Información repartida | Expresión escrita | Une dos huecos y B2 no tiene escritura principal; H5. Hecho en diciembre de 2026 |
+| ★ | **El tesoro que se fue.** El Tesoro Quimbaya, de regalo a reclamo | Del verbo al sustantivo: la devolución, la entrega, la negativa a | Pasados, estar en contra de, tener derecho a | Dilema, con lectura en tres partes y defensa de los dos lados | Comprensión lectora | B2 no tenía lectura principal. Hecho en diciembre de 2026 |
+| ☆ | **El que lo encuentre, que avise.** Un grupo de vecinos busca a un gato perdido y nadie describe el mismo | Relativos con subjuntivo: el que, quien, donde + subjuntivo | Verbos de cambio (¿Qué fue de Rocío?), se me perdió (Se me olvidó avisar) | Información repartida | Comprensión oral | B2 tiene una sola escucha; H5 |
+| ☆ | **Lo que nadie me dijo.** Preparar una charla corta con un consejo que habrías querido oír antes | Ojalá me hubieran dicho, me habría gustado que + pluscuamperfecto de subjuntivo | Si hubiera (Fue de chiripa) | Presentación del estudiante | Expresión oral | B2 no tiene una exposición sostenida; H8, H11 |
 
 ## C1
 
