@@ -1017,12 +1017,16 @@
     const st = document.createElement('style');
     st.id = 'vivoAlumnoStyle';
     st.textContent = NAV_ALUMNO.split(',').map(x => 'body ' + x).join(',') + '{display:none!important}' +
-      '.tabs button,.it,.flecha,.libro .nav button{pointer-events:none}';
+      '.tabs button,.it,.flecha,.libro .nav button{pointer-events:none}' +
+      /* 27-dic: en los tableros de niños .it es el renglón de un ejercicio, no una entrada del menú: ahí sí se toca */
+      '.doble .it{pointer-events:auto}';
     (document.head || document.documentElement).appendChild(st);
     window.addEventListener('click', e => {
       if (CERRADA) return;
       const t = e.target;
-      if (t && t.closest && t.closest(NAV_ALUMNO + ',.tabs button,.it')) frena(e);
+      if (!t || !t.closest) return;
+      const it = t.closest('.it');
+      if (t.closest(NAV_ALUMNO + ',.tabs button') || (it && !it.closest('.doble'))) frena(e);
     }, true);
     window.addEventListener('keydown', e => {
       if (CERRADA || e.ctrlKey || e.metaKey || e.altKey || esCampo(e.target)) return;

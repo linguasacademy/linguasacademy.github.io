@@ -65,7 +65,7 @@ sv.HTML = """<!doctype html><html lang="es"><head><meta charset="utf-8"><title>E
 <section class="doble" data-n="3"><div class="ej"><p class="t">Marca.</p>
   <a class="lima t" id="lima" href="https://linguasacademy.github.io/estudiantes.html?t=a1-en-el-cafe" target="_blank" data-en="Open the practice" data-pt="Abrir a prática">Abrir la práctica</a>
   <button class="marca-si" id="m3a">a</button><button class="marca-si" id="m3b">b</button>
-  <div class="t" id="tb" data-en='<button class="op" data-g="9" data-ok id="t1">la taza</button><button class="op" data-g="9" id="t2">the cup</button>'><button class="op" data-g="9" data-ok id="t1">la taza</button><button class="op" data-g="9" id="t2">la xícara</button></div></div></section>
+  <div class="it"><div class="t" id="tb" data-en='<button class="op" data-g="9" data-ok id="t1">la taza</button><button class="op" data-g="9" id="t2">the cup</button>'><button class="op" data-g="9" data-ok id="t1">la taza</button><button class="op" data-g="9" id="t2">la xícara</button></div></div></div></section>
 <button class="flecha" id="sig" aria-label="Siguiente">›</button>
 </main>
 <div id="velo"><div id="vent"><b id="vt"></b><span id="vs"></span></div></div>
@@ -406,6 +406,7 @@ def main():
 
             # 17. (22-dic) un ejercicio dentro de un bloque traducido (.t), como la página de contraste: la respuesta
             # no se borra al pasar de página y volver, ni en el profe ni en el estudiante
+            # (27-dic) el renglón lleva .it, como en los tableros de niños: el estudiante debe poder tocarlo en la sala
             profe.locator("#sig").click()
             profe.locator("#sig").click()
             expect(cuenta(est)).to_have_text("3 / 3")
