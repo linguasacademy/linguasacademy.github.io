@@ -573,7 +573,8 @@ function rAventura(root,cfg){
       cx.strokeStyle='#1E3F2F';cx.lineWidth=2.4;cx.lineCap='round';cx.lineJoin='round';
       if(k==='L'||k==='R'){const d=k==='L'?-1:1,mx=xx+ws[i]/2,my=y+s/2;cx.beginPath();cx.moveTo(mx-d*s*.1,my-s*.2);cx.lineTo(mx+d*s*.12,my);cx.lineTo(mx-d*s*.1,my+s*.2);cx.stroke()}
       else{cx.font=fuente(Math.round(s*.4),600);cx.fillStyle='#1E3F2F';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(k,xx+ws[i]/2,y+s/2)}xx+=ws[i]+6});
-    cx.font=fuente(16,600);cx.fillStyle='#1E3F2F';cx.textAlign='center';cx.textBaseline='top';cx.fillText(txt,x,y+s+6);cx.restore()}
+    cx.font=fuente(16,600);const tw=cx.measureText(txt).width+16;cx.fillStyle='rgba(255,255,255,.94)';rr(x-tw/2,y+s+5,tw,24,12);cx.fill();/* fondo claro: de noche no se leía */
+    cx.fillStyle='#1E3F2F';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(txt,x,y+s+18);cx.restore()}
   function particulas(dt){const X=x=>(x-cam.x)*TS,Y=y=>(y-cam.y)*TS;
     for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.t+=dt;if(q.t>q.v){parts.splice(i,1);continue}const k=q.t/q.v;
       if(q.k==='aro'){cx.strokeStyle=T_.luz;cx.globalAlpha=1-k;cx.lineWidth=3;cx.beginPath();cx.arc(X(q.x),Y(q.y),TS*(.45+k*.6),0,7);cx.stroke();cx.globalAlpha=1;continue}
