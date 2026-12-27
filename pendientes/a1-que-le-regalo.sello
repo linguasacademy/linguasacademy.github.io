@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "a1-que-le-regalo",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "nVpbmAPxbbI11mhEC4ewL+lWWeMGLZB9/sHX80ca3AMU4D8SeZayBIl787Yce4q3bJbTlysRbQwrJTvKN4n0dgj4k+eLImcodAiUpfxt2ie0bHghLfM8lTT6AAzt3+A1B0pvms2gnGir1qRzhd9Li1uss/+MKNQ1yy7wriJQMGFWHtdwDWuGubUq9GA/Srjlm79jEmbpcv+l13Dq4nxP4TidLVf008om3ilMJ75INs+Y7KKz3jYwaHv0XLAY+hAzl/6Bb0BhtFdKvSK0a7C/OA4/ZlnytSNhh/rq6PeGe4xfXtMmY8HMvBhzrfoe+SxLY8ZFb1/Si5hFTLc2Y9wL3Azd5I/fwNnI6M/wB+WD8LoTOtjAJTPTemTl0IE8dvkrKxobyRMTRNnWARDEY8PvtqTDAVgbgcObDiXAkaUSO1EO0FJvDQvYtgZ8anZZ8scqyF2YrpKVJsWEdJl6US9E6h8iOGfUTvlizKfQp3d+s59cLLIzpPl5JhYs0LHrLLlDNuyAnzwK2mTZCTtEeqLil5YvHAc4goWHu9mq8MZvOdbDlHtxoTngURTZWxpbtSX9poxVVXBDLTvTrmm72EZwH61hneY8T0gmjbM/PbuStuR/7MyJV5XVD8tST6bHeFj1oB1kRPY6q6d6NyRDxgVMGDYfNk/UrpNbbyCsBwQxpRA=",
+ "bin_sha256": "45facd3198f6d4ed5cd5d17e602ac14b5fc255a1d0c1e0373d20598b0fc2a026"
+}
