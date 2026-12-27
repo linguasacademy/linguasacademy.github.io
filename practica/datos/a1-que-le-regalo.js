@@ -1,4 +1,4 @@
-/* Práctica autónoma · A1 · ¿Qué le regalo? (adultos · me, te, le, nos, les) · contexto nuevo: un puesto de flores en la plaza · escucha por escrito hasta tener audios · estilo libro (dic. 2026) */
+/* Práctica autónoma · A1 · ¿Qué le regalo? (adultos · me, te, le, nos, les) · contexto nuevo: un puesto de flores en la plaza · escucha por escrito · estilo libro (dic. 2026) */
 (function () {
   var t = function (es, en, pt) { return { es: es, en: en, pt: pt }; };
   var m = function (s) { return t(s, s, s); };
