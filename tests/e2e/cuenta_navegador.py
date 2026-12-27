@@ -124,6 +124,7 @@ def estudiante(b, base):
     ana = c.locator("[data-pf-profe=profe1]")
     expect(ana).to_contain_text("Ana Gómez · Enseña español")   # el nombre vigente, no la copia de cuando se unió
     expect(ana).to_contain_text(BIO_P)
+    expect(c.locator(".cta-para")).to_have_count(0)   # los subtítulos solo salen al cambiar un dato
     expect(c.locator("[data-cta=acceso]")).to_contain_text("v@ejemplo.co")
     # nombre: vacío no se guarda; con Enter sí, y cambia el círculo; la ficha del profe conserva el suyo
     c.get_by_role("button", name="Cambiar tu nombre").click()
@@ -141,6 +142,7 @@ def estudiante(b, base):
     # sobre mí: Escape cancela; lo escrito sobrevive al cambio de idioma; máximo 300
     c.get_by_role("button", name="Cambiar el texto sobre mí").click()
     ta = c.get_by_label("Sobre mí")
+    expect(c.locator("[data-cta=sobre] .cta-para")).to_contain_text("Solo lo leen tus profes")
     ta.fill("algo")
     ta.press("Escape")
     expect(c.locator("[data-cta=sobre] textarea")).to_have_count(0)
@@ -206,9 +208,15 @@ def profe(b, base):
     c.get_by_role("button", name="Cambiar el texto sobre mí").click()
     c.get_by_label("Sobre mí").fill("")
     c.get_by_role("button", name="Guardar").click()
-    expect(c.locator("[data-cta=p-sobre]")).to_contain_text("Por ejemplo")
+    expect(c.locator("[data-cta=p-sobre] .cta-cambiar")).to_have_text("Escribir")
     assert arbol(base, "profes/profe1/sobre") is None and arbol(base, "profes/profe1/estado") == "aprobado"
-    expect(c.locator("[data-cta=eliminar] a")).to_have_attribute("href", re.compile(r"^mailto:.+subject=Eliminar%20mi%20cuenta$"))
+    expect(c.locator(".cta-para")).to_have_count(0)   # los subtítulos solo salen al cambiar un dato
+    c.get_by_role("button", name="Eliminar mi cuenta").click()
+    dlg = page.locator("dialog.cta-dlg")
+    expect(dlg).to_contain_text("Tus estudiantes dependen de ti")
+    expect(dlg.locator("[data-cta-si]")).to_have_attribute("href", re.compile(r"^mailto:.+subject=Eliminar%20mi%20cuenta$"))
+    page.keyboard.press("Escape")
+    expect(dlg).to_have_count(0)
     # la ficha: «Sobre Vale» solo cuando el estudiante escribió algo
     page.goto(base + "/panel.html#e=fic1")
     expect(page.locator("[data-ficha=fic1]")).to_be_visible()

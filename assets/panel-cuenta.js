@@ -27,11 +27,11 @@
         C.editable({ clave: 'p-idiomas', titulo: T('cta.idiomas'), para: T('cta.idiomasP'), valor: idiomasDe(p), opciones: ['es', 'en', 'pt'].map(k => [k, may(T('cat.idioma.' + k))]),
           guardar: guardar('idiomas'), txt: txt('cta.idiomasA', { escribir: T('cta.elegir'), vacio: T('cta.idiomasFalta') }) }),
         C.editable({ clave: 'p-sobre', titulo: T('cta.sobre'), para: T('cta.sobreP'), valor: p.sobre || '', max: 300, largo: true, ejemplo: T('cta.sobreEj'), guardar: guardar('sobre'), txt: txt('cta.sobreA') }),
-        C.fila({ clave: 'acceso', titulo: T(conClave ? 'cta.correo' : 'cta.google'), para: T('cta.googleP'), valor: h('p.cta-dato', { text: p.correo || '' }),
+        C.fila({ clave: 'acceso', titulo: T(conClave ? 'cta.correo' : 'cta.google'), valor: h('p.cta-dato', { text: p.correo || '' }),
           accion: h('button.btn.btn--secondary.btn--sm.cta-salir', { type: 'button', 'data-salir': '', text: T('cta.salir'),
             onclick: async () => { await window.LA.salir().catch(() => {}); location.replace('./'); } }) }),
-        C.fila({ clave: 'eliminar', fin: true, titulo: T('cta.eliminar'), valor: h('p.cta-sec', { text: T('cta.eliminarP') }),
-          accion: contacto ? h('a.cta-cambiar', { href: contacto + '?subject=' + encodeURIComponent(T('cta.eliminar')), 'aria-label': T('cta.eliminarA'), text: T('cta.eliminarB') }) : null })));
+        contacto ? C.filaEliminar(T('cta.eliminar'), () => C.dialogo({ titulo: T('cta.eliminar'), parrafos: [T('cta.eliminarP')], si: T('cta.eliminarB'), no: T('panel.cancelar'),
+          enlace: contacto + '?subject=' + encodeURIComponent(T('cta.eliminar')) })) : null));
     }
     circulo();
     return {

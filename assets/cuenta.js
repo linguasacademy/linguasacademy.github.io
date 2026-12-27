@@ -29,17 +29,19 @@
 
   const borradores = new Map();   /* clave → lo escrito y aún sin guardar */
   let n = 0;
-  /* Fila sin edición: título, para qué sirve, valor y (si hay) su acción */
+  /* Fila sin edición: título, valor y (si hay) su acción. El «para qué» de cada dato sale solo al cambiarlo (Arley, 27-dic: sobraban subtítulos) */
   function fila(o) {
     return h('div.cta-fila' + (o.fin ? '.cta-fila--fin' : '') + (o.abierta ? '.cta-fila--abierta' : ''), { 'data-cta': o.clave },
-      h('h2.cta-t', { text: o.titulo }), o.para ? h('p.cta-para', { text: o.para }) : null,
-      h('div.cta-v', null, o.valor), o.accion || null);
+      h('h2.cta-t', { text: o.titulo }),
+      o.valor ? h('div.cta-v', null, o.valor) : null, o.accion || null);
   }
+  /* La última fila: solo el botón de eliminar; lo que implica se explica al tocarlo */
+  const filaEliminar = (texto, alPulsar) => h('div.cta-fila.cta-fila--fin.cta-fila--sola', { 'data-cta': 'eliminar' }, accion(texto, null, alPulsar, '.cta-cambiar--rojo'));
   const accion = (texto, aria, alPulsar, clase) => h('button.cta-cambiar' + (clase || ''), { type: 'button', 'aria-label': aria, text: texto, onclick: alPulsar });
 
   /* Fila que se edita en su sitio.
      o: { clave, titulo, para, valor, max, largo (textarea), nombre (la cabecera con el círculo), opciones ([[k, texto]], casillas),
-          ejemplo (si está vacía), lengua, guardar(v) → promesa,
+          ejemplo (dentro del campo vacío), lengua, guardar(v) → promesa,
           txt: { cambiar, escribir, guardar, cancelar, guardando, error, vacio, cuenta(a, b), aria } } */
   function editable(o) {
     let el, valor = o.valor;
@@ -51,10 +53,10 @@
       });
       if (o.nombre) return h('div.cta-cab', { 'data-cta': o.clave },
         h('span.cta-ini.cta-ini--xl', { 'aria-hidden': 'true', text: iniciales(valor) }),
-        h('div.cta-cab__tx', null, h('h2.cta-nombre', { text: valor }), h('p.cta-para', { text: o.para })), boton);
+        h('h2.cta-nombre', { text: valor }), boton);
       const texto = o.opciones ? o.opciones.filter(([k]) => valor.includes(k)).map(([, t]) => t).join(', ') : valor;
-      return fila({ clave: o.clave, titulo: o.titulo, para: o.para, accion: boton,
-        valor: lleno() ? h(o.largo ? 'p.cta-bio' : 'p.cta-dato', { text: texto, lang: o.lengua }) : h('p.cta-sec', { text: o.ejemplo || '' }) });
+      return fila({ clave: o.clave, titulo: o.titulo, accion: boton,
+        valor: lleno() ? h(o.largo ? 'p.cta-bio' : 'p.cta-dato', { text: texto, lang: o.lengua }) : null });
     }
     function escribir() {
       const id = 'cta-' + o.clave + '-' + (++n), b = borradores.get(o.clave);
@@ -67,7 +69,7 @@
         tomar = () => [...campo.querySelectorAll('input:checked')].map(i => i.value);
         campo.addEventListener('change', () => { borradores.set(o.clave, tomar()); estado.textContent = ''; });
       } else {
-        campo = h((o.largo ? 'textarea' : 'input') + '.cta-campo', { id, maxlength: o.max, rows: o.largo ? 4 : null, type: o.largo ? null : 'text',
+        campo = h((o.largo ? 'textarea' : 'input') + '.cta-campo', { id, maxlength: o.max, rows: o.largo ? 4 : null, type: o.largo ? null : 'text', placeholder: o.ejemplo,
           autocomplete: o.nombre ? 'name' : 'off', lang: o.lengua, 'aria-describedby': id + '-p ' + id + '-e' });
         campo.value = b;
         tomar = () => (o.largo ? campo.value.trim() : campo.value.replace(/\s+/g, ' ').trim());
@@ -100,13 +102,14 @@
     return el;
   }
 
-  /* Confirmación aparte. alSi(api) → api.espera(texto), api.falla(texto, rotuloBoton?), api.cerrar() */
-  function dialogo({ titulo, parrafos, si, no, alSi }) {
+  /* Confirmación aparte. alSi(api) → api.espera(texto), api.falla(texto, rotuloBoton?), api.cerrar().
+     Con «enlace», el botón principal es ese enlace (el profe escribe a la administración). */
+  function dialogo({ titulo, parrafos, si, no, alSi, enlace }) {
     const antes = D.activeElement;
     let ocupado = false;
     const estado = h('p.cta-estado', { role: 'status' });
     const bNo = h('button.btn.btn--secondary.btn--sm', { type: 'button', autofocus: true, text: no, onclick: () => d.close() });
-    const bSi = h('button.btn.btn--sm.cta-borrar', { type: 'button', 'data-cta-si': '', text: si, onclick: () => { if (!ocupado) alSi(api); } });
+    const bSi = enlace ? h('a.btn.btn--primary.btn--sm', { href: enlace, 'data-cta-si': '', text: si, onclick: () => setTimeout(() => d.close(), 0) }) : h('button.btn.btn--sm.cta-borrar', { type: 'button', 'data-cta-si': '', text: si, onclick: () => { if (!ocupado) alSi(api); } });
     const cuerpo = h('div.cta-dlg__x', null, parrafos.map(p => (typeof p === 'string' ? h('p', { text: p }) : h('p', null, h('strong', { text: p[0] + ' ' }), p[1]))));
     const d = h('dialog.cta.cta-dlg', { 'aria-labelledby': 'cta-dlg-t' }, h('h2.cta-dlg__t', { id: 'cta-dlg-t', text: titulo }), cuerpo, estado, h('div.cta-pie', null, bSi, bNo));
     const api = {
@@ -120,5 +123,5 @@
     d.showModal();
     return api;
   }
-  window.LA_CUENTA = { h, iniciales, circulo, fila, accion, editable, dialogo };
+  window.LA_CUENTA = { h, iniciales, circulo, fila, filaEliminar, accion, editable, dialogo };
 })();

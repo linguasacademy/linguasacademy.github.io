@@ -10,7 +10,6 @@
 
 /* encabezado: el nombre es el primer dato, por eso no se repite en otra fila */
 .cta-cab { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 20px; padding: 0 0 24px; }
-.cta-cab__tx { display: grid; gap: 6px; min-width: 0; }
 .cta .cta-nombre { font: 700 24px/1.2 var(--font-ui, Inter, Arial, sans-serif); color: inherit; overflow-wrap: anywhere; }
 
 /* filas */
@@ -48,6 +47,7 @@
 .cta-op { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 17px; cursor: pointer; }
 .cta-op input { width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--p-azul); }
 .cta-fila--fin { padding-bottom: 0; }
+.cta-fila--sola > .cta-cambiar { grid-area: t; justify-self: start; }
 
 /* confirmación aparte */
 .cta-dlg { width: min(480px, calc(100vw - 40px)); max-height: calc(100dvh - 40px); overflow: auto; box-sizing: border-box; margin: auto; padding: 28px; border: 0; border-top: 6px solid var(--p-amarillo); border-radius: 0 0 10px 10px; background: #fff; font-size: 16px; line-height: 1.55; }
@@ -71,8 +71,7 @@
   body:has(.pf-vistas) .pr-nav .est-fila { display: none !important; }
   .cta-ini--xl { width: 56px; height: 56px; font-size: 19px; }
   .cta .cta-nombre { font-size: 21px; }
-  .cta-cab { column-gap: 14px; padding-bottom: 20px; align-items: start; }
-  .cta-cab .cta-cambiar { margin-top: -6px; }
+  .cta-cab { column-gap: 14px; padding-bottom: 20px; }
   .cta-fila { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "t a" "p p" "v v"; grid-template-rows: none; column-gap: 16px; padding: 18px 0; }
   .cta-fila > .cta-v { margin-top: 6px; }
   .cta-fila:has(> .cta-salir) { grid-template-areas: "t t" "p p" "v a"; align-items: center; }
@@ -82,7 +81,5 @@
 }
 @media (max-width: 379px) {
   .nav a.cta-ini { width: 34px; height: 34px; font-size: 13px; margin: 0 2px; }
-  .cta-fila:has(> .cta-salir) { grid-template-areas: "t t" "p p" "v v" "a a"; }
-  .cta-fila > .cta-salir { justify-self: start; }
 }
 @media (max-width: 339px) { .nav .wrap:has(.cta-ini:not([hidden])) .brand span { display: none; } .pf-vistas a, :lang(pt) .pf-vistas a { font-size: 12.5px; padding: 10px 2px; } }
