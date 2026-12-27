@@ -8,7 +8,6 @@
   var TT = t("una tortuga camina por el pasto", "a tortoise walks on the grass", "uma tartaruga anda na grama"), CC = t("un conejo corre", "a rabbit runs", "um coelho corre"), CD = t("un conejo descansa", "a rabbit rests", "um coelho descansa");
   var AR = t("-ar → -a: caminar → camina", "-ar → -a: caminar → camina", "-ar → -a: caminar → camina");
   var ER = t("-er / -ir → -e: correr → corre", "-er / -ir → -e: correr → corre", "-er / -ir → -e: correr → corre");
-  var EL = t("Con él o ella: -a o -e.", "With él or ella: -a or -e.", "Com él ou ella: -a ou -e.");
 
   (window.PRACTICA = window.PRACTICA || {})["a1-el-renacuajo-paseador"] = {
     estilo: "libro",
