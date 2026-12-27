@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "a1-el-renacuajo-paseador",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "WscIUDWZoWZtt9ynGhDbf0KFl5dPAnZdIxSDMDaRHLs1egL10/9h5+TSiYHEmRa8G7N+NPgW71SkXfHZVAMnLVYHwmMg/eiqvSrxpG0Z1sC9t8M0TZEzy3NaD2oS/CYLw6Xk1Zk25eJzDfp1N5u/3Tq6p6eDr38qgRoLCbE9yv/pEoOzpNmRlKznUz3nvrg72nqsHUVc3gGW9wn9bllH8P64+OERr5QTMSM/3fGkCWSP9Kskq8F/A0WQatLT238g4+09mxd7SVCZg+Ou4mROMhD30L80zEY/G9vHoG/5gVeb3sn0lxajhwJb7SvC83Cz5qL6avYIjOFzT+HCBfoPdxOXgo42n29iy2FVY3YMVRlqeSqyY6/a3e6k6/eaV9+hvcI/KHN4h5maGYcy1KXdVrfO5OAQMBxKTHMowdSuBNFCKWL9DPuvhnvpejxqhncdThOXYj545Zv2S9y2dVoYlmDNUUUKr8++KPxkQ3Y3J5bbE2h1vAvbjLVAgLXhyz6uwG2t/ytc51Cqe4giM6B5dZkhnFkaFmwFLJxXUDt/NacftXg+87/w228FUkjZqpsDsoNuP0GhvjKWxrrioNeUeNC8GdVlDvgr1GefrMk5obgLrnYM9DCD4beelFyyZv3HEYnqSGbIDyeRxxWcxuhQp8I/zKMNUIIvVTbS2P8jN18=",
+ "bin_sha256": "1ec15affaccef5412068d883e13642990cf939ea6b69fe8a022be44e261b1a24"
+}
