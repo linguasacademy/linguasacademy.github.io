@@ -32,7 +32,6 @@
   const nTableros = n => n === 1 ? tr('cat.unTablero', '1 tablero') : fmt(tr('cat.nTableros', '{n} tableros'), { n });
 
   /* ---------- acceso ---------- */
-  document.querySelectorAll('[data-salir]').forEach(b => b.addEventListener('click', async () => { await LA.salir().catch(() => {}); location.replace('./'); }));
   const enlace = h => (window.LAi18n ? LAi18n.enlace(h) : h);
 
   /* modo: 'profe' (con sesión: «Abrir») o 'publico' (visitantes: «Probar este tablero», un tablero gratis).
@@ -51,7 +50,8 @@
     modo = m;
     document.querySelectorAll('[data-solo-publico]').forEach(el => { el.hidden = m !== 'publico'; });
     document.querySelectorAll('[data-solo-profe]').forEach(el => { el.hidden = m !== 'profe'; });
-    document.querySelectorAll('[data-salir]').forEach(el => { el.hidden = !(m === 'profe' || haySesion); });
+    /* con sesión pero sin acceso aprobado, su cuenta se ve (y se cierra) en entrar.html */
+    document.querySelectorAll('[data-cta-ini]').forEach(el => { el.hidden = !(m === 'profe' || haySesion); el.setAttribute('href', m === 'profe' ? 'panel.html#cuenta' : 'entrar.html'); });
     document.querySelectorAll('[data-entrar]').forEach(el => { el.hidden = m === 'profe' || haySesion; });
     if (m === 'publico') { document.querySelectorAll('[data-solo-admin]').forEach(el => { el.hidden = true; }); }
     saludar();

@@ -211,7 +211,7 @@ def estudiante(b, base):
         page.reload()
         expect(page.locator("[data-pf-paso1]")).to_be_visible()
         if not movil:   # tablet: la fila de arriba cabe entera («Mi cuenta» quedaba cortada)
-            r = page.locator(".pr-nav [data-salir], .pr-nav__cuenta").last.bounding_box()
+            r = page.locator(".pr-nav a.cta-ini").bounding_box()
             assert r and r["x"] + r["width"] <= ancho, r
         foto(page, f"est-{ancho}-{lg}")
         cerrar(ctx, page, f"estudiante {ancho} {lg}")

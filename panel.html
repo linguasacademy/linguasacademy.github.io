@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="assets/tareas.css?v=2026113001">
 <link rel="stylesheet" href="assets/espacio.css?v=2026122220">
 <link rel="stylesheet" href="assets/libro-sitio.css?v=2026122210">
+<link rel="stylesheet" href="assets/cuenta.css">
 <link rel="preload" href="assets/fuentes/inter-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/tipografia.css?v=2026122090">
 </head>
@@ -39,7 +40,7 @@
     </nav>
     <div class="nav__actions">
       <div class="nav__idioma" data-selector-idioma></div>
-      <button class="btn btn--secondary btn--sm" type="button" data-salir hidden data-i18n="nav.salir">Salir</button>
+      <a class="cta-ini" href="panel.html#cuenta" data-cta-ini data-fila="cuenta" hidden aria-label="Mi cuenta" data-i18n-aria="cta.titulo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir el menú" data-i18n-aria="nav.menu_abrir_aria" data-txt-abrir-aria="Abrir el menú" data-txt-cerrar-aria="Cerrar el menú" data-i18n-txt-abrir-aria="nav.menu_abrir_aria" data-i18n-txt-cerrar-aria="nav.menu_cerrar_aria"><svg class="menu-btn__ico" viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
     </div>
   </div>
@@ -50,15 +51,15 @@
   <a href="panel.html#estudiantes" data-fila="estudiantes" data-i18n="esp.tab.estudiantes">Estudiantes</a>
   <a href="panel.html#tareas" data-fila="tareas" data-i18n="esp.tab.tareas">Tareas</a>
   <a href="admin.html" data-fila="solicitudes" data-solo-admin hidden data-i18n="nav.solicitudes">Solicitudes</a>
-  <button class="btn btn--secondary" type="button" data-salir hidden data-i18n="nav.salir">Salir</button>
 </div>
 <script>/* La barra sale completa desde el primer momento si este navegador ya tiene un profe con acceso
    (antes aparecía a medias y se rehacía al confirmar la sesión; Arley 19-dic-2026) */
 (() => { try {
   const p = JSON.parse(localStorage.getItem('la-perfil') || 'null');
   if (!p || !(p.estado === 'aprobado' || p.admin === true)) return;
-  document.querySelectorAll('[data-solo-profe],[data-salir]').forEach(el => { el.hidden = false; });
+  document.querySelectorAll('[data-solo-profe],[data-cta-ini]').forEach(el => { el.hidden = false; });
   document.querySelectorAll('[data-entrar]').forEach(el => { el.hidden = true; });
+  document.querySelectorAll('[data-cta-ini]').forEach(el => { const i = String(p.nombre || p.nombreGoogle || '').trim().split(/\s+/).slice(0, 2).map(x => [...x][0] || '').join('').toLocaleUpperCase(); if (i) el.textContent = i; });
   if (p.admin === true) document.querySelectorAll('[data-solo-admin]').forEach(el => { el.hidden = false; });
 } catch (e) {} })();</script>
 
@@ -81,6 +82,10 @@
 
       <section class="esp" id="p-tareas" role="region" aria-label="Tareas" data-i18n-aria="esp.tab.tareas" data-panel="tareas" hidden>
         <div class="esp__cuerpo" data-esp-tareas-est></div>
+      </section>
+
+      <section class="esp" id="p-cuenta" role="region" aria-label="Mi cuenta" data-i18n-aria="cta.titulo" data-panel="cuenta" hidden>
+        <div class="esp__cuerpo" data-esp-cuenta></div>
       </section>
     </div>
   </div>
@@ -110,6 +115,8 @@
 <script src="assets/progreso.js?v=2026122150"></script>
 <script src="assets/estado-guardado.js?v=2026122240"></script>
 <script src="assets/panel-preparacion.js?v=2026122250"></script>
+<script src="assets/cuenta.js"></script>
+<script src="assets/panel-cuenta.js"></script>
 <script src="assets/panel-espacio.js?v=2026122250"></script>
 <script src="assets/fila-profe.js?v=2026122060"></script>
 </body>

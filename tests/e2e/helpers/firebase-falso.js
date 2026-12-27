@@ -27,7 +27,21 @@
   function objUsuario() {
     if (!usuario) return null;
     return { uid: usuario.uid, isAnonymous: !!usuario.isAnonymous, email: usuario.email || null, displayName: usuario.displayName || null,
-      updateProfile: function () { return Promise.resolve(); }, delete: function () { return Promise.resolve(); } };
+      updateProfile: function () { return Promise.resolve(); }, 
+      /* como el SDK real: exige haber confirmado la cuenta hace poco; la prueba puede cortar el borrado con __fb_borrarFalla */
+      reauthenticateWithPopup: function () {
+        var g = leerJSON(sessionStorage, '__fb_google'), e;
+        if (!g) { e = new Error('popup'); e.code = 'auth/popup-closed-by-user'; return Promise.reject(e); }
+        if (g.uid !== usuario.uid) { e = new Error('otra'); e.code = 'auth/user-mismatch'; return Promise.reject(e); }
+        usuario.confirmado = true; return Promise.resolve({ user: objUsuario() });
+      },
+      delete: function () {
+        var e;
+        if (sessionStorage.getItem('__fb_borrarFalla')) { e = new Error('red'); e.code = 'auth/network-request-failed'; return Promise.reject(e); }
+        if (!usuario.isAnonymous && !usuario.confirmado) { e = new Error('reciente'); e.code = 'auth/requires-recent-login'; return Promise.reject(e); }
+        localStorage.setItem('__fb_borrada', usuario.uid);
+        return auth.signOut();
+      } };
   }
   function avisarAuth() { oyentesAuth.slice().forEach(function (f) { f(objUsuario()); }); }
   var auth = {

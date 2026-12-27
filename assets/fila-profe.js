@@ -11,6 +11,7 @@
     if (pagina === 'admin') return 'solicitudes';
     const h = location.hash || '';
     if (/^#(t=|tareas$)/.test(h)) return 'tareas';
+    if (h === '#cuenta') return 'cuenta';
     if (/^#(e=|estudiantes$|avance$|agenda$)/.test(h)) return 'estudiantes';
     return 'inicio';
   };
@@ -22,4 +23,12 @@
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', marcar); else marcar();
   addEventListener('hashchange', marcar);
+  /* el círculo de «Mi cuenta»: las iniciales de lo último que se supo del profe en este navegador (assets/cuenta.css) */
+  const circulo = () => document.querySelectorAll('[data-cta-ini]').forEach(el => {
+    el.title = el.getAttribute('aria-label') || '';
+    let p = null; try { p = JSON.parse(localStorage.getItem('la-perfil') || 'null'); } catch (e) { /* dato ilegible: se queda el icono */ }
+    const i = String((p && (p.nombre || p.nombreGoogle)) || '').trim().split(/\s+/).slice(0, 2).map(x => [...x][0] || '').join('').toLocaleUpperCase();
+    if (i) el.textContent = i;
+  });
+  circulo(); document.addEventListener('la:idioma', circulo); if (window.LA && LA.estado) LA.estado().then(circulo, () => {});
 })();

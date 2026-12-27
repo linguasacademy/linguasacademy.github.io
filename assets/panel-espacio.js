@@ -92,7 +92,7 @@
   }
 
   /* ---------- secciones del panel (se cambian con la barra de arriba) ---------- */
-  const SECCIONES = ['inicio', 'estudiantes', 'tareas'];
+  const SECCIONES = ['inicio', 'estudiantes', 'tareas', 'cuenta'];
   const deHash = () => {
     const x = location.hash || '';
     if (/^#(t=|tareas$)/.test(x)) return 'tareas';
@@ -115,6 +115,7 @@
     nuevo.hidden = false;
     if (nombre === 'inicio') pintarInicio(true);
     if (nombre === 'tareas') pintarTareas(true);
+    if (nombre === 'cuenta') cuenta().pintar();
     if (nombre === 'estudiantes' && !fichaDe && S.listo && focoTrasLista) { const f = focoTrasLista; focoTrasLista = null; focoEn(f); }
     if (antes != null) entrar(nuevo, iN > iA ? 18 : -18, 0);
   }
@@ -681,7 +682,7 @@
       /* §7.4: con tablero asignado, las dos tarjetas van lado a lado (sin media fila vacía a la derecha) */
       const pp = primerosPasos(a, d), tp = asig ? tarjetaPrep(a, asig) : null;
       if (tp) { tp.dataset.w = '5'; pp.dataset.w = '7'; }
-      return [h('div.fx', null, tp, pp)];
+      return [h('div.fx', null, tp, pp, tarjetaSobre(a))];
     }
     const curso = enCurso(uid), clase = curso || tbs[0];
     const ultAct = ultimaActividad(uid), dormido = ultAct && Date.now() - ultAct > DIAS30;
@@ -780,7 +781,7 @@
        preparada · última clase · pendientes · dificultades · nota · ruta (order en CSS). */
     const orden = (el, n) => { if (el) el.style.order = String(n); return el; };
     const izq = [orden(proxima, 1), orden(pendientes, 3), orden(retomar, 4)].filter(Boolean);
-    const der = [orden(ultima, 2), orden(notaRapida(a), 5), orden(tarjetaEscucha(a), 6), orden(rutaR, 7)].filter(Boolean);
+    const der = [orden(tarjetaSobre(a), 2), orden(ultima, 2), orden(notaRapida(a), 5), orden(tarjetaEscucha(a), 6), orden(rutaR, 7)].filter(Boolean);
     return [h('div.fx2', null, h('div.fx2__col.fx2__col--main', null, ...izq), der.length ? h('div.fx2__col.fx2__col--lado', null, ...der) : null)];
   }
   /* ---------- «Escúchate: antes y ahora» (Arley, 25-dic-2026) ----------
@@ -886,6 +887,25 @@
   /* «Ver el tablero» hace lo mismo en la ficha, en la ruta y al preparar: lo abre en otra pestaña, sin registrar clase */
   function verTablero(k, clase) {
     return h('a.btn.' + clase + '.btn--sm', { href: k + '.html', target: '_blank', rel: 'noopener', 'data-ver-tablero': k }, ico('external-link'), h('span', { text: T('esp3.verTablero') }));
+  }
+  /* lo que el estudiante cuenta de sí mismo en «Mi cuenta»; si no ha escrito nada, no hay tarjeta. Si en su cuenta se llama
+     de otra forma, se dice aquí: el nombre de la ficha lo sigue poniendo el profe. */
+  const sobreDe = new Map();
+  function tarjetaSobre(a) {
+    const sitio = h('div', { hidden: '' });
+    if (!registrado(a) || !E.sobreAlumno) return sitio;
+    const pila = String(a.nombre || '').trim().split(/\s+/)[0] || '—';
+    const poner = d => {
+      if (!d || !d.sobre) return;
+      const otro = d.nombre && d.nombre.trim().toLowerCase() !== String(a.nombre || '').trim().toLowerCase();
+      const c = tarjetaFx('sobre', 5, T('cta.fichaTitulo', { nombre: pila }), h('p.fx-obj.fx-sobre', { text: d.sobre }),
+        h('p.fx-priv', { text: otro ? T('cta.fichaOtro', { nombre: d.nombre }) : T('cta.fichaQuien', { nombre: pila }) }));
+      c.style.order = sitio.style.order; if (sitio.parentNode) sitio.replaceWith(c);
+    };
+    const ya = sobreDe.get(a.uid);
+    if (ya) queueMicrotask(() => poner(ya));
+    else E.sobreAlumno(a).then(d => { if (d) sobreDe.set(a.uid, d); poner(d); }, e => console.warn(e));
+    return sitio;
   }
   /* nota para la próxima clase (apartado «Próxima clase» de Notas), editable sin salir del Resumen */
   function notaRapida(a) {
@@ -1822,8 +1842,16 @@
     return form;
   }
 
+  /* ---------- «Mi cuenta» → assets/panel-cuenta.js ---------- */
+  let cuentaMod = null;
+  function cuenta() {
+    return cuentaMod || (cuentaMod = window.LA_PANEL_CUENTA({ T, avisar, may, caja: $('[data-esp-cuenta]'),
+      alCambiarNombre: v => { nombreProfe = v; if (S.listo) pintarInicio(false); } }));
+  }
+
   /* ---------- arranque ---------- */
   document.addEventListener('la:idioma', () => {
+    cuenta().pintar();
     if (!S.listo) return;
     if (fichaDe && alumno(fichaDe) && ficha) construirFicha(alumno(fichaDe)); else if (!fichaDe) pintarLista(false);
     pintarInicio(false); pintarTareas(false);
@@ -1868,11 +1896,15 @@
   const previo = leerCache();
   if (previo) { Object.assign(S, previo, { listo: true, prepsOk: !!previo.preps }); pintarTodo(false); }
   else if (yoGuardado()) { estado.removeAttribute('data-i18n'); estado.textContent = T('panel.cargandoEsp'); }
+  P.listo.then(r => cuenta().alDia(r && r.usuario), () => {});
   P.listo.then(r => { const antes = previo ? datos() : null; return cargarTodo().then(() => {
     if (r && r.usuario) guardarCache(r.usuario.uid);
     /* con lo guardado ya en pantalla, solo se repinta si algo cambió (no se pierde lo que se está escribiendo) */
     if (!previo || datos() !== antes) pintarTodo(!previo);
     if (r && r.usuario) yoUid = r.usuario.uid;
+    /* quien eliminó su cuenta: se limpia lo que esa cuenta no alcanzaba y se le dice al profe por qué ya no está en su lista */
+    if (E.limpiarBajas) E.limpiarBajas().then(l => { if (!l.length) return;
+      avisar(l.length === 1 ? T('cta.baja1', { nombre: l[0] }) : T('cta.bajas', { nombres: l.join(', ') }), false); ponerAlDia(); }, e => console.warn(e));
     if (r && r.perfil && (r.perfil.nombre || r.perfil.nombreGoogle) && (r.perfil.nombre || r.perfil.nombreGoogle) !== nombreProfe) {
       nombreProfe = r.perfil.nombre || r.perfil.nombreGoogle; if (actual === 'inicio') pintarInicio(false); }
     /* al volver a esta pestaña del navegador, los datos se ponen al día sin parpadeo */

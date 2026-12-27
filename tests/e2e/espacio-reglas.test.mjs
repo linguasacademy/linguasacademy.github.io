@@ -649,3 +649,58 @@ test('Ficha · el profe guarda la lengua materna (lm) del estudiante, texto cort
   assert.equal(ok(rules.canWrite('alumnos/profe1/est1/lm', 'inglés', OTRO_PROFE, db)), false, 'otro profe');
   assert.equal(ok(rules.canWrite('alumnos/profe1/est1/nombre', 'Valentina Ruiz', PROFE, db)), true, 'cambia el nombre');
 });
+
+/* ---------- Mi cuenta (27-dic-2026) ---------- */
+const ENLACE = 'a'.repeat(16);
+const conCuenta = () => base({
+  estudiantes: { est1: est({ sobre: 'Vivo lejos', profes: { profe1: 'Ana' } }), est2: est({ nombre: 'Leo', profes: { profe1: 'Ana' } }) },
+  cuentaEn: { est1: { profe1: 'fic1' } },
+  alumnos: { profe1: { fic1: alumno({ manual: true, cuenta: 'est1', enlace: ENLACE }), est2: alumno({ nombre: 'Leo' }) } },
+  enlaces: { [ENLACE]: { profe: 'profe1', alumno: 'fic1', nombre: 'Valentina', nombreProfe: 'Ana', creado: 1 } },
+  tareas: {
+    taaaaaaaaa: { dueno: 'profe1', tablero: 'a1-mucho-gusto', creada: 1, para: 'fic1' },
+    tbbbbbbbbb: { dueno: 'profe1', tablero: 'a1-mucho-gusto', creada: 1, para: 'est2' },
+    tccccccccc: { dueno: 'profe1', tablero: 'a1-mucho-gusto', creada: 1 }
+  },
+  tareasPorProfe: { profe1: { taaaaaaaaa: true, tbbbbbbbbb: true, tccccccccc: true } },
+  avance: { profe1: { fic1: { t: { paso: 1 } }, est2: { t: { paso: 1 } } } },
+  notas: { profe1: { fic1: 'n' } }, fichaNotas: { profe1: { fic1: { proxima: 'x' } } }
+});
+const borrado = () => ({
+  'estudiantes/est1': null, 'cuentaEn/est1/profe1': null, 'alumnos/profe1/fic1': null, 'avance/profe1/fic1': null,
+  'notas/profe1/fic1': null, 'fichaNotas/profe1/fic1': null, ['enlaces/' + ENLACE]: null,
+  'tareas/taaaaaaaaa': null, 'tareasPorProfe/profe1/taaaaaaaaa': null,
+  'bajas/profe1/fic1': { cuenta: 'est1', nombre: 'Valentina', fecha: AHORA }
+});
+
+test('Mi cuenta · el estudiante borra todo lo suyo solo si en la misma escritura desaparece su cuenta', () => {
+  const db = conCuenta(), puede = (o, quien = EST) => ok(rules.canUpdate(o, quien, db));
+  assert.equal(puede(borrado()), true, 'borrado completo');
+  const sinCuenta = borrado();
+  delete sinCuenta['estudiantes/est1'];
+  assert.equal(puede(sinCuenta), false, 'sin borrar su cuenta');
+  for (const r of ['avance/profe1/fic1', 'notas/profe1/fic1', 'fichaNotas/profe1/fic1', 'tareas/taaaaaaaaa', 'bajas/profe1/fic1'])
+    assert.equal(puede({ [r]: borrado()[r] }), false, 'suelto: ' + r);
+  assert.equal(puede(borrado(), EST2), false, 'otro estudiante');
+  assert.equal(puede(borrado(), { ...EST, isAnonymous: true, provider: 'anonymous' }), false, 'sesión anónima');
+  assert.equal(puede({ ...borrado(), 'tareas/tbbbbbbbbb': null }), false, 'la tarea de otro');
+  assert.equal(puede({ ...borrado(), 'tareas/tccccccccc': null }), false, 'una tarea general');
+  assert.equal(puede({ ...borrado(), 'avance/profe1/est2': null }), false, 'el avance de otro');
+  assert.equal(puede({ ...borrado(), 'bajas/profe1/est2': { cuenta: 'est1', nombre: 'Leo', fecha: AHORA } }), false, 'una baja falsa');
+});
+
+test('Mi cuenta · «Sobre mí» y el nombre los lee solo quien corresponde', () => {
+  const db = conCuenta(), lee = (r, q) => ok(rules.canRead(r, q, db)), escribe = (r, v, q) => ok(rules.canWrite(r, v, q, db));
+  assert.equal(lee('estudiantes/est1/sobre', PROFE), true, 'su profe');
+  assert.equal(lee('estudiantes/est1/sobre', OTRO_PROFE), false, 'otro profe');
+  assert.equal(lee('estudiantes/est1/sobre', EST2), false, 'otro estudiante');
+  assert.equal(lee('estudiantes/est1', PROFE), false, 'el profe no lee la cuenta entera');
+  assert.equal(lee('profes/profe1/sobre', EST), true, 'unido por su ficha');
+  assert.equal(lee('profes/profe1/sobre', EST2), true, 'unido por invitación');
+  assert.equal(lee('profes/profe1/correo', EST), false, 'el correo del profe no');
+  assert.equal(lee('profes/profe2/sobre', EST), false, 'un profe ajeno');
+  assert.equal(escribe('profes/profe1/nombre', 'Ana María', PROFE), true, 'el profe cambia su nombre');
+  assert.equal(escribe('profes/profe1/sobre', 'x'.repeat(301), PROFE), false, 'más de 300');
+  assert.equal(escribe('profes/profe1/nombre', 'X', OTRO_PROFE), false, 'el nombre de otro profe');
+  assert.equal(escribe('profes/profe4/estado', 'aprobado', RECHAZADO), false, 'no se aprueba solo');
+});

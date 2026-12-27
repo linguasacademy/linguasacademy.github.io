@@ -1,0 +1,88 @@
+/* cuenta.css · «Mi cuenta» del estudiante y del profe, una fila por dato (Arley, 27-dic-2026), y el círculo de la barra.
+   Paleta y letra: tokens --p-* y --font-ui de libro-sitio.css. */
+.perfil.cta-vista.pr-col { max-width: calc(1080px + 2 * var(--gut)); }
+.cta { --cta-izq: 296px; font-family: var(--font-ui, Inter, Arial, sans-serif); color: var(--p-noche); }
+.cta p, .cta h1, .cta h2 { margin: 0; }
+.cta .esp__h { margin: 0 0 20px; }
+
+.cta-ini { display: inline-grid; place-items: center; flex: none; border-radius: 50%; background: var(--p-amarillo); color: var(--p-noche); font: 700 14px/1 var(--font-ui, Inter, Arial, sans-serif); text-decoration: none; }
+.cta-ini--xl { width: 60px; height: 60px; font-size: 21px; }
+
+/* encabezado: el nombre es el primer dato, por eso no se repite en otra fila */
+.cta-cab { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 20px; padding: 0 0 24px; }
+.cta-cab__tx { display: grid; gap: 6px; min-width: 0; }
+.cta .cta-nombre { font: 700 24px/1.2 var(--font-ui, Inter, Arial, sans-serif); color: inherit; overflow-wrap: anywhere; }
+
+/* filas */
+.cta-fila { display: grid; grid-template-columns: var(--cta-izq) minmax(0, 1fr) auto; grid-template-areas: "t v a" "p v a"; grid-template-rows: auto 1fr; column-gap: 40px; row-gap: 4px; padding: 20px 0; border-top: 1px solid var(--p-linea); }
+.cta .cta-t { grid-area: t; font: 600 16px/24px var(--font-ui, Inter, Arial, sans-serif); color: inherit; }
+.cta-para { font-size: 15px; line-height: 1.5; color: var(--p-gris); }
+.cta-fila > .cta-para { grid-area: p; }
+.cta-v { grid-area: v; min-width: 0; display: grid; gap: 4px; align-content: start; }
+.cta-dato, .cta-bio { font-size: 17px; line-height: 1.55; overflow-wrap: anywhere; max-width: 60ch; }
+.cta-bio { white-space: pre-line; }
+.cta-dato { line-height: 24px; font-weight: 500; }
+.cta-sec { font-size: 15px; line-height: 24px; font-weight: 400; color: var(--p-gris); }
+
+/* la acción de cada fila, con zona de toque de 44 px sin mover la línea de texto */
+.cta-cambiar { display: inline-flex; align-items: center; justify-content: flex-end; min-height: 44px; min-width: 44px; margin: 0; padding: 0; border: 0; background: none; font: 600 15px/1.2 var(--font-ui, Inter, Arial, sans-serif); color: var(--p-azul); text-decoration: underline; text-decoration-color: var(--p-borde); text-underline-offset: 4px; cursor: pointer; white-space: nowrap; }
+.cta-fila > .cta-cambiar, .cta-fila > .cta-salir { grid-area: a; align-self: start; justify-self: end; margin: -10px 0; }
+.cta-cambiar--gris { color: var(--p-gris); }
+.cta-cambiar--rojo { color: var(--error, #c62828); }
+.cta-cambiar:hover { text-decoration-color: currentColor; }
+.cta-cambiar:focus-visible, .cta-campo:focus-visible, .cta-op input:focus-visible { outline: 3px solid var(--p-azul); outline-offset: 2px; border-radius: 8px; }
+.cta .btn { min-height: 44px; font-size: 16px; }
+
+/* fila abierta: se tiñe a lo ancho y su contenido no se corre de la rejilla */
+.cta-fila--abierta { margin: 0 -24px; padding: 20px 24px; background: var(--p-claro); }
+.cta-fila--abierta .cta-v { grid-column: v / a; gap: 12px; }
+.cta-fila--abierta, .cta-fila--abierta + .cta-fila { border-top-color: transparent; }
+.cta .cta-campo { display: block; width: 100%; box-sizing: border-box; min-height: 48px; padding: 12px 14px; font: 400 17px/1.5 var(--font-ui, Inter, Arial, sans-serif); color: inherit; background: #fff; border: 1.5px solid #6B7C8F; border-radius: 8px; }
+.cta textarea.cta-campo { resize: vertical; field-sizing: content; min-height: 104px; }
+.cta-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.cta-n { margin-left: auto; font-size: 14px; color: var(--p-gris); font-variant-numeric: tabular-nums; }
+.cta-estado { font-size: 15px; line-height: 1.5; color: var(--p-gris); }
+.cta-estado:empty { display: none; }
+.cta-estado--mal { color: var(--error, #c62828); }
+.cta-ops { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.cta-op { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 17px; cursor: pointer; }
+.cta-op input { width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--p-azul); }
+.cta-fila--fin { padding-bottom: 0; }
+
+/* confirmación aparte */
+.cta-dlg { width: min(480px, calc(100vw - 40px)); max-height: calc(100dvh - 40px); overflow: auto; box-sizing: border-box; margin: auto; padding: 28px; border: 0; border-top: 6px solid var(--p-amarillo); border-radius: 0 0 10px 10px; background: #fff; font-size: 16px; line-height: 1.55; }
+.cta-dlg[open] { display: grid; gap: 14px; }
+.cta-dlg__x { display: grid; gap: 12px; }
+.cta-dlg::backdrop { background: rgba(16, 42, 67, .55); }
+.cta .cta-dlg__t { font: 700 22px/1.25 var(--font-ui, Inter, Arial, sans-serif); color: inherit; }
+.cta .cta-borrar { background: var(--error, #c62828); border-color: var(--error, #c62828); color: #fff; }
+
+/* barra: un solo círculo (38 px a la vista, 46 px de toque) */
+.nav a.cta-ini { position: relative; width: 38px; height: 38px; margin: 0 4px 0 6px; padding: 0; }
+.nav a.cta-ini[hidden] { display: none; }
+.nav a.cta-ini::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; }
+.nav a.cta-ini svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav a.cta-ini[aria-current] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--p-noche); }
+.nav a.cta-ini:focus-visible { outline: 3px solid var(--p-azul); outline-offset: 3px; border-radius: 50%; }
+
+@media (min-width: 760px) and (max-width: 1099px) { .cta { --cta-izq: 224px; } .cta-fila { column-gap: 28px; } }
+@media (max-width: 759px) {
+  /* en el celular las secciones del perfil van solo en las pestañas de arriba del título; en la práctica, en la barra */
+  body:has(.pf-vistas) .pr-nav .est-fila { display: none !important; }
+  .cta-ini--xl { width: 56px; height: 56px; font-size: 19px; }
+  .cta .cta-nombre { font-size: 21px; }
+  .cta-cab { column-gap: 14px; padding-bottom: 20px; align-items: start; }
+  .cta-cab .cta-cambiar { margin-top: -6px; }
+  .cta-fila { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "t a" "p p" "v v"; grid-template-rows: none; column-gap: 16px; padding: 18px 0; }
+  .cta-fila > .cta-v { margin-top: 6px; }
+  .cta-fila:has(> .cta-salir) { grid-template-areas: "t t" "p p" "v a"; align-items: center; }
+  .cta-fila > .cta-salir { align-self: center; margin: 6px 0 0; }
+  .cta-fila--abierta { margin: 0 calc(-1 * var(--gut, 20px)); padding: 18px var(--gut, 20px); }
+  .cta-fila--abierta .cta-v { grid-column: 1 / -1; }
+}
+@media (max-width: 379px) {
+  .nav a.cta-ini { width: 34px; height: 34px; font-size: 13px; margin: 0 2px; }
+  .cta-fila:has(> .cta-salir) { grid-template-areas: "t t" "p p" "v v" "a a"; }
+  .cta-fila > .cta-salir { justify-self: start; }
+}
+@media (max-width: 339px) { .nav .wrap:has(.cta-ini:not([hidden])) .brand span { display: none; } .pf-vistas a, :lang(pt) .pf-vistas a { font-size: 12.5px; padding: 10px 2px; } }

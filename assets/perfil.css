@@ -38,9 +38,6 @@
 .pf__vistos a, .pf__vistos span { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border-radius: 999px; background: var(--paper-2); color: var(--ink); font-weight: 500; text-decoration: none; overflow-wrap: anywhere; }
 .pf__vistos a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
 .pf__vistos a:focus-visible { outline: 3px solid var(--en); outline-offset: 2px; }
-.pf__profes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.pf__profe { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 6px 10px 14px; border: 1.5px solid var(--line); border-radius: var(--r-md); }
-.pf__profe > span { font-weight: 600; overflow-wrap: anywhere; }
 .pf__dejar { flex: 1 1 100%; display: grid; gap: 10px; }
 .pf__dejar p { color: var(--ink-2); }
 @media (max-width: 539px) {
@@ -91,16 +88,11 @@
 .pf__curso--grande .pf__barra { height: 10px; }
 .pb--peligro { border-color: var(--error, #c62828); color: var(--error, #c62828); background: var(--card); }
 .pb--peligro:hover { background: var(--error, #c62828); color: #fff; }
-/* «Mi cuenta» junto a Salir en la fila de arriba */
-.pr-nav__cuenta { color: #e8e8e8; font-size: 15px; text-decoration: none; padding: 4px 10px; border-radius: 15px; white-space: nowrap; }
-.pr-nav__cuenta:hover { color: #fff; }
-.pr-nav__cuenta[aria-current] { color: #111; background: var(--lb-amarillo, #ffd93b); }
-.pr-nav__cuenta:focus-visible { outline: 3px solid var(--lb-amarillo, #ffd93b); outline-offset: 2px; }
 /* las vistas dentro del perfil solo se ven cuando la fila de arriba no cabe entera */
 .pf-vistas { display: none; }
 @media (max-width: 1100px) { .pr-nav .brand span { display: none; } }
 @media (max-width: 759px) {
-  .est-fila__mas, .pr-nav__cuenta { display: none !important; }
+  .est-fila__mas { display: none !important; }
   .pf-vistas { display: flex; gap: 2px; margin: -8px 0 0; border-bottom: 1.5px solid var(--line); overflow-x: auto; scrollbar-width: none; }
   .pf-vistas a { flex: none; padding: 10px 10px; font-size: 15px; color: var(--ink-2); text-decoration: none; border-bottom: 3px solid transparent; white-space: nowrap; }
   .pf-vistas a[aria-current] { color: var(--ink); font-weight: 600; border-bottom-color: var(--lb-amarillo, #ffd93b); }

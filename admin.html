@@ -33,6 +33,7 @@
 .proteger code { font-family: var(--f-mono, monospace); font-size: .9em; }
 </style>
 <link rel="stylesheet" href="assets/libro-sitio.css?v=2026122210">
+<link rel="stylesheet" href="assets/cuenta.css">
 <link rel="preload" href="assets/fuentes/inter-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/tipografia.css?v=2026122090">
 </head>
@@ -52,7 +53,7 @@
     </nav>
     <div class="nav__actions">
       <div class="nav__idioma" data-selector-idioma></div>
-      <button class="btn btn--secondary btn--sm" type="button" data-salir data-i18n="nav.salir">Salir</button>
+      <a class="cta-ini" href="panel.html#cuenta" data-cta-ini data-fila="cuenta" aria-label="Mi cuenta" data-i18n-aria="cta.titulo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
       <button class="btn btn--secondary btn--sm menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir el menú" data-i18n-aria="nav.abrirMenu" data-txt-abrir="Menú" data-txt-cerrar="Cerrar" data-txt-abrir-aria="Abrir el menú" data-txt-cerrar-aria="Cerrar el menú" data-i18n-txt-abrir="nav.menu" data-i18n-txt-cerrar="nav.cerrar" data-i18n-txt-abrir-aria="nav.abrirMenu" data-i18n-txt-cerrar-aria="nav.menu_cerrar_aria"><span data-i18n="nav.menu">Menú</span></button>
     </div>
   </div>
@@ -63,7 +64,6 @@
   <a href="panel.html#estudiantes" data-fila="estudiantes" data-i18n="esp.tab.estudiantes">Estudiantes</a>
   <a href="panel.html#tareas" data-fila="tareas" data-i18n="esp.tab.tareas">Tareas</a>
   <a href="admin.html" data-fila="solicitudes" data-solo-admin data-i18n="nav.solicitudes">Solicitudes</a>
-  <button class="btn btn--secondary" type="button" data-salir data-i18n="nav.salir">Salir</button>
 </div>
 
 <main id="top" class="app">
@@ -106,7 +106,6 @@
   const fecha = ts => ts ? new Date(ts).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
   let todas = [], ver = 'pendiente';
 
-  document.querySelectorAll('[data-salir]').forEach(b => b.addEventListener('click', async () => { await LA.salir().catch(() => {}); location.replace('./'); }));
 
   LA.estado().then(async ({ usuario, perfil }) => {
     if (!usuario) return location.replace('entrar.html?volver=admin.html');

@@ -1,7 +1,7 @@
 /**
  * Firebase falso en memoria para probar assets/espacio.js en node, con las reglas de verdad
- * (database.rules.json vía rtdb-rules.mjs). Cada escritura de un update se evalúa por separado
- * y en orden, como en helpers/rtdb-servidor.mjs.
+ * (database.rules.json vía rtdb-rules.mjs). Un update es atómico: cada ruta se evalúa
+ * contra el árbol de antes y el de después de toda la escritura, como en Realtime Database.
  *
  *   const fb = crearFalso(arbol);           // arbol inicial
  *   const E = cargarEspacio(fb, PROFE);     // window.LA_ESPACIO con sesión de PROFE
@@ -43,13 +43,11 @@ export function crearFalso(inicial = {}) {
   function escribir(ops) {
     const ahora = ++fb.reloj;
     let nuevo = fb.arbol;
-    for (const { ruta, val } of ops) {
-      const v = normalizar(val, ahora);
-      const r0 = Date.now; Date.now = () => ahora;
-      let r; try { r = reglas.canWrite(ruta, v, authReglas(), nuevo); } finally { Date.now = r0; }
-      if (!r.allowed) return Promise.reject(denegado(ruta + ' · ' + r.reason));
-      nuevo = poner(nuevo, partes(ruta), v);
-    }
+    const lista = ops.map(({ ruta, val }) => ({ ruta, val: normalizar(val, ahora) }));
+    const r0 = Date.now; Date.now = () => ahora;
+    let r; try { r = reglas.canUpdate(lista, authReglas(), fb.arbol); } finally { Date.now = r0; }
+    if (!r.allowed) return Promise.reject(denegado(r.ruta + ' · ' + r.reason));
+    for (const { ruta, val } of lista) nuevo = poner(nuevo, partes(ruta), val);
     fb.arbol = nuevo;
     return Promise.resolve();
   }
@@ -96,9 +94,10 @@ export function cargarEspacio(fb, usuario, extra = {}) {
   window.LA = LA;
   const ctx = { window, LA, location: { href: 'https://linguasacademy.github.io/panel.html', origin: 'https://linguasacademy.github.io' },
     crypto: globalThis.crypto, Intl, console, Date, Math, Promise, Object, Array, String, Number, JSON, Error, Set, Map, URL, URLSearchParams, setTimeout };
-  /* fb.js primero, como en panel.html: espacio.js crea las salas con LA_FB.sala */
+  /* fb.js y tareas.js primero, como en panel.html: espacio.js crea las salas con LA_FB.sala y limpia las bajas con LA_TAREAS */
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(RAIZ, 'assets/fb.js'), 'utf8'), ctx);
+  vm.runInContext(fs.readFileSync(path.join(RAIZ, 'assets/tareas.js'), 'utf8'), ctx);
   vm.runInContext(codigo, ctx);
   return window.LA_ESPACIO;
 }

@@ -179,7 +179,7 @@ def con_google(ctx, cuenta):
 def tu_profe(page):
     expect(page.locator("[data-perfil]")).to_be_visible()
     page.goto(page.url.split("/estudiantes.html")[0] + "/estudiantes.html?perfil=1&v=cuenta")
-    expect(page.locator("[data-perfil]")).to_contain_text("Tu profe: Ana Gómez")
+    expect(page.locator("[data-perfil]")).to_contain_text(re.compile(r"Tu profe\s*Ana Gómez"))
 
 
 def unirse(browser, base):

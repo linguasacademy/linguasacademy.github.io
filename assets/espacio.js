@@ -6,7 +6,8 @@
    Rutas (reglas en database.rules.json):
      invitaciones/<codigo>        { profe, nombreProfe, creada }
      invitacionDe/<uidProfe>      <codigo> vigente
-     estudiantes/<uidEst>         { nombre, creado, invitacion, profes: { <uidProfe>: true } }
+     estudiantes/<uidEst>         { nombre, sobre?, creado, invitacion, profes: { <uidProfe>: true } }
+     bajas/<uidProfe>/<ficha>     { cuenta, nombre, fecha } el estudiante eliminó su cuenta: el panel limpia el resto (limpiarBajas)
      alumnos/<uidProfe>/<uidEst>  { nombre, unido, idioma?, nivel? }
      grupos/<uidProfe>/<id>       { nombre, estudiantes: { <uidEst>: true } }
      clases/<uidProfe>/<id>       { inicio, zona, tablero, estudiantes, grupo?, sala?, hecha?, nota? }
@@ -137,6 +138,7 @@
     const para = await leer(f, 'tareasPara/' + uid + '/' + uidEst).catch(() => null) || {};
     if (Object.keys(para).length) await f.db.ref('tareasPara/' + uid + '/' + uidEst).update(Object.fromEntries(Object.keys(para).map(c => [c, null]))).catch(e => console.warn(e));
     await f.db.ref('notas/' + uid + '/' + uidEst).remove().catch(() => {});
+    await f.db.ref('fichaNotas/' + uid + '/' + uidEst).remove().catch(() => {});
     const gs = await leer(f, 'grupos/' + uid).catch(() => null) || {};
     for (const [g, v] of Object.entries(gs)) if (v.estudiantes && v.estudiantes[uidEst]) await f.db.ref('grupos/' + uid + '/' + g + '/estudiantes/' + uidEst).remove();
     /* sale de las clases que aún no se dan (las hechas quedan en su historial); una clase sin nadie se borra */
@@ -481,8 +483,9 @@
     const r = { profe, nombreProfe };
     const marcar = () => f.db.ref('estudiantes/' + u.uid + '/profes/' + profe).set(nombreProfe || true);
     if (await leer(f, 'alumnos/' + profe + '/' + u.uid)) { await marcar(); return r; }
-    const nombre = String(u.displayName || (u.email || '').split('@')[0] || '').trim().slice(0, 80) || '—';
-    if (await leer(f, 'estudiantes/' + u.uid)) await f.db.ref('estudiantes/' + u.uid + '/invitacion').set(codigo);
+    const mio = await leer(f, 'estudiantes/' + u.uid);
+    const nombre = (mio && mio.nombre) || String(u.displayName || (u.email || '').split('@')[0] || '').trim().slice(0, 80) || '—';
+    if (mio) await f.db.ref('estudiantes/' + u.uid + '/invitacion').set(codigo);
     else await f.db.ref('estudiantes/' + u.uid).set({ nombre, creado: f.TS, invitacion: codigo });
     try { await f.db.ref('alumnos/' + profe + '/' + u.uid).set({ nombre, unido: f.TS }); }
     catch (e) { if (denegado(e)) throw vencida(); throw e; }
@@ -512,8 +515,9 @@
     if (ya && ya !== alumno) throw new Error('otra-ficha');
     /* ya está en la lista de ese profe con su cuenta: una sola ficha por profe */
     if (alumno !== u.uid && await leer(f, 'alumnos/' + profe + '/' + u.uid).catch(() => null)) throw new Error('otra-ficha');
-    const nombre = String(u.displayName || (u.email || '').split('@')[0] || '').trim().slice(0, 80) || '—';
-    if (await leer(f, 'estudiantes/' + u.uid).catch(() => null)) await f.db.ref('estudiantes/' + u.uid + '/enlace').set(cod);
+    const mio = await leer(f, 'estudiantes/' + u.uid).catch(() => null);
+    const nombre = (mio && mio.nombre) || String(u.displayName || (u.email || '').split('@')[0] || '').trim().slice(0, 80) || '—';
+    if (mio) await f.db.ref('estudiantes/' + u.uid + '/enlace').set(cod);
     else await f.db.ref('estudiantes/' + u.uid).set({ nombre, creado: f.TS, enlace: cod });
     /* si la ficha ya es suya (reintento), no se vuelve a escribir la cuenta */
     const suya = await leer(f, 'alumnos/' + profe + '/' + alumno + '/cuenta').catch(() => null);
@@ -540,20 +544,116 @@
   const anotar = (ruta, v) => { leidos.set(ruta, JSON.stringify(v == null ? null : v)); return v; };
   const leido = ruta => leidos.get(ruta);
   /* Sus profes, con la ficha que tiene con cada uno: la unida por enlace (cuentaEn) o su propio uid */
-  async function misProfes(f, uid, est) {
+  /* Lo que cada profe cuenta de sí mismo en «Mi cuenta» (nombre, idiomas, sobre). Si no se puede leer, vale la copia del
+     nombre que quedó al unirse. Se lee una vez por carga del perfil (fresco: miPerfil). */
+  const deProfe = new Map();
+  function datosProfe(f, p, fresco) {
+    if (fresco || !deProfe.has(p)) deProfe.set(p, Promise.all(['nombre', 'idiomas', 'sobre'].map(k => leerE(f, 'profes/' + p + '/' + k, 8000).catch(() => null)))
+      .then(([nombre, idiomas, sobre]) => ({ nombre: nombre || '', idiomas: ['es', 'en', 'pt'].filter(l => (idiomas || {})[l]), sobre: sobre || '' })));
+    return deProfe.get(p);
+  }
+  async function misProfes(f, uid, est, fresco) {
     const unidas = await leerE(f, 'cuentaEn/' + uid).catch(oNulo) || {};
     const l = await Promise.all(Object.entries((est && est.profes) || {}).map(async ([p, v]) => {
-      const nombre = typeof v === 'string' ? v : '';
-      if (unidas[p]) return { uid: p, nombre, ficha: unidas[p] };
-      return (await leerE(f, 'alumnos/' + p + '/' + uid).catch(oNulo)) ? { uid: p, nombre, ficha: uid } : null;
+      const ficha = unidas[p] || ((await leerE(f, 'alumnos/' + p + '/' + uid).catch(oNulo)) ? uid : null);
+      if (!ficha) return null;
+      const d = await datosProfe(f, p, fresco);
+      return { uid: p, nombre: d.nombre || (typeof v === 'string' ? v : ''), idiomas: d.idiomas, sobre: d.sobre, ficha };
     }));
     return ordenar(l.filter(Boolean), 'nombre');
   }
   async function miPerfil() {
-    const { f, uid } = await yo();
+    const { f, uid, u } = await yo();
     const est = await leerE(f, 'estudiantes/' + uid).catch(oNulo);
     if (!est) return null;
-    return { nombre: est.nombre || '', profes: await misProfes(f, uid, est) };
+    return { nombre: est.nombre || '', sobre: est.sobre || '', correo: u.email || '', profes: await misProfes(f, uid, est, true) };
+  }
+  /* «Mi cuenta»: el estudiante cambia su nombre o lo que cuenta de sí mismo (vacío = se borra). El nombre con que lo anotó
+     su profe (alumnos/…/nombre) no cambia: el profe lo reconoce por él y las entregas sin cuenta se unen por ese nombre. */
+  async function guardarMiCuenta(c) {
+    const { f, uid } = await yo(), o = {};
+    if ('nombre' in c) { o.nombre = String(c.nombre || '').replace(/\s+/g, ' ').trim().slice(0, 60); if (!o.nombre) throw new Error('sin-nombre'); }
+    if ('sobre' in c) o.sobre = String(c.sobre || '').trim().slice(0, 300) || null;
+    await window.LA_FB.conTiempo(f.db.ref('estudiantes/' + uid).update(o), 12000);
+  }
+  /* ---------- Eliminar la cuenta del estudiante (Arley, 27-dic-2026: «Se borra todo», también para el profe) ----------
+     Un solo update() atómico: o se borra todo o no se borra nada. Las reglas solo le dejan borrar lo que está del lado del
+     profe (tareas, correcciones, avance, notas, ficha) si en esa misma escritura desaparece estudiantes/<uid>. Lo que su
+     cuenta no puede encontrar (entregas en tareas generales, su lugar en grupos y clases) lo limpia el panel del profe con
+     la marca bajas/<profe>/<ficha>. Devuelve false si ya no quedaba nada. */
+  async function borrarMisDatos() {
+    const { f, uid } = await yo();
+    if (await leerE(f, 'profes/' + uid).catch(oNulo)) throw new Error('es-profe');
+    if (await leerE(f, 'admins/' + uid).catch(oNulo)) throw new Error('es-profe');
+    const est = await leerE(f, 'estudiantes/' + uid).catch(oNulo);
+    if (!est) return false;
+    const [unidas, deMi, clasesMias, prueba] = await Promise.all(['cuentaEn/', 'tareasDe/', 'clasesDe/', 'prueba/'].map(r => leerE(f, r + uid).catch(oNulo)));
+    const r = { ['estudiantes/' + uid]: null }, codigos = new Set(Object.keys(deMi || {}));
+    codigos.forEach(c => { r['tareasDe/' + uid + '/' + c] = null; });
+    Object.keys(clasesMias || {}).forEach(p => { r['clasesDe/' + uid + '/' + p] = null; });
+    Object.keys(unidas || {}).forEach(p => { r['cuentaEn/' + uid + '/' + p] = null; });
+    if (prueba) r['prueba/' + uid] = null;
+    const profes = new Set(Object.keys(est.profes || {}).concat(Object.keys(unidas || {})));
+    const fichas = [];
+    await Promise.all([...profes].map(p => Promise.all([...new Set([uid, (unidas || {})[p]])].filter(Boolean).map(async e => {
+      const a = await leerE(f, 'alumnos/' + p + '/' + e).catch(oNulo);
+      if (!a || (e !== uid && a.cuenta !== uid)) return;
+      fichas.push([p, e]);
+      ['alumnos/' + p + '/' + e, 'avance/' + p + '/' + e, 'avanceD/' + p + '/' + e, 'notas/' + p + '/' + e, 'fichaNotas/' + p + '/' + e, 'clasesDe/' + e + '/' + p].forEach(x => { r[x] = null; });
+      r['bajas/' + p + '/' + e] = { cuenta: uid, nombre: a.nombre, fecha: f.TS };
+      if (COD16.test(a.enlace || '')) { const en = await leerE(f, 'enlaces/' + a.enlace).catch(oNulo); if (en && en.profe === p && en.alumno === e) r['enlaces/' + a.enlace] = null; }
+      if (e !== uid) Object.keys(await leerE(f, 'tareasPara/' + p + '/' + e).catch(oNulo) || {}).forEach(c => { codigos.add(c); r['tareasPara/' + p + '/' + e + '/' + c] = null; });
+    }))));
+    const suya = t => t && (t.para === uid || fichas.some(([p, e]) => p === t.dueno && e === t.para));
+    await Promise.all([...codigos].map(async c => {
+      const t = await leerE(f, 'tareas/' + c).catch(oNulo);
+      if (!suya(t)) return;
+      ['tareas/' + c, 'audios/' + c, 'audios2/' + c, 'tareasPorProfe/' + t.dueno + '/' + c, 'tareasDe/' + t.para + '/' + c, 'tareasPara/' + t.dueno + '/' + t.para + '/' + c].forEach(x => { r[x] = null; });
+      /* un profe al que ya dejó: también lo que quedó allí con su cuenta */
+      if (t.para === uid) ['avance/', 'avanceD/', 'notas/', 'fichaNotas/'].forEach(x => { r[x + t.dueno + '/' + uid] = null; });
+    }));
+    await window.LA_FB.conTiempo(f.db.ref().update(r), 45000);
+    return true;
+  }
+  /* Panel del profe: termina de quitar a quien eliminó su cuenta (entregas en tareas generales, grupos y clases) y olvida la
+     marca. Devuelve los nombres, para avisarle al profe por qué ya no los ve en su lista. */
+  async function limpiarBajas() {
+    const { f, uid } = await yo();
+    const bajas = await leer(f, 'bajas/' + uid).catch(() => null);
+    if (!bajas) return [];
+    const [indice, gs, cs, al] = await Promise.all(['tareasPorProfe/', 'grupos/', 'clases/', 'alumnos/'].map(r => leer(f, r + uid)));
+    const tareas = await Promise.all(Object.keys(indice || {}).map(async c => [c, await leer(f, 'tareas/' + c).catch(() => null)]));
+    const vigentes = new Set(Object.values(al || {}).map(a => norm(a && a.nombre)));
+    const nombres = [];
+    for (const [e, b] of Object.entries(bajas)) {
+      const r = { ['bajas/' + uid + '/' + e]: null };
+      ['avance/', 'avanceD/', 'notas/', 'fichaNotas/'].forEach(x => { r[x + uid + '/' + e] = null; });
+      for (const [c, t] of tareas) {
+        if (!t) continue;
+        if (t.para === e) { Object.assign(r, window.LA_TAREAS.rutasBorrado(Object.assign({ cod: c }, t), uid)); continue; }
+        /* sin cuenta, una entrega general es suya por el nombre, como en la pestaña Tareas; si otro estudiante se llama igual, no se toca */
+        for (const [u, x] of Object.entries(t.entregas || {}))
+          if (u === b.cuenta || u === e || (!t.para && norm(x.nombre) === norm(b.nombre) && !vigentes.has(norm(b.nombre)))) Object.assign(r, window.LA_TAREAS.rutasBorradoEntrega(c, u));
+      }
+      for (const [g, v] of Object.entries(gs || {})) if (v.estudiantes && v.estudiantes[e]) r['grupos/' + uid + '/' + g + '/estudiantes/' + e] = null;
+      for (const [id, c] of Object.entries(cs || {})) {
+        if (!(c.estudiantes && c.estudiantes[e])) continue;
+        delete c.estudiantes[e];
+        if (Object.keys(c.estudiantes).length) r['clases/' + uid + '/' + id + '/estudiantes/' + e] = null;
+        else { Object.keys(r).filter(k => k.startsWith('clases/' + uid + '/' + id + '/')).forEach(k => delete r[k]); r['clases/' + uid + '/' + id] = null; r['notasClase/' + uid + '/' + id] = null; }
+      }
+      await f.db.ref().update(r);
+      nombres.push(b.nombre || '—');
+    }
+    return nombres;
+  }
+  /* Lo que el estudiante escribió en su cuenta, para la ficha del profe: { nombre, sobre } o null si no tiene cuenta */
+  async function sobreAlumno(a) {
+    const e = a && (a.cuenta || (!a.manual ? a.uid : null));
+    if (!e) return null;
+    const { f } = await yo();
+    const [nombre, sobre] = await Promise.all(['nombre', 'sobre'].map(k => leer(f, 'estudiantes/' + e + '/' + k).catch(() => null)));
+    return { nombre: nombre || '', sobre: sobre || '' };
   }
   /* Sus clases con los profes que lo siguen teniendo, ordenadas por inicio */
   async function miAgenda() {
@@ -773,5 +873,5 @@
   window.LA_ESPACIO = { id10, norm, crearAlumno, aMedias, quitarAMedias, miAvance, miRepaso, guardarRepaso, tareasPorEstudiante, invitacion, nuevaInvitacion, enlaceDe, cambiarEnlace, alumnos, actualizarAlumno, quitarAlumno,
     grupos, guardarGrupo, borrarGrupo, clases, guardarClase, borrarClase, marcarHecha, abrirClase, fechaLocal, leido,
     ficha, avance, nota, guardarNota, notasFicha, guardarNotaCampo, guardarPrep, preps, asignarTablero, guardarPreparacion, prepGuardada, agregarObs, borrarObs, marcarError, comentarTarea, audioDe, conGrabacion, pedirEscucha, quitarEscucha, dosAudios, guardarEscucha, RUBRICA, PASOS,
-    unirse, unirseConEnlace, miPerfil, dejarProfe, miAgenda, misTareas };
+    unirse, unirseConEnlace, miPerfil, guardarMiCuenta, borrarMisDatos, limpiarBajas, sobreAlumno, dejarProfe, miAgenda, misTareas };
 })();

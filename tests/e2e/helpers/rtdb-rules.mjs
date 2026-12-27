@@ -58,6 +58,13 @@ export class RuleSnapshot {
     }
     return new RuleSnapshot(cur, this._rootData, [...this._path, ...parts]);
   }
+
+  /* data.parent() / newData.parent(): el nodo de arriba, en el mismo árbol (el de antes o el de después de escribir) */
+  parent() {
+    if (!this._path.length) throw new Error('No such method/property: parent() de la raíz');
+    const arriba = this._path.slice(0, -1);
+    return new RuleSnapshot(getAtPath(this._rootData, arriba), this._rootData, arriba);
+  }
 }
 
 function getAtPath(obj, segments) {
@@ -195,10 +202,24 @@ export class RtdbRulesEvaluator {
     return { allowed: false, reason: `PERMISSION_DENIED: read at /${segments.join('/')}` };
   }
 
-  canWrite(targetPath, newValue, auth = null, dbData = {}) {
+  /* update() de varias rutas, como en RTDB: o pasan todas o ninguna. En cada regla, root y data son el árbol de antes
+     y newData el árbol con TODAS las rutas ya escritas. ops: { ruta: valor } o [{ ruta, val }] */
+  canUpdate(ops, auth = null, dbData = {}) {
+    const lista = Array.isArray(ops) ? ops : Object.entries(ops).map(([ruta, val]) => ({ ruta, val }));
+    const trozos = r => String(r).split('/').filter(Boolean);
+    let despues = dbData;
+    for (const { ruta, val } of lista) despues = setAtPath(despues, trozos(ruta), val);
+    for (const { ruta, val } of lista) {
+      const r = this.canWrite(ruta, val, auth, dbData, despues);
+      if (!r.allowed) return { allowed: false, reason: r.reason, ruta };
+    }
+    return { allowed: true, reason: 'update passed', despues };
+  }
+
+  canWrite(targetPath, newValue, auth = null, dbData = {}, arbolDespues = null) {
     const segments = String(targetPath).split('/').filter(Boolean);
     const rootSnap = new RuleSnapshot(dbData, dbData, []);
-    const newRootData = setAtPath(dbData, segments, newValue);
+    const newRootData = arbolDespues || setAtPath(dbData, segments, newValue);
 
     let ruleNode = this.rules;
     let wildcards = {};

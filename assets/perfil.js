@@ -24,6 +24,11 @@
   const pista = () => { try { return localStorage.getItem(PISTA); } catch (e) { return null; } };
   const ponerPista = v => { try { v ? localStorage.setItem(PISTA, v) : localStorage.removeItem(PISTA); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } };
 
+  /* el nombre de su cuenta: las iniciales de la barra y la firma de sus tareas (se borra al salir, auth.js) */
+  const NOMBRE = 'la-nombre';
+  const nombreCuenta = () => { try { return pista() ? localStorage.getItem(NOMBRE) || '' : ''; } catch (e) { return ''; } };
+  const ponerNombre = v => { try { v ? localStorage.setItem(NOMBRE, v) : localStorage.removeItem(NOMBRE); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } };
+
   /* ---------- textos (lengua de apoyo de la práctica) ---------- */
   const TX = {
     es: {
@@ -92,7 +97,6 @@
       enl_vencido: 'Este enlace ya no funciona',
       enl_vencido_texto: 'Tu profe lo cambió. Pídele el nuevo.',
       hola: 'Hola, {nombre}',
-      tu_profe: 'Tu profe: {nombre}',
       proxima: 'Tu próxima clase',
       vivo_titulo: 'Tu clase está abierta',
       vivo_texto: '{tablero} con {profe}. Tu profe ya abrió la sala.',
@@ -109,10 +113,55 @@
       va: 'Vas en la {a} de {b}',
       vistos: 'Tableros vistos',
       sin_vistos: 'Aquí aparecen los tableros de tus clases.',
-      profes: 'Tus profes',
       dejar: 'Dejar a este profe',
       dejar_texto: 'Dejarás de ver sus clases y sus tareas. Puedes volver con su enlace.',
       dejar_si: 'Sí, dejar a {profe}',
+      cta_nombre_p: 'Así te saluda la página y así firmas tus tareas.',
+      cta_nombre: 'Tu nombre',
+      cta_nombre_a: 'Cambiar tu nombre',
+      cta_nombre_falta: 'Escribe tu nombre.',
+      cta_cambiar: 'Cambiar',
+      cta_escribir: 'Escribir',
+      cta_guardar: 'Guardar',
+      cta_guardando: 'Guardando…',
+      cta_error: 'No se pudo guardar. Revisa tu conexión e inténtalo otra vez.',
+      cta_contador: '{a} de {b} caracteres',
+      cta_sobre: 'Sobre mí',
+      cta_sobre_a: 'Cambiar el texto sobre mí',
+      cta_sobre_p: 'Solo lo lee {profe}. Le sirve para preparar clases que hablen de tu vida.',
+      cta_sobre_ps: 'Solo lo leen tus profes. Les sirve para preparar clases que hablen de tu vida.',
+      cta_sobre_ej: 'Por ejemplo: qué te gusta, para qué aprendes y qué te cuesta más.',
+      cta_profe: 'Tu profe',
+      cta_ensena: 'Enseña {l}',
+      cta_l_es: 'español',
+      cta_l_en: 'inglés',
+      cta_l_pt: 'portugués',
+      cta_y: ' y ',
+      cta_google: 'Cuenta de Google',
+      cta_google_p: 'Entra siempre con esta para encontrar tus clases.',
+      cta_salir: 'Cerrar sesión',
+      cta_eliminar: 'Eliminar mi cuenta',
+      cta_eliminar_p: 'Se borra todo lo tuyo, también lo que ve {profe}. Antes te pedimos confirmarlo.',
+      cta_eliminar_p0: 'Se borra todo lo tuyo. Antes te pedimos confirmarlo.',
+      cta_eliminar_ps: 'Se borra todo lo tuyo, también lo que ven tus profes. Antes te pedimos confirmarlo.',
+      cta_eliminar_b: 'Eliminar',
+      cta_dlg_t: '¿Eliminar tu cuenta?',
+      cta_dlg_si: 'Se borra para siempre:',
+      cta_dlg_si_x: 'tu nombre, lo que escribiste sobre ti, tus tareas y sus correcciones, tus grabaciones y tu progreso. También desaparece para tu profe, con las notas que tenga sobre ti.',
+      cta_dlg_no: 'No se borra:',
+      cta_dlg_no_x: 'tu cuenta de Google. Puedes volver a entrar con ella, pero empezarás de cero.',
+      cta_dlg_g: 'Google te pedirá elegir tu cuenta para confirmar que eres tú.',
+      cta_dlg_conf: 'Confirma tu cuenta en la ventana de Google…',
+      cta_dlg_borr: 'Borrando tus datos…',
+      cta_e_cerrada: 'Cerraste la ventana de Google y no se borró nada.',
+      cta_e_otra: 'Elegiste otra cuenta de Google y no se borró nada. Elige {correo}.',
+      cta_e_profe: 'Con esta cuenta también enseñas y no se borró nada. Pide la eliminación a la administración.',
+      cta_e_red: 'No pudimos confirmar el borrado. Revisa tu conexión e inténtalo otra vez.',
+      cta_falta: 'Tus datos ya se borraron. Falta quitar tu acceso.',
+      cta_terminar: 'Terminar',
+      cta_fin_t: 'Tu cuenta quedó eliminada',
+      cta_fin_x: 'Tus datos se borraron. Si algún día vuelves, tu profe tendrá que invitarte otra vez.',
+      cta_fin_b: 'Ir al inicio',
       cancelar: 'Cancelar',
       aviso_vencida: 'Ese enlace ya no sirve, pero ya estás en la clase.',
       mi_perfil: 'Mi clase',
@@ -212,7 +261,6 @@
       sin_perfil: 'Esta cuenta aún no está en ninguna clase',
       sin_perfil_texto: 'Abre el enlace que te dio tu profe para unirte.',
       practicar: 'Practicar por tu cuenta',
-      salir: 'Salir',
       error: 'No se pudo cargar. Revisa tu conexión e inténtalo otra vez.',
       reintentar: 'Volver a intentarlo',
       cifra_clases: 'clases tomadas',
@@ -386,7 +434,6 @@
       repasar: 'Review',
       tipo_elige: 'choosing the right form', tipo_completa: 'filling in', tipo_empareja: 'matching', tipo_ordena: 'ordering', tipo_transforma: 'transforming sentences', tipo_sopa: 'the word search', tipo_crucigrama: 'the crossword', tipo_video: 'understanding the video', tipo_clasifica: 'sorting',
       hola: 'Hi, {nombre}',
-      tu_profe: 'Your teacher: {nombre}',
       proxima: 'Your next lesson',
       vivo_titulo: 'Your lesson is open',
       vivo_texto: '{tablero} with {profe}. Your teacher has opened the room.',
@@ -403,10 +450,55 @@
       va: 'You are on {a} of {b}',
       vistos: 'Boards covered',
       sin_vistos: 'The boards from your lessons show up here.',
-      profes: 'Your teachers',
       dejar: 'Leave this teacher',
       dejar_texto: 'You will stop seeing their lessons and homework. You can come back with their link.',
       dejar_si: 'Yes, leave {profe}',
+      cta_nombre_p: 'This is how the page greets you and how you sign your homework.',
+      cta_nombre: 'Your name',
+      cta_nombre_a: 'Change your name',
+      cta_nombre_falta: 'Write your name.',
+      cta_cambiar: 'Change',
+      cta_escribir: 'Write',
+      cta_guardar: 'Save',
+      cta_guardando: 'Saving…',
+      cta_error: 'It could not be saved. Check your connection and try again.',
+      cta_contador: '{a} of {b} characters',
+      cta_sobre: 'About me',
+      cta_sobre_a: 'Change the text about me',
+      cta_sobre_p: 'Only {profe} reads it. It helps to prepare lessons about your life.',
+      cta_sobre_ps: 'Only your teachers read it. It helps them prepare lessons about your life.',
+      cta_sobre_ej: 'For example: what you like, why you are learning and what you find hardest.',
+      cta_profe: 'Your teacher',
+      cta_ensena: 'Teaches {l}',
+      cta_l_es: 'Spanish',
+      cta_l_en: 'English',
+      cta_l_pt: 'Portuguese',
+      cta_y: ' and ',
+      cta_google: 'Google account',
+      cta_google_p: 'Always sign in with this one to find your lessons.',
+      cta_salir: 'Sign out',
+      cta_eliminar: 'Delete my account',
+      cta_eliminar_p: 'Everything of yours is erased, including what {profe} sees. We ask you to confirm first.',
+      cta_eliminar_p0: 'Everything of yours is erased. We ask you to confirm first.',
+      cta_eliminar_ps: 'Everything of yours is erased, including what your teachers see. We ask you to confirm first.',
+      cta_eliminar_b: 'Delete',
+      cta_dlg_t: 'Delete your account?',
+      cta_dlg_si: 'Erased for good:',
+      cta_dlg_si_x: 'your name, what you wrote about yourself, your homework and its corrections, your recordings and your progress. It also disappears for your teacher, along with any notes about you.',
+      cta_dlg_no: 'Not erased:',
+      cta_dlg_no_x: 'your Google account. You can sign in with it again, but you will start from zero.',
+      cta_dlg_g: 'Google will ask you to choose your account to confirm it is you.',
+      cta_dlg_conf: 'Confirm your account in the Google window…',
+      cta_dlg_borr: 'Erasing your data…',
+      cta_e_cerrada: 'You closed the Google window and nothing was erased.',
+      cta_e_otra: 'You chose another Google account and nothing was erased. Choose {correo}.',
+      cta_e_profe: 'You also teach with this account, so nothing was erased. Ask the administration to delete it.',
+      cta_e_red: 'We could not confirm the deletion. Check your connection and try again.',
+      cta_falta: 'Your data has been erased. Your sign-in still has to be removed.',
+      cta_terminar: 'Finish',
+      cta_fin_t: 'Your account has been deleted',
+      cta_fin_x: 'Your data was erased. If you ever come back, your teacher will have to invite you again.',
+      cta_fin_b: 'Go to the home page',
       cancelar: 'Cancel',
       aviso_vencida: 'That link no longer works, but you’re already in the class.',
       mi_perfil: 'My class',
@@ -506,7 +598,6 @@
       sin_perfil: 'This account isn’t in any class yet',
       sin_perfil_texto: 'Open the link your teacher gave you to join.',
       practicar: 'Practice on your own',
-      salir: 'Sign out',
       error: 'Couldn’t load. Check your connection and try again.',
       reintentar: 'Try again'
     },
@@ -628,7 +719,6 @@
       repasar: 'Revisar',
       tipo_elige: 'escolher a forma certa', tipo_completa: 'completar', tipo_empareja: 'relacionar', tipo_ordena: 'ordenar', tipo_transforma: 'transformar frases', tipo_sopa: 'o caça-palavras', tipo_crucigrama: 'as palavras cruzadas', tipo_video: 'entender o vídeo', tipo_clasifica: 'classificar',
       hola: 'Olá, {nombre}',
-      tu_profe: 'Seu professor: {nombre}',
       proxima: 'Sua próxima aula',
       vivo_titulo: 'Sua aula está aberta',
       vivo_texto: '{tablero} com {profe}. Seu professor já abriu a sala.',
@@ -645,10 +735,55 @@
       va: 'Você está na {a} de {b}',
       vistos: 'Quadros vistos',
       sin_vistos: 'Os quadros das suas aulas aparecem aqui.',
-      profes: 'Seus professores',
-      dejar: 'Sair da turma deste professor',
+      dejar: 'Deixar este professor',
       dejar_texto: 'Você deixará de ver as aulas e as tarefas dele. Pode voltar com o link dele.',
       dejar_si: 'Sim, sair da turma de {profe}',
+      cta_nombre_p: 'É assim que a página cumprimenta você e que você assina suas tarefas.',
+      cta_nombre: 'Seu nome',
+      cta_nombre_a: 'Alterar seu nome',
+      cta_nombre_falta: 'Escreva seu nome.',
+      cta_cambiar: 'Alterar',
+      cta_escribir: 'Escrever',
+      cta_guardar: 'Salvar',
+      cta_guardando: 'Salvando…',
+      cta_error: 'Não foi possível salvar. Verifique sua conexão e tente de novo.',
+      cta_contador: '{a} de {b} caracteres',
+      cta_sobre: 'Sobre mim',
+      cta_sobre_a: 'Alterar o texto sobre mim',
+      cta_sobre_p: 'Só {profe} lê. Serve para preparar aulas que falem da sua vida.',
+      cta_sobre_ps: 'Só seus professores leem. Serve para preparar aulas que falem da sua vida.',
+      cta_sobre_ej: 'Por exemplo: do que você gosta, para que aprende e o que acha mais difícil.',
+      cta_profe: 'Seu professor',
+      cta_ensena: 'Ensina {l}',
+      cta_l_es: 'espanhol',
+      cta_l_en: 'inglês',
+      cta_l_pt: 'português',
+      cta_y: ' e ',
+      cta_google: 'Conta do Google',
+      cta_google_p: 'Entre sempre com esta para encontrar suas aulas.',
+      cta_salir: 'Sair da conta',
+      cta_eliminar: 'Excluir minha conta',
+      cta_eliminar_p: 'Tudo o que é seu é apagado, também o que {profe} vê. Antes pedimos sua confirmação.',
+      cta_eliminar_p0: 'Tudo o que é seu é apagado. Antes pedimos sua confirmação.',
+      cta_eliminar_ps: 'Tudo o que é seu é apagado, também o que seus professores veem. Antes pedimos sua confirmação.',
+      cta_eliminar_b: 'Excluir',
+      cta_dlg_t: 'Excluir sua conta?',
+      cta_dlg_si: 'Apagado para sempre:',
+      cta_dlg_si_x: 'seu nome, o que você escreveu sobre si, suas tarefas e as correções, suas gravações e seu progresso. Também desaparece para seu professor, com as anotações sobre você.',
+      cta_dlg_no: 'Não é apagado:',
+      cta_dlg_no_x: 'sua conta do Google. Você pode entrar com ela de novo, mas vai começar do zero.',
+      cta_dlg_g: 'O Google vai pedir que você escolha sua conta para confirmar que é você.',
+      cta_dlg_conf: 'Confirme sua conta na janela do Google…',
+      cta_dlg_borr: 'Apagando seus dados…',
+      cta_e_cerrada: 'Você fechou a janela do Google e nada foi apagado.',
+      cta_e_otra: 'Você escolheu outra conta do Google e nada foi apagado. Escolha {correo}.',
+      cta_e_profe: 'Com esta conta você também ensina e nada foi apagado. Peça a exclusão à administração.',
+      cta_e_red: 'Não conseguimos confirmar a exclusão. Verifique sua conexão e tente de novo.',
+      cta_falta: 'Seus dados já foram apagados. Falta remover seu acesso.',
+      cta_terminar: 'Terminar',
+      cta_fin_t: 'Sua conta foi excluída',
+      cta_fin_x: 'Seus dados foram apagados. Se um dia você voltar, seu professor terá de convidar você de novo.',
+      cta_fin_b: 'Ir para o início',
       cancelar: 'Cancelar',
       aviso_vencida: 'Esse link não funciona mais, mas você já está na turma.',
       mi_perfil: 'Minha aula',
@@ -748,7 +883,6 @@
       sin_perfil: 'Esta conta ainda não está em nenhuma turma',
       sin_perfil_texto: 'Abra o link que seu professor te deu para entrar.',
       practicar: 'Praticar por conta própria',
-      salir: 'Sair',
       error: 'Não foi possível carregar. Confira sua conexão e tente de novo.',
       reintentar: 'Tentar de novo'
     }
@@ -961,7 +1095,7 @@
     ponerPista(u.uid);
     await completar(p);
     if (!sigue()) return;
-    ultimo = { uid: u.uid, p };
+    ultimo = { uid: u.uid, p }; ponerNombre(p.nombre); ponerBaja(false); rotularEnlace();
     poner(() => vistaPerfil(p));
     firma = firmaDe(p);
     vigilar(u.uid, p);
@@ -982,7 +1116,7 @@
      la pestaña. Solo se repinta si algo cambió de verdad, sin mover el foco ni la altura de la página, y nunca mientras el
      estudiante escribe o hace el repaso (queda pendiente para cuando termine). Si la lectura falla, se conserva lo que se ve. */
   let firma = '', oyentes = [], pendienteAlDia = false, temporizadorAlDia = null, alDiaEnCurso = false, otraVez = false, relojSala = null;
-  const firmaDe = p => JSON.stringify([p.nombre, (p.profes || []).map(x => x.uid + x.ficha),
+  const firmaDe = p => JSON.stringify([p.nombre, p.sobre, (p.profes || []).map(x => [x.uid, x.ficha, x.nombre, x.idiomas, x.sobre]),
     (p.agenda || []).map(c => [c.id, c.tablero, c.inicio, c.hecha, c.sala, c.salaAbierta]),
     /* la corrección entera: una corrección vieja que el profe edita también cuenta como cambio (§8.3) */
     (p.tareas || []).map(x => [x.tarea, x.entregada, x.comentario || 0, x.aciertos, x.total, x.escucha || 0])]);
@@ -1091,7 +1225,7 @@
       await completar(p);
       const f = firmaDe(p);
       if (f === firma || !activo || escribiendo() || enFoco(vista)) return;
-      firma = f; ultimo = { uid: u.uid, p };
+      firma = f; ultimo = { uid: u.uid, p }; ponerNombre(p.nombre); rotularEnlace();
       const y = W.scrollY, enMain = main.contains(D.activeElement);
       repintarPorPartes(p);
       W.scrollTo(0, y);
@@ -1158,6 +1292,10 @@
     });
   }
   function vistaSinPerfil() {
+    /* sus datos ya se borraron, pero su acceso no: se ofrece terminar */
+    if (enBaja()) return poner(() => main.append(h('section.pr-wrap.pr-col.perfil', { 'data-cta-falta': '' },
+      h('h1.pr-h1', { text: t('cta_eliminar') }), h('p.pr-lead', { text: t('cta_falta') }),
+      h('div.perfil__acc', null, h('button.pb.pb--pri', { type: 'button', text: t('cta_terminar'), onclick: () => preguntarEliminar('') })))));
     poner(() => main.append(h('section.pr-wrap.pr-col.perfil', null,
       h('h1.pr-h1', { text: t('sin_perfil') }),
       h('p.pr-lead', { text: t('sin_perfil_texto') }),
@@ -1193,7 +1331,7 @@
     return h('div.pf__cifra', { 'data-cifra': clave }, h('span.pf__num', { text: valor }), h('span.pf__rot', { text: rotulo }));
   }
   /* ===== Perfil del estudiante en cuatro vistas (revisión del 20-dic-2026) =====
-     Inicio · Mis tareas · Practicar (la práctica, en practica.js) · Mi progreso, y Mi cuenta (sus profes).
+     Inicio · Mis tareas · Practicar (la práctica, en practica.js) · Mi progreso, y Mi cuenta (el círculo de la barra).
      Inicio muestra solo lo que tiene algo que hacer; Mis tareas reúne entregas y correcciones;
      Mi progreso reúne cifras, avance, lo que ya maneja, lo que debe mejorar y sus clases. */
   const VISTAS = ['inicio', 'tareas', 'progreso', 'cuenta'];
@@ -1549,10 +1687,11 @@
         ? h('a.pf__repasar', { href: 'estudiantes.html?t=' + x.tablero, 'data-pf-repetir': x.tablero, text: t('repetir_act') }) : null,
       x.escucha ? enlaceEsc('a.pf__repasar', x, t(x.escucha.hecha ? 'esc_oir' : 'esc_ir')) : null,
       x.comentario ? comentario(x) : null);
-    /* en el celular la fila de arriba solo cabe con Inicio y Practicar: las vistas van también aquí, arriba del título */
-    const NAVV = { inicio: 'nav_inicio', tareas: 'nav_tareas', progreso: 'nav_progreso', cuenta: 'nav_cuenta' };
-    const navVistas = () => h('nav.pf-vistas', { 'aria-label': t('nav_vistas') }, VISTAS.map(v =>
-      h('a', { href: urlVista(v), 'data-pf-v': v, 'aria-current': v === vista ? 'page' : null, text: t(NAVV[v]) })));
+    /* en el celular las secciones van aquí, arriba del título, y no en la barra (cuenta.css): una sola vez */
+    const NAVV = { inicio: 'nav_inicio', tareas: 'nav_tareas', progreso: 'nav_progreso' };
+    const aVer = v => h('a', { href: urlVista(v), 'data-pf-v': v, 'aria-current': v === vista ? 'page' : null, text: t(NAVV[v]) });
+    const navVistas = () => h('nav.pf-vistas', { 'aria-label': t('nav_vistas') }, aVer('inicio'), aVer('tareas'),
+      h('a', { href: 'estudiantes.html?repaso=1', text: t('practicar_nav') }), aVer('progreso'));
     const cab = titulo1 => [navVistas(), aviso ? h('p.perfil__aviso', { role: 'status', 'data-perfil-aviso': '', text: aviso }) : null, h('h1.pr-h1', { text: titulo1 })];
 
     if (vista === 'repaso') return vistaRepaso(p, cab);
@@ -1686,24 +1825,39 @@
       return;
     }
 
-    /* ---------- Mi cuenta: sus profes ---------- */
+    /* ---------- Mi cuenta: una fila por dato (Arley, 27-dic-2026); piezas en assets/cuenta.js ---------- */
     if (vista === 'cuenta') {
-      main.append(h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '', 'data-pf-vista': 'cuenta' }, ...cab(t('nav_cuenta')),
-        bloque('profes', t('profes'), h('ul.pf__profes', null, p.profes.map(x => {
-          const li = h('li.pf__profe', { 'data-pf-profe': x.uid }, h('span', { text: t('tu_profe', { nombre: x.nombre || '—' }) }));
-          if (dejando === x.uid) {
-            li.append(h('div.pf__dejar', { role: 'group' },
-              h('p', { text: t('dejar_texto') }),
-              h('div.perfil__acc', null,
-                h('button.pb.pb--peligro', { type: 'button', text: t('dejar_si', { profe: x.nombre || '' }), onclick: () => dejar(x) }),
-                h('button.pb.pb--ghost', { type: 'button', text: t('cancelar'), onclick: () => { dejando = null; repintarYFoco('[data-pf-profe="' + x.uid + '"] .pf__dejar-btn'); } }))));
-          } else {
-            li.append(h('button.pb.pb--ghost.pf__dejar-btn', { type: 'button', 'aria-label': t('dejar') + ': ' + (x.nombre || ''), text: t('dejar'),
-              onclick: () => { dejando = x.uid; repintarYFoco('[data-pf-profe="' + x.uid + '"] .pf__dejar .pb--ghost'); } }));
-          }
-          return li;
-        }))),
-        h('div.perfil__acc', null, h('button.pb.pb--sec', { type: 'button', 'data-salir-est': '', text: t('salir') }))));
+      const C = W.LA_CUENTA, profes = p.profes || [], uno = profes.length === 1 ? profes[0].nombre || t('cta_profe') : null;
+      const txt = (aria, mas) => Object.assign({ cambiar: t('cta_cambiar'), escribir: t('cta_escribir'), guardar: t('cta_guardar'), cancelar: t('cancelar'), guardando: t('cta_guardando'),
+        error: t('cta_error'), cuenta: (a, b) => t('cta_contador', { a, b }), aria: t(aria) }, mas);
+      const guardar = campo => async v => {
+        await W.LA_ESPACIO.guardarMiCuenta({ [campo]: v });
+        p[campo] = v; firma = firmaDe(p);
+        if (campo === 'nombre') { ponerNombre(v); rotularEnlace(); }
+      };
+      const lenguas = l => l.map(x => t('cta_l_' + x)).join(', ').replace(/, ([^,]*)$/, t('cta_y') + '$1');
+      const filaProfe = x => {
+        const abierta = dejando === x.uid;
+        const f = C.fila({ clave: 'profe', titulo: t('cta_profe'), abierta,
+          valor: [h('p.cta-dato', null, x.nombre || '—', (x.idiomas || []).length ? h('span.cta-sec', { text: ' · ' + t('cta_ensena', { l: lenguas(x.idiomas) }) }) : null),
+            abierta ? h('div.pf__dejar', { role: 'group' }, h('p', { text: t('dejar_texto') }),
+              h('div.cta-pie', null,
+                h('button.btn.btn--sm.cta-borrar', { type: 'button', text: t('dejar_si', { profe: x.nombre || '' }), onclick: () => dejar(x) }),
+                h('button.btn.btn--secondary.btn--sm', { type: 'button', 'data-pf-no': '', text: t('cancelar'), onclick: () => { dejando = null; repintarYFoco('[data-pf-profe="' + x.uid + '"] .cta-cambiar'); } })))
+              : x.sobre ? h('p.cta-bio', { text: x.sobre }) : null],
+          accion: abierta ? null : C.accion(t('dejar'), t('dejar') + ': ' + (x.nombre || ''), () => { dejando = x.uid; repintarYFoco('[data-pf-profe="' + x.uid + '"] [data-pf-no]'); }, '.cta-cambiar--gris') });
+        f.setAttribute('data-pf-profe', x.uid); return f;
+      };
+      main.append(h('section.pr-wrap.pr-col.perfil.cta-vista', { 'data-perfil': '', 'data-pf-vista': 'cuenta' }, ...cab(t('nav_cuenta')),
+        h('div.cta', null,
+          C.editable({ clave: 'nombre', nombre: true, titulo: t('cta_nombre'), para: t('cta_nombre_p'), valor: p.nombre || '', max: 60, guardar: guardar('nombre'), txt: txt('cta_nombre_a', { vacio: t('cta_nombre_falta') }) }),
+          C.editable({ clave: 'sobre', titulo: t('cta_sobre'), para: uno ? t('cta_sobre_p', { profe: uno }) : t('cta_sobre_ps'), valor: p.sobre || '', max: 300, largo: true, ejemplo: t('cta_sobre_ej'),
+            guardar: guardar('sobre'), txt: txt('cta_sobre_a') }),
+          ...profes.map(filaProfe),
+          C.fila({ clave: 'acceso', titulo: t('cta_google'), para: t('cta_google_p'), valor: h('p.cta-dato', { text: p.correo || '' }),
+            accion: h('button.btn.btn--secondary.btn--sm.cta-salir', { type: 'button', 'data-salir-est': '', text: t('cta_salir') }) }),
+          C.fila({ clave: 'eliminar', fin: true, titulo: t('cta_eliminar'), valor: h('p.cta-sec', { text: uno ? t('cta_eliminar_p', { profe: uno }) : t(profes.length ? 'cta_eliminar_ps' : 'cta_eliminar_p0') }),
+            accion: C.accion(t('cta_eliminar_b'), t('cta_eliminar'), () => preguntarEliminar(p.correo), '.cta-cambiar--rojo') }))));
       return;
     }
 
@@ -1814,6 +1968,40 @@
     main.textContent = ''; pintarVista();
     const e = main.querySelector(sel); if (e) e.focus();
   }
+  /* ---------- Eliminar la cuenta (Arley, 27-dic-2026: «Se borra todo») ----------
+     1 confirmar con Google (directo desde el clic, para que no se bloquee la ventana) · 2 borrar todos sus datos de una sola
+     vez · 3 quitar el acceso. Si se corta entre 2 y 3, la marca «la-baja» permite terminar, también al volver a entrar. */
+  const BAJA = 'la-baja';
+  const enBaja = () => { try { return localStorage.getItem(BAJA) === '1'; } catch (e) { return false; } };
+  const ponerBaja = v => { try { v ? localStorage.setItem(BAJA, '1') : localStorage.removeItem(BAJA); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } };
+  function preguntarEliminar(correo) {
+    W.LA_CUENTA.dialogo({ titulo: t('cta_dlg_t'), si: t('cta_eliminar'), no: t('cancelar'),
+      parrafos: [[t('cta_dlg_si'), t('cta_dlg_si_x')], [t('cta_dlg_no'), t('cta_dlg_no_x')], t('cta_dlg_g')], alSi: api => eliminar(api, correo) });
+  }
+  async function eliminar(api, correo) {
+    const confirmada = W.LA.confirmarIdentidad();
+    api.espera(t('cta_dlg_conf'));
+    try { await confirmada; }
+    catch (e) {
+      console.warn(e);
+      const c = (e && e.code) || '';
+      return api.falla(/popup-closed|cancelled-popup|user-cancelled/.test(c) ? t('cta_e_cerrada') : /user-mismatch/.test(c) ? t('cta_e_otra', { correo: correo || '' })
+        : /popup-blocked/.test(c) ? t('bloqueada') : t('cta_e_red'));
+    }
+    api.espera(t('cta_dlg_borr'));
+    try { if (!enBaja()) { soltarOyentes(); await W.LA_ESPACIO.borrarMisDatos(); ponerBaja(true); } }
+    catch (e) { console.warn(e); alDia(); return api.falla(t(e && e.message === 'es-profe' ? 'cta_e_profe' : 'cta_e_red')); }
+    try { await W.LA.eliminarAcceso(); }
+    catch (e) { console.warn(e); return api.falla(t('cta_falta'), t('cta_terminar')); }
+    ponerBaja(false); ponerPista(null); dejando = null; aviso = '';
+    api.cerrar(); dejarPerfil(); ultimo = null; rotularEnlace();
+    try { history.replaceState({}, '', 'estudiantes.html'); } catch (e) { /* el navegador no lo admite: no es imprescindible */ }
+    const t1 = h('h1.pr-h1', { tabindex: '-1', text: t('cta_fin_t') });
+    main.append(h('section.pr-wrap.pr-col.perfil', { 'data-cta-fin': '' }, t1, h('p.pr-lead', { text: t('cta_fin_x') }),
+      h('div.perfil__acc', null, h('a.pb.pb--sec', { href: './', text: t('cta_fin_b') }))));
+    t1.focus({ preventScroll: true }); W.scrollTo(0, 0);
+  }
+
   async function dejar(x) {
     try { await W.LA_ESPACIO.dejarProfe(x.uid); dejando = null; await perfil(); }
     catch (e) { console.warn(e); vistaError(arrancar); }
@@ -1826,15 +2014,15 @@
   }
 
   /* «Mi perfil» en la cabecera de estudiantes.html */
-  /* Fila de arriba del lado estudiante (19-dic-2026): Mi clase · Practicar · Salir */
+  /* Fila de arriba del lado estudiante (19-dic-2026): Mi clase · Practicar · el círculo de «Mi cuenta»,
+     donde se cierra la sesión (27-dic-2026) */
   function rotularEnlace() {
-    const a = D.querySelector('[data-perfil-link]'), b = D.querySelector('[data-practicar-link]'), x = D.querySelector('[data-salir-est]');
-    const NAV = { inicio: 'nav_inicio', tareas: 'nav_tareas', progreso: 'nav_progreso', cuenta: 'nav_cuenta' };
-    D.querySelectorAll('.pr-nav [data-pf-v]').forEach(el => { el.textContent = t(NAV[el.dataset.pfV] || 'nav_inicio'); el.removeAttribute('aria-current'); });
+    const a = D.querySelector('[data-perfil-link]'), b = D.querySelector('[data-practicar-link]'), cu = D.querySelector('.pr-nav .cta-ini');
+    const NAV = { inicio: 'nav_inicio', tareas: 'nav_tareas', progreso: 'nav_progreso' };
+    D.querySelectorAll('.pr-nav [data-pf-v]').forEach(el => { if (el !== cu) el.textContent = t(NAV[el.dataset.pfV] || 'nav_inicio'); el.removeAttribute('aria-current'); });
     if (b) { b.textContent = t('practicar_nav'); b.removeAttribute('aria-current'); }
     const sk = D.querySelector('.skip-link'); if (sk) sk.textContent = t('saltar');
-    if (x) { x.textContent = t('salir'); x.hidden = !pista(); }
-    const cu = D.querySelector('.pr-nav [data-pf-v="cuenta"]'); if (cu) cu.hidden = !pista();
+    if (cu) { cu.hidden = !pista(); W.LA_CUENTA.circulo(cu, nombreCuenta(), t('nav_cuenta')); }
     const en = activo && vista !== 'repaso' ? D.querySelector('.pr-nav [data-pf-v="' + vista + '"]') || a : b;
     if (en) en.setAttribute('aria-current', 'page');
   }
@@ -1852,6 +2040,7 @@
       return true;
     },
     activo: () => activo,
+    nombre: nombreCuenta,
     repintar() { if (pintarVista) { main.textContent = ''; pintarVista(); } rotularEnlace(); }
   };
 })();

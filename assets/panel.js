@@ -117,7 +117,6 @@
   /* utilidades y acceso compartidos con assets/panel-espacio.js (pestañas Estudiantes y Agenda) */
   let listo; const LISTO = new Promise(ok => { listo = ok; });
   window.LA_PANEL = { T, h, icono, ICO, boton, avisar, copiar, confirmar, fecha, enlace, CAT, listo: LISTO };
-  document.querySelectorAll('[data-salir]').forEach(b => b.addEventListener('click', async () => { await LA.salir().catch(() => {}); location.replace('./'); }));
   /* Quinta auditoría AUD5-03: si no se puede conectar, el mensaje dice qué se está viendo (lo guardado en este equipo,
      si lo hay) y se vuelve a intentar solo al recuperar la conexión o a los 20 s; nunca queda «cargando» para siempre. */
   let reintento = null, fallado = false;
@@ -143,7 +142,7 @@
     try { r = await LA.estado(); } catch (e) { fallo(e); return; }
     if (fallado) { fallado = false; volverACargar(); }
     if (!r.usuario || !conAcceso(r.perfil)) { location.replace(enlace('entrar.html?volver=panel.html')); return; }
-    document.querySelectorAll('[data-salir]').forEach(el => { el.hidden = false; });
+    document.querySelectorAll('[data-cta-ini]').forEach(el => { el.hidden = false; });
     document.querySelectorAll('[data-solo-admin]').forEach(el => { el.hidden = !r.perfil.admin; });
     try { await LA.app(); } catch (e) { fallo(e); return; }
     listo(r);

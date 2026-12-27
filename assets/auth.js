@@ -4,7 +4,7 @@
    usan las salas en vivo (vivo.js).
 
    Datos en Realtime Database:
-     profes/<uid>  { nombre, correo, idioma, idiomas, mensaje, estado, creado }
+     profes/<uid>  { nombre, correo, idioma, idiomas, sobre, mensaje, estado, creado }
                    idiomas: { es, en, pt: true } (los que enseña); idioma: el único o "varios"
                    estado: "pendiente" | "aprobado" | "rechazado"
      admins/<uid>  true   (quien aprueba, quita o devuelve el acceso, en admin.html)
@@ -152,11 +152,43 @@
     }
   }
 
+  /* Confirmar con Google que quien está es el dueño de la cuenta (antes de eliminarla). Se llama directo desde el clic. */
+  async function confirmarIdentidad() {
+    const F = _app ? await _app : await app();
+    const p = new firebase.auth.GoogleAuthProvider();
+    const u = F.auth.currentUser;
+    if (!u || u.isAnonymous) throw new Error('sin-sesion');
+    p.setCustomParameters(u.email ? { login_hint: u.email } : { prompt: 'select_account' });
+    await u.reauthenticateWithPopup(p);
+  }
+  /* Quita la cuenta de acceso (sus datos ya se borraron con LA_ESPACIO.borrarMisDatos) */
+  async function eliminarAcceso() {
+    const F = await app();
+    await F.auth.currentUser.delete();
+    await salir().catch(() => {});
+  }
+  /* Lo que el profe cambia en «Mi cuenta»: { nombre } , { idiomas: ['es', …] } o { sobre } (vacío = se borra) */
+  async function guardarMiFicha(c) {
+    const F = await app(), u = F.auth.currentUser, o = {};
+    if ('nombre' in c) { o.nombre = String(c.nombre || '').replace(/\s+/g, ' ').trim().slice(0, 80); if (!o.nombre) throw new Error('sin-nombre'); }
+    if ('sobre' in c) o.sobre = String(c.sobre || '').trim().slice(0, 300) || null;
+    if ('idiomas' in c) {
+      const l = ['es', 'en', 'pt'].filter(x => c.idiomas.includes(x)); if (!l.length) throw new Error('sin-idioma');
+      o.idiomas = Object.fromEntries(l.map(x => [x, true])); o.idioma = l.length === 1 ? l[0] : 'varios';
+    }
+    const ref = F.db.ref('profes/' + u.uid);
+    /* la administración puede no tener ficha de profe: se crea con lo mínimo que piden las reglas */
+    if (!(await leer2(ref))) await ref.set(Object.assign({ nombre: u.displayName || 'Profe', correo: (u.email || '').toLowerCase(), estado: 'aprobado', creado: F.TS }, Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null))));
+    else await ref.update(o);
+    return perfilRed(u);
+  }
+  const miFicha = async () => { const F = await app(); return perfilRed(F.auth.currentUser); };
+
   /* Al cerrar sesión no queda nada personal en este navegador (auditoría P0-04: dispositivos compartidos).
      Se borran: perfil y caché del panel, claves de tableros, progreso y borradores de la práctica,
      borradores de corrección del profe, la pista del estudiante, la prueba gratis y la clase en curso.
      Se conservan solo preferencias sin datos personales (idioma, vista del libro, consignas, catálogo). */
-  const PERSONALES_LOCAL = [CK, 'la-panel', 'la-practica', 'la-estudiante', 'la-prueba', 'la-cuenta'];
+  const PERSONALES_LOCAL = [CK, 'la-panel', 'la-practica', 'la-estudiante', 'la-prueba', 'la-cuenta', 'la-nombre'];
   const PREFIJOS_PERSONALES = ['la-clave:', 'la-com:', 'la-clase-hoy:', 'la-practica:'];
   const PERSONALES_SESION = ['la-union-pendiente'];
   function limpiarPersonales(st, exactas) {
@@ -208,5 +240,5 @@
     return 'Algo falló. Inténtalo otra vez en un momento.';
   }
 
-  window.LA = { app, usuario, estado, entrar, conGoogle, crearFicha, solicitar, salir, limpiarPersonales: () => { try { limpiarPersonales(localStorage, PERSONALES_LOCAL); limpiarPersonales(sessionStorage, PERSONALES_SESION); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } }, restablecer, solicitudes, decidir, motivo };
+  window.LA = { app, usuario, estado, entrar, conGoogle, crearFicha, confirmarIdentidad, eliminarAcceso, guardarMiFicha, miFicha, solicitar, salir, limpiarPersonales: () => { try { limpiarPersonales(localStorage, PERSONALES_LOCAL); limpiarPersonales(sessionStorage, PERSONALES_SESION); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } }, restablecer, solicitudes, decidir, motivo };
 })();

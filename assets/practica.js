@@ -3031,7 +3031,7 @@
     var previa = EST.entregas[cod];
     var campo = h('input', { id: 'pr-ent-nombre', class: 'pr-campo pr-campo--nombre', type: 'text', maxlength: 60, autocomplete: 'given-name',
       autocapitalize: 'words', spellcheck: 'false', 'aria-describedby': 'pr-ent-error' });
-    campo.value = EST.nombre || '';
+    campo.value = (window.LA_PERFIL && LA_PERFIL.nombre && LA_PERFIL.nombre()) || EST.nombre || '';   /* el de su cuenta, si la tiene */
     var error = h('p', { class: 'pr-entrega__error', id: 'pr-ent-error', hidden: true });
     var btn = boton(t(previa ? 'ent.otra_vez' : 'ent.entregar'), 'pb--pri pb--main', null, 'send');
     btn.type = 'submit';

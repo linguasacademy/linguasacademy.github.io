@@ -76,10 +76,12 @@ const srv = http.createServer(async (req, res) => {
     const { ops, auth } = await cuerpo(req);
     const ahora = Date.now();
     let nuevo = arbol;
-    for (const op of ops || []) {
-      const val = normalizar(op.val, ahora);
-      const r = conReloj(ahora, () => reglas.canWrite(op.ruta, val, auth || null, nuevo));
-      if (!r.allowed) { rechazos.push({ op: 'escribir', ruta: op.ruta, uid: auth && auth.uid, motivo: r.reason }); return json(res, 200, { ok: false, error: 'permission_denied', motivo: r.reason }); }
+    /* atómica, como RTDB: las reglas ven el árbol de antes (root, data) y el de después con todas las rutas (newData) */
+    const lista = (ops || []).map(op => ({ ruta: op.ruta, val: normalizar(op.val, ahora) }));
+    const r = conReloj(ahora, () => reglas.canUpdate(lista, auth || null, arbol));
+    if (!r.allowed) { rechazos.push({ op: 'escribir', ruta: r.ruta, uid: auth && auth.uid, motivo: r.reason }); return json(res, 200, { ok: false, error: 'permission_denied', motivo: r.reason }); }
+    for (const op of lista) {
+      const val = op.val;
       nuevo = poner(nuevo, partes(op.ruta), val);
       cuenta.ops++; const b = JSON.stringify(val ?? null).length; cuenta.bytesEscritos += b;
       const rc = rutaCorta(op.ruta); cuenta.porRuta[rc] = (cuenta.porRuta[rc] || 0) + 1;

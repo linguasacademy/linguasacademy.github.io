@@ -106,7 +106,7 @@ test('unirse con código vigente une al estudiante y guarda su nombre de Google'
   assert.equal(fb.leer('estudiantes/est1/invitacion'), inv.codigo);
   assert.equal(fb.leer('estudiantes/est1/profes/profe1'), 'Ana Gómez');
   const perfil = plano(await S.miPerfil());
-  assert.deepEqual(perfil, { nombre: 'Valentina Ríos', profes: [{ uid: 'profe1', nombre: 'Ana Gómez', ficha: 'est1' }] });
+  assert.deepEqual(perfil, { nombre: 'Valentina Ríos', sobre: '', correo: EST.email || '', profes: [{ uid: 'profe1', nombre: 'Ana Gómez', idiomas: [], sobre: '', ficha: 'est1' }] });
 });
 
 test('unirse con código viejo lanza invitacion-vencida', async () => {
@@ -428,4 +428,51 @@ test('dejarProfe borra su índice de clases de ese profe; misTareas no muestra l
   const fb2 = dosProfes();
   fb2.arbol.tareas.t000000001.archivada = true;
   assert.deepEqual(plano(await cargarEspacio(fb2, EST).misTareas()).map(t => t.tarea), ['t000000002']);
+});
+
+/* ------------------------------------------------------------ Mi cuenta (27-dic-2026) */
+const conCuenta = (extra = {}) => base({
+  estudiantes: { est1: { nombre: 'Valentina Ríos', creado: 1, profes: { profe1: 'Ana' } } },
+  cuentaEn: { est1: { profe1: 'fic1' } },
+  alumnos: { profe1: { fic1: { nombre: 'Vale', unido: 1, manual: true, cuenta: 'est1' }, est2: { nombre: 'Bruno', unido: 2 } } },
+  tareas: {
+    taaaaaaaaa: { dueno: 'profe1', tablero: 'a1-mucho-gusto', creada: 1, para: 'fic1' },
+    tccccccccc: { dueno: 'profe1', tablero: 'a1-mucho-gusto', creada: 1, entregas: { est1: { nombre: 'Vale', fecha: 1, puntaje: { aciertos: 1, total: 2 }, lengua: 'es' }, est2: { nombre: 'Bruno', fecha: 1, puntaje: { aciertos: 1, total: 2 }, lengua: 'es' } } }
+  },
+  tareasPorProfe: { profe1: { taaaaaaaaa: true, tccccccccc: true } },
+  tareasPara: { profe1: { fic1: { taaaaaaaaa: true } } },
+  grupos: { profe1: { g000000001: { nombre: 'Martes', estudiantes: { fic1: true, est2: true } } } },
+  ...extra
+});
+
+test('guardarMiCuenta() limpia los espacios, exige nombre, recorta a 300 y no toca la ficha del profe', async () => {
+  const fb = crearFalso(conCuenta()), E = cargarEspacio(fb, EST);
+  await E.guardarMiCuenta({ nombre: '  Valentina   Luna ' });
+  assert.equal(fb.leer('estudiantes/est1/nombre'), 'Valentina Luna');
+  assert.equal(fb.leer('alumnos/profe1/fic1/nombre'), 'Vale');
+  await assert.rejects(() => E.guardarMiCuenta({ nombre: '   ' }), /sin-nombre/);
+  await E.guardarMiCuenta({ sobre: 'x'.repeat(400) });
+  assert.equal(fb.leer('estudiantes/est1/sobre').length, 300);
+  await E.guardarMiCuenta({ sobre: ' ' });
+  assert.equal(fb.leer('estudiantes/est1/sobre'), null);
+});
+
+test('borrarMisDatos() borra lo suyo y limpiarBajas() termina en el panel del profe', async () => {
+  const fb = crearFalso(conCuenta());
+  assert.equal(await cargarEspacio(fb, EST).borrarMisDatos(), true);
+  for (const r of ['estudiantes/est1', 'cuentaEn/est1', 'alumnos/profe1/fic1', 'tareas/taaaaaaaaa', 'tareasPara/profe1/fic1']) assert.equal(fb.leer(r), null, r);
+  assert.equal(fb.leer('bajas/profe1/fic1/nombre'), 'Vale');
+  assert.equal(await cargarEspacio(fb, EST).borrarMisDatos(), false, 'repetirlo no falla');
+  assert.deepEqual(plano(await cargarEspacio(fb, PROFE).limpiarBajas()), ['Vale']);
+  assert.equal(fb.leer('bajas'), null);
+  assert.deepEqual(Object.keys(fb.leer('tareas/tccccccccc/entregas')), ['est2'], 'la entrega del otro queda');
+  assert.deepEqual(Object.keys(fb.leer('grupos/profe1/g000000001/estudiantes')), ['est2']);
+});
+
+test('borrarMisDatos() no deja a quien también enseña', async () => {
+  const b = conCuenta();
+  b.profes.est1 = { nombre: 'Valentina', correo: 'v@x.co', estado: 'aprobado' };
+  const fb = crearFalso(b);
+  await assert.rejects(() => cargarEspacio(fb, EST).borrarMisDatos(), /es-profe/);
+  assert.ok(fb.leer('estudiantes/est1'));
 });
