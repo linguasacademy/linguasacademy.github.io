@@ -39,7 +39,7 @@ const denegado = ruta => Object.assign(new Error('PERMISSION_DENIED: ' + ruta), 
 
 export function crearFalso(inicial = {}) {
   const fb = { arbol: structuredClone(inicial), reloj: 1763460000000, usuario: null };
-  const authReglas = () => fb.usuario ? { uid: fb.usuario.uid, isAnonymous: !!fb.usuario.isAnonymous, provider: fb.usuario.provider || 'google.com' } : null;
+  const authReglas = () => fb.usuario ? { uid: fb.usuario.uid, isAnonymous: !!fb.usuario.isAnonymous, provider: fb.usuario.provider || 'google.com', token: { email: fb.usuario.email || null, email_verified: !!fb.usuario.email } } : null;
   function escribir(ops) {
     const ahora = ++fb.reloj;
     let nuevo = fb.arbol;

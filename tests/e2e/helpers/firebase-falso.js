@@ -23,7 +23,9 @@
   /* Como el SDK real: al cargar, currentUser vale null hasta que se restaura la sesión guardada */
   var restaurada = false;
   setTimeout(function () { restaurada = true; }, 40);
-  function authReglas() { return usuario ? { uid: usuario.uid, isAnonymous: !!usuario.isAnonymous, provider: usuario.isAnonymous ? 'anonymous' : (usuario.provider || 'password') } : null; }
+  function authReglas() { return usuario ? { uid: usuario.uid, isAnonymous: !!usuario.isAnonymous, provider: usuario.isAnonymous ? 'anonymous' : (usuario.provider || 'password'),
+    /* como el token real: Google entrega el correo ya comprobado */
+    token: { email: usuario.email || null, email_verified: !!usuario.email && (usuario.provider || 'password') === 'google.com' } } : null; }
   function objUsuario() {
     if (!usuario) return null;
     return { uid: usuario.uid, isAnonymous: !!usuario.isAnonymous, email: usuario.email || null, displayName: usuario.displayName || null,
