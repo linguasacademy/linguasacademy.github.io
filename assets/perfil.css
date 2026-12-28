@@ -51,8 +51,8 @@
 /* ---------- panel «Mi progreso» (8 dic. 2026) ---------- */
 .pf__cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 639px) { .pf__cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.pf__cifra { display: grid; gap: 2px; padding: 16px; border-radius: var(--r-md); background: var(--paper-2); min-width: 0; }
-.pf__num { font: 400 clamp(28px, 1.2vw + 22px, 40px)/1.05 var(--f-display); overflow-wrap: anywhere; }
+.pf__cifra { display: grid; gap: 2px; padding: 16px; border: 1px solid var(--p-linea); border-radius: 14px; background: #fff; min-width: 0; }
+.pf__num { font: 700 clamp(28px, 1.2vw + 22px, 40px)/1.05 var(--font-ui, Arial, sans-serif); letter-spacing: -.02em; color: var(--p-noche); overflow-wrap: anywhere; }
 .pf__rot { font-size: 15px; color: var(--ink-2); }
 .pf__repasar { grid-column: 1; font-size: 15px; color: var(--ink); text-underline-offset: 3px; }
 .pf__repasar:focus-visible { outline: 3px solid var(--en); outline-offset: 2px; }
@@ -120,7 +120,7 @@
 
 /* estados por evidencia (paso 7): siempre con su nombre, el color solo acompaña */
 .pf-est { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 13px; line-height: 1.5; white-space: nowrap; border: 1px solid var(--line); background: var(--paper-2); color: var(--ink-2); }
-.pf-est[data-e="practicado"] { background: #e3f0fb; border-color: #b6d4ee; color: #0f4f8c; }
+.pf-est[data-e="practicado"] { background: #e3f0fb; border-color: #b6d4ee; color: #12568C; }
 .pf-est[data-e="consolidacion"] { background: #fff6d1; border-color: #ecd47a; color: #6b5300; }
 .pf-est[data-e="consolidado"] { background: #e6f4e7; border-color: #a9d5ac; color: #1e6a23; }
 .pf-dest { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -139,20 +139,16 @@
 .pf__curso-t .pf-est { font-weight: 400; vertical-align: 1px; }
 
 /* ===== Colores (revisión de la paleta, 20-dic-2026): solo el perfil; la práctica no cambia.
-   Un acento por vista en los rótulos y un mismo significado para cada estado. ===== */
-.perfil[data-pf-vista="inicio"]   { --acento: #1d1d1f; --acento-marca: #c9a400; }
-.perfil[data-pf-vista="tareas"]   { --acento: #6941a5; --acento-marca: #6941a5; }
-.perfil[data-pf-vista="progreso"] { --acento: #2e7d32; --acento-marca: #2e7d32; }
-.perfil[data-pf-vista="cuenta"]   { --acento: #5f6368; --acento-marca: #5f6368; }
-.perfil[data-pf-vista="repaso"]   { --acento: #1565b0; --acento-marca: #1565b0; }
-.perfil .pf__bloque > .pf__h { color: var(--acento, inherit); padding-left: 12px; border-left: 4px solid var(--acento-marca, transparent); }
+   Un mismo significado para cada estado. ===== */
+/* 28-dic-2026 («La foto manda»): los títulos son iguales en las cinco vistas; el color queda para los estados */
+.perfil .pf__bloque > .pf__h { color: var(--p-noche); }
 /* tarea: entregada azul, revisada verde (siempre con su texto) */
-.pf__hecha[data-estado="entregada"] { color: #0f4f8c; }
+.pf__hecha[data-estado="entregada"] { color: #12568C; }
 .pf__hecha[data-estado="revisada"] { color: #1e6a23; }
 .pf-est[data-e="consolidacion"], .pf__vistos span.pf-est[data-e="consolidacion"] { background: #fdf3e1; border-color: #f0c98a; color: #92400e; }
 /* acción principal en azul, como en todo el sitio (la práctica conserva los suyos) */
-.perfil .pb--pri { background: #1565b0; border-color: #1565b0; color: #fff; }
-.perfil .pb--pri:hover { background: #0f4f8c; border-color: #0f4f8c; }
+.perfil .pb--pri { background: #1769AA; border-color: #1769AA; color: #fff; }
+.perfil .pb--pri:hover { background: #12568C; border-color: #12568C; }
 
 /* Segunda auditoría: dos acciones distintas en cada tarea con errores */
 .pf__tarea .pf__repasar + .pf__repasar { grid-column: 1; }
@@ -185,7 +181,7 @@
 
 /* Cuarta auditoría §9 y AUD4-08: título principal 28–36 px, títulos de sección 20–24 px, menos aire entre bloques */
 .perfil .pr-h1 { font-size: clamp(28px, 1vw + 20px, 36px); line-height: 1.1; }
-.perfil .pf__h { font-size: clamp(20px, .4vw + 17px, 24px); }
+.perfil .pf__h { font-size: clamp(21px, .5vw + 18px, 26px); }
 .perfil .pf__bloque { margin-top: 0; }
 .perfil.pr-col { gap: 20px; }
 @media (max-width: 559px) { .perfil .pr-h1 { font-size: 26px; } .perfil .pf__h { font-size: 19px; } }
@@ -218,15 +214,15 @@ html:not([data-fuente="arial"]) { scrollbar-gutter: stable; }
 /* ===== Inicio «Tu siguiente paso» (Arley, 25-dic-2026) ===== */
 .perfil .pb { font-family: var(--font-ui, Arial, Helvetica, sans-serif); }
 .perfil.pr-col[data-pf-vista="inicio"] { max-width: calc(1080px + 2 * var(--gut)); }
-.pf-paso { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); border: 1px solid var(--line); background: #fff; }
-.pf-paso--sin { grid-template-columns: minmax(0, 1fr); }
-.pf-paso__foto { position: relative; min-height: 320px; background: var(--p-claro-2, #EAF2FA); overflow: hidden; }
+.pf-paso { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px; background: #fff; }
+.pf-paso.pf-paso--sin { grid-template-columns: minmax(0, 1fr); }
+.pf-paso__foto { position: relative; min-height: 400px; border-radius: 14px; background: var(--p-claro-2, #EAF2FA); overflow: hidden; }
 .pf-paso__foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.pf-paso__tx { display: grid; gap: 14px; align-content: center; padding: 26px 30px; min-width: 0; }
+.pf-paso__tx { display: grid; gap: 14px; align-content: center; padding: 8px 0; min-width: 0; }
 .pf-paso__tx p { margin: 0; }
 .pf-paso__que { font-weight: 600; font-size: 15px; color: var(--p-gris, #526174); }
 .pf-paso__que[data-tipo="tarea"] { color: #92400e; }
-.perfil .pf-paso__t { margin: 0; font: 700 clamp(24px, 1vw + 18px, 30px)/1.2 var(--font-ui, Arial, sans-serif); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.perfil .pf-paso__t { margin: 0; font: 700 clamp(26px, 2.9vw, 40px)/1.1 var(--font-ui, Arial, sans-serif); letter-spacing: -.02em !important; overflow-wrap: anywhere; }
 .pf-paso__meta { font-size: 17px; line-height: 1.5; }
 .pf-paso__clase { display: grid; gap: 6px; font-size: 15px; }
 .pf-paso__fila { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
@@ -244,8 +240,9 @@ html:not([data-fuente="arial"]) { scrollbar-gutter: stable; }
 .pf-logros li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 20px; padding: 12px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 @media (max-width: 759px) {
   .pf-paso, .pf-dos { grid-template-columns: minmax(0, 1fr); }
-  .pf-paso__foto { min-height: 0; aspect-ratio: 2 / 1; }
-  .pf-paso__tx { padding: 18px; }
+  .pf-paso { gap: 18px; }
+  .pf-paso__foto { min-height: 0; aspect-ratio: 3 / 2; }
+  .pf-paso__tx { padding: 0; }
   .pf-logros li { grid-template-columns: minmax(0, 1fr); }
 }
 

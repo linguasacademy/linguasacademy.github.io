@@ -18,6 +18,7 @@
    - Botones 48 px de alto (44 px los pequeños); campos 48 px; foco azul de 3 px. */
 :root {
   --p-azul: #1769AA; --p-azul-dk: #12568C; --p-noche: #102A43; --p-amarillo: #FFD83D;
+  --p-lienzo: #fff; /* el fondo de las páginas: blanco (Arley, 28-dic-2026), sin azul debajo de la hoja */
   --p-claro: #F2F7FC; --p-claro-2: #EAF2FA; --p-gris: #526174; --p-linea: #DCE5EE; --p-borde: #B9C6D3; --p-verde: #23856D;
   --e-4: 4px; --e-8: 8px; --e-12: 12px; --e-16: 16px; --e-24: 24px; --e-32: 32px; --e-48: 48px;
   --r-campo: 8px; --r-tarjeta: 12px;
@@ -27,7 +28,7 @@
   /* alias heredados: el CSS anterior usa --lb-*; ahora apuntan a la misma paleta */
   --lb-azul: var(--p-azul); --lb-azul-dk: var(--p-azul-dk); --lb-azul-suave: #D6ECF8;
   --lb-amarillo: var(--p-amarillo); --lb-verde: #43a047; --lb-magenta: #c2185b;
-  --lb-tinta: var(--p-noche); --lb-gris: var(--p-gris); --lb-mesa: var(--p-claro); --lb-barra: var(--p-noche);
+  --lb-tinta: var(--p-noche); --lb-gris: var(--p-gris); --lb-mesa: var(--p-lienzo); --lb-barra: var(--p-noche);
   --lb-linea: var(--p-linea);
 
   /* tokens de site.css, con la paleta del libro */
@@ -74,7 +75,7 @@ button, input, select, textarea { font-family: var(--font-ui, Arial, Helvetica, 
 .label { font: 700 14px/1.3 var(--font-ui, Arial, Helvetica, sans-serif); text-transform: uppercase; letter-spacing: .04em; color: var(--lb-azul); }
 /* las frases «a mano» pasan a ser el rótulo azul de sección del libro */
 .mano:not(.pr-kicker):not(.pr-fila__nota) {
-  font-family: var(--font-ui, Arial, Helvetica, sans-serif) !important; font-weight: 700 !important; font-size: 16px !important; line-height: 1.2 !important;
+  font-family: var(--font-ui, Arial, Helvetica, sans-serif) !important; font-weight: 700 !important; font-size: 16px !important; line-height: 1.35 !important;
   text-transform: uppercase; letter-spacing: .06em; color: var(--lb-azul) !important; transform: none !important; rotate: none !important;
 }
 .lead, .hero__lead { color: #33363a; }
@@ -110,7 +111,7 @@ button, input, select, textarea { font-family: var(--font-ui, Arial, Helvetica, 
 @media (hover: hover) and (pointer: fine) { .nav .btn--primary:hover { background: #ffe36b; border-color: #ffe36b; color: #111; } }
 
 /* ---------- campos como en el tablero: fondo azul muy claro ---------- */
-.field input, .field select, .field textarea { border-radius: 6px; border: 1.5px solid #788994; background-color: #f5f9fc; font-family: var(--font-ui, Arial, Helvetica, sans-serif); }
+.field input, .field select, .field textarea { border-radius: 6px; border: 1.5px solid #788994; background-color: #fff; font-family: var(--font-ui, Arial, Helvetica, sans-serif); }
 .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--lb-azul); box-shadow: 0 0 0 3px rgba(21, 101, 176, .2); }
 .field label { font-weight: 700; }
 :focus-visible { outline-color: var(--lb-azul); }
@@ -195,11 +196,12 @@ main > section + section { border-top: 1px solid var(--lb-linea); }
 .nv:has(input:checked) { border-color: var(--lb-amarillo); background: var(--lb-amarillo); box-shadow: none; }
 .nv__pronto { text-transform: none !important; letter-spacing: 0 !important; font-weight: 400 !important; color: var(--lb-gris) !important; font-size: 14px !important; }
 .nivel__head { border-bottom: 0; padding-bottom: 0; align-items: center; }
-.nivel__head b { display: inline-grid; place-items: center; min-width: 56px; height: 56px; padding: 0 10px; border-radius: 50%; background: var(--lb-verde); color: #fff !important; font: 700 22px/1 var(--font-ui, Arial, Helvetica, sans-serif); letter-spacing: 0; }
-.nivel__head h2 { font-size: 26px !important; color: var(--lb-azul); text-transform: uppercase; letter-spacing: .02em !important; }
-.t { border: 0; border-top: 10px solid var(--lb-amarillo); border-bottom: 10px solid var(--lb-amarillo); border-radius: 0; box-shadow: 0 4px 18px rgba(0, 0, 0, .18); }
-.t__portada { border-bottom: 0; }
-.t__sello { border-radius: 6px; background: var(--lb-amarillo); color: #111; font: 700 16px/1 var(--font-ui, Arial, Helvetica, sans-serif); box-shadow: none; }
+.nivel__head b { display: inline-grid; place-items: center; min-width: 56px; height: 48px; padding: 0 12px; border-radius: 8px; background: var(--lb-amarillo); color: #102A43 !important; font: 700 24px/1 var(--font-ui, Arial, Helvetica, sans-serif); letter-spacing: 0; }
+.nivel__head h2 { font-size: clamp(24px, 2.3vw, 32px) !important; color: #102A43; letter-spacing: -.015em !important; }
+/* «La foto manda» (28-dic-2026): la tarjeta es la foto y su texto, sin marco; el nivel, siempre en etiqueta amarilla */
+.t { border: 0; border-radius: 14px; box-shadow: none; background: none; overflow: visible; }
+.t__portada { border-bottom: 0; aspect-ratio: 4 / 3.4; border-radius: 14px; }
+.t__sello { border-radius: 8px; background: var(--lb-amarillo); color: #102A43; font: 700 16px/1 var(--font-ui, Arial, Helvetica, sans-serif); box-shadow: none; }
 .t h3 { font: 700 22px/1.2 var(--font-ui, Arial, Helvetica, sans-serif) !important; }
 .t__respaldo { font-family: var(--font-ui, Arial, Helvetica, sans-serif); font-weight: 700; }
 .t__nota { font-size: 16px !important; line-height: 1.45 !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 400 !important; color: var(--lb-gris) !important; }
@@ -207,10 +209,11 @@ main > section + section { border-top: 1px solid var(--lb-linea); }
 .t__accion--abrir { background: var(--lb-azul); border-color: var(--lb-azul); }
 .tag--prueba { background: #fff4c2; color: #5c4a00; }
 @media (hover: hover) and (pointer: fine) {
-  .t:hover { border-color: var(--lb-amarillo); border-top-color: var(--lb-amarillo); box-shadow: 0 10px 26px rgba(0, 0, 0, .25); }
+  .t:hover { transform: none; box-shadow: none; }
+  .t:hover h3 { color: var(--p-azul); }
   .t:hover .t__accion--abrir { background: var(--lb-azul-dk); border-color: var(--lb-azul-dk); }
 }
-.pronto { border-radius: 0; border: 0; border-top: 6px solid var(--lb-amarillo); background: var(--lb-azul-suave); }
+.pronto { border-radius: 14px; border: 1px solid var(--p-linea); background: #fff; }
 
 /* ===================== espacio del profe (panel.html) ===================== */
 .panel { background: #fff; }
@@ -225,10 +228,10 @@ main > section + section { border-top: 1px solid var(--lb-linea); }
 /* ===================== suscripcion.html ===================== */
 .sus h1 { font: 700 clamp(30px, 1.4vw + 18px, 40px)/1.1 var(--font-ui, Arial, Helvetica, sans-serif) !important; }
 .incluye h2, .plan__et { font: 700 14px/1.3 var(--font-ui, Arial, Helvetica, sans-serif) !important; color: var(--lb-azul) !important; }
-.item { border: 0 !important; border-radius: 0 !important; background: var(--lb-azul-suave) !important; }
-.item__ico { border-radius: 50%; background: var(--lb-verde) !important; color: #fff !important; }
+.item { border: 1px solid var(--p-linea) !important; border-radius: 14px !important; background: #fff !important; }
+.item__ico { border-radius: 8px; background: var(--lb-amarillo) !important; color: #102A43 !important; }
 .item h3 { font: 700 20px/1.2 var(--font-ui, Arial, Helvetica, sans-serif) !important; }
-.plan { border: 0 !important; border-top: 10px solid var(--lb-amarillo) !important; border-bottom: 10px solid var(--lb-amarillo) !important; border-radius: 0 !important; box-shadow: 0 4px 18px rgba(0, 0, 0, .18) !important; }
+.plan { border: 1px solid var(--p-linea) !important; border-radius: 14px !important; box-shadow: var(--sombra-2) !important; }
 .plan__precio, .plan__sin { font-family: var(--font-ui, Arial, Helvetica, sans-serif) !important; font-weight: 700; }
 .dudas h2 { font: 700 26px/1.2 var(--font-ui, Arial, Helvetica, sans-serif) !important; }
 
@@ -275,19 +278,19 @@ html:not([data-sesion]) [data-solo-con-sesion] { display: none !important; }
 .panel .esp__h { font-family: var(--font-ui, Arial, Helvetica, sans-serif); font-weight: 700; letter-spacing: -.01em; }
 .panel .al__card, .panel .fs, .panel .grupo, .panel .gf { border-radius: 0 !important; box-shadow: none !important; border: 1px solid var(--lb-linea); }
 .panel .tb, .panel .tk, .panel .vacio, .panel .hist li { border-radius: 0 !important; box-shadow: none !important; }
-.panel .tk { background: #f5f9fc; }
+.panel .tk { background: #fff; }
 .panel .fs__h { color: var(--lb-tinta); font: 600 18px/1.35 var(--font-ui, Arial, Helvetica, sans-serif); text-transform: none; letter-spacing: 0; }
 .panel .fs__h .ico { color: var(--lb-azul); }
 /* cabecera de la ficha: como el encabezado de una página del libro, sin caja */
 .panel .fi__cab { background: none; border: 0; border-bottom: 2px solid var(--lb-tinta); border-radius: 0; box-shadow: none; padding: 0 0 18px; }
 .panel .fi__cab .esp__h { font-size: clamp(26px, .8vw + 18px, 32px); }
 /* números en recuadros azul claro, como en el perfil del estudiante */
-.panel .stat { background: var(--lb-azul-suave); border: 0; border-radius: 0; box-shadow: none; }
+.panel .stat { background: #fff; border: 1px solid var(--p-linea); border-radius: 14px; box-shadow: none; }
 .panel .stat b { font: 700 clamp(26px, 1vw + 20px, 34px)/1 var(--font-ui, Arial, Helvetica, sans-serif); }
 .panel .stat span { color: var(--lb-tinta); font-size: 14px; }
 .panel .stat--ir:hover { background: #c4e1f4; }
 .panel .avatar { background: var(--lb-amarillo); color: var(--lb-tinta); font-family: var(--font-ui, Arial, Helvetica, sans-serif); font-weight: 700; }
-.panel .al-nuevo { border-radius: 6px; border: 1.5px solid #788994; box-shadow: none; background: #f5f9fc; }
+.panel .al-nuevo { border-radius: 6px; border: 1.5px solid #788994; box-shadow: none; background: #fff; }
 .panel .seg { background: var(--lb-azul-suave); box-shadow: none; }
 .panel .seg__op[aria-checked="true"] { background: var(--lb-amarillo); color: var(--lb-tinta); box-shadow: none; }
 .panel .chip { font-family: var(--font-ui, Arial, Helvetica, sans-serif); }
@@ -420,7 +423,7 @@ body:not(.pr-libro) > main { min-height: calc(100svh - var(--barra) - 32px); }
    no cargan este archivo y no cambian.
    ===================================================================== */
 :root { --night: var(--p-noche); }
-html, body, body.pr-libro { background: var(--p-claro); }
+html, body, body.pr-libro { background: var(--p-lienzo); }
 body:not(.pr-libro):not(.portada) { padding-top: var(--barra); padding-bottom: 0; }
 body:not(.pr-libro):not(.portada) > main { width: 100%; max-width: none; margin: 0; border-top: 0; border-bottom: 0; box-shadow: none; background: #fff; min-height: calc(100vh - var(--barra) - 120px); }
 /* barra */
@@ -442,17 +445,17 @@ body:not(.pr-libro):not(.portada) > main { width: 100%; max-width: none; margin:
 .btn--primary, .btn--primary.btn--sm { background: var(--p-azul); border-color: var(--p-azul); }
 @media (hover: hover) and (pointer: fine) { .btn--primary:hover { background: var(--p-azul-dk); border-color: var(--p-azul-dk); } }
 /* pie claro, a lo ancho */
-.pie, .footer, body.portada > .pie { background: var(--p-claro); color: var(--p-gris); border-top: 1px solid var(--p-linea); width: 100%; max-width: none; margin: 0; }
+.pie, .footer, body.portada > .pie { background: var(--p-lienzo); color: var(--p-gris); border-top: 1px solid var(--p-linea); width: 100%; max-width: none; margin: 0; }
 .pie span, .pie .muted, .footer .muted, .pie__correo { color: var(--p-gris) !important; }
 .pie a, .footer a, .pie__correo a { color: var(--p-azul) !important; }
 .pie img { background: none; }
 .footer :focus-visible, .pie :focus-visible { outline-color: var(--p-azul); }
 /* avisos flotantes: azul noche, no negro */
 .aviso { background: var(--p-noche); color: #fff; }
-/* práctica estilo libro: la hoja blanca sobre fondo claro, sin la sombra oscura */
-body.pr-libro .pr-practica { box-shadow: 0 10px 30px -18px rgba(16, 42, 67, .35) !important; }
-/* B · Hoja de libro: lienzo azul muy claro, hoja blanca con línea amarilla arriba */
-body:not(.pr-libro):not(.portada) { background: var(--p-claro); padding-top: calc(var(--barra) + var(--e-24)); }
-body:not(.pr-libro):not(.portada) > main { width: calc(100% - var(--e-48)); max-width: 1240px; margin: 0 auto var(--e-32); background: #fff; border-top: 6px solid var(--p-amarillo); border-radius: 0 0 14px 14px; box-shadow: var(--sombra-2); }
-main .filtros { background: var(--p-claro) !important; border: 1px solid var(--p-linea); border-radius: var(--r-tarjeta); }
+/* práctica estilo libro: hoja blanca sobre blanco, sin sombra */
+body.pr-libro .pr-practica { box-shadow: none !important; }
+/* B · Hoja de libro: todo blanco, con la línea amarilla arriba */
+body:not(.pr-libro):not(.portada) { background: var(--p-lienzo); padding-top: calc(var(--barra) + var(--e-24)); }
+body:not(.pr-libro):not(.portada) > main { width: calc(100% - var(--e-48)); max-width: 1240px; margin: 0 auto var(--e-32); background: #fff; border-top: 6px solid var(--p-amarillo); border-radius: 0; box-shadow: none; }
+main .filtros { background: #fff !important; border: 1px solid var(--p-linea); border-radius: var(--r-tarjeta); }
 @media (max-width: 639px) { body:not(.pr-libro):not(.portada) { padding-top: var(--barra); } body:not(.pr-libro):not(.portada) > main { width: 100%; margin: 0; border-radius: 0; box-shadow: none; } }

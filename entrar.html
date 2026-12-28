@@ -10,7 +10,7 @@
 <meta name="robots" content="noindex">
 <title data-i18n="entrar.meta.titulo">Entrar · Lingua's Academy</title>
 <meta name="description" content="Entrada al catálogo de tableros de Lingua's Academy." data-i18n-content="entrar.meta.descripcion">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/logo/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
@@ -53,6 +53,15 @@
 html:not(.js) [data-modo="entrar"] { display: grid; }
 html:not(.js) [data-espera] { display: none !important; }
 @media (max-width: 1023px) { .login__panel { grid-column: 1 / span 8; } .pila { display: none; } }
+/* «La foto manda» (28-dic-2026): media pantalla para entrar y media para la foto, a sangre */
+@media (min-width: 1024px) {
+  body:not(.pr-libro):not(.portada):has(.login) { padding-top: var(--barra); }
+  body:not(.pr-libro):not(.portada) > main.login { width: 100%; max-width: none; margin: 0; padding: 0; min-height: calc(100svh - var(--barra)); border-radius: 0; box-shadow: none; display: flex; align-items: stretch; }
+  .login .wrap { width: 100%; max-width: none; margin: 0; padding: 0; align-items: stretch; }
+  .login__panel { align-self: center; padding: 48px 0 48px max(var(--gut), calc((100vw - 1240px) / 2 + var(--gut))); }
+  .login__panel h1 { font-size: clamp(44px, 4.4vw, 64px); line-height: 1.02 !important; letter-spacing: -.03em !important; }
+  .pila { aspect-ratio: auto; max-height: none; height: auto; }
+}
 @media (max-width: 639px) { .login { padding-top: calc(var(--nav) + 32px); align-items: start; } .login__panel { grid-column: 1 / -1; } }
 </style>
 <link rel="stylesheet" href="assets/libro-sitio.css?v=2026122210">
