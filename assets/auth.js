@@ -57,10 +57,13 @@
   const conAcceso = p => !!p && (p.estado === 'aprobado' || p.admin === true);
   const marcarSesion = on => document.documentElement.toggleAttribute('data-sesion', on);
   function guardado(uid) { try { const c = JSON.parse(localStorage.getItem(CK) || 'null'); return c && c.uid === uid ? c : null; } catch (e) { return null; } }
+  let saliendo = false;
   async function perfilRed(u) {
     const F = await app();
     const [p, adm] = await Promise.all([leer2(F.db.ref('profes/' + u.uid)), leer2(F.db.ref('admins/' + u.uid)).then(v => v === true)]);
     const r = Object.assign({ uid: u.uid, correo: u.email, estado: 'sin-solicitud', nombre: '', nombreGoogle: u.displayName || '' }, p || {}, { admin: adm });
+    /* Si la sesión se cerró mientras llegaba la respuesta, no se vuelve a guardar nada de esa persona en este navegador */
+    if (saliendo || !F.auth.currentUser || F.auth.currentUser.uid !== u.uid) return r;
     try { localStorage.setItem(CK, JSON.stringify(r)); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
     marcarSesion(true);
     return r;
@@ -200,10 +203,11 @@
     borrar.forEach(k => st.removeItem(k));
   }
   async function salir() {
+    saliendo = true;
     try { limpiarPersonales(localStorage, PERSONALES_LOCAL); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
     marcarSesion(false);
     try { limpiarPersonales(sessionStorage, PERSONALES_SESION); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
-    const F = await app(); await F.auth.signOut();
+    try { const F = await app(); await F.auth.signOut(); } finally { saliendo = false; }
   }
 
   async function restablecer(correo) { const F = await app(); await F.auth.sendPasswordResetEmail(correo.trim()); }
