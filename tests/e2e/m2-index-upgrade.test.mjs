@@ -11,7 +11,7 @@ const REPO = path.resolve(import.meta.dirname, '..', '..');
 
 function extractInlineScript(relPath) {
   const html = fs.readFileSync(path.join(REPO, relPath), 'utf8');
-  const matches = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+  const matches = [...html.matchAll(/<script(?![^>]*\b(?:src=|type="application))[^>]*>([\s\S]*?)<\/script>/gi)];
   const script = matches.map(m => m[1]).join(';\n'); // «;» evita que dos scripts se peguen (ASI)
   return { html, script };
 }
@@ -190,7 +190,7 @@ test('M2: Interactive & Auth behavior in index.html (menu, video toggle, [data-v
   for (const a of shortLinks) assert.ok(a.hasAttribute('data-solo-sin-sesion'));
   assert.ok(env.document.documentElement.hasAttribute('data-sesion'), 'session is marked on <html>');
   const cierre = env.document.querySelector('[data-cuenta-cierre]');
-  assert.equal(cierre.getAttribute('href'), 'tableros.html');
+  assert.equal(cierre.getAttribute('href'), '/tableros.html');
   assert.match(cierre.textContent, /Ir a mis tableros/);
 
   // 3. [data-video-btn] toggles play/pause and aria-label

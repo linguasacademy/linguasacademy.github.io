@@ -7,6 +7,7 @@ Tableros de clase para profesores de idiomas, organizados por idioma y nivel (A1
 | Archivo | Qué es | Quién la ve |
 |---|---|---|
 | `index.html` | Portada pública | Cualquiera |
+| `en/index.html`, `pt/index.html` | La portada en inglés y portugués; las escribe `node herramientas/portada_idiomas.mjs` desde `index.html` y `assets/i18n.js` (no se editan a mano) | Cualquiera |
 | `entrar.html` | Entrar con Google o con correo, cambiar la contraseña, completar la solicitud y ver su estado | Cualquiera |
 | `tableros.html` | Catálogo por idioma (español, inglés, portugués), nivel y filtros; sin sesión, «Probar este tablero» (un tablero gratis) | Cualquiera; completo para profesores |
 | `panel.html` | Espacio del profe: Estudiantes (enlace de invitación, lista, ficha con avance y notas privadas), Agenda (clases y grupos) y Tareas | Profesores |

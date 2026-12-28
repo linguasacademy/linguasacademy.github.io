@@ -1,5 +1,7 @@
 /* i18n.js · Lingua's Academy: la web pública en español, inglés o portugués de Brasil.
    Idioma: ?lang=es|en|pt, si no el guardado (localStorage «la-lang»), si no el del navegador (pt* → pt, en* → en, resto → es).
+   La portada es la excepción: cada idioma tiene su dirección (/, /en/ y /pt/) para que los buscadores muestren las tres.
+   Ahí manda la dirección (<html data-portada="es|en|pt">); /en/ y /pt/ las escribe herramientas/portada_idiomas.mjs.
    Textos: data-i18n (texto), data-i18n-html, data-i18n-alt, data-i18n-aria, data-i18n-placeholder, data-i18n-content
    y data-i18n-txt-<nombre> (pone data-txt-<nombre>, que lee el JS de la página).
    Al cambiar de idioma se avisa con el evento «la:idioma» en document.
@@ -18,7 +20,7 @@ addEventListener('unhandledrejection', e => {
   'use strict';
   const D = {
   es: {
-    "p.meta.titulo": "Lingua's Academy · Menos tiempo preparando, más tiempo enseñando",
+    "p.meta.titulo": "Tableros para profesores de español | Lingua's Academy",
     "p.hero.lead": "Cada tablero es una clase completa que tú conduces: foto, gramática, lectura, conversación, juego y misión. Tu estudiante entra con un enlace y trabaja contigo en la misma página.",
     "p.hero.rotulo": "Tableros interactivos para profes de español",
     "p.hero.nota": "Se abre sin registro.",
@@ -112,9 +114,9 @@ addEventListener('unhandledrejection', e => {
     "p.como.rotulo": "Cómo funciona",
     "p.faq.rotulo": "Preguntas frecuentes",
     "meta.titulo": "Lingua's Academy · La clase de mañana ya está lista",
-    "meta.descripcion": "Tableros interactivos para profes de idiomas: abres uno, compartes un enlace y empieza la clase, con actividades, juego y tarea.",
+    "meta.descripcion": "Tableros interactivos para profes de español, de A1 a C2: foto, gramática, lectura, juego y tarea. Compartes un enlace y das la clase. Prueba uno gratis.",
     "meta.og_locale": "es_LA",
-    "meta.og_descripcion": "Tableros interactivos para profes de idiomas, organizados por habilidad: actividades, juego y tarea, para proyectar o abrir en sala en vivo.",
+    "meta.og_descripcion": "Tableros interactivos para profes de español, de A1 a C2: foto, gramática, lectura, juego y tarea. Compartes un enlace y das la clase. Prueba uno gratis.",
     "nav.saltar": "Saltar al contenido",
     "nav.inicio_aria": "Lingua's Academy, inicio",
     "nav.principal_aria": "Principal",
@@ -1150,7 +1152,7 @@ addEventListener('unhandledrejection', e => {
     "panel.noDisponible": "Tablero que ya no está en el catálogo",
   },
   en: {
-    "p.meta.titulo": "Lingua's Academy · Less time preparing, more time teaching",
+    "p.meta.titulo": "Interactive Spanish lessons for teachers | Lingua's Academy",
     "p.hero.lead": "Each board is a complete class that you lead: photo, grammar, reading, conversation, game and mission. Your student joins with a link and works with you on the same page.",
     "p.hero.rotulo": "Interactive boards for Spanish teachers",
     "p.hero.nota": "Opens without signing up.",
@@ -1244,9 +1246,9 @@ addEventListener('unhandledrejection', e => {
     "p.como.rotulo": "How it works",
     "p.faq.rotulo": "Frequently asked questions",
     "meta.titulo": "Lingua's Academy · Tomorrow's lesson is ready to go",
-    "meta.descripcion": "Interactive lesson boards for language teachers: open one, share a link and your lesson starts, with activities, a game and homework.",
+    "meta.descripcion": "Interactive lesson boards for Spanish teachers, A1 to C2: photo, grammar, reading, a game and homework. Share a link and teach. Try one for free.",
     "meta.og_locale": "en_US",
-    "meta.og_descripcion": "Interactive lesson boards for language teachers, organized by skill: activities, a game and homework, ready to screen-share or open in a live room.",
+    "meta.og_descripcion": "Interactive lesson boards for Spanish teachers, A1 to C2: photo, grammar, reading, a game and homework. Share a link and teach. Try one for free.",
     "nav.saltar": "Skip to content",
     "nav.inicio_aria": "Lingua's Academy, home",
     "nav.principal_aria": "Main",
@@ -2282,7 +2284,7 @@ addEventListener('unhandledrejection', e => {
     "panel.noDisponible": "Board no longer in the catalog",
   },
   pt: {
-    "p.meta.titulo": "Lingua's Academy · Menos tempo preparando, mais tempo ensinando",
+    "p.meta.titulo": "Quadros para professores de espanhol | Lingua's Academy",
     "p.hero.lead": "Cada quadro é uma aula completa que você conduz: foto, gramática, leitura, conversa, jogo e missão. Seu aluno entra com um link e trabalha com você na mesma página.",
     "p.hero.rotulo": "Quadros interativos para professores de espanhol",
     "p.hero.nota": "Abre sem cadastro.",
@@ -2376,9 +2378,9 @@ addEventListener('unhandledrejection', e => {
     "p.como.rotulo": "Como funciona",
     "p.faq.rotulo": "Perguntas frequentes",
     "meta.titulo": "Lingua's Academy · A aula de amanhã já está pronta",
-    "meta.descripcion": "Quadros interativos para professores de idiomas: você abre um, compartilha um link e a aula começa, com atividades, jogo e tarefa.",
+    "meta.descripcion": "Quadros interativos para professores de espanhol, do A1 ao C2: foto, gramática, leitura, jogo e tarefa. Compartilhe um link e dê a aula. Teste um grátis.",
     "meta.og_locale": "pt_BR",
-    "meta.og_descripcion": "Quadros interativos para professores de idiomas, organizados por habilidade: atividades, jogo e tarefa, para projetar ou abrir em sala ao vivo.",
+    "meta.og_descripcion": "Quadros interativos para professores de espanhol, do A1 ao C2: foto, gramática, leitura, jogo e tarefa. Compartilhe um link e dê a aula. Teste um grátis.",
     "nav.saltar": "Pular para o conteúdo",
     "nav.inicio_aria": "Lingua's Academy, início",
     "nav.principal_aria": "Principal",
@@ -3428,11 +3430,21 @@ addEventListener('unhandledrejection', e => {
   };
   let porUrl = null;
   try { porUrl = norm(new URLSearchParams(location.search).get('lang')); } catch (e) { /* el navegador no lo admite: no es imprescindible */ }
-  let lang = porUrl || norm(leer()) || delNavegador();
-  let explicito = !!porUrl; // el idioma vino de la URL o del selector: los enlaces lo llevan siempre
-  if (porUrl) guardar(porUrl);
-
   const raiz = document.documentElement;
+  const marcas = raiz.dataset || {};
+  const portada = norm(marcas.portada); // idioma propio de la página, solo en la portada
+  const DIR_PORTADA = { es: '/', en: '/en/', pt: '/pt/' };
+  let lang = portada || porUrl || norm(leer()) || delNavegador();
+  /* El idioma vino de la URL o del selector (o la portada no está en el del navegador): los enlaces lo llevan siempre */
+  let explicito = !!porUrl || (!!portada && portada !== delNavegador());
+  if (porUrl) guardar(porUrl);
+  /* Quien pide otro idioma (?lang=) o ya lo eligió antes pasa de «/» a su portada. El idioma del navegador no redirige:
+     así los buscadores siempre leen «/» en español. data-sale: hay sesión y la página ya va al panel o al perfil. */
+  if (portada && !('sale' in marcas)) {
+    const quiere = porUrl || (portada === 'es' ? norm(leer()) : null);
+    if (quiere && quiere !== portada) location.replace(DIR_PORTADA[quiere] + location.hash);
+  }
+
   raiz.lang = HTML_LANG[lang];
   /* Mientras se ponen los textos, solo el texto traducible espera (site.css); nunca más de 150 ms */
   if (lang !== 'es') {
@@ -3444,11 +3456,13 @@ addEventListener('unhandledrejection', e => {
 
   /* Enlaces internos con ?lang= (inicio, entrar, tableros, muestra, suscripción, admin, 404, estudiantes, panel) */
   const PAGINAS = /^(?:\.\/|\/)?(?:(?:index|entrar|tableros|muestra|suscripcion|privacidad|admin|404|estudiantes|panel)\.html)?$/;
+  const PORTADAS = /^(?:\.\/|\/|(?:\.\/|\/)?index\.html|\/(?:en|pt)\/)$/;
   function enlace(href) {
     if (!href || /^(#|[a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) return href;
     if (lang === 'es' && !explicito) return href;
     const h = href.indexOf('#'), hash = h >= 0 ? href.slice(h) : '', resto = h >= 0 ? href.slice(0, h) : href;
     const q = resto.indexOf('?'), ruta = q >= 0 ? resto.slice(0, q) : resto;
+    if (PORTADAS.test(ruta) && (lang !== 'es' || portada || ruta === '/en/' || ruta === '/pt/')) return DIR_PORTADA[lang] + (q >= 0 ? resto.slice(q) : '') + hash;
     if (!PAGINAS.test(ruta)) return href;
     const p = new URLSearchParams(q >= 0 ? resto.slice(q + 1) : '');
     p.set('lang', lang);
@@ -3505,6 +3519,7 @@ addEventListener('unhandledrejection', e => {
   function poner(l) {
     l = norm(l); if (!l) return;
     explicito = true; guardar(l);
+    if (portada) { if (l !== portada) location.assign(DIR_PORTADA[l] + location.hash); return; }
     const cambia = l !== lang;
     lang = l; raiz.lang = HTML_LANG[l];
     aplicar();

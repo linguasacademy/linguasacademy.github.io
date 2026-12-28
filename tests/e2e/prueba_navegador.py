@@ -144,7 +144,7 @@ def main():
             expect(niveles.first).to_be_attached()
             for i in range(niveles.count()):
                 href = niveles.nth(i).get_attribute("href") or ""
-                assert re.fullmatch(r"tableros\.html\?nivel=[ABC][12](&lang=\w+)?", href), href
+                assert re.fullmatch(r"/tableros\.html\?nivel=[ABC][12](&lang=\w+)?", href), href
             tn.sin_desborde(page, "portada 390")
             ctx.close()
             browser.close()

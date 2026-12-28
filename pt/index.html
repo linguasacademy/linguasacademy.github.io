@@ -1,0 +1,506 @@
+<!doctype html>
+<!-- La escribe herramientas/portada_idiomas.mjs desde index.html: no la edites a mano -->
+<html lang="pt-BR" data-portada="pt">
+<head>
+<meta charset="utf-8">
+<meta name="google-site-verification" content="VzM1T6LrRsMMRICHce7AuIflXr4_vywhsIDhrazkZRs" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* Con sesión abierta no se ve la portada (Arley 19-dic-2026): el profe va directo a Inicio de su panel (Arley 20-dic) y el estudiante a su perfil */
+(() => { try {
+  const ir = u => { document.documentElement.dataset.sale = ''; location.replace(u); };
+  const p = JSON.parse(localStorage.getItem('la-perfil') || 'null');
+  if (p && (p.estado === 'aprobado' || p.admin === true)) ir('/panel.html' + location.search + '#inicio');
+  else if (localStorage.getItem('la-estudiante')) ir('/estudiantes.html?perfil=1');
+} catch (e) {} })();</script>
+<script>document.documentElement.classList.add('js');</script>
+<script src="/assets/i18n.js?v=2026122240"></script>
+<title data-i18n="p.meta.titulo">Quadros para professores de espanhol | Lingua's Academy</title>
+<meta name="description" content="Quadros interativos para professores de espanhol, do A1 ao C2: foto, gramática, leitura, jogo e tarefa. Compartilhe um link e dê a aula. Teste um grátis." data-i18n-content="meta.descripcion">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR" data-i18n-content="meta.og_locale">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="es_LA">
+<meta property="og:title" content="Quadros para professores de espanhol | Lingua's Academy" data-i18n-content="p.meta.titulo">
+<meta property="og:description" content="Quadros interativos para professores de espanhol, do A1 ao C2: foto, gramática, leitura, jogo e tarefa. Compartilhe um link e dê a aula. Teste um grátis." data-i18n-content="meta.og_descripcion">
+<meta property="og:image" content="https://linguasacademy.github.io/assets/img/portada/compartir-1200x630.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A tela do professor com o quadro En el café, a sala aberta e o botão para copiar o link do aluno" data-i18n-content="p.hero.alt">
+<meta property="og:site_name" content="Lingua's Academy">
+<meta property="og:url" content="https://linguasacademy.github.io/pt/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://linguasacademy.github.io/pt/">
+<link rel="alternate" hreflang="es" href="https://linguasacademy.github.io/">
+<link rel="alternate" hreflang="en" href="https://linguasacademy.github.io/en/">
+<link rel="alternate" hreflang="pt-BR" href="https://linguasacademy.github.io/pt/">
+<link rel="alternate" hreflang="x-default" href="https://linguasacademy.github.io/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","@id":"https://linguasacademy.github.io/#academia","name":"Lingua's Academy","url":"https://linguasacademy.github.io/","logo":"https://linguasacademy.github.io/assets/logo/icono-512.png"},
+{"@type":"WebSite","@id":"https://linguasacademy.github.io/#sitio","name":"Lingua's Academy","url":"https://linguasacademy.github.io/","inLanguage":["es","en","pt-BR"],"publisher":{"@id":"https://linguasacademy.github.io/#academia"}}
+]}
+</script>
+<link rel="icon" href="/assets/logo/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/logo/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/logo/apple-touch-icon.png">
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="stylesheet" href="/assets/site.css?v=2026122170">
+<link rel="stylesheet" href="/assets/libro-sitio.css?v=2026122210">
+<link rel="preload" href="/assets/fuentes/inter-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/tipografia.css?v=2026122090">
+<style>
+/* ============================================================================
+   Portada nueva (Arley, 21-dic-2026): dirección «editorial educativa + plataforma».
+   Solo esta página. 25-dic-2026: cada sección responde una pregunta de quien llega: qué es
+   (la clase en dos pantallas), qué trae un tablero, cómo se usa, si hay para su nivel,
+   dudas y cómo empezar. Las capturas son del diseño vigente.
+   Sin escritura progresiva, sin piezas inclinadas, sin seguir al mouse y sin
+   secciones que inmovilizan el scroll.
+   ============================================================================ */
+body.portada {
+  --p-azul: #1769AA; --p-azul-dk: #12568C; --p-noche: #102A43; --p-amarillo: #FFD83D;
+  --p-claro: #F2F7FC; --p-gris: #526174; --p-verde: #23856D; --p-linea: #DCE5EE;
+  --nav: 68px; --barra: 68px;
+  background: #fff; color: var(--p-noche); padding: var(--barra) 0 0 !important;
+  font: 400 17px/1.6 var(--font-ui, Arial, Helvetica, sans-serif);
+}
+html:has(body.portada) { background: #fff; }
+body.portada > main { width: 100%; max-width: none; margin: 0; border: 0; box-shadow: none; background: #fff; }
+.portada .wrap { max-width: 1240px; }
+.portada h1, .portada h2, .portada h3 { color: var(--p-noche); }
+.portada h1 em, .portada h2 em { color: var(--p-azul); font-style: normal; }
+
+/* ---------- barra blanca ---------- */
+.portada .nav { background: #fff !important; border-bottom: 1px solid var(--p-linea); height: var(--barra); }
+.portada .brand { color: var(--p-noche); }
+.portada .brand img { background: none; }
+.portada .nav .wrap { gap: 20px; }
+.portada .nav__links { display: flex; gap: 4px; align-items: center; }
+.portada .nav__links a { color: var(--p-noche) !important; font-weight: 600; font-size: 16px; min-height: 44px; padding: 0 9px; white-space: nowrap; display: inline-flex; align-items: center; border-radius: 8px; background: none !important; }
+.portada .nav__links a::after { display: none; }
+@media (hover: hover) and (pointer: fine) { .portada .nav__links a:hover { color: var(--p-azul) !important; background: var(--p-claro) !important; } }
+.portada .nav__actions { margin-left: auto; gap: 12px; }
+.portada .idioma-sel button { color: var(--p-noche); border-color: #B9C6D3; }
+.portada .idioma-sel button[aria-pressed="true"] { background: var(--p-amarillo); border-color: var(--p-amarillo); color: #111; }
+@media (hover: hover) and (pointer: fine) { .portada .idioma-sel button:hover { background: var(--p-claro); color: var(--p-noche); } .portada .idioma-sel button[aria-pressed="true"]:hover { background: var(--p-amarillo); } }
+.portada .nav__entrar { color: #fff !important; background: var(--p-azul); border-radius: 999px; padding: 0 18px; text-decoration: none; font-weight: 600; font-size: 16px; }
+@media (hover: hover) and (pointer: fine) { .portada .nav__entrar:hover { background: var(--p-azul-dk); } }
+.portada .menu-btn { color: var(--p-noche); border-color: #B9C6D3; }
+@media (max-width: 1199px) {
+  .portada .nav__links, .portada .nav__idioma { display: none; }
+}
+@media (max-width: 639px) {
+  body.portada { --barra: 60px; --nav: 60px; }
+  html:not([data-sesion]) .portada .nav__entrar { display: inline-flex !important; } .portada .nav__entrar { min-height: 40px; padding: 0 14px; font-size: 15px; }
+  .portada .brand span { display: none; }
+  .portada .nav .wrap { gap: 10px; }
+  .portada .nav__actions { gap: 8px; }
+}
+
+
+/* el pie va a lo ancho, sin la mesa oscura alrededor */
+body.portada > .pie { width: 100%; max-width: none; margin: 0; }
+/* ---------- comunes ---------- */
+.portada .sec { padding: clamp(56px, 7vw, 96px) 0; }
+.portada .sec--claro { background: var(--p-claro); }
+.portada .rotulo { margin: 0 0 12px; font: 700 14px/1.3 var(--font-ui, Arial, sans-serif); letter-spacing: .08em; text-transform: uppercase; color: var(--p-azul); }
+.portada .t2 { font-size: clamp(26px, 3.2vw, 42px) !important; line-height: 1.15 !important; margin: 0; max-width: 22em; }
+.portada .sec__cab { margin-bottom: clamp(28px, 3.5vw, 44px); }
+.portada .btn { min-height: 48px; padding: 0 24px; border-radius: 999px; font-size: 16px !important; }
+.portada .btn--primary { background: var(--p-azul); border-color: var(--p-azul); color: #fff; }
+@media (hover: hover) and (pointer: fine) { .portada .btn--primary:hover { background: var(--p-azul-dk); border-color: var(--p-azul-dk); } }
+.portada .enlace-flecha { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; color: var(--p-azul); text-decoration: none; }
+.portada .enlace-flecha:hover { text-decoration: underline; text-underline-offset: 4px; }
+.portada .enlace-flecha svg { width: 18px; height: 18px; flex: none; }
+
+/* ---------- presentación ---------- */
+.portada .hero { padding: clamp(36px, 5vw, 72px) 0 clamp(56px, 6vw, 96px) !important; background: linear-gradient(180deg, #fff 0%, #fff 55%, var(--p-claro) 100%); }
+.portada .hero .wrap { padding: 0 var(--gut); display: grid; grid-template-columns: 45fr 55fr; gap: clamp(32px, 4vw, 64px); align-items: center; }
+.portada .hero__text { padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; min-width: 0; }
+.portada .hero__para { margin: 0; }
+.portada main #h1 { font-size: clamp(34px, 4.3vw, 60px) !important; line-height: 1.06 !important; margin: 0; }
+.portada main #h1 em { display: block; background: none; padding: 0; box-shadow: none; -webkit-box-decoration-break: initial; box-decoration-break: initial; }
+.portada main #h1 em::after { content: ""; display: block; width: 64px; height: 6px; margin-top: 16px; background: var(--p-amarillo); border-radius: 3px; }
+.portada .hero__lead { margin: 0; color: var(--p-gris); font-size: clamp(17px, 1.4vw, 19px); max-width: 30em; }
+.portada .puertas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 6px; }
+.portada .hero__nota { margin: 0; color: var(--p-gris); font-size: 15px; }
+.portada .hero__est { margin: 0; font-size: 16px; color: var(--p-noche); }
+.portada .hero__est a { color: var(--p-azul); font-weight: 600; text-underline-offset: 3px; display: inline-block; min-height: 24px; }
+.portada .vista { margin: 0; min-width: 0; position: relative; }
+.portada .vista__marco { border-radius: 14px; overflow: hidden; background: #fff; border: 1px solid var(--p-linea); box-shadow: 0 30px 60px -30px rgba(16, 42, 67, .45), 0 2px 6px rgba(16, 42, 67, .08); }
+.portada .vista__barra { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; background: #F5F8FB; border-bottom: 1px solid var(--p-linea); }
+.portada .vista__barra i { width: 10px; height: 10px; border-radius: 50%; background: #D3DCE5; flex: none; }
+.portada .vista__barra span { margin-left: 10px; flex: 1; max-width: 60%; height: 20px; border-radius: 10px; background: #fff; border: 1px solid var(--p-linea); font-size: 12px; line-height: 18px; color: var(--p-gris); padding: 0 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.portada .vista img { display: block; width: 100%; height: auto; }
+.portada .vista picture { display: block; }
+.portada .vista__vivo { position: absolute; left: clamp(12px, 3%, 24px); bottom: -18px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--p-linea); box-shadow: 0 8px 20px -10px rgba(16, 42, 67, .4); font-size: 14px; font-weight: 600; color: var(--p-noche); }
+.portada .vista__vivo b { width: 9px; height: 9px; border-radius: 50%; background: var(--p-verde); box-shadow: 0 0 0 3px rgba(35, 133, 109, .2); }
+/* entrada: suave y corta, una pieza tras otra (sin escritura progresiva) */
+@keyframes p-entra { from { opacity: 0; translate: 0 10px; } }
+.portada .hero__text > * { animation: p-entra 520ms cubic-bezier(.2, .7, .2, 1) both; }
+.portada .hero__text > :nth-child(2) { animation-delay: 70ms; }
+.portada .hero__text > :nth-child(3) { animation-delay: 140ms; }
+.portada .hero__text > :nth-child(4) { animation-delay: 210ms; }
+.portada .hero__text > :nth-child(5) { animation-delay: 260ms; }
+.portada .hero__text > :nth-child(6) { animation-delay: 300ms; }
+.portada .vista { animation: p-entra 700ms cubic-bezier(.2, .7, .2, 1) 160ms both; }
+
+/* la clase en dos pantallas: la del profe y, encima, la del estudiante (capturas reales de una sala) */
+.portada .vista--dos { padding: 0 0 13% 0; }
+.portada .vista__profe { width: 92%; }
+.portada .vista__est { position: absolute; right: 0; bottom: 0; width: 47%; border-width: 1px; box-shadow: 0 24px 48px -20px rgba(16, 42, 67, .6), 0 0 0 5px #fff; }
+.portada .vista__est .vista__barra { height: 22px; padding: 0 10px; gap: 5px; }
+.portada .vista__est .vista__barra i { width: 7px; height: 7px; }
+.portada .vista__quien { position: absolute; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--p-linea); box-shadow: 0 8px 20px -10px rgba(16, 42, 67, .4); font-size: 14px; font-weight: 600; color: var(--p-noche); white-space: nowrap; }
+.portada .vista__quien--p { left: 50%; translate: -60% 0; top: -20px; background: var(--p-amarillo); border-color: var(--p-amarillo); color: #111; }
+.portada .vista__quien--e { right: 50%; bottom: 3%; margin-right: 0; }
+.portada .vista__quien b { width: 9px; height: 9px; border-radius: 50%; background: var(--p-verde); box-shadow: 0 0 0 3px rgba(35, 133, 109, .2); }
+.portada .sec__lead { margin: 14px 0 0; color: var(--p-gris); font-size: clamp(17px, 1.3vw, 19px); max-width: 44em; }
+
+/* ---------- un tablero por dentro ---------- */
+.portada .dentro { display: grid; grid-template-columns: minmax(280px, 34fr) 66fr; gap: clamp(20px, 2.6vw, 40px); align-items: center; }
+.portada .dentro__tabs { display: grid; gap: 4px; }
+.portada .dentro__tab { display: block; width: 100%; text-align: left; font: inherit; color: var(--p-noche); background: none; border: 0; border-left: 4px solid var(--p-linea); padding: 10px 16px; cursor: pointer; border-radius: 0 10px 10px 0; transition: background-color .15s ease, border-color .15s ease; }
+.portada .dentro__tab b { display: block; font-size: 18px; line-height: 1.3; }
+.portada .dentro__tab span { display: block; font-size: 15px; line-height: 1.45; color: var(--p-gris); }
+.portada .dentro__tab[aria-selected="true"] { background: #fff; border-left-color: var(--p-amarillo); box-shadow: 0 10px 24px -18px rgba(16, 42, 67, .5); }
+.portada .dentro__tab[aria-selected="true"] b { color: var(--p-azul); }
+@media (hover: hover) and (pointer: fine) { .portada .dentro__tab:hover { background: #fff; } }
+.portada .dentro__marco img { display: block; width: 100%; height: auto; }
+
+/* ---------- cómo funciona ---------- */
+.portada .momentos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.2vw, 32px); margin: 0; padding: 0; list-style: none; }
+.portada .momento { padding: 0; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--p-linea); border-radius: 16px; overflow: hidden; }
+.portada .momento__foto { background: var(--p-claro); aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 1px solid var(--p-linea); }
+.portada .momento__foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.portada .momento:nth-child(2) .momento__foto img { object-position: 50% 100%; }
+/* la práctica se ve en un celular que asoma: el estudiante la hace desde el teléfono */
+.portada .momento__foto--cel { display: flex; justify-content: center; padding-top: 24px; }
+.portada .momento__foto--cel img { width: min(46%, 250px); height: auto; align-self: flex-start; border: 7px solid var(--p-noche); border-bottom: 0; border-radius: 26px 26px 0 0; }
+.portada .momento__txt { padding: clamp(20px, 2.2vw, 30px); }
+.portada .momento__num { display: block; width: auto; height: auto; background: none !important; border-radius: 0; box-shadow: none; line-height: 1.2; text-align: left; font-size: 15px; font-weight: 700; letter-spacing: .08em; color: var(--p-azul); }
+.portada .momento h3 { margin: 6px 0 8px; font-size: clamp(20px, 1.8vw, 25px) !important; }
+.portada .momento p { margin: 0; color: var(--p-gris); }
+
+/* ---------- niveles (salen del catálogo) ---------- */
+.portada .niveles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 24px); margin: 0; padding: 0; list-style: none; }
+.portada .niv { position: relative; display: flex; flex-direction: column; height: 100%; background: #fff; border: 1px solid var(--p-linea); border-radius: 14px; overflow: hidden; color: inherit; text-decoration: none; transition: box-shadow .2s ease, border-color .2s ease; }
+@media (hover: hover) and (pointer: fine) { .portada .niv:hover { border-color: var(--p-azul); box-shadow: 0 16px 34px -22px rgba(16, 42, 67, .45); } }
+.portada .niv img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--p-claro); }
+.portada .niv__n { position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: 6px; background: var(--p-amarillo); color: #111; font-weight: 700; font-size: 16px; }
+.portada .niv__txt { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 18px; flex: 1; }
+.portada .niv__d { font-weight: 600; font-size: 17px; line-height: 1.35; color: var(--p-noche); }
+.portada .niv__c { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--p-azul); font-weight: 600; font-size: 16px; }
+.portada .niv__c svg { width: 18px; height: 18px; }
+
+/* ---------- preguntas ---------- */
+.portada .faq__grupo { display: grid; grid-template-columns: 30fr 70fr; gap: 8px clamp(24px, 4vw, 64px); }
+.portada .faq__grupo + .faq__grupo { margin-top: 40px; }
+.portada .faq__grupo h3 { margin: 0; padding-top: 16px; font-size: 21px !important; color: var(--p-azul); }
+.portada .faq { border-top: 1px solid var(--p-linea); }
+.portada .faq details { border-bottom: 1px solid var(--p-linea); }
+.portada .faq summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 60px; padding: 12px 0; cursor: pointer; font-weight: 600; font-size: 18px; color: var(--p-noche); list-style: none; }
+.portada .faq summary::-webkit-details-marker { display: none; }
+.portada .faq summary::after { content: "+"; flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--p-claro); color: var(--p-azul); font-size: 22px; line-height: 1; }
+.portada .faq details[open] summary::after { content: "−"; }
+.portada .faq details p { margin: 0 0 18px; color: var(--p-gris); max-width: 46em; }
+.portada .faq details p a { color: var(--p-azul); font-weight: 600; }
+
+/* ---------- cierre azul ---------- */
+.portada .cierre { background: var(--p-azul); color: #fff; text-align: center; padding: clamp(56px, 7vw, 96px) 0; }
+.portada .cierre h2 { color: #fff; font-size: clamp(28px, 3.4vw, 44px) !important; margin: 0 auto; max-width: 18em; }
+.portada .cierre p { margin: 14px auto 28px; max-width: 36em; color: #fff; font-size: clamp(16px, 1.4vw, 19px); }
+.portada .cierre .btn { background: #fff; color: var(--p-azul); border-color: #fff; }
+@media (hover: hover) and (pointer: fine) { .portada .cierre .btn:hover { background: var(--p-amarillo); border-color: var(--p-amarillo); color: #111; } }
+.portada .cierre .cierre__crear { background: transparent; color: #fff; border-color: #fff; margin-left: 8px; }
+.portada .cierre :focus-visible { outline-color: var(--p-amarillo); }
+
+/* ---------- aparecer al bajar (suave, una vez) ---------- */
+.js .portada [data-ver] { opacity: 0; transform: translateY(16px); transition: opacity 600ms ease, transform 700ms cubic-bezier(.2, .7, .2, 1); }
+.js .portada [data-ver].visto { opacity: 1; transform: none; }
+.js .portada :is(.momentos, .niveles) > [data-ver]:nth-child(2) { transition-delay: 90ms; }
+.js .portada :is(.momentos, .niveles) > [data-ver]:nth-child(3) { transition-delay: 180ms; }
+/* el pájaro del logo saluda una vez al cargar (discreto) */
+@keyframes saluda { 20% { rotate: -14deg; translate: 0 -2px; } 45% { rotate: 8deg; } 68% { rotate: -6deg; } 85% { rotate: 2deg; } }
+.portada .nav .brand img { transform-origin: 50% 85%; animation: saluda 1000ms ease-out 450ms 1 both; }
+@media (prefers-reduced-motion: reduce) {
+  .portada .hero__text > *, .portada .vista, .portada .nav .brand img { animation: none !important; }
+  .js .portada [data-ver] { transform: none; transition: opacity 150ms ease; transition-delay: 0s !important; }
+}
+
+/* ---------- tablet y celular ---------- */
+@media (max-width: 899px) {
+  .portada .hero .wrap { grid-template-columns: 1fr; gap: 36px; }
+  .portada .niveles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portada .faq__grupo { grid-template-columns: 1fr; }
+  /* el tablero arriba y las seis partes debajo, para ver la página al tocar */
+  .portada .dentro { grid-template-columns: 1fr; }
+  .portada .dentro__marco { order: -1; }
+}
+@media (max-width: 639px) {
+  .portada .hero { padding-top: 16px !important; padding-bottom: 40px !important; }
+  /* Auditoría integral 21-dic (2.3): primera pantalla más compacta para que el tablero asome antes de bajar;
+     la letra no se achica y el botón principal conserva su tamaño. «¿Eres estudiante?» pasa debajo de la vista. */
+  .portada .hero .wrap { gap: 12px; }
+  .portada .hero__text { display: contents; }
+  .portada .hero__para { order: 1; } .portada main #h1 { order: 2; } .portada .hero__lead { order: 3; }
+  .portada .puertas { order: 4; gap: 2px; margin-top: 4px; } .portada .hero__nota { order: 5; font-size: 14px; }
+  .portada .vista { order: 6; margin-top: 12px; } .portada .hero__est { order: 7; margin-top: 8px; }
+  .portada main #h1 em::after { margin-top: 10px; }
+  .portada main #h1 { font-size: clamp(32px, 9.4vw, 40px) !important; }
+  .portada .puertas { flex-direction: column; align-items: stretch; width: 100%; }
+  .portada .puertas .btn { width: 100%; }
+  .portada .puertas .enlace-flecha { justify-content: center; }
+  .portada .momentos { grid-template-columns: 1fr; }
+  .portada .niveles { gap: 12px; }
+  .portada .niv__txt { padding: 12px 12px 14px; }
+  .portada .niv__d { font-size: 15px; }
+  .portada .niv__n { top: 8px; left: 8px; }
+  .portada .vista__quien { font-size: 13px; padding: 5px 10px; }
+  .portada .vista__quien--p { top: -14px; }
+  .portada .vista--dos { padding-bottom: 17%; margin-top: 22px; }
+  /* el tablero queda a la vista mientras se recorren las seis partes */
+  .portada .dentro__marco { position: sticky; top: calc(var(--barra) + 8px); z-index: 2; }
+  .portada .cierre .btn { width: 100%; }
+  .portada .cierre .cierre__crear { margin: 12px 0 0; }
+}
+</style>
+</head>
+<body class="portada">
+<header class="nav nav--larga">
+  <div class="wrap">
+    <a class="skip-link" href="#top" data-i18n="nav.saltar">Pular para o conteúdo</a>
+    <a class="brand" href="/pt/" aria-label="Lingua's Academy, início" data-i18n-aria="nav.inicio_aria"><img src="/assets/logo/logo-animado.svg" alt="" width="40" height="40"><span>Lingua's Academy</span></a>
+    <nav aria-label="Principal" data-i18n-aria="nav.principal_aria">
+      <ul class="nav__links">
+        <li><a href="#como" data-i18n="p.nav.como">Como funciona</a></li>
+        <li><a href="/tableros.html" data-i18n="p.nav.explorar">Explorar quadros</a></li>
+        <li><a href="#preguntas" data-i18n="p.nav.preguntas">Perguntas</a></li>
+        <li><a href="/estudiantes.html" data-i18n="p.nav.estudiantes">Para alunos</a></li>
+      </ul>
+    </nav>
+    <div class="nav__actions">
+      <div class="nav__idioma" data-selector-idioma></div>
+      <a class="nav__entrar" href="/entrar.html" data-cuenta-link data-solo-sin-sesion data-i18n="p.nav.entrar">Entrar</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir o menu" data-i18n-aria="nav.menu_abrir_aria" data-txt-abrir-aria="Abrir o menu" data-txt-cerrar-aria="Fechar o menu" data-i18n-txt-abrir-aria="nav.menu_abrir_aria" data-i18n-txt-cerrar-aria="nav.menu_cerrar_aria"><svg class="menu-btn__ico" viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<nav class="sheet" id="menu" aria-label="Menu" data-i18n-aria="nav.menu" hidden>
+  <a href="#como" data-i18n="p.nav.como">Como funciona</a>
+  <a href="/tableros.html" data-i18n="p.nav.explorar">Explorar quadros</a>
+  <a href="#preguntas" data-i18n="p.nav.preguntas">Perguntas</a>
+  <a href="/estudiantes.html" data-i18n="p.nav.estudiantes">Para alunos</a>
+  <a class="sheet__sec" href="/entrar.html" data-cuenta-link data-solo-sin-sesion data-i18n="p.nav.entrar">Entrar</a>
+</nav>
+
+<main id="top">
+  <section class="hero" aria-labelledby="h1">
+    <div class="wrap">
+      <div class="hero__text">
+        <p class="rotulo hero__para" data-i18n="p.hero.rotulo">Quadros interativos para professores de espanhol</p>
+        <h1 id="h1" data-i18n-html="p.hero.titulo">Menos tempo preparando. <em>Mais tempo ensinando.</em></h1>
+        <p class="hero__lead" data-i18n="p.hero.lead">Cada quadro é uma aula completa que você conduz: foto, gramática, leitura, conversa, jogo e missão. Seu aluno entra com um link e trabalha com você na mesma página.</p>
+        <div class="puertas">
+          <a class="btn btn--primary" href="/a1-en-el-cafe.html?probar=1" data-probar data-i18n="p.cta.probar">Experimentar uma aula grátis</a>
+          <a class="enlace-flecha" href="/tableros.html"><span data-i18n="p.cta.explorar">Explorar quadros</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div>
+        <p class="hero__nota" data-i18n="p.hero.nota">Abre sem cadastro.</p>
+        <p class="hero__est"><span data-i18n="p.hero.est">Você é aluno?</span> <a href="/estudiantes.html?perfil=1" data-i18n="p.hero.est_cta">Entre no seu perfil</a></p>
+      </div>
+      <figure class="vista vista--dos">
+        <div class="vista__marco vista__profe"><div class="vista__barra" aria-hidden="true"><i></i><i></i><i></i></div><img src="/assets/img/portada/sala-profe-1600.webp" srcset="/assets/img/portada/sala-profe-1600.webp 1600w, /assets/img/portada/sala-profe-900.webp 900w" sizes="(max-width: 899px) 94vw, 52vw" width="1600" height="778" alt="A tela do professor com o quadro En el café, a sala aberta e o botão para copiar o link do aluno" data-i18n-alt="p.hero.alt" fetchpriority="high"></div>
+        <div class="vista__marco vista__est"><div class="vista__barra" aria-hidden="true"><i></i><i></i><i></i></div><img src="/assets/img/portada/sala-estudiante-1200.webp" srcset="/assets/img/portada/sala-estudiante-1200.webp 1200w, /assets/img/portada/sala-estudiante-700.webp 700w" sizes="(max-width: 899px) 50vw, 26vw" width="1200" height="583" alt="A tela do aluno com a mesma página e uma resposta marcada em verde" data-i18n-alt="p.hero.alt2"></div>
+        <figcaption><span class="vista__quien vista__quien--p"><span data-i18n="p.hero.tu">Você conduz</span></span><span class="vista__quien vista__quien--e"><b aria-hidden="true"></b><span data-i18n="p.hero.ella">Seu aluno responde</span></span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec sec--claro" id="dentro" aria-labelledby="h-dentro">
+    <div class="wrap">
+      <div class="sec__cab" data-ver>
+        <p class="rotulo" data-i18n="p.dentro.rotulo">Um quadro por dentro</p>
+        <h2 class="t2" id="h-dentro" data-i18n="p.dentro.titulo">O que uma aula completa traz?</h2>
+        <p class="sec__lead" data-i18n="p.dentro.lead">Estas são páginas reais de «En el café» (A1), o quadro que você pode experimentar grátis.</p>
+      </div>
+      <div class="dentro" data-dentro>
+          <div class="dentro__tabs" role="tablist" aria-label="Páginas do quadro" data-i18n-aria="p.dentro.aria">
+            <button class="dentro__tab" type="button" role="tab" id="dt-1" aria-controls="dp-1" aria-selected="true"><b data-i18n="p.dentro.1.t">Foto</b><span data-i18n="p.dentro.1.d">As palavras novas saem de uma situação real. Seu aluno toca, repete com você e usa.</span></button>
+            <button class="dentro__tab" type="button" role="tab" id="dt-2" aria-controls="dp-2" aria-selected="false" tabindex="-1"><b data-i18n="p.dentro.2.t">Gramática</b><span data-i18n="p.dentro.2.d">Uma regra breve, com exemplos da mesma situação, e logo o exercício. O porquê é você quem explica.</span></button>
+            <button class="dentro__tab" type="button" role="tab" id="dt-3" aria-controls="dp-3" aria-selected="false" tabindex="-1"><b data-i18n="p.dentro.3.t">Leitura</b><span data-i18n="p.dentro.3.d">Um texto curto, adaptado ao nível, com perguntas e a fonte à vista.</span></button>
+            <button class="dentro__tab" type="button" role="tab" id="dt-4" aria-controls="dp-4" aria-selected="false" tabindex="-1"><b data-i18n="p.dentro.4.t">Fala</b><span data-i18n="p.dentro.4.d">Um jogo de papéis com um imprevisto: seu aluno tem que reagir, não recitar.</span></button>
+            <button class="dentro__tab" type="button" role="tab" id="dt-5" aria-controls="dp-5" aria-selected="false" tabindex="-1"><b data-i18n="p.dentro.5.t">Jogo</b><span data-i18n="p.dentro.5.d">Ganha quem pergunta e entende a resposta, com placar para os dois.</span></button>
+            <button class="dentro__tab" type="button" role="tab" id="dt-6" aria-controls="dp-6" aria-selected="false" tabindex="-1"><b data-i18n="p.dentro.6.t">Missão</b><span data-i18n="p.dentro.6.d">Uma tarefa para usar fora da aula o que foi aprendido. Dali se abre a prática.</span></button>
+          </div>
+          <div class="vista__marco dentro__marco"><div class="vista__barra" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="dentro__pag" role="tabpanel" id="dp-1" aria-labelledby="dt-1"><img src="/assets/img/portada/pag-foto-1600.webp" srcset="/assets/img/portada/pag-foto-1600.webp 1600w, /assets/img/portada/pag-foto-900.webp 900w" sizes="(max-width: 899px) 94vw, 60vw" width="1600" height="778" loading="lazy" decoding="async" alt="Página do quadro En el café: Foto" data-i18n-alt="p.dentro.1.alt"></div>
+            <div class="dentro__pag" role="tabpanel" id="dp-2" aria-labelledby="dt-2" hidden><img src="/assets/img/portada/pag-gramatica-1600.webp" srcset="/assets/img/portada/pag-gramatica-1600.webp 1600w, /assets/img/portada/pag-gramatica-900.webp 900w" sizes="(max-width: 899px) 94vw, 60vw" width="1600" height="778" loading="lazy" decoding="async" alt="Página do quadro En el café: Gramática" data-i18n-alt="p.dentro.2.alt"></div>
+            <div class="dentro__pag" role="tabpanel" id="dp-3" aria-labelledby="dt-3" hidden><img src="/assets/img/portada/pag-lectura-1600.webp" srcset="/assets/img/portada/pag-lectura-1600.webp 1600w, /assets/img/portada/pag-lectura-900.webp 900w" sizes="(max-width: 899px) 94vw, 60vw" width="1600" height="778" loading="lazy" decoding="async" alt="Página do quadro En el café: Leitura" data-i18n-alt="p.dentro.3.alt"></div>
+            <div class="dentro__pag" role="tabpanel" id="dp-4" aria-labelledby="dt-4" hidden><img src="/assets/img/portada/pag-habla-1600.webp" srcset="/assets/img/portada/pag-habla-1600.webp 1600w, /assets/img/portada/pag-habla-900.webp 900w" sizes="(max-width: 899px) 94vw, 60vw" width="1600" height="778" loading="lazy" decoding="async" alt="Página do quadro En el café: Fala" data-i18n-alt="p.dentro.4.alt"></div>
+            <div class="dentro__pag" role="tabpanel" id="dp-5" aria-labelledby="dt-5" hidden><img src="/assets/img/portada/pag-juego-1600.webp" srcset="/assets/img/portada/pag-juego-1600.webp 1600w, /assets/img/portada/pag-juego-900.webp 900w" sizes="(max-width: 899px) 94vw, 60vw" width="1600" height="778" loading="lazy" decoding="async" alt="Página do quadro En el café: Jogo" data-i18n-alt="p.dentro.5.alt"></div>
+            <div class="dentro__pag" role="tabpanel" id="dp-6" aria-labelledby="dt-6" hidden><img src="/assets/img/portada/pag-mision-1600.webp" srcset="/assets/img/portada/pag-mision-1600.webp 1600w, /assets/img/portada/pag-mision-900.webp 900w" sizes="(max-width: 899px) 94vw, 60vw" width="1600" height="778" loading="lazy" decoding="async" alt="Página do quadro En el café: Missão" data-i18n-alt="p.dentro.6.alt"></div>
+          </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="como" aria-labelledby="h-como">
+    <div class="wrap">
+      <div class="sec__cab" data-ver>
+        <p class="rotulo" data-i18n="p.como.rotulo">Como funciona</p>
+        <h2 class="t2" id="h-como" data-i18n="p.como.titulo">De escolher o quadro a corrigir a tarefa</h2>
+      </div>
+      <ol class="momentos">
+        <li class="momento" data-ver><div class="momento__foto"><img src="/assets/img/portada/paso-tableros-1000.webp" width="1000" height="578" loading="lazy" decoding="async" alt="O catálogo de quadros com filtros por nível e habilidade" data-i18n-alt="p.como.1.alt"></div><div class="momento__txt"><span class="momento__num">01</span><h3 data-i18n="p.como.1.t">Escolha o quadro</h3><p data-i18n="p.como.1.d">Procure por nível, habilidade, tema ou gramática. Use inteiro ou só as atividades de que precisa.</p></div></li>
+        <li class="momento" data-ver><div class="momento__foto"><img src="/assets/img/portada/paso-sala-1000.webp" width="1000" height="625" loading="lazy" decoding="async" alt="A barra da sala ao vivo, com o botão para copiar o link do aluno" data-i18n-alt="p.como.2.alt"></div><div class="momento__txt"><span class="momento__num">02</span><h3 data-i18n="p.como.2.t">Compartilhe o link</h3><p data-i18n="p.como.2.d">Abra a sala e cole o link no chat da sua videochamada. Quando você vira a página, a tela do seu aluno vira junto.</p></div></li>
+        <li class="momento" data-ver><div class="momento__foto momento__foto--cel"><img src="/assets/img/portada/paso-practica-600.webp" width="600" height="1138" loading="lazy" decoding="async" alt="Uma prática no celular do aluno" data-i18n-alt="p.como.3.alt"></div><div class="momento__txt"><span class="momento__num">03</span><h3 data-i18n="p.como.3.t">Passe a prática</h3><p data-i18n="p.como.3.d">Cada quadro tem a sua. Seu aluno faz pelo celular, sem conta, e entrega para você.</p></div></li>
+        <li class="momento" data-ver><div class="momento__foto"><img src="/assets/img/portada/paso-correccion-1000.webp" width="1000" height="624" loading="lazy" decoding="async" alt="A rubrica de correção com três critérios marcados e o próximo passo sugerido" data-i18n-alt="p.como.4.alt"></div><div class="momento__txt"><span class="momento__num">04</span><h3 data-i18n="p.como.4.t">Corrija com toques</h3><p data-i18n="p.como.4.d">Você vê os erros e o texto, marca a rubrica e envia o próximo passo. Escrever é opcional.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec sec--claro" id="niveles" aria-labelledby="h-niveles">
+    <div class="wrap">
+      <div class="sec__cab" data-ver>
+        <p class="rotulo" data-i18n="p.niv.rotulo">Conteúdo disponível</p>
+        <h2 class="t2" id="h-niveles" data-i18n="p.niv.titulo">Há quadros para o nível do seu aluno?</h2>
+        <p class="sec__lead" data-niv-lead></p>
+      </div>
+      <ul class="niveles" data-niveles></ul>
+    </div>
+  </section>
+
+  <section class="sec" id="preguntas" aria-labelledby="h-preguntas">
+    <div class="wrap">
+      <div class="sec__cab" data-ver>
+        <p class="rotulo" data-i18n="p.faq.rotulo">Perguntas frequentes</p>
+        <h2 class="t2" id="h-preguntas" data-i18n="p.faq.titulo">O que um professor pergunta antes de começar</h2>
+      </div>
+      <div class="faq__grupo" data-ver>
+        <h3 data-i18n="p.faq.g1">Antes de começar</h3>
+        <div class="faq">
+          <details><summary data-i18n="p.faq.1.q">O que é um quadro?</summary><p data-i18n="p.faq.1.a">Uma aula completa que abre no navegador e desenvolve uma habilidade concreta, como fazer um pedido num café. Você conduz: explica, pergunta e corrige. Pode usá-la em uma ou várias aulas, inteira ou por atividades.</p></details>
+          <details><summary data-i18n="p.faq.2.q">Quais idiomas e níveis há?</summary><p data-i18n="p.faq.2.a">Por enquanto, espanhol do A1 ao C2, com base no espanhol da Colômbia. As instruções podem aparecer em espanhol, inglês ou português. Os quadros de inglês e português estão em preparação.</p></details>
+          <details><summary data-i18n="p.faq.3.q">Como consigo acesso a todos os quadros?</summary><p data-i18n="p.faq.3.a">Você cria sua conta de professor com o Google e nós analisamos o pedido. Ao entrar de novo, você vê em que estado está. Depois de aprovada, poderá acessar o catálogo completo e usar os quadros nas suas aulas.</p></details>
+          <details><summary data-i18n="p.faq.4.q">Quanto custa?</summary><p><span data-i18n="p.faq.4.a">O quadro «En el café» pode ser experimentado inteiro, grátis e sem conta. Para conhecer os planos,</span> <a href="mailto:johany0507arley@gmail.com?subject=Acceso%20para%20profesores" data-i18n="p.faq.4.cta">escreva para nós</a>.</p></details>
+        </div>
+      </div>
+      <div class="faq__grupo" data-ver>
+        <h3 data-i18n="p.faq.g2">Durante a aula</h3>
+        <div class="faq">
+          <details><summary data-i18n="p.faq.5.q">Substitui o Zoom ou o Google Meet?</summary><p data-i18n="p.faq.5.a">Não. Vocês continuam se vendo e conversando pela videochamada, e o quadro fica à parte, no navegador de cada um. É só colar o link da sala no chat.</p></details>
+          <details><summary data-i18n="p.faq.6.q">Meu aluno precisa de uma conta?</summary><p data-i18n="p.faq.6.a">Não, nem para entrar na aula nem para fazer a prática. Só se quiser ver suas correções e o progresso no perfil é que entra com o Google, pelo link pessoal que você envia.</p></details>
+          <details><summary data-i18n="p.faq.7.q">Posso usar com um grupo?</summary><p data-i18n="p.faq.7.a">Sim. Vários alunos podem entrar com o mesmo link e você conduz a página para todos. Os quadros são pensados para aula individual, então em grupo é você quem distribui os turnos.</p></details>
+          <details><summary data-i18n="p.faq.8.q">De que dispositivo precisamos?</summary><p data-i18n="p.faq.8.a">Para a aula, um computador ou tablet com navegador atualizado; não é preciso instalar nada. As práticas também funcionam bem no celular.</p></details>
+        </div>
+      </div>
+      <div class="faq__grupo" data-ver>
+        <h3 data-i18n="p.faq.g3">Depois da aula</h3>
+        <div class="faq">
+          <details><summary data-i18n="p.faq.9.q">Como recebo a tarefa?</summary><p data-i18n="p.faq.9.a">Você adiciona o aluno à sua lista e envia o link da prática. Quando ele entrega, ela aparece em «Tarefas» com os acertos, os erros e o texto dele.</p></details>
+          <details><summary data-i18n="p.faq.10.q">Como corrijo sem passar horas escrevendo?</summary><p data-i18n="p.faq.10.a">Com uma rubrica: um toque por critério, a frase que você quer que ele revise e o próximo passo. Se quiser, acrescenta uma mensagem sua.</p></details>
+          <details><summary data-i18n="p.faq.11.q">Quem vê os dados dos meus alunos?</summary><p><span data-i18n="p.faq.11.a">Você vê seus alunos e cada aluno vê só o que é dele. O responsável pela plataforma só acessa para mantê-la ou atender a um pedido. Não há publicidade nem venda de dados. Se seu aluno for menor de idade, peça antes a autorização da família. Mais na</span> <a href="/privacidad.html" data-i18n="p.faq.11.cta">política de privacidade</a>.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cierre" aria-labelledby="h-cierre">
+    <div class="wrap">
+      <h2 id="h-cierre" data-ver data-i18n="p.cierre.titulo">A melhor maneira de saber se serve para você é dar uma página.</h2>
+      <p data-ver data-i18n="p.cierre.lead">Abra «En el café» e percorra como se seu aluno estivesse ali. Se gostar, crie sua conta.</p>
+      <div data-ver><a class="btn" href="/a1-en-el-cafe.html?probar=1" data-probar data-cuenta-cierre data-i18n="p.cta.probar">Experimentar uma aula grátis</a> <a class="btn cierre__crear" href="/entrar.html#crear" data-solo-sin-sesion data-i18n="p.cierre.crear">Criar conta de professor</a></div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="wrap">
+    <span><img src="/assets/logo/nuevo/logo.svg" alt="" width="28" height="28">© 2026 Lingua's Academy. <span data-i18n="pie.derechos">Todos os direitos reservados.</span></span>
+    <p class="pie__correo"><span data-i18n="pie.sugerencias">Tem uma sugestão ou uma ideia? Escreva para</span> <a href="mailto:johany0507arley@gmail.com?subject=Sugerencia%20para%20Lingua%27s%20Academy">johany0507arley@gmail.com</a></p>
+    <nav class="pie__enlaces" aria-label="Legal" data-i18n-aria="pie.legal_aria"><a href="/privacidad.html" data-i18n="pie.privacidad">Política de privacidade</a></nav>
+  </div>
+</footer>
+<script src="/assets/catalogo.js?v=2026122170" defer></script>
+<script src="/assets/site.js?v=2026122150"></script>
+<script src="/assets/fb.js?v=2026111802"></script>
+<script src="/assets/auth.js?v=2026122010"></script>
+<script>
+(() => {
+  'use strict';
+  const I = window.LAi18n;
+  const t = (k, d) => (I && I.t(k) !== k ? I.t(k) : d);
+  const en = h => (I ? I.enlace(h) : h);
+
+  /* Las secciones aparecen al bajar (la clase .js ya está puesta desde el <head>) */
+  const ioVer = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); ioVer.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
+  const observarVer = el => { if (ioVer) ioVer.observe(el); else el.classList.add('visto'); };
+  document.querySelectorAll('[data-ver]').forEach(observarVer);
+
+  /* «Un tablero por dentro»: seis pestañas (clic, flechas, Inicio y Fin); la página cambia en el mismo espacio */
+  const tabs = [...document.querySelectorAll('[data-dentro] [role="tab"]')];
+  const elegir = (b, foco) => {
+    tabs.forEach(x => {
+      const si = x === b;
+      x.setAttribute('aria-selected', String(si)); x.tabIndex = si ? 0 : -1;
+      document.getElementById(x.getAttribute('aria-controls')).hidden = !si;
+    });
+    if (foco) b.focus();
+  };
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => elegir(b));
+    b.addEventListener('keydown', e => {
+      const n = tabs.length;
+      const a = { ArrowDown: (i + 1) % n, ArrowRight: (i + 1) % n, ArrowUp: (i + n - 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+      if (a === undefined) return;
+      e.preventDefault(); elegir(tabs[a], true);
+    });
+  });
+
+  /* Niveles: el número de tableros, la foto y el enlace salen del catálogo. Una foto por nivel; si ese tablero ya no
+     está, se usa el primero del nivel. */
+  const NIV = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  const CARA = { A1: 'a1-los-domingos-de-ciclovia', A2: 'a2-en-el-medico', B1: 'b1-la-entrevista', B2: 'b2-redes-a-debate', C1: 'c1-presentar-un-proyecto', C2: 'c2-diez-dias-en-el-mar' };
+  function niveles() {
+    const ul = document.querySelector('[data-niveles]');
+    const C = Array.isArray(window.CATALOGO) ? window.CATALOGO.filter(x => x.idioma === 'es') : [];
+    if (!ul || !C.length) return;
+    document.querySelector('[data-niv-lead]').textContent = t('p.niv.lead', 'Hoy hay {n} tableros de español, de A1 a C2, cada uno con su práctica.').replace('{n}', C.length);
+    ul.replaceChildren(...NIV.filter(n => C.some(x => x.nivel === n)).map(n => {
+      const deN = C.filter(x => x.nivel === n);
+      const cara = deN.find(x => x.archivo === CARA[n] + '.html') || deN[0];
+      const li = document.createElement('li');
+      li.innerHTML = '<a class="niv"><span class="niv__n"></span><span class="niv__txt"><span class="niv__d"></span>' +
+        '<span class="niv__c"><span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></a>';
+      const a = li.firstChild;
+      a.href = en('/tableros.html?nivel=' + n);
+      if (cara.foto) {
+        const img = document.createElement('img');
+        const remota = cara.foto.startsWith('https://');
+        Object.assign(img, { width: 640, height: 360, loading: 'lazy', decoding: 'async', alt: '', src: remota ? cara.foto + '?auto=format&fit=crop&w=640&h=360&q=70' : '/' + cara.foto });
+        a.prepend(img);
+      }
+      li.querySelector('.niv__n').textContent = n;
+      li.querySelector('.niv__d').textContent = t('cat.nivel.' + n + '.desc', '');
+      li.querySelector('.niv__c span').textContent = t('p.niv.n', '{n} tableros').replace('{n}', deN.length);
+      return li;
+    }));
+  }
+
+  addEventListener('DOMContentLoaded', niveles);
+
+  /* Con sesión abierta se marca <html data-sesion> (esconde «Iniciar sesión»); a un profe aprobado el cierre lo lleva al catálogo */
+  const revisar = () => window.LA && LA.estado().then(({ perfil }) => {
+    if (!(perfil && (perfil.estado === 'aprobado' || perfil.admin))) return;
+    document.querySelectorAll('[data-cuenta-cierre]').forEach(a => {
+      a.href = en('/tableros.html'); a.removeAttribute('data-probar');
+      a.setAttribute('data-i18n', 'cierre.cta_sesion'); a.textContent = t('cierre.cta_sesion', 'Ir a mis tableros');
+    });
+  }).catch(() => {});
+  ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(revisar);
+  document.addEventListener('la:idioma', niveles);
+})();
+</script>
+</body>
+</html>
