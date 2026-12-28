@@ -666,7 +666,7 @@
       await Promise.all(Object.keys(ids || {}).map(async id => {
         const c = await leerE(f, 'clases/' + p.uid + '/' + id).catch(oNulo);
         anotar('clases/' + p.uid + '/' + id + '/sala', c && c.sala);
-        if (!c) return;
+        if (!c || !/^[a-z0-9-]{1,80}$/.test(String(c.tablero))) return;   /* con el nombre se arma el enlace «Entrar a la clase» */
         const x = Object.assign(deClase(id, c), { profe: p.uid, nombreProfe: p.nombre });
         if (c.sala) {
           x.salaAbierta = await salaAbierta(f, c.sala);

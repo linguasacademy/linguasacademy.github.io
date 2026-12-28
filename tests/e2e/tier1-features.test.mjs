@@ -71,7 +71,7 @@ test('Feature 1: database.rules.json salas/$sala existence & validation', () => 
 
 test('Feature 2: database.rules.json profes/$uid validation (idioma, creado, $other)', () => {
   const rules = RtdbRulesEvaluator.fromRepo(REPO);
-  const auth = { uid: 'u1', provider: 'password' };
+  const auth = { uid: 'u1', provider: 'password', token: { email: 'p@x.com', email_verified: true } };
 
   // Valid registration with idioma & creado
   for (const idioma of ['es', 'en', 'pt', 'varios']) {

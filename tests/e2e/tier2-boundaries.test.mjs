@@ -66,7 +66,7 @@ test('Boundary: RTDB $other: false and legacy profes/$uid without idioma/creado'
     nombre: 'Profe Antiguo',
     correo: 'antiguo@x.com',
     estado: 'pendiente'
-  }, { uid: 'legacy1', provider: 'password' }, {});
+  }, { uid: 'legacy1', provider: 'password', token: { email: 'antiguo@x.com', email_verified: true } }, {});
   assert.equal(legacyRes.allowed, true, `Legacy profes/$uid without idioma/creado must be allowed: ${legacyRes.reason}`);
 });
 

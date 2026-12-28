@@ -68,7 +68,7 @@ test('Tier 5 RTDB rules: anonymous profes self-reg, ev/de spoofing, ev/d bounds,
 
   // Non-anonymous profes/$uid self-registration with pendiente must succeed
   assert.equal(
-    rules.canWrite('profes/profe2', { nombre: 'Eva', correo: 'eva@b.c', estado: 'pendiente' }, { uid: 'profe2', provider: 'password' }, dbBase).allowed,
+    rules.canWrite('profes/profe2', { nombre: 'Eva', correo: 'eva@b.c', estado: 'pendiente' }, { uid: 'profe2', provider: 'password', token: { email: 'eva@b.c', email_verified: true } }, dbBase).allowed,
     true,
     'password user can self-register as pendiente'
   );

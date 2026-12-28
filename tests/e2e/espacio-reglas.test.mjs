@@ -203,6 +203,7 @@ test('Clases · inicio número, zona ≤ 60, tablero ≤ 80, sala ≤ 40', () =>
   assert.equal(ok(rules.canWrite(P, clase({ inicio: 'mañana' }), PROFE, db)), false, 'inicio número');
   assert.equal(ok(rules.canWrite(P, clase({ zona: 'x'.repeat(61) }), PROFE, db)), false, 'zona ≤ 60');
   assert.equal(ok(rules.canWrite(P, clase({ tablero: 'x'.repeat(81) }), PROFE, db)), false, 'tablero ≤ 80');
+  assert.equal(ok(rules.canWrite(P, clase({ tablero: 'javascript:alert(1)//' }), PROFE, db)), false, 'el tablero es un nombre, no una dirección');
   assert.equal(ok(rules.canWrite(P, clase({ sala: 'x'.repeat(41) }), PROFE, db)), false, 'sala ≤ 40');
   assert.equal(ok(rules.canWrite(P, clase({ hecha: false }), PROFE, db)), false, 'hecha solo true');
   assert.equal(ok(rules.canWrite(P, clase({ otro: 1 }), PROFE, db)), false, 'sin campos extra');

@@ -12,7 +12,7 @@ import { RtdbRulesEvaluator } from './helpers/rtdb-rules.mjs';
 const REPO = path.resolve(import.meta.dirname, '..', '..');
 const rules = RtdbRulesEvaluator.fromRepo(REPO);
 
-const NUEVO = { uid: 'g1', isAnonymous: false, provider: 'google.com' };
+const NUEVO = { uid: 'g1', isAnonymous: false, provider: 'google.com', token: { email: 'Ana@x.co', email_verified: true } };
 const ficha = (extra = {}) => ({ nombre: 'Ana Ruiz', correo: 'ana@x.co', idioma: 'varios', idiomas: { es: true, en: true }, mensaje: '', estado: 'pendiente', creado: 1763460000000, ...extra });
 
 test('Ficha del profe · se crea con los idiomas que enseña', () => {
@@ -46,4 +46,10 @@ test('Acceso del profe · la ficha nace pendiente y solo la administración apru
   const rech = { ...adm, profes: { g1: ficha({ estado: 'rechazado' }) } };
   assert.equal(rules.canWrite('profes/g1/estado', 'pendiente', NUEVO, rech).allowed, false, 'un rechazado no vuelve a pendiente');
   assert.equal(rules.canWrite('profes/g1', null, NUEVO, rech).allowed, false, 'ni borra su ficha para pedir otra vez');
+});
+
+test('Acceso del profe · el correo de la solicitud es el de la cuenta con la que entró', () => {
+  assert.equal(rules.canWrite('profes/g1', ficha({ correo: 'otra@x.co' }), NUEVO, {}).allowed, false, 'correo de otra persona');
+  assert.equal(rules.canWrite('profes/g1', ficha(), NUEVO, {}).allowed, true, 'el suyo, en minúsculas');
+  assert.equal(rules.canWrite('profes/g1', ficha(), { ...NUEVO, token: { email: 'ana@x.co', email_verified: false } }, {}).allowed, false, 'correo sin comprobar');
 });
