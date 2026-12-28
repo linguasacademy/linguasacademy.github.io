@@ -14,6 +14,15 @@ Si una sesión programada no carga el plugin Superpowers, lee aquí el `SKILL.md
 
 - `impeccable/SKILL.md` ([pbakaus/impeccable](https://github.com/pbakaus/impeccable) 4.13.21, licencia Apache 2.0, añadida por Arley el 27 dic 2026): para revisar o pulir el diseño de la web, los perfiles y los tableros.
 
+- `security-audit/SKILL.md` ([cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill), commit ff8913c, licencia MIT, añadida por Arley el 27 dic 2026): para revisar la seguridad de la plataforma (permisos de Firebase, cuentas, salas, entregas y flujos de publicación).
+
+## Límites de la auditoría de seguridad en este proyecto
+
+- Por defecto se usa como guía, en una revisión enfocada. La auditoría completa lanza decenas de agentes y gasta mucho: solo si Arley la aprueba, después de ver la estimación de `advise.cjs`.
+- Este repositorio es público: los informes, la línea base y los hallazgos sin corregir nunca se suben aquí. Van a los archivos privados del proyecto.
+- No se prueba contra la base real ni contra salas o cuentas de verdad: se usa el simulador de reglas de `tests/e2e/helpers`.
+- No se instalan sus flujos de ejemplo para GitHub sin pedírselo a Arley.
+
 ## Límites de Impeccable en este proyecto
 
 - Manda `docs/estandar-tableros.md` y las instrucciones del proyecto. La identidad visual se conserva: Arial en los tableros, Inter en la interfaz, la paleta y la «Hoja de libro». Si la skill marca eso como defecto («overused-font», por ejemplo), no se corrige.
