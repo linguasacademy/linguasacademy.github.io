@@ -12,4 +12,14 @@ Si una sesión programada no carga el plugin Superpowers, lee aquí el `SKILL.md
 
 - `crear-tablero/SKILL.md` (propia del proyecto): cuando el profe pida en el chat tableros nuevos o ideas de tableros.
 
+- `impeccable/SKILL.md` ([pbakaus/impeccable](https://github.com/pbakaus/impeccable) 4.13.21, licencia Apache 2.0, añadida por Arley el 27 dic 2026): para revisar o pulir el diseño de la web, los perfiles y los tableros.
+
+## Límites de Impeccable en este proyecto
+
+- Manda `docs/estandar-tableros.md` y las instrucciones del proyecto. La identidad visual se conserva: Arial en los tableros, Inter en la interfaz, la paleta y la «Hoja de libro». Si la skill marca eso como defecto («overused-font», por ejemplo), no se corrige.
+- Se usa para revisar (`critique`, `audit`, `detect`) y para arreglos pequeños (`polish`, `layout`, `adapt`, `harden`). Un rediseño, o `bolder`, `overdrive`, `delight` y `animate`, solo si Arley lo pide, y antes ve alternativas con capturas.
+- Los tableros publicados están cifrados: el detector solo ve su página de carga.
+- Se instaló sin sus hooks (revisarían cada edición) y sin sus subagentes. No se activan sin pedírselo a Arley. La telemetría va apagada en `.claude/settings.json`; si la sesión no cargó ese archivo, ejecuta antes `export DO_NOT_TRACK=1 IMPECCABLE_NO_TELEMETRY=1 IMPECCABLE_NO_UPDATE_CHECK=1 IMPECCABLE_NO_STALENESS_CHECK=1`.
+- La primera vez descarga su motor de GitHub y comprueba su firma (sha256).
+
 Son instrucciones de trabajo, no páginas del sitio; ninguna página las enlaza.
