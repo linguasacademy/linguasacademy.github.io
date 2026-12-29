@@ -1,0 +1,8 @@
+{
+ "v": 1,
+ "nombre": "b1-te-irias-a-una-isla",
+ "alg": "RSA-OAEP-256",
+ "huella": "80efa00128d26803",
+ "clave": "3nwfchjpe0CrOa4eKPb4IGNHFvtzz3SNLlmz5OUNF9TgnU3il7/vh0vahLP+Dsg7BzsZgdky7RXRstwvpcrur9w2zsr2vDYbdxyYAKxZ//egfCPq79aISooJx2oXelHLhN/tMlyYNVo9oCUpPXPCLGPnRbv5UBkFTF/oZRTSLZH1gzwPp1J5mrIRcYmjLqULpUdK7sCRXpDnXv7ZgvFxJhrNesV0XPhlFsmtKwK1VCQv14G6wRILNIyO9jOcEKqYb1na2Wk8oYuHJUd0wdIw/s9fvytWHi9tqH7aEfNGbG2qkPCnm4hDUk+/92Z7yesN6HIeON6rkpxuFf2HcJCGePdoz+If37Pd8W9ESgCKna84eS/JgXkgwokOsVlNbvrH3ksChu6NKcOFZTKwrj4sxzF+0TBvJ8/eW0Rv1GE5IEN/KBrbmM3TtUTU2Z0LoT/VGQahbvbYifcFzH/0TZfd1tyoQDVHYC9ATyh5k8DDwMbqnF3mGqaOkJaBrLQaxmjeExVwG3G8LIj2nciOZJe26D7ClzH9NMa+ub1ry234zhdCFSgO0bjD3JbgNLYhGcFOrOpSU41F5lRSwoAExE1AutgLOA7QRfDJcJ9RruWTV/cHfkDlN/qJAJ8QtTbhcQ5wKQsePPpKueawENh3ttpw9eWnIlbCDQt3lgViFiPklu4=",
+ "bin_sha256": "010e2d5f1217898aec914274cd17008bb3c0d6ea8e41aeb80d3810f66711ae9f"
+}
