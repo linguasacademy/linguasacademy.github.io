@@ -251,8 +251,8 @@
     'a2-los-juegos-de-antes': 'G14', 'a2-se-fue-la-luz': 'G15', 'a2-todavia-esta-disponible': 'G11', 'a2-mis-propositos': 'G16', 'a2-cual-me-llevo': 'G17', 'a2-respira-y-no-corras': 'G19', 'a2-hay-que-subir-despacio': 'G20', 'a2-por-eso-llegue-tarde': 'G22', 'a2-me-lo-prestas': 'G18', 'a2-has-acampado': 'G12', 'a2-el-dia-del-trasteo': 'G13', 'a2-me-encanta-esa-cancion': 'G21', 'a2-este-bus-me-sirve': 'S10', 'a2-en-el-medico': 'S11', 'a2-las-llaves-del-apartamento': 'S13', 'a2-el-vecino-de-asiento': 'S17', 'a2-le-dejo-un-recado': 'S14', 'a2-me-quedo-muy-corto': 'S16',
     'b1-asi-se-prepara': 'G28', 'b1-para-donde-va': 'G29', 'b1-la-entrevista': 'S19', 'b1-ojala-que-se-adapte': 'G23', 'b1-ya-supiste': 'S24', 'b1-el-que-busca-encuentra': 'G30', 'b1-cambio-de-vida': 'S21', 'b1-dos-versiones': 'G27', 'b1-dijo-que-llegaba-a-las-seis': 'G26', 'b1-para-abrir-en-diez-anos': 'G23', 'b1-vuelven-a-tejerlo': 'G31', 'b1-te-irias-a-una-isla': 'G24', 'b1-si-nos-ganaramos-la-loteria': 'G25', 'b1-me-llego-roto': 'S20', 'b1-un-parque-para-todos': 'S22',
     'b2-fue-de-chiripa': 'G34', 'b2-redes-a-debate': 'S26', 'b2-la-resena': 'S27', 'b2-siempre-y-cuando': 'S29', 'b2-se-estima-que': 'S30', 'b2-aunque-este-cerrada': 'G35', 'b2-casa-u-oficina': 'S29', 'b2-el-teatro-vacio': 'G36', 'b2-se-me-olvido-avisar': 'G37', 'b2-el-tesoro-que-se-fue': 'G39',
-    'c1-una-lengua-muchas-voces': 'G46', 'c1-queridas-familias': 'G45', 'c1-estaba-perdida': 'G42', 'c1-presentar-un-proyecto': 'S31', 'c1-mediar-entre-vecinos': 'S32', 'c1-si-no-es-mucha-molestia': 'G40',
-    'c2-que-maravilla': 'G41', 'c2-diez-dias-en-el-mar': 'G43', 'c2-frases-hechas': 'G44', 'c2-oro-parece': 'G41', 'c2-argumentar-con-matices': 'S33'
+    'c1-una-lengua-muchas-voces': 'G46', 'c1-queridas-familias': 'G45', 'c1-estaba-perdida': 'G42', 'c1-presentar-un-proyecto': 'S31', 'c1-mediar-entre-vecinos': 'S32', 'c1-si-no-es-mucha-molestia': 'G40', 'c1-el-mapa-que-nos-engana': 'S31',
+    'c2-que-maravilla': 'G41', 'c2-diez-dias-en-el-mar': 'G43', 'c2-frases-hechas': 'G44', 'c2-oro-parece': 'G41', 'c2-lo-que-quiso-decir': 'G40', 'c2-argumentar-con-matices': 'S33'
   };
   var ORDEN = [
     'a1-tienes-el-balde', 'a1-donde-esta-el-gato', 'a1-simon-dice', 'a1-se-perdio-mi-peluche', 'a1-la-heladeria-de-frutas', 'a1-el-renacuajo-paseador', 'a1-mi-superheroe-puede-volar',
@@ -260,8 +260,8 @@
     'a2-en-el-medico', 'a2-me-encanta-esa-cancion', 'a2-este-bus-me-sirve', 'a2-me-lo-prestas', 'a2-has-acampado', 'a2-el-dia-del-trasteo', 'a2-los-juegos-de-antes', 'a2-se-fue-la-luz', 'a2-que-esta-pasando', 'a2-todavia-esta-disponible', 'a2-mis-propositos', 'a2-cual-me-llevo', 'a2-respira-y-no-corras', 'a2-hay-que-subir-despacio', 'a2-por-eso-llegue-tarde', 'a2-las-llaves-del-apartamento', 'a2-el-vecino-de-asiento', 'a2-hay-alguien', 'a2-cuanto-tiempo', 'a2-le-dejo-un-recado', 'a2-me-quedo-muy-corto',
     'b1-asi-se-prepara', 'b1-para-donde-va', 'b1-la-entrevista', 'b1-ojala-que-se-adapte', 'b1-ya-supiste', 'b1-el-que-busca-encuentra', 'b1-cambio-de-vida', 'b1-dos-versiones', 'b1-dijo-que-llegaba-a-las-seis', 'b1-para-abrir-en-diez-anos', 'b1-vuelven-a-tejerlo', 'b1-te-irias-a-una-isla', 'b1-si-nos-ganaramos-la-loteria', 'b1-me-llego-roto', 'b1-un-parque-para-todos',
     'b2-se-estima-que', 'b2-redes-a-debate', 'b2-la-resena', 'b2-siempre-y-cuando', 'b2-fue-de-chiripa', 'b2-aunque-este-cerrada', 'b2-casa-u-oficina', 'b2-el-teatro-vacio', 'b2-que-fue-de-rocio', 'b2-se-me-olvido-avisar', 'b2-el-tesoro-que-se-fue',
-    'c1-una-lengua-muchas-voces', 'c1-queridas-familias', 'c1-presentar-un-proyecto', 'c1-estaba-perdida', 'c1-mediar-entre-vecinos', 'c1-si-no-es-mucha-molestia',
-    'c2-frases-hechas', 'c2-que-maravilla', 'c2-diez-dias-en-el-mar', 'c2-oro-parece', 'c2-argumentar-con-matices'
+    'c1-una-lengua-muchas-voces', 'c1-queridas-familias', 'c1-presentar-un-proyecto', 'c1-estaba-perdida', 'c1-mediar-entre-vecinos', 'c1-si-no-es-mucha-molestia', 'c1-autentico-o-falso', 'c1-el-mapa-que-nos-engana',
+    'c2-frases-hechas', 'c2-que-maravilla', 'c2-diez-dias-en-el-mar', 'c2-oro-parece', 'c2-lo-que-quiso-decir', 'c2-la-noche-de-los-marcianos', 'c2-argumentar-con-matices'
   ];
   var PRERREQ = {
     'a1-en-la-plaza': ['a1-en-el-cafe'], 'a1-donde-queda': ['a1-en-el-cafe'], 'a1-nos-vemos-el-sabado': ['a1-en-el-cafe'],

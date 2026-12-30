@@ -83,6 +83,8 @@ window.PRACTICA_INDICE = [
   "b2-se-estima-que",
   "b2-se-me-olvido-avisar",
   "b2-siempre-y-cuando",
+  "c1-autentico-o-falso",
+  "c1-el-mapa-que-nos-engana",
   "c1-estaba-perdida",
   "c1-mediar-entre-vecinos",
   "c1-presentar-un-proyecto",
@@ -92,6 +94,8 @@ window.PRACTICA_INDICE = [
   "c2-argumentar-con-matices",
   "c2-diez-dias-en-el-mar",
   "c2-frases-hechas",
+  "c2-la-noche-de-los-marcianos",
+  "c2-lo-que-quiso-decir",
   "c2-oro-parece",
   "c2-que-maravilla"
 ];
@@ -179,6 +183,8 @@ window.PRACTICA_META = {
   "b2-se-estima-que": {"tematica": "noticias", "nivel": "B2", "items": 35},
   "b2-se-me-olvido-avisar": {"tematica": "trabajo", "nivel": "B2", "items": 37},
   "b2-siempre-y-cuando": {"tematica": "trabajo", "nivel": "B2", "items": 35},
+  "c1-autentico-o-falso": {"tematica": "casa", "nivel": "C1", "items": 31},
+  "c1-el-mapa-que-nos-engana": {"tematica": "viajes", "nivel": "C1", "items": 32},
   "c1-estaba-perdida": {"tematica": "hipotesis", "nivel": "C1", "items": 35},
   "c1-mediar-entre-vecinos": {"tematica": "casa", "nivel": "C1", "items": 35},
   "c1-presentar-un-proyecto": {"tematica": "trabajo", "nivel": "C1", "items": 35},
@@ -188,6 +194,8 @@ window.PRACTICA_META = {
   "c2-argumentar-con-matices": {"tematica": "opiniones", "nivel": "C2", "items": 34},
   "c2-diez-dias-en-el-mar": {"tematica": "relatos", "nivel": "C2", "items": 34},
   "c2-frases-hechas": {"tematica": "relatos", "nivel": "C2", "items": 33},
+  "c2-la-noche-de-los-marcianos": {"tematica": "relatos", "nivel": "C2", "items": 32},
+  "c2-lo-que-quiso-decir": {"tematica": "opiniones", "nivel": "C2", "items": 32},
   "c2-oro-parece": {"tematica": "opiniones", "nivel": "C2", "items": 33},
   "c2-que-maravilla": {"tematica": "opiniones", "nivel": "C2", "items": 35}
 };
