@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -22,7 +23,8 @@ except Exception:  # pragma: no cover
 
 PROFE = {"uid": "profe1", "isAnonymous": False, "provider": "google.com", "email": "ana@ejemplo.co", "displayName": "Ana Gómez"}
 DIA = 86400000
-T0 = 1796000000000
+# Relativa a hoy: con una fecha fija, a los 30 días sin actividad la ficha propone un repaso y esta prueba vencía (31-dic-2026).
+T0 = int(time.time() * 1000) - 20 * DIA
 
 
 def entrega(a, b, fecha, errores=0):
