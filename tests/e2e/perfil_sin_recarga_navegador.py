@@ -112,7 +112,7 @@ def recorrido(b, base, ancho, movil):
     vistas("inicio").click()
     page.locator("[data-practicar-link]:visible, .pf-vistas a[href*='repaso=1']:visible").first.click()   # en el celular está en las pestañas
     tn.api(base, "semilla", {"arbol": arbol_con(base)})
-    page.locator(".pr-nav [data-pf-v=inicio]").click()
+    page.locator("[data-pf-v=inicio]:visible").first.click()   # en el celular, «Practicar» lleva las mismas pestañas del perfil
     vistas("tareas").click()
     expect(page.locator("[data-pf-porhacer] .pf__tarea")).to_have_count(4)
     misma(page, "tarea nueva mientras practicaba")

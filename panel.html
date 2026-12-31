@@ -54,6 +54,9 @@
   <a href="panel.html#tareas" data-fila="tareas" data-i18n="esp.tab.tareas">Tareas</a>
   <a href="admin.html" data-fila="solicitudes" data-solo-admin hidden data-i18n="nav.solicitudes">Solicitudes</a>
 </div>
+<script>/* La pestaña abierta sale marcada desde el primer cuadro; antes la marca azul esperaba a todos los scripts (31-dic-2026) */
+(() => { const h = location.hash, p = location.pathname, a = /tableros/.test(p) ? 'tableros' : /admin/.test(p) ? 'solicitudes' : /^#(t=|tareas$)/.test(h) ? 'tareas' : h === '#cuenta' ? 'cuenta' : /^#(e=|estudiantes$|avance$|agenda$)/.test(h) ? 'estudiantes' : 'inicio';
+  document.querySelectorAll('[data-fila="' + a + '"]').forEach(el => el.setAttribute('aria-current', 'page')); })();</script>
 <script>/* La barra sale completa desde el primer momento si este navegador ya tiene un profe con acceso
    (antes aparecía a medias y se rehacía al confirmar la sesión; Arley 19-dic-2026) */
 (() => { try {

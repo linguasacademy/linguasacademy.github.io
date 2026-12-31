@@ -6,18 +6,22 @@
    Se carga al final. Solo piel: colores y medidas salen de los tokens --p-* de libro-sitio.css.
    Los ejercicios de la práctica no usan nada de aquí.
    ===================================================================== */
-body:has(.perfil) .nav .wrap, body:has(> main.panel) .nav .wrap, body:has(.perfil) .pr-pie .wrap { max-width: 1240px; }
+body.pr-body .nav .wrap, body:has(> main.panel) .nav .wrap, body.pr-body .pr-pie .wrap { max-width: 1240px; }
+/* La barra del estudiante es la misma en todas sus pestañas: al pasar a Practicar cambiaba de letra y se corría 55 px (31-dic-2026).
+   Los ejercicios siguen en Arial; esto es solo la barra, el pie y el hueco de la barra de desplazamiento. */
+.pr-nav, .pr-pie { --font-ui: "Inter", Arial, Helvetica, sans-serif; font-family: var(--font-ui); }
+html:has(body.pr-body:not(.pr-libro)) { scrollbar-gutter: stable; }
 
 /* ---------- títulos ---------- */
-.perfil .pr-h1, .perfil .cta-titulo, .panel .sec-cab .esp__h, .panel .fi__cab .esp__h, .panel .cta > .esp__h {
+:is(.perfil, .pr-temario) .pr-h1, .perfil .cta-titulo, .panel .sec-cab .esp__h, .panel .fi__cab .esp__h, .panel .cta > .esp__h {
   margin: 0; font: 700 clamp(32px, 3.5vw, 48px)/1.06 var(--font-ui, Arial, sans-serif) !important;
   letter-spacing: -.03em !important; color: var(--p-noche);
 }
 .perfil .pr-h1 em, .panel .esp__h em { font-style: normal; color: var(--p-azul); }
-.perfil .pr-h1::after, .panel .sec-cab .esp__h::after, .panel .cta > .esp__h::after {
+:is(.perfil, .pr-temario) .pr-h1::after, .panel .sec-cab .esp__h::after, .panel .cta > .esp__h::after {
   content: ""; display: block; width: 64px; height: 6px; border-radius: 3px; background: var(--p-amarillo);
 }
-.perfil .pr-h1::after { margin-top: 14px; }
+:is(.perfil, .pr-temario) .pr-h1::after { margin-top: 14px; }
 .panel .sec-cab .esp__h, .panel .cta > .esp__h { position: relative; padding-bottom: 20px; }
 .panel .sec-cab .esp__h::after, .panel .cta > .esp__h::after { position: absolute; left: 0; bottom: 0; }
 .panel .cta > .esp__h { margin-bottom: 24px; }
@@ -113,4 +117,70 @@ body:has(.perfil) .nav .wrap, body:has(> main.panel) .nav .wrap, body:has(.perfi
   .perfil .perfil__acc > .pb--pri:only-child, .perfil .pf__hacer, .panel .ini-clase__acc > .btn--primary { width: 100%; justify-content: center; }
   .panel .fx2 .fx-c, .panel .te-vista .tk { padding: 18px 16px; }
   .perfil :is(.pf__tarea, .pf__clase, .pf-camino__paso) { padding: 16px; }
+}
+
+/* ---------- detalles de la revisión fina (31-dic-2026) ---------- */
+@media (min-width: 640px) { body:not(.pr-libro):not(.portada) > main:is(.panel, :has(.perfil), :has(.pr-temario)) { width: 100%; } }
+@media (min-width: 960px) {
+  .perfil.pr-col[data-pf-vista="inicio"]:has(.pf-paso__foto) { grid-template-rows: auto minmax(44px, 1fr) auto auto auto minmax(44px, 1fr); }
+  .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto) > .pr-h1 { grid-area: 3 / 1; margin-top: 0; }
+  .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto) > .pf__aprende { grid-area: 4 / 1; }
+  .perfil[data-pf-vista="inicio"] .pf-paso__foto { grid-area: 2 / 2 / 7 / 3; }
+  .perfil[data-pf-vista="inicio"] .pf-paso__foto + .pf-paso__tx { grid-area: 5 / 1; padding-bottom: 0; }
+  .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto) > .pf-paso + .pf-paso__fila { margin-top: 36px; padding: 0; border-top: 0; }
+}
+.panel :is(.ini-clase__t, .ini-col__t, .fx-h) { font-weight: 700 !important; color: var(--p-noche); }
+.panel .enlace-btn { font-weight: 600; min-height: 44px; }
+.panel .ini-chips { margin: 0; }
+@media (min-width: 960px) { .panel [data-esp-inicio] .ini-clase { margin-top: 8px; } }
+.ini-q .ini-res { position: absolute; z-index: 20; top: calc(100% + 8px); right: 0; width: min(560px, calc(100vw - 2 * var(--gut))); margin: 0; padding: 8px; gap: 0; max-height: min(440px, 60vh); overflow: auto; background: #fff; border: 1px solid var(--p-linea); border-radius: 16px; box-shadow: 0 16px 32px -16px rgba(16, 42, 67, .3); }
+.ini-q .ini-res__f { border: 0; border-radius: 10px; }
+.ini-q .ini-res__f + .ini-res__f { border-top: 1px solid var(--p-linea); border-radius: 0; }
+.ini-q .ini-res .ico { position: static; transform: none; color: inherit; }
+main.panel :is(.al-filtros__q input, .al-filtros select) { min-height: 44px; border: 1px solid #788994; border-radius: 12px; }
+main.panel .field input:focus { border-color: var(--p-azul); box-shadow: 0 0 0 3px rgba(23, 105, 170, .2); }
+.panel input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; width: 20px; height: 20px; cursor: pointer; background: var(--p-gris); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / contain no-repeat; }
+.ini-chip { transition: background-color .15s, border-color .15s; }
+@media (hover: hover) and (pointer: fine) {
+  .panel .btn--secondary:hover, .perfil .pb--sec:hover, .perfil .pf-rep__op:hover:not(:disabled), .ini-chip:hover { border-color: var(--p-azul); background: var(--p-claro); }
+  .ini-chip[aria-pressed="true"]:hover { background: var(--p-claro-2); }
+  .perfil :is(.pf-enlace, .pf__repasar):hover { color: var(--p-azul-dk); text-decoration-thickness: 2px; }
+}
+.ini-chip[aria-pressed="true"] .avatar { background: #fff; }
+.perfil .pf__tarea > .pf__com:not(.pf__com--rub) { margin-top: 12px; padding: 14px 16px; border-left: 0; border-radius: 12px; background: var(--p-claro); }
+.perfil .pf-camino__paso[data-e="pendiente"] { opacity: 1; }
+.perfil .pf-camino__paso[data-e="pendiente"] .pf-camino__t { color: var(--p-gris); }
+.perfil .pf-camino__paso { align-items: start; }
+.perfil .pf-camino__n { margin-top: -2px; }
+.perfil .pf-camino__paso[data-e="pendiente"] .pf-camino__n { background: var(--p-claro); color: var(--p-gris); }
+.pf-camino__ver summary, .pf-ayuda summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -10px 0; font-size: 15px; font-weight: 600; color: var(--p-azul); list-style: none; }
+:is(.pf-camino__ver, .pf-ayuda) summary::-webkit-details-marker { display: none; }
+:is(.pf-camino__ver, .pf-ayuda) summary::before { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .15s; }
+:is(.pf-camino__ver, .pf-ayuda)[open] summary::before { transform: rotate(45deg); }
+.perfil .pf-est:not([data-e="siguiente"], [data-e="consolidacion"], [data-e="consolidado"]) { border-color: var(--p-linea); background: var(--p-claro); color: var(--p-gris); }
+.perfil .pf__bloque .pf-est:is([data-e="encurso"], [data-e="practicado"]) { background: var(--p-claro-2); border-color: var(--p-borde); color: var(--p-azul-dk); }
+.perfil .pf__error, .perfil .pf__vistos :is(a, span:not(.pf-est)) { background: var(--p-claro); }
+.perfil :is(.pf__frase, .pf__error, .pf-dest__fila) { border-width: 1px; border-radius: 12px; }
+[data-pf-tareas] { gap: 40px; }
+.perfil:not([data-pf-vista="inicio"]) > .pf__bloque + .pf__bloque { margin-top: 20px; }
+.cta .cta-t { line-height: 24px !important; }
+.cta-salir.btn { padding-inline: 18px; border-color: var(--p-borde); }
+.panel .pbar { background: var(--p-claro-2); }
+.panel .tk__com textarea { border-radius: 12px; }
+.ini-res__n .nv-tag { flex: none; white-space: nowrap; }
+@media (max-width: 639px) { .ini-q .ini-res { width: 100%; } }
+@media (max-width: 479px) { .al-filtros .campo-mini { flex: 1 1 100%; } }
+main.panel .alr__acc .btn { min-height: 44px; }
+.pr-wrap .pr-barra .pr-seg button[aria-pressed="true"] { background: var(--p-azul); }
+.perfil .pf-paso__meta .pr-muted { font-size: inherit; }
+.panel .seg__op[aria-checked="true"] .seg__n { background: var(--p-azul-dk); }
+.perfil .pf-enlace { justify-self: start; }
+
+/* la lista de temas de «Practicar» se ve como las demás secciones; los ejercicios siguen en su letra */
+.pr-temario, .pr-temario :is(button, .pr-tema__nombre) { font-family: Inter, Arial, sans-serif !important; }
+.pr-temario { --font-ui: Inter, Arial, sans-serif; padding-top: 8px; }
+.pr-temario .pr-tema__nombre { font-weight: 700; font-size: 20px; line-height: 1.25; color: var(--p-noche); }
+@media (max-width: 759px) {
+  .pf-vistas { margin-top: -20px; }
+  .pr-temario > .pf-vistas { margin-bottom: 20px; }
 }

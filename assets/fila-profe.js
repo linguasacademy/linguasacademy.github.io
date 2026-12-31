@@ -23,6 +23,13 @@
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', marcar); else marcar();
   addEventListener('hashchange', marcar);
+  /* al ir a otra página (Tableros), la marca pasa a la pestaña pulsada en el mismo clic, sin esperar a que cargue */
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[data-fila]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target) return;
+    document.querySelectorAll('[data-fila]').forEach(el => { if (el.dataset.fila === a.dataset.fila) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current'); });
+  });
+  addEventListener('pageshow', e => { if (e.persisted) marcar(); });   /* «Atrás» trae la página tal como quedó al salir */
   /* el círculo de «Mi cuenta»: las iniciales de lo último que se supo del profe en este navegador (assets/cuenta.css) */
   const circulo = () => document.querySelectorAll('[data-cta-ini]').forEach(el => {
     el.title = el.getAttribute('aria-label') || '';

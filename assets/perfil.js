@@ -1244,6 +1244,7 @@
 
   /* La clase con la sala abierta va arriba, en su bloque; su tarjeta no repite «Entrar» */
   let vivaActual = null;
+  const fotosHechas = {};   /* la foto ya cargada se reutiliza al volver al Inicio: no parpadea */
   function clase(c, grande) {
     return h(grande ? 'div.pf__proxima' : 'li.pf__clase', grande ? { 'data-pf-proxima': '' } : null,
       h('span.pf__cuando', { text: cuando(c) }),
@@ -1412,6 +1413,7 @@
     if (W.LinguasPractica.sinEnviar()) return;   /* hay una grabación sin enviar: el navegador pregunta antes de salir */
     e.preventDefault();
     const alPerfil = esDelPerfil(u.search, null);
+    if (activo && a.closest('.pr-nav, .pf-vistas')) W.LinguasPractica.desdeArriba();
     if (!activo) W.LinguasPractica.dejar();   /* guarda dónde iba antes de cambiar la dirección */
     try { history.pushState(alPerfil ? { pf: u.searchParams.get('v') || 'inicio' } : {}, '', u.pathname + u.search); } catch (er) { location.href = u.href; return; }
     aplicarUrl(alPerfil);
@@ -1700,12 +1702,14 @@
         h('div.pf__barra', { role: 'img', 'aria-label': t('ini_pct', { p: Math.round(100 * x.paso / x.de) }) },
           h('span', { style: 'width:' + Math.round(Math.min(1, x.paso / x.de) * 100) + '%' })));
       const foto = n => {
+        if (fotosHechas[n] && !fotosHechas[n].isConnected) return fotosHechas[n];
         const c0 = CAT[n], caja = h('div.pf-paso__foto', { 'aria-hidden': 'true' });
         if (!c0 || !c0.foto) return null;
-        const u = w => c0.foto.split('?')[0] + '?auto=format&fit=crop&w=' + w + '&q=70';
-        const img = h('img', { alt: '', decoding: 'async', srcset: u(480) + ' 480w, ' + u(800) + ' 800w', sizes: '(max-width: 759px) calc(100vw - 40px), 460px', src: u(800) });
-        img.addEventListener('error', () => img.remove(), { once: true });
-        caja.append(img); return caja;
+        const u = (w, q) => c0.foto.split('?')[0] + '?auto=format&fit=crop&w=' + w + '&q=' + (q || 70);
+        /* en computador la foto ocupa el 54 % del ancho (perfiles.css) */
+        const img = h('img', { alt: '', decoding: 'async', srcset: u(480) + ' 480w, ' + u(800) + ' 800w, ' + u(1200, 60) + ' 1200w, ' + u(1600, 60) + ' 1600w', sizes: '(max-width: 759px) calc(100vw - 40px), (max-width: 959px) 50vw, 54vw', src: u(800) });
+        img.addEventListener('error', () => { img.remove(); delete fotosHechas[n]; }, { once: true });
+        caja.append(img); fotosHechas[n] = caja; return caja;
       };
       const metaDe = n => { const c0 = CAT[n]; return c0 ? c0.puedo || String(c0.objetivo || '').split(/\. |; /)[0].replace(/\.$/, '') : ''; };
       /* la acción principal: un título, para qué sirve, por dónde van en clase y un solo botón */
@@ -2032,6 +2036,12 @@
       return true;
     },
     activo: () => activo,
+    /* en el celular, «Practicar» lleva la misma fila de secciones que el perfil (perfil.css la esconde en computador) */
+    pestanas() {
+      if (!pista()) return null;
+      const a = (v, texto) => h('a', { href: v ? urlVista(v) : 'estudiantes.html?repaso=1', 'data-pf-v': v, 'aria-current': v ? null : 'page', text: t(texto) });
+      return h('nav.pf-vistas', { 'aria-label': t('nav_vistas') }, a('inicio', 'nav_inicio'), a('tareas', 'nav_tareas'), a(null, 'practicar_nav'), a('progreso', 'nav_progreso'));
+    },
     nombre: nombreCuenta,
     repintar() { if (pintarVista) { main.textContent = ''; pintarVista(); } rotularEnlace(); }
   };

@@ -789,7 +789,8 @@
       h('div', null, h('dt', { text: t('pref.aprendo') }), h('dd', { text: aprende || t('lengua.es') })),
       /* AUD4-12: un solo mando para la lengua de apoyo, el ES/EN/PT de la barra (aquí solo se dice cuál está puesta) */
       h('div', null, h('dt', { text: t('pref.expl') }), h('dd', null, h('span', { lang: AP, text: NOMBRE_AP[AP] || AP }))));
-    main.appendChild(h('section', { class: 'pr-wrap' },
+    main.appendChild(h('section', { class: 'pr-wrap pr-temario' },
+      W.LA_PERFIL && W.LA_PERFIL.pestanas ? W.LA_PERFIL.pestanas() : null,
       seguir,
       h('div', { class: 'pr-barra' },
         cabeza(null, t('temas.titulo')),
@@ -3216,6 +3217,7 @@
     /* pasar del perfil a la práctica y volver sin recargar la página (perfil.js, navegar) */
     abrir: function () { guardarSesion(); recordarPos(); P = null; TAREA = leerTarea(); releerEstado(); pintar(params()); },
     dejar: function () { if (SOLTAR) { SOLTAR(); SOLTAR = null; } guardarSesion(); recordarPos(); P = null; VISTA = null; vaciar(); },
+    desdeArriba: function () { POS = {}; },   /* «Practicar» abierto desde otra sección empieza arriba */
     sinEnviar: sinEnviar, aqui: function () { return AQUI; },
     entrego: function () { var v = ENTREGO; ENTREGO = false; return v; }, apoyo: function () { return AP; }, grabador: grabador };
 

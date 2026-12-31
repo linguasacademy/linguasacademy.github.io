@@ -71,24 +71,16 @@
   /* ---------- movimiento ---------- */
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
   const CURVA = 'cubic-bezier(.32,.72,0,1)';
-  /* Entrada de una vista: fundido y un desplazamiento corto en la dirección del cambio */
-  function entrar(el, dx, dy) {
-    if (!el || !el.animate) return;
-    const desde = quieto.matches ? { opacity: 0 } : { opacity: 0, transform: `translate(${dx || 0}px, ${dy == null ? 8 : dy}px)` };
-    const hasta = quieto.matches ? { opacity: 1 } : { opacity: 1, transform: 'none' };
-    el.animate([desde, hasta], { duration: quieto.matches ? 160 : 380, easing: CURVA });
-  }
+  /* Lo que se pulsa cambia en el mismo cuadro (Arley, 31-dic-2026: «es como si se recargara todo»): antes lo viejo se
+     desvanecía hasta dejar la página en blanco y lo nuevo entraba deslizándose, medio segundo después de la marca azul.
+     Queda un fundido corto que nunca llega a blanco y no desplaza nada; solo dentro de una sección, nunca entre secciones. */
+  const entrar = el => { if (el && el.animate) el.animate([{ opacity: .55 }, { opacity: 1 }], { duration: 140, easing: 'ease-out' }); };
   /* Tarjetas que llegan juntas: una detrás de otra (30 ms), solo las primeras ocho */
   function cascada(lista) {
     if (quieto.matches || !lista) return;
     [...lista].slice(0, 8).forEach((el, i) => el.animate && el.animate(
       [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
       { duration: 360, delay: 40 + i * 30, easing: CURVA, fill: 'backwards' }));
-  }
-  function salir(el) {
-    if (!el || !el.animate || el.hidden) return Promise.resolve();
-    const a = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: quieto.matches ? 90 : 130, easing: 'ease-out', fill: 'forwards' });
-    return a.finished.then(() => a, () => a).then(x => { requestAnimationFrame(() => x.cancel()); });
   }
 
   /* ---------- secciones del panel (se cambian con la barra de arriba) ---------- */
@@ -102,23 +94,37 @@
     const m = /^#([a-z]+)/.exec(x);
     return m && SECCIONES.includes(m[1]) ? m[1] : null;
   };
-  let actual = null, turno = 0;
-  async function mostrar(nombre) {
+  let actual = null;
+  /* Una sección abierta desde un enlace empieza arriba; con «Atrás» vuelve a la altura donde se dejó */
+  const altura = {};
+  let porEnlace = false;
+  document.addEventListener('click', e => {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || !e.target.closest('a[href*="#"]')) return;
+    porEnlace = true; altura[actual] = window.scrollY;
+    setTimeout(() => { porEnlace = false; }, 300);   /* un enlace que no cambia de sección no deja la marca puesta */
+  }, true);
+  addEventListener('scroll', () => { altura[actual] = window.scrollY; }, { passive: true });   /* también al salir con «Atrás» o «Adelante» */
+  function mostrar(nombre) {
     if (nombre === actual) return;
-    const antes = actual, iA = SECCIONES.indexOf(antes), iN = SECCIONES.indexOf(nombre);
+    const antes = actual;
     actual = nombre;
-    const mio = ++turno;
+    if (antes === 'inicio') cerrarBusqueda(true);
     const nuevo = document.getElementById('p-' + nombre);
-    const viejo = antes ? document.getElementById('p-' + antes) : null;
-    if (viejo && !viejo.hidden) { await salir(viejo); if (mio !== turno) return; }
     SECCIONES.forEach(s => { const p = document.getElementById('p-' + s); if (p !== nuevo) p.hidden = true; });
     nuevo.hidden = false;
-    if (nombre === 'inicio') pintarInicio(true);
-    if (nombre === 'tareas') pintarTareas(true);
+    if (nombre === 'inicio' && S.listo && inicioDe !== firmaInicio()) pintarInicio(false);   /* sin cambios, se deja como estaba: no se vuelve a armar ni a pedir la foto */
+    if (nombre === 'tareas') pintarTareas(false);
     if (nombre === 'cuenta') cuenta().pintar();
     if (nombre === 'estudiantes' && !fichaDe && S.listo && focoTrasLista) { const f = focoTrasLista; focoTrasLista = null; focoEn(f); }
-    if (antes != null) entrar(nuevo, iN > iA ? 18 : -18, 0);
+    if (antes != null) window.scrollTo({ top: porEnlace ? 0 : altura[nombre] || 0, behavior: 'auto' });
   }
+  /* los resultados de «Buscar un estudiante» flotan sobre la clase: se cierran al tocar fuera y, al irse, se vacía el campo */
+  function cerrarBusqueda(vaciar) {
+    const q = document.getElementById('ini-q'), l = document.querySelector('[data-ini-res]');
+    if (vaciar && q) q.value = '';
+    if (l) l.textContent = '';
+  }
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.ini-q')) cerrarBusqueda(false); });
   addEventListener('hashchange', () => {
     /* una ventana abierta (elegir tablero, editar, confirmar) no se queda encima de otra sección al ir atrás en el
        celular: se cierra sin guardar nada, como con Cancelar */
@@ -413,40 +419,38 @@
     if (uid && actual !== 'estudiantes') mostrar('estudiantes');
     if (!S.listo) return;
     if (uid) { pintarFicha(true); ponerAlDia(); return; }
-    salir(caja).then(() => {
-      if (fichaDe) return;
-      pintarLista(false);
-      refrescarClics();
-      entrar(caja, -18, 0);
-      /* vuelve a la misma altura de la lista que tenía al abrir la ficha */
-      let y = null; try { y = sessionStorage.getItem(POS_LISTA); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
-      if (y != null) window.scrollTo({ top: +y || 0, behavior: 'auto' });
-      const f = caja.querySelector('[data-foco="ficha-' + CSS.escape(de || '') + '"]');
-      if (f) f.focus({ preventScroll: y != null });
-    });
+    pintarLista(false);
+    refrescarClics();
+    if (actual !== 'estudiantes') return;   /* se fue de la ficha a otra sección: ni la altura ni el foco de la lista cuentan */
+    /* vuelve a la misma altura de la lista que tenía al abrir la ficha */
+    let y = null; try { y = sessionStorage.getItem(POS_LISTA); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
+    if (y != null) window.scrollTo({ top: +y || 0, behavior: 'auto' });
+    const f = caja.querySelector('[data-foco="ficha-' + CSS.escape(de || '') + '"]');
+    if (f) f.focus({ preventScroll: y != null });
   }
   async function pintarFicha(animar) {
     const uid = fichaDe;
     const a = alumno(uid);
     if (!a) { fichaDe = null; pintarLista(false); return; }
-    if (animar) await salir(caja);
-    /* si mientras se desvanecía se volvió a la lista (o se abrió otra ficha), esta ya no se pinta */
-    if (fichaDe !== uid) return;
     if (!ficha || ficha.uid !== uid) {
-      caja.textContent = '';
-      caja.append(h('div.cargando', { role: 'status' }, h('span.giro', { 'aria-hidden': 'true' }), h('span', { text: T('panel.cargando') })));
+      /* el nombre y las pestañas de la ficha salen al momento (ya se conocen); el aviso de carga, solo si lo demás tarda */
+      construirFicha(a, true);
+      if (animar && !(volverFicha && volverFicha.uid === uid)) window.scrollTo({ top: 0, behavior: 'auto' });
+      const girar = () => { const c = caja.querySelector('.fpanel'); if (fichaDe === uid && c) c.replaceChildren(h('div.cargando', { role: 'status' }, h('span.giro', { 'aria-hidden': 'true' }), h('span', { text: T('panel.cargando') }))); };
+      const espera = setTimeout(girar, animar ? 250 : 0);
       try {
         const [datos, nota, avc, enlace, notas] = await Promise.all([E.ficha(uid), E.nota(uid), E.avance(uid),
           registrado(a) ? Promise.resolve(null) : E.enlaceDe(uid).catch(() => null),
           E.notasFicha ? E.notasFicha(uid).catch(() => ({})) : Promise.resolve({})]);
+        if (fichaDe !== uid) return;   /* ya se abrió otra: esta respuesta llegó tarde y no puede quedar como la ficha a la vista */
         ficha = { uid, datos, nota, av: avc, enlace, notas: notas || {} };
-      } catch (e) { return fallo(e); }
-      if (fichaDe !== uid) return;
+      } catch (e) { if (fichaDe === uid) girar(); return fallo(e); }
+      finally { clearTimeout(espera); }
     }
     construirFicha(a);
     const vuelta = volverFicha && volverFicha.uid === uid ? volverFicha : null;
-    if (vuelta) { volverFicha = null; if (animar) entrar(caja, 18, 0); requestAnimationFrame(() => window.scrollTo({ top: vuelta.y || 0, behavior: 'auto' })); }
-    else if (animar) { entrar(caja, 18, 0); window.scrollTo({ top: 0, behavior: quieto.matches ? 'auto' : 'smooth' }); }
+    if (vuelta) { volverFicha = null; if (animar) entrar(caja); requestAnimationFrame(() => window.scrollTo({ top: vuelta.y || 0, behavior: 'auto' })); }
+    else if (animar) { entrar(caja); window.scrollTo({ top: 0, behavior: 'auto' }); }
     const t2 = caja.querySelector('.fi__cab h2');
     if (animar || document.activeElement === document.body || !caja.contains(document.activeElement)) t2.focus({ preventScroll: true });
   }
@@ -623,8 +627,11 @@
   }
 
   let prepararArriba = false;
-  function construirFicha(a) {
-    const uid = a.uid, d = ficha.datos;
+  function construirFicha(a, cargando) {
+    const uid = a.uid;
+    if (uid !== fichaDe) return;   /* lo que terminó de guardarse en otra ficha no se pinta encima de esta */
+    if (!ficha || ficha.uid !== uid) cargando = true;
+    const d = cargando ? null : ficha.datos;
     if (!FT.includes(fichaTab)) fichaTab = 'resumen';
     const ruta = h('nav.ruta', { 'aria-label': T('esp2.ruta') },
       h('ol', null,
@@ -635,7 +642,7 @@
        «Preparar clase» abre el tablero sugerido ya vinculado a este estudiante (?con=), que deja listo su enlace de tarea
        (Arley, 21-dic: antes llevaba al catálogo y había que elegir al estudiante otra vez). */
     const curso = enCurso(uid), pend = tareasDe(uid).filter(x => x.entregada && !hayComentario(x)).sort((x, y) => (x.fecha || 0) - (y.fecha || 0));
-    const sug = sugerir(a, d, true);
+    const sug = cargando ? {} : sugerir(a, d, true);
     const asig = asignadoDe(uid);
     /* «Preparar clase» de la cabecera recomienda el mismo tablero que la tarjeta tenga a la vista (también tras «Otra opción») */
     const principal = asig ? h('a.btn.btn--primary.btn--sm', { href: asig.tablero + '.html?con=' + encodeURIComponent(uid), 'data-fi-principal': 'preparada' }, ico('play'), h('span', { text: T('esp3.prep.comenzar') }))
@@ -653,7 +660,7 @@
         h('p.fi__meta.fi__meta--2', null,
           h('span', { text: ultAct ? T('esp3.ultimaClase', { fecha: fecha(ultAct) }) : T('esp3.sinClases') }),
           registrado(a) ? null : h('span', { text: ' · ' + T('esp3.sinCuenta') }))),
-      h('div.fi__acciones', null, principal, menuFicha(a)));
+      h('div.fi__acciones', null, principal, cargando ? null : menuFicha(a)));
     const tabsF = h('div.ftabs', { role: 'tablist', 'aria-label': T('esp2.ft.aria') }, FT.map(k =>
       h('button.ftabs__tab', { type: 'button', role: 'tab', id: 'ft-' + k, 'aria-controls': 'fp-' + k, 'aria-selected': String(fichaTab === k), tabIndex: fichaTab === k ? 0 : -1,
         onclick: () => irTabFicha(k, true),
@@ -665,17 +672,18 @@
     /* una acción que ya está en la cabecera no se repite en la tarjeta (Arley, 25-dic-2026) */
     prepararArriba = !!principal && principal.dataset.fiPrincipal === 'preparar';
     const cuerpo = h('div.fpanel', { role: 'tabpanel', id: 'fp-' + fichaTab, 'aria-labelledby': 'ft-' + fichaTab });
-    cuerpo.append(...({ resumen: resumenFicha, historial: historialFicha, progreso: progresoFicha, notas: notasFicha }[fichaTab])(a, d));
+    if (!cargando) cuerpo.append(...({ resumen: resumenFicha, historial: historialFicha, progreso: progresoFicha, notas: notasFicha }[fichaTab])(a, d));
     caja.textContent = '';
-    caja.append(h('div.fi', { 'data-ficha': uid, 'data-ftab': fichaTab }, ruta, cab, tabsF, cuerpo));
+    caja.append(h('div.fi', { 'data-ficha': cargando ? null : uid, 'aria-busy': cargando ? 'true' : null, 'data-ftab': fichaTab }, ruta, cab, tabsF, cuerpo));
   }
   function irTabFicha(k, empujar, foco) {
     if (!fichaDe) return;
     fichaTab = k;
     if (empujar) { try { history.replaceState(history.state, '', location.pathname + location.search + '#e=' + fichaDe + (k === 'resumen' ? '' : '/' + k)); } catch (e) { /* el navegador no lo admite: no es imprescindible */ } }
-    const a = alumno(fichaDe); if (!a || !ficha) return;
+    const a = alumno(fichaDe); if (!a) return;
+    if (!ficha || ficha.uid !== fichaDe) { construirFicha(a, true); return; }   /* la ficha viene en camino: se abrirá en esta pestaña */
     construirFicha(a);
-    entrar(caja.querySelector('.fpanel'), 0, 6);
+    entrar(caja.querySelector('.fpanel'));
     if (foco) focoEn('#ft-' + k);
   }
 
@@ -1556,13 +1564,16 @@
   const diasDesde = t => Math.floor((Date.now() - t) / 864e5);
   /* la primera frase del objetivo del catálogo: lo demás (criterio de logro, ampliación) está en la ficha del tablero */
   const objetivoCorto = c => String((c && c.objetivo) || '').split(/\. |; /)[0].replace(/\.$/, '');
+  const fotosHechas = {};   /* la foto ya cargada se reutiliza al repintar: no parpadea */
   function fotoTablero(n) {
+    if (fotosHechas[n] && !fotosHechas[n].isConnected) return fotosHechas[n];
     const c = P.CAT[n], caja = h('div.ini-foto', { 'aria-hidden': 'true' });
     if (!c || !c.foto) return caja;
-    const u = w => c.foto.split('?')[0] + '?auto=format&fit=crop&w=' + w + '&q=70';
-    const img = h('img', { alt: '', decoding: 'async', srcset: u(480) + ' 480w, ' + u(800) + ' 800w', sizes: '(max-width: 959px) calc(100vw - 40px), 480px', src: u(800) });
-    img.addEventListener('error', () => img.remove(), { once: true });
-    caja.append(img);
+    const u = (w, q) => c.foto.split('?')[0] + '?auto=format&fit=crop&w=' + w + '&q=' + (q || 70);
+    /* en computador la foto ocupa el 54 % del ancho (perfiles.css) */
+    const img = h('img', { alt: '', decoding: 'async', srcset: u(480) + ' 480w, ' + u(800) + ' 800w, ' + u(1200, 60) + ' 1200w, ' + u(1600, 60) + ' 1600w', sizes: '(max-width: 959px) calc(100vw - 40px), 54vw', src: u(800) });
+    img.addEventListener('error', () => { img.remove(); delete fotosHechas[n]; }, { once: true });
+    caja.append(img); fotosHechas[n] = caja;
     return caja;
   }
   /* orden de los estudiantes: clase preparada, tablero sin terminar, y los demás por lo último que hicieron */
@@ -1631,8 +1642,12 @@
   function bloqueIni(clave, titulo, n, ...cuerpo) {
     return h('section.ini-col', { ['data-ini-' + clave]: '', 'aria-labelledby': 'ini-' + clave }, h('h3.ini-col__t', { id: 'ini-' + clave, text: titulo + ' · ' + n }), ...cuerpo);
   }
+  /* de qué datos salió lo que se ve en el Inicio: al volver a la sección solo se arma otra vez si algo cambió */
+  let inicioDe = null;
+  const firmaInicio = () => [datos(), document.documentElement.lang, saludo(), new Date().toDateString()].join('|');
   function pintarInicio(animar) {
     if (!S.listo || !ini) return;
+    inicioDe = firmaInicio();
     ini.textContent = '';
     const cab = h('div.sec-cab.ini-cab', null, h('div', null, h('h2.esp__h', { tabindex: '-1' }, h('span', null, saludo())), h('p.esp__lead', { text: T('esp2.ini.lead') })));
     ini.append(cab);
@@ -1666,8 +1681,9 @@
       });
     };
     qIni.addEventListener('input', pintarRes);
+    qIni.addEventListener('focus', pintarRes);
     qIni.addEventListener('keydown', ev => { if (ev.key === 'Enter') { const b = resIni.querySelector('[data-ini-abrir], .ini-res__n'); if (b) { ev.preventDefault(); b.click(); } } });
-    cab.append(h('div.field.al-filtros__q.ini-q', null, ico('search'), qIni));
+    cab.append(h('div.field.al-filtros__q.ini-q', null, ico('search'), qIni, resIni));
 
     /* con quién es la clase: seis a la vista; el elegido se ve siempre, aunque venga de más atrás en la lista */
     const orden = ordenInicio();
@@ -1682,7 +1698,7 @@
         elegido = a; iniUid = a.uid;
         elegir.querySelectorAll('.ini-chip').forEach(b => b.setAttribute('aria-pressed', b === ev.currentTarget ? 'true' : 'false'));
         hueco.replaceChildren(tarjetaClase(a));
-        entrar(hueco.firstElementChild, 12, 0);
+        entrar(hueco.firstElementChild);
       } }, avatar(a.nombre), h('span', { text: chips.some(b => b !== a && primerNombre(b.nombre) === primerNombre(a.nombre)) ? a.nombre : primerNombre(a.nombre) }))),
       /* «Ver todos» lleva a la lista completa, sin filtros puestos (Arley, 23-dic). El número es el de todos los estudiantes. */
       S.lista.length > 6 ? h('a.enlace-btn', { href: '#estudiantes', 'data-ini-todos': '', onclick: () => { Object.assign(filtro, { q: '', idioma: '', nivel: '', ver: '' }); guardarFiltro(); if (!fichaDe) pintarLista(false); } },
@@ -1712,7 +1728,7 @@
       ac.length > 5 ? h('p.ini-fila__m', { text: T('esp8.ini.yMas', { n: ac.length - 5 }) }) : null) : null;
     const vis = [corr, acomp].filter(Boolean);
     const cols = h('div.ini-cols' + (vis.length === 1 ? '.ini-cols--1' : ''), null, vis.length ? vis : h('p.ini-nada', { 'data-ini-nada': '', text: T('esp3.ini.nada') }));
-    ini.append(resIni, elegir, hueco, cols);
+    ini.append(elegir, hueco, cols);
     if (animar) cascada([hueco, ...cols.children]);
   }
   let focoTrasLista = null;

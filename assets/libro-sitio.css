@@ -434,6 +434,9 @@ body:not(.pr-libro):not(.portada) > main { width: 100%; max-width: none; margin:
 .nav__links a:hover, .nav__entrar:hover, .est-fila a:hover { color: var(--p-azul) !important; }
 /* la sección abierta va en azul, como lo que se pulsa en la portada; el amarillo queda para la lengua (31-dic-2026) */
 .nav__links a[aria-current], .est-fila a[aria-current] { color: var(--p-azul) !important; background: var(--p-claro-2); }
+/* en los perfiles la marca cambia al instante: sin la raya amarilla que crecía y se encogía 250 ms después del clic (31-dic-2026) */
+.nav__links a[data-fila]::after, .est-fila a::after { display: none; }
+@media (hover: hover) and (pointer: fine) { .nav__links a[data-fila]:not([aria-current]):hover, .est-fila a:not([aria-current]):hover { background: var(--p-claro); } }
 .menu-btn, .pr-nav .menu-btn { border-color: var(--p-borde); color: var(--p-noche); }
 .idioma-sel button { color: var(--p-noche); border-color: var(--p-borde); }
 .idioma-sel button[aria-pressed="true"] { background-color: var(--p-amarillo); border-color: var(--p-amarillo); color: #111; }

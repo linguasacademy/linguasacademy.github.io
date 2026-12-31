@@ -66,6 +66,9 @@
   <a href="admin.html" data-fila="solicitudes" data-solo-admin data-i18n="nav.solicitudes">Solicitudes</a>
 </div>
 
+<script>/* La pestaña abierta sale marcada desde el primer cuadro; antes la marca azul esperaba a todos los scripts (31-dic-2026) */
+(() => { const h = location.hash, p = location.pathname, a = /tableros/.test(p) ? 'tableros' : /admin/.test(p) ? 'solicitudes' : /^#(t=|tareas$)/.test(h) ? 'tareas' : h === '#cuenta' ? 'cuenta' : /^#(e=|estudiantes$|avance$|agenda$)/.test(h) ? 'estudiantes' : 'inicio';
+  document.querySelectorAll('[data-fila="' + a + '"]').forEach(el => el.setAttribute('aria-current', 'page')); })();</script>
 <main id="top" class="app">
   <div class="wrap">
     <h1>Solicitudes de acceso</h1>

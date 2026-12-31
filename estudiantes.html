@@ -44,6 +44,17 @@
   </div>
 </header>
 
+<script>/* La barra sale completa y con su pestaña marcada desde el primer cuadro (31-dic-2026); perfil.js la confirma */
+(() => { try {
+  const q = new URLSearchParams(location.search), e = localStorage.getItem('la-estudiante');
+  const pf = q.get('perfil') === '1' || (e && !['t', 'tema', 'nivel', 'repaso', 'tarea', 'invita', 'enlace'].some(k => q.get(k)));
+  const v = q.get('v') || 'inicio', b = document.querySelector(pf && v !== 'repaso' ? '.pr-nav [data-pf-v="' + v + '"]' : '[data-practicar-link]');
+  if (b && !q.has('invita') && !q.has('enlace')) b.setAttribute('aria-current', 'page');
+  const c = document.querySelector('.pr-nav .cta-ini'), n = String((e && localStorage.getItem('la-nombre')) || '').trim();
+  if (e) c.hidden = false;
+  if (n) c.textContent = n.split(/\s+/).slice(0, 2).map(x => [...x][0] || '').join('').toLocaleUpperCase();
+} catch (x) { /* sin almacenamiento del navegador: la barra la completa perfil.js */ } })();</script>
+
 <main id="pr-app" class="pr-main" tabindex="-1">
   <noscript><div class="pr-wrap"><p class="pr-lead">Los ejercicios necesitan JavaScript activado.</p></div></noscript>
 </main>
