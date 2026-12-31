@@ -117,6 +117,7 @@
     if (nombre === 'cuenta') cuenta().pintar();
     if (nombre === 'estudiantes' && !fichaDe && S.listo && focoTrasLista) { const f = focoTrasLista; focoTrasLista = null; focoEn(f); }
     if (antes != null) window.scrollTo({ top: porEnlace ? 0 : altura[nombre] || 0, behavior: 'auto' });
+    porEnlace = false;   /* ya se usó: un «Atrás» inmediato no cuenta como enlace */
   }
   /* los resultados de «Buscar un estudiante» flotan sobre la clase: se cierran al tocar fuera y, al irse, se vacía el campo */
   function cerrarBusqueda(vaciar) {
@@ -1570,8 +1571,8 @@
     const c = P.CAT[n], caja = h('div.ini-foto', { 'aria-hidden': 'true' });
     if (!c || !c.foto) return caja;
     const u = (w, q) => c.foto.split('?')[0] + '?auto=format&fit=crop&w=' + w + '&q=' + (q || 70);
-    /* en computador la foto ocupa el 54 % del ancho (perfiles.css) */
-    const img = h('img', { alt: '', decoding: 'async', srcset: u(480) + ' 480w, ' + u(800) + ' 800w, ' + u(1200, 60) + ' 1200w, ' + u(1600, 60) + ' 1600w', sizes: '(max-width: 959px) calc(100vw - 40px), 54vw', src: u(800) });
+    /* en computador la foto mide 400 px de ancho (perfiles.css) */
+    const img = h('img', { alt: '', decoding: 'async', srcset: u(480) + ' 480w, ' + u(800) + ' 800w, ' + u(1200, 60) + ' 1200w, ' + u(1600, 60) + ' 1600w', sizes: '(max-width: 959px) calc(100vw - 40px), 400px', src: u(800) });
     img.addEventListener('error', () => { img.remove(); delete fotosHechas[n]; }, { once: true });
     caja.append(img); fotosHechas[n] = caja;
     return caja;

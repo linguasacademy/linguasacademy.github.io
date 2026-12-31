@@ -83,9 +83,8 @@ html:has(body.pr-body:not(.pr-libro)) { scrollbar-gutter: stable; }
   /* sin la línea amarilla ni su hueco, el título necesita aire bajo la barra (los ejercicios no cambian) */
   body:not(.pr-libro) > main.pr-main:not(:has(.pr-practica, .pf-paso__foto)) { padding-top: 36px; }
 
-  body:not(.pr-libro):not(.portada) > main:has(.perfil[data-pf-vista="inicio"] .pf-paso__foto),
-  body:not(.pr-libro):not(.portada) > main:has(#p-inicio:not([hidden]) .ini-clase) { width: 100%; max-width: none; container-type: inline-size; }
-  .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto), .panel:has(#p-inicio:not([hidden]) .ini-clase) #p-inicio { --iz: max(var(--gut), calc((100cqw - 1240px) / 2 + var(--gut))); }
+  body:not(.pr-libro):not(.portada) > main:has(.perfil[data-pf-vista="inicio"] .pf-paso__foto) { width: 100%; max-width: none; container-type: inline-size; }
+  .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto) { --iz: max(var(--gut), calc((100cqw - 1240px) / 2 + var(--gut))); }
 
   /* estudiante: saludo y siguiente paso a la izquierda, la foto a la derecha desde la barra */
   main:has(.perfil[data-pf-vista="inicio"] .pf-paso__foto) { padding-top: 0; }
@@ -101,14 +100,12 @@ html:has(body.pr-body:not(.pr-libro)) { scrollbar-gutter: stable; }
   .perfil[data-pf-vista="inicio"] .pf-paso__foto + .pf-paso__tx .pf-paso__t { font-size: clamp(24px, 2.3vw, 32px); }
   .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto) > :is(.pf-dos, .pf__sec) { margin-top: 40px; }
 
-  /* profe: el saludo y sus estudiantes arriba; la clase elegida, de lado a lado */
-  .panel:has(#p-inicio:not([hidden]) .ini-clase) > .wrap { max-width: none; padding-inline: 0; }
-  .panel:has(#p-inicio:not([hidden]) .ini-clase) [data-esp-inicio] > :not(.ini-hueco) { margin-inline: var(--iz); }
-  .panel [data-esp-inicio] .ini-clase { grid-template-columns: 46fr 54fr; gap: 0; margin-top: 28px; border-block: 1px solid var(--p-linea); }
-  .panel [data-esp-inicio] .ini-clase__tx { order: -1; padding: 40px 44px 40px var(--iz); }
-  .panel [data-esp-inicio] .ini-foto { min-height: 470px; border-radius: 0; }
-  .panel .ini-clase__t { font-size: clamp(28px, 2.7vw, 38px); }
-  .panel [data-esp-inicio] .ini-cols { margin-top: 44px; }
+  /* profe: la foto del tablero acompaña a la clase, no la domina (Arley, 31-dic-2026: «está como muy grande») */
+  .panel [data-esp-inicio] .ini-clase { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); align-items: center; gap: 56px; padding-block: 32px; border-block: 1px solid var(--p-linea); }
+  .panel [data-esp-inicio] .ini-clase__tx { order: -1; padding: 0; }
+  .panel [data-esp-inicio] .ini-foto { min-height: 0; aspect-ratio: 3 / 2; }
+  .panel .ini-clase__t { font-size: clamp(26px, 2.4vw, 34px); }
+  .panel [data-esp-inicio] .ini-cols { margin-top: 40px; }
 }
 
 /* ---------- celular ---------- */
