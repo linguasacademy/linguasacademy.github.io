@@ -40,6 +40,9 @@
 .plain-btn { background-color: transparent; border: 0; padding: 0; font: inherit; cursor: pointer; min-height: 44px; }
 .alt-links .link { display: inline-block; padding: 11px 0; background-position: 0 calc(100% - 9px); }
 .alt-links .link:hover { background-position: 100% calc(100% - 9px); }
+/* el título recibe el foco para los lectores de pantalla; no es un botón: sin recuadro */
+.login h1:focus { outline: none; }
+.alt-links--crear { margin: 0; align-items: baseline; gap: 0 8px; font-size: 1.125rem; }
 .grupo { border: 0; margin: 0; padding: 0; display: grid; gap: 2px; }
 .grupo legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 500; color: var(--ink); }
 .opcion { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
@@ -111,8 +114,9 @@ html:not(.js) [data-espera] { display: none !important; }
       <!-- 1 · entrar -->
       <div data-modo="entrar" style="gap:28px">
         <div style="display:grid;gap:16px">
-          <h1 data-i18n="entrar.titulo">Entrar al catálogo de tableros</h1>
-          <p class="lead" data-i18n="entrar.lead">Elige un tablero y empieza tu clase.</p>
+          <h1 data-i18n="entrar.titulo">Iniciar sesión</h1>
+          <p class="lead" data-i18n="entrar.prueba" hidden>Ya usaste tu tablero de prueba. Crea tu cuenta de profesor con Google: una vez aprobada, podrás acceder al catálogo completo.</p>
+          <p class="alt-links alt-links--crear"><span data-i18n="entrar.nuevo">¿Primera vez aquí?</span> <button class="plain-btn link" type="button" data-ir="crear" data-i18n="entrar.ir_crear">Crear cuenta</button></p>
         </div>
         <div class="google-box">
           <button class="btn btn--google" type="button" data-google aria-label="Entrar con Google" data-i18n-aria="entrar.google"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.4c-.5 2.8-2.1 5.2-4.5 6.8l7.3 5.7c4.3-4 6.9-9.9 6.9-16.5z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span data-i18n="entrar.google">Entrar con Google</span></button>
@@ -135,7 +139,6 @@ html:not(.js) [data-espera] { display: none !important; }
         </form>
         <div class="alt-links">
           <button class="plain-btn link" type="button" data-ir="clave" data-i18n="entrar.olvide">Olvidé mi contraseña</button>
-          <p class="muted"><span data-i18n="entrar.nuevo">¿Primera vez aquí?</span> <button class="plain-btn link" type="button" data-ir="crear" data-i18n="entrar.ir_crear">Crear cuenta</button></p>
         </div>
       </div>
 
@@ -202,7 +205,7 @@ html:not(.js) [data-espera] { display: none !important; }
         <h1 data-estado-titulo data-i18n="estado.rechazado_titulo">Esta cuenta no tiene acceso al catálogo</h1>
         <p class="lead" data-estado-texto data-i18n="estado.rechazado_texto">Si crees que es un error, escríbele a la administración de Lingua’s Academy.</p>
         <p class="muted" data-estado-linea hidden><span data-i18n="estado.sesion">Sesión abierta como</span> <b data-estado-nombre></b><span data-estado-correo></span>.</p>
-        <div class="btn-row"><button class="btn btn--secondary" type="button" data-salir data-i18n="estado.salir">Salir</button></div>
+        <div class="btn-row"><a class="btn btn--primary" href="a1-en-el-cafe.html?probar=1" data-estado-probar data-i18n="p.cta.probar" hidden>Probar una clase gratis</a><button class="btn btn--secondary" type="button" data-salir data-i18n="estado.salir">Salir</button></div>
       </div>
 
     </div>

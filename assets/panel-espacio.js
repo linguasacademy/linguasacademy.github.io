@@ -188,6 +188,11 @@
     return h('span.pbar', { 'aria-hidden': 'true', 'data-tono': t || null }, i);
   }
   function vacio(texto) { return h('div.vacio', null, h('p', { text: texto })); }
+  /* primer día del profe (vacios.css): la foto a un lado y, al otro, lo único que hay que hacer */
+  const vacioFoto = (tag, attrs, foto, ...cuerpo) => h(tag + '.vz', attrs,
+    h('div.vz__foto', { 'aria-hidden': 'true' }, h('img', { alt: '', decoding: 'async', src: 'assets/img/' + foto + '.jpg' })),
+    h('div.vz__tx', null, ...cuerpo));
+  const irAgregar = () => h('a.btn.btn--primary.btn--sm', { href: '#estudiantes', onclick: () => { focoTrasLista = '#al-nuevo'; } }, ico('user-plus'), h('span', { text: T('esp2.ini.agregar') }));
   function selector(a, campo, opciones, etiqueta) {
     const id = 'al-' + campo + '-' + a.uid.replace(/[^A-Za-z0-9_-]/g, '');
     const sel = h('select', { id },
@@ -291,8 +296,9 @@
       onclick: () => { const ab = cajaForm.hidden; cajaForm.hidden = !ab; abrirForm.setAttribute('aria-expanded', String(ab)); if (ab) campo.focus(); } });
     caja.append(h('div.sec-cab.al-cab', null,
       h('h2.esp__h', { tabindex: '-1' }, T('esp.tab.estudiantes'), S.lista.length ? h('span.al-cuenta', { text: T(S.lista.length === 1 ? 'esp3.al.cuenta1' : 'esp3.al.cuenta', { n: S.lista.length }) }) : null),
-      S.lista.length ? abrirForm : null), cajaForm);
-    if (!S.lista.length) { caja.append(h('div', { 'data-al-vacio': '' }, vacio(T('esp.al.vacioNuevo')))); return; }
+      S.lista.length ? abrirForm : null));
+    if (!S.lista.length) { caja.append(vacioFoto('div', { 'data-al-vacio': '' }, 'pal-entrevista-1100', h('p.vz__p', { text: T('esp.al.vacioNuevo') }), cajaForm)); return; }
+    caja.append(cajaForm);
     const q = h('input', { id: 'al-q', type: 'search', autocomplete: 'off', placeholder: T('esp2.f.buscar'), value: filtro.q });
     const opciones = (campoF, lista, todos, etiqueta) => {
       const id = 'al-f-' + campoF;
@@ -1632,11 +1638,9 @@
     ini.append(cab);
     if (!S.lista.length) {
       /* sin estudiantes: nada de números en cero, solo cómo empezar */
-      ini.append(h('section.fs.ini-vacio', { 'data-ini-vacio': '' },
-        h('h3.ini-vacio__t', { text: T('esp2.ini.primera') }),
-        h('p.fs__ayuda', { text: T('esp2.ini.primeraTexto') }),
-        h('div.btn-row', null,
-          h('a.btn.btn--primary.btn--sm', { href: '#estudiantes', onclick: () => { focoTrasLista = '#al-nuevo'; } }, ico('user-plus'), h('span', { text: T('esp2.ini.agregar') })),
+      ini.append(vacioFoto('section', { 'data-ini-vacio': '' }, 'hero-profe-1100',
+        h('h3.vz__t', { text: T('esp2.ini.primera') }),
+        h('div.btn-row', null, irAgregar(),
           h('a.btn.btn--secondary.btn--sm', { href: 'tableros.html' }, ico('layout-grid'), h('span', { text: T('esp2.ini.explorar') })))));
       return;
     }
@@ -1781,7 +1785,8 @@
       h('h2.esp__h', { text: T('esp.tab.tareas') })), seg));
     const vista = h('div.te-vista', { role: 'tabpanel', 'aria-labelledby': 'tv-' + tareasVista, 'data-tv': tareasVista });
     te.append(vista);
-    if (tareasVista === 'crear') vista.append(formCrear());
+    if (!S.lista.length) vista.append(vacioFoto('div', { 'data-te-vacio': '' }, 'pal-lengua-1100', h('p.vz__p', { text: T('esp.te.sinAlumnos') }), h('div.btn-row', null, irAgregar())));
+    else if (tareasVista === 'crear') vista.append(formCrear());
     else if (tareasVista === 'corregir') {
       /* Quinta auditoría AUD5-02: con muchas entregas la lista va por tandas visibles (nunca se oculta nada sin decirlo:
          el número total está en la pestaña y el botón dice cuántas quedan). La entrega pedida por enlace siempre se muestra. */

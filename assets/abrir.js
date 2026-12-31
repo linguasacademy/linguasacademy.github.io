@@ -431,7 +431,8 @@
       }
     }
     /* 3 · prueba gratis (visitante sin cuenta, sin enlace de sala) */
-    if (!clave && !SALA && !COMO_ALUMNO && (!u || u.isAnonymous)) {
+    /* también la cuenta de profe que aún espera aprobación: solo la clase de muestra */
+    if (!clave && !SALA && !COMO_ALUMNO && (!u || u.isAnonymous || NOMBRE === MUESTRA)) {
       const r = await probar(auth, db, u);
       if (r === 'otro') { location.replace('entrar.html?volver=' + encodeURIComponent(NOMBRE + '.html') + '&motivo=prueba'); return; }
       clave = r;

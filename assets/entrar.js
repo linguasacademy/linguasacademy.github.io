@@ -42,8 +42,7 @@
   /* el visitante ya usó su tablero de prueba (abrir.js): el subtítulo lo explica */
   if (q.get('motivo') === 'prueba') {
     const lead = document.querySelector('[data-modo="entrar"] .lead');
-    lead.setAttribute('data-i18n', 'entrar.prueba');
-    lead.textContent = T('entrar.prueba', 'Ya usaste tu tablero de prueba. Crea tu cuenta de profesor con Google: una vez aprobada, podrás acceder al catálogo completo.');
+    lead.hidden = false;
   }
 
   const modos = [...document.querySelectorAll('[data-modo]')];
@@ -101,6 +100,8 @@
       e.dataset.i18n = 'estado.' + cual + '_' + k;
       e.textContent = T('estado.' + cual + '_' + k, porDefecto);
     });
+    /* mientras se revisa su cuenta puede abrir la clase de muestra (abrir.js) */
+    document.querySelector('[data-estado-probar]').hidden = cual !== 'pendiente';
     document.querySelector('[data-estado-nombre]').textContent = nombre || correo;
     document.querySelector('[data-estado-correo]').textContent = nombre && correo ? ' (' + correo + ')' : '';
     document.querySelector('[data-estado-linea]').hidden = !(nombre || correo);
