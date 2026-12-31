@@ -805,11 +805,44 @@
         if (pb > 0 && pb < 40) p.style.paddingBottom = '40px';
       }
       p.style.gap = ''; p.style.justifyContent = ''; desrepartir(p);
+      /* 31-dic: en «Palabras nuevas», si una frase se monta sobre la opción, se ajustan los botones y, si aún no cabe, baja de renglón */
+      p.querySelectorAll('.dosc .sn').forEach(function (c) {
+        const F = Array.from(c.querySelectorAll(':scope>span')), sobra = function (s) { return s.scrollWidth > s.clientWidth + 6; };
+        c.classList.remove('justa'); F.forEach(function (s) { s.classList.remove('baja'); });
+        if (F.some(sobra)) c.classList.add('justa');
+        F.filter(sobra).forEach(function (s) { s.classList.add('baja'); });
+      });
       if (p.scrollHeight > p.clientHeight + 1) p.classList.add('ap1');
       if (p.scrollHeight > p.clientHeight + 1) p.classList.add('ap2');
       repartir(p);
+      despejarFolio(p);
     });
   }
+  /* 31-dic: en una página muy llena el número de página caía encima de la última fila, del globo o del guion:
+     si algo lo pisa, no se muestra. El contenido no se mueve. */
+  function despejarFolio(p) {
+    const f = p.querySelector(':scope > .folio'); if (!f) return;
+    f.style.visibility = '';
+    const g = Dc.createRange(); g.selectNodeContents(f);
+    const e = W.LA_ESC && W.LA_ESC.s || 1, r = g.getBoundingClientRect(); if (!r.width) return;
+    const pisa = function (b, punta) { return b.width > 0 && b.right > r.left - 2 * e && b.left < r.right + 2 * e && b.bottom + punta * e > r.top + 2 * e && b.top < r.bottom - 2 * e; };
+    const cajas = p.querySelectorAll('.op,.hueco,.comp,.guion,.globo,.marcador>div,textarea,.tile,.amarillo,.carta,.tarj,button');
+    let choca = Array.prototype.some.call(cajas, function (c) { return c.offsetParent && pisa(c.getBoundingClientRect(), c.classList.contains('globo') ? 12 : 0); });
+    if (!choca) {
+      const w = Dc.createTreeWalker(p, NodeFilter.SHOW_TEXT); let n;
+      while (!choca && (n = w.nextNode())) {
+        if (!n.nodeValue.trim() || f.contains(n) || !n.parentElement.offsetParent) continue;
+        g.selectNodeContents(n);
+        choca = Array.prototype.some.call(g.getClientRects(), function (c) { return pisa(c, 0); });
+      }
+    }
+    if (choca) f.style.visibility = 'hidden';
+  }
+  /* 31-dic: «Escucha», «Lectura» o «Juego» en blanco sobre una foto clara no se leía. El rótulo que va sobre la foto lleva
+     la pastilla blanca con letra azul que ya usan las salas de los escape rooms. */
+  Dc.querySelectorAll('.pag>.seccion').forEach(function (s) {
+    if (getComputedStyle(s).textShadow !== 'none') s.classList.add('sobre-foto');
+  });
   /* 21-dic (Arley: «algunos tableros dejan espacios en blanco hacia abajo»): si a una página le
      sobra alto, ese espacio se reparte entre sus bloques (más aire entre ejercicios) en vez de
      quedar todo abajo. No cambia letra, tamaños ni orden; solo en el computador (páginas lado a lado). */

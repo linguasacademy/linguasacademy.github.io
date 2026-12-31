@@ -283,3 +283,18 @@ html.a-escala #vent{transform:scale(var(--esc))}
 }
 /* Portada: la punta de los globos no pisa las frases de apoyo que van debajo */
 .d1 .globos+.rutas{margin-top:12px}
+/* 31-dic-2026, revisión de todos los tableros.
+   Rótulo sobre la foto: se lee con cualquier fondo (la clase la pone libro.js). */
+.pag>.seccion.sobre-foto{background:rgba(255,255,255,.93);color:var(--azul);text-shadow:none;padding:4px 14px;border-radius:8px;align-self:flex-start}
+/* La punta del globo no pisa lo que va debajo */
+.globos+*{margin-top:7px}
+.ej:has(>.globos:last-child)+.ej{margin-top:7px}
+/* «Palabras nuevas» en dos columnas: la frase que no cabe baja de renglón en vez de montarse sobre la opción */
+.dpal .pag .dosc .sn.justa{column-gap:5px}.dpal .pag .dosc .sn.justa .op{padding-left:7px;padding-right:7px;min-width:0}
+.dpal .pag .dosc .sn span.baja{white-space:normal}
+.dpal .pag.ap2 .tile{min-height:34px;padding-top:4px;padding-bottom:4px}
+/* Tablet vertical: las tarjetas de palabras que no caben bajan de fila y la misión usa más ancho */
+@media (max-width:1100px){ .dpal .tiles{flex-wrap:wrap;justify-content:center} .dpal .tile{max-width:220px} }
+@media (min-width:561px) and (max-width:1100px){ .mision{right:20% !important} }
+/* Celular: los candados van en una columna y la misión larga hace crecer la página en vez de cortar su título */
+@media (max-width:560px){ .puerta{grid-template-columns:1fr !important} .pag>.mision{position:relative;left:auto;right:auto !important;top:auto;bottom:auto;padding:22px 20px 40px} }
