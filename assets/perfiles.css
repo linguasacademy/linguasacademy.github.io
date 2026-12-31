@@ -2,7 +2,7 @@
    perfiles.css · Lingua's Academy
    Los perfiles del estudiante (estudiantes.html?perfil=1) y del profe (panel.html) con las piezas de la
    portada (Arley, 31-dic-2026): título grande con la raya amarilla corta, botones de 48 px, tarjetas de
-   16 px con línea fina, azul para lo elegido y el Inicio con la foto hasta el borde.
+   16 px con línea fina, azul para lo elegido y el Inicio con la franja azul.
    Se carga al final. Solo piel: colores y medidas salen de los tokens --p-* de libro-sitio.css.
    Los ejercicios de la práctica no usan nada de aquí.
    ===================================================================== */
@@ -78,35 +78,53 @@ html:has(body.pr-body:not(.pr-libro)) { scrollbar-gutter: stable; }
 .pf-paso__foto, .ini-foto { border-radius: 16px; }
 .dlg { border-top: 0; border-radius: 16px; }
 
-/* ---------- Inicio con la foto hasta el borde (solo en computador) ---------- */
+/* ---------- Inicio: franja azul y la hoja que sobresale (Arley, 31-dic-2026, opción 1) ----------
+   La franja llega a los dos bordes con una sombra recortada: la columna no cambia de ancho ni aparece barra horizontal. */
 @media (min-width: 960px) {
   /* sin la línea amarilla ni su hueco, el título necesita aire bajo la barra (los ejercicios no cambian) */
-  body:not(.pr-libro) > main.pr-main:not(:has(.pr-practica, .pf-paso__foto)) { padding-top: 36px; }
-
-  body:not(.pr-libro):not(.portada) > main:has(.perfil[data-pf-vista="inicio"] .pf-paso__foto) { width: 100%; max-width: none; container-type: inline-size; }
-  .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto) { --iz: max(var(--gut), calc((100cqw - 1240px) / 2 + var(--gut))); }
-
-  /* estudiante: saludo y siguiente paso a la izquierda, la foto a la derecha desde la barra */
-  main:has(.perfil[data-pf-vista="inicio"] .pf-paso__foto) { padding-top: 0; }
-  .perfil.pr-col[data-pf-vista="inicio"]:has(.pf-paso__foto) { max-width: none; padding: 0 0 48px; display: grid; grid-template-columns: 46fr 54fr; grid-template-rows: auto auto auto 1fr; gap: 0; }
-  .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto)::before { content: ""; grid-area: 1 / 1 / 2 / 3; }
-  .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto) > * { grid-column: 1 / -1; margin-inline: var(--iz); }
-  .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto) > .perfil__aviso { grid-row: 1; margin-block: 16px; }
-  .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto) > .pr-h1 { grid-area: 2 / 1; margin: 44px 44px 0 var(--iz); font-size: clamp(42px, 4.4vw, 60px) !important; }
-  .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto) > .pf__aprende { grid-area: 3 / 1; margin: 16px 44px 0 var(--iz); }
-  .perfil[data-pf-vista="inicio"] > .pf-paso:has(> .pf-paso__foto) { display: contents; }
-  .perfil[data-pf-vista="inicio"] .pf-paso__foto { grid-area: 2 / 2 / 5 / 3; min-height: clamp(520px, calc(100svh - var(--barra)), 760px); border-radius: 0; }
-  .perfil[data-pf-vista="inicio"] .pf-paso__foto + .pf-paso__tx { grid-area: 4 / 1; align-content: start; padding: 28px 44px 44px var(--iz); }
-  .perfil[data-pf-vista="inicio"] .pf-paso__foto + .pf-paso__tx .pf-paso__t { font-size: clamp(24px, 2.3vw, 32px); }
-  .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto) > :is(.pf-dos, .pf__sec) { margin-top: 40px; }
-
-  /* profe: la foto del tablero acompaña a la clase, no la domina (Arley, 31-dic-2026: «está como muy grande») */
-  .panel [data-esp-inicio] .ini-clase { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); align-items: center; gap: 56px; padding-block: 32px; border-block: 1px solid var(--p-linea); }
-  .panel [data-esp-inicio] .ini-clase__tx { order: -1; padding: 0; }
-  .panel [data-esp-inicio] .ini-foto { min-height: 0; aspect-ratio: 3 / 2; }
-  .panel .ini-clase__t { font-size: clamp(26px, 2.4vw, 34px); }
-  .panel [data-esp-inicio] .ini-cols { margin-top: 40px; }
+  body:not(.pr-libro) > main.pr-main:not(:has(.pr-practica, .franja)) { padding-top: 36px; }
 }
+.perfil.pr-col[data-pf-vista="inicio"] { padding-top: 0; }
+.franja { position: relative; padding: 36px 0 calc(var(--sube) + 32px); color: #fff; }
+.franja::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--p-azul); box-shadow: 0 0 0 100vmax var(--p-azul); clip-path: inset(0 -100vmax); }
+.panel [data-esp-inicio], .perfil[data-pf-vista="inicio"] { --sube: 118px; isolation: isolate; }
+body:not(.pr-libro):not(.portada) > main:has(#p-inicio:not([hidden]) .franja), body:not(.pr-libro):not(.portada) > main:has(.perfil > .franja) { padding-top: 0 !important; }
+.franja :is(.esp__h, .esp__h em, .pr-h1, .pr-h1 em) { color: #fff !important; }
+.franja :is(.esp__lead, .pf__aprende) { color: #E3EFF9 !important; }
+.franja .pf__aprende { margin-top: 14px; }
+.franja .perfil__aviso { margin: 0 0 20px; }
+.franja .ini-cab { margin: 0 0 22px; }
+.franja .ini-chip:not([aria-pressed="true"]) { background: transparent; border-color: rgba(255, 255, 255, .6); color: #fff; }
+.franja .ini-chip:not([aria-pressed="true"]) .avatar { background: rgba(255, 255, 255, .18); color: #fff; }
+.franja .ini-chip[aria-pressed="true"] { background: #fff; border-color: #fff; box-shadow: none; }
+.franja .ini-chip[aria-pressed="true"] .avatar { background: var(--p-azul); color: #fff; }
+.franja .enlace-btn { color: #fff; }
+.franja :is(.ini-chip, .enlace-btn):focus-visible { outline-color: #fff; }
+main.panel .franja .ini-q input { border-color: #fff; }
+main.panel .franja .ini-q input:focus { box-shadow: 0 0 0 3px rgba(255, 255, 255, .45); }
+.franja .ini-q { z-index: 5; }
+.franja .ini-res { color: var(--p-noche); }
+.perfil .hoja, .panel .ini-clase, .franja + .vz { position: relative; padding: 36px; border: 0 !important; border-radius: 20px; background: #fff; box-shadow: 0 0 0 1px var(--p-linea), 0 18px 40px -18px rgba(16, 42, 67, .35); }
+.franja + .hoja, .franja + .ini-hueco, .franja + .vz { margin-top: calc(-1 * var(--sube)) !important; }
+.perfil .hoja .pf-paso__t { font-size: clamp(26px, 2.5vw, 34px); }
+.perfil[data-pf-vista="inicio"] > .hoja ~ :is(.pf-dos, .pf__sec, .hoja) { margin-top: 24px; }
+@media (min-width: 760px) {
+  .panel [data-esp-inicio] .ini-clase, .perfil .hoja.pf-paso:not(.pf-paso--sin) { grid-template-columns: minmax(0, 1fr) minmax(0, 37%); align-items: center; gap: 44px; }
+  .panel [data-esp-inicio] .ini-clase__tx { order: -1; padding: 0; }
+  .perfil .hoja .pf-paso__foto { order: 2; }
+  .panel [data-esp-inicio] .ini-foto, .perfil .hoja .pf-paso__foto { min-height: 0; aspect-ratio: 3 / 2; }
+  .panel .ini-clase__t { font-size: clamp(26px, 2.4vw, 34px); }
+  .panel [data-esp-inicio] .ini-cols { margin-top: 48px; }
+}
+@media (max-width: 759px) {
+  .panel [data-esp-inicio], .perfil[data-pf-vista="inicio"] { --sube: 72px; }
+  .franja { padding-top: 28px; }
+  .perfil[data-pf-vista="inicio"] > .pf-vistas { margin: 16px 0 0; border-bottom: 0; }
+  .perfil[data-pf-vista="inicio"] > .pf-vistas + .franja { margin-top: -20px; }
+  .perfil .hoja, .panel .ini-clase, .franja + .vz { padding: 18px; }
+}
+
+.perfil[data-pf-vista="inicio"] > .hoja + .pf-paso__fila { margin-top: 20px; padding-top: 0; border-top: 0; }
 
 /* ---------- celular ---------- */
 @media (max-width: 639px) {
@@ -118,18 +136,9 @@ html:has(body.pr-body:not(.pr-libro)) { scrollbar-gutter: stable; }
 
 /* ---------- detalles de la revisión fina (31-dic-2026) ---------- */
 @media (min-width: 640px) { body:not(.pr-libro):not(.portada) > main:is(.panel, :has(.perfil), :has(.pr-temario)) { width: 100%; } }
-@media (min-width: 960px) {
-  .perfil.pr-col[data-pf-vista="inicio"]:has(.pf-paso__foto) { grid-template-rows: auto minmax(44px, 1fr) auto auto auto minmax(44px, 1fr); }
-  .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto) > .pr-h1 { grid-area: 3 / 1; margin-top: 0; }
-  .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto) > .pf__aprende { grid-area: 4 / 1; }
-  .perfil[data-pf-vista="inicio"] .pf-paso__foto { grid-area: 2 / 2 / 7 / 3; }
-  .perfil[data-pf-vista="inicio"] .pf-paso__foto + .pf-paso__tx { grid-area: 5 / 1; padding-bottom: 0; }
-  .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto) > .pf-paso + .pf-paso__fila { margin-top: 36px; padding: 0; border-top: 0; }
-}
 .panel :is(.ini-clase__t, .ini-col__t, .fx-h) { font-weight: 700 !important; color: var(--p-noche); }
 .panel .enlace-btn { font-weight: 600; min-height: 44px; }
 .panel .ini-chips { margin: 0; }
-@media (min-width: 960px) { .panel [data-esp-inicio] .ini-clase { margin-top: 8px; } }
 .ini-q .ini-res { position: absolute; z-index: 20; top: calc(100% + 8px); right: 0; width: min(560px, calc(100vw - 2 * var(--gut))); margin: 0; padding: 8px; gap: 0; max-height: min(440px, 60vh); overflow: auto; background: #fff; border: 1px solid var(--p-linea); border-radius: 16px; box-shadow: 0 16px 32px -16px rgba(16, 42, 67, .3); }
 .ini-q .ini-res__f { border: 0; border-radius: 10px; }
 .ini-q .ini-res__f + .ini-res__f { border-top: 1px solid var(--p-linea); border-radius: 0; }

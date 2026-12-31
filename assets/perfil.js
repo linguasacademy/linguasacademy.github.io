@@ -1706,8 +1706,8 @@
         const c0 = CAT[n], caja = h('div.pf-paso__foto', { 'aria-hidden': 'true' });
         if (!c0 || !c0.foto) return null;
         const u = (w, q) => c0.foto.split('?')[0] + '?auto=format&fit=crop&w=' + w + '&q=' + (q || 70);
-        /* en computador la foto ocupa el 54 % del ancho (perfiles.css) */
-        const img = h('img', { alt: '', decoding: 'async', srcset: u(480) + ' 480w, ' + u(800) + ' 800w, ' + u(1200, 60) + ' 1200w, ' + u(1600, 60) + ' 1600w', sizes: '(max-width: 759px) calc(100vw - 40px), (max-width: 959px) 50vw, 54vw', src: u(800) });
+        /* en computador la foto mide 400 px de ancho (perfiles.css) */
+        const img = h('img', { alt: '', decoding: 'async', srcset: u(480) + ' 480w, ' + u(800) + ' 800w, ' + u(1200, 60) + ' 1200w, ' + u(1600, 60) + ' 1600w', sizes: '(max-width: 759px) calc(100vw - 40px), 400px', src: u(800) });
         img.addEventListener('error', () => { img.remove(); delete fotosHechas[n]; }, { once: true });
         caja.append(img); fotosHechas[n] = caja; return caja;
       };
@@ -1804,7 +1804,11 @@
       const idL = P.idioma || (cat0 && cat0.idioma) || '', nvL = P.nivel || (cat0 && cat0.nivel) || '';
       const idiomaM = TX.es['idioma_' + idL] ? t('idioma_' + idL) : '';
       const aprende = idiomaM ? h('p.pr-muted.pf__aprende', { 'data-pf-aprende': '', text: nvL ? t('ini_aprendes', { idioma: idiomaM, nivel: nvL }) : t('ini_aprendesSin', { idioma: idiomaM }) }) : null;
-      main.append(h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '', 'data-pf-vista': 'inicio' }, ...cab([t('hola', { nombre: '\u0001' }).split('\u0001')[0], h('em', { text: pila })]), aprende, ...bloques));
+      /* el saludo va sobre la franja azul y lo primero que toca hacer, en la hoja que sobresale (Arley, 31-dic-2026) */
+      const [vistasIni, ...saludoIni] = cab([t('hola', { nombre: '\u0001' }).split('\u0001')[0], h('em', { text: pila })]);
+      if (principal) principal.classList.add('hoja');
+      if (bloques[0]) bloques[0].classList.add('hoja');
+      main.append(h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '', 'data-pf-vista': 'inicio' }, vistasIni, h('div.franja', null, ...saludoIni, aprende), ...bloques));
       return;
     }
 

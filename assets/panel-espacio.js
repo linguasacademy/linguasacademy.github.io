@@ -1651,7 +1651,8 @@
     inicioDe = firmaInicio();
     ini.textContent = '';
     const cab = h('div.sec-cab.ini-cab', null, h('div', null, h('h2.esp__h', { tabindex: '-1' }, h('span', null, saludo())), h('p.esp__lead', { text: T('esp2.ini.lead') })));
-    ini.append(cab);
+    const franja = h('div.franja', null, cab);   /* el saludo va sobre el azul; la clase, en la hoja que sobresale */
+    ini.append(franja);
     if (!S.lista.length) {
       /* sin estudiantes: nada de números en cero, solo cómo empezar */
       ini.append(vacioFoto('section', { 'data-ini-vacio': '' }, 'hero-profe-1100',
@@ -1729,7 +1730,8 @@
       ac.length > 5 ? h('p.ini-fila__m', { text: T('esp8.ini.yMas', { n: ac.length - 5 }) }) : null) : null;
     const vis = [corr, acomp].filter(Boolean);
     const cols = h('div.ini-cols' + (vis.length === 1 ? '.ini-cols--1' : ''), null, vis.length ? vis : h('p.ini-nada', { 'data-ini-nada': '', text: T('esp3.ini.nada') }));
-    ini.append(elegir, hueco, cols);
+    franja.append(elegir);
+    ini.append(hueco, cols);
     if (animar) cascada([hueco, ...cols.children]);
   }
   let focoTrasLista = null;

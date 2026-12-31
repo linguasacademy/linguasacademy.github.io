@@ -62,14 +62,28 @@ def estudiante(b, base, ancho, movil, lengua):
         assert page.evaluate(TITULO) == base_t, f"estudiante {ancho}, {n}: el título cambia de sitio o de letra: {page.evaluate(TITULO)} y era {base_t}"
         assert page.evaluate("document.documentElement.scrollWidth <= screen.width"), f"{n}: la página se ensancha a {ancho}"
     pasar(page, "[data-pf-v=inicio]", f"estudiante {ancho}, inicio")
+    franja(page, f"estudiante {ancho}", ancho)
     assert not page.fallos, page.fallos
     ctx.close()
     print(f"ok   estudiante a {ancho} px ({lengua}): cinco cambios sin recarga, sin blanco y con todo en su sitio")
 
 
+FRANJA = """() => { const f = document.querySelector('.franja'), r = f.getBoundingClientRect(), hoja = document.querySelector('.franja + *'), h = hoja.getBoundingClientRect();
+  const i = document.querySelector('.ini-foto, .pf-paso__foto').getBoundingClientRect(), barra = document.querySelector('header').getBoundingClientRect();
+  return { monta: h.top < r.bottom - 20, pegada: Math.abs(r.top - barra.bottom) < 1.5 || innerWidth < 760, foto: i.width, ancho: document.documentElement.scrollWidth <= screen.width }; }"""
+
+
+def franja(page, donde, ancho):
+    """El Inicio en franja azul (Arley, 31-dic-2026): la hoja sobresale y la foto no domina la pantalla."""
+    f = page.evaluate(FRANJA)
+    assert f["monta"] and f["pegada"] and f["ancho"], f"{donde}: {f}"
+    assert ancho < 760 or f["foto"] <= 420, f"{donde}: la foto vuelve a ser demasiado grande: {f['foto']}"
+
+
 def profe(b, base):
     ctx, page = ini.abrir(b, base, ini.PROFE, "/panel.html")
     page.wait_for_selector(".ini-clase")
+    franja(page, "profe", 1366)
     page.evaluate("document.querySelector('.ini-clase').dataset.misma = '1'")
     for s in ("estudiantes", "tareas", "cuenta", "inicio"):
         pasar(page, f"[data-fila={s}]" if s != "cuenta" else "a[href$='#cuenta']", f"profe, {s}")
