@@ -111,7 +111,12 @@
       doc.head.appendChild(sm);
       setTimeout(() => document.documentElement.classList.add('medida'), 3000);
     }
+    /* El ícono de la pestaña es siempre el de la página que abre (con su versión): el que traiga el tablero por
+       dentro tiene la dirección sin versión y el navegador seguiría mostrando el dibujo anterior que guardó (31-dic-2026) */
+    const iconos = Array.from(document.querySelectorAll('link[rel="icon"]'));
+    if (iconos.length) doc.querySelectorAll('link[rel="icon"]').forEach(l => l.remove());
     extraerScripts(doc.head, document.head);
+    iconos.forEach(l => document.head.appendChild(l));
     extraerScripts(doc.body, document.body);
     if (prep && !document.getElementById('lbPrep')) {
       const st = document.createElement('style'); st.id = 'lbPrepCss';
