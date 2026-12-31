@@ -92,6 +92,7 @@ def main():
             # 3 · otro tablero directo → entrar con el aviso de la prueba
             page.goto(base + "/" + OTRO + ".html")
             page.wait_for_url(re.compile(r"/entrar\.html\?volver=" + OTRO + r"\.html&motivo=prueba"))
+            expect(page.locator("[data-modo='entrar'] .lead")).to_be_visible()
             expect(page.locator("[data-modo='entrar'] .lead")).to_contain_text("Ya usaste tu tablero de prueba")
             assert tn.api(base, "arbol")["prueba"] == arbol["prueba"], "la prueba no cambia"
 
@@ -111,7 +112,7 @@ def main():
             page = ctx.new_page()
             page.goto(base + "/" + OTRO + ".html")
             page.wait_for_url(re.compile(r"/entrar\.html\?volver=" + OTRO + r"\.html$"))
-            expect(page.locator("[data-modo='entrar'] .lead")).not_to_contain_text("Ya usaste")
+            expect(page.locator("[data-modo='entrar'] .lead")).to_be_hidden()   # el aviso «Ya usaste…» no se ve
             # 6b · la prueba es SOLO la clase de muestra: otro tablero con ?probar=1 no abre ni apunta prueba,
             #      y en el catálogo ese tablero pide entrar (sin el aviso de «ya usaste»)
             antes = tn.api(base, "arbol").get("prueba")
@@ -134,6 +135,7 @@ def main():
             expect(tarjeta(page, PRUEBA).locator("a.t__accion--probar")).to_be_visible()
             tn.sin_desborde(page, "catálogo público 390")
             page.goto(base + "/entrar.html?volver=" + OTRO + ".html&motivo=prueba")
+            expect(page.locator("[data-modo='entrar'] .lead")).to_be_visible()
             expect(page.locator("[data-modo='entrar'] .lead")).to_contain_text("Ya usaste tu tablero de prueba")
             tn.sin_desborde(page, "entrar con aviso 390")
             page.goto(base + "/")

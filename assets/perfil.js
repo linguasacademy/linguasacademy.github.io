@@ -251,7 +251,7 @@
 
       mis_clases: 'Mis clases',
       entrar_titulo: 'Tu perfil',
-      entrar_texto: 'Entra con la cuenta de Google con la que te uniste a tu clase.',
+      entrar_texto: 'Usa tu cuenta de Google. Si es tu primera vez, abre primero el enlace personal que te dio tu profe.',
       entrar_google: 'Entrar con Google',
       sin_perfil: 'Esta cuenta aún no está en ninguna clase',
       sin_perfil_texto: 'Abre el enlace que te dio tu profe para unirte.',
@@ -583,7 +583,7 @@
 
       mis_clases: 'My lessons',
       entrar_titulo: 'Your profile',
-      entrar_texto: 'Sign in with the Google account you used to join your class.',
+      entrar_texto: 'Use your Google account. If it’s your first time, open the personal link your teacher gave you first.',
       entrar_google: 'Sign in with Google',
       sin_perfil: 'This account isn’t in any class yet',
       sin_perfil_texto: 'Open the link your teacher gave you to join.',
@@ -863,7 +863,7 @@
 
       mis_clases: 'Minhas aulas',
       entrar_titulo: 'Seu perfil',
-      entrar_texto: 'Entre com a conta do Google que você usou para entrar na turma.',
+      entrar_texto: 'Use sua conta do Google. Se for sua primeira vez, abra antes o link pessoal que seu professor te deu.',
       entrar_google: 'Entrar com o Google',
       sin_perfil: 'Esta conta ainda não está em nenhuma turma',
       sin_perfil_texto: 'Abra o link que seu professor te deu para entrar.',
@@ -1729,8 +1729,14 @@
       else if (curso && conPractica(curso.tablero)) principal = paso({ tipo: 'curso', n: curso.tablero, que: t('ini_sigue'), boton: t('ini_practicar'), href: 'estudiantes.html?t=' + curso.tablero });
       else if (!hoyRep && visto) principal = paso({ tipo: 'repasar', n: visto, que: t('ini_recom'), texto: t('ini_recomTexto', { titulo: titulo(visto) }), boton: t('ini_practicar'), href: 'estudiantes.html?t=' + visto, attrs: { 'data-pf-practica': '' } });
       /* Quinta auditoría AUD5-07: un estudiante recién llegado ve qué va a aparecer aquí y las prácticas de su nivel */
-      else if (!hoyRep && !curso) principal = bloque('practica', vistos.length ? t('ini_recom') : t('ini_empezar'),
-        h('p.pr-muted', { text: vistos.length ? t('ini_recomLibre') : t('ini_empezarTexto') }),
+      else if (!hoyRep && !curso && !vistos.length) principal = h('section.pf-paso', { 'data-pf-practica': '', 'aria-labelledby': 'pf-paso-t' },
+        h('div.pf-paso__foto', { 'aria-hidden': 'true' }, h('img', { alt: '', decoding: 'async', src: 'assets/img/hero-estudiante-1100.webp' })),
+        h('div.pf-paso__tx', null,
+          h('h2.pf-paso__t', { id: 'pf-paso-t', text: t('ini_empezar') }),
+          h('p', { text: t('ini_empezarTexto') }),
+          h('div.perfil__acc', null, h('a.pb.pb--pri', { href: 'estudiantes.html?repaso=1', 'data-pf-explorar': '', text: t('ini_empezarBtn') }))));
+      else if (!hoyRep && !curso) principal = bloque('practica', t('ini_recom'),
+        h('p.pr-muted', { text: t('ini_recomLibre') }),
         h('div.perfil__acc', null, h('a.pb.pb--pri', { href: 'estudiantes.html?repaso=1', 'data-pf-explorar': '', text: t('ini_empezarBtn') })));
       const enPaso = T1 ? T1.tablero : ultP || (curso && conPractica(curso.tablero) ? curso.tablero : null);
       const fila = (attrs, rotulo, n, extra, enlace) => h('div.pf-paso__fila', attrs, h('p', null, h('span.pr-muted', { text: rotulo + ' ' }), h('b', { lang: lenguaDe(n), text: titulo(n) })), extra, enlace);
@@ -2005,6 +2011,8 @@
     const NAV = { inicio: 'nav_inicio', tareas: 'nav_tareas', progreso: 'nav_progreso' };
     D.querySelectorAll('.pr-nav [data-pf-v]').forEach(el => { if (el !== cu) el.textContent = t(NAV[el.dataset.pfV] || 'nav_inicio'); el.removeAttribute('aria-current'); });
     if (b) { b.textContent = t('practicar_nav'); b.removeAttribute('aria-current'); }
+    /* sin sesión, «Mis tareas» y «Mi progreso» no llevan a nada: el menú sale al entrar */
+    const fila = D.querySelector('.pr-nav .est-fila'); if (fila) fila.hidden = !!(PEDIR && activo && !pista());
     const sk = D.querySelector('.skip-link'); if (sk) sk.textContent = t('saltar');
     if (cu) { cu.hidden = !pista(); W.LA_CUENTA.circulo(cu, nombreCuenta(), t('nav_cuenta')); }
     const en = activo && vista !== 'repaso' ? D.querySelector('.pr-nav [data-pf-v="' + vista + '"]') || a : b;
