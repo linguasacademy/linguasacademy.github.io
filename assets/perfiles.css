@@ -76,6 +76,9 @@ body:has(.perfil) .nav .wrap, body:has(> main.panel) .nav .wrap, body:has(.perfi
 
 /* ---------- Inicio con la foto hasta el borde (solo en computador) ---------- */
 @media (min-width: 960px) {
+  /* sin la línea amarilla ni su hueco, el título necesita aire bajo la barra (los ejercicios no cambian) */
+  body:not(.pr-libro) > main.pr-main:not(:has(.pr-practica, .pf-paso__foto)) { padding-top: 36px; }
+
   body:not(.pr-libro):not(.portada) > main:has(.perfil[data-pf-vista="inicio"] .pf-paso__foto),
   body:not(.pr-libro):not(.portada) > main:has(#p-inicio:not([hidden]) .ini-clase) { width: 100%; max-width: none; container-type: inline-size; }
   .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto), .panel:has(#p-inicio:not([hidden]) .ini-clase) #p-inicio { --iz: max(var(--gut), calc((100cqw - 1240px) / 2 + var(--gut))); }

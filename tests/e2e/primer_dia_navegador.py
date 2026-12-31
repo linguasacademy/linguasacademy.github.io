@@ -68,6 +68,7 @@ def recorrer(b, base, lengua, ancho, alto):
     expect(m.locator(".lead")).to_be_hidden()
     crear = m.locator('[data-ir="crear"]')
     expect(crear).to_have_count(1)
+    expect(crear).to_be_visible()   # el formulario aparece un instante después; sin esperarlo, la medida sale vacía
     c = crear.bounding_box()
     assert c["y"] + c["height"] < alto, (n, "«Crear cuenta» queda fuera de la vista", c)
     foto(page, "acceso-" + n)
