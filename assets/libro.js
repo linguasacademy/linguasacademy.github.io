@@ -156,7 +156,7 @@
       let nl = ''; try { nl = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase(); } catch (e) { /* el navegador no lo admite: no es imprescindible */ }
       const otra = nl.startsWith('pt') ? PREP_TXT.pt : nl.startsWith('en') ? PREP_TXT.en : '';
       const d = Dc.createElement('div'); d.id = 'lbPrep'; d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
-      d.innerHTML = '<img src="assets/logo/logo-carga.svg?v=2" alt=""><p></p>';
+      d.innerHTML = '<img src="assets/logo/logo-carga.svg?v=3" alt=""><p></p>';
       d.querySelector('p').textContent = CON_AVANCE ? 'Abriendo el tablero…' : PREP_TXT.es + (otra ? ' / ' + otra : '');
       Dc.body.appendChild(d);
     }

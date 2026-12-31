@@ -48,7 +48,7 @@
 .g-esp i { display: block; height: 24px; background: var(--p-azul); border-radius: 2px; }
 .g-forma { width: 150px; height: 84px; background: #fff; border: 1px solid var(--p-linea); display: grid; place-items: center; text-align: center; font-size: var(--text-sm); color: var(--p-gris); }
 .g-lienzo { background: var(--p-lienzo); border: 1px solid var(--p-linea); padding: var(--e-24); border-radius: var(--r-tarjeta); }
-.g-hoja { background: #fff; border-top: 6px solid var(--p-amarillo); padding: var(--e-24); max-width: 520px; display: grid; gap: var(--e-8); }
+.g-hoja { background: #fff; padding: var(--e-24); max-width: 520px; display: grid; gap: var(--e-8); }
 .g-form { display: grid; gap: var(--e-16); max-width: 420px; }
 .g-lista { margin: 0; padding-left: 1.2em; display: grid; gap: var(--e-8); max-width: 46em; }
 
@@ -94,24 +94,24 @@
   <header class="g-cab">
     <p class="mano">para el sitio y los tableros</p>
     <h1>Guía de estilo</h1>
-    <p class="lead">El estilo vigente es «Hoja de libro»: todo blanco, con una línea amarilla arriba de cada página. No se usa negro. Esta misma página está hecha así.</p>
+    <p class="lead">El estilo vigente es «Hoja de libro»: todo blanco, con una raya amarilla corta bajo el título. No se usa negro. Esta misma página está hecha así.</p>
     <p class="g-nota">Esta guía carga las hojas de estilo del sitio, así que muestra lo que está publicado. Los valores viven en <code>assets/libro-sitio.css</code> (colores, espacios, radios y sombras), <code>assets/tipografia.css</code> (letra de la interfaz) y <code>assets/libro.css</code> (tableros).</p>
   </header>
 
   <section class="g-sec" aria-labelledby="g-hoja">
     <h2 id="g-hoja">La hoja</h2>
-    <p>Todas las páginas que no son tableros (catálogo, perfiles, prácticas, ingreso, acceso, privacidad) se arman igual: barra blanca fija de 60 px con una línea abajo, fondo blanco (<code>--p-lienzo</code>) y el contenido en una hoja blanca de hasta 1240 px, con línea amarilla de 6 px arriba y sin sombra. En el celular la hoja ocupa todo el ancho. La portada tiene su propia composición con la misma paleta.</p>
+    <p>Todas las páginas que no son tableros (catálogo, perfiles, prácticas, ingreso, acceso, privacidad) se arman igual: barra blanca fija de 68 px (60 en el celular) con una línea abajo, fondo blanco (<code>--p-lienzo</code>) y el contenido en una columna de hasta 1240 px, sin sombra ni línea arriba. Los dos perfiles usan las piezas de la portada (<code>assets/perfiles.css</code>): título grande con raya amarilla de 64 px, botones de 48 px, tarjetas de 16 px y, en computador, el Inicio con la foto hasta el borde. En el celular la hoja ocupa todo el ancho. La portada tiene su propia composición con la misma paleta.</p>
     <div class="g-lienzo"><div class="g-hoja"><p class="mano">rótulo de sección</p><p>La foto manda: va grande, con esquinas de 14 px o a sangre, y su texto debajo o al lado, sin marco. El nivel es siempre una etiqueta amarilla. El rótulo azul se usa solo cuando añade algo al título. El pie es claro, con los enlaces en azul.</p></div></div>
   </section>
 
   <section class="g-sec" aria-labelledby="g-color">
     <h2 id="g-color">Color</h2>
-    <p>El azul es el color de acción. El amarillo es solo acento: la línea de la hoja, la etiqueta del nivel, la lengua activa y la página actual del menú. El rojo y el verde de estado se usan únicamente para error y acierto.</p>
+    <p>El azul es el color de acción. El amarillo es solo acento: la raya del título, la etiqueta del nivel y la lengua activa. La página actual del menú y lo elegido van en azul. El rojo y el verde de estado se usan únicamente para error y acierto.</p>
     <div class="g-rej">
       <div class="g-color"><i style="background: var(--p-azul)"></i><div><b>Azul</b><code>--p-azul · #1769AA</code><span>Botón principal, enlaces, rótulos, foco</span></div></div>
       <div class="g-color"><i style="background: var(--p-azul-dk)"></i><div><b>Azul oscuro</b><code>--p-azul-dk · #12568C</code><span>Botón principal al pasar el cursor</span></div></div>
       <div class="g-color"><i style="background: var(--p-noche)"></i><div><b>Azul noche</b><code>--p-noche · #102A43</code><span>Texto de la barra, avisos flotantes</span></div></div>
-      <div class="g-color"><i style="background: var(--p-amarillo)"></i><div><b>Amarillo</b><code>--p-amarillo · #FFD83D</code><span>Línea de la hoja, lengua activa</span></div></div>
+      <div class="g-color"><i style="background: var(--p-amarillo)"></i><div><b>Amarillo</b><code>--p-amarillo · #FFD83D</code><span>Raya del título, nivel, lengua activa</span></div></div>
       <div class="g-color"><i style="background: var(--p-claro)"></i><div><b>Azul muy claro</b><code>--p-claro · #F2F7FC</code><span>Al pasar el ratón y campos abiertos; nunca de fondo de página</span></div></div>
       <div class="g-color"><i style="background: var(--p-claro-2)"></i><div><b>Azul claro</b><code>--p-claro-2 · #EAF2FA</code><span>Fondos suaves</span></div></div>
       <div class="g-color"><i style="background: #fff"></i><div><b>Blanco</b><code>#FFFFFF</code><span>Barra, hoja y tarjetas</span></div></div>

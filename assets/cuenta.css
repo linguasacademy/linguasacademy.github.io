@@ -5,7 +5,7 @@
 .cta p, .cta h1, .cta h2 { margin: 0; }
 .cta .esp__h { margin: 0 0 20px; }
 
-.cta-ini { display: inline-grid; place-items: center; flex: none; border-radius: 50%; background: var(--p-amarillo); color: var(--p-noche); font: 700 14px/1 var(--font-ui, Inter, Arial, sans-serif); text-decoration: none; }
+.cta-ini { display: inline-grid; place-items: center; flex: none; border-radius: 50%; background: var(--p-claro-2); color: var(--p-azul); font: 700 14px/1 var(--font-ui, Inter, Arial, sans-serif); text-decoration: none; }
 .cta-ini--xl { width: 60px; height: 60px; font-size: 21px; }
 
 /* encabezado: el nombre es el primer dato, por eso no se repite en otra fila */
@@ -50,7 +50,7 @@
 .cta-fila--sola > .cta-cambiar { grid-area: t; justify-self: start; }
 
 /* confirmación aparte */
-.cta-dlg { width: min(480px, calc(100vw - 40px)); max-height: calc(100dvh - 40px); overflow: auto; box-sizing: border-box; margin: auto; padding: 28px; border: 0; border-top: 6px solid var(--p-amarillo); border-radius: 0 0 10px 10px; background: #fff; font-size: 16px; line-height: 1.55; }
+.cta-dlg { width: min(480px, calc(100vw - 40px)); max-height: calc(100dvh - 40px); overflow: auto; box-sizing: border-box; margin: auto; padding: 28px; border: 0; border-radius: 16px; background: #fff; font-size: 16px; line-height: 1.55; }
 .cta-dlg[open] { display: grid; gap: 14px; }
 .cta-dlg__x { display: grid; gap: 12px; }
 .cta-dlg::backdrop { background: rgba(16, 42, 67, .55); }
@@ -58,6 +58,7 @@
 .cta .cta-borrar { background: var(--error, #c62828); border-color: var(--error, #c62828); color: #fff; }
 
 /* barra: un solo círculo (38 px a la vista, 46 px de toque) */
+.nav a.cta-ini, .pr-nav a.cta-ini:not(.btn) { background: var(--p-azul); color: #fff !important; }
 .nav a.cta-ini { position: relative; width: 38px; height: 38px; margin: 0 4px 0 6px; padding: 0; }
 .nav a.cta-ini[hidden] { display: none; }
 .nav a.cta-ini::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; }

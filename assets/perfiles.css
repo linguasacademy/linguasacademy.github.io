@@ -1,0 +1,113 @@
+/* =====================================================================
+   perfiles.css · Lingua's Academy
+   Los perfiles del estudiante (estudiantes.html?perfil=1) y del profe (panel.html) con las piezas de la
+   portada (Arley, 31-dic-2026): título grande con la raya amarilla corta, botones de 48 px, tarjetas de
+   16 px con línea fina, azul para lo elegido y el Inicio con la foto hasta el borde.
+   Se carga al final. Solo piel: colores y medidas salen de los tokens --p-* de libro-sitio.css.
+   Los ejercicios de la práctica no usan nada de aquí.
+   ===================================================================== */
+body:has(.perfil) .nav .wrap, body:has(> main.panel) .nav .wrap, body:has(.perfil) .pr-pie .wrap { max-width: 1240px; }
+
+/* ---------- títulos ---------- */
+.perfil .pr-h1, .perfil .cta-titulo, .panel .sec-cab .esp__h, .panel .fi__cab .esp__h, .panel .cta > .esp__h {
+  margin: 0; font: 700 clamp(32px, 3.5vw, 48px)/1.06 var(--font-ui, Arial, sans-serif) !important;
+  letter-spacing: -.03em !important; color: var(--p-noche);
+}
+.perfil .pr-h1 em, .panel .esp__h em { font-style: normal; color: var(--p-azul); }
+.perfil .pr-h1::after, .panel .sec-cab .esp__h::after, .panel .cta > .esp__h::after {
+  content: ""; display: block; width: 64px; height: 6px; border-radius: 3px; background: var(--p-amarillo);
+}
+.perfil .pr-h1::after { margin-top: 14px; }
+.panel .sec-cab .esp__h, .panel .cta > .esp__h { position: relative; padding-bottom: 20px; }
+.panel .sec-cab .esp__h::after, .panel .cta > .esp__h::after { position: absolute; left: 0; bottom: 0; }
+.panel .cta > .esp__h { margin-bottom: 24px; }
+.panel .sec-cab { align-items: center; }
+.panel .esp__lead { margin-top: 10px; font-size: 18px; color: var(--p-gris); }
+.perfil .pf__aprende { margin: 0; font-size: 18px; color: var(--p-gris); }
+.perfil .pf__h { font-weight: 700; font-size: clamp(21px, 1.9vw, 26px); letter-spacing: -.015em !important; color: var(--p-noche); }
+.panel .ini-col__t { font-weight: 700; font-size: 22px; letter-spacing: -.015em !important; }
+.panel .fx-h { font-weight: 700; color: var(--p-noche); }
+.panel .ini-clase__t { font-weight: 700; color: var(--p-noche); letter-spacing: -.02em !important; }
+
+/* todas las vistas del estudiante empiezan en la misma línea que el logo */
+.perfil.pr-col { max-width: calc(1080px + 2 * var(--gut)); }
+
+/* ---------- botones y enlaces ---------- */
+.perfil .pb, .panel .btn { min-height: 48px; padding: 10px 24px; border-radius: 999px; font: 600 16px/1.2 var(--font-ui, Arial, sans-serif) !important; }
+.panel .btn--sm, .perfil .pf-camino__acc { min-height: 44px; padding: 6px 18px; font-size: 15px !important; }
+.panel .btn--ghost { padding: 6px 10px; }
+.panel .btn--solo { width: 44px; padding: 0; }
+.perfil .pb--sec, .panel .btn--secondary { border: 1px solid var(--p-borde); color: var(--p-noche); background: #fff; }
+.perfil .pf__repasar { display: inline-flex; align-items: center; justify-self: start; min-height: 32px; font-size: 16px; font-weight: 600; color: var(--p-azul); }
+
+/* ---------- lo elegido, en azul ---------- */
+.panel .avatar { background: var(--p-claro-2); color: var(--p-azul); }
+.panel .seg { background: var(--p-claro); }
+.panel .seg__op { min-height: 44px; }
+.panel .seg__op[aria-checked="true"] { background: var(--p-azul); color: #fff; }
+.panel .seg__op[aria-checked="true"] .seg__n { background: rgba(255, 255, 255, .22); color: #fff; }
+.panel .ftabs__tab[aria-selected="true"] { color: var(--p-azul); }
+.ftabs__tab::after { background: var(--p-azul); }
+.panel .fi__cab, main.panel .fi__cab { border-bottom: 0; }
+.pf-vistas a[aria-current] { color: var(--p-azul); border-bottom-color: var(--p-azul); }
+.perfil .pf__barra { background: var(--p-claro-2); }
+.perfil .pf__barra span { background: var(--p-azul); }
+.perfil .pf-camino__n { background: var(--p-claro-2); color: var(--p-azul); }
+.perfil .pf-camino__paso[data-e="siguiente"] { border-color: var(--p-azul); box-shadow: inset 0 0 0 1px var(--p-azul); }
+
+/* ---------- tarjetas ---------- */
+.perfil :is(.pf__tarea, .pf__clase, .pf-camino__paso, .pf-rep:not(.pf-rep--ini), .pf__cifra, .pf-esc__voz, .pf-esc__mision, .pf-dest__fila),
+.panel .fx-c:not(.fx-c--prep), .panel .stat { border: 1px solid var(--p-linea); border-radius: 16px; background: #fff; box-shadow: none; }
+.panel .tk, .panel .te-vista .tk, .panel .vacio { border: 1px solid var(--p-linea); border-radius: 16px !important; background: #fff; }
+.panel .fx-c--prep { border-radius: 16px; }
+.perfil .pf-camino__paso[data-e="siguiente"] { border-color: var(--p-azul); }
+.perfil :is(.pf__tarea, .pf__clase, .pf-camino__paso) { padding: 20px 22px; }
+.panel .fx2 .fx-c, .panel .te-vista .tk { padding: 22px 24px; }
+.perfil .pf__tablero { font-size: 18px; font-weight: 700; }
+.perfil .pf__hecha { font: 600 15px/1.3 var(--font-ui, Arial, sans-serif); }
+.perfil .pf-rep__op, .panel .rub2__op > span, .panel .rub2__paso { border: 1px solid var(--p-borde); border-radius: 14px; }
+/* la corrección del profe, sin franja al lado: una línea la separa y el mensaje va sobre azul muy claro */
+.perfil .pf__tarea > .pf__com { grid-column: 1 / -1; }
+.perfil .pf__com--rub { margin-top: 12px; padding: 4px 0 0; border: 0; border-top: 1px solid var(--p-linea); }
+.perfil .pf__crit:has(+ :not(.pf__crit)) { border-bottom: 0; }
+.perfil .pf__msj { padding: 14px 16px; border: 0; border-radius: 12px; background: var(--p-claro); }
+.pf-paso__foto, .ini-foto { border-radius: 16px; }
+.dlg { border-top: 0; border-radius: 16px; }
+
+/* ---------- Inicio con la foto hasta el borde (solo en computador) ---------- */
+@media (min-width: 960px) {
+  body:not(.pr-libro):not(.portada) > main:has(.perfil[data-pf-vista="inicio"] .pf-paso__foto),
+  body:not(.pr-libro):not(.portada) > main:has(#p-inicio:not([hidden]) .ini-clase) { width: 100%; max-width: none; container-type: inline-size; }
+  .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto), .panel:has(#p-inicio:not([hidden]) .ini-clase) #p-inicio { --iz: max(var(--gut), calc((100cqw - 1240px) / 2 + var(--gut))); }
+
+  /* estudiante: saludo y siguiente paso a la izquierda, la foto a la derecha desde la barra */
+  main:has(.perfil[data-pf-vista="inicio"] .pf-paso__foto) { padding-top: 0; }
+  .perfil.pr-col[data-pf-vista="inicio"]:has(.pf-paso__foto) { max-width: none; padding: 0 0 48px; display: grid; grid-template-columns: 46fr 54fr; grid-template-rows: auto auto auto 1fr; gap: 0; }
+  .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto)::before { content: ""; grid-area: 1 / 1 / 2 / 3; }
+  .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto) > * { grid-column: 1 / -1; margin-inline: var(--iz); }
+  .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto) > .perfil__aviso { grid-row: 1; margin-block: 16px; }
+  .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto) > .pr-h1 { grid-area: 2 / 1; margin: 44px 44px 0 var(--iz); font-size: clamp(42px, 4.4vw, 60px) !important; }
+  .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto) > .pf__aprende { grid-area: 3 / 1; margin: 16px 44px 0 var(--iz); }
+  .perfil[data-pf-vista="inicio"] > .pf-paso:has(> .pf-paso__foto) { display: contents; }
+  .perfil[data-pf-vista="inicio"] .pf-paso__foto { grid-area: 2 / 2 / 5 / 3; min-height: clamp(520px, calc(100svh - var(--barra)), 760px); border-radius: 0; }
+  .perfil[data-pf-vista="inicio"] .pf-paso__foto + .pf-paso__tx { grid-area: 4 / 1; align-content: start; padding: 28px 44px 44px var(--iz); }
+  .perfil[data-pf-vista="inicio"] .pf-paso__foto + .pf-paso__tx .pf-paso__t { font-size: clamp(24px, 2.3vw, 32px); }
+  .perfil[data-pf-vista="inicio"]:has(.pf-paso__foto) > :is(.pf-dos, .pf__sec) { margin-top: 40px; }
+
+  /* profe: el saludo y sus estudiantes arriba; la clase elegida, de lado a lado */
+  .panel:has(#p-inicio:not([hidden]) .ini-clase) > .wrap { max-width: none; padding-inline: 0; }
+  .panel:has(#p-inicio:not([hidden]) .ini-clase) [data-esp-inicio] > :not(.ini-hueco) { margin-inline: var(--iz); }
+  .panel [data-esp-inicio] .ini-clase { grid-template-columns: 46fr 54fr; gap: 0; margin-top: 28px; border-block: 1px solid var(--p-linea); }
+  .panel [data-esp-inicio] .ini-clase__tx { order: -1; padding: 40px 44px 40px var(--iz); }
+  .panel [data-esp-inicio] .ini-foto { min-height: 470px; border-radius: 0; }
+  .panel .ini-clase__t { font-size: clamp(28px, 2.7vw, 38px); }
+  .panel [data-esp-inicio] .ini-cols { margin-top: 44px; }
+}
+
+/* ---------- celular ---------- */
+@media (max-width: 639px) {
+  .panel { padding-top: 20px !important; }
+  .perfil .perfil__acc > .pb--pri:only-child, .perfil .pf__hacer, .panel .ini-clase__acc > .btn--primary { width: 100%; justify-content: center; }
+  .panel .fx2 .fx-c, .panel .te-vista .tk { padding: 18px 16px; }
+  .perfil :is(.pf__tarea, .pf__clase, .pf-camino__paso) { padding: 16px; }
+}

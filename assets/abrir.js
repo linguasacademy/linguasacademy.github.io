@@ -123,7 +123,7 @@
       const otra = nl.startsWith('pt') ? 'Preparando sua aula…' : nl.startsWith('en') ? 'Preparing your class…' : '';
       const d = document.createElement('div'); d.id = 'lbPrep'; d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite');
       /* la misma imagen (misma dirección) que la pantalla «Abriendo el tablero…»: el paso de una a otra no se nota */
-      d.innerHTML = '<img src="assets/logo/logo-carga.svg?v=2" alt=""><p></p>';
+      d.innerHTML = '<img src="assets/logo/logo-carga.svg?v=3" alt=""><p></p>';
       if (LOGO_CARGA) d.querySelector('img').setAttribute('src', LOGO_CARGA);
       d.querySelector('p').textContent = TXT_CARGA || (enSala ? 'Preparando tu clase…' + (otra ? ' / ' + otra : '') : 'Abriendo el tablero…');
       document.body.appendChild(d);

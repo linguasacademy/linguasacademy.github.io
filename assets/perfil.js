@@ -1677,7 +1677,7 @@
     const aVer = v => h('a', { href: urlVista(v), 'data-pf-v': v, 'aria-current': v === vista ? 'page' : null, text: t(NAVV[v]) });
     const navVistas = () => h('nav.pf-vistas', { 'aria-label': t('nav_vistas') }, aVer('inicio'), aVer('tareas'),
       h('a', { href: 'estudiantes.html?repaso=1', text: t('practicar_nav') }), aVer('progreso'));
-    const cab = titulo1 => [navVistas(), aviso ? h('p.perfil__aviso', { role: 'status', 'data-perfil-aviso': '', text: aviso }) : null, h('h1.pr-h1', { text: titulo1 })];
+    const cab = titulo1 => [navVistas(), aviso ? h('p.perfil__aviso', { role: 'status', 'data-perfil-aviso': '', text: aviso }) : null, h('h1.pr-h1', typeof titulo1 === 'string' ? { text: titulo1 } : null, typeof titulo1 === 'string' ? null : titulo1)];
 
     if (vista === 'repaso') return vistaRepaso(p, cab);
     if (vista === 'escucha') return vistaEscucha(p, cab);
@@ -1794,7 +1794,7 @@
       const idL = P.idioma || (cat0 && cat0.idioma) || '', nvL = P.nivel || (cat0 && cat0.nivel) || '';
       const idiomaM = TX.es['idioma_' + idL] ? t('idioma_' + idL) : '';
       const aprende = idiomaM ? h('p.pr-muted.pf__aprende', { 'data-pf-aprende': '', text: nvL ? t('ini_aprendes', { idioma: idiomaM, nivel: nvL }) : t('ini_aprendesSin', { idioma: idiomaM }) }) : null;
-      main.append(h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '', 'data-pf-vista': 'inicio' }, ...cab(t('hola', { nombre: pila })), aprende, ...bloques));
+      main.append(h('section.pr-wrap.pr-col.perfil', { 'data-perfil': '', 'data-pf-vista': 'inicio' }, ...cab([t('hola', { nombre: '\u0001' }).split('\u0001')[0], h('em', { text: pila })]), aprende, ...bloques));
       return;
     }
 

@@ -44,7 +44,7 @@
   --t-body: 16px; --t-small: 16px; --t-label: 14px;
   --t-h1: clamp(30px, 1.4vw + 18px, 40px); --t-h2: clamp(24px, .8vw + 16px, 30px); --t-h3: 22px; --t-lead: 18px;
   --r-lg: var(--r-tarjeta); --r-md: var(--r-campo); --r-sm: var(--r-campo);
-  --barra: 60px; --nav: var(--barra);
+  --barra: 68px; --nav: var(--barra);
   --focus-night: var(--lb-amarillo);
 }
 
@@ -249,9 +249,9 @@ body:not(.pr-libro) .pr-kicker { font: 700 16px/1.3 var(--font-ui, Arial, Helvet
 .al__card, .gf, .grupo { border-top: 6px solid var(--lb-amarillo) !important; }
 
 /* ===================== lado profe: una sola fila arriba (19-dic-2026) ===================== */
-.nav__links a[aria-current] { color: #111 !important; background: var(--lb-amarillo); border-radius: 15px; }
+.nav__links a[aria-current] { border-radius: 8px; }
 .nav__links a[aria-current]::after { display: none; }
-.nav__links a { min-height: 34px; padding: 0 14px; font-size: 16px; font-weight: 700; }
+.nav__links a { min-height: 44px; padding: 0 14px; border-radius: 8px; font-size: 16px; font-weight: 600; }
 .nav__links { align-items: center; gap: 6px; }
 .sheet a[aria-current]:not(.btn) { color: var(--lb-azul); }
 .panel { padding-top: 32px !important; }
@@ -399,7 +399,7 @@ body:not(.pr-libro) > main { min-height: calc(100svh - var(--barra) - 32px); }
 .cargando[hidden], .panel__estado[hidden] { display: none !important; }
 .cargando::before, .panel__estado:not(.panel__estado--error)::before, .pr-cargando::before {
   content: ''; width: 60px; height: 60px; flex: none;
-  background: url('logo/logo-carga.svg?v=2') center / contain no-repeat;
+  background: url('logo/logo-carga.svg?v=3') center / contain no-repeat;
   filter: drop-shadow(0 14px 6px rgba(16, 42, 67, .14));
 }
 .cargando .giro { display: none; }
@@ -432,7 +432,8 @@ body:not(.pr-libro):not(.portada) > main { width: 100%; max-width: none; margin:
 .brand img { background: none; }
 .nav__links a, .nav__entrar, .nav__user, .pr-nav__perfil, .est-fila a, .pr-nav a:not(.btn) { color: var(--p-noche) !important; text-decoration-color: var(--p-borde); }
 .nav__links a:hover, .nav__entrar:hover, .est-fila a:hover { color: var(--p-azul) !important; }
-.nav__links a[aria-current], .est-fila a[aria-current] { color: #111 !important; background: var(--p-amarillo); }
+/* la sección abierta va en azul, como lo que se pulsa en la portada; el amarillo queda para la lengua (31-dic-2026) */
+.nav__links a[aria-current], .est-fila a[aria-current] { color: var(--p-azul) !important; background: var(--p-claro-2); }
 .menu-btn, .pr-nav .menu-btn { border-color: var(--p-borde); color: var(--p-noche); }
 .idioma-sel button { color: var(--p-noche); border-color: var(--p-borde); }
 .idioma-sel button[aria-pressed="true"] { background-color: var(--p-amarillo); border-color: var(--p-amarillo); color: #111; }
@@ -454,8 +455,8 @@ body:not(.pr-libro):not(.portada) > main { width: 100%; max-width: none; margin:
 .aviso { background: var(--p-noche); color: #fff; }
 /* práctica estilo libro: hoja blanca sobre blanco, sin sombra */
 body.pr-libro .pr-practica { box-shadow: none !important; }
-/* B · Hoja de libro: todo blanco, con la línea amarilla arriba */
-body:not(.pr-libro):not(.portada) { background: var(--p-lienzo); padding-top: calc(var(--barra) + var(--e-24)); }
-body:not(.pr-libro):not(.portada) > main { width: calc(100% - var(--e-48)); max-width: 1240px; margin: 0 auto var(--e-32); background: #fff; border-top: 6px solid var(--p-amarillo); border-radius: 0; box-shadow: none; }
+/* Todo blanco, sin la línea amarilla de arriba (Arley, 31-dic-2026): como la portada, el amarillo es un detalle */
+body:not(.pr-libro):not(.portada) { background: var(--p-lienzo); padding-top: var(--barra); }
+body:not(.pr-libro):not(.portada) > main { width: calc(100% - var(--e-48)); max-width: 1240px; margin: 0 auto var(--e-32); background: #fff; border-top: 0; border-radius: 0; box-shadow: none; }
 main .filtros { background: #fff !important; border: 1px solid var(--p-linea); border-radius: var(--r-tarjeta); }
-@media (max-width: 639px) { body:not(.pr-libro):not(.portada) { padding-top: var(--barra); } body:not(.pr-libro):not(.portada) > main { width: 100%; margin: 0; border-radius: 0; box-shadow: none; } }
+@media (max-width: 639px) { :root { --barra: 60px; } body:not(.pr-libro):not(.portada) { padding-top: var(--barra); } body:not(.pr-libro):not(.portada) > main { width: 100%; margin: 0; border-radius: 0; box-shadow: none; } }

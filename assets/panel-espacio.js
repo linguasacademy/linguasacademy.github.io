@@ -1539,7 +1539,9 @@
   function saludo() {
     const hr = new Date().getHours(), k = hr < 12 ? 'esp2.ini.dias' : hr < 19 ? 'esp2.ini.tardes' : 'esp2.ini.noches';
     const n = String(nombreProfe || '').trim().split(/\s+/)[0];
-    return n ? T(k + 'N', { nombre: n }) : T(k);
+    if (!n) return T(k);
+    const [antes, despues] = T(k + 'N', { nombre: '\u0001' }).split('\u0001');
+    return [antes, h('em', { text: n + (despues || '') })];
   }
   /* Inicio «Preparar la clase» (Arley, 25-dic-2026): un estudiante a la vez con lo que hace falta para empezar su clase;
      debajo, lo que espera corrección y a quién conviene acompañar. El estudiante elegido se recuerda mientras dure la página. */
@@ -1626,7 +1628,7 @@
   function pintarInicio(animar) {
     if (!S.listo || !ini) return;
     ini.textContent = '';
-    const cab = h('div.sec-cab.ini-cab', null, h('div', null, h('h2.esp__h', { tabindex: '-1', text: saludo() }), h('p.esp__lead', { text: T('esp2.ini.lead') })));
+    const cab = h('div.sec-cab.ini-cab', null, h('div', null, h('h2.esp__h', { tabindex: '-1' }, h('span', null, saludo())), h('p.esp__lead', { text: T('esp2.ini.lead') })));
     ini.append(cab);
     if (!S.lista.length) {
       /* sin estudiantes: nada de números en cero, solo cómo empezar */
