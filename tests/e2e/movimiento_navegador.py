@@ -174,15 +174,20 @@ def secciones_suben(browser, base, reducir=False):
     if reducir:
         page.emulate_media(reduced_motion="reduce")
     page.goto(base + "/index.html")
+    # 31-dic-2026: las tarjetas con imagen no esperan ni suben; solo lo hacen los textos de cada sección
     t = page.evaluate(TRANSFORMA, ".momento")
+    assert t == {"y": 0, "escala": 1}, f"las tarjetas con imagen se ven desde el principio: {t}"
+    opaca = page.evaluate("getComputedStyle(document.querySelector('.momento')).opacity")
+    assert opaca == "1", f"las tarjetas con imagen se ven desde el principio: opacidad {opaca}"
+    t = page.evaluate(TRANSFORMA, "#como .sec__cab")
     if reducir:
         assert t == {"y": 0, "escala": 1}, f"con «reducir movimiento» solo se desvanecen: {t}"
     else:
         # Portada nueva (Arley, 21-dic-2026): apariciones suaves, un poco más abajo, sin cambiar de tamaño
         assert t["y"] >= 8 and t["escala"] == 1, f"antes de verse deberían esperar un poco más abajo: {t}"
-        page.locator(".momento").first.scroll_into_view_if_needed()
+        page.locator("#como .sec__cab").first.scroll_into_view_if_needed()
         page.wait_for_timeout(1400)
-        t = page.evaluate(TRANSFORMA, ".momento")
+        t = page.evaluate(TRANSFORMA, "#como .sec__cab")
         assert t == {"y": 0, "escala": 1}, f"después de verse quedan en su lugar: {t}"
     ctx.close()
 

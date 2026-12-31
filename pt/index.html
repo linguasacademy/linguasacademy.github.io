@@ -45,6 +45,8 @@
 <link rel="icon" href="/assets/logo/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/assets/logo/apple-touch-icon.png">
 <link rel="preconnect" href="https://images.unsplash.com">
+<!-- La foto de la presentación va en el CSS: sin esto el navegador no la pide hasta haber pintado la página -->
+<link rel="preload" as="image" href="/assets/img/hero-estudiante-1100.webp" type="image/webp" media="(min-width: 900px)" fetchpriority="high">
 <link rel="stylesheet" href="/assets/site.css?v=2026122170">
 <link rel="stylesheet" href="/assets/libro-sitio.css?v=2026122210">
 <link rel="preload" href="/assets/fuentes/inter-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -153,7 +155,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
   .portada .hero { padding: 0 !important; background: #fff; }
   .portada .hero .wrap { max-width: none; padding: 0; grid-template-columns: 44fr 56fr; gap: 0; align-items: stretch; }
   .portada .hero__text { justify-content: center; padding: clamp(24px, 4.5svh, 48px) 40px clamp(24px, 4.5svh, 48px) max(var(--gut), calc((100vw - 1240px) / 2 + var(--gut))); }
-  .portada .vista--dos { min-height: clamp(560px, calc(100svh - var(--barra)), 820px); background: linear-gradient(rgba(16, 42, 67, .12), rgba(16, 42, 67, .3)), url("/assets/img/hero-estudiante-1100.jpg") center / cover; }
+  .portada .vista--dos { min-height: clamp(560px, calc(100svh - var(--barra)), 820px); background: linear-gradient(rgba(16, 42, 67, .12), rgba(16, 42, 67, .3)), url("/assets/img/hero-estudiante-1100.webp") center / cover; }
 }
 
 /* la clase en dos pantallas: la del profe y, encima, la del estudiante (capturas reales de una sala) */
@@ -234,11 +236,9 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
 .portada .cierre .cierre__crear { background: transparent; color: #fff; border-color: #fff; margin-left: 8px; }
 .portada .cierre :focus-visible { outline-color: var(--p-amarillo); }
 
-/* ---------- aparecer al bajar (suave, una vez) ---------- */
+/* ---------- aparecer al bajar (suave, una vez): solo textos; las imágenes se ven en cuanto llegan ---------- */
 .js .portada [data-ver] { opacity: 0; transform: translateY(16px); transition: opacity 600ms ease, transform 700ms cubic-bezier(.2, .7, .2, 1); }
 .js .portada [data-ver].visto { opacity: 1; transform: none; }
-.js .portada :is(.momentos, .niveles) > [data-ver]:nth-child(2) { transition-delay: 90ms; }
-.js .portada :is(.momentos, .niveles) > [data-ver]:nth-child(3) { transition-delay: 180ms; }
 /* el pájaro del logo saluda una vez al cargar (discreto) */
 @keyframes saluda { 20% { rotate: -14deg; translate: 0 -2px; } 45% { rotate: 8deg; } 68% { rotate: -6deg; } 85% { rotate: 2deg; } }
 .portada .nav .brand img { transform-origin: 50% 85%; animation: saluda 1000ms ease-out 450ms 1 both; }
@@ -368,10 +368,10 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
         <h2 class="t2" id="h-como" data-i18n="p.como.titulo">De escolher o quadro a corrigir a tarefa</h2>
       </div>
       <ol class="momentos">
-        <li class="momento" data-ver><div class="momento__foto"><img src="/assets/img/portada/paso-tableros-1000.webp" width="1000" height="578" loading="lazy" decoding="async" alt="O catálogo de quadros com filtros por nível e habilidade" data-i18n-alt="p.como.1.alt"></div><div class="momento__txt"><span class="momento__num">01</span><h3 data-i18n="p.como.1.t">Escolha o quadro</h3><p data-i18n="p.como.1.d">Procure por nível, habilidade, tema ou gramática. Use inteiro ou só as atividades de que precisa.</p></div></li>
-        <li class="momento" data-ver><div class="momento__foto"><img src="/assets/img/portada/paso-sala-1000.webp" width="1000" height="625" loading="lazy" decoding="async" alt="A barra da sala ao vivo, com o botão para copiar o link do aluno" data-i18n-alt="p.como.2.alt"></div><div class="momento__txt"><span class="momento__num">02</span><h3 data-i18n="p.como.2.t">Compartilhe o link</h3><p data-i18n="p.como.2.d">Abra a sala e cole o link no chat da sua videochamada. Quando você vira a página, a tela do seu aluno vira junto.</p></div></li>
-        <li class="momento" data-ver><div class="momento__foto momento__foto--cel"><img src="/assets/img/portada/paso-practica-600.webp" width="600" height="1138" loading="lazy" decoding="async" alt="Uma prática no celular do aluno" data-i18n-alt="p.como.3.alt"></div><div class="momento__txt"><span class="momento__num">03</span><h3 data-i18n="p.como.3.t">Passe a prática</h3><p data-i18n="p.como.3.d">Cada quadro tem a sua. Seu aluno faz pelo celular, sem conta, e entrega para você.</p></div></li>
-        <li class="momento" data-ver><div class="momento__foto"><img src="/assets/img/portada/paso-correccion-1000.webp" width="1000" height="624" loading="lazy" decoding="async" alt="A rubrica de correção com três critérios marcados e o próximo passo sugerido" data-i18n-alt="p.como.4.alt"></div><div class="momento__txt"><span class="momento__num">04</span><h3 data-i18n="p.como.4.t">Corrija com toques</h3><p data-i18n="p.como.4.d">Você vê os erros e o texto, marca a rubrica e envia o próximo passo. Escrever é opcional.</p></div></li>
+        <li class="momento"><div class="momento__foto"><img src="/assets/img/portada/paso-tableros-1000.webp" width="1000" height="578" loading="lazy" decoding="async" alt="O catálogo de quadros com filtros por nível e habilidade" data-i18n-alt="p.como.1.alt"></div><div class="momento__txt"><span class="momento__num">01</span><h3 data-i18n="p.como.1.t">Escolha o quadro</h3><p data-i18n="p.como.1.d">Procure por nível, habilidade, tema ou gramática. Use inteiro ou só as atividades de que precisa.</p></div></li>
+        <li class="momento"><div class="momento__foto"><img src="/assets/img/portada/paso-sala-1000.webp" width="1000" height="625" loading="lazy" decoding="async" alt="A barra da sala ao vivo, com o botão para copiar o link do aluno" data-i18n-alt="p.como.2.alt"></div><div class="momento__txt"><span class="momento__num">02</span><h3 data-i18n="p.como.2.t">Compartilhe o link</h3><p data-i18n="p.como.2.d">Abra a sala e cole o link no chat da sua videochamada. Quando você vira a página, a tela do seu aluno vira junto.</p></div></li>
+        <li class="momento"><div class="momento__foto momento__foto--cel"><img src="/assets/img/portada/paso-practica-600.webp" width="600" height="1138" loading="lazy" decoding="async" alt="Uma prática no celular do aluno" data-i18n-alt="p.como.3.alt"></div><div class="momento__txt"><span class="momento__num">03</span><h3 data-i18n="p.como.3.t">Passe a prática</h3><p data-i18n="p.como.3.d">Cada quadro tem a sua. Seu aluno faz pelo celular, sem conta, e entrega para você.</p></div></li>
+        <li class="momento"><div class="momento__foto"><img src="/assets/img/portada/paso-correccion-1000.webp" width="1000" height="624" loading="lazy" decoding="async" alt="A rubrica de correção com três critérios marcados e o próximo passo sugerido" data-i18n-alt="p.como.4.alt"></div><div class="momento__txt"><span class="momento__num">04</span><h3 data-i18n="p.como.4.t">Corrija com toques</h3><p data-i18n="p.como.4.d">Você vê os erros e o texto, marca a rubrica e envia o próximo passo. Escrever é opcional.</p></div></li>
       </ol>
     </div>
   </section>
@@ -436,7 +436,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
     <nav class="pie__enlaces" aria-label="Legal" data-i18n-aria="pie.legal_aria"><a href="/privacidad.html" data-i18n="pie.privacidad">Política de privacidade</a></nav>
   </div>
 </footer>
-<script src="/assets/catalogo.js?v=2026122170" defer></script>
+<script src="/assets/catalogo.js?v=2026122170" defer fetchpriority="low"></script>
 <script src="/assets/site.js?v=2026122150"></script>
 <script src="/assets/fb.js?v=2026111802"></script>
 <script src="/assets/auth.js?v=2026122010"></script>
@@ -471,6 +471,17 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
       e.preventDefault(); elegir(tabs[a], true);
     });
   });
+
+  /* Las otras cinco páginas del tablero se piden al acercarse a la sección: al tocar su pestaña ya están */
+  if ('IntersectionObserver' in window) {
+    const dentro = document.querySelector('[data-dentro]');
+    const ioDentro = new IntersectionObserver(es => {
+      if (!es.some(e => e.isIntersecting)) return;
+      ioDentro.disconnect();
+      dentro.querySelectorAll('img[loading="lazy"]').forEach(i => { i.loading = 'eager'; });
+    });
+    ioDentro.observe(dentro);
+  }
 
   /* Niveles: el número de tableros, la foto y el enlace salen del catálogo. Una foto por nivel; si ese tablero ya no
      está, se usa el primero del nivel. */

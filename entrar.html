@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>document.documentElement.classList.add('js')</script>
-<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('escribe'); setTimeout(() => document.documentElement.classList.remove('escribe'), 6000); }</script>
-<style>.escribe [data-escribir]:not(.escrito) { visibility: hidden; }</style>
 <script src="assets/i18n.js?v=2026122240"></script>
 <meta name="robots" content="noindex">
 <title data-i18n="entrar.meta.titulo">Entrar · Lingua's Academy</title>
@@ -113,8 +111,8 @@ html:not(.js) [data-espera] { display: none !important; }
       <!-- 1 · entrar -->
       <div data-modo="entrar" style="gap:28px">
         <div style="display:grid;gap:16px">
-          <h1 data-i18n="entrar.titulo" data-escribir>Entrar al catálogo de tableros</h1>
-          <p class="lead" data-i18n="entrar.lead" data-escribir data-escribir-espera="600" data-escribir-vel="14">Elige un tablero y empieza tu clase.</p>
+          <h1 data-i18n="entrar.titulo">Entrar al catálogo de tableros</h1>
+          <p class="lead" data-i18n="entrar.lead">Elige un tablero y empieza tu clase.</p>
         </div>
         <div class="google-box">
           <button class="btn btn--google" type="button" data-google aria-label="Entrar con Google" data-i18n-aria="entrar.google"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.4c-.5 2.8-2.1 5.2-4.5 6.8l7.3 5.7c4.3-4 6.9-9.9 6.9-16.5z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span data-i18n="entrar.google">Entrar con Google</span></button>
@@ -144,8 +142,8 @@ html:not(.js) [data-espera] { display: none !important; }
       <!-- 1b · crear cuenta (solo con Google) -->
       <div data-modo="crear" style="gap:28px">
         <div style="display:grid;gap:16px">
-          <h1 data-i18n="crear.titulo" data-escribir>Crear tu cuenta de profe</h1>
-          <p class="lead" data-i18n="crear.lead" data-escribir data-escribir-espera="600" data-escribir-vel="14">Con tu cuenta de Google, en un paso. Una vez aprobada, podrás acceder al catálogo completo y usar los tableros en tus clases.</p>
+          <h1 data-i18n="crear.titulo">Crear tu cuenta de profe</h1>
+          <p class="lead" data-i18n="crear.lead">Con tu cuenta de Google, en un paso. Una vez aprobada, podrás acceder al catálogo completo y usar los tableros en tus clases.</p>
         </div>
         <div class="google-box">
           <button class="btn btn--google" type="button" data-google aria-label="Continuar con Google" data-i18n-aria="crear.google"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.4c-.5 2.8-2.1 5.2-4.5 6.8l7.3 5.7c4.3-4 6.9-9.9 6.9-16.5z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span data-i18n="crear.google">Continuar con Google</span></button>
@@ -159,8 +157,8 @@ html:not(.js) [data-espera] { display: none !important; }
       <!-- 1c · primera entrada con Google: nombre e idiomas -->
       <div data-modo="confirmar" style="gap:28px">
         <div style="display:grid;gap:16px">
-          <h1 data-i18n="ficha.titulo" data-escribir>Tus datos de profe</h1>
-          <p class="lead" data-i18n="ficha.lead" data-escribir data-escribir-espera="600" data-escribir-vel="14">Tus estudiantes verán este nombre.</p>
+          <h1 data-i18n="ficha.titulo">Tus datos de profe</h1>
+          <p class="lead" data-i18n="ficha.lead">Tus estudiantes verán este nombre.</p>
         </div>
         <form class="form" id="f-confirmar" novalidate>
           <div class="field">
@@ -184,8 +182,8 @@ html:not(.js) [data-espera] { display: none !important; }
       <!-- 2 · cambiar la contraseña -->
       <div data-modo="clave" style="gap:28px">
         <div style="display:grid;gap:16px">
-          <h1 data-i18n="clave.titulo" data-escribir>Cambiar la contraseña</h1>
-          <p class="lead" data-i18n="clave.lead" data-escribir data-escribir-espera="600" data-escribir-vel="14">Te enviamos un enlace a tu correo para elegir una contraseña nueva.</p>
+          <h1 data-i18n="clave.titulo">Cambiar la contraseña</h1>
+          <p class="lead" data-i18n="clave.lead">Te enviamos un enlace a tu correo para elegir una contraseña nueva.</p>
         </div>
         <form class="form" id="f-clave" novalidate>
           <div class="field">
@@ -209,14 +207,13 @@ html:not(.js) [data-espera] { display: none !important; }
 
     </div>
     <div class="pila" aria-hidden="true">
-      <img src="assets/img/lisboa-600.jpg" srcset="assets/img/lisboa-600.jpg 600w, assets/img/lisboa-1100.jpg 1100w" sizes="36vw" width="600" height="400" alt="">
-      <img src="assets/img/hero-estudiante-600.jpg" srcset="assets/img/hero-estudiante-600.jpg 600w, assets/img/hero-estudiante-1100.jpg 1100w" sizes="36vw" width="600" height="400" alt="">
+      <img loading="lazy" src="assets/img/lisboa-600.jpg" srcset="assets/img/lisboa-600.jpg 600w, assets/img/lisboa-1100.jpg 1100w" sizes="36vw" width="600" height="400" alt="">
+      <img loading="lazy" src="assets/img/hero-estudiante-600.jpg" srcset="assets/img/hero-estudiante-600.jpg 600w, assets/img/hero-estudiante-1100.jpg 1100w" sizes="36vw" width="600" height="400" alt="">
       <img src="assets/img/hero-profe-600.jpg" srcset="assets/img/hero-profe-600.jpg 600w, assets/img/hero-profe-1100.jpg 1100w" sizes="36vw" width="600" height="400" alt="">
     </div>
   </div>
 </main>
 
-<script src="assets/escribir.js?v=2026122102"></script>
 <script src="assets/site.js?v=2026122150"></script>
 <script src="assets/fb.js?v=2026111802"></script>
 <script src="assets/auth.js?v=2026122010"></script>

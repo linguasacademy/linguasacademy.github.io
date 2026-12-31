@@ -1,5 +1,5 @@
 /* entrar.js · Lingua's Academy — la página de entrada (entrar.html). Antes iba dentro de la página.
-   Se carga después de escribir.js, site.js, fb.js y auth.js. */
+   Se carga después de site.js, fb.js y auth.js. */
 (() => {
   'use strict';
   /* Textos del script: claves de assets/i18n.js (entrar.msg.*, auth.err.*), con respaldo en español */
