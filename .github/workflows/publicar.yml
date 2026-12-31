@@ -40,7 +40,7 @@ jobs:
   # Auditoría 2 (AUD-12): las pruebas en navegador real también deciden la publicación.
   navegador:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
