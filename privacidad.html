@@ -30,14 +30,15 @@
 .priv__breve ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
 .priv section { margin: 0 0 34px; }
 .priv section h2 { display: flex; align-items: center; gap: 12px; font-size: 22px; margin-bottom: 12px; }
-.priv__n { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #2e7d32; color: #fff; font: 700 16px/1 Arial, Helvetica, sans-serif; }
+.priv__n { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--lb-azul, #1769aa); color: #fff; font-size: 16px; font-weight: 700; line-height: 1; }
 .priv p, .priv li { color: var(--ink-2); max-width: 44em; }
 .priv p + p { margin-top: 10px; }
+.priv ul + p, .priv table + p { margin-top: 16px; }
 .priv ul { padding-left: 1.2em; display: grid; gap: 6px; margin: 8px 0 0; }
 .priv a { color: var(--action-ink); text-underline-offset: 3px; }
 .priv table { width: 100%; border-collapse: collapse; margin-top: 10px; }
 .priv th, .priv td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); color: var(--ink-2); }
-.priv th { font: 700 14px/1.3 Arial, Helvetica, sans-serif; text-transform: uppercase; letter-spacing: .04em; color: var(--lb-azul, #1565b0); }
+.priv th { font-size: 14px; font-weight: 700; line-height: 1.3; text-transform: uppercase; letter-spacing: .04em; color: var(--lb-azul, #1565b0); }
 .priv td:first-child { font-weight: 700; color: var(--ink); width: 28%; }
 .priv code { font: 15px/1.4 Consolas, Menlo, monospace; background: #f2f4f6; padding: 1px 5px; border-radius: 4px; }
 [data-lengua] { display: none; }
@@ -46,6 +47,7 @@ html[lang="es"] [data-lengua="es"], html[lang="en"] [data-lengua="en"], html[lan
   .priv table, .priv tbody, .priv tr, .priv td { display: block; width: auto; }
   .priv thead { display: none; }
   .priv td { border: 0; padding: 4px 0; }
+  .priv td:first-child { width: auto; }
   .priv tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
   .priv__breve { padding: 18px; }
 }
@@ -85,7 +87,7 @@ html[lang="es"] [data-lengua="es"], html[lang="en"] [data-lengua="en"], html[lan
     <p class="mano">política de tratamiento de datos personales</p>
     <h1>Tu privacidad en Lingua's Academy</h1>
     <p class="priv__lead">Aquí te contamos, sin letra pequeña, qué datos tuyos guardamos, para qué, dónde quedan y cómo puedes verlos, corregirlos o borrarlos. Seguimos la ley colombiana de protección de datos (Ley 1581 de 2012 y Decreto 1377 de 2013).</p>
-    <p class="priv__fecha">Vigente desde el 20 de diciembre de 2026. La sección 7 (menores) se precisó el 21 de diciembre de 2026, sin cambiar el tratamiento de los datos. El 27 de diciembre de 2026 se añadieron el texto «Sobre mí» y la opción de eliminar la cuenta desde «Mi cuenta» (secciones 2, 7, 8 y 10).</p>
+    <p class="priv__fecha">Vigente desde el 20 de diciembre de 2026. La sección 7 (menores) se precisó el 21 de diciembre de 2026, sin cambiar el tratamiento de los datos. El 27 de diciembre de 2026 se añadieron el texto «Sobre mí» y la opción de eliminar la cuenta desde «Mi cuenta» (secciones 2, 7, 8 y 10). El 31 de diciembre de 2026 se añadió el plazo de las grabaciones (sección 8).</p>
   </header>
 
   <div class="priv__breve">
@@ -172,6 +174,7 @@ html[lang="es"] [data-lengua="es"], html[lang="en"] [data-lengua="en"], html[lan
     <h2><span class="priv__n">8</span>Cuánto tiempo los guardamos</h2>
     <p>Mientras tu cuenta o la relación con tu profe siga activa. El profe puede borrar en cualquier momento las tareas, entregas y grabaciones; el estudiante puede borrar sus propias grabaciones y salir de la lista de su profe. Cuando se borra una cuenta, eliminamos sus datos, salvo lo que una ley nos obligue a conservar.</p>
     <p><strong>Si un estudiante elimina su cuenta</strong> desde «Mi cuenta», se borran su nombre, su «Sobre mí», sus tareas con las correcciones, sus grabaciones, su avance y las notas de sus profes sobre él. En las tareas, los grupos y las clases compartidas con otros estudiantes, lo suyo se borra la próxima vez que su profe abre el panel. Si ya había dejado a un profe, lo que quedó con ese profe lo borra el profe, o nosotros si nos lo pides.</p>
+    <p><strong>Grabaciones.</strong> Las grabaciones de voz de las tareas se borran solas a los 90 días, salvo las que el profe aún no ha corregido y las de «Escúchate».</p>
     <p><strong>Copias de seguridad.</strong> Guardamos copias cifradas solo para recuperar el servicio si se daña. Lo que borres deja de estar en la plataforma, pero puede seguir un tiempo en las copias anteriores.</p>
   </section>
 
@@ -215,7 +218,7 @@ html[lang="es"] [data-lengua="es"], html[lang="en"] [data-lengua="en"], html[lan
     <p class="mano">personal data policy</p>
     <h1>Your privacy at Lingua's Academy</h1>
     <p class="priv__lead">Here we explain, with no fine print, which of your data we keep, why, where it is stored and how you can see, correct or delete it. We follow Colombian data protection law (Law 1581 of 2012 and Decree 1377 of 2013).</p>
-    <p class="priv__fecha">In force since December 20, 2026. Section 7 (minors) was clarified on December 21, 2026, with no change in how data is handled. On December 27, 2026 we added the “About me” text and the option to delete the account from “My account” (sections 2, 7, 8 and 10).</p>
+    <p class="priv__fecha">In force since December 20, 2026. Section 7 (minors) was clarified on December 21, 2026, with no change in how data is handled. On December 27, 2026 we added the “About me” text and the option to delete the account from “My account” (sections 2, 7, 8 and 10). On December 31, 2026 we added how long recordings are kept (section 8).</p>
   </header>
 
   <div class="priv__breve">
@@ -302,6 +305,7 @@ html[lang="es"] [data-lengua="es"], html[lang="en"] [data-lengua="en"], html[lan
     <h2><span class="priv__n">8</span>How long we keep it</h2>
     <p>While your account or your relationship with your teacher is active. Teachers can delete assignments, submissions and recordings at any time; students can delete their own recordings and leave their teacher's list. When an account is deleted, we erase its data, except what a law requires us to keep.</p>
     <p><strong>If a student deletes their account</strong> from “My account”, this erases their name, their “About me”, their homework with its corrections, their recordings, their progress and their teachers' notes about them. In homework, groups and classes shared with other students, their part is erased the next time their teacher opens the panel. If they had already left a teacher, what stayed with that teacher is deleted by the teacher, or by us if they ask.</p>
+    <p><strong>Recordings.</strong> Voice recordings from homework are deleted automatically after 90 days, except those the teacher has not corrected yet and those in “Listen to yourself”.</p>
     <p><strong>Backups.</strong> We keep encrypted backups only to restore the service if it is damaged. What you delete is no longer on the platform, but it may remain for some time in earlier backups.</p>
   </section>
 
@@ -345,7 +349,7 @@ html[lang="es"] [data-lengua="es"], html[lang="en"] [data-lengua="en"], html[lan
     <p class="mano">política de tratamento de dados pessoais</p>
     <h1>Sua privacidade na Lingua's Academy</h1>
     <p class="priv__lead">Aqui contamos, sem letras miúdas, quais dados seus guardamos, para quê, onde ficam e como você pode vê-los, corrigi-los ou apagá-los. Seguimos a lei colombiana de proteção de dados (Lei 1581 de 2012 e Decreto 1377 de 2013).</p>
-    <p class="priv__fecha">Em vigor desde 20 de dezembro de 2026. A seção 7 (menores) foi detalhada em 21 de dezembro de 2026, sem mudar o tratamento dos dados. Em 27 de dezembro de 2026 acrescentamos o texto «Sobre mim» e a opção de excluir a conta em «Minha conta» (seções 2, 7, 8 e 10).</p>
+    <p class="priv__fecha">Em vigor desde 20 de dezembro de 2026. A seção 7 (menores) foi detalhada em 21 de dezembro de 2026, sem mudar o tratamento dos dados. Em 27 de dezembro de 2026 acrescentamos o texto «Sobre mim» e a opção de excluir a conta em «Minha conta» (seções 2, 7, 8 e 10). Em 31 de dezembro de 2026 acrescentamos o prazo das gravações (seção 8).</p>
   </header>
 
   <div class="priv__breve">
@@ -432,6 +436,7 @@ html[lang="es"] [data-lengua="es"], html[lang="en"] [data-lengua="en"], html[lan
     <h2><span class="priv__n">8</span>Por quanto tempo os guardamos</h2>
     <p>Enquanto sua conta ou a relação com seu professor estiver ativa. O professor pode apagar a qualquer momento as tarefas, entregas e gravações; o aluno pode apagar as próprias gravações e sair da lista do professor. Quando uma conta é excluída, eliminamos os dados dela, exceto o que uma lei nos obrigue a manter.</p>
     <p><strong>Se um aluno exclui a própria conta</strong> em «Minha conta», são apagados seu nome, seu «Sobre mim», suas tarefas com as correções, suas gravações, seu progresso e as anotações dos professores sobre ele. Nas tarefas, nos grupos e nas aulas compartilhadas com outros alunos, a parte dele é apagada na próxima vez que o professor abrir o painel. Se ele já tinha deixado um professor, o que ficou com esse professor é apagado pelo professor, ou por nós se você pedir.</p>
+    <p><strong>Gravações.</strong> As gravações de voz das tarefas são apagadas automaticamente após 90 dias, exceto as que o professor ainda não corrigiu e as de «Escute-se».</p>
     <p><strong>Cópias de segurança.</strong> Guardamos cópias criptografadas só para recuperar o serviço se ele for danificado. O que você apagar deixa de estar na plataforma, mas pode continuar por um tempo nas cópias anteriores.</p>
   </section>
 
