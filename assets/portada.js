@@ -1,4 +1,4 @@
-/* Portada del estudiante (index.html) y página de profes (profesores.html): pestañas por nivel, el ejercicio de
+/* Portada de los profes (index.html) y página del estudiante (practicar.html): pestañas por nivel, el ejercicio de
    muestra, la foto con palabras, la rúbrica de muestra y el avance por nivel. Cada pieza funciona si está en la página. */
 (() => {
   'use strict';
@@ -74,7 +74,12 @@
   /* Cuántos hay en cada nivel sale del catálogo. El avance es un ejemplo hasta que la persona hace su primera
      práctica en este navegador; desde ahí, es el suyo (solo se lee; no sale de aquí). */
   function numeros() {
-    const C = Array.isArray(window.CATALOGO) ? window.CATALOGO.filter(x => x.idioma === 'es') : [];
+    const todo = Array.isArray(window.CATALOGO) ? window.CATALOGO : [];
+    todos('[data-idioma-n]').forEach(el => {
+      const l = el.dataset.idiomaN, n = todo.filter(x => x.idioma === l).length;
+      if (n) el.textContent = t(l === 'es' ? 'e.p.idi.es.d' : n === 1 ? 'e.p.idi.uno' : 'e.p.idi.varios', '').replace('{n}', n);
+    });
+    const C = todo.filter(x => x.idioma === 'es');
     if (!C.length) return;
     const de = n => C.filter(x => x.nivel === n);
     todos('[data-cuantos]').forEach(el => {
