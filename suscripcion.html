@@ -24,6 +24,7 @@
 .sus { padding: calc(var(--nav) + clamp(32px, 5vw, 72px)) 0 clamp(56px, 7vw, 104px); }
 .sus .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px 64px; align-items: start; }
 .sus__texto { display: flex; flex-direction: column; gap: 24px; }
+.sus__texto > :has(+ h1) { margin-bottom: -12px; }
 .sus__para { font-size: 30px; color: var(--en); transform: rotate(-2deg); transform-origin: left center; }
 .sus h1 { font: 400 clamp(44px, 5.4vw, 80px)/1 var(--f-display); letter-spacing: -.02em; }
 .sus__lead { font-size: clamp(18px, 1.5vw, 21px); color: var(--ink-2); max-width: 30em; }

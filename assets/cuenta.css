@@ -6,7 +6,7 @@
 .cta .esp__h { margin: 0 0 20px; }
 
 .cta-ini { display: inline-grid; place-items: center; flex: none; border-radius: 50%; background: var(--p-claro-2); color: var(--p-azul); font: 700 14px/1 var(--font-ui, Inter, Arial, sans-serif); text-decoration: none; }
-.cta-ini--xl { width: 60px; height: 60px; font-size: 21px; }
+.cta-ini--xl { width: 60px; height: 60px; font-size: 22px; }
 
 /* encabezado: el nombre es el primer dato, por eso no se repite en otra fila */
 .cta-cab { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 20px; padding: 0 0 24px; }
@@ -18,7 +18,7 @@
 .cta-para { font-size: 15px; line-height: 1.5; color: var(--p-gris); }
 .cta-fila > .cta-para { grid-area: p; }
 .cta-v { grid-area: v; min-width: 0; display: grid; gap: 4px; align-content: start; }
-.cta-dato, .cta-bio { font-size: 17px; line-height: 1.55; overflow-wrap: anywhere; max-width: 60ch; }
+.cta-dato, .cta-bio { font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; max-width: 60ch; }
 .cta-bio { white-space: pre-line; }
 .cta-dato { line-height: 24px; font-weight: 500; }
 .cta-sec { font-size: 15px; line-height: 24px; font-weight: 400; color: var(--p-gris); }
@@ -36,7 +36,7 @@
 .cta-fila--abierta { margin: 0 -24px; padding: 20px 24px; background: var(--p-claro); }
 .cta-fila--abierta .cta-v { grid-column: v / a; gap: 12px; }
 .cta-fila--abierta, .cta-fila--abierta + .cta-fila { border-top-color: transparent; }
-.cta .cta-campo { display: block; width: 100%; box-sizing: border-box; min-height: 48px; padding: 12px 14px; font: 400 17px/1.5 var(--font-ui, Inter, Arial, sans-serif); color: inherit; background: #fff; border: 1.5px solid #6B7C8F; border-radius: 8px; }
+.cta .cta-campo { display: block; width: 100%; box-sizing: border-box; min-height: 48px; padding: 12px 14px; font: 400 16px/1.5 var(--font-ui, Inter, Arial, sans-serif); color: inherit; background: #fff; border: 1.5px solid #6B7C8F; border-radius: 8px; }
 .cta textarea.cta-campo { resize: vertical; field-sizing: content; min-height: 104px; }
 .cta-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .cta-n { margin-left: auto; font-size: 14px; color: var(--p-gris); font-variant-numeric: tabular-nums; }
@@ -44,7 +44,7 @@
 .cta-estado:empty { display: none; }
 .cta-estado--mal { color: var(--error, #c62828); }
 .cta-ops { display: flex; flex-wrap: wrap; gap: 4px 24px; }
-.cta-op { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 17px; cursor: pointer; }
+.cta-op { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; cursor: pointer; }
 .cta-op input { width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--p-azul); }
 .cta-fila--fin { padding-bottom: 0; }
 .cta-fila--sola > .cta-cambiar { grid-area: t; justify-self: start; }
@@ -70,8 +70,8 @@
 @media (max-width: 759px) {
   /* en el celular las secciones del perfil van solo en las pestañas de arriba del título; en la práctica, en la barra */
   body:has(.pf-vistas) .pr-nav .est-fila { display: none !important; }
-  .cta-ini--xl { width: 56px; height: 56px; font-size: 19px; }
-  .cta .cta-nombre { font-size: 21px; }
+  .cta-ini--xl { width: 56px; height: 56px; font-size: 18px; }
+  .cta .cta-nombre { font-size: 22px; }
   .cta-cab { column-gap: 14px; padding-bottom: 20px; }
   .cta-fila { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "t a" "p p" "v v"; grid-template-rows: none; column-gap: 16px; padding: 18px 0; }
   .cta-fila > .cta-v { margin-top: 6px; }

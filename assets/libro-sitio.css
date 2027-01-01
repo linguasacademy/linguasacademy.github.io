@@ -430,7 +430,8 @@ body:not(.pr-libro):not(.portada) > main { width: 100%; max-width: none; margin:
 .nav :focus-visible, .pr-nav :focus-visible { outline-color: var(--p-azul); }
 /* Visitante en el catálogo: la barra de la portada, igual y en el mismo sitio, para que el menú no cambie
    al pasar de una página a otra (Arley, 1-ene-2027). Las medidas son las de .portada .nav en index.html. */
-.nav--publica .wrap { max-width: 1240px; gap: 20px; }
+.nav .wrap, .pie .wrap { max-width: 1240px; }
+.nav--publica .wrap { gap: 20px; }
 .nav--publica .nav__links { gap: 4px; }
 .nav--publica .nav__links a { padding: 0 9px; white-space: nowrap; }
 .nav--publica .nav__actions { margin-left: auto; gap: 12px; }
@@ -458,6 +459,6 @@ body:not(.pr-libro):not(.portada) > main { width: 100%; max-width: none; margin:
 body.pr-libro .pr-practica { box-shadow: none !important; }
 /* Todo blanco, sin la línea amarilla de arriba (Arley, 31-dic-2026): como la portada, el amarillo es un detalle */
 body:not(.pr-libro):not(.portada) { background: var(--p-lienzo); padding-top: var(--barra); }
-body:not(.pr-libro):not(.portada) > main { width: calc(100% - var(--e-48)); max-width: 1240px; margin: 0 auto var(--e-32); background: #fff; border-top: 0; border-radius: 0; box-shadow: none; }
+body:not(.pr-libro):not(.portada) > main { width: 100%; max-width: 1240px; margin: 0 auto var(--e-32); background: #fff; border-top: 0; border-radius: 0; box-shadow: none; }
 main .filtros { background: #fff !important; border: 1px solid var(--p-linea); border-radius: var(--r-tarjeta); }
 @media (max-width: 639px) { :root { --barra: 60px; } body:not(.pr-libro):not(.portada) { padding-top: var(--barra); } body:not(.pr-libro):not(.portada) > main { width: 100%; margin: 0; border-radius: 0; box-shadow: none; } }

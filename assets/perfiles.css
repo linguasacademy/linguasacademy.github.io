@@ -6,7 +6,6 @@
    Se carga al final. Solo piel: colores y medidas salen de los tokens --p-* de libro-sitio.css.
    Los ejercicios de la práctica no usan nada de aquí.
    ===================================================================== */
-body.pr-body .nav .wrap, body:has(> main.panel) .nav .wrap, body.pr-body .pr-pie .wrap { max-width: 1240px; }
 /* La barra del estudiante es la misma en todas sus pestañas: al pasar a Practicar cambiaba de letra y se corría 55 px (31-dic-2026).
    Los ejercicios siguen en Arial; esto es solo la barra, el pie y el hueco de la barra de desplazamiento. */
 .pr-nav, .pr-pie { --font-ui: "Inter", Arial, Helvetica, sans-serif; font-family: var(--font-ui); }
@@ -28,7 +27,7 @@ html:has(body.pr-body:not(.pr-libro)) { scrollbar-gutter: stable; }
 .panel .sec-cab { align-items: center; }
 .panel .esp__lead { margin-top: 10px; font-size: 18px; color: var(--p-gris); }
 .perfil .pf__aprende { margin: 0; font-size: 18px; color: var(--p-gris); }
-.perfil .pf__h { font-weight: 700; font-size: clamp(21px, 1.9vw, 26px); letter-spacing: -.015em !important; color: var(--p-noche); }
+.perfil .pf__h { font-weight: 700; font-size: clamp(22px, 1.9vw, 26px); letter-spacing: -.015em !important; color: var(--p-noche); }
 .panel .ini-col__t { font-weight: 700; font-size: 22px; letter-spacing: -.015em !important; }
 .panel .fx-h { font-weight: 700; color: var(--p-noche); }
 .panel .ini-clase__t { font-weight: 700; color: var(--p-noche); letter-spacing: -.02em !important; }
@@ -190,3 +189,18 @@ main.panel .alr__acc .btn { min-height: 44px; }
   .pf-vistas { margin-top: -20px; }
   .pr-temario > .pf-vistas { margin-bottom: 20px; }
 }
+
+/* ---------- distribución (1-ene-2027) ---------- */
+/* el pie del estudiante va en una línea, y la página mide justo la pantalla cuando hay poco contenido */
+.pr-pie .wrap > span { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+body.pr-body:not(.pr-libro) > main.pr-main { min-height: 0; }
+/* elegir la lengua antes de practicar es parte del sitio, no un ejercicio: misma letra que las demás secciones */
+.pr-paso, .pr-paso :is(button, h1, h2, span) { --font-ui: Inter, Arial, sans-serif; font-family: var(--font-ui) !important; }
+.pr-paso .pr-opciones { margin-top: 16px; }
+.pr-paso .pr-opcion { height: 100%; align-content: start; }
+@media (min-width: 760px) { .pr-paso .pr-opciones:not(.pr-opciones--nivel) { max-width: none; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* el título de cada sección empieza a la misma altura en los dos perfiles, con el mismo aire bajo la raya */
+.perfil:not([data-pf-vista="inicio"]) > .pr-h1 { margin-bottom: 4px; }
+@media (min-width: 960px) { .panel { padding-top: 36px !important; } .perfil:not([data-pf-vista="inicio"]), .pr-temario { padding-top: 0; } }
+@media (min-width: 760px) { .panel .ini-clase__t .nv-tag { margin-left: 8px; } }
+@media (max-width: 639px) { body.pr-v2 > main.pr-main:has(.pr-inicio) { padding-bottom: 24px; } }

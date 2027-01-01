@@ -7,7 +7,7 @@
 .resumen { min-height: 0; margin-bottom: 28px; }
 .resumen:has([data-resumen]:not(:empty)), .resumen:has([data-limpiar]:not([hidden])) { min-height: 44px; margin-bottom: 24px; }
 .app__head { margin-bottom: 28px; }
-.app__head h1 { font-size: clamp(30px, 3.8vw, 52px); line-height: 1.05 !important; letter-spacing: -.025em !important; }
+.app__head h1 { font-size: clamp(30px, 3.8vw, 52px); line-height: 1.05 !important; letter-spacing: -.025em !important; margin-bottom: 8px; }
 .t.t h3 { font-size: clamp(20px, 1.7vw, 24px) !important; line-height: 1.2 !important; }
 .t__body { padding: 16px 0 0; }
 .t__meta { padding: 10px 0 0; }
@@ -45,7 +45,7 @@
   .filtros:not(.filtros--abiertos) .f-extra { display: none !important; }
   .app { padding-top: var(--e-24, 24px); }
   .lista { gap: 32px; } .t__portada { aspect-ratio: 1 / 1; }
-  .nivel__head { flex-wrap: nowrap; } .nivel__head b { min-width: 44px; height: 40px; font-size: 19px; } .nivel__head h2 { font-size: 22px; } .nivel__head .label:empty { display: none; }
+  .nivel__head { flex-wrap: nowrap; } .nivel__head b { min-width: 44px; height: 40px; font-size: 18px; } .nivel__head h2 { font-size: 22px; } .nivel__head .label:empty { display: none; }
   .filtros .niveles__fila { flex-wrap: nowrap; gap: 5px; }
   .filtros .nv { flex: 1 1 auto; justify-content: center; padding: 10px 4px; min-width: 0; }
   .mas-filtros { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 1px solid #B9C6D3; border-radius: 999px; background: #fff; color: #102A43; font: 600 15px/1 var(--font-ui, Arial, sans-serif); cursor: pointer; }
@@ -67,20 +67,20 @@
 .idiomas button[data-vacio] .cuenta { background: #EAF2FA; color: #12568C; border-radius: 999px; padding: 2px 8px; }
 /* Auditoría 21-dic, nueva revisión (4.2): en celular asoma la primera tarjeta; idiomas en una fila baja */
 @media (max-width: 639px) {
-  .app__head { margin-bottom: 12px; gap: 10px; }
+  .app__head { margin-bottom: 16px; gap: 16px; }
   .app__head h1 { font-size: 26px; }
   .app__head .lead { font-size: 15px; line-height: 1.4; }
   .app__cta .btn { min-height: 44px; padding: 10px 18px; font-size: 15px; }
-  .idiomas { grid-template-columns: .9fr 1fr 1.2fr; gap: 6px; margin-bottom: 10px; }
-  .idiomas button { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 5px; min-height: 48px; padding: 6px 2px; }
+  .idiomas { grid-template-columns: .9fr 1fr 1.2fr; gap: 8px; margin-bottom: 16px; }
+  .idiomas button { display: flex; flex-wrap: wrap; place-content: center; align-items: center; gap: 2px 5px; min-height: 48px; padding: 6px 2px; }
   .idiomas .flag { width: 20px; }
   .idiomas .idioma__info { display: contents; }
   .idiomas .nombre { font-size: 14px; white-space: nowrap; }
   .idiomas .idioma__sub { flex-basis: 100%; text-align: center; line-height: 1; }
-  .idiomas button[data-vacio] .cuenta { font-size: 11px; padding: 1px 6px; white-space: nowrap; }
-  .filtros { padding: 10px; gap: 8px; }
+  .idiomas button[data-vacio] .cuenta { font-size: 12px; padding: 1px 6px; white-space: nowrap; }
+  .filtros { padding: 12px; gap: 12px; }
   .filtros .buscar label, .filtros .niveles legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .nivel__head { margin-bottom: 10px; padding-bottom: 8px; }
+  .nivel__head { align-items: center; margin-bottom: 8px; padding-bottom: 8px; }
   .nivel__head h2 { font-size: 20px !important; }
   .nivel__head .label { font-size: 14px; }
 }

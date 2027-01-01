@@ -64,7 +64,7 @@ body.portada {
   --p-borde: #B9C6D3; --p-claro: #F2F7FC; --p-gris: #526174; --p-verde: #23856D; --p-linea: #DCE5EE;
   --nav: 68px; --barra: 68px;
   background: #fff; color: var(--p-noche); padding: var(--barra) 0 0 !important;
-  font: 400 17px/1.6 var(--font-ui, Arial, Helvetica, sans-serif);
+  font: 400 16px/1.6 var(--font-ui, Arial, Helvetica, sans-serif);
 }
 html:has(body.portada) { background: #fff; }
 body.portada > main { width: 100%; max-width: none; margin: 0; border: 0; box-shadow: none; background: #fff; }
@@ -120,7 +120,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
 .portada main #h1 { font-size: clamp(34px, 4.3vw, 60px) !important; line-height: 1.06 !important; margin: 0; }
 .portada main #h1 em { display: block; background: none; padding: 0; box-shadow: none; -webkit-box-decoration-break: initial; box-decoration-break: initial; }
 .portada main #h1 em::after { content: ""; display: block; width: 64px; height: 6px; margin-top: 16px; background: var(--p-amarillo); border-radius: 3px; }
-.portada .hero__lead { margin: 0; color: var(--p-gris); font-size: clamp(17px, 1.4vw, 19px); max-width: 30em; }
+.portada .hero__lead { margin: 0; color: var(--p-gris); font-size: 18px; max-width: 30em; }
 .portada .puertas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 6px; }
 .portada .hero__nota { margin: 0; color: var(--p-gris); font-size: 15px; }
 .portada .hero__est { margin: 0; font-size: 16px; color: var(--p-noche); }
@@ -164,7 +164,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
 .portada .vista__quien--p { left: 50%; translate: -60% 0; top: -20px; background: var(--p-amarillo); border-color: var(--p-amarillo); color: #111; }
 .portada .vista__quien--e { right: 50%; bottom: 3%; margin-right: 0; }
 .portada .vista__quien b { width: 9px; height: 9px; border-radius: 50%; background: var(--p-verde); box-shadow: 0 0 0 3px rgba(35, 133, 109, .2); }
-.portada .sec__lead { margin: 14px 0 0; color: var(--p-gris); font-size: clamp(17px, 1.3vw, 19px); max-width: 44em; }
+.portada .sec__lead { margin: 14px 0 0; color: var(--p-gris); font-size: 18px; max-width: 44em; }
 
 @media (min-width: 900px) {
   .portada .vista--dos { padding: 0; }
@@ -206,14 +206,14 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
 .portada .niv img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--p-claro); }
 .portada .niv__n { position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: 6px; background: var(--p-amarillo); color: #111; font-weight: 700; font-size: 16px; }
 .portada .niv__txt { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 18px; flex: 1; }
-.portada .niv__d { font-weight: 600; font-size: 17px; line-height: 1.35; color: var(--p-noche); }
+.portada .niv__d { font-weight: 600; font-size: 16px; line-height: 1.35; color: var(--p-noche); }
 .portada .niv__c { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--p-azul); font-weight: 600; font-size: 16px; }
 .portada .niv__c svg { width: 18px; height: 18px; }
 
 /* ---------- preguntas ---------- */
 .portada .faq__grupo { display: grid; grid-template-columns: 30fr 70fr; gap: 8px clamp(24px, 4vw, 64px); }
 .portada .faq__grupo + .faq__grupo { margin-top: 40px; }
-.portada .faq__grupo h3 { margin: 0; padding-top: 16px; font-size: 21px !important; color: var(--p-azul); }
+.portada .faq__grupo h3 { margin: 0; padding-top: 16px; font-size: 22px !important; color: var(--p-azul); }
 .portada .faq { border-top: 1px solid var(--p-linea); }
 .portada .faq details { border-bottom: 1px solid var(--p-linea); }
 .portada .faq summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 60px; padding: 12px 0; cursor: pointer; font-weight: 600; font-size: 18px; color: var(--p-noche); list-style: none; }
@@ -226,7 +226,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
 /* ---------- cierre azul ---------- */
 .portada .cierre { background: var(--p-azul); color: #fff; text-align: center; padding: clamp(56px, 7vw, 96px) 0; }
 .portada .cierre h2 { color: #fff; font-size: clamp(28px, 3.4vw, 44px) !important; margin: 0 auto; max-width: 18em; }
-.portada .cierre p { margin: 14px auto 28px; max-width: 36em; color: #fff; font-size: clamp(16px, 1.4vw, 19px); }
+.portada .cierre p { margin: 14px auto 28px; max-width: 36em; color: #fff; font-size: 18px; }
 .portada .cierre .btn { background: #fff; color: var(--p-azul); border-color: #fff; }
 @media (hover: hover) and (pointer: fine) { .portada .cierre .btn:hover { background: var(--p-amarillo); border-color: var(--p-amarillo); color: #111; } }
 .portada .cierre .cierre__crear { background: transparent; color: #fff; border-color: #fff; margin-left: 8px; }
@@ -259,7 +259,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
   .portada .hero .wrap { gap: 12px; }
   .portada .hero__text { display: contents; }
   .portada .hero__para { order: 1; } .portada main #h1 { order: 2; } .portada .hero__lead { order: 3; }
-  .portada .puertas { order: 4; gap: 2px; margin-top: 4px; } .portada .hero__nota { order: 5; font-size: 14px; }
+  .portada .puertas { order: 4; gap: 2px; margin-top: 4px; } .portada .hero__nota { order: 5; font-size: 14px; text-align: center; }
   .portada .vista { order: 6; margin-top: 12px; } .portada .hero__est { order: 7; margin-top: 8px; }
   .portada main #h1 em::after { margin-top: 10px; }
   .portada main #h1 { font-size: clamp(32px, 9.4vw, 40px) !important; }
@@ -273,6 +273,8 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
   .portada .niv__n { top: 8px; left: 8px; }
   .portada .vista__quien { font-size: 13px; padding: 5px 10px; }
   .portada .vista__quien--p { top: -14px; }
+  .portada .vista__quien--e { left: 0; right: auto; padding: 5px 9px; gap: 6px; font-size: 12px; }
+  .portada .vista__est { width: 43%; }
   .portada .vista--dos { padding-bottom: 17%; margin-top: 22px; }
   /* el tablero queda a la vista mientras se recorren las seis partes */
   .portada .dentro__marco { position: sticky; top: calc(var(--barra) + 8px); z-index: 2; }

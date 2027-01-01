@@ -14,8 +14,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <style>
+body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+body:not(.pr-libro):not(.portada) > main.not-found { flex: 1 0 auto; min-height: 0; margin-bottom: 0; }
 .not-found {
-  min-height: calc(100svh - 85px);
   padding: calc(var(--nav) + 48px) 0 64px;
   display: flex;
   align-items: center;
