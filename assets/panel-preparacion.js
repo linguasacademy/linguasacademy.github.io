@@ -122,7 +122,9 @@
   let turnos = 0, abierto = null;
   const pendiente = uid => { const e = enVuelo.get(uid); return e ? e.k : null; };
   /* Firebase guarda la cola en memoria: si la página se cierra antes de confirmar, la asignación no llega */
-  window.addEventListener('beforeunload', ev => { if (enVuelo.size) { ev.preventDefault(); ev.returnValue = ''; } });
+  const cuentaAbierta = () => { try { return localStorage.getItem('la-cuenta'); } catch (e) { return null; } };
+  let cuentaDe = null;   /* si la sesión se cerró (aquí o en otra pestaña) no se retiene la página: se va sin preguntar */
+  window.addEventListener('beforeunload', ev => { if (enVuelo.size && cuentaAbierta() === cuentaDe) { ev.preventDefault(); ev.returnValue = ''; } });
   const lineaPendiente = uid => pendiente(uid) ? h('p.fx-revisar', { 'data-prep-pendiente': pendiente(uid), role: 'status' }, ico('alert-circle'),
     h('span', { text: T('esp6.sinConf', { t: tituloDe(pendiente(uid)) }) })) : null;
   function textoCat(c) {
@@ -226,7 +228,7 @@
       const vista = location.hash, antesDe = enVuelo.get(uid);
       const mio = { k, turno: ++turnos, previo: antesDe ? antesDe.previo : actualP };
       const vigente = () => enVuelo.get(uid) === mio;
-      enVuelo.set(uid, mio); ocupado(true);
+      enVuelo.set(uid, mio); cuentaDe = cuentaAbierta(); ocupado(true);
       estado.dataset.e = ''; estado.dataset.estado = 'va'; estado.textContent = T('esp6.guardando');
       /* si tarda, se dice y se suelta la ventana: se puede elegir otro tablero, cerrar o seguir con otro estudiante */
       const lento = setTimeout(() => { if (vigente()) { verLista(); ocupado(false); enCola(); } }, navigator.onLine === false ? 0 : 6000);
