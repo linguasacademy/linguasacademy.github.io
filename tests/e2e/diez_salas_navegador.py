@@ -9,11 +9,13 @@ En cada sala hay un profe distinto y sus estudiantes, sin cuenta (el segundo, en
   4. se cierran las salas pares → las impares siguen;
   5. la base no rechaza ninguna escritura y ninguna página da error.
 No mide Firebase: el límite de conexiones del plan y la red real solo se ven con aparatos reales.
-Uso: python3 tests/e2e/diez_salas_navegador.py [salas] [estudiantes por sala]      (por defecto, 10 y 2)
+Uso: python3 tests/e2e/diez_salas_navegador.py [salas] [estudiantes por sala]      (por defecto, 10 y 2; al publicar, 4 y 2 para no
+alargar la publicación: un solo equipo mueve todas las pantallas y con diez tarda unos cuatro minutos)
 """
 from __future__ import annotations
 
 import base64
+import os
 import re
 import sys
 import time
@@ -32,7 +34,7 @@ except Exception:  # pragma: no cover
 expect.set_options(timeout=20000)
 OTRO = "a2-en-el-medico"
 NUM = [int(a) for a in sys.argv[1:] if a.isdigit()]
-SALAS, EST = (NUM + [10, 2][len(NUM):])[:2]
+SALAS, EST = (NUM + [4 if os.environ.get("CI") else 10, 2][len(NUM):])[:2]
 
 
 def main():
