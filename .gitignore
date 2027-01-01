@@ -17,3 +17,7 @@ claves*.json
 respaldos/
 *.lar
 RESPALDO_PRIVADO.pem
+
+# Copia del sitio y caché de wrangler (servicio/)
+/_site/
+.wrangler/
