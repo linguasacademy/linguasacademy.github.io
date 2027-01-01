@@ -16,7 +16,7 @@
   (window.PRACTICA = window.PRACTICA || {})["a1-como-se-escribe"] = {
     repasoTipo: "tarjetas",
     estilo: "libro",
-    tematica: "ciudad",
+    tematica: "presentaciones",
     objetivo: t("Al terminar, podrás decir tu nombre y tu apellido letra por letra y entender cuando otra persona lo hace.", "By the end, you'll be able to spell your first name and surname and understand when someone else does it.", "Ao terminar, você conseguirá dizer o seu nome e o seu sobrenome letra por letra e entender quando outra pessoa faz isso."),
     repaso: [
       t("¿Cómo se escribe?", "How do you spell it?", "Como se escreve?"),
@@ -65,7 +65,7 @@
           { tipo: "ordena", p: t("Pregunta cómo se escribe el apellido.", "Ask how to spell the surname.", "Pergunte como se escreve o sobrenome."), k: "¿Cómo se escribe su apellido?", x: ["letra", "llama"], e: m("¿Cómo se escribe su apellido?") },
           { tipo: "dialogo", l: [["Portero", "Buenas tardes. ¿Su nombre, por favor?"], ["Yesid", "Me llamo Yesid: ye, e, ese, i, ___."]], o: [m("te"), m("de"), m("be")], k: 1, e: m("Yesid: ye, e, ese, i, de.") },
           { tipo: "vf", f: F.buzones, alt: A.buzones, p: "En la foto hay personas.", k: 1, e: t("No: no hay personas.", "No: there are no people.", "Não: não há pessoas.") },
-          { tipo: "ordena", p: t("Pide las letras otra vez, más despacio.", "Ask for the letters again, more slowly.", "Peça as letras de novo, mais devagar."), k: "Otra vez y más despacio, por favor.", x: ["letra", "nombre"], e: m("Otra vez y más despacio, por favor.") },
+          { tipo: "ordena", p: t("Pide las letras otra vez, más despacio.", "Ask for the letters again, more slowly.", "Peça as letras de novo, mais devagar."), k: ["Otra vez y más despacio, por favor.", "Por favor, otra vez y más despacio."], x: ["letra", "nombre"], e: m("Otra vez y más despacio, por favor.") },
           { tipo: "dialogo", l: [["Portero", "¿«Quiroga» se escribe con ___ o con ka?"], ["Yesid", "Mi apellido es Quiroga: cu, u, i, erre, o, ge, a."]], o: [m("ce"), m("ge"), m("cu")], k: 2, e: m("Quiroga se escribe con cu.") }
         ]
       },

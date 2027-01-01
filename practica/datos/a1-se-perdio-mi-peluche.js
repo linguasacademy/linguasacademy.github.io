@@ -47,7 +47,7 @@
           { tipo: "vf", f: F.morral, alt: MO, p: "El morral tiene un bolsillo.", k: 0, e: t("Sí: está adelante.", "Yes: it's on the front.", "Sim: fica na frente.") },
           { tipo: "foto", p: "Es gris. No es un paraguas.", f: [F.gris, F.morral, F.paraguas], alt: [GG, MO, PA], k: 0, e: t("La gorra gris.", "The grey cap.", "O boné cinza.") },
           { tipo: "dialogo", l: [["A", "¿Tiene tu nombre?"], ["B", "No, no ___ nombre."]], o: [m("es"), m("tengo"), m("tiene")], k: 2, e: TI },
-          { tipo: "elige", p: "¿Qué ___? Un paraguas.", o: [m("es"), m("tiene"), m("hay")], k: 0, e: ES }
+          { tipo: "elige", p: "¿Qué ___ esto? Un paraguas.", o: [m("es"), m("tiene"), m("hay")], k: 0, e: ES }
         ]
       },
       {
@@ -71,7 +71,7 @@
           { tipo: "ordena", k: "La gorra es amarilla.", x: ["tiene", "amarillo"], p: t("El color de la gorra.", "The colour of the cap.", "A cor do boné."), e: t("la gorra → amarilla", "la gorra → amarilla", "la gorra → amarilla") },
           { tipo: "completa", p: "El libro no ___ nombre.", k: ["tiene"], e: TI },
           { tipo: "ordena", pista: "e", k: "Se perdió mi paraguas negro.", x: ["negra"], p: t("¿Dónde está mi paraguas? No sé.", "Where is my umbrella? I don't know.", "Cadê o meu guarda-chuva? Não sei."), e: t("mi paraguas → negro", "mi paraguas → negro", "mi paraguas → negro") },
-          { tipo: "completa", p: "¿Qué ___? Un zapato rojo.", k: ["es"], e: ES }
+          { tipo: "completa", p: "¿Qué ___ esto? Un zapato rojo.", k: ["es"], e: ES }
         ]
       },
       {

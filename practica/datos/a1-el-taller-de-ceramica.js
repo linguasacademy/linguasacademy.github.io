@@ -15,7 +15,7 @@
   (window.PRACTICA = window.PRACTICA || {})["a1-el-taller-de-ceramica"] = {
     repasoTipo: "tarjetas",
     estilo: "libro",
-    tematica: "ocio",
+    tematica: "presentaciones",
     objetivo: t("Al terminar, podrás presentarte en un grupo nuevo: decir quién eres, de dónde eres y por qué estás ahí, y preguntar lo mismo.", "By the end, you'll be able to introduce yourself to a new group: say who you are, where you are from and why you are there, and ask the same.", "Ao terminar, você conseguirá se apresentar a um grupo novo: dizer quem é, de onde é e por que está ali, e perguntar o mesmo."),
     repaso: [
       t("el grupo de caminantes", "the hiking group", "o grupo de caminhada"),
@@ -46,7 +46,7 @@
           { tipo: "vf", f: F.cuatro, alt: A.cuatro, p: "En la foto hay cuatro personas.", k: 0, e: t("Sí: son cuatro caminantes.", "Yes: there are four hikers.", "Sim: são quatro caminhantes.") },
           { tipo: "dialogo", l: [["Inés", "¡Hola, grupo! Soy Inés."], ["Pablo", "Hola, Inés. ¿De ___ eres?"], ["Inés", "De Ecuador."]], o: [m("cómo"), m("dónde"), m("qué")], k: 1, e: t("Inés dice su país: «¿De dónde eres?».", "Inés says her country: «¿De dónde eres?».", "Inés diz o país dela: «¿De dónde eres?».") },
           { tipo: "foto", p: "Hay muchos caminantes en una montaña verde.", f: [F.fila, F.cuatro, F.taller], alt: [A.fila, A.cuatro, A.taller], k: 0, e: t("Van uno detrás de otro por la montaña.", "They walk one behind another on the mountain.", "Eles vão um atrás do outro pela montanha.") },
-          { tipo: "ordena", p: t("Pregunta a Pablo dónde vive.", "Ask Pablo where he lives.", "Pergunte ao Pablo onde ele mora."), k: "¿Dónde vives, Pablo?", x: ["eres", "cómo"], e: t("Preguntas por su casa: «¿Dónde vives?».", "You ask about his home: «¿Dónde vives?».", "Você pergunta onde ele mora: «¿Dónde vives?».") },
+          { tipo: "ordena", p: t("Pregunta a Pablo dónde vive.", "Ask Pablo where he lives.", "Pergunte ao Pablo onde ele mora."), k: ["¿Dónde vives, Pablo?", "Pablo, ¿dónde vives?"], x: ["eres", "cómo"], e: t("Preguntas por su casa: «¿Dónde vives?».", "You ask about his home: «¿Dónde vives?».", "Você pergunta onde ele mora: «¿Dónde vives?».") },
           { tipo: "dialogo", l: [["Pablo", "¿Por qué quieres caminar con nosotros?"], ["Inés", "___ me gusta mucho la montaña."]], o: [m("Por qué"), m("Para"), m("Porque")], k: 2, e: t("Para responder: «porque», en una palabra.", "To answer: «porque», in one word.", "Para responder: «porque», numa palavra só.") },
           { tipo: "vf", f: F.prado, alt: A.prado, p: "Estas personas están en una oficina.", k: 1, e: t("No: caminan por la montaña.", "No: they are walking in the mountains.", "Não: caminham pela montanha.") },
           { tipo: "ordena", p: t("Di por qué estás en el grupo.", "Say why you are in the group.", "Diga por que você está no grupo."), k: "Quiero hacer amigos en el grupo.", x: ["es", "llamo"], e: t("«Quiero» + una acción: hacer.", "«Quiero» + an action: hacer.", "«Quiero» + uma ação: hacer.") },

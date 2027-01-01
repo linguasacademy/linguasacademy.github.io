@@ -15,7 +15,7 @@
   (window.PRACTICA = window.PRACTICA || {})["a1-en-el-hostal"] = {
     repasoTipo: "parejas",
     estilo: "libro",
-    tematica: "ciudad",
+    tematica: "presentaciones",
     objetivo: t("Al terminar, podrás presentarte y presentar a otra persona: quién es y de dónde es con «ser», dónde está y cómo está hoy con «estar».", "By the end, you'll be able to introduce yourself and someone else: who they are and where they are from with «ser», where they are and how they are today with «estar».", "Ao terminar, você conseguirá se apresentar e apresentar outra pessoa: quem é e de onde é com «ser», onde está e como está hoje com «estar»."),
     repaso: [
       t("ser: soy, eres, es, somos, son", "ser: I am, you are, he/she is, we are, they are", "ser: eu sou, você é, ele é, nós somos, eles são"),
@@ -61,7 +61,7 @@
           { tipo: "vf", f: F.camas, alt: A.camas, p: "Las camas están en una habitación.", k: 0, e: t("Sí: es una habitación de hostal.", "Yes: it is a hostel room.", "Sim: é um quarto de hostel.") },
           { tipo: "dialogo", l: [["Leo", "¿De dónde eres?"], ["Ana", "___ de Colombia."]], o: [m("Estoy"), m("Eres"), m("Soy")], k: 2, e: t("País, con «yo»: soy.", "Country, with «yo»: soy.", "País, com «yo»: soy.") },
           { tipo: "foto", p: "Dos viajeros están en una mesa, frente a las montañas.", f: [F.calle, F.mesa, F.camas], alt: [A.calle, A.mesa, A.camas], k: 1, e: t("Están sentados afuera.", "They are sitting outside.", "Estão sentados do lado de fora.") },
-          { tipo: "ordena", p: t("Di que hoy estás muy cansado.", "Say that you are very tired today.", "Diga que hoje você está muito cansado."), k: "Hoy estoy muy cansado.", x: ["soy", "es"], e: t("Cómo estás hoy: estoy.", "How you are today: estoy.", "Como você está hoje: estoy.") },
+          { tipo: "ordena", p: t("Di que hoy estás muy cansado.", "Say that you are very tired today.", "Diga que hoje você está muito cansado."), k: ["Hoy estoy muy cansado.", "Estoy muy cansado hoy."], x: ["soy", "es"], e: t("Cómo estás hoy: estoy.", "How you are today: estoy.", "Como você está hoje: estoy.") },
           { tipo: "vf", f: F.calle, alt: A.calle, p: "Las viajeras están en una playa.", k: 1, e: t("No: están en la calle.", "No: they are in the street.", "Não: estão na rua.") },
           { tipo: "dialogo", l: [["Greta", "¿Dónde está el baño?"], ["Leo", "___ al lado de tu habitación."]], o: [m("Está"), m("Es"), m("Estoy")], k: 0, e: t("Lugar: está.", "Place: está.", "Lugar: está.") },
           { tipo: "ordena", p: t("Pregunta a un viajero de dónde es.", "Ask a traveller where they are from.", "Pergunte a um viajante de onde ele é."), k: "¿De dónde eres?", x: ["estás", "en"], e: t("País, con «tú»: eres.", "Country, with «tú»: eres.", "País, com «tú»: eres.") },

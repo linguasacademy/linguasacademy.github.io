@@ -15,7 +15,7 @@
   (window.PRACTICA = window.PRACTICA || {})["a1-la-oficina-nueva"] = {
     repasoTipo: "tarjetas",
     estilo: "libro",
-    tematica: "ciudad",
+    tematica: "trabajo",
     objetivo: t("Al terminar, podrás decir qué hay en un lugar y dónde está cada cosa.", "By the end, you'll be able to say what there is in a place and where each thing is.", "Ao terminar, você conseguirá dizer o que há num lugar e onde está cada coisa."),
     repaso: [
       t("Hay una cocina. Hay dos baños.", "There is a kitchen. There are two bathrooms.", "Tem uma cozinha. Tem dois banheiros."),
@@ -61,7 +61,7 @@
           { tipo: "vf", f: F.mesas, alt: A.mesas, p: "En esta sala hay muchas sillas.", k: 0, e: t("Sí: hay muchas sillas y mesas largas.", "Yes: there are many chairs and long tables.", "Sim: há muitas cadeiras e mesas compridas.") },
           { tipo: "dialogo", l: [["Sara", "¿Dónde ___ el baño?"], ["Lina", "Al fondo, a la derecha."]], o: [m("está"), m("hay"), m("están")], k: 0, e: t("Con «el baño»: está.", "With «el baño»: está.", "Com «el baño»: está.") },
           { tipo: "foto", p: "Hay libros en el escritorio.", f: [F.silla, F.mesas, F.escr], alt: [A.silla, A.mesas, A.escr], k: 2, e: t("Los libros están en el escritorio blanco.", "The books are on the white desk.", "Os livros estão na mesa branca.") },
-          { tipo: "ordena", p: t("Di que hay dos baños en la oficina.", "Say that there are two bathrooms in the office.", "Diga que há dois banheiros no escritório."), k: "Hay dos baños en la oficina.", x: ["están", "los"], e: t("Hay + dos baños.", "Hay + dos baños.", "Hay + dos baños.") },
+          { tipo: "ordena", p: t("Di que hay dos baños en la oficina.", "Say that there are two bathrooms in the office.", "Diga que há dois banheiros no escritório."), k: ["Hay dos baños en la oficina.", "En la oficina hay dos baños."], x: ["están", "los"], e: t("Hay + dos baños.", "Hay + dos baños.", "Hay + dos baños.") },
           { tipo: "dialogo", l: [["Sara", "¿___ una impresora?"], ["Lina", "Sí, está al lado de la puerta."]], o: [m("Está"), m("Hay"), m("Están")], k: 1, e: t("Con «una»: hay.", "With «una»: hay.", "Com «una»: hay.") },
           { tipo: "vf", f: F.escr, alt: A.escr, p: "En este escritorio hay un computador.", k: 1, e: t("No: hay libros y plantas.", "No: there are books and plants.", "Não: há livros e plantas.") },
           { tipo: "ordena", p: t("Pregunta dónde están las llaves.", "Ask where the keys are.", "Pergunte onde estão as chaves."), k: "¿Dónde están las llaves?", x: ["hay", "está"], e: t("Con «las llaves»: están.", "With «las llaves»: están.", "Com «las llaves»: están.") },

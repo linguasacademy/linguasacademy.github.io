@@ -41,7 +41,7 @@
           { p: "La caja no tiene ___ nombre.", k: ["ningún", "ningun"], e: t("Cero, y siempre en singular: «ningún», «ninguna».", "Zero, and always singular: «ningún», «ninguna».", "Zero, e sempre no singular: «ningún», «ninguna»."), h: t("El nombre: cero.", "«El nombre»: zero.", "«El nombre»: zero.") },
           { p: "En el piso no ve ___ huella.", k: ["ninguna"], e: t("Cero, y siempre en singular: «ningún», «ninguna».", "Zero, and always singular: «ningún», «ninguna».", "Zero, e sempre no singular: «ningún», «ninguna»."), h: t("La huella: cero.", "«La huella»: zero.", "«La huella»: zero.") },
           { p: "Pregunta en la oficina: «¿___ entró a mi salón?».", k: ["alguien"], e: t("Una persona: «alguien» o «nadie».", "A person: «alguien» or «nadie».", "Uma pessoa: «alguien» ou «nadie»."), h: t("No sabe quién.", "She does not know who.", "Ela não sabe quem.") },
-          { p: "«Yo no abrí la puerta y ___ tiene la llave».", k: ["nadie"], e: t("Antes del verbo no lleva «no»: «Nadie tiene».", "Before the verb there is no «no»: «Nadie tiene».", "Antes do verbo não leva «no»: «Nadie tiene»."), h: t("Cero personas.", "Zero people.", "Zero pessoas.") },
+          { p: "«Yo no abrí la puerta y ___ más tiene la llave».", k: ["nadie"], e: t("Antes del verbo no lleva «no»: «Nadie tiene».", "Before the verb there is no «no»: «Nadie tiene».", "Antes do verbo não leva «no»: «Nadie tiene»."), h: t("Cero personas.", "Zero people.", "Zero pessoas.") },
           { p: "«¿Tienes ___ idea, Jaime?».", k: ["alguna"], e: t("Una de varias: «algún», «alguna».", "One of several: «algún», «alguna».", "Uma entre várias: «algún», «alguna»."), h: t("La idea.", "«La idea».", "«La idea».") }
         ]
       },
@@ -50,7 +50,7 @@
         consigna: t("La caja misteriosa: elige, arma y completa.", "The mystery box: choose, build and complete.", "A caixa misteriosa: escolha, monte e complete."),
         items: [
           { tipo: "dialogo", l: [["Profe", "¿Quién trajo esta caja?"], ["Jaime", "No sé. Yo no vi a ___."]], o: [m("nada"), m("nadie"), m("alguien")], k: 1, e: t("Una persona: «alguien» o «nadie».", "A person: «alguien» or «nadie».", "Uma pessoa: «alguien» ou «nadie».") },
-          { tipo: "elige", p: "La caja hace ruido: adentro hay ___.", o: [m("alguien"), m("algo"), m("ninguno")], k: 1, e: t("Una cosa: «algo» o «nada».", "A thing: «algo» or «nada».", "Uma coisa: «algo» ou «nada».") },
+          { tipo: "elige", p: "La caja es muy pequeña y hace ruido: adentro hay ___.", o: [m("alguien"), m("algo"), m("ninguno")], k: 1, e: t("Una cosa: «algo» o «nada».", "A thing: «algo» or «nada».", "Uma coisa: «algo» ou «nada».") },
           { tipo: "ordena", p: t("La profe mira por la ventana.", "There is nobody in the yard.", "Não tem ninguém no pátio."), k: ["No hay nadie en el patio.", "En el patio no hay nadie."], x: ["alguien", "nada"], e: t("En español van dos: «no… nadie», «no… nada».", "Spanish uses two negatives: «no… nadie», «no… nada».", "Em espanhol vão os dois: «no… nadie», «no… nada».") },
           { tipo: "dialogo", l: [["Profe", "¿Hay alguna nota en la caja?"], ["Jaime", "No, no hay ___."]], o: [m("ninguna"), m("ninguno"), m("nadie")], k: 0, e: t("La nota: «ninguna».", "«La nota»: «ninguna».", "«La nota»: «ninguna».") },
           { tipo: "elige", p: "La profe busca, pero ___ estudiante sabe nada.", o: [m("ninguno"), m("ningún"), m("nadie")], k: 1, e: t("Antes de «estudiante»: «ningún».", "Before «estudiante»: «ningún».", "Antes de «estudiante»: «ningún».") },

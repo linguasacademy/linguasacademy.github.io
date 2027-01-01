@@ -10,7 +10,7 @@
   (window.PRACTICA = window.PRACTICA || {})["a1-donde-esta-el-gato"] = {
     repasoTipo: "tarjetas",
     estilo: "libro",
-    tematica: "animales",
+    tematica: "casa",
     objetivo: t("Al terminar, podrás decir dónde está algo: está encima de, debajo de, dentro de, detrás de, al lado de, en.", "By the end, you'll be able to say where something is: está encima de, debajo de, dentro de, detrás de, al lado de, en.", "Ao terminar, você conseguirá dizer onde algo está: está encima de, debajo de, dentro de, detrás de, al lado de, en."),
     repaso: [
       t("¿Dónde está el gato? · Está encima de la mesa.", "Where is the cat? · It's on the table.", "Onde está o gato? · Está em cima da mesa."),

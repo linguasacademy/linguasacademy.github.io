@@ -197,7 +197,7 @@ def muestras_se_elevan(browser, base, reducir=False):
     ctx.close()
 
 
-PAGINAS_SITIO = ["/index.html", "/profesores.html", "/entrar.html", "/suscripcion.html", "/tableros.html", "/estudiantes.html", "/404.html"]
+PAGINAS_SITIO = ["/index.html", "/practicar.html", "/entrar.html", "/suscripcion.html", "/tableros.html", "/estudiantes.html", "/404.html"]
 
 # Regla @view-transition activa (dentro de un @media que se cumple) y duración del fundido.
 # Se mira la regla y no una navegación real porque, sin pantalla, Chromium a veces omite la

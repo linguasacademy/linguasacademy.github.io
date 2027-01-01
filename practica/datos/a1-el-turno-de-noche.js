@@ -15,7 +15,7 @@
   (window.PRACTICA = window.PRACTICA || {})["a1-el-turno-de-noche"] = {
     repasoTipo: "tarjetas",
     estilo: "libro",
-    tematica: "ciudad",
+    tematica: "rutina",
     objetivo: t("Al terminar, podrás contar tu día con verbos como «me levanto», «me baño» y «me acuesto», y preguntar a otra persona por el suyo.", "By the end, you'll be able to describe your day with verbs like «me levanto», «me baño» and «me acuesto», and ask someone else about theirs.", "Ao terminar, você conseguirá contar o seu dia com verbos como «me levanto», «me baño» e «me acuesto», e perguntar a outra pessoa pelo dela."),
     repaso: [
       t("me levanto, te levantas, se levanta", "I get up, you get up, he/she gets up", "eu me levanto, você se levanta, ele se levanta"),
