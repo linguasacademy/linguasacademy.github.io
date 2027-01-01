@@ -139,15 +139,17 @@ def main():
             expect(page.locator("[data-modo='entrar'] .lead")).to_contain_text("Ya usaste tu tablero de prueba")
             tn.sin_desborde(page, "entrar con aviso 390")
             page.goto(base + "/")
-            # Portada del 25-dic: los dos «Probar una clase gratis» abren directo la clase de muestra; los niveles llevan al catálogo
-            assert page.locator(".hero a.btn--primary").get_attribute("href") == "a1-en-el-cafe.html?probar=1"
-            assert page.locator("[data-cuenta-cierre]").get_attribute("href") == "a1-en-el-cafe.html?probar=1"
-            niveles = page.locator("#niveles .niv")
-            expect(niveles.first).to_be_attached()
-            for i in range(niveles.count()):
-                href = niveles.nth(i).get_attribute("href") or ""
-                assert re.fullmatch(r"/tableros\.html\?nivel=[ABC][12](&lang=\w+)?", href), href
+            # Portada del estudiante (1-ene-2027): «Ver un tablero gratis» abre directo la clase de muestra; cada nivel lleva a sus prácticas
+            assert page.locator("a[data-probar]").first.get_attribute("href") == "a1-en-el-cafe.html?probar=1"
+            filas = page.locator("#niveles [role=tabpanel] a.fila")
+            assert filas.count() == 24, f"la ruta tiene {filas.count()} prácticas"
+            for i in range(filas.count()):
+                href = filas.nth(i).get_attribute("href") or ""
+                assert re.fullmatch(r"estudiantes\.html\?t=[abc][12]-[a-z0-9-]+(&lang=\w+)?", href), href
             tn.sin_desborde(page, "portada 390")
+            page.goto(base + "/profesores.html")
+            assert page.locator(".hero a[data-probar]").get_attribute("href") == "a1-en-el-cafe.html?probar=1"
+            tn.sin_desborde(page, "profesores 390")
             ctx.close()
             browser.close()
         print("OK: prueba gratis de un tablero")
