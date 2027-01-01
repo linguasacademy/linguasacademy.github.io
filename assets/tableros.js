@@ -50,6 +50,8 @@
     modo = m;
     document.querySelectorAll('[data-solo-publico]').forEach(el => { el.hidden = m !== 'publico'; });
     document.querySelectorAll('[data-solo-profe]').forEach(el => { el.hidden = m !== 'profe'; });
+    const barra = $('.nav');
+    if (barra) { barra.classList.toggle('nav--larga', m === 'publico'); barra.classList.toggle('nav--publica', m === 'publico'); }
     /* con sesión pero sin acceso aprobado, su cuenta se ve (y se cierra) en entrar.html */
     document.querySelectorAll('[data-cta-ini]').forEach(el => { el.hidden = !(m === 'profe' || haySesion); el.setAttribute('href', m === 'profe' ? 'panel.html#cuenta' : 'entrar.html'); });
     document.querySelectorAll('[data-entrar]').forEach(el => { el.hidden = m === 'profe' || haySesion; });

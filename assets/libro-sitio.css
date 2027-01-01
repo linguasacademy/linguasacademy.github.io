@@ -428,6 +428,21 @@ body:not(.pr-libro):not(.portada) > main { width: 100%; max-width: none; margin:
 @media (hover: hover) and (pointer: fine) { .nav .btn--primary:hover { background: var(--p-azul-dk); border-color: var(--p-azul-dk); color: #fff; } }
 .nav .btn--secondary, .pr-nav .btn--secondary { background: #fff; color: var(--p-noche); border-color: var(--p-borde); }
 .nav :focus-visible, .pr-nav :focus-visible { outline-color: var(--p-azul); }
+/* Visitante en el catálogo: la barra de la portada, igual y en el mismo sitio, para que el menú no cambie
+   al pasar de una página a otra (Arley, 1-ene-2027). Las medidas son las de .portada .nav en index.html. */
+.nav--publica .wrap { max-width: 1240px; gap: 20px; }
+.nav--publica .nav__links { gap: 4px; }
+.nav--publica .nav__links a { padding: 0 9px; white-space: nowrap; }
+.nav--publica .nav__actions { margin-left: auto; gap: 12px; }
+.nav--publica .nav__entrar { color: #fff !important; background: var(--p-azul); border-radius: 999px; padding: 0 18px; text-decoration: none; font-weight: 600; font-size: 16px; }
+@media (hover: hover) and (pointer: fine) { .nav--publica .nav__entrar:hover { color: #fff !important; background: var(--p-azul-dk); } }
+@media (max-width: 1199px) { .nav--publica .nav__idioma { display: none; } }
+@media (max-width: 639px) {
+  .nav--publica .nav__entrar:not([hidden]) { display: inline-flex; min-height: 40px; padding: 0 14px; font-size: 15px; }
+  .nav--publica .brand span { display: none; }
+  .nav--publica .wrap { gap: 10px; }
+  .nav--publica .nav__actions { gap: 8px; }
+}
 /* botones principales con el azul de la portada */
 .btn--primary, .btn--primary.btn--sm { background: var(--p-azul); border-color: var(--p-azul); }
 @media (hover: hover) and (pointer: fine) { .btn--primary:hover { background: var(--p-azul-dk); border-color: var(--p-azul-dk); } }

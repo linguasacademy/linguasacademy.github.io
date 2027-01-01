@@ -71,10 +71,41 @@ def espacio_del_profe(browser, base):
         page = ctx.new_page()
         for ruta in ("/tableros.html", "/panel.html"):
             page.goto(base + ruta)
-            n = page.locator(".nav a[href*='estudiantes.html'], #menu a[href*='estudiantes.html']").count()
+            expect(page.locator("[data-fila='inicio']").first).not_to_have_attribute("hidden", "")
+            if movil:
+                page.locator(".menu-btn").click()
+            n = sum(a.is_visible() for a in page.locator(".nav a[href*='estudiantes.html'], #menu a[href*='estudiantes.html']").all())
             assert n == 0, f"{ruta}: no debe enlazar la zona de estudiantes ({n})"
             n = page.locator("#menu a[href='./']").count()
             assert n == 0, f"{ruta}: «Inicio» sobra en el menú del teléfono ({n})"
+        ctx.close()
+
+
+SITIO = """() => [...document.querySelectorAll('.nav .brand, .nav__links a, .nav .idioma-menu, .nav__entrar, .menu-btn')].filter(e => e.offsetParent)
+  .map(e => { const r = e.getBoundingClientRect(); return [e.textContent.trim(), Math.round(r.left), Math.round(r.top), Math.round(r.right)]; })"""
+MENU = ["Cómo funciona", "Explorar tableros", "Preguntas", "Para estudiantes"]
+
+
+def menu_igual_en_el_catalogo(browser, base):
+    """Visitante: al pasar de la portada a los tableros el menú sigue completo y nada se corre (Arley, 1-ene-2027)."""
+    for ancho, movil in ((1366, False), (1200, False), (820, True), (390, True), (320, True)):
+        ctx = tn.contexto(browser, base, ancho=ancho, alto=844, movil=movil)
+        page = ctx.new_page()
+        sitios = []
+        for ruta in ("/index.html", "/tableros.html"):
+            page.goto(base + ruta)
+            expect(page.locator(".nav__entrar")).to_be_visible()
+            sitios.append(page.evaluate(SITIO))
+            if page.locator(".menu-btn").is_visible():
+                page.locator(".menu-btn").click()
+            textos = [a.inner_text().strip() for a in page.locator(".nav__links a, #menu a").all() if a.is_visible()]
+            assert [t for t in textos if t != "Iniciar sesión"] == MENU, f"{ruta} {ancho}: menú {textos}"
+        assert sitios[0] == sitios[1], f"{ancho}: el menú se corre de una página a otra: {sitios}"
+        if movil:
+            page.locator("#menu a", has_text="Preguntas").click()
+        else:
+            page.locator(".nav__links a", has_text="Preguntas").click()
+        page.wait_for_url("**/#preguntas")
         ctx.close()
 
 
@@ -109,7 +140,7 @@ def fila_del_profe(browser, base):
         expect(fila.nth(3)).to_be_visible(timeout=6000)
         textos = [a.inner_text().strip() for a in fila.all() if a.is_visible()]
         assert textos == ["Inicio", "Tableros", "Estudiantes", "Tareas"], f"{ruta}: fila {textos}"
-        expect(page.locator(".nav__links a[aria-current]")).to_have_text(actual)
+        expect(page.locator(".nav__links a[aria-current]:visible")).to_have_text(actual)
         if ruta.startswith("/panel.html#"):
             expect(page.locator("#p-" + ruta.split("#")[1])).to_be_visible()
     ctx.close()
@@ -131,6 +162,7 @@ def main() -> int:
             solo_perfiles(browser, base)
             sin_registro_con_sesion(browser, base)
             espacio_del_profe(browser, base)
+            menu_igual_en_el_catalogo(browser, base)
             boton_del_menu(browser, base)
             fila_del_profe(browser, base)
             browser.close()
