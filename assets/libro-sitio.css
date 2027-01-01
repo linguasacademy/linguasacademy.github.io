@@ -361,7 +361,7 @@ html:not([data-sesion]) [data-solo-con-sesion] { display: none !important; }
 .panel .rub2__msj textarea { margin-top: 4px; }
 .panel .rub2__pie { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; }
 .panel .rub2__pie .tk__validar { flex: 1 1 260px; margin: 0; padding: 0; border: 0; background: none; }
-.panel .rub2__pts { font-size: 17px; font-weight: 700; color: var(--lb-tinta); }
+.panel .rub2__pts { font-size: 16px; font-weight: 700; color: var(--lb-tinta); }
 .panel .rub2__ayuda { display: block; margin-bottom: 6px; }
 .panel .tk__reto p .rub2__frase { display: inline; margin: 0; padding: 3px 2px; font: inherit; color: inherit; text-align: left; background: none; border: 0; border-bottom: 2px dotted var(--p-borde); border-radius: 6px; cursor: pointer; }
 .panel .tk__reto p:has(.rub2__frase) { line-height: 1.9; }
@@ -381,9 +381,9 @@ html:not([data-sesion]) [data-solo-con-sesion] { display: none !important; }
 .pf__niv { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--lb-azul); white-space: nowrap; }
 .pf__pts { display: inline-flex; gap: 3px; } .pf__pts i { width: 10px; height: 10px; border: 2px solid var(--lb-azul); border-radius: 50%; } .pf__pts i.on { background: var(--lb-azul); }
 .pf__marca { margin-top: 12px; padding: 10px 12px; background: var(--p-claro); border-left: 4px solid var(--lb-amarillo); border-radius: 0 10px 10px 0; }
-.pf__marca q { display: block; font-size: 17px; font-weight: 600; quotes: "«" "»"; overflow-wrap: anywhere; } .pf__marca span { font-size: 14px; color: var(--p-gris); }
+.pf__marca q { display: block; font-size: 16px; font-weight: 600; quotes: "«" "»"; overflow-wrap: anywhere; } .pf__marca span { font-size: 14px; color: var(--p-gris); }
 .pf__paso { margin-top: 12px; padding: 12px 14px; background: var(--lb-azul-suave); border-left: 4px solid var(--lb-azul); border-radius: 0 10px 10px 0; }
-.pf__paso b, .pf__msj b { display: block; font-size: 14px; } .pf__paso b { color: var(--lb-azul-dk); } .pf__paso p { font-size: 17px; font-weight: 600; }
+.pf__paso b, .pf__msj b { display: block; font-size: 14px; } .pf__paso b { color: var(--lb-azul-dk); } .pf__paso p { font-size: 16px; font-weight: 600; }
 .pf__msj { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--lb-linea); border-radius: 10px; } .pf__msj b { color: var(--p-gris); } .pf__msj p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .pf__total { margin-top: 12px; font-size: 14px; color: var(--p-gris); text-align: right; }
 @media (max-width: 520px) { .panel .rub__fila { grid-template-columns: repeat(3, auto); } .panel .rub__crit { grid-column: 1 / -1; } }

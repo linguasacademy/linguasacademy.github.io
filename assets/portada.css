@@ -101,7 +101,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
 .portada .ruta li { border-top: 1px solid var(--p-linea); }
 .portada .fila { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 74px; padding: 10px 0; color: inherit; text-decoration: none; }
 .portada .fila > span { min-width: 0; }
-.portada .fila b { display: block; font-size: 17px; line-height: 1.35; }
+.portada .fila b { display: block; font-size: 16px; line-height: 1.35; }
 .portada .fila > span span { display: block; color: var(--p-gris); font-size: 15px; line-height: 1.45; }
 .portada .fila em, .portada .ruta__todas { flex: none; font-style: normal; font-weight: 700; font-size: 16px; color: var(--p-azul); }
 .portada .ruta__todas { display: flex; align-items: center; min-height: 56px; border-top: 1px solid var(--p-linea); text-decoration: none; }
