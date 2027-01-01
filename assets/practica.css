@@ -666,7 +666,7 @@ body.pr-libro .pr-practica, body.pr-libro .pr-practica button, body.pr-libro .pr
 body.pr-libro .pr-practica .pb, body.pr-libro .pr-practica .pr-h1, body.pr-libro .pr-practica .pr-h2, body.pr-libro .pr-practica .pr-pcab__titulo,
 body.pr-libro .pr-practica .pr-consigna, body.pr-libro .pr-practica .pr-frase, body.pr-libro .pr-practica .pr-fb__txt, body.pr-libro .pr-practica .pr-lead { font-family: Arial, Helvetica, sans-serif; }
 body.pr-libro .pr-practica .pr-h1 { font-size: 32px; font-weight: bold; color: #102A43; letter-spacing: 0; }
-body.pr-libro .pr-practica .pr-h2 { font-size: 28px; font-weight: bold; color: #1769AA; text-transform: uppercase; letter-spacing: .02em; }
+body.pr-libro .pr-practica .pr-h2 { font-size: 20px; font-weight: bold; color: #1769AA; text-transform: uppercase; letter-spacing: .02em; }
 body.pr-libro .pr-practica .pr-kicker { font-family: Arial, sans-serif; font-size: 16px; font-weight: bold; color: #c2185b; transform: none; text-transform: uppercase; }
 body.pr-libro .pr-practica .pr-lead, body.pr-libro .pr-practica .pr-frase, body.pr-libro .pr-practica .pr-fb__txt { font-size: 16px; }
 body.pr-libro .pr-pasos { gap: 0; height: 14px; border-radius: 7px; background: #e6e6e6; overflow: hidden; }
