@@ -14,15 +14,15 @@
 } catch (e) {} })();</script>
 <script>document.documentElement.classList.add('js');</script>
 <script src="/assets/i18n.js?v=2026122240"></script>
-<title data-i18n="p.meta.titulo">Quadros para professores de espanhol | Lingua's Academy</title>
-<meta name="description" content="Quadros interativos para professores de espanhol, do A1 ao C2: foto, gramática, leitura, jogo e tarefa. Compartilhe um link e dê a aula. Teste um grátis." data-i18n-content="meta.descripcion">
+<title data-i18n="e.meta.titulo">Praticar espanhol grátis, de A1 a C2 | Lingua's Academy</title>
+<meta name="description" content="Práticas de espanhol grátis e sem conta, de A1 a C2. Cada uma parte de uma situação real e explica seus erros em português, espanhol ou inglês." data-i18n-content="e.meta.desc">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR" data-i18n-content="meta.og_locale">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="es_LA">
-<meta property="og:title" content="Quadros para professores de espanhol | Lingua's Academy" data-i18n-content="p.meta.titulo">
-<meta property="og:description" content="Quadros interativos para professores de espanhol, do A1 ao C2: foto, gramática, leitura, jogo e tarefa. Compartilhe um link e dê a aula. Teste um grátis." data-i18n-content="meta.og_descripcion">
+<meta property="og:title" content="Praticar espanhol grátis, de A1 a C2 | Lingua's Academy" data-i18n-content="e.meta.titulo">
+<meta property="og:description" content="Práticas de espanhol grátis e sem conta, de A1 a C2. Cada uma parte de uma situação real e explica seus erros em português, espanhol ou inglês." data-i18n-content="e.meta.desc">
 <meta property="og:image" content="https://linguasacademy.github.io/assets/img/portada/compartir-1200x630.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -152,39 +152,21 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
   .portada .hero { padding: 0 !important; background: #fff; }
   .portada .hero .wrap { max-width: none; padding: 0; grid-template-columns: 44fr 56fr; gap: 0; align-items: stretch; }
   .portada .hero__text { justify-content: center; padding: clamp(24px, 4.5svh, 48px) 40px clamp(24px, 4.5svh, 48px) max(var(--gut), calc((100vw - 1240px) / 2 + var(--gut))); }
-  .portada .vista--dos { min-height: clamp(560px, calc(100svh - var(--barra)), 820px); background: linear-gradient(rgba(16, 42, 67, .12), rgba(16, 42, 67, .3)), url("/assets/img/hero-estudiante-1100.webp") center / cover; }
 }
 
-/* la clase en dos pantallas: la del profe y, encima, la del estudiante (capturas reales de una sala) */
-.portada .vista--dos { padding: 0 0 13% 0; }
-.portada .vista__profe { width: 92%; }
-.portada .vista__est { position: absolute; right: 0; bottom: 0; width: 47%; border-width: 1px; box-shadow: 0 24px 48px -20px rgba(16, 42, 67, .6), 0 0 0 5px #fff; }
-.portada .vista__est .vista__barra { height: 22px; padding: 0 10px; gap: 5px; }
-.portada .vista__est .vista__barra i { width: 7px; height: 7px; }
-.portada .vista__quien { position: absolute; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--p-linea); box-shadow: 0 8px 20px -10px rgba(16, 42, 67, .4); font-size: 14px; font-weight: 600; color: var(--p-noche); white-space: nowrap; }
-.portada .vista__quien--p { left: 50%; translate: -60% 0; top: -20px; background: var(--p-amarillo); border-color: var(--p-amarillo); color: #111; }
-.portada .vista__quien--e { right: 50%; bottom: 3%; margin-right: 0; }
-.portada .vista__quien b { width: 9px; height: 9px; border-radius: 50%; background: var(--p-verde); box-shadow: 0 0 0 3px rgba(35, 133, 109, .2); }
+/* la práctica en un celular, sobre la foto */
+.portada .cel { width: min(64vw, 270px); margin: 0 auto; border: 8px solid var(--p-noche); border-radius: 34px; overflow: hidden; background: #fff; box-shadow: 0 30px 60px -24px rgba(16, 42, 67, .6); }
+.portada .cel img { display: block; width: 100%; height: auto; }
 .portada .sec__lead { margin: 14px 0 0; color: var(--p-gris); font-size: 18px; max-width: 44em; }
-
 @media (min-width: 900px) {
-  .portada .vista--dos { padding: 0; }
-  .portada .vista__profe { position: absolute; left: 8%; bottom: 10%; width: 76%; }
-  .portada .vista__est { right: 5%; bottom: 5%; width: 37%; }
-  .portada .vista__marco { border-color: transparent; }
-  .portada .vista__quien { display: none; }
+  .portada .vista--cel { min-height: clamp(560px, calc(100svh - var(--barra)), 820px); display: grid; align-items: center; justify-items: end; padding: 24px clamp(32px, 7vw, 120px); background: linear-gradient(rgba(16, 42, 67, .05), rgba(16, 42, 67, .2)), url("/assets/img/hero-estudiante-1100.webp") 30% 50% / cover; }
+  .portada .cel { width: min(300px, calc((100svh - var(--barra) - 64px) * .51)); margin: 0; }
 }
 
-/* ---------- un tablero por dentro ---------- */
-.portada .dentro { display: grid; grid-template-columns: minmax(280px, 34fr) 66fr; gap: clamp(20px, 2.6vw, 40px); align-items: center; }
-.portada .dentro__tabs { display: grid; gap: 4px; }
-.portada .dentro__tab { display: block; width: 100%; text-align: left; font: inherit; color: var(--p-noche); background: none; border: 1px solid transparent; padding: 11px 18px; cursor: pointer; border-radius: 14px; transition: background-color .15s ease, border-color .15s ease; }
-.portada .dentro__tab b { display: block; font-size: 18px; line-height: 1.3; }
-.portada .dentro__tab span { display: block; font-size: 15px; line-height: 1.45; color: var(--p-gris); }
-.portada .dentro__tab[aria-selected="true"] { border-color: var(--p-azul); box-shadow: inset 0 0 0 1px var(--p-azul); }
-.portada .dentro__tab[aria-selected="true"] b { color: var(--p-azul); }
-@media (hover: hover) and (pointer: fine) { .portada .dentro__tab:not([aria-selected="true"]):hover { border-color: var(--p-borde); } }
-.portada .dentro__marco img { display: block; width: 100%; height: auto; }
+/* ---------- los tableros, para la clase con un profe ---------- */
+.portada .recurso { display: grid; grid-template-columns: 42fr 58fr; gap: clamp(24px, 4vw, 64px); align-items: center; }
+.portada .recurso .puertas { margin-top: 24px; }
+.portada .recurso img { display: block; width: 100%; height: auto; }
 
 /* ---------- cómo funciona ---------- */
 .portada .momentos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.2vw, 32px); margin: 0; padding: 0; list-style: none; }
@@ -200,6 +182,10 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
 .portada .momento h3 { margin: 6px 0 8px; font-size: clamp(20px, 1.8vw, 25px) !important; }
 .portada .momento p { margin: 0; color: var(--p-gris); }
 
+.portada .momentos--tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.portada .momentos--tres .momento__foto { aspect-ratio: 1; }
+.portada .momentos--tres .momento__foto img, .portada .momentos--tres .momento:nth-child(2) .momento__foto img { width: min(74%, 290px); object-position: 50% 0; }
+
 /* ---------- niveles (salen del catálogo) ---------- */
 .portada .niveles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 24px); margin: 0; padding: 0; list-style: none; }
 .portada .niv { position: relative; display: flex; flex-direction: column; height: 100%; background: #fff; border: 1px solid var(--p-linea); border-radius: 14px; overflow: hidden; color: inherit; text-decoration: none; transition: box-shadow .2s ease, border-color .2s ease; }
@@ -209,7 +195,11 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
 .portada .niv__txt { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 18px; flex: 1; }
 .portada .niv__d { font-weight: 600; font-size: 16px; line-height: 1.35; color: var(--p-noche); }
 .portada .niv__c { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--p-azul); font-weight: 600; font-size: 16px; }
-.portada .niv__c svg { width: 18px; height: 18px; }
+.portada .niv__c svg { width: 18px; height: 18px; flex: none; }
+.portada .niv__c, .portada .niv__t { min-height: 44px; text-decoration: none; }
+.portada .niv__c { margin-top: auto; }
+.portada .niv__t { display: inline-flex; align-items: center; color: var(--p-gris); font-size: 15px; }
+.portada .niv__c:hover, .portada .niv__t:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 /* ---------- preguntas ---------- */
 .portada .faq__grupo { display: grid; grid-template-columns: 30fr 70fr; gap: 8px clamp(24px, 4vw, 64px); }
@@ -249,9 +239,8 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
   .portada .hero .wrap { grid-template-columns: 1fr; gap: 36px; }
   .portada .niveles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .portada .faq__grupo { grid-template-columns: 1fr; }
-  /* el tablero arriba y las seis partes debajo, para ver la página al tocar */
-  .portada .dentro { grid-template-columns: 1fr; }
-  .portada .dentro__marco { order: -1; }
+  .portada .recurso, .portada .momentos--tres { grid-template-columns: 1fr; }
+  .portada .momentos--tres { max-width: 560px; margin: 0 auto; }
 }
 @media (max-width: 639px) {
   .portada .hero { padding-top: 16px !important; padding-bottom: 40px !important; }
@@ -267,18 +256,16 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
   .portada .puertas { flex-direction: column; align-items: stretch; width: 100%; }
   .portada .puertas .btn { width: 100%; }
   .portada .puertas .enlace-flecha { justify-content: center; }
-  .portada .momentos { grid-template-columns: 1fr; }
+  .portada .momentos, .portada .momentos--tres, .portada .niveles { grid-template-columns: 1fr; }
+  /* celular: la foto a la izquierda, para ver varios niveles sin bajar tanto */
   .portada .niveles { gap: 12px; }
+  .portada .niv { flex-direction: row; }
+  .portada .niv img { width: 36%; aspect-ratio: auto; flex: none; }
+  /* quien no lee español necesita la bandera a la vista, no dentro del menú */
+  .portada .nav__idioma { display: block; }
   .portada .niv__txt { padding: 12px 12px 14px; }
   .portada .niv__d { font-size: 15px; }
   .portada .niv__n { top: 8px; left: 8px; }
-  .portada .vista__quien { font-size: 13px; padding: 5px 10px; }
-  .portada .vista__quien--p { top: -14px; }
-  .portada .vista__quien--e { left: 0; right: auto; padding: 5px 9px; gap: 6px; font-size: 12px; }
-  .portada .vista__est { width: 43%; }
-  .portada .vista--dos { padding-bottom: 17%; margin-top: 22px; }
-  /* el tablero queda a la vista mientras se recorren las seis partes */
-  .portada .dentro__marco { position: sticky; top: calc(var(--barra) + 8px); z-index: 2; }
   .portada .cierre .btn { width: 100%; }
   .portada .cierre .cierre__crear { margin: 12px 0 0; }
 }
@@ -291,10 +278,11 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
     <a class="brand" href="/pt/" aria-label="Lingua's Academy, início" data-i18n-aria="nav.inicio_aria"><img src="/assets/logo/logo-animado.svg" alt="" width="40" height="40"><span>Lingua's Academy</span></a>
     <nav aria-label="Principal" data-i18n-aria="nav.principal_aria">
       <ul class="nav__links">
+        <li><a href="#niveles" data-i18n="e.nav.practicar">Praticar</a></li>
         <li><a href="#como" data-i18n="p.nav.como">Como funciona</a></li>
-        <li><a href="/tableros.html" data-i18n="p.nav.explorar">Explorar quadros</a></li>
+        <li><a href="#tableros" data-i18n="e.nav.tableros">Quadros</a></li>
         <li><a href="#preguntas" data-i18n="p.nav.preguntas">Perguntas</a></li>
-        <li><a href="/estudiantes.html" data-i18n="p.nav.estudiantes">Para alunos</a></li>
+        <li><a href="/profesores.html" data-i18n="e.nav.profes">Para professores</a></li>
       </ul>
     </nav>
     <div class="nav__actions">
@@ -305,10 +293,11 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
   </div>
 </header>
 <nav class="sheet" id="menu" aria-label="Menu" data-i18n-aria="nav.menu" hidden>
+  <a href="#niveles" data-i18n="e.nav.practicar">Praticar</a>
   <a href="#como" data-i18n="p.nav.como">Como funciona</a>
-  <a href="/tableros.html" data-i18n="p.nav.explorar">Explorar quadros</a>
+  <a href="#tableros" data-i18n="e.nav.tableros">Quadros</a>
   <a href="#preguntas" data-i18n="p.nav.preguntas">Perguntas</a>
-  <a href="/estudiantes.html" data-i18n="p.nav.estudiantes">Para alunos</a>
+  <a href="/profesores.html" data-i18n="e.nav.profes">Para professores</a>
   <a class="sheet__sec" href="/entrar.html" data-cuenta-link data-solo-sin-sesion data-i18n="p.nav.entrar">Entrar</a>
 </nav>
 
@@ -316,114 +305,74 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
   <section class="hero" aria-labelledby="h1">
     <div class="wrap">
       <div class="hero__text">
-        <p class="rotulo hero__para" data-i18n="p.hero.rotulo">Quadros interativos para professores de espanhol</p>
-        <h1 id="h1" data-i18n-html="p.hero.titulo">Menos tempo preparando. <em>Mais tempo ensinando.</em></h1>
-        <p class="hero__lead" data-i18n="p.hero.lead">Cada quadro é uma aula completa que você conduz: foto, gramática, leitura, conversa, jogo e missão. Seu aluno entra com um link e trabalha com você na mesma página.</p>
+        <h1 id="h1" data-i18n-html="e.hero.titulo">Espanhol para o que <em>acontece de verdade.</em></h1>
+        <p class="hero__lead" data-i18n="e.hero.lead">Pedir um café, dizer o que dói, defender o que você pensa. Escolha seu nível e pratique no seu ritmo. Se errar, a prática explica por quê.</p>
         <div class="puertas">
-          <a class="btn btn--primary" href="/a1-en-el-cafe.html?probar=1" data-probar data-i18n="p.cta.probar">Experimentar uma aula grátis</a>
-          <a class="enlace-flecha" href="/tableros.html"><span data-i18n="p.cta.explorar">Explorar quadros</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn btn--primary" href="#niveles" data-i18n="e.cta">Começar a praticar</a>
+          <a class="enlace-flecha" href="#como"><span data-i18n="e.cta2">Ver como funciona</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </div>
-        <p class="hero__nota" data-i18n="p.hero.nota">Abre sem cadastro.</p>
-        <p class="hero__est"><span data-i18n="p.hero.est">Você é aluno?</span> <a href="/estudiantes.html?perfil=1" data-i18n="p.hero.est_cta">Entre no seu perfil</a></p>
+        <p class="hero__nota" data-i18n="e.hero.nota">Grátis e sem conta.</p>
+        <p class="hero__est"><span data-i18n="e.hero.est">Já tem aula com um professor?</span> <a href="/estudiantes.html?perfil=1" data-i18n="p.hero.est_cta">Entre no seu perfil</a></p>
       </div>
-      <figure class="vista vista--dos">
-        <div class="vista__marco vista__profe"><div class="vista__barra" aria-hidden="true"><i></i><i></i><i></i></div><img src="/assets/img/portada/sala-profe-1600.webp" srcset="/assets/img/portada/sala-profe-1600.webp 1600w, /assets/img/portada/sala-profe-900.webp 900w" sizes="(max-width: 899px) 94vw, 52vw" width="1600" height="778" alt="A tela do professor com o quadro En el café, a sala aberta e o botão para copiar o link do aluno" data-i18n-alt="p.hero.alt" fetchpriority="high"></div>
-        <div class="vista__marco vista__est"><div class="vista__barra" aria-hidden="true"><i></i><i></i><i></i></div><img src="/assets/img/portada/sala-estudiante-1200.webp" srcset="/assets/img/portada/sala-estudiante-1200.webp 1200w, /assets/img/portada/sala-estudiante-700.webp 700w" sizes="(max-width: 899px) 50vw, 26vw" width="1200" height="583" alt="A tela do aluno com a mesma página e uma resposta marcada em verde" data-i18n-alt="p.hero.alt2"></div>
-        <figcaption><span class="vista__quien vista__quien--p"><span data-i18n="p.hero.tu">Você conduz</span></span><span class="vista__quien vista__quien--e"><b aria-hidden="true"></b><span data-i18n="p.hero.ella">Seu aluno responde</span></span></figcaption>
-      </figure>
+      <div class="vista vista--cel"><div class="cel"><img src="/assets/img/portada/cel-error-pt.webp" data-i18n-src="e.img.error" width="600" height="1138" alt="Uma prática no celular: a resposta «Tiene» está em vermelho e uma nota explica por que não serve para pedir" data-i18n-alt="e.hero.alt" fetchpriority="high"></div></div>
     </div>
   </section>
 
-  <section class="sec sec--claro" id="dentro" aria-labelledby="h-dentro">
+  <section class="sec" id="niveles" aria-labelledby="h-niveles">
     <div class="wrap">
       <div class="sec__cab" data-ver>
-        <h2 class="t2" id="h-dentro" data-i18n="p.dentro.titulo">O que uma aula completa traz?</h2>
-        <p class="sec__lead" data-i18n="p.dentro.lead">Estas são páginas reais de «En el café» (A1), o quadro que você pode experimentar grátis.</p>
-      </div>
-      <div class="dentro" data-dentro>
-          <div class="dentro__tabs" role="tablist" aria-label="Páginas do quadro" data-i18n-aria="p.dentro.aria">
-            <button class="dentro__tab" type="button" role="tab" id="dt-1" aria-controls="dp-1" aria-selected="true"><b data-i18n="p.dentro.1.t">Foto</b><span data-i18n="p.dentro.1.d">As palavras novas saem de uma situação real. Seu aluno toca, repete com você e usa.</span></button>
-            <button class="dentro__tab" type="button" role="tab" id="dt-2" aria-controls="dp-2" aria-selected="false" tabindex="-1"><b data-i18n="p.dentro.2.t">Gramática</b><span data-i18n="p.dentro.2.d">Uma regra breve, com exemplos da mesma situação, e logo o exercício. O porquê é você quem explica.</span></button>
-            <button class="dentro__tab" type="button" role="tab" id="dt-3" aria-controls="dp-3" aria-selected="false" tabindex="-1"><b data-i18n="p.dentro.3.t">Leitura</b><span data-i18n="p.dentro.3.d">Um texto curto, adaptado ao nível, com perguntas e a fonte à vista.</span></button>
-            <button class="dentro__tab" type="button" role="tab" id="dt-4" aria-controls="dp-4" aria-selected="false" tabindex="-1"><b data-i18n="p.dentro.4.t">Fala</b><span data-i18n="p.dentro.4.d">Um jogo de papéis com um imprevisto: seu aluno tem que reagir, não recitar.</span></button>
-            <button class="dentro__tab" type="button" role="tab" id="dt-5" aria-controls="dp-5" aria-selected="false" tabindex="-1"><b data-i18n="p.dentro.5.t">Jogo</b><span data-i18n="p.dentro.5.d">Ganha quem pergunta e entende a resposta, com placar para os dois.</span></button>
-            <button class="dentro__tab" type="button" role="tab" id="dt-6" aria-controls="dp-6" aria-selected="false" tabindex="-1"><b data-i18n="p.dentro.6.t">Missão</b><span data-i18n="p.dentro.6.d">Uma tarefa para usar fora da aula o que foi aprendido. Dali se abre a prática.</span></button>
-          </div>
-          <div class="vista__marco dentro__marco"><div class="vista__barra" aria-hidden="true"><i></i><i></i><i></i></div>
-            <div class="dentro__pag" role="tabpanel" id="dp-1" aria-labelledby="dt-1"><img src="/assets/img/portada/pag-foto-1600.webp" srcset="/assets/img/portada/pag-foto-1600.webp 1600w, /assets/img/portada/pag-foto-900.webp 900w" sizes="(max-width: 899px) 94vw, 60vw" width="1600" height="778" loading="lazy" decoding="async" alt="Página do quadro En el café: Foto" data-i18n-alt="p.dentro.1.alt"></div>
-            <div class="dentro__pag" role="tabpanel" id="dp-2" aria-labelledby="dt-2" hidden><img src="/assets/img/portada/pag-gramatica-1600.webp" srcset="/assets/img/portada/pag-gramatica-1600.webp 1600w, /assets/img/portada/pag-gramatica-900.webp 900w" sizes="(max-width: 899px) 94vw, 60vw" width="1600" height="778" loading="lazy" decoding="async" alt="Página do quadro En el café: Gramática" data-i18n-alt="p.dentro.2.alt"></div>
-            <div class="dentro__pag" role="tabpanel" id="dp-3" aria-labelledby="dt-3" hidden><img src="/assets/img/portada/pag-lectura-1600.webp" srcset="/assets/img/portada/pag-lectura-1600.webp 1600w, /assets/img/portada/pag-lectura-900.webp 900w" sizes="(max-width: 899px) 94vw, 60vw" width="1600" height="778" loading="lazy" decoding="async" alt="Página do quadro En el café: Leitura" data-i18n-alt="p.dentro.3.alt"></div>
-            <div class="dentro__pag" role="tabpanel" id="dp-4" aria-labelledby="dt-4" hidden><img src="/assets/img/portada/pag-habla-1600.webp" srcset="/assets/img/portada/pag-habla-1600.webp 1600w, /assets/img/portada/pag-habla-900.webp 900w" sizes="(max-width: 899px) 94vw, 60vw" width="1600" height="778" loading="lazy" decoding="async" alt="Página do quadro En el café: Fala" data-i18n-alt="p.dentro.4.alt"></div>
-            <div class="dentro__pag" role="tabpanel" id="dp-5" aria-labelledby="dt-5" hidden><img src="/assets/img/portada/pag-juego-1600.webp" srcset="/assets/img/portada/pag-juego-1600.webp 1600w, /assets/img/portada/pag-juego-900.webp 900w" sizes="(max-width: 899px) 94vw, 60vw" width="1600" height="778" loading="lazy" decoding="async" alt="Página do quadro En el café: Jogo" data-i18n-alt="p.dentro.5.alt"></div>
-            <div class="dentro__pag" role="tabpanel" id="dp-6" aria-labelledby="dt-6" hidden><img src="/assets/img/portada/pag-mision-1600.webp" srcset="/assets/img/portada/pag-mision-1600.webp 1600w, /assets/img/portada/pag-mision-900.webp 900w" sizes="(max-width: 899px) 94vw, 60vw" width="1600" height="778" loading="lazy" decoding="async" alt="Página do quadro En el café: Missão" data-i18n-alt="p.dentro.6.alt"></div>
-          </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="como" aria-labelledby="h-como">
-    <div class="wrap">
-      <div class="sec__cab" data-ver>
-        <h2 class="t2" id="h-como" data-i18n="p.como.titulo">De escolher o quadro a corrigir a tarefa</h2>
-      </div>
-      <ol class="momentos">
-        <li class="momento"><div class="momento__foto"><img src="/assets/img/portada/paso-tableros-1000.webp" width="1000" height="578" loading="lazy" decoding="async" alt="O catálogo de quadros com filtros por nível e habilidade" data-i18n-alt="p.como.1.alt"></div><div class="momento__txt"><span class="momento__num">01</span><h3 data-i18n="p.como.1.t">Escolha o quadro</h3><p data-i18n="p.como.1.d">Procure por nível, habilidade, tema ou gramática. Use inteiro ou só as atividades de que precisa.</p></div></li>
-        <li class="momento"><div class="momento__foto"><img src="/assets/img/portada/paso-sala-1000.webp" width="1000" height="625" loading="lazy" decoding="async" alt="A barra da sala ao vivo, com o botão para copiar o link do aluno" data-i18n-alt="p.como.2.alt"></div><div class="momento__txt"><span class="momento__num">02</span><h3 data-i18n="p.como.2.t">Compartilhe o link</h3><p data-i18n="p.como.2.d">Abra a sala e cole o link no chat da sua videochamada. Quando você vira a página, a tela do seu aluno vira junto.</p></div></li>
-        <li class="momento"><div class="momento__foto momento__foto--cel"><img src="/assets/img/portada/paso-practica-600.webp" width="600" height="1138" loading="lazy" decoding="async" alt="Uma prática no celular do aluno" data-i18n-alt="p.como.3.alt"></div><div class="momento__txt"><span class="momento__num">03</span><h3 data-i18n="p.como.3.t">Passe a prática</h3><p data-i18n="p.como.3.d">Cada quadro tem a sua. Seu aluno faz pelo celular, sem conta, e entrega para você.</p></div></li>
-        <li class="momento"><div class="momento__foto"><img src="/assets/img/portada/paso-correccion-1000.webp" width="1000" height="624" loading="lazy" decoding="async" alt="A rubrica de correção com três critérios marcados e o próximo passo sugerido" data-i18n-alt="p.como.4.alt"></div><div class="momento__txt"><span class="momento__num">04</span><h3 data-i18n="p.como.4.t">Corrija com uma rubrica</h3><p data-i18n="p.como.4.d">Você vê os erros e o texto, marca a rubrica e envia o próximo passo. Escrever é opcional.</p></div></li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="sec sec--claro" id="niveles" aria-labelledby="h-niveles">
-    <div class="wrap">
-      <div class="sec__cab" data-ver>
-        <h2 class="t2" id="h-niveles" data-i18n="p.niv.titulo">Há quadros para o nível do seu aluno?</h2>
+        <h2 class="t2" id="h-niveles" data-i18n="e.niv.titulo">Por onde você começa?</h2>
         <p class="sec__lead" data-niv-lead></p>
       </div>
       <ul class="niveles" data-niveles></ul>
     </div>
   </section>
 
-  <section class="sec" id="preguntas" aria-labelledby="h-preguntas">
+  <section class="sec" id="como" aria-labelledby="h-como">
     <div class="wrap">
       <div class="sec__cab" data-ver>
-        <h2 class="t2" id="h-preguntas" data-i18n="p.faq.titulo">O que um professor pergunta antes de começar</h2>
+        <h2 class="t2" id="h-como" data-i18n="e.como.titulo">Como é uma prática</h2>
       </div>
-      <div class="faq__grupo" data-ver>
-        <h3 data-i18n="p.faq.g1">Antes de começar</h3>
-        <div class="faq">
-          <details><summary data-i18n="p.faq.1.q">O que é um quadro?</summary><p data-i18n="p.faq.1.a">Uma aula completa que abre no navegador e desenvolve uma habilidade concreta, como fazer um pedido num café. Você conduz: explica, pergunta e corrige. Pode usá-la em uma ou várias aulas, inteira ou por atividades.</p></details>
-          <details><summary data-i18n="p.faq.2.q">Quais idiomas e níveis há?</summary><p data-i18n="p.faq.2.a">Por enquanto, espanhol do A1 ao C2, com base no espanhol da Colômbia. As instruções podem aparecer em espanhol, inglês ou português. Os quadros de inglês e português estão em preparação.</p></details>
-          <details><summary data-i18n="p.faq.3.q">Como consigo acesso a todos os quadros?</summary><p data-i18n="p.faq.3.a">Você cria sua conta de professor com o Google e nós analisamos o pedido. Ao entrar de novo, você vê em que estado está. Depois de aprovada, poderá acessar o catálogo completo e usar os quadros nas suas aulas.</p></details>
-          <details><summary data-i18n="p.faq.4.q">Quanto custa?</summary><p><span data-i18n="p.faq.4.a">O quadro «En el café» pode ser experimentado inteiro, grátis e sem conta. Para conhecer os planos,</span> <a href="mailto:johany0507arley@gmail.com?subject=Acceso%20para%20profesores" data-i18n="p.faq.4.cta">escreva para nós</a>.</p></details>
+      <ol class="momentos momentos--tres">
+        <li class="momento"><div class="momento__foto momento__foto--cel"><img src="/assets/img/portada/cel-repaso-pt.webp" data-i18n-src="e.img.repaso" width="600" height="1138" alt="Tela de revisão com frases do café e lacunas para completar" data-i18n-alt="e.como.1.alt" loading="lazy" decoding="async"></div><div class="momento__txt"><span class="momento__num">01</span><h3 data-i18n="e.como.1.t">Relembre as frases principais</h3><p data-i18n="e.como.1.d">O que você mais vai usar nessa situação, em poucas linhas, para dizer em voz alta.</p></div></li>
+        <li class="momento"><div class="momento__foto momento__foto--cel"><img src="/assets/img/portada/cel-ejercicio-pt.webp" data-i18n-src="e.img.ejercicio" width="600" height="1138" alt="Exercício com uma frase e três fotos para escolher" data-i18n-alt="e.como.2.alt" loading="lazy" decoding="async"></div><div class="momento__txt"><span class="momento__num">02</span><h3 data-i18n="e.como.2.t">Resolva os exercícios</h3><p data-i18n="e.como.2.d">Olhar, ligar, ordenar, completar. Se errar, primeiro vem uma dica e depois o porquê.</p></div></li>
+        <li class="momento"><div class="momento__foto momento__foto--cel"><img src="/assets/img/portada/cel-texto-pt.webp" data-i18n-src="e.img.texto" width="600" height="1138" alt="Desafio de escrita: responder à mensagem de um café" data-i18n-alt="e.como.3.alt" loading="lazy" decoding="async"></div><div class="momento__txt"><span class="momento__num">03</span><h3 data-i18n="e.como.3.t">Escreva algo seu</h3><p data-i18n="e.como.3.d">Um pedido, um convite, uma reclamação. Você tem ideias para começar e uma lista para revisar.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" id="tableros" aria-labelledby="h-tableros">
+    <div class="wrap recurso">
+      <div class="recurso__txt" data-ver>
+        <h2 class="t2" id="h-tableros" data-i18n="e.tab.titulo">E quando quiser falar, há quadros</h2>
+        <p class="sec__lead" data-i18n="e.tab.lead">Cada prática nasce de um quadro: a mesma situação, para trabalhar ao vivo com um professor. É ali que você conversa, joga e resolve o inesperado, o que uma prática não pode dar.</p>
+        <div class="puertas">
+          <a class="btn btn--primary" href="/a1-en-el-cafe.html?probar=1" data-probar data-i18n="e.tab.ver">Ver um quadro grátis</a>
+          <a class="enlace-flecha" href="/profesores.html"><span data-i18n="e.tab.profe">Mostre ao seu professor</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </div>
       </div>
-      <div class="faq__grupo" data-ver>
-        <h3 data-i18n="p.faq.g2">Durante a aula</h3>
+      <div class="vista__marco"><div class="vista__barra" aria-hidden="true"><i></i><i></i><i></i></div><img src="/assets/img/portada/pag-habla-1600.webp" srcset="/assets/img/portada/pag-habla-1600.webp 1600w, /assets/img/portada/pag-habla-900.webp 900w" sizes="(max-width: 899px) 94vw, 56vw" width="1600" height="778" loading="lazy" decoding="async" alt="Página do quadro En el café: Fala" data-i18n-alt="p.dentro.4.alt"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="preguntas" aria-labelledby="h-preguntas">
+    <div class="wrap faq__grupo">
+      <h2 class="t2" id="h-preguntas" data-i18n="e.faq.titulo">Antes de começar</h2>
         <div class="faq">
-          <details><summary data-i18n="p.faq.5.q">Substitui o Zoom ou o Google Meet?</summary><p data-i18n="p.faq.5.a">Não. Vocês continuam se vendo e conversando pela videochamada, e o quadro fica à parte, no navegador de cada um. É só colar o link da sala no chat.</p></details>
-          <details><summary data-i18n="p.faq.6.q">Meu aluno precisa de uma conta?</summary><p data-i18n="p.faq.6.a">Não, nem para entrar na aula nem para fazer a prática. Só se quiser ver suas correções e o progresso no perfil é que entra com o Google, pelo link pessoal que você envia.</p></details>
-          <details><summary data-i18n="p.faq.7.q">Posso usar com um grupo?</summary><p data-i18n="p.faq.7.a">Sim. Vários alunos podem entrar com o mesmo link e você conduz a página para todos. Os quadros são pensados para aula individual, então em grupo é você quem distribui os turnos.</p></details>
-          <details><summary data-i18n="p.faq.8.q">De que dispositivo precisamos?</summary><p data-i18n="p.faq.8.a">Para a aula, um computador ou tablet com navegador atualizado; não é preciso instalar nada. As práticas também funcionam bem no celular.</p></details>
+          <details><summary data-i18n="e.faq.1.q">É grátis mesmo?</summary><p data-i18n="e.faq.1.a">Sim. Todas as práticas abrem de graça e sem criar conta.</p></details>
+          <details><summary data-i18n="e.faq.2.q">Posso praticar sem professor?</summary><p data-i18n="e.faq.2.a">Sim. Os exercícios se corrigem sozinhos e explicam o erro. O que ninguém corrige é o texto livre do final: você mesmo revisa com uma lista. Para falar e ser corrigido, é preciso um professor.</p></details>
+          <details><summary data-i18n="e.faq.3.q">O que eu faço fica salvo?</summary><p data-i18n="e.faq.3.a">Sim, no navegador que você usa, para continuar de onde parou. Se trocar de aparelho ou apagar os dados do navegador, você começa de novo.</p></details>
+          <details><summary data-i18n="e.faq.4.q">Que espanhol vou aprender?</summary><p data-i18n="e.faq.4.a">Espanhol latino-americano, com base no da Colômbia. Por isso você vai pedir «un tinto» e não «un café solo».</p></details>
+          <details><summary data-i18n="e.faq.5.q">Funciona no celular?</summary><p data-i18n="e.faq.5.a">Sim, as práticas foram feitas para o celular e também abrem em tablet e computador. Não é preciso instalar nada.</p></details>
         </div>
-      </div>
-      <div class="faq__grupo" data-ver>
-        <h3 data-i18n="p.faq.g3">Depois da aula</h3>
-        <div class="faq">
-          <details><summary data-i18n="p.faq.9.q">Como recebo a tarefa?</summary><p data-i18n="p.faq.9.a">Você adiciona o aluno à sua lista e envia o link da prática. Quando ele entrega, ela aparece em «Tarefas» com os acertos, os erros e o texto dele.</p></details>
-          <details><summary data-i18n="p.faq.10.q">Como corrijo sem passar horas escrevendo?</summary><p data-i18n="p.faq.10.a">Com uma rubrica: um toque por critério, a frase que você quer que ele revise e o próximo passo. Se quiser, acrescenta uma mensagem sua.</p></details>
-          <details><summary data-i18n="p.faq.11.q">Quem vê os dados dos meus alunos?</summary><p><span data-i18n="p.faq.11.a">Você vê seus alunos e cada aluno vê só o que é dele. O responsável pela plataforma só acessa para mantê-la ou atender a um pedido. Não há publicidade nem venda de dados. Se seu aluno for menor de idade, peça antes a autorização da família. Mais na</span> <a href="/privacidad.html" data-i18n="p.faq.11.cta">política de privacidade</a>.</p></details>
-        </div>
-      </div>
     </div>
   </section>
 
   <section class="cierre" aria-labelledby="h-cierre">
     <div class="wrap">
-      <h2 id="h-cierre" data-ver data-i18n="p.cierre.titulo">A melhor maneira de saber se serve para você é dar uma página.</h2>
-      <p data-ver data-i18n="p.cierre.lead">Abra «En el café» e percorra como se seu aluno estivesse ali. Se gostar, crie sua conta.</p>
-      <div data-ver><a class="btn" href="/a1-en-el-cafe.html?probar=1" data-probar data-cuenta-cierre data-i18n="p.cta.probar">Experimentar uma aula grátis</a> <a class="btn cierre__crear" href="/entrar.html#crear" data-solo-sin-sesion data-i18n="p.cierre.crear">Criar conta de professor</a></div>
+      <h2 id="h-cierre" data-ver data-i18n="e.cierre.titulo">Comece por um café.</h2>
+      <p data-ver data-i18n="e.cierre.lead">A primeira prática de A1 ensina a pedir, perguntar quanto é e pagar.</p>
+      <div data-ver><a class="btn" href="/estudiantes.html?t=a1-en-el-cafe" data-i18n="e.cierre.cta">Pedir meu primeiro café</a></div>
     </div>
   </section>
 </main>
@@ -433,12 +382,12 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
     <div class="pie__cols">
       <div>
         <p class="pie__marca"><img src="/assets/logo/nuevo/logo.svg" alt="" width="36" height="36">Lingua's Academy</p>
-        <p class="pie__lema"><span data-i18n="pie.lema">Quadros de aula para professores de idiomas</span></p>
+        <p class="pie__lema"><span data-i18n="e.pie.lema">Práticas e quadros para aprender espanhol</span></p>
       </div>
       <nav class="pie__enlaces" aria-labelledby="pie-profes">
         <h2 id="pie-profes" data-i18n="pie.profes">Para professores</h2>
         <a href="/a1-en-el-cafe.html?probar=1" data-i18n="p.cta.probar">Experimentar uma aula grátis</a>
-        <a href="#dentro" data-i18n="pie.dentro">Ver uma aula por dentro</a>
+        <a href="/profesores.html#dentro" data-i18n="pie.dentro">Ver uma aula por dentro</a>
         <a href="/entrar.html#crear" data-solo-sin-sesion data-i18n="pie.crear">Criar conta de professor</a>
       </nav>
       <div class="pie__dos">
@@ -453,14 +402,14 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
         </nav>
       </div>
       <nav class="pie__enlaces" aria-labelledby="pie-niveles">
-        <h2 id="pie-niveles" data-i18n="pie.niveles">Quadros por nível</h2>
+        <h2 id="pie-niveles" data-i18n="e.pie.niveles">Praticar por nível</h2>
         <div class="pie__niveles">
-          <a href="/tableros.html?nivel=A1">A1</a>
-          <a href="/tableros.html?nivel=A2">A2</a>
-          <a href="/tableros.html?nivel=B1">B1</a>
-          <a href="/tableros.html?nivel=B2">B2</a>
-          <a href="/tableros.html?nivel=C1">C1</a>
-          <a href="/tableros.html?nivel=C2">C2</a>
+          <a href="/estudiantes.html?nivel=A1">A1</a>
+          <a href="/estudiantes.html?nivel=A2">A2</a>
+          <a href="/estudiantes.html?nivel=B1">B1</a>
+          <a href="/estudiantes.html?nivel=B2">B2</a>
+          <a href="/estudiantes.html?nivel=C1">C1</a>
+          <a href="/estudiantes.html?nivel=C2">C2</a>
         </div>
       </nav>
       <div>
@@ -487,78 +436,44 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
   const observarVer = el => { if (ioVer) ioVer.observe(el); else el.classList.add('visto'); };
   document.querySelectorAll('[data-ver]').forEach(observarVer);
 
-  /* «Un tablero por dentro»: seis pestañas (clic, flechas, Inicio y Fin); la página cambia en el mismo espacio */
-  const tabs = [...document.querySelectorAll('[data-dentro] [role="tab"]')];
-  const elegir = (b, foco) => {
-    tabs.forEach(x => {
-      const si = x === b;
-      x.setAttribute('aria-selected', String(si)); x.tabIndex = si ? 0 : -1;
-      document.getElementById(x.getAttribute('aria-controls')).hidden = !si;
-    });
-    if (foco) b.focus();
-  };
-  tabs.forEach((b, i) => {
-    b.addEventListener('click', () => elegir(b));
-    b.addEventListener('keydown', e => {
-      const n = tabs.length;
-      const a = { ArrowDown: (i + 1) % n, ArrowRight: (i + 1) % n, ArrowUp: (i + n - 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
-      if (a === undefined) return;
-      e.preventDefault(); elegir(tabs[a], true);
-    });
-  });
-
-  /* Las otras cinco páginas del tablero se piden al acercarse a la sección: al tocar su pestaña ya están */
-  if ('IntersectionObserver' in window) {
-    const dentro = document.querySelector('[data-dentro]');
-    const ioDentro = new IntersectionObserver(es => {
-      if (!es.some(e => e.isIntersecting)) return;
-      ioDentro.disconnect();
-      dentro.querySelectorAll('img[loading="lazy"]').forEach(i => { i.loading = 'eager'; });
-    });
-    ioDentro.observe(dentro);
-  }
-
-  /* Niveles: el número de tableros, la foto y el enlace salen del catálogo. Una foto por nivel; si ese tablero ya no
-     está, se usa el primero del nivel. */
+  /* Niveles: cuántas prácticas hay, la foto y los enlaces salen del catálogo (cada tablero tiene su práctica).
+     «Empieza con» abre una práctica que se entiende sin haber tenido la clase: no comienza con sopa ni crucigrama. */
   const NIV = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-  const CARA = { A1: 'a1-los-domingos-de-ciclovia', A2: 'a2-en-el-medico', B1: 'b1-la-entrevista', B2: 'b2-redes-a-debate', C1: 'c1-presentar-un-proyecto', C2: 'c2-diez-dias-en-el-mar' };
+  const PRIMERA = { A1: 'a1-en-el-cafe', A2: 'a2-en-el-medico', B1: 'b1-ya-supiste', B2: 'b2-redes-a-debate', C1: 'c1-mediar-entre-vecinos', C2: 'c2-lo-que-quiso-decir' };
   function niveles() {
     const ul = document.querySelector('[data-niveles]');
     const C = Array.isArray(window.CATALOGO) ? window.CATALOGO.filter(x => x.idioma === 'es') : [];
     if (!ul || !C.length) return;
-    document.querySelector('[data-niv-lead]').textContent = t('p.niv.lead', 'Hoy hay {n} tableros de español, de A1 a C2, cada uno con su práctica.').replace('{n}', C.length);
+    document.querySelector('[data-niv-lead]').textContent = t('e.niv.lead', '').replace('{n}', C.length);
     ul.replaceChildren(...NIV.filter(n => C.some(x => x.nivel === n)).map(n => {
       const deN = C.filter(x => x.nivel === n);
-      const cara = deN.find(x => x.archivo === CARA[n] + '.html') || deN[0];
+      const una = deN.find(x => x.archivo === PRIMERA[n] + '.html') || deN[0];
       const li = document.createElement('li');
-      li.innerHTML = '<a class="niv"><span class="niv__n"></span><span class="niv__txt"><span class="niv__d"></span>' +
-        '<span class="niv__c"><span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></a>';
-      const a = li.firstChild;
-      a.href = en('/tableros.html?nivel=' + n);
-      if (cara.foto) {
+      li.className = 'niv';
+      li.innerHTML = '<span class="niv__n"></span><span class="niv__txt"><span class="niv__d"></span>' +
+        '<a class="niv__c"><span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>' +
+        '<a class="niv__t"></a></span>';
+      if (una.foto) {
         const img = document.createElement('img');
-        const remota = cara.foto.startsWith('https://');
-        Object.assign(img, { width: 640, height: 360, loading: 'lazy', decoding: 'async', alt: '', src: remota ? cara.foto + '?auto=format&fit=crop&w=640&h=360&q=70' : '/' + cara.foto });
-        a.prepend(img);
+        const remota = una.foto.startsWith('https://');
+        Object.assign(img, { width: 640, height: 360, loading: 'lazy', decoding: 'async', alt: '', src: remota ? una.foto + '?auto=format&fit=crop&w=640&h=360&q=70' : '/' + una.foto });
+        li.prepend(img);
       }
       li.querySelector('.niv__n').textContent = n;
       li.querySelector('.niv__d').textContent = t('cat.nivel.' + n + '.desc', '');
-      li.querySelector('.niv__c span').textContent = t('p.niv.n', '{n} tableros').replace('{n}', deN.length);
+      const c = li.querySelector('.niv__c'), todas = li.querySelector('.niv__t');
+      c.href = en('/estudiantes.html?t=' + una.archivo.replace('.html', ''));
+      c.firstChild.textContent = t('e.niv.empieza', 'Empieza con') + ' «' + una.titulo + '»';
+      todas.href = en('/estudiantes.html?nivel=' + n);
+      todas.textContent = t('e.niv.todas', '').replace('{n}', deN.length).replace('{x}', n);
       return li;
     }));
   }
 
   addEventListener('DOMContentLoaded', niveles);
 
-  /* Con sesión abierta se marca <html data-sesion> (esconde «Iniciar sesión»); a un profe aprobado el cierre lo lleva al catálogo */
-  const revisar = () => window.LA && LA.estado().then(({ perfil }) => {
-    if (!(perfil && (perfil.estado === 'aprobado' || perfil.admin))) return;
-    document.querySelectorAll('[data-cuenta-cierre]').forEach(a => {
-      a.href = en('/tableros.html'); a.removeAttribute('data-probar');
-      a.setAttribute('data-i18n', 'cierre.cta_sesion'); a.textContent = t('cierre.cta_sesion', 'Ir a mis tableros');
-    });
-  }).catch(() => {});
-  ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(revisar);
+  /* Con sesión abierta se marca <html data-sesion> (esconde «Iniciar sesión») */
+  ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(() => window.LA && LA.estado().catch(() => {}));
   document.addEventListener('la:idioma', niveles);
 })();
 </script>
