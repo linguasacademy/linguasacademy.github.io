@@ -457,7 +457,7 @@
     if (base === aut) return est;
     const B = [...base], E = cambios(B, [...est]), O = cambios(B, [...aut]); let r = '';
     for (let i = 0; i <= B.length; i++) {
-      r += O.pon[i] + (E.pon[i] === O.pon[i] ? '' : E.pon[i]);
+      r += O.pon[i] + E.pon[i];
       if (i < B.length && !E.quita[i] && !O.quita[i]) r += B[i];
     }
     return r;
@@ -478,8 +478,9 @@
     return r + y.slice(i).join('');
   }
   function casilla(f, p) { const root = DOB[+f.slice(1, f.indexOf('|'))], el = root && nodoDe(campo(p).slice(2), root); return el && 'value' in el ? el : null; }
-  /* cambia el texto sin mover el cursor de quien está escribiendo ahí; si llega algo justo en el cursor, el del profe se
-     queda antes y el del estudiante después: así cada uno sigue su propia frase */
+  /* cambia el texto sin mover el cursor de quien está escribiendo ahí. Si llega algo justo en el cursor: quien acaba de
+     escribir se queda pegado a lo suyo (sigue su frase); quien solo tenía el cursor puesto pasa a después de lo nuevo */
+  const escribio = new WeakMap();
   function poner(el, v, avisa) {
     const a = el.value;
     if (a !== v) {
@@ -490,7 +491,7 @@
         let i = 0, m = a.length, q = v.length;
         while (i < m && i < q && a[i] === v[i]) i++;
         while (m > i && q > i && a[m - 1] === v[q - 1]) { m--; q--; }
-        const mueve = k => k < i || (k === i && VIVO.rol === 'profe') ? k : k >= m ? k + q - m : Math.min(k, q);
+        const sigue = Date.now() - (escribio.get(el) || 0) < 5000, mueve = k => k < i || (k === i && sigue) ? k : k >= m ? k + q - m : Math.min(k, q);
         el.setSelectionRange(mueve(c[0]), mueve(c[1]), c[2] || 'none'); el.scrollTop = y;
       }
     }
@@ -769,7 +770,7 @@ const c = campo(a.p); if (c === null) continue;
     if (!e.isTrusted || VIVO.rol === 'solo') return;
     const t = e.target; if (!t || !/^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
     const { i, f } = clave(), T = TAB[f], nodo = DOB[i]; if (!nodo.contains(t) || !T || !T.listo) return;
-    const r = ruta(t, nodo); if (r == null) return; enviar(f, 'I:' + r + '\u0001' + t.value, previo.has(t) ? previo.get(t) : ''); previo.set(t, t.value);
+    const r = ruta(t, nodo); if (r == null) return; enviar(f, 'I:' + r + '\u0001' + t.value, previo.has(t) ? previo.get(t) : ''); previo.set(t, t.value); escribio.set(t, Date.now());
   }, true);
 
   async function conectar() {
