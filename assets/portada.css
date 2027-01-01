@@ -1,5 +1,5 @@
 /* ============================================================================
-   Portada del estudiante (index.html) y página de profes (profesores.html).
+   Portada de los profes (index.html) y página del estudiante (practicar.html).
    «La ruta por niveles», elegida por Arley el 1-ene-2027: sobria, fotos reales,
    azul oscuro y los seis niveles. Las piezas se dibujan en la página: sin capturas.
    ============================================================================ */
@@ -155,6 +155,8 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
 .portada .franja .lead { color: var(--p-suave); }
 .portada .franja--azul .lead { color: #E3F0FA; }
 .portada .franja .btn { margin-top: 28px; }
+.portada .franja__n { margin: 18px 0 0; color: #E3F0FA; }
+.portada .franja__n a { color: #fff; font-weight: 600; text-underline-offset: 4px; display: inline-block; padding: 4px 0; }
 
 /* ---------- una clase por partes ---------- */
 .portada .partes { display: grid; grid-template-columns: 4fr 7fr; margin-top: clamp(30px, 4vw, 48px); border: 1px solid var(--p-linea); border-radius: 16px; overflow: hidden; background: #fff; }
@@ -182,6 +184,15 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
 .portada .rubrica button[aria-pressed="true"] { background: var(--p-noche); border-color: var(--p-noche); color: #fff; }
 .portada .rubrica button:focus-visible { position: relative; z-index: 1; }
 .portada .rubrica p { margin: 20px 0 0; }
+
+/* ---------- idiomas ---------- */
+.portada .idi { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--p-linea); }
+.portada .idi li { display: grid; grid-template-columns: 40px 1fr auto; gap: 2px 20px; align-items: center; min-height: 92px; padding: 14px 0; border-bottom: 1px solid var(--p-linea); }
+.portada .idi img { grid-row: 1 / 3; width: 40px; height: 30px; object-fit: cover; border-radius: 4px; }
+.portada .idi b { align-self: end; font-size: 20px; line-height: 1.3; }
+.portada .idi span { grid-column: 2; align-self: start; color: var(--p-gris); }
+.portada .idi a { grid-column: 3; grid-row: 1 / 3; display: inline-flex; align-items: center; min-height: 44px; color: var(--p-azul); font-weight: 700; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .portada .idi a:hover { text-decoration: underline; text-underline-offset: 4px; } }
 
 /* ---------- preguntas ---------- */
 .portada .preg { display: grid; grid-template-columns: 1fr 2fr; gap: 12px clamp(32px, 5vw, 64px); align-items: start; }

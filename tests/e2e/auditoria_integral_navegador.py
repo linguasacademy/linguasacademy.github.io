@@ -32,11 +32,11 @@ except Exception:  # pragma: no cover
 def portada(browser, base):
     ctx = tn.contexto(browser, base, ancho=360, alto=800, movil=True)
     page = ctx.new_page()
-    page.goto(base + "/index.html")
+    page.goto(base + "/practicar.html")
     texto = page.locator("body").inner_text()
     for viejo in ["Explorar clases", "Ver todas las clases", "Probar esta clase", "Elige tu clase"]:
         assert viejo not in texto, f"portada: queda «{viejo}»"
-    # Portada del estudiante, «la ruta por niveles» (Arley, 1-ene-2027)
+    # Página del estudiante, «la ruta por niveles» (Arley, 1-ene-2027)
     assert "Empezar a practicar" in texto and "Gratis y sin cuenta." in texto
     tabs = page.locator("#niveles [role=tab]")
     assert tabs.count() == 6, f"la ruta: {tabs.count()} niveles"
@@ -66,8 +66,13 @@ def portada(browser, base):
     a = page.locator(".pie__correo a")
     assert (a.get_attribute("href") or "").startswith("mailto:"), a.get_attribute("href")
     assert "@" in a.inner_text()
-    tn.sin_desborde(page, "portada 360")
-    page.goto(base + "/profesores.html")
+    tn.sin_desborde(page, "página del estudiante 360")
+    # La dirección anterior de los profes lleva a la portada
+    page.goto(base + "/profesores.html#dentro")
+    page.wait_for_url("**/#dentro")
+    assert "Una plataforma pensada para profes de idiomas" in page.locator("h1").inner_text()
+    expect(page.locator("[data-idioma-n=es]")).to_contain_text("tableros, de A1 a C2")
+    assert page.locator("#estudiantes a.btn").get_attribute("href") == "practicar.html"
     for i in range(1, 7):
         page.locator(f"#dt-{i}").click()
         expect(page.locator("#dentro [role=tabpanel]:visible")).to_have_count(1)
@@ -75,7 +80,7 @@ def portada(browser, base):
     faq = page.evaluate("document.body.textContent")
     assert "desde el computador o el celular" not in faq
     assert "un computador o una tablet" in faq
-    tn.sin_desborde(page, "profesores 360")
+    tn.sin_desborde(page, "portada de los profes 360")
     ctx.close()
 
 

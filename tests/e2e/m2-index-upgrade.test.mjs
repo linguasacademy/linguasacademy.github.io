@@ -55,7 +55,7 @@ test('M2: Asset & reference integrity in index.html and assets/site.css (srcset,
 
     const altMatch = tag.match(/\balt="([^"]*)"/i);
     assert.ok(altMatch !== null, `<img> missing alt attribute: ${tag}`);
-    if (altMatch[1] === '') assert.ok(/logo[^/]*\.svg/.test(src), `Non-logo <img> has empty alt: ${tag}`);
+    if (altMatch[1] === '') assert.ok(/logo[^/]*\.svg|banderas\//.test(src), `Non-logo <img> has empty alt: ${tag}`);
     assert.ok(/\bwidth="\d+"/i.test(tag), `<img> missing width: ${tag}`);
     assert.ok(/\bheight="\d+"/i.test(tag), `<img> missing height: ${tag}`);
   }
@@ -88,7 +88,7 @@ test('M2: Asset & reference integrity in index.html and assets/site.css (srcset,
   assert.equal(/\.idiomas\s*\{/.test(siteCss), false, 'assets/site.css must NOT define .idiomas layout rules');
 });
 
-/* Arley, 1-ene-2027: la portada le habla al estudiante («la ruta por niveles») y los profes tienen su página. */
+/* Arley, 1-ene-2027 (22:34Z): la portada le habla al profe y el estudiante tiene practicar.html, con el mismo diseño. */
 const abrir = f => { const { html } = extractInlineScript(f); return { html, doc: createBrowserEnv({ url: 'https://linguasacademy.github.io/' + f, html }).document }; };
 const comunes = ({ html, doc }, f) => {
   const fbIdx = html.indexOf('assets/fb.js');
@@ -106,9 +106,9 @@ const comunes = ({ html, doc }, f) => {
   }
 };
 
-test('M2: index.html speaks to the student (levels, exercise, progress, boards, teachers, FAQ)', () => {
-  const p = abrir('index.html'), { doc } = p;
-  comunes(p, 'index.html');
+test('M2: practicar.html speaks to the student (levels, exercise, progress, boards, teachers, FAQ)', () => {
+  const p = abrir('practicar.html'), { doc } = p;
+  comunes(p, 'practicar.html');
   assert.equal(doc.querySelector('.hero a.btn').getAttribute('href'), 'estudiantes.html?repaso=1');
   const ids = Array.from(doc.querySelector('main').children).map(s => s.id).filter(Boolean);
   assert.deepEqual(ids, ['niveles', 'porque', 'progreso', 'tableros', 'profes', 'preguntas']);
@@ -116,23 +116,23 @@ test('M2: index.html speaks to the student (levels, exercise, progress, boards, 
   const filas = [...doc.querySelectorAll('#niveles a.fila')];
   assert.equal(filas.length, 24);
   for (const a of filas) assert.ok(fs.existsSync(path.join(REPO, 'practica', 'datos', a.getAttribute('href').split('?t=')[1] + '.js')), 'Missing practice: ' + a.getAttribute('href'));
-  assert.equal(doc.querySelector('#profes a').getAttribute('href'), 'profesores.html');
+  assert.equal(doc.querySelector('#profes a').getAttribute('href'), './');
   assert.ok(doc.querySelectorAll('#preguntas details').length >= 4);
 });
 
-test('M2: profesores.html (boards by level, a class by parts, rubric, trial, grouped FAQ)', () => {
-  const p = abrir('profesores.html'), { doc } = p;
-  comunes(p, 'profesores.html');
+test('M2: index.html speaks to the teacher (boards by level, a class by parts, rubric, trial, grouped FAQ)', () => {
+  const p = abrir('index.html'), { doc } = p;
+  comunes(p, 'index.html');
   const ids = Array.from(doc.querySelector('main').children).map(s => s.id).filter(Boolean);
-  assert.deepEqual(ids, ['niveles', 'dentro', 'correccion', 'prueba', 'preguntas']);
+  assert.deepEqual(ids, ['niveles', 'dentro', 'correccion', 'idiomas', 'prueba', 'estudiantes', 'preguntas']);
   assert.equal(doc.querySelectorAll('#dentro [role="tab"]').length, 6);
   assert.equal(doc.querySelectorAll('#preguntas details').length, 11);
   assert.ok(doc.querySelector('.hero a[href="a1-en-el-cafe.html?probar=1"]'), 'the sample board opens without an account');
   assert.equal(doc.querySelector('[data-cuenta-cierre]').getAttribute('href'), 'entrar.html#crear');
 });
 
-test('M2: Interactive & Auth behavior in profesores.html (menu, LA.estado())', async () => {
-  const { html } = extractInlineScript('profesores.html');
+test('M2: Interactive & Auth behavior in index.html (menu, LA.estado())', async () => {
+  const { html } = extractInlineScript('index.html');
   const fb = createFirebaseMock({
     currentUser: { uid: 'profe-1', email: 'profe@example.com', isAnonymous: false },
     dbData: { profes: { 'profe-1': { estado: 'aprobado', nombre: 'Profe' } } },
@@ -140,7 +140,7 @@ test('M2: Interactive & Auth behavior in profesores.html (menu, LA.estado())', a
 
   const env = createBrowserEnv({
     repoRoot: REPO,
-    url: 'https://linguasacademy.github.io/profesores.html',
+    url: 'https://linguasacademy.github.io/',
     html,
     firebaseMock: fb,
   });
