@@ -1019,6 +1019,26 @@
     const miraPz = function () { Dc.querySelectorAll('.pz').forEach(function (z) { if (!z._roPz) { z._roPz = true; roPz.observe(z); } }); };
     Dc.addEventListener('libro:pintado', miraPz); miraPz();
   }
+  /* Auditoría del 1-ene-2027 (DEV-05): los círculos salían antes que la foto, sobre un hueco vacío. Esperan a que la foto
+     esté (el hueco late suave), sin cambiar de sitio nada. Si la foto falla se vuelve a pedir una vez; si tampoco llega, los
+     círculos salen igual para no frenar la clase (queda el texto alternativo de la foto). */
+  const esperaFoto = function () {
+    Dc.querySelectorAll('.pz').forEach(function (z) {
+      const img = z.querySelector('img:not(.pz-fondo)');
+      if (!img || img._espera || (img.complete && img.naturalWidth)) return;
+      img._espera = true;
+      const fin = function () { clearTimeout(tope); z.classList.remove('pz--espera'); colocarPuntos(); };
+      const tope = setTimeout(fin, 15000);
+      z.classList.add('pz--espera');
+      img.addEventListener('load', fin, { once: true });
+      img.addEventListener('error', function () {
+        if (img._otra) { fin(); return; }
+        img._otra = true;
+        setTimeout(function () { const s = img.getAttribute('src'); img.src = s + (s.includes('?') ? '&' : '?') + 'otra=1'; }, 1500);
+      });
+    });
+  };
+  Dc.addEventListener('libro:pintado', esperaFoto); esperaFoto();
   /* Clases en vivo 7.1–7.2 (tablet y celular, páginas una debajo de otra) */
   function franja() {
     const h = document.documentElement;

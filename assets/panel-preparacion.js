@@ -102,6 +102,7 @@
               await E.guardarNotaCampo(uid, 'proxima', junta, true);
               V.ficha.notas = Object.assign({}, V.ficha.notas, { proxima: junta });
             }
+            enVuelo.delete(uid); /* quitarla es una decisión posterior a cualquier asignación en curso */
             await E.guardarPrep(uid, null); ponerPrep(uid, null); avisar(T('esp6.quitada'), true); repintarPrep(a, '[data-fi-principal]'); } catch (e) { fallo(e); }
         } }, h('span', { text: T('esp6.quitar') }))));
     const hh = tarjeta.querySelector('.fx-h'); if (hh) hh.textContent = T('esp6.editarPrep');
@@ -114,16 +115,25 @@
      nivel, habilidad y tema (se recuerdan en la sesión, también al volver de ver un tablero), y cada tablero con «Ver
      tablero» (pestaña nueva, no cambia nada) y «Asignar tablero». El asignado ahora va marcado. */
   const SEL_FILTROS = 'la-sel-filtros';
-  let asignando = false;
+  /* Auditoría del 1-ene-2027 (DEV-03/04): una asignación en curso es de SU estudiante y no bloquea a los demás. Cada intento
+     lleva un turno: solo cuenta la respuesta del último, así una que llega tarde no pisa una elección más reciente.
+     `enVuelo` guarda lo que falta por confirmar: { k, turno, previo }, con previo = lo último que confirmó el servidor. */
+  const enVuelo = new Map();
+  let turnos = 0, abierto = null;
+  const pendiente = uid => { const e = enVuelo.get(uid); return e ? e.k : null; };
+  /* Firebase guarda la cola en memoria: si la página se cierra antes de confirmar, la asignación no llega */
+  window.addEventListener('beforeunload', ev => { if (enVuelo.size) { ev.preventDefault(); ev.returnValue = ''; } });
+  const lineaPendiente = uid => pendiente(uid) ? h('p.fx-revisar', { 'data-prep-pendiente': pendiente(uid), role: 'status' }, ico('alert-circle'),
+    h('span', { text: T('esp6.sinConf', { t: tituloDe(pendiente(uid)) }) })) : null;
   function textoCat(c) {
-    const l = document.documentElement.lang || 'es';
+    const l = (document.documentElement.lang || 'es').slice(0, 2); /* la página en portugués lleva «pt-BR» */
     return (l === 'en' ? c.notaEn : l === 'pt' ? c.notaPt : c.nota) || c.nota || '';
   }
   /* preferido: el tablero que el profe tiene a la vista en la ficha; si no llega, manda la sugerencia */
   function abrirSelector(a, preferido) {
     if (ventanaAbierta()) return;
     const uid = a.uid, nombre = a.nombre || '';
-    const actualP = asignadoDe(uid), actualT = actualP ? actualP.tablero : null;
+    let actualP = asignadoDe(uid), actualT = actualP ? actualP.tablero : null;
     const dF = V.ficha && V.ficha.uid === uid ? V.ficha.datos : {};
     const sug = (P.CAT[preferido] ? preferido : sugerir(a, dF, true).tablero) || null;
     const ult = enCurso(uid) || tablerosDe(uid)[0] || null;
@@ -178,17 +188,19 @@
         h('div.field.sel__q', null, h('label', { for: 'sel-q', text: T('esp6.sel.buscar') }), q)),
       n, grid);
     const conf = h('div.sel__vista', { 'data-sel-conf': '', hidden: '' });
+    const ctxActual = h('p.sel__ctx', { 'data-sel-actual': actualT || '', text: actualT ? T('esp6.sel.actual', { t: tituloDe(actualT) }) : '' });
+    ctxActual.hidden = !actualT;
     const dlg = h('dialog.dlg.dlg--sel', { 'aria-labelledby': 'sel-t', 'data-selector': uid },
       h('div.sel', null,
         h('header.sel__cab', null, h('div.sel__quien', null, titulo, h('p.sel__ctx', { 'data-sel-ctx': '', text: ctx }),
-          actualT ? h('p.sel__ctx', { 'data-sel-actual': actualT, text: T('esp6.sel.actual', { t: tituloDe(actualT) }) }) : null), cerrarB),
+          ctxActual), cerrarB),
         h('div.sel__cuerpo', null, lista, conf),
         estado));
     const botones = () => [...dlg.querySelectorAll('button')].filter(b => b !== cerrarB);
     const ocupado = si => { botones().forEach(b => { b.disabled = si; }); dlg.toggleAttribute('data-ocupado', si); };
     function verLista() { conf.hidden = true; lista.hidden = false; estado.textContent = ''; }
     function elegir(k) {
-      if (asignando) return;
+      if (dlg.hasAttribute('data-ocupado') || pendiente(uid) === k) return;
       if (!actualT || actualT === k) return guardar(k);
       /* AUD6-04: cambiar pide confirmación con el tablero actual y el nuevo */
       const linea = t => [tituloDe(t), (P.CAT[t] || {}).nivel].filter(Boolean).join(' · ');
@@ -210,12 +222,14 @@
     /* AUD6-02/10: una sola acción; se espera la confirmación del servidor; sin doble envío; ante un error se mira lo que
        quedó guardado antes de decir nada (si la selección anterior sigue intacta se dice; si no se sabe, también) */
     async function guardar(k) {
-      if (asignando) return;
-      const vista = location.hash;
-      asignando = true; ocupado(true);
+      if (dlg.hasAttribute('data-ocupado')) return;
+      const vista = location.hash, antesDe = enVuelo.get(uid);
+      const mio = { k, turno: ++turnos, previo: antesDe ? antesDe.previo : actualP };
+      const vigente = () => enVuelo.get(uid) === mio;
+      enVuelo.set(uid, mio); ocupado(true);
       estado.dataset.e = ''; estado.dataset.estado = 'va'; estado.textContent = T('esp6.guardando');
-      const previo = actualP;
-      const lento = setTimeout(() => { if (asignando) { estado.dataset.e = 'cola'; estado.dataset.estado = 'cola'; estado.textContent = T('esp6.lento'); cerrarB.disabled = false; } }, navigator.onLine === false ? 0 : 6000);
+      /* si tarda, se dice y se suelta la ventana: se puede elegir otro tablero, cerrar o seguir con otro estudiante */
+      const lento = setTimeout(() => { if (vigente()) { verLista(); ocupado(false); enCola(); } }, navigator.onLine === false ? 0 : 6000);
       let ok = false, g;
       try { await E.asignarTablero(uid, k); ok = true; }
       catch (e) {
@@ -224,7 +238,13 @@
         if (g && g.tablero === k) ok = true;
       }
       clearTimeout(lento);
-      asignando = false;
+      if (!vigente()) { /* hay una elección más reciente (o se quitó): esta respuesta solo dice qué había antes */
+        const otra = enVuelo.get(uid);
+        if (ok && otra && otra.turno > mio.turno) otra.previo = Object.assign({}, mio.previo || {}, { tablero: k });
+        return;
+      }
+      enVuelo.delete(uid);
+      const previo = mio.previo;
       if (ok) {
         const ahora = Date.now();
         const nuevo = Object.assign({}, g && g.tablero === k ? g : previo || {}, { tablero: k, estado: 'asignada', origen: 'manual', t: ahora, actualizada: ahora });
@@ -235,7 +255,8 @@
         if (!IDIOMAS.includes(a.idioma) && IDIOMAS.includes(c.idioma)) falta.idioma = c.idioma;
         if (!NIVELES.includes(a.nivel) && NIVELES.includes(c.nivel)) falta.nivel = c.nivel;
         if (Object.keys(falta).length) {
-          try { await E.actualizarAlumno(uid, falta); Object.assign(a, falta); }
+          /* con tope: la confirmación de la asignación no espera a este segundo guardado */
+          try { await Promise.race([E.actualizarAlumno(uid, falta).then(() => Object.assign(a, falta)), new Promise(s => setTimeout(s, 3000))]); }
           catch (e) { console.warn(e); } /* la asignación ya quedó; idioma y nivel se pueden poner a mano */
         }
         /* §7.2 (auditoría integral): si el profe cerró la ventana o se fue a otra parte mientras se guardaba, la respuesta
@@ -243,26 +264,38 @@
         const seguia = dlg.open && location.hash === vista;
         if (dlg.open) dlg.close();
         avisar(T('esp6.ok', { t: tituloDe(k), nombre }), true);
+        if (abierto && abierto.uid === uid) abierto.alDia('');
         if (seguia && V.fichaDe !== uid) verFicha(uid, true); /* vuelve a la ficha del estudiante (AUD6-02 paso 7) */
         else repintarPrep(a, seguia ? '[data-fi-principal]' : null);
         return;
       }
-      if (!dlg.open) { avisar(nombre + ': ' + T(g !== undefined && ((g && g.tablero) || null) === (previo ? previo.tablero : null) ? 'esp6.err.conserva' : 'esp6.err.incierto'), false); return; }
+      const intacta = g !== undefined && ((g && g.tablero) || null) === (previo ? previo.tablero : null);
+      const queda = T(intacta ? 'esp6.err.conserva' : 'esp6.err.incierto');
+      if (!dlg.open) { avisar(nombre + ': ' + queda, false); if (abierto && abierto.uid === uid) abierto.alDia(queda); repintarPrep(a); return; }
       ocupado(false);
       verLista();
-      const intacta = g !== undefined && ((g && g.tablero) || null) === (previo ? previo.tablero : null);
-      estado.dataset.e = 'error'; estado.dataset.estado = 'mal';
-      estado.textContent = T(intacta ? 'esp6.err.conserva' : 'esp6.err.incierto');
+      estado.dataset.e = 'error'; estado.dataset.estado = 'mal'; estado.textContent = queda;
     }
-    dlg.addEventListener('cancel', ev => { if (asignando && !estado.dataset.e) ev.preventDefault(); });
+    function enCola() { estado.dataset.e = 'cola'; estado.dataset.estado = 'cola'; estado.textContent = T('esp6.lento'); }
     const antes = document.activeElement;
-    dlg.addEventListener('close', () => { soltarVentana(dlg); if (antes && document.contains(antes)) antes.focus(); }, { once: true });
+    const este = { uid, alDia: mal => { /* la ventana se volvió a abrir antes de llegar la respuesta */
+      actualP = asignadoDe(uid); actualT = actualP ? actualP.tablero : null;
+      verLista(); pintar(); ctxActual.hidden = !actualT; ctxActual.dataset.selActual = actualT || ''; ctxActual.textContent = actualT ? T('esp6.sel.actual', { t: tituloDe(actualT) }) : '';
+      estado.dataset.e = mal ? 'error' : ''; estado.dataset.estado = mal ? 'mal' : ''; estado.textContent = mal; } };
+    abierto = este;
+    dlg.addEventListener('close', () => {
+      if (abierto === este) abierto = null;
+      soltarVentana(dlg);
+      if (antes && document.contains(antes)) antes.focus();
+      if (pendiente(uid)) { avisar(nombre + ': ' + T('esp6.sinConf', { t: tituloDe(pendiente(uid)) }), false); repintarPrep(a); }
+    }, { once: true });
     pintar();
+    if (pendiente(uid)) enCola();
     document.body.append(dlg);
     dlg.showModal();
     (dlg.querySelector('[data-sel-sug] [data-sel-asignar]') || selN).focus();
   }
 
-  return { tarjetaPrep, abrirSelector, sinNota };
+  return { tarjetaPrep, abrirSelector, sinNota, lineaPendiente };
   };
 })();

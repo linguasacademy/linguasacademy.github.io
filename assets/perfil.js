@@ -912,6 +912,7 @@
   function cargando() {
     pintarVista = () => main.append(h('div.pr-wrap.pr-col.pr-cargando', { 'aria-busy': 'true' }, h('p.pr-muted', { text: t('cargando') })));
     main.textContent = ''; pintarVista();
+    W.LA_FB.tarda(main.querySelector('.pr-cargando'), 'pb pb--sec');
   }
   function vistaError(reintento) {
     poner(() => main.append(h('section.pr-wrap.pr-col.perfil', null,

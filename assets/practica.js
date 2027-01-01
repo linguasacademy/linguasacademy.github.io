@@ -40,6 +40,11 @@
     } catch (e) { return {}; }
   }
   var EST = leerEstado();
+  /* Auditoría del 1-ene (DEV-01): todas las pestañas guardan en la misma entrada. VISTO es la última copia que esta
+     pestaña leyó o escribió; al guardar se vuelve a leer lo que hay y solo se cambia lo que esta pestaña cambió, práctica
+     por práctica. El formato guardado es el mismo de siempre: nada que convertir, y nadie pierde su avance. */
+  var VISTO = JSON.stringify(EST);
+  var POR_PRACTICA = ['p', 'ses', 'borradores', 'entregas', 'parciales', 'duenos', 'aparte'];
   function completarEstado() {
   if (!EST.p || typeof EST.p !== 'object') EST.p = {};
   if (!EST.borradores || typeof EST.borradores !== 'object') EST.borradores = {};
@@ -87,15 +92,37 @@
      en el perfil entró otra cuenta, auth.js ya borró lo de la anterior y no puede volver desde la memoria de la página. */
   function releerEstado() {
     try { W.localStorage.getItem(CLAVE); } catch (e) { return; }   /* sin almacenamiento: vale lo que hay en memoria */
-    EST = leerEstado(); completarEstado(); reponerAparte();
+    EST = leerEstado(); VISTO = JSON.stringify(EST); completarEstado(); reponerAparte();
   }
   /* ¿El avance guardado de esta práctica lo dejó otra tarea (otro enlace) en este aparato? */
   function deOtraTarea(nombre) {
     var d = EST.duenos[nombre];
     return !!(d && TAREA && TAREA.t === nombre && d !== TAREA.codigo);
   }
+  /* lo guardado ahora mismo, con los cambios de esta pestaña encima */
+  function fundirEstado() {
+    var antes = JSON.parse(VISTO), hay = leerEstado();
+    function pasar(mio, viejo, destino, k) {
+      if (JSON.stringify(mio[k]) === JSON.stringify(viejo[k])) return;
+      if (mio[k] === undefined) delete destino[k]; else destino[k] = mio[k];
+    }
+    function claves(a, b) { return Object.keys(a).concat(Object.keys(b).filter(function (k) { return !(k in a); })); }
+    function grupo(x) { return x && typeof x === 'object' ? x : {}; }
+    claves(EST, antes).forEach(function (k) {
+      if (POR_PRACTICA.indexOf(k) < 0) return pasar(EST, antes, hay, k);
+      var mio = grupo(EST[k]), viejo = grupo(antes[k]);
+      hay[k] = grupo(hay[k]);
+      claves(mio, viejo).forEach(function (n) { pasar(mio, viejo, hay[k], n); });
+    });
+    return hay;
+  }
   function guardar() {
-    try { W.localStorage.setItem(CLAVE, JSON.stringify(EST)); } catch (e) { /* sin guardar: todo sigue igual */ }
+    try {
+      W.localStorage.getItem(CLAVE);
+      var junto = JSON.stringify(fundirEstado());
+      W.localStorage.setItem(CLAVE, junto);
+      VISTO = junto; EST = JSON.parse(junto); completarEstado();
+    } catch (e) { /* sin guardar: todo sigue igual en memoria y se intenta otra vez con el próximo cambio */ }
   }
 
   /* ---------------- textos de la interfaz ---------------- */
@@ -619,7 +646,7 @@
   var main, vivo, selApoyo;
   function params() {
     var u = new URLSearchParams(W.location.search);
-    return { t: u.get('t') || '', tema: u.get('tema') || '', nivel: (u.get('nivel') || '').toUpperCase() };
+    return { t: u.get('t') || '', tema: u.get('tema') || '', nivel: (u.get('nivel') || '').toUpperCase(), idioma: (u.get('idioma') || '').toLowerCase().slice(0, 2) };
   }
   /* AUD4-10: posición de cada lista (temáticas de un nivel, prácticas de una temática), para volver al mismo sitio */
   var POS = {};
@@ -635,6 +662,7 @@
     } else {
       if (p.tema) u.set('tema', p.tema);
       if (p.nivel) u.set('nivel', p.nivel);
+      if (lenguas().length > 1 && (p.tema || p.nivel)) u.set('idioma', aprende());   /* «Atrás» vuelve también a su lengua */
     }
     var q = u.toString();
     var url = W.location.pathname + (q ? '?' + q : '');
@@ -654,6 +682,7 @@
     p = p || params();
     VISTA = { p: p };
     if (p.t) return vistaPractica(p.t);
+    lenguaDeLaDireccion(p);
     if (!EST.apoyo) return vistaApoyo();
     var nivel = p.nivel || EST.nivel;
     var niveles = nivelesDisponibles();
@@ -663,6 +692,16 @@
     }
     if (p.tema && temaPorId(p.tema)) { vistaTema(p.tema, nivel); if (!P) volverPos({ tema: p.tema, nivel: nivel }); return; }
     vistaTemas(nivel); volverPos({ nivel: nivel });
+  }
+  /* Auditoría del 1-ene (DEV-02): la dirección manda sobre lo guardado. ?idioma=es|en|pt es la lengua que se aprende (?l= y
+     ?lang= son la de las explicaciones). Un enlace viejo que solo trae ?nivel=, con un nivel que la lengua guardada no
+     tiene, abre la primera lengua que sí lo tiene, en vez de preguntar otra vez el nivel. */
+  function lenguaDeLaDireccion(p) {
+    var hay = lenguas(), l = hay.indexOf(p.idioma) >= 0 ? p.idioma : null;
+    if (!l && p.nivel && NIVELES.indexOf(p.nivel) >= 0 && nivelesDisponibles().indexOf(p.nivel) < 0) {
+      l = hay.filter(function (x) { return disponibles().some(function (n) { return idiomaDe(n) === x && nivelDe(n) === p.nivel; }); })[0] || null;
+    }
+    if (l && l !== aprende()) { EST.meta = l; guardar(); }
   }
   function repintar() {
     if (W.LA_PERFIL && W.LA_PERFIL.activo()) return W.LA_PERFIL.repintar();
@@ -920,6 +959,7 @@
       return;
     }
     main.appendChild(h('div', { class: 'pr-wrap pr-col pr-cargando', 'aria-busy': 'true' }, h('div', { class: 'pr-esqueleto' })));
+    if (W.LA_FB) W.LA_FB.tarda(main.querySelector('.pr-cargando'), 'pb pb--sec');
     cargarDatos(nombre).then(function (datos) {
       if (!VISTA || VISTA.p.t !== nombre) return;
       P = nuevaPractica(nombre, datos, volverP);
@@ -959,7 +999,7 @@
     if (FASES_RETOMABLES.indexOf(P.fase) < 0) return;
     var campo = P.fase === 'ej' && !P.cerrado ? main.querySelector('.pr-campo') : null;
     if (TAREA && TAREA.t === P.nombre && !deOtraTarea(P.nombre)) EST.duenos[P.nombre] = TAREA.codigo;
-    EST.ses[P.nombre] = {
+    var nueva = {
       v: 1, f: Date.now(), forma: formaDe(P.datos),
       fase: P.fase, ej: P.ej, item: P.item, cerrado: !!P.cerrado,
       pant: P.fase === 'ej' && (esPantalla(P.datos.ejercicios[P.ej]) || P.datos.ejercicios[P.ej].tipo === 'empareja'),
@@ -973,9 +1013,30 @@
       fbCasi: P.fase === 'ej' && !P.cerrado ? P.fbCasi || null : null,
       pantalla: P.fase === 'ej' ? { emp: P.emp || null, sopa: P.sopa || null, cru: P.cru || null, cla: P.cla || null, vid: P.vid || null } : null
     };
+    /* DEV-01: salir o minimizar sin haber hecho nada nuevo no escribe; si otra pestaña avanzó en esta práctica, su avance manda */
+    var firma = firmaSesion(nueva);
+    if (P.guardada === firma) return;
+    P.guardada = firma; P.guardadaF = nueva.f;
+    EST.ses[P.nombre] = nueva;
     /* AUD-10 y auditoría del 22-dic (4.1): «la última práctica» es la última en la que se hizo algo, no la última abierta */
     if (conTrabajo(EST.ses[P.nombre])) EST.ult = { t: P.nombre, f: Date.now() };
     guardar();
+  }
+  function firmaSesion(s) { return JSON.stringify(Object.assign({}, s, { f: 0 })); }
+  /* Al volver a esta pestaña: se lee lo que guardaron las otras. Si en otra se avanzó más en esta misma práctica, se sigue
+     desde allí; si se estaba viendo una lista, se pone al día. Si nada cambió, no se toca la pantalla. */
+  function ponerseAlDia() {
+    if (D.visibilityState === 'hidden' || !main || (W.LA_PERFIL && W.LA_PERFIL.activo())) return;
+    var texto = P ? EST.borradores[P.nombre] || '' : '', antes = VISTO;
+    try { W.localStorage.getItem(CLAVE); EST = fundirEstado(); VISTO = JSON.stringify(leerEstado()); completarEstado(); } catch (e) { return; }
+    if (VISTO === antes) return;
+    if (!P) { if (VISTA && !VISTA.p.t) { recordarPos(); pintar(VISTA.p); } return; }
+    if (P.cola || P.fase === 'fin') return;
+    var s = sesionDe(P.nombre, P.datos), otroTexto = EST.borradores[P.nombre] || '', cambioTexto = otroTexto !== texto;
+    if (cambioTexto) P.reto = otroTexto;
+    if (P.fase === 'inicio') { if (!deOtraTarea(P.nombre)) pintarFase(); return; }
+    if (s && !deOtraTarea(P.nombre) && (+s.f || 0) > (P.guardadaF || 0) && conTrabajo(s) && firmaSesion(s) !== P.guardada) retomar(s);
+    else if (cambioTexto && P.fase === 'reto') pintarFase();
   }
   /* ¿Hay algo hecho? Ya pasó de la primera pregunta, gastó un intento, respondió algo o llegó al reto. */
   function conTrabajo(s) {
@@ -1033,7 +1094,9 @@
     pintarFase(); enfocarTitulo();
   }
   if (W.addEventListener) W.addEventListener('pagehide', function () { guardarSesion(); });
-  if (D.addEventListener) D.addEventListener('visibilitychange', function () { if (D.visibilityState === 'hidden') guardarSesion(); });
+  if (D.addEventListener) D.addEventListener('visibilitychange', function () { if (D.visibilityState === 'hidden') guardarSesion(); else ponerseAlDia(); });
+  if (W.addEventListener) W.addEventListener('focus', ponerseAlDia);
+  if (W.addEventListener) W.addEventListener('pageshow', function (ev) { if (ev.persisted) ponerseAlDia(); });
 
   /* Auditoría móvil (21-dic-2026): «que el teclado virtual no cubra las respuestas» ni los botones.
      Android (Chrome) achica la página con el teclado gracias a interactive-widget=resizes-content (estudiantes.html);
@@ -1493,6 +1556,7 @@
     var it = e.items[ctx.idx];
     ctx.it = it;
     sec.setAttribute('data-item', ctx.idx);
+    adelantarFotos(e.items[activos[P.item + 1]]);
     /* «mezcla» (dic. 2026): cada ítem trae su propio tipo, para que no salgan dos pantallas iguales seguidas */
     var tipo = ctx.tipo = e.tipo === 'mezcla' ? (it.tipo || 'elige') : e.tipo;
     sec.setAttribute('data-tipo-item', tipo);
@@ -1695,6 +1759,8 @@
     for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
     return d[m][n];
   }
+  /* en «vf» la respuesta (Sí / No) está en la lengua de las explicaciones, no en la que se aprende */
+  function lenguaRespuesta(tipo) { return tipo === 'vf' ? AP : idiomaDe(P.nombre); }
   /* tipo: ok | casi | mal | pista */
   function mostrarFb(ctx, tipo, info) {
     var fb = ctx.fb, it = ctx.it || {};
@@ -1714,7 +1780,7 @@
       if (info && info.diag) cuerpo.appendChild(h('p', { class: 'pr-fb__diag', text: info.diag }));
       if (pista || !(info && info.diag)) cuerpo.appendChild(h('p', { text: pista || t('casi.sin_pista') }));
     } else if (tipo === 'mal') {
-      cuerpo.appendChild(h('p', null, h('strong', { text: t('respuesta') }), ' ', h('span', { class: 'pr-fb__correcta', lang: idiomaDe(P.nombre), text: info && info.correcta || '' })));
+      cuerpo.appendChild(h('p', null, h('strong', { text: t('respuesta') }), ' ', h('span', { class: 'pr-fb__correcta', lang: lenguaRespuesta(ctx.tipo || (ctx.e && ctx.e.tipo)), text: info && info.correcta || '' })));
       if (info && info.diag) cuerpo.appendChild(h('p', { class: 'pr-fb__diag', text: info.diag }));
       if (txt(it.e)) cuerpo.appendChild(h('p', { text: txt(it.e) }));
     } else if (tipo === 'pista') {
@@ -1862,10 +1928,10 @@
     if (!conf.fijo) ordenOps = mezclar(ordenOps, semillaDe(P.nombre + ':op:' + P.ej + ':' + ctx.idx + ':' + (P.sem || 0)));
     ordenOps.forEach(function (i) {
       var o = it.o[i];
-      var b = h('button', { type: 'button', class: 'pr-op', lang: lengua, 'data-i': i });
+      var b = h('button', { type: 'button', class: 'pr-op', lang: conf.lang || (o && typeof o === 'object' && o[lengua] !== txt(o) ? AP : lengua), 'data-i': i });
       if (conf.boton) conf.boton(b, o, i); else b.textContent = txt(o);
       b.addEventListener('click', function () {
-        if (P.cerrado || b.disabled) return;
+        if (P.cerrado || b.disabled || esperaFoto(ctx.tarjeta)) return;
         var et = conf.etiqueta || function (j) { return txt(it.o[j]); }, correcta = et(it.k);
         if (i === it.k) {
           b.classList.add('es-ok');
@@ -1888,7 +1954,31 @@
   }
 
   /* --- tipos nuevos (dic. 2026): foto, vf y dialogo; usan el mismo motor que «elige» --- */
-  function imagen(src, alt) { return h('img', { src: src, alt: alt || '', draggable: 'false' }); }
+  /* Auditoría del 1-ene (DEV-05): sin la foto no se puede responder. Mientras llega, su sitio (que ya mide lo mismo) muestra
+     que está cargando y las opciones no gastan un intento. Si falla se pide otra vez; si tampoco llega (o pasan 10 s), en su
+     lugar queda escrita su descripción y se puede responder. */
+  function imagen(src, alt) {
+    var im = h('img', { alt: alt || '', draggable: 'false' });
+    var caja = h('span', { class: 'pr-foto es-espera', 'aria-busy': 'true' }, im), otra = false, tope;
+    function fin(ok) {
+      W.clearTimeout(tope);
+      caja.classList.remove('es-espera'); caja.removeAttribute('aria-busy');
+      var nota = caja.querySelector('.pr-foto__alt');
+      if (ok) { if (nota) nota.remove(); im.hidden = false; }
+      else if (!nota) { im.hidden = true; caja.appendChild(h('span', { class: 'pr-foto__alt', text: alt || '' })); }
+    }
+    im.addEventListener('load', function () { fin(true); });
+    im.addEventListener('error', function () {
+      fin(false);
+      if (!otra) { otra = true; W.setTimeout(function () { if (caja.isConnected) im.src = src + (src.indexOf('?') < 0 ? '?' : '&') + 'otra=1'; }, 1500); }
+    });
+    tope = W.setTimeout(function () { fin(false); }, 10000);
+    im.src = src;
+    return caja;
+  }
+  function esperaFoto(donde) { return !!donde.querySelector('.pr-foto.es-espera'); }
+  /* las fotos del ítem que sigue se piden mientras se responde este */
+  function adelantarFotos(it) { if (it && it.f) [].concat(it.f).forEach(function (u) { new W.Image().src = u; }); }
   /* foto: {p, f:[url…], alt?:[T…], k, e} → se elige la foto que va con la frase */
   function pintarFoto(ctx) {
     var it = ctx.it, alts = it.alt || [];
@@ -1906,7 +1996,7 @@
     var it = ctx.it, lengua = idiomaDe(P.nombre);
     ctx.it = Object.assign({}, it, { o: (VF[AP] || VF.es).slice() });
     pintarElige(ctx, {
-      clase: 'pr-ops--vf', sinHueco: true, fijo: true,
+      clase: 'pr-ops--vf', sinHueco: true, fijo: true, lang: AP,   /* Sí / No van en la lengua de las explicaciones */
       cabeza: [h('div', { class: 'pr-vf__foto' }, imagen(it.f, txt(it.alt))), h('p', { class: 'pr-frase', lang: lengua, text: it.p })]
     });
     ctx.it = it;
@@ -3277,12 +3367,12 @@
     var errores = h('ul', { class: 'pr-errores', role: 'list' });
     c.errores.slice(0, 8).forEach(function (x) {
       var e = P.datos.ejercicios[x.ej];
-      var item = textoItem(x.ej, x.item);
+      var item = textoItem(x.ej, x.item), lr = lenguaRespuesta(((e.items || [])[x.item] || {}).tipo || e.tipo);
       errores.appendChild(h('li', null,
         item ? h('p', { class: 'pr-errores__p', lang: e.tipo === 'ordena' ? AP : lengua, text: item }) : null,
         h('p', { class: 'pr-errores__fila' },
-          h('span', { class: 'pr-errores__mal' }, icono('x'), h('span', { class: 'visually-hidden', text: t('fin.escribiste') + ': ' }), h('span', { lang: lengua, text: x.r.resp || '—' })),
-          h('span', { class: 'pr-errores__bien' }, icono('check'), h('span', { class: 'visually-hidden', text: t('fin.correcto') + ': ' }), h('span', { lang: lengua, text: x.r.correcta || '' })))));
+          h('span', { class: 'pr-errores__mal' }, icono('x'), h('span', { class: 'visually-hidden', text: t('fin.escribiste') + ': ' }), h('span', { lang: lr, text: x.r.resp || '—' })),
+          h('span', { class: 'pr-errores__bien' }, icono('check'), h('span', { class: 'visually-hidden', text: t('fin.correcto') + ': ' }), h('span', { lang: lr, text: x.r.correcta || '' })))));
     });
     var r = P.datos.reto || {};
     var unidad = r.unidad === 'palabras' ? 'palabras' : 'frases';

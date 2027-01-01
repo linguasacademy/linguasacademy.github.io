@@ -787,6 +787,13 @@ html { scrollbar-gutter: stable; }
 .alr__est { overflow: hidden; }
 .alr .chip { max-width: 100%; white-space: normal; text-align: left; line-height: 1.25; }
 @media (max-width: 1199px) { main.panel .alr__acc .btn { min-width: 128px; justify-content: center; } }
+/* Auditoría del 1-ene-2027 (UX-04): en tablet cada estudiante ocupaba unos 155 px de alto (30 estudiantes, más de seis
+   pantallas). Los mismos datos en dos renglones: nombre y tablero; nivel y avance; estado y botón a la derecha. */
+@media (min-width: 760px) and (max-width: 1199px) {
+  .alr { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 150px) auto; grid-template-areas: "q t est acc" "n av est acc"; align-items: center; gap: 2px var(--e3); padding: var(--e2) var(--e1); }
+  .alr__nivel { padding-left: calc(36px + var(--e3)); }
+  .alr__acc { align-self: center; }
+}
 /* §7.3: textos del profe escritos antes de cambiar de tablero */
 .fx-revisar { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0 0; padding: 8px 10px; border-radius: 8px; background: #fff7e6; color: #92400e; font-size: 14px; line-height: 1.4; }
 .fx-revisar svg { flex: none; width: 16px; height: 16px; margin-top: 2px; }

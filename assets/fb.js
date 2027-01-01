@@ -103,5 +103,34 @@
     }
   };
 
-  window.LA_FB = { CFG, SDK, carga, conTiempo, leer, denegado, leer2, sala };
+  /* ---------- Una espera que tarda (auditoría del 1-ene-2027, UX-03) ----------
+     La pantalla de carga es la misma en todo el sitio; si a los 8 s sigue ahí, lo dice y ofrece volver a cargar.
+     el: la pantalla de carga; clase: la del botón en esa página. Si entretanto se quitó, se ocultó o mostró un error, nada. */
+  const TARDA = {
+    es: ['Está tardando más de lo normal.', 'Volver a cargar'],
+    en: ['This is taking longer than usual.', 'Reload'],
+    pt: ['Está demorando mais que o normal.', 'Recarregar']
+  };
+  function botonRecargar(clase, lengua) {
+    const b = document.createElement(clase ? 'button' : 'a');   /* los tableros no traen botones en su página de carga: un enlace */
+    if (clase) { b.type = 'button'; b.className = clase; } else b.href = '';
+    b.dataset.recargar = '';
+    b.textContent = (TARDA[(lengua || document.documentElement.lang || 'es').slice(0, 2)] || TARDA.es)[1];
+    b.addEventListener('click', ev => { ev.preventDefault(); location.reload(); });
+    return b;
+  }
+  function tarda(el, clase, lengua) {
+    if (!el) return;
+    const de = el.textContent;
+    setTimeout(() => {
+      if (!el.isConnected || !el.getClientRects().length || el.querySelector('[data-tarda]') || el.matches('.panel__estado--error') || (lengua && el.textContent !== de)) return;
+      const s = document.createElement('span');
+      s.dataset.tarda = '';
+      s.textContent = (TARDA[(lengua || document.documentElement.lang || 'es').slice(0, 2)] || TARDA.es)[0];
+      el.append(s, botonRecargar(clase, lengua));
+    }, 8000);
+  }
+  if (typeof document !== 'undefined') document.querySelectorAll('[data-esp-estado]').forEach(el => tarda(el, 'btn btn--secondary btn--sm'));
+
+  window.LA_FB = { CFG, SDK, carga, conTiempo, leer, denegado, leer2, sala, tarda, botonRecargar };
 })();

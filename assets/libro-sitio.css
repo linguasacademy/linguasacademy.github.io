@@ -404,6 +404,8 @@ body:not(.pr-libro) > main { min-height: calc(100svh - var(--barra) - 32px); }
   background: url('logo/logo-carga.svg?v=3') center / contain no-repeat;
   filter: drop-shadow(0 14px 6px rgba(16, 42, 67, .14));
 }
+/* la espera que tarda (fb.js) y el error de carga: texto y, debajo, el botón para volver a cargar */
+.panel__estado--error { align-content: center; gap: 14px; }
 .cargando .giro { display: none; }
 /* 22-dic (Arley): el colibrí de carga queda quieto; solo parpadea (el parpadeo va dentro de logo-carga.svg) */
 
