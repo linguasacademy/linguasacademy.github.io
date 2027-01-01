@@ -51,7 +51,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
 .portada .sec--gris + .sec--junta { padding-top: clamp(64px, 8vw, 112px); }
 .portada main h2.t2 { font-size: clamp(28px, 3.6vw, 48px) !important; line-height: 1.1 !important; letter-spacing: -.028em !important; font-weight: 800 !important; margin: 0; text-wrap: balance; }
 .portada .lead { margin: 18px 0 0; color: var(--p-gris); font-size: 18px; max-width: 34em; text-wrap: pretty; }
-.portada main .btn { min-height: 52px; padding: 0 26px; border-radius: 8px; font-size: 16px !important; font-weight: 700 !important; box-shadow: none; line-height: 1.25 !important; text-align: center; }
+.portada main .btn { white-space: normal; max-width: 100%; min-height: 52px; padding: 0 26px; border-radius: 8px; font-size: 16px !important; font-weight: 700 !important; box-shadow: none; line-height: 1.25 !important; text-align: center; }
 .portada main .btn--azul { background: var(--p-azul); border-color: var(--p-azul); color: #fff; }
 .portada main .btn--sol { background: var(--p-amarillo); border-color: var(--p-amarillo); color: var(--p-noche); }
 .portada main .btn--blanco { background: #fff; border-color: #fff; color: var(--p-azul); }
