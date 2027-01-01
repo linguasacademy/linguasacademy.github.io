@@ -23,7 +23,8 @@ Auditoría de acceso y clases en vivo (21-dic):
  14. (6.1) el profe pierde la conexión mientras el estudiante hace 25 acciones → al volver llegan las 25.
  15. (6.2) el estudiante se queda sin conexión mientras el profe hace 25 cambios → al volver se pone al día
      sin perder lo que él escribió entretanto.
-Clase en vivo (25-dic): 16 a 23, descritas en su sitio.
+Clase en vivo (25-dic): 16 a 24, descritas en su sitio.
+ 25. (1-ene-2027) los dos escriben a la vez en la misma casilla → queda lo de ambos, también con corte y recarga.
 Sale con 0 si todo pasa; 77 si falta Playwright.
 """
 from __future__ import annotations
@@ -166,6 +167,87 @@ def registro(base, sala, fin):
                     return acts
         time.sleep(0.25)
     return None
+
+
+def iguales(a, b, sel, cond, que):
+    """Espera a que la casilla diga lo mismo en las dos pantallas y cumpla la condición."""
+    va = vb = None
+    for _ in range(80):
+        va, vb = a.locator(sel).input_value(), b.locator(sel).input_value()
+        if va == vb and cond(va):
+            return va
+        time.sleep(0.1)
+    raise AssertionError((que, va, vb))
+
+
+def escribir_a_la_vez(profe, est, browser, base, sala, errores):
+    while not cuenta(profe).inner_text().startswith("1 "):
+        profe.locator("#ant").click()
+    profe.locator("#sig").click()
+    expect(cuenta(est)).to_have_text("2 / 3")
+    profe.locator("#reini").click()
+    if profe.locator("#lbReini").count() and profe.locator("#lbReini").is_visible():
+        profe.locator("#reini").click()
+    for pg in (profe, est):
+        expect(pg.locator("#ta")).to_have_value("")
+    time.sleep(0.6)
+    # a) parten del mismo texto; el profe escribe al principio y el estudiante al final, letra a letra y a la vez
+    est.locator("#ta").click()
+    est.keyboard.type("Ayer fui al mercado")
+    iguales(profe, est, "#ta", lambda v: v == "Ayer fui al mercado", "texto de partida")
+    profe.locator("#ta").click()
+    profe.keyboard.press("Control+Home")
+    for p, e in zip("Mira: otra vez. ", " y compré ñame. "):
+        profe.keyboard.type(p)
+        est.keyboard.type(e)
+    v = iguales(profe, est, "#ta", lambda v: len(v) == 51, "principio y final")
+    assert v == "Mira: otra vez. Ayer fui al mercado y compré ñame. ", v
+    # b) los dos al final, en el mismo punto: cada uno sigue su propia frase, sin mezclarse letra a letra
+    profe.keyboard.press("Control+End")
+    for p, e in zip("PROFE1234", "alumno567"):
+        profe.keyboard.type(p)
+        est.keyboard.type(e)
+    v = iguales(profe, est, "#ta", lambda v: len(v) == 69, "los dos al final")
+    assert "PROFE1234" in v and "alumno567" in v, v
+    # c) uno borra mientras el otro escribe
+    est.keyboard.press("Control+Home")
+    for e in "Oye, ":
+        est.keyboard.type(e)
+        profe.keyboard.press("Backspace")
+    v = iguales(profe, est, "#ta", lambda v: len(v) == 69, "uno borra y otro escribe")
+    assert v.startswith("Oye, Mira: otra vez."), v
+    # d) el estudiante se queda sin conexión, los dos siguen, y al volver se juntan
+    antes = v
+    est.evaluate("__fbRed(false)")
+    est.keyboard.press("Control+Home")
+    est.keyboard.type("[sin red] ")
+    profe.keyboard.press("Control+End")
+    profe.keyboard.type(" [profe sigue]")
+    time.sleep(0.5)
+    est.evaluate("__fbRed(true)")
+    v = iguales(profe, est, "#ta", lambda v: "sin red" in v and "profe sigue" in v, "corte del estudiante")
+    assert sorted(v) == sorted(antes + "[sin red] " + " [profe sigue]"), v
+    # e) recarga el estudiante y, después, el profe: queda lo mismo y se puede seguir escribiendo a la vez
+    time.sleep(0.8)
+    for pg in (est, profe):
+        pg.reload()
+        expect(pg.locator("#tablero-ok")).to_be_visible()
+        iguales(profe, est, "#ta", lambda x: x == v, "recarga")
+    expect(est.locator("#vivo")).to_have_text(re.compile("online|línea"))
+    time.sleep(0.6)
+    est.locator("#ta").click(); est.keyboard.press("Control+Home")
+    profe.locator("#ta").click(); profe.keyboard.press("Control+End")
+    for p, e in zip("12345", "abcde"):
+        profe.keyboard.type(p)
+        est.keyboard.type(e)
+    w = iguales(profe, est, "#ta", lambda x: len(x) == len(v) + 10, "tras recargar")
+    assert w == "abcde" + v + "12345", w
+    # quien entra después ve el texto junto
+    tarde = sv.contexto(browser, base).new_page()
+    tarde.on("pageerror", lambda e: anota_error(errores, "tarde25", e))
+    tarde.goto(f"{base}/{sv.TABLERO}.html?sala={sala}")
+    expect(tarde.locator("#ta")).to_have_value(w)
+    tarde.context.close()
 
 
 # Uso: python3 tests/e2e/sala_ensayo_navegador.py [chromium|firefox|webkit]   (por defecto, chromium)
@@ -543,6 +625,10 @@ def main():
             expect(est.locator("#vivo")).to_have_text(re.compile("Your teacher is online"))
             expect(est.locator("#vivoRed")).to_have_attribute("title", re.compile("Connected"))
 
+            # 25. (1-ene-2027) los dos escriben a la vez en la misma casilla: no se pierde ni una letra de ninguno
+            escribir_a_la_vez(profe, est, browser, base, sala, errores)
+            hechas.append("25 los dos escriben a la vez en la misma casilla y queda lo de ambos")
+
             assert tn.api(base, "rechazos") == [], tn.api(base, "rechazos")
 
             # 8. se cierra la sala: aviso claro para los participantes; la otra sala sigue
@@ -576,7 +662,7 @@ def main():
         proc.terminate()
         for h in hechas:
             print("[OK]", h)
-    print(f"OK: sala_ensayo_navegador [{NAV}] ({len(hechas)} de 24 pruebas: sección 8, auditoría de acceso 3.1 y 6 y auditoría de la clase en vivo del 25-dic)")
+    print(f"OK: sala_ensayo_navegador [{NAV}] ({len(hechas)} de 25 pruebas: sección 8, auditoría de acceso 3.1 y 6 y auditoría de la clase en vivo del 25-dic)")
 
 
 if __name__ == "__main__":
