@@ -361,8 +361,10 @@ def pestanas(b, base):
         sale.goto(base + otra)
         sale.wait_for_function("localStorage.getItem('la-cuenta') && window.LA")
         with page.expect_navigation():
-            sale.evaluate("() => { window.LA.salir(); }")
+            # «__fuera» también aquí: si al salir la página pasa a entrar.html, el SDK falso la volvía a meter en la cuenta
+            sale.evaluate("() => { sessionStorage.__fuera = 1; window.LA.salir(); }")
         if quien is PROFE:
+            page.wait_for_url("**/entrar.html*")      # sin sesión, el panel lleva a la entrada: se espera antes de ir a otra
             expect(page.locator("[data-alumno]")).to_have_count(0)
         page.goto(base + "/privacidad.html")          # al cerrarse, la práctica guardaba otra vez el avance
         page.wait_for_timeout(300)
