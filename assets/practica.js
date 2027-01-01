@@ -512,6 +512,8 @@
   }
   /* quita tildes y diéresis, pero no la virgulilla de la ñ */
   function sinTildes(s) {
+    /* en español la ñ es otra letra; en portugués la virgulilla de ã y õ es una tilde más (la ñ no existe) */
+    if (lenguaMeta() === 'pt') return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     return String(s).normalize('NFD').replace(/[̀-̂̄-ͯ]/g, '').normalize('NFC');
   }
   /* devuelve {ok, tilde:[palabras], correcta} */
@@ -552,7 +554,7 @@
     x = x.replace(/([\s(«"])(a\.\s?m|p\.\s?m|EE\.\s?UU|a\.\s?C|d\.\s?C)\./gi, function (m, a, b) { return a + b.replace(/\./g, '\u2024') + '.'; });
     x = x.replace(/([\s(«"][A-ZÁÉÍÓÚÑ])\.(?=\s?[A-ZÁÉÍÓÚÑ]\.)/g, '$1\u2024');          /* iniciales: J. K. Rowling */
     x = x.replace(/([\s(«"][A-ZÁÉÍÓÚÑ]\u2024\s?[A-ZÁÉÍÓÚÑ])\./g, '$1\u2024');
-    x = x.replace(/…(?=\s*[a-záéíóúñü,;:)])/g, '\u2025');                              /* «Quiero… un café» sigue */
+    x = x.replace(/…(?=\s*[a-zà-öø-ÿ,;:)])/g, '\u2025');                              /* «Quiero… un café» sigue */
     return x.split(/[.!?…]+/).map(function (f) { return f.replace(/\u2024/g, '.').replace(/\u2025/g, '…').replace(/\u2027/g, ',').trim(); })
       .filter(function (f) { return /[\p{L}\p{N}]/u.test(f); });
   }
@@ -566,6 +568,7 @@
     return m ? m[1].toUpperCase() : '';
   }
   function tematicaDe(nombre) { return (META[nombre] && META[nombre].tematica) || ''; }
+  function lenguaMeta() { return P && P.nombre ? idiomaDe(P.nombre) : 'es'; }   /* la lengua que se aprende en la práctica abierta */
   function idiomaDe(nombre) { var c = CAT[nombre]; return (c && c.idioma) || 'es'; }
   function tituloDe(nombre) { var c = CAT[nombre]; return (c && c.titulo) || nombre; }
   function temaPorId(id) { for (var i = 0; i < TEMAS.length; i++) if (TEMAS[i].id === id) return TEMAS[i]; return null; }
@@ -585,9 +588,14 @@
       return oa - ob || (a < b ? -1 : 1);
     });
   }
+  /* con tableros de varias lenguas, las temáticas y los niveles son solo de la que se aprende: la que se eligió
+     en «Estoy aprendiendo» o la de la última práctica abierta */
+  function lenguas() { var v = {}; disponibles().forEach(function (n) { v[idiomaDe(n)] = 1; }); return ['es', 'en', 'pt'].filter(function (l) { return v[l]; }); }
+  function aprende() { var v = lenguas(); return v.indexOf(EST.meta) >= 0 ? EST.meta : v[0] || 'es'; }
+  function deMiLengua() { var l = aprende(); return disponibles().filter(function (n) { return idiomaDe(n) === l; }); }
   function nivelesDisponibles() {
     var set = {};
-    disponibles().forEach(function (n) { set[nivelDe(n)] = 1; });
+    deMiLengua().forEach(function (n) { set[nivelDe(n)] = 1; });
     return NIVELES.filter(function (l) { return set[l]; });
   }
   function estadoDe(nombre) { var r = EST.p[nombre]; return r && (r.estado === 'hecho' || r.estado === 'repasar') ? r.estado : 'pendiente'; }
@@ -702,7 +710,7 @@
     var opciones = [
       { l: 'en', t: 'English', s: 'Explanations and hints in English' },
       { l: 'pt', t: 'Português', s: 'Explicações e dicas em português' },
-      { l: 'es', t: 'Español', s: 'Todo en español' }
+      { l: 'es', t: 'Español', s: disponibles().some(function (n) { return idiomaDe(n) !== 'es'; }) ? 'Explicaciones y pistas en español' : 'Todo en español' }
     ];
     main.appendChild(h('section', { class: 'pr-wrap pr-paso' },
       cabeza(null, t('inicio.titulo'), t('inicio.lead')),
@@ -743,7 +751,7 @@
   }
 
   function practicasDe(tema, nivel) {
-    return disponibles().filter(function (n) { return tematicaDe(n) === tema && nivelDe(n) === nivel; });
+    return deMiLengua().filter(function (n) { return tematicaDe(n) === tema && nivelDe(n) === nivel; });
   }
   function resumenEstados(lista) {
     var c = { hecho: 0, repasar: 0, pendiente: 0 };
@@ -762,7 +770,7 @@
      Con sesión de estudiante no se pinta: su perfil ya tiene «Mi progreso». Sin nada hecho, tampoco. */
   function avanceNivel(nivel, seguir) {
     if (W.LA_PERFIL && W.LA_PERFIL.pestanas && W.LA_PERFIL.pestanas()) return null;
-    var lista = disponibles().filter(function (n) { return nivelDe(n) === nivel; });
+    var lista = deMiLengua().filter(function (n) { return nivelDe(n) === nivel; });
     var c = resumenEstados(lista);
     if (!c.hecho && !c.repasar) return null;
     var fila = function (n) {
@@ -825,11 +833,18 @@
       dondeVa(ult) ? h('span', { class: 'pr-seguir__d', 'data-donde': '', text: dondeVa(ult) }) : null,
       h('span', { class: 'pr-seguir__b' }, h('span', { text: t('cont.ir') }), icono('arrow-right'))) : null;
     /* AUD-11: dos idiomas distintos, dichos claramente: el que aprende (contenido) y el de las explicaciones (apoyo) */
-    var meta = {}; disponibles().forEach(function (n) { meta[idiomaDe(n)] = 1; });
-    var aprende = Object.keys(meta).map(function (l) { return t('lengua.' + l); }).join(' · ');
+    var varias = lenguas(), mia = aprende();
+    var aprendo = varias.length < 2 ? t('lengua.' + mia) : h('span', { class: 'pr-seg', role: 'group', 'aria-label': t('pref.aprendo') }, varias.map(function (l) {
+      return h('button', { type: 'button', 'data-aprendo': l, 'aria-pressed': l === mia ? 'true' : 'false', text: t('lengua.' + l), onclick: function () {
+        if (l === aprende()) return;
+        EST.meta = l; guardar();
+        var ns = nivelesDisponibles(); ir({ nivel: ns.indexOf(nivel) >= 0 ? nivel : ns[0] });
+        var b = main.querySelector('[data-aprendo="' + l + '"]'); if (b) b.focus();
+      } });
+    }));
     var NOMBRE_AP = { es: 'Español', en: 'English', pt: 'Português' };
     var prefs = h('dl', { class: 'pr-prefs', 'data-prefs': '' },
-      h('div', null, h('dt', { text: t('pref.aprendo') }), h('dd', { text: aprende || t('lengua.es') })),
+      h('div', null, h('dt', { text: t('pref.aprendo') }), h('dd', null, aprendo)),
       /* AUD4-12: un solo mando para la lengua de apoyo, las banderas de la barra (aquí solo se dice cuál está puesta) */
       h('div', null, h('dt', { text: t('pref.expl') }), h('dd', null, h('span', { lang: AP, text: NOMBRE_AP[AP] || AP }))));
     main.appendChild(h('section', { class: 'pr-wrap pr-temario' },
@@ -893,6 +908,7 @@
 
   function vistaPractica(nombre) {
     vaciar();
+    if (CAT[nombre] && EST.meta !== idiomaDe(nombre) && (EST.meta || idiomaDe(nombre) !== 'es')) { EST.meta = idiomaDe(nombre); guardar(); }
     var volverP = { tema: tematicaDe(nombre), nivel: nivelDe(nombre) };
     /* AUD4-10: si la temática tiene una sola práctica, volver va a la lista de temáticas (no a una pantalla de una opción) */
     if (volverP.tema && practicasDe(volverP.tema, volverP.nivel).length < 2) volverP = { nivel: volverP.nivel };
@@ -975,7 +991,7 @@
   function ultimaEmpezada(nivel) {
     var mejor = null, f = 0;
     Object.keys(EST.ses || {}).forEach(function (n) {
-      if (INDICE.indexOf(n) < 0 || nivelDe(n) !== nivel || estadoDe(n) === 'hecho') return;
+      if (INDICE.indexOf(n) < 0 || nivelDe(n) !== nivel || idiomaDe(n) !== aprende() || estadoDe(n) === 'hecho') return;
       var s = sesionDe(n, null);
       if (conTrabajo(s) && (+s.f || 0) >= f) { mejor = n; f = +s.f || 0; }
     });
@@ -1346,14 +1362,14 @@
       var c = repasoCaras(r, lengua);
       var partes = c.frente.split(/(\s+)/), mejor = -1, largo = 0;
       partes.forEach(function (w, k) {
-        var limpio = w.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, '');
+        var limpio = w.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, '');
         if (/\(|\)/.test(w) || /=/.test(w)) return;
         if (limpio.length > largo && limpio.length >= 4) { largo = limpio.length; mejor = k; }
       });
       var frase = h('span', { lang: lengua });
       partes.forEach(function (w, k) {
         if (k !== mejor) { frase.appendChild(D.createTextNode(w)); return; }
-        var m = w.match(/^([^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*)(.*?)([^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*)$/);
+        var m = w.match(/^([^A-Za-zÀ-ÖØ-öø-ÿ]*)(.*?)([^A-Za-zÀ-ÖØ-öø-ÿ]*)$/);
         frase.appendChild(D.createTextNode(m[1]));
         var hueco = h('button', { type: 'button', class: 'pr-rp__hueco', 'aria-pressed': 'false', 'aria-label': t('repaso.ver_n', { n: i + 1 }), style: '--ch:' + m[2].length, onclick: function () {
           hueco.setAttribute('aria-pressed', 'true'); hueco.classList.add('es-ok');
@@ -1576,19 +1592,43 @@
     'conozco conoces conoce conocemos conocen', 'traigo traes trae traemos traen', 'oigo oyes oye oimos oyen'
   ].map(function (f) { return f.split(' '); });
   var FINALES = ['o', 'as', 'a', 'amos', 'an', 'es', 'e', 'emos', 'imos', 'en', 'e', 'aste', 'iste', 'o', 'aron', 'ieron', 'aba', 'abas', 'abamos', 'aban', 'ia', 'ias', 'iamos', 'ian', 'are', 'aras', 'ara', 'aremos', 'aran', 'ere', 'eras', 'era', 'eremos', 'eran', 'ire', 'iras', 'ira', 'iremos', 'iran', 'aria', 'arias', 'ariamos', 'arian', 'eria', 'erias', 'iria', 'irias'];
+  /* Lo mismo para el portugués de Brasil. El inglés no tiene listas: sus errores se explican solo por letras, orden y vocabulario. */
+  var GRAMATICA = {
+    es: { preps: PREPS, gen: DET_GEN, dets: DETS, sujetos: SUJETOS, verbos: VERBOS, finales: FINALES, genero: true },
+    pt: {
+      preps: ['a', 'ao', 'aos', 'de', 'do', 'da', 'dos', 'das', 'em', 'no', 'na', 'nos', 'nas', 'com', 'por', 'pelo', 'pela', 'para', 'pra', 'sem', 'ate', 'sobre', 'entre', 'contra'],
+      gen: [['o', 'a'], ['os', 'as'], ['um', 'uma'], ['do', 'da'], ['dos', 'das'], ['no', 'na'], ['nos', 'nas'], ['pelo', 'pela'], ['pelos', 'pelas'], ['meu', 'minha'], ['meus', 'minhas'], ['seu', 'sua'], ['seus', 'suas'], ['nosso', 'nossa'], ['nossos', 'nossas'], ['dele', 'dela'], ['este', 'esta'], ['esse', 'essa'], ['esses', 'essas'], ['aquele', 'aquela'], ['muito', 'muita'], ['muitos', 'muitas'], ['outro', 'outra'], ['dois', 'duas'], ['bom', 'boa'], ['mau', 'ma']],
+      dets: ['o', 'a', 'os', 'as', 'um', 'uma', 'do', 'da', 'dos', 'das', 'no', 'na', 'meu', 'minha', 'seu', 'sua', 'nosso', 'nossa', 'esse', 'essa', 'outro', 'outra', 'que', 'muito', 'mais', 'tao'],
+      sujetos: ['eu', 'tu', 'voce', 'voces', 'ele', 'ela', 'eles', 'elas', 'gente', 'nos', 'me', 'te', 'se', 'nao'],
+      verbos: [
+        'sou es e somos sao era eram fui foi fomos foram', 'estou esta estamos estao estava estavam estive esteve', 'vou vai vamos vao ia iam',
+        'tenho tem temos tinha tinham tive teve tiveram', 'quero quer queremos querem queria queriam quis', 'posso pode podemos podem podia podiam pude',
+        'faco faz fazemos fazem fazia faziam fiz fez fizemos fizeram', 'digo diz dizemos dizem disse dissemos disseram', 'venho vem vimos vinha vinham veio vieram',
+        'saio sai saimos saem saiu sairam', 'sei sabe sabemos sabem sabia soube', 'vejo ve vemos veem via viu viram', 'dou da damos dao dava deu deram',
+        'trago traz trazemos trazem trouxe', 'prefiro prefere preferimos preferem', 'peco pede pedimos pedem pediu', 'durmo dorme dormimos dormem dormiu'
+      ].map(function (f) { return f.split(' '); }),
+      finales: ['o', 'a', 'amos', 'am', 'e', 'emos', 'em', 'imos', 'ei', 'ou', 'aram', 'i', 'eu', 'eram', 'iu', 'iram', 'ava', 'avam', 'avamos', 'ia', 'iam', 'iamos', 'ar', 'er', 'ir'],
+      genero: true
+    },
+    en: { preps: ['at', 'in', 'on', 'to', 'for', 'from', 'of', 'with', 'by', 'about', 'into', 'over', 'under', 'between'], gen: [], dets: [], sujetos: [], verbos: ['am is are was were be', 'do does did', 'have has had', 'go goes went'].map(function (f) { return f.split(' '); }), finales: [], genero: false }
+  };
+  var PERSONAS = { pt: '(eu, você, a gente, eles…)', en: '(I, you, she, they…)' };
+  function gramatica() { return GRAMATICA[lenguaMeta()] || GRAMATICA.es; }
   function mismoVerbo(a, b) {
+    var VERBOS = gramatica().verbos, FINALES = gramatica().finales;
     for (var i = 0; i < VERBOS.length; i++) if (VERBOS[i].indexOf(a) >= 0 && VERBOS[i].indexOf(b) >= 0) return true;
     var n = 0; while (n < a.length && n < b.length && a[n] === b[n]) n++;
     return n >= 2 && FINALES.indexOf(a.slice(n)) >= 0 && FINALES.indexOf(b.slice(n)) >= 0;
   }
   function clasificar(a, b, antes) {
-    if (PREPS.indexOf(a) >= 0 && PREPS.indexOf(b) >= 0) return 'prep';
+    var G = gramatica(), DET_GEN = G.gen;
     for (var i = 0; i < DET_GEN.length; i++) { var g = DET_GEN[i]; if ((g[0] === a && g[1] === b) || (g[1] === a && g[0] === b)) return 'genero'; }
+    if (G.preps.indexOf(a) >= 0 && G.preps.indexOf(b) >= 0) return 'prep';   /* después del género: en portugués «do» y «da» son las dos cosas */
     if (a + 's' === b || b + 's' === a || a + 'es' === b || b + 'es' === a) return 'numero';
     var ga = /(o|a)(s?)$/.exec(a), gb = /(o|a)(s?)$/.exec(b);
-    var parGen = ga && gb && ga[2] === gb[2] && ga[1] !== gb[1] && a.slice(0, ga.index) === b.slice(0, gb.index);
-    var sujeto = antes && SUJETOS.indexOf(antes) >= 0;
-    if (parGen && antes && !sujeto && (DETS.indexOf(antes) >= 0 || antes.slice(-1) === gb[1] || antes.slice(-2) === gb[1] + 's')) return 'genero';
+    var parGen = G.genero && ga && gb && ga[2] === gb[2] && ga[1] !== gb[1] && a.slice(0, ga.index) === b.slice(0, gb.index);
+    var sujeto = antes && G.sujetos.indexOf(antes) >= 0;
+    if (parGen && antes && !sujeto && (G.dets.indexOf(antes) >= 0 || antes.slice(-1) === gb[1] || antes.slice(-2) === gb[1] + 's')) return 'genero';
     if (mismoVerbo(a, b)) return 'persona';
     if (parGen) return 'genero';
     return '';
@@ -1613,7 +1653,7 @@
       for (j = 0; j < pk.length; j++) if (pk[j] !== pr[j]) dif.push(j);
       if (dif.length !== 1) continue;
       var d = dif[0], tipo = clasificar(pr[d], pk[d], d ? pk[d - 1] : '');
-      if (tipo) return t('err.' + tipo).replace('{r}', String(resp).trim().split(/\s+/)[d] || pr[d]);
+      if (tipo) return t('err.' + tipo).replace('(yo, tú, usted, él…)', PERSONAS[lenguaMeta()] || '(yo, tú, usted, él…)').replace('{r}', String(resp).trim().split(/\s+/)[d] || pr[d]);
     }
     /* AUD5-18 (quinta auditoría): más tipos de error, sin revelar la respuesta. Orden de las palabras, palabra que
        falta o que sobra, respuesta incompleta, palabra mal escrita (1–2 letras) o palabra distinta (vocabulario). */
@@ -2131,7 +2171,7 @@
     var largo = Math.max.apply(null, pals.map(function (p) { return p.length; }));
     var total = pals.reduce(function (a, p) { return a + p.length; }, 0);
     var n = Math.min(Math.max(largo, Math.ceil(Math.sqrt(total * 1.9)), 8), 14);
-    var relleno = 'AAAAEEEEIIIOOOUUSSSRRRNNNLLLTTCCDDMMPPBGVHYFJZÑQ';
+    var relleno = 'AAAAEEEEIIIOOOUUSSSRRRNNNLLLTTCCDDMMPPBGVHYFJZQ' + (lenguaMeta() === 'pt' ? '' : 'Ñ');
     var orden = pals.map(function (_, i) { return i; }).sort(function (a, b) { return pals[b].length - pals[a].length; });
     for (var intento = 0; intento < 80; intento++) {
       if (intento && intento % 12 === 0 && n < 15) n++;

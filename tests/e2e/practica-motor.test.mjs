@@ -48,6 +48,22 @@ test('comparar: acepta cualquiera de las respuestas de k', () => {
   assert.equal(M.comparar('fuese', ['fuera', 'fuese']).correcta, 'fuese');
 });
 
+/* en portugués: abre la práctica pt- en el motor para que la lengua meta sea pt */
+const src = () => fs.readFileSync(path.join(REPO, 'assets/practica.js'), 'utf8');
+
+test('portugués: la tilde nasal que falta se acepta con aviso, y el español no cambia', () => {
+  const window = { localStorage: { getItem() { return null; }, setItem() {} }, navigator: { language: 'es-CO' } };
+  const document = { readyState: 'complete', getElementById: () => null, documentElement: {}, addEventListener() {} };
+  window.document = document;
+  const js = src().replace(/function lenguaMeta\(\) \{[^\n]*?\}/, "function lenguaMeta() { return 'pt'; }");
+  assert.notEqual(js, src());
+  vm.runInNewContext(js, { window, document, URLSearchParams, setTimeout, Promise });
+  const M = window.LinguasPractica;
+  const r = M.comparar('Eles sao da Bahia', ['Eles são da Bahia.']);
+  assert.deepEqual([r.ok, [...r.tilde]], [true, ['são']]);
+  assert.equal(M.comparar('Eles são do Bahia', ['Eles são da Bahia.']).ok, false);
+});
+
 test('contar: frases y palabras del reto', () => {
   const M = cargarMotor();
   assert.equal(M.contar('Este es mi papá. Se llama Pedro! Tiene años', 'frases'), 3);

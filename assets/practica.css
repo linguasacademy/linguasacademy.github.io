@@ -1012,7 +1012,7 @@ body.pr-v2 .pr-cru__pista .pr-cru__num { width: 22px; min-width: 22px; height: 2
 .pr-seguir__b svg { width: 18px; height: 18px; }
 .pr-seguir__d { flex-basis: 100%; order: 3; font-size: 14px; color: var(--muted, #5b6770); }   /* AUD3-01: «Ejercicio 1 de 4 · Pregunta 2 de 8» */
 .pr-prefs { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 18px; font-size: 15px; }
-.pr-prefs > div { display: flex; align-items: baseline; gap: 8px; }
+.pr-prefs > div { display: flex; align-items: center; gap: 8px; }
 .pr-prefs dt { color: var(--muted, #5b6770); }
 .pr-prefs dd { margin: 0; font-weight: 600; display: inline-flex; align-items: baseline; gap: 10px; }
 .pr-fila__desc b { font-weight: 600; }
