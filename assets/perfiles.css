@@ -68,7 +68,7 @@ html:has(body.pr-body:not(.pr-libro)) { scrollbar-gutter: stable; }
 .panel .fx2 .fx-c, .panel .te-vista .tk { padding: 22px 24px; }
 .perfil .pf__tablero { font-size: 18px; font-weight: 700; }
 .perfil .pf__hecha { font: 600 15px/1.3 var(--font-ui, Arial, sans-serif); }
-.perfil .pf-rep__op, .panel .rub2__op > span, .panel .rub2__paso { border: 1px solid var(--p-borde); border-radius: 14px; }
+.perfil .pf-rep__op, .panel .rub2__paso { border: 1px solid var(--p-borde); border-radius: 14px; }
 /* la corrección del profe, sin franja al lado: una línea la separa y el mensaje va sobre azul muy claro */
 .perfil .pf__tarea > .pf__com { grid-column: 1 / -1; }
 .perfil .pf__com--rub { margin-top: 12px; padding: 4px 0 0; border: 0; border-top: 1px solid var(--p-linea); }
