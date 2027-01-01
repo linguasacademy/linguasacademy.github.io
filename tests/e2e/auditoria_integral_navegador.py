@@ -15,6 +15,7 @@ Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -35,28 +36,46 @@ def portada(browser, base):
     texto = page.locator("body").inner_text()
     for viejo in ["Explorar clases", "Ver todas las clases", "Probar esta clase", "Elige tu clase"]:
         assert viejo not in texto, f"portada: queda «{viejo}»"
-    assert "Probar una clase gratis" in texto
-    # Portada del 25-dic: cada pestaña de «Un tablero por dentro» enseña su propia página
-    tabs = page.locator("[data-dentro] [role=tab]")
-    assert tabs.count() == 6, f"un tablero por dentro: {tabs.count()} pestañas"
-    for i in range(6):
-        tabs.nth(i).click()
-        expect(page.locator("[data-dentro] [role=tabpanel]:visible")).to_have_count(1)
-        expect(page.locator(f"#dp-{i + 1}")).to_be_visible()
-    expect(page.locator("#niveles .niv")).to_have_count(6)
-    page.evaluate("scrollTo(0, 0)")
-    top = page.evaluate("document.querySelector('.vista').getBoundingClientRect().top")
-    assert top < 800 - 120, f"la vista del tablero empieza en {top}px a 360×800"
-    alto = page.evaluate("document.querySelector('.puertas .btn--primary').getBoundingClientRect().height")
-    assert round(alto, 2) >= 48, f"botón principal de {alto}px"
-    faq = page.evaluate("document.body.textContent")
-    assert "desde el computador o el celular" not in faq
-    assert "un computador o una tablet" in faq
+    # Portada del estudiante, «la ruta por niveles» (Arley, 1-ene-2027)
+    assert "Empezar a practicar" in texto and "Gratis y sin cuenta." in texto
+    tabs = page.locator("#niveles [role=tab]")
+    assert tabs.count() == 6, f"la ruta: {tabs.count()} niveles"
+    for n in ("A1", "A2", "B1", "B2", "C1", "C2"):
+        page.locator(f"#rt-{n}").click()
+        expect(page.locator("#niveles [role=tabpanel]:visible")).to_have_count(1)
+        expect(page.locator(f"#rtp-{n} a.fila")).to_have_count(4)
+        expect(page.locator(f"#rtp-{n} h3")).to_contain_text(f"prácticas en {n}")
+    # El ejercicio: pista, porqué y acierto
+    r = page.locator("[data-resp]")
+    page.locator("[data-op='0']").click()
+    expect(r).to_contain_text("cómo la mandaste")
+    page.locator("[data-op='0']").click()
+    expect(r).to_contain_text("el medio")
+    page.locator("[data-op='1']").click()
+    expect(r.locator("a")).to_have_attribute("href", re.compile("b1-para-donde-va"))
+    # El avance: ejemplo hasta la primera práctica; después, el de esta persona
+    expect(page.locator("[data-mapa-nota]")).to_contain_text("Ejemplo")
+    page.evaluate("localStorage.setItem('la-practica', JSON.stringify({ p: { 'a1-en-el-cafe': { bien: 9, total: 10, estado: 'hecho', fecha: 1 } } }))")
+    page.reload()
+    expect(page.locator("[data-mapa-nota]")).to_contain_text("en este navegador")
+    expect(page.locator("[data-nivel=A1] span")).to_contain_text("1 de ")
+    expect(page.locator("[data-nivel=B1] span")).to_contain_text("0 de ")
+    alto = page.evaluate("document.querySelector('.hero .btn').getBoundingClientRect().height")
+    assert alto >= 48, f"botón principal de {alto}px"
     # 2.5 (Arley eligió mailto): el correo del pie abre el programa de correo y la dirección se ve para copiarla
     a = page.locator(".pie__correo a")
     assert (a.get_attribute("href") or "").startswith("mailto:"), a.get_attribute("href")
     assert "@" in a.inner_text()
     tn.sin_desborde(page, "portada 360")
+    page.goto(base + "/profesores.html")
+    for i in range(1, 7):
+        page.locator(f"#dt-{i}").click()
+        expect(page.locator("#dentro [role=tabpanel]:visible")).to_have_count(1)
+        expect(page.locator(f"#dp-{i}")).to_be_visible()
+    faq = page.evaluate("document.body.textContent")
+    assert "desde el computador o el celular" not in faq
+    assert "un computador o una tablet" in faq
+    tn.sin_desborde(page, "profesores 360")
     ctx.close()
 
 

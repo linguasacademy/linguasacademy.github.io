@@ -18,7 +18,7 @@
     ejercicios: [
       {
         tipo: "crucigrama",
-        consigna: t("Completa el crucigrama con las palabras de la clase.", "Complete the crossword with the words from the class.", "Complete as palavras cruzadas com as palavras da aula."),
+        consigna: t("Completa el crucigrama con las palabras del tema.", "Complete the crossword with words on this topic.", "Complete as palavras cruzadas com palavras do tema."),
         items: [
           { k: "sobre", c: "Papel doblado donde metes una carta." },
           { k: "etiqueta", c: "Papel pequeño que dice qué hay en un frasco." },

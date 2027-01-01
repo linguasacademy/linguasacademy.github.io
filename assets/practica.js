@@ -101,16 +101,17 @@
   /* ---------------- textos de la interfaz ---------------- */
   var TX = {
     es: {
-      'inicio.titulo': 'Lo que viste en clase, ahora a tu ritmo.',
+      'inicio.titulo': 'Español de situaciones reales, a tu ritmo.',
       'inicio.lead': 'Ejercicios cortos para fijar cada tablero: con pistas, explicaciones y un texto tuyo al final.',
       'apoyo.pregunta': '¿En qué idioma te explicamos?',
       'apoyo.aria': 'Idioma de las explicaciones',
       'nivel.titulo': '¿En qué nivel estás?',
-      'nivel.lead': 'Si no lo sabes, pregúntale a tu profe. Lo puedes cambiar cuando quieras.',
+      'nivel.lead': 'Si no lo sabes, abre una práctica de A1; si te resulta fácil, sube. Lo puedes cambiar cuando quieras.',
       'nivel': 'Nivel',
       'nivel.A1': 'Estoy empezando', 'nivel.A2': 'Me defiendo en el día a día', 'nivel.B1': 'Cuento, explico y opino',
       'nivel.B2': 'Argumento y matizo', 'nivel.C1': 'Juego con el registro', 'nivel.C2': 'Casi como en mi lengua',
       'temas.titulo': '¿Qué repasamos hoy?',
+      'av.titulo': 'Tu progreso en {n}', 'av.cuenta': '{a} de {b} prácticas hechas', 'av.sigue': 'Lo que sigue', 'av.repasar': 'Para repasar', 'av.primera': '{a} de {b} a la primera', 'av.todo': 'Terminaste las prácticas de {n}.', 'av.donde': 'Se guarda solo en este navegador.',
       'cont.titulo': 'Continuar donde lo dejaste',
       'cont.ir': 'Continuar',
       'cont.donde': 'Ejercicio {a} de {b} · Pregunta {c} de {d}', 'cont.dondeEj': 'Ejercicio {a} de {b}',
@@ -170,8 +171,8 @@
       'fin.escribiste': 'Escribiste', 'fin.correcto': 'Correcto',
       'fin.reto': 'Tu texto',
       'fin.reto.corto': 'Quedó corto: {a} de {min}.',
-      'fin.enviar': 'Enviar a mi profe', 'fin.repetir': 'Repetir lo que fallé', 'fin.volver': '{t}',
-      'fin.copiado': 'Copiado. Pégalo en el chat con tu profe.',
+      'fin.enviar': 'Copiar el resumen', 'fin.repetir': 'Repetir lo que fallé', 'fin.volver': '{t}',
+      'fin.copiado': 'Copiado. Guárdalo, o pégalo en el chat con tu profe.',
       'fin.compartido': 'Listo.',
       'fin.no_copia': 'No se pudo copiar. Selecciona el texto y cópialo.',
       'ent.entregar': 'Entregar a mi profe', 'ent.otra_vez': 'Volver a entregar', 'ent.entregando': 'Entregando…',
@@ -183,20 +184,21 @@
       'ent.fallo': 'No se pudo entregar. Revisa tu conexión e inténtalo otra vez, o copia el resumen y envíaselo a tu profe.',
       'ent.cerrada': 'Esta tarea ya no recibe entregas. Copia el resumen y envíaselo a tu profe.',
       'ent.copiar': 'Copiar el resumen',
-      'fin.sin_codigo': 'Este enlace no tiene código de entrega: copia el resumen y pégalo en el chat con tu profe. Para entregarla en línea, ábrela desde el enlace de la tarea en el tablero de tu clase.',
+      'fin.sin_codigo': '¿Tienes profe? Copia el resumen y pégalo en su chat. Para entregarla en línea, abre la práctica desde el enlace de la tarea que te envió.',
       'mas.otra': 'Siguiente práctica'
     },
     en: {
-      'inicio.titulo': 'What you saw in class, now at your own pace.',
+      'inicio.titulo': 'Real-life Spanish, at your own pace.',
       'inicio.lead': 'Short exercises to lock in each lesson, with hints, explanations and a text of your own at the end.',
       'apoyo.pregunta': 'Which language should we explain things in?',
       'apoyo.aria': 'Language of the explanations',
       'nivel.titulo': 'What is your level?',
-      'nivel.lead': 'Not sure? Ask your teacher. You can change it any time.',
+      'nivel.lead': 'Not sure? Open an A1 practice; if it feels easy, move up. You can change it any time.',
       'nivel': 'Level',
       'nivel.A1': "I'm just starting", 'nivel.A2': 'I can handle everyday things', 'nivel.B1': 'I can tell stories and give opinions',
       'nivel.B2': 'I can argue and nuance', 'nivel.C1': 'I play with register and tone', 'nivel.C2': 'Almost like my own language',
       'temas.titulo': 'What shall we review today?',
+      'av.titulo': 'Your progress in {n}', 'av.cuenta': '{a} of {b} practices done', 'av.sigue': 'Up next', 'av.repasar': 'To review', 'av.primera': '{a} of {b} first time', 'av.todo': 'You have finished the {n} practices.', 'av.donde': 'Saved only in this browser.',
       'cont.titulo': 'Pick up where you left off',
       'cont.ir': 'Continue',
       'cont.donde': 'Exercise {a} of {b} · Question {c} of {d}', 'cont.dondeEj': 'Exercise {a} of {b}',
@@ -256,8 +258,8 @@
       'fin.escribiste': 'You wrote', 'fin.correcto': 'Correct',
       'fin.reto': 'Your text',
       'fin.reto.corto': 'A bit short: {a} of {min}.',
-      'fin.enviar': 'Send to my teacher', 'fin.repetir': 'Redo what I missed', 'fin.volver': '{t}',
-      'fin.copiado': 'Copied. Paste it in your chat with your teacher.',
+      'fin.enviar': 'Copy the summary', 'fin.repetir': 'Redo what I missed', 'fin.volver': '{t}',
+      'fin.copiado': 'Copied. Keep it, or paste it in your chat with your teacher.',
       'fin.compartido': 'Done.',
       'fin.no_copia': "Couldn't copy. Select the text and copy it.",
       'ent.entregar': 'Hand in to my teacher', 'ent.otra_vez': 'Hand in again', 'ent.entregando': 'Handing in…',
@@ -269,20 +271,21 @@
       'ent.fallo': "Couldn't hand it in. Check your connection and try again, or copy the summary and send it to your teacher.",
       'ent.cerrada': 'This homework no longer takes submissions. Copy the summary and send it to your teacher.',
       'ent.copiar': 'Copy the summary',
-      'fin.sin_codigo': 'This link has no hand-in code: copy the summary and paste it in your chat with your teacher. To hand it in online, open it from the homework link in your class board.',
+      'fin.sin_codigo': 'Do you have a teacher? Copy the summary and paste it in your chat. To hand it in online, open the practice from the homework link they sent you.',
       'mas.otra': 'Next practice'
     },
     pt: {
-      'inicio.titulo': 'O que você viu na aula, agora no seu ritmo.',
+      'inicio.titulo': 'Espanhol de situações reais, no seu ritmo.',
       'inicio.lead': 'Exercícios curtos para fixar cada aula, com dicas, explicações e um texto seu no final.',
       'apoyo.pregunta': 'Em que idioma explicamos?',
       'apoyo.aria': 'Idioma das explicações',
       'nivel.titulo': 'Qual é o seu nível?',
-      'nivel.lead': 'Se não souber, pergunte ao seu professor. Dá para mudar quando quiser.',
+      'nivel.lead': 'Se não souber, abra uma prática de A1; se for fácil, suba. Dá para mudar quando quiser.',
       'nivel': 'Nível',
       'nivel.A1': 'Estou começando', 'nivel.A2': 'Me viro no dia a dia', 'nivel.B1': 'Conto, explico e opino',
       'nivel.B2': 'Argumento e matizo', 'nivel.C1': 'Brinco com o registro', 'nivel.C2': 'Quase como na minha língua',
       'temas.titulo': 'O que vamos revisar hoje?',
+      'av.titulo': 'Seu progresso em {n}', 'av.cuenta': '{a} de {b} práticas feitas', 'av.sigue': 'O próximo passo', 'av.repasar': 'Para revisar', 'av.primera': '{a} de {b} de primeira', 'av.todo': 'Você terminou as práticas de {n}.', 'av.donde': 'Fica salvo só neste navegador.',
       'cont.titulo': 'Continuar de onde parou',
       'cont.ir': 'Continuar',
       'cont.donde': 'Exercício {a} de {b} · Pergunta {c} de {d}', 'cont.dondeEj': 'Exercício {a} de {b}',
@@ -342,8 +345,8 @@
       'fin.escribiste': 'Você escreveu', 'fin.correcto': 'Correto',
       'fin.reto': 'Seu texto',
       'fin.reto.corto': 'Ficou curto: {a} de {min}.',
-      'fin.enviar': 'Enviar para meu professor', 'fin.repetir': 'Refazer o que errei', 'fin.volver': '{t}',
-      'fin.copiado': 'Copiado. Cole no chat com seu professor.',
+      'fin.enviar': 'Copiar o resumo', 'fin.repetir': 'Refazer o que errei', 'fin.volver': '{t}',
+      'fin.copiado': 'Copiado. Guarde, ou cole no chat com seu professor.',
       'fin.compartido': 'Pronto.',
       'fin.no_copia': 'Não foi possível copiar. Selecione o texto e copie.',
       'ent.entregar': 'Entregar ao meu professor', 'ent.otra_vez': 'Entregar de novo', 'ent.entregando': 'Entregando…',
@@ -355,7 +358,7 @@
       'ent.fallo': 'Não foi possível entregar. Confira sua conexão e tente de novo, ou copie o resumo e envie ao seu professor.',
       'ent.cerrada': 'Esta tarefa não recebe mais entregas. Copie o resumo e envie ao seu professor.',
       'ent.copiar': 'Copiar o resumo',
-      'fin.sin_codigo': 'Este link não tem código de entrega: copie o resumo e cole no chat com seu professor. Para entregar on-line, abra pelo link da tarefa no quadro da sua aula.',
+      'fin.sin_codigo': 'Tem professor? Copie o resumo e cole no chat. Para entregar on-line, abra a prática pelo link da tarefa que recebeu.',
       'mas.otra': 'Próxima prática'
     }
   };
@@ -748,6 +751,39 @@
     return h('p', { class: 'pr-cuentas' }, partes);
   }
 
+  /* El avance de quien practica sin cuenta: sale de lo que este navegador ya guarda (EST.p), sin base de datos.
+     Con sesión de estudiante no se pinta: su perfil ya tiene «Mi progreso». Sin nada hecho, tampoco. */
+  function avanceNivel(nivel, seguir) {
+    if (W.LA_PERFIL && W.LA_PERFIL.pestanas && W.LA_PERFIL.pestanas()) return null;
+    var lista = disponibles().filter(function (n) { return nivelDe(n) === nivel; });
+    var c = resumenEstados(lista);
+    if (!c.hecho && !c.repasar) return null;
+    var fila = function (n) {
+      var reg = EST.p[n] || {};
+      return h('li', null, h('a', { class: 'pr-avance__fila', href: '?t=' + encodeURIComponent(n), 'data-avance': n,
+        onclick: function (ev) { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); ir({ t: n }); } },
+        h('span', { class: 'pr-avance__t' },
+          h('b', { lang: idiomaDe(n), text: tituloDe(n) }),
+          h('span', { text: notaDe(CAT[n]).replace(/ \([GSP]\d+\)/g, '').split('. ')[0].replace(/\.$/, '') })),
+        reg.total ? h('span', { class: 'pr-avance__n', text: t('av.primera', { a: reg.bien, b: reg.total }) }) : null,
+        icono('arrow-right')));
+    };
+    var bloque = function (titulo, ns) { return ns.length ? [h('h3', { text: titulo }), h('ul', { role: 'list' }, ns.map(fila))] : []; };
+    /* primero lo que salió peor; la que ya está en «Continuar» no se repite */
+    var repasar = lista.filter(function (n) { return estadoDe(n) === 'repasar' && n !== seguir; }).sort(function (a, b) {
+      var x = EST.p[a], y = EST.p[b]; return x.bien / (x.total || 1) - y.bien / (y.total || 1);
+    }).slice(0, 3);
+    var nueva = lista.filter(function (n) { return estadoDe(n) === 'pendiente' && n !== seguir; }).slice(0, 1);
+    return h('section', { class: 'pr-avance', 'data-avance-nivel': nivel, 'aria-labelledby': 'pr-avance-t' },
+      h('div', { class: 'pr-avance__cab' },
+        h('h2', { id: 'pr-avance-t', text: t('av.titulo', { n: nivel }) }),
+        h('span', { text: t('av.cuenta', { a: c.hecho, b: lista.length }) })),
+      h('div', { class: 'pr-avance__barra', 'aria-hidden': 'true' }, h('i', { style: 'width:' + (100 * c.hecho / lista.length) + '%' })),
+      c.hecho === lista.length ? h('p', { class: 'pr-avance__todo', text: t('av.todo', { n: nivel }) }) : null,
+      bloque(t('av.repasar'), repasar), bloque(t('av.sigue'), nueva),
+      h('p', { class: 'pr-avance__donde', text: t('av.donde') }));
+  }
+
   function vistaTemas(nivel) {
     vaciar();
     EST.nivel = nivel; guardar();
@@ -795,6 +831,7 @@
       h('div', { class: 'pr-barra' },
         cabeza(null, t('temas.titulo')),
         selectorNivel(nivel, function (l) { ir({ nivel: l }); })),
+      avanceNivel(nivel, ult),
       prefs,
       grupos.length ? grid : h('p', { class: 'pr-vacio', text: t('temas.vacio') })));
   }

@@ -19,7 +19,7 @@
     ejercicios: [
       {
         tipo: "sopa",
-        consigna: t("Busca las palabras de la clase.", "Find the words from the class.", "Encontre as palavras da aula."),
+        consigna: t("Busca las palabras del tema.", "Find the words on this topic.", "Encontre as palavras do tema."),
         items: [
           { k: "colmena", g: t("Ahí viven las abejas.", "Bees live there.", "Ali vivem as abelhas.") },
           { k: "panal", g: t("Está lleno de miel.", "It is full of honey.", "Está cheio de mel.") },

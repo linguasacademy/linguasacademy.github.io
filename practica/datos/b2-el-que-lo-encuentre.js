@@ -18,7 +18,7 @@
     ejercicios: [
       {
         tipo: "sopa",
-        consigna: t("Busca las palabras del tablero.", "Find the words from the lesson.", "Encontre as palavras da lição."),
+        consigna: t("Busca las palabras del tema.", "Find the words on this topic.", "Encontre as palavras do tema."),
         items: [
           { k: "mancha", g: t("parte de otro color en el pelo", "the patch, the marking", "a mancha") },
           { k: "collar", g: t("lo que lleva la mascota en el cuello", "the collar", "a coleira") },

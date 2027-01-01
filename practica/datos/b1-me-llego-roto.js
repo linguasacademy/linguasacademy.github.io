@@ -18,7 +18,7 @@
     ejercicios: [
       {
         tipo: "sopa",
-        consigna: t("Busca las palabras del tablero.", "Find the words from the lesson.", "Encontre as palavras da lição."),
+        consigna: t("Busca las palabras del tema.", "Find the words on this topic.", "Encontre as palavras do tema."),
         items: [
           { k: "reembolso", g: t("cuando te devuelven la plata", "the refund", "o reembolso") },
           { k: "comprobante", g: t("muestra que pagaste", "the receipt", "o comprovante") },

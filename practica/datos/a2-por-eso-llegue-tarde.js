@@ -31,7 +31,7 @@
     ejercicios: [
       {
         tipo: "sopa",
-        consigna: t("Busca las palabras del tablero.", "Find the words from the board.", "Encontre as palavras do quadro."),
+        consigna: t("Busca las palabras del tema.", "Find the words on this topic.", "Encontre as palavras do tema."),
         items: [
           { k: "paradero", g: t("aquí esperas el bus", "the bus stop", "o ponto de ônibus") },
           { k: "ascensor", g: t("sube y baja en un edificio", "the lift, the elevator", "o elevador") },

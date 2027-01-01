@@ -18,7 +18,7 @@
     ejercicios: [
       {
         tipo: "sopa",
-        consigna: t("Busca las palabras del tablero.", "Find the words from the lesson.", "Encontre as palavras da lição."),
+        consigna: t("Busca las palabras del tema.", "Find the words on this topic.", "Encontre as palavras do tema."),
         items: [
           { k: "muelle", g: t("ahí llegan los barcos", "the pier", "o píer") },
           { k: "lancha", g: t("un barco pequeño con motor", "the motorboat", "a lancha") },

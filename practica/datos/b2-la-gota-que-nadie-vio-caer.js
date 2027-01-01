@@ -18,7 +18,7 @@
     ejercicios: [
       {
         tipo: "sopa",
-        consigna: t("Busca las palabras del tablero.", "Find the words from the lesson.", "Encontre as palavras da lição."),
+        consigna: t("Busca las palabras del tema.", "Find the words on this topic.", "Encontre as palavras do tema."),
         items: [
           { k: "embudo", g: t("sirve para echar un líquido en una botella", "the funnel", "o funil") },
           { k: "gotear", g: t("caer gota a gota", "to drip", "gotejar") },
