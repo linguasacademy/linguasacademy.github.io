@@ -242,13 +242,26 @@
     return profes.map(p => {
       const s = sus[p.uid];
       if (s && s.sub && s.desde > desde) return { uid: p.uid, nombre: p.nombre, que: 'suscrito', cuando: s.desde, plan: s.plan };
-      if (s && s.plan === 'prueba' && s.hasta <= ahora && s.hasta > desde) return { uid: p.uid, nombre: p.nombre, que: 'termino', cuando: s.hasta };
+      if (s && !s.sub && s.hasta <= ahora && s.hasta > desde) return { uid: p.uid, nombre: p.nombre, que: s.plan === 'prueba' ? 'termino' : 'vencio', cuando: s.hasta };
       if (p.creado > desde && p.estado !== 'rechazado') return { uid: p.uid, nombre: p.nombre, que: p.estado === 'pendiente' ? 'pide' : 'nuevo', cuando: p.creado };
       return null;
     }).filter(Boolean).sort((a, b) => b.cuando - a.cuando);
   }
   /* administración: hasta cuándo tiene acceso cada profe, y dejarlo sin vencimiento */
   async function suscripciones() { const F = await app(); return (await leer2(F.db.ref('suscripciones'))) || {}; }
+  /* administración: el profe pagó por fuera (a mano). Suma un mes o un año desde hoy, o desde que termina lo que ya tiene,
+     así quien paga antes no pierde días. Con suscripción de PayPal («sub») no se usa: esas fechas las lleva el servicio. */
+  function hastaPagado(s, plan, ahora = Date.now()) {
+    const d = new Date(Math.max(ahora, (s && s.hasta) || 0)), dia = d.getDate();
+    d.setDate(1); d.setMonth(d.getMonth() + (plan === 'anual' ? 12 : 1));
+    d.setDate(Math.min(dia, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+    return d.getTime();
+  }
+  async function anotarPago(uid, plan) {
+    const F = await app(), ref = F.db.ref('suscripciones/' + uid), hasta = hastaPagado(await leer2(ref), plan);
+    await ref.set({ plan, estado: 'manual', hasta, actualizado: F.TS });
+    return { plan, estado: 'manual', hasta };
+  }
   async function sinVencimiento(uid) { const F = await app(); await F.db.ref('suscripciones/' + uid).remove(); }
 
   /* Mensajes de error de Firebase en palabras de la página */
@@ -271,5 +284,5 @@
     return 'Algo falló. Inténtalo otra vez en un momento.';
   }
 
-  window.LA = { app, usuario, estado, entrar, conGoogle, crearFicha, confirmarIdentidad, eliminarAcceso, guardarMiFicha, miFicha, solicitar, salir, limpiarPersonales: () => { try { limpiarPersonales(localStorage, PERSONALES_LOCAL); limpiarPersonales(sessionStorage, PERSONALES_SESION); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } }, restablecer, solicitudes, decidir, suscripciones, novedades, sinVencimiento, motivo };
+  window.LA = { app, usuario, estado, entrar, conGoogle, crearFicha, confirmarIdentidad, eliminarAcceso, guardarMiFicha, miFicha, solicitar, salir, limpiarPersonales: () => { try { limpiarPersonales(localStorage, PERSONALES_LOCAL); limpiarPersonales(sessionStorage, PERSONALES_SESION); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } }, restablecer, solicitudes, decidir, suscripciones, novedades, hastaPagado, anotarPago, sinVencimiento, motivo };
 })();

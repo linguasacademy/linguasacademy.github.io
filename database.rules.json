@@ -54,16 +54,16 @@
       ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
-        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true && (!data.exists() || data.child('plan').val() === 'prueba')",
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true && !data.child('sub').exists()",
         ".validate": "newData.hasChildren(['plan', 'estado', 'hasta', 'actualizado'])",
         "plan": {
-          ".validate": "newData.val() === 'prueba'"
+          ".validate": "newData.val() === 'prueba' || newData.val() === 'mensual' || newData.val() === 'anual'"
         },
         "estado": {
-          ".validate": "newData.val() === 'prueba'"
+          ".validate": "(newData.val() === 'prueba' && newData.parent().child('plan').val() === 'prueba') || (newData.val() === 'manual' && newData.parent().child('plan').val() !== 'prueba')"
         },
         "hasta": {
-          ".validate": "newData.isNumber() && newData.val() > now && newData.val() <= now + 1296600000"
+          ".validate": "newData.isNumber() && newData.val() > now && (newData.val() <= now + 1296600000 || (newData.parent().child('plan').val() !== 'prueba' && newData.val() <= now + 69120000000))"
         },
         "actualizado": {
           ".validate": "newData.val() === now"

@@ -118,6 +118,40 @@ def novedades(b, base):
     sn.cerrar(ctx, page); sn.ok("novedades: terminó, se suscribió y nuevo; al volver a entrar ya no salen")
 
 
+def pagos(b, base):
+    """Cobro a mano (Arley no tiene PayPal Business, 1-ene-2027): la administración anota que pagó un mes o un año."""
+    for ancho in (1366, 390):
+        sembrar(base, {"ana": ficha("Ana Gómez", "aprobado"), "beto": ficha("Beto Ruiz", "aprobado")}, {"ana": prueba(3)})
+        ctx, page = sn.abrir(b, base, JEFE, "/admin.html", ancho=ancho, cfg=None)
+        ana, beto = (page.locator("[data-lista] li").filter(has_text=n) for n in ("Ana Gómez", "Beto Ruiz"))
+        expect(beto).to_contain_text("Acceso sin vencimiento"); expect(beto.get_by_role("button", name="Pagó un mes")).to_have_count(0)
+        antes = tn.api(base, "arbol")["suscripciones"]["ana"]["hasta"]
+        ana.get_by_role("button", name="Pagó un mes").click()
+        expect(ana.locator(".confirma")).to_contain_text("¿Pagó un mes? Tendrá acceso hasta el"); tn.sin_desborde(page, f"confirmar pago {ancho}"); sn.foto(page, f"pago-confirmar-{ancho}")
+        ana.get_by_role("button", name="No", exact=True).click()
+        assert tn.api(base, "arbol")["suscripciones"]["ana"]["plan"] == "prueba"
+        for boton, plan, lo, hi in (("Pagó un mes", "mensual", 28, 31), ("Pagó un año", "anual", 365, 366)):
+            ana.get_by_role("button", name=boton).click(); ana.get_by_role("button", name="Sí, anotar el pago").click()
+            expect(ana).to_contain_text(f"Pagó el plan {plan}; tiene acceso hasta el")
+            s = tn.api(base, "arbol")["suscripciones"]["ana"]
+            assert s["plan"] == plan and s["estado"] == "manual" and lo * DIA - 2 * 3600000 <= s["hasta"] - antes <= hi * DIA + 2 * 3600000, (s, antes)
+            antes = s["hasta"]
+        tn.sin_desborde(page, f"pago {ancho}"); sn.foto(page, f"pago-anotado-{ancho}")
+        sn.cerrar(ctx, page)
+    for dias, aviso, tarjeta in ((20, None, "Plan mensual"), (3, "Tu plan termina el", "Plan mensual"), (-1, "Tu plan terminó el", "Tu suscripción terminó el")):
+        sembrar(base, {"ana": ficha("Ana Gómez", "aprobado")}, {"ana": {**prueba(dias), "plan": "mensual", "estado": "manual"}})
+        ctx, page = sn.abrir(b, base, sn.ANA, "/suscripcion.html", ancho=390, cfg=None)
+        expect(page.locator("[data-plan] .plan__sin")).to_contain_text(tarjeta); expect(page.locator(".sus-op")).to_have_count(0)
+        expect(page.locator("[data-plan]")).not_to_contain_text("sus.")
+        page.goto(base + "/panel.html"); page.wait_for_timeout(800)
+        if aviso:
+            expect(page.locator(".prueba-aviso")).to_contain_text(aviso)
+        else:
+            expect(page.locator(".prueba-aviso")).to_have_count(0)
+        sn.cerrar(ctx, page)
+    sn.ok("pagos: un mes o un año a mano, con la fecha antes de guardar")
+
+
 def planes(b, base):
     for dias, boton in ((9, "btn--secondary"), (-1, "btn--primary")):
         sembrar(base, {"ana": ficha("Ana Gómez", "aprobado")}, {"ana": prueba(dias)})
@@ -126,7 +160,7 @@ def planes(b, base):
             plan = page.locator("[data-plan]")
             expect(plan).to_contain_text("10 USD al mes")
             expect(plan.get_by_role("button", name="Suscribirme con PayPal")).to_have_class("btn " + boton)
-            (expect(plan).to_contain_text if dias > 0 else expect(plan).not_to_contain_text)("El primer cobro se hace cuando termine tu prueba")
+            (expect(plan).to_contain_text if dias > 0 else expect(plan).not_to_contain_text)("El primer cobro se hace ese día")
             tn.sin_desborde(page, f"planes {dias} {ancho}"); sn.foto(page, f"planes-{'durante' if dias > 0 else 'fin'}-{ancho}")
             sn.cerrar(ctx, page)
     sn.ok("planes: durante y después de la prueba")
@@ -135,7 +169,7 @@ def planes(b, base):
 def main():
     if "--capturas" in sys.argv:
         sn.CAPTURAS = Path(sys.argv[sys.argv.index("--capturas") + 1]); sn.CAPTURAS.mkdir(parents=True, exist_ok=True)
-    todas = (aprobar, profe, novedades, planes)
+    todas = (aprobar, profe, novedades, pagos, planes)
     solo = [a for a in sys.argv[1:] if a in {f.__name__ for f in todas}]
     proc, base = tn.servidor()
     try:

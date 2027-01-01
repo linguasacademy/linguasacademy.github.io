@@ -189,10 +189,13 @@ test('regla: la administración abre la prueba de 15 días, una vez, y nunca má
   assert.equal(puede(reg(), JEFE, datos()), true);
   assert.equal(puede(reg(), ANA, datos()), false, 'el profe no se la da');
   assert.equal(puede(reg({ hasta: ya + DIA15 * 2 }), JEFE, datos()), false, 'ni un mes');
-  assert.equal(puede(reg({ plan: 'anual' }), JEFE, datos()), false, 'los planes pagados solo los escribe el servicio');
+  assert.equal(puede(reg({ plan: 'anual' }), JEFE, datos()), false, 'un plan pagado a mano va marcado como «manual»');
+  const mano = reg({ plan: 'anual', estado: 'manual', hasta: ya + 380 * 86400000 });
+  assert.equal(puede(mano, JEFE, datos()), true, 'anotar un pago'); assert.equal(puede(mano, ANA, datos()), false, 'el profe no anota su pago');
+  assert.equal(puede(reg({ estado: 'manual' }), JEFE, datos()), false); assert.equal(puede({ ...mano, hasta: ya + 900 * 86400000 }, JEFE, datos()), false);
   const conPrueba = { ...datos(), suscripciones: { ana: reg({ actualizado: ya }) } }, pagada = { ...datos(), suscripciones: { ana: { sub: 'I-1', plan: 'mensual', estado: 'activa', hasta: ya + 1 } } };
   assert.equal(puede(null, JEFE, conPrueba), true, 'dejar sin vencimiento'); assert.equal(puede(null, ANA, conPrueba), false, 'el profe no se quita el límite');
-  assert.equal(puede(null, JEFE, pagada), false, 'una suscripción pagada no se borra desde la página');
+  assert.equal(puede(mano, JEFE, pagada), false, 'ni se cambia'); assert.equal(puede(null, JEFE, pagada), false, 'una suscripción pagada no se borra desde la página');
   const t = a => { const r = reglas.canRead('suscripciones', a, conPrueba); return !!(r.allowed ?? r); };
   assert.equal(t(JEFE), true); assert.equal(t(ANA), false);
 });

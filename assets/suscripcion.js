@@ -109,20 +109,21 @@
             el('div.sus-conf__b', null, boton(t('cancelarSi'), cancelar, 'btn.btn--secondary.btn--sm', 'cancelar'), boton(t('cancelarNo'), () => { preguntando = false; pintar('.sus-enlace'); }, 'btn.btn--secondary.btn--sm')))
           : boton(t('cancelar'), () => { preguntando = true; aviso = null; pintar('#sus-conf-t'); }, 'link.sus-enlace')];
     }
-    const vale = sus && sus.hasta > Date.now(), prueba = sus && sus.plan === 'prueba';
+    const vale = sus && sus.hasta > Date.now(), prueba = sus && sus.plan === 'prueba', aMano = sus && sus.estado === 'manual';
     const cabeza = !sus ? [] : prueba
       ? (vale ? [titulo(t('pru.t')), el('p', null, t('pru.d', { dia: dia(sus.hasta) })), catalogo()] : [titulo(t('pru.finT', { dia: dia(sus.hasta) })), el('p', null, t('pru.finD'))])
+      : aMano && vale ? [titulo(t('tuPlan.' + sus.plan)), el('p', null, t('pru.d', { dia: dia(sus.hasta) })), catalogo()]
       : sus.estado === 'suspendida' && vale
       ? [titulo(t('fallo')), el('p', null, t('falloD', { dia: dia(sus.hasta) })), el('a.link.plan__otro', { href: 'https://www.paypal.com/myaccount/autopay/', rel: 'noopener', target: '_blank' }, t('falloPaypal'))]
       : vale ? [titulo(t('cancelada')), el('p', null, t('canceladaD', { dia: dia(sus.hasta) })), catalogo()]
-        : [titulo(t('vencida', { dia: dia(sus.hasta) })), el('p', null, t('vencidaD'))];
+        : [titulo(t('vencida', { dia: dia(sus.hasta) })), el('p', null, t(cobro ? 'vencidaD' : 'pru.finD'))];
     if (!cobro) return [...cabeza, !vale && /^mailto:/.test(cfg.contacto || '') && el('a.btn.btn--primary', { href: cfg.contacto }, t('pru.escribe'))];
-    const [grupo, nota] = elegir(t(prueba ? 'pru.seguir' : sus ? 'volver' : 'elige'));
+    const [grupo, nota] = elegir(t(prueba || (aMano && vale) ? 'pru.seguir' : sus ? 'volver' : 'elige'));
     return [...cabeza, grupo,
       perfil && perfil.estado !== 'sin-solicitud'
-        ? boton(t('conPaypal'), suscribir, vale && (prueba || sus.estado === 'cancelada') ? 'btn.btn--secondary' : 'btn.btn--primary', 'suscribir')
+        ? boton(t('conPaypal'), suscribir, vale && (prueba || aMano || sus.estado === 'cancelada') ? 'btn.btn--secondary' : 'btn.btn--primary', 'suscribir')
         : el('a.btn.btn--primary', { href: irACrear(), 'data-crear': true }, I.t('sus.solicitar')),
-      prueba && vale && el('p.plan__nota', null, t('pru.cobro')), nota, el('p.plan__nota', null, t(perfil && perfil.estado !== 'sin-solicitud' ? 'seguro' : 'primeroCuenta')),
+      (prueba || aMano) && vale && el('p.plan__nota', null, t('pru.cobro')), nota, el('p.plan__nota', null, t(perfil && perfil.estado !== 'sin-solicitud' ? 'seguro' : 'primeroCuenta')),
       !sus && el('a.link.plan__otro', { href: enlace('a1-en-el-cafe.html?probar=1') }, I.t('sus.muestra'))];
   }
   function pintar(foco) {
@@ -138,7 +139,7 @@
   if (!cobro) {
     window.LA.estado().then(r => {
       perfil = r.perfil; sus = perfil && !perfil.admin && perfil.estado === 'aprobado' ? perfil.sus : null;
-      if (!sus || sus.plan !== 'prueba') return;
+      if (!sus) return;
       lista = true; confirmando = false; aviso = null; pintar();
       document.addEventListener('la:idioma', () => pintar());
     }).catch(e => console.warn(e));

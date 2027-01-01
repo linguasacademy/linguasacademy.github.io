@@ -139,8 +139,8 @@ async function crear(env, uid, { plan }) {
   if (estado === 'rechazado') throw new Falla(403, 'rechazado');
   const s = guardada ? await sincronizar(env, guardada.sub, uid) || guardada : null;
   if (s && s.estado === 'activa') throw new Falla(409, 'ya-activa');
-  /* si paga durante la prueba gratis, el primer cobro empieza cuando la prueba termina */
-  const cubierto = s ? s.pagadoHasta || (s.plan === 'prueba' ? s.hasta : 0) : 0;
+  /* si paga durante la prueba gratis, o con un pago a mano vigente, el primer cobro empieza cuando eso termina */
+  const cubierto = s ? s.pagadoHasta || (s.sub ? 0 : s.hasta) : 0;
   /* la suspendida (cobro fallido) se cierra antes, para que nunca haya dos cobrando */
   if (s && s.estado === 'suspendida') await cancelarEnPaypal(env, s.sub);
   const volver = lista(env.ORIGENES)[0] + '/suscripcion.html?pago=';

@@ -20,17 +20,21 @@
 .filtro button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line-2); background: transparent; font: 500 15px/1 var(--f-text); color: var(--ink-2); cursor: pointer; }
 .filtro button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .sol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-2); }
-.sol li { display: grid; grid-template-columns: 3fr 2fr auto; gap: 24px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--line-2); }
+.sol li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 24px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--line-2); }
 .sol h2 { font-size: 24px; }
+.sol .msg:empty { display: none; }
 .sol .quien { display: grid; gap: 4px; }
 .sol .quien p { color: var(--ink-2); }
-.sol .msg { color: var(--ink-2); font-size: var(--t-small); white-space: pre-line; }
+.sol .msg { grid-column: 1 / -1; order: 1; color: var(--ink-2); font-size: var(--t-small); white-space: pre-line; }
 .sol .acciones { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 @media (max-width: 1023px) { .sol li { grid-template-columns: 1fr; gap: 12px; } .sol .acciones { justify-content: flex-start; } }
 [hidden] { display: none !important; }
 .novedades { margin-top: 32px; padding: 20px 24px; border-radius: 12px; background: #EEF5FB; }
 .novedades h2 { font-size: 20px; margin-bottom: 8px; }
 .novedades ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sol .confirma { flex-basis: 100%; margin: 0; color: var(--ink); text-align: right; }
+@media (max-width: 1023px) { .sol .confirma { text-align: left; } }
+.sol .confirma:focus { outline: none; }
 .sol .acceso { color: var(--ink); font-weight: 600; }
 .proteger { margin-top: 72px; display: grid; gap: 16px; max-width: 640px; }
 .proteger h2 { font-size: 32px; }
@@ -122,6 +126,7 @@
     const x = sus[s.uid], vale = x && x.hasta > Date.now();
     if (!x) return s.estado === 'aprobado' ? 'Acceso sin vencimiento' : '';
     if (x.plan === 'prueba') return vale ? 'Prueba gratis hasta el ' + fecha(x.hasta) : 'Su prueba terminó el ' + fecha(x.hasta) + ' y no se ha suscrito';
+    if (x.estado === 'manual') return 'Pagó el plan ' + PLAN[x.plan] + (vale ? '; tiene acceso hasta el ' : '; su acceso terminó el ') + fecha(x.hasta);
     if (!vale) return 'Su suscripción terminó el ' + fecha(x.hasta);
     return { activa: 'Con suscripción, plan ' + PLAN[x.plan] + '; próximo cobro el ' + fecha(x.pagadoHasta), suspendida: 'No se pudo hacer el cobro; tiene acceso hasta el ' + fecha(x.hasta), cancelada: 'Canceló su suscripción; tiene acceso hasta el ' + fecha(x.hasta) }[x.estado] || '';
   }
@@ -131,7 +136,7 @@
     caja.hidden = !l.length;
     caja.querySelector('ul').replaceChildren(...l.map(n => {
       const li = document.createElement('li'), quien = n.nombre || 'Un profe';
-      li.textContent = { suscrito: quien + ' se suscribió: plan ' + PLAN[n.plan] + '.', termino: 'La prueba de ' + quien + ' terminó el ' + fecha(n.cuando) + ' y no se suscribió.',
+      li.textContent = { suscrito: quien + ' se suscribió: plan ' + PLAN[n.plan] + '.', termino: 'La prueba de ' + quien + ' terminó el ' + fecha(n.cuando) + ' y no se suscribió.', vencio: 'Lo que pagó ' + quien + ' terminó el ' + fecha(n.cuando) + '.',
         nuevo: quien + ' creó su cuenta el ' + fecha(n.cuando) + '.', pide: quien + ' pidió acceso el ' + fecha(n.cuando) + '.' }[n.que];
       return li;
     }));
@@ -223,14 +228,20 @@
       if (s.estado !== 'rechazado') boton('Rechazar', 'rechazado', false);
       if (s.estado !== 'pendiente') boton('Volver a pendiente', 'pendiente', false);
       const x = sus[s.uid];
-      if (s.estado === 'aprobado' && x && x.plan === 'prueba') {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn--sm btn--secondary'; b.textContent = 'Dar acceso sin vencimiento';
-        b.addEventListener('click', async () => {
+      if (s.estado === 'aprobado' && x && !x.sub) {
+        const hacer = async (b, guardar) => {
           b.disabled = true;
-          try { await LA.sinVencimiento(s.uid); delete sus[s.uid]; pintar(); }
+          try { const n = await guardar(); if (n) sus[s.uid] = n; else delete sus[s.uid]; pintar(); }
           catch (err) { console.warn(err); b.disabled = false; $('[data-aviso]').textContent = LA.motivo(err); }
+        };
+        const suelto = (txt, clase, alPulsar) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn--sm ' + clase; b.textContent = txt; b.addEventListener('click', () => alPulsar(b)); return b; };
+        /* pago por fuera: antes de guardar dice hasta cuándo quedará el acceso */
+        const pago = (txt, plan) => suelto(txt, 'btn--secondary', () => {
+          const p = document.createElement('p'); p.className = 'confirma'; p.tabIndex = -1;
+          p.textContent = '¿' + txt + '? Tendrá acceso hasta el ' + fecha(LA.hastaPagado(x, plan)) + '.';
+          acc.replaceChildren(p, suelto('Sí, anotar el pago', 'btn--primary', b => hacer(b, () => LA.anotarPago(s.uid, plan))), suelto('No', 'btn--secondary', pintar)); p.focus();
         });
-        acc.prepend(b);
+        acc.prepend(pago('Pagó un mes', 'mensual'), pago('Pagó un año', 'anual'), suelto('Dar acceso sin vencimiento', 'btn--secondary', b => hacer(b, () => LA.sinVencimiento(s.uid))));
       }
       ul.appendChild(li);
     }

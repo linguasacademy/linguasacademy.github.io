@@ -42,11 +42,11 @@
     let p = null; try { p = JSON.parse(localStorage.getItem('la-perfil') || 'null'); } catch (e) { /* dato ilegible: sin aviso */ }
     const s = p && !p.admin && p.estado === 'aprobado' && p.sus, I = window.LAi18n, viejo = document.querySelector('.prueba-aviso');
     const donde = document.querySelector('main .wrap') || document.querySelector('main');
-    if (!s || s.plan !== 'prueba' || !I || !donde || pagina === 'admin') { if (viejo) viejo.remove(); return; }
-    const falta = s.hasta - Date.now(), el = viejo || document.createElement('p'), a = document.createElement('a');
+    if (!s || s.sub || (s.plan !== 'prueba' && s.hasta - Date.now() > 5 * 86400000) || !I || !donde || pagina === 'admin') { if (viejo) viejo.remove(); return; }
+    const falta = s.hasta - Date.now(), dia = new Intl.DateTimeFormat({ es: 'es-CO', en: 'en-US', pt: 'pt-BR' }[I.lang], { day: 'numeric', month: 'long' }).format(s.hasta), el = viejo || document.createElement('p'), a = document.createElement('a');
     el.className = 'prueba-aviso' + (pagina === 'panel' ? ' prueba-aviso--franja' : '');
     a.href = I.enlace('suscripcion.html'); a.textContent = I.t('prueba.ver');
-    el.replaceChildren(falta <= 0 ? I.t('prueba.fin') : falta < 86400000 ? I.t('prueba.queda1') : I.t('prueba.quedan').replace('{n}', Math.min(15, Math.ceil(falta / 86400000))), ' ', a);
+    el.replaceChildren(s.plan !== 'prueba' ? I.t(falta <= 0 ? 'prueba.planFin' : 'prueba.planPronto').replace('{dia}', dia) : falta <= 0 ? I.t('prueba.fin') : falta < 86400000 ? I.t('prueba.queda1') : I.t('prueba.quedan').replace('{n}', Math.min(15, Math.ceil(falta / 86400000))), ' ', a);
     if (!viejo) donde.prepend(el);
   };
   /* administración: número junto a «Solicitudes» con lo que pasó desde su última visita a admin.html (profes nuevos, pruebas
