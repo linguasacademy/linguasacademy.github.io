@@ -72,12 +72,12 @@ test('M2: Asset & reference integrity in index.html and assets/site.css (srcset,
   }
 
   // Check CSS url(...) in index.html and assets/site.css
-  for (const [label, css] of [['index.html', indexHtml], ['assets/site.css', siteCss]]) {
+  for (const [label, css] of [['index.html', indexHtml], ['assets/site.css', siteCss], ['assets/portada.css', fs.readFileSync(path.join(REPO, 'assets', 'portada.css'), 'utf8')]]) {
     for (const m of css.matchAll(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi)) {
       const urlVal = m[2];
       assert.ok(!urlVal.startsWith('http://'), `Insecure http:// CSS url() in ${label}: ${urlVal}`);
       if (!urlVal.startsWith('data:') && !urlVal.startsWith('https://')) {
-        const baseDir = label === 'assets/site.css' ? path.join(REPO, 'assets') : REPO;
+        const baseDir = label.startsWith('assets/') ? path.join(REPO, 'assets') : REPO;
         assert.equal(fs.existsSync(path.join(baseDir, urlVal.split(/[?#]/)[0])), true, `Missing CSS url() target in ${label}: ${urlVal}`);
       }
     }
@@ -88,53 +88,51 @@ test('M2: Asset & reference integrity in index.html and assets/site.css (srcset,
   assert.equal(/\.idiomas\s*\{/.test(siteCss), false, 'assets/site.css must NOT define .idiomas layout rules');
 });
 
-test('M2: UI sections in index.html (portada 25-dic-2026: dos pantallas reales, un tablero por dentro, 4 pasos, niveles del catálogo, preguntas agrupadas)', () => {
-  const { html } = extractInlineScript('index.html');
-  const env = createBrowserEnv({ url: 'https://linguasacademy.github.io/index.html', html });
-  const doc = env.document;
-
-  // Script order invariant: assets/fb.js before assets/auth.js
+/* Arley, 1-ene-2027: la portada le habla al estudiante («la ruta por niveles») y los profes tienen su página. */
+const abrir = f => { const { html } = extractInlineScript(f); return { html, doc: createBrowserEnv({ url: 'https://linguasacademy.github.io/' + f, html }).document }; };
+const comunes = ({ html, doc }, f) => {
   const fbIdx = html.indexOf('assets/fb.js');
-  const authIdx = html.indexOf('assets/auth.js');
-  assert.ok(fbIdx > -1 && authIdx > fbIdx, 'assets/fb.js must appear before assets/auth.js');
-
-  // Hero: the teacher's and the student's real screens, no tilted collage, no letter-by-letter typing
-  const mainChildren = Array.from(doc.querySelector('main').children);
-  assert.ok(mainChildren[0].classList.contains('hero'), 'First main section should be .hero');
-  assert.equal(doc.querySelectorAll('.hero .vista img').length, 2, 'Hero shows the two real screens');
-  assert.equal(doc.querySelectorAll('.hero .pz, [data-collage], [data-escribir], [data-mapa]').length, 0, 'No collage, typing or pinned scroll map');
-  // «Probar una clase gratis» opens the sample board directly
-  assert.match(doc.querySelector('.hero a.btn--primary').getAttribute('href'), /^a1-en-el-cafe\.html\?probar=1$/);
-
-  // Sections right after the hero: inside a board, how it works, levels, FAQ
-  const ids = mainChildren.map(s => s.id).filter(Boolean);
-  assert.deepEqual(ids, ['dentro', 'como', 'niveles', 'preguntas']);
-  const momentos = doc.querySelectorAll('#como .momento');
-  assert.equal(momentos.length, 4, 'Expected 4 steps in #como');
-  momentos.forEach((m, i) => assert.equal(m.querySelector('.momento__num').textContent.trim(), '0' + (i + 1)));
-  // Inside a board: every tab controls its own panel, and only the first one starts open
-  const tabs = [...doc.querySelectorAll('#dentro [role="tab"]')];
-  assert.equal(tabs.length, 6);
-  tabs.forEach((b, i) => {
+  assert.ok(fbIdx > -1 && html.indexOf('assets/auth.js') > fbIdx, 'assets/fb.js must appear before assets/auth.js');
+  assert.ok(doc.querySelector('main').children[0].classList.contains('hero'), f + ': the first section is the hero');
+  // No screenshots (Arley): the pieces are drawn on the page
+  for (const i of doc.querySelectorAll('main img')) assert.doesNotMatch(i.getAttribute('src'), /portada\/(pag|paso|sala|cel)-/, f + ': no screenshots');
+  const fotos = [...doc.querySelectorAll('main img')].map(i => i.getAttribute('src').split('?')[0]);
+  assert.equal(new Set(fotos).size, fotos.length, f + ': each photo appears once');
+  for (const b of doc.querySelectorAll('[role="tab"]')) {
     const panel = doc.getElementById(b.getAttribute('aria-controls'));
     assert.ok(panel, 'Tab without panel: ' + b.id);
     assert.equal(panel.getAttribute('aria-labelledby'), b.id);
-    assert.equal(b.getAttribute('aria-selected'), String(i === 0));
-    assert.equal(panel.hasAttribute('hidden'), i !== 0);
-  });
-  // The levels and their numbers come from the catalog
-  assert.ok(doc.querySelector('#niveles [data-niveles]'));
+    assert.equal(panel.hasAttribute('hidden'), b.getAttribute('aria-selected') !== 'true');
+  }
+};
 
-  // No photo is used twice on the home page
-  const fotos = [...doc.querySelectorAll('main img')].map(i => i.getAttribute('src').split('?')[0]);
-  assert.equal(new Set(fotos).size, fotos.length, 'Each photo appears once on the home page');
-
-  assert.equal(doc.querySelectorAll('#preguntas details').length, 11);
-  assert.equal(doc.querySelector('[data-cuenta-cierre]').getAttribute('href'), 'a1-en-el-cafe.html?probar=1');
+test('M2: index.html speaks to the student (levels, exercise, progress, boards, teachers, FAQ)', () => {
+  const p = abrir('index.html'), { doc } = p;
+  comunes(p, 'index.html');
+  assert.equal(doc.querySelector('.hero a.btn').getAttribute('href'), 'estudiantes.html?repaso=1');
+  const ids = Array.from(doc.querySelector('main').children).map(s => s.id).filter(Boolean);
+  assert.deepEqual(ids, ['niveles', 'porque', 'progreso', 'tableros', 'profes', 'preguntas']);
+  // Every practice on the path exists
+  const filas = [...doc.querySelectorAll('#niveles a.fila')];
+  assert.equal(filas.length, 24);
+  for (const a of filas) assert.ok(fs.existsSync(path.join(REPO, 'practica', 'datos', a.getAttribute('href').split('?t=')[1] + '.js')), 'Missing practice: ' + a.getAttribute('href'));
+  assert.equal(doc.querySelector('#profes a').getAttribute('href'), 'profesores.html');
+  assert.ok(doc.querySelectorAll('#preguntas details').length >= 4);
 });
 
-test('M2: Interactive & Auth behavior in index.html (menu, video toggle, [data-ver] fallback, LA.estado())', async () => {
-  const { html, script } = extractInlineScript('index.html');
+test('M2: profesores.html (boards by level, a class by parts, rubric, trial, grouped FAQ)', () => {
+  const p = abrir('profesores.html'), { doc } = p;
+  comunes(p, 'profesores.html');
+  const ids = Array.from(doc.querySelector('main').children).map(s => s.id).filter(Boolean);
+  assert.deepEqual(ids, ['niveles', 'dentro', 'correccion', 'prueba', 'preguntas']);
+  assert.equal(doc.querySelectorAll('#dentro [role="tab"]').length, 6);
+  assert.equal(doc.querySelectorAll('#preguntas details').length, 11);
+  assert.ok(doc.querySelector('.hero a[href="a1-en-el-cafe.html?probar=1"]'), 'the sample board opens without an account');
+  assert.equal(doc.querySelector('[data-cuenta-cierre]').getAttribute('href'), 'entrar.html#crear');
+});
+
+test('M2: Interactive & Auth behavior in profesores.html (menu, LA.estado())', async () => {
+  const { html } = extractInlineScript('profesores.html');
   const fb = createFirebaseMock({
     currentUser: { uid: 'profe-1', email: 'profe@example.com', isAnonymous: false },
     dbData: { profes: { 'profe-1': { estado: 'aprobado', nombre: 'Profe' } } },
@@ -142,46 +140,23 @@ test('M2: Interactive & Auth behavior in index.html (menu, video toggle, [data-v
 
   const env = createBrowserEnv({
     repoRoot: REPO,
-    url: 'https://linguasacademy.github.io/index.html',
+    url: 'https://linguasacademy.github.io/profesores.html',
     html,
     firebaseMock: fb,
   });
 
-  // Remove IntersectionObserver to test fallback marking [data-ver] as .visto
-  delete env.window.IntersectionObserver;
   // window.addEventListener('DOMContentLoaded', …) del script de la portada: se delega en document
   const proto = Object.getPrototypeOf(env.document.createElement('div'));
   if (!proto.toggleAttribute) proto.toggleAttribute = function (n, f) { const si = f === undefined ? !this.hasAttribute(n) : !!f; if (si) this.setAttribute(n, ''); else this.removeAttribute(n); return si; };
   if (!env.window.addEventListener) env.window.addEventListener = (tipo, fn) => env.document.addEventListener(tipo, fn);
 
-  // Patch HTMLMediaElement-like methods on <video>
-  const vid = env.document.querySelector('[data-video]');
-  if (vid) {
-  vid.paused = true;
-  vid.play = async () => {
-    vid.paused = false;
-    vid.dispatchEvent(new env.window.Event('play'));
-  };
-  vid.pause = () => {
-    vid.paused = true;
-    vid.dispatchEvent(new env.window.Event('pause'));
-  };
-  }
-
   env.runFile('assets/site.js');
   env.runFile('assets/fb.js');
   env.runFile('assets/auth.js');
-  env.runScript(script, 'index.html:inline');
+  env.runFile('assets/portada.js');
   env.triggerDOMContentLoaded();
 
   await flush(400);
-
-  // 1. [data-ver] fallback marks elements .visto
-  const vistos = env.document.querySelectorAll('[data-ver]');
-  assert.ok(vistos.length > 0);
-  for (const el of vistos) {
-    assert.equal(el.classList.contains('visto'), true, 'Expected [data-ver] element to get .visto without IntersectionObserver');
-  }
 
   // 2. Approved teacher: «Entrar» (menu and sheet) only shows without a session (CSS hides it under html[data-sesion]);
   //    the closing button leads to the catalog
@@ -192,22 +167,6 @@ test('M2: Interactive & Auth behavior in index.html (menu, video toggle, [data-v
   const cierre = env.document.querySelector('[data-cuenta-cierre]');
   assert.equal(cierre.getAttribute('href'), '/tableros.html');
   assert.match(cierre.textContent, /Ir a mis tableros/);
-
-  // 3. [data-video-btn] toggles play/pause and aria-label
-  const vBtn = env.document.querySelector('[data-video-btn]');
-  if (vid && vBtn) {
-  assert.equal(vBtn.getAttribute('aria-label'), 'Reproducir el video');
-  vBtn.click();
-  await flush(10);
-  assert.equal(vid.paused, false);
-  assert.equal(vBtn.textContent, 'Pausar');
-  assert.equal(vBtn.getAttribute('aria-label'), 'Pausar el video');
-  vBtn.click();
-  await flush(10);
-  assert.equal(vid.paused, true);
-  assert.equal(vBtn.textContent, 'Reproducir');
-  assert.equal(vBtn.getAttribute('aria-label'), 'Reproducir el video');
-  }
 
   // 4. .menu-btn opens the sheet (data-abierto, background inert) and Escape closes it
   //    (the sheet is no longer [hidden]: CSS hides it with visibility so it can animate out)

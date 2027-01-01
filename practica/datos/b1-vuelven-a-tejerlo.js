@@ -19,7 +19,7 @@
     ejercicios: [
       {
         tipo: "sopa",
-        consigna: t("Busca las palabras de la clase.", "Find the words from the class.", "Encontre as palavras da aula."),
+        consigna: t("Busca las palabras del tema.", "Find the words on this topic.", "Encontre as palavras do tema."),
         items: [
           { k: "puente", g: t("Sirve para pasar de un lado del río al otro.", "It lets you get from one side of the river to the other.", "Serve para passar de um lado do rio ao outro.") },
           { k: "cuerda", g: t("Sirve para amarrar.", "You tie things with it.", "Serve para amarrar.") },

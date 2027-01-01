@@ -37,5 +37,26 @@
     const i = String((p && (p.nombre || p.nombreGoogle)) || '').trim().split(/\s+/).slice(0, 2).map(x => [...x][0] || '').join('').toLocaleUpperCase();
     if (i) el.textContent = i;
   });
-  circulo(); document.addEventListener('la:idioma', circulo); if (window.LA && LA.estado) LA.estado().then(circulo, () => {});
+  /* prueba gratis: cuántos días quedan o que ya terminó, arriba del contenido (Arley, 1-ene-2027) */
+  const avisoPrueba = () => {
+    let p = null; try { p = JSON.parse(localStorage.getItem('la-perfil') || 'null'); } catch (e) { /* dato ilegible: sin aviso */ }
+    const s = p && !p.admin && p.estado === 'aprobado' && p.sus, I = window.LAi18n, viejo = document.querySelector('.prueba-aviso');
+    const donde = document.querySelector('main .wrap') || document.querySelector('main');
+    if (!s || s.plan !== 'prueba' || !I || !donde || pagina === 'admin') { if (viejo) viejo.remove(); return; }
+    const falta = s.hasta - Date.now(), el = viejo || document.createElement('p'), a = document.createElement('a');
+    el.className = 'prueba-aviso' + (pagina === 'panel' ? ' prueba-aviso--franja' : '');
+    a.href = I.enlace('suscripcion.html'); a.textContent = I.t('prueba.ver');
+    el.replaceChildren(falta <= 0 ? I.t('prueba.fin') : falta < 86400000 ? I.t('prueba.queda1') : I.t('prueba.quedan').replace('{n}', Math.min(15, Math.ceil(falta / 86400000))), ' ', a);
+    if (!viejo) donde.prepend(el);
+  };
+  /* administración: número junto a «Solicitudes» con lo que pasó desde su última visita a admin.html (profes nuevos, pruebas
+     que terminaron, suscripciones) */
+  const avisoAdmin = async r => {
+    if (!r || !r.perfil || !r.perfil.admin || pagina === 'admin') return;
+    let visto = 0; try { visto = +localStorage.getItem('la-admin-visto') || 0; } catch (e) { /* sin almacenamiento: cuenta todo */ }
+    const [profes, sus] = await Promise.all([LA.solicitudes(), LA.suscripciones()]), n = LA.novedades(profes, sus, visto).length;
+    if (n) document.querySelectorAll('[data-fila="solicitudes"]').forEach(a => { const c = document.createElement('span'); c.className = 'nav-cuenta'; c.textContent = n; a.append(' ', c); });
+  };
+  const alDia = () => { circulo(); avisoPrueba(); };
+  alDia(); document.addEventListener('la:idioma', alDia); if (window.LA && LA.estado) LA.estado().then(r => { alDia(); return avisoAdmin(r); }).catch(e => console.warn(e));
 })();

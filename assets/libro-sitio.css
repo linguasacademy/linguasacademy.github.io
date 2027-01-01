@@ -444,7 +444,7 @@ body:not(.pr-libro):not(.portada) > main { width: 100%; max-width: none; margin:
 .nav--publica .nav__links { gap: 4px; }
 .nav--publica .nav__links a { padding: 0 9px; white-space: nowrap; }
 .nav--publica .nav__actions { margin-left: auto; gap: 12px; }
-.nav--publica .nav__entrar { color: #fff !important; background: var(--p-azul); border-radius: 999px; padding: 0 18px; text-decoration: none; font-weight: 600; font-size: 16px; }
+.nav--publica .nav__entrar { color: #fff !important; background: var(--p-azul); border-radius: 8px; padding: 0 18px; text-decoration: none; font-weight: 600; font-size: 16px; }
 @media (hover: hover) and (pointer: fine) { .nav--publica .nav__entrar:hover { color: #fff !important; background: var(--p-azul-dk); } }
 @media (max-width: 1199px) { .nav--publica .nav__idioma { display: none; } }
 @media (max-width: 639px) {

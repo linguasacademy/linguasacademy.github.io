@@ -765,6 +765,9 @@ export function createFirebaseMock(options = {}) {
       async remove() {
         return this.set(null);
       },
+      async update(cambios) {
+        for (const [k, v] of Object.entries(cambios)) await makeRef(norm ? norm + '/' + k : k, appAuth).set(v);
+      },
       onDisconnect() {
         return { remove: async () => {} };
       }

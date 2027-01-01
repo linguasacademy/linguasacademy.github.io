@@ -18,7 +18,7 @@
     ejercicios: [
       {
         tipo: "sopa",
-        consigna: t("Busca las palabras del tablero.", "Find the words from the lesson.", "Encontre as palavras da lição."),
+        consigna: t("Busca las palabras del tema.", "Find the words on this topic.", "Encontre as palavras do tema."),
         items: [
           { k: "esfera", g: t("cuerpo redondo, como una pelota", "the sphere", "a esfera") },
           { k: "rumbo", g: t("dirección que se sigue", "the course", "o rumo") },

@@ -41,7 +41,7 @@
   let nTarjeta = 0;   /* tarjetas pintadas: las 3 primeras fotos cargan sin «lazy» (declarado antes del primer pintar()) */
   function saludar() {
     const s = $('[data-saludo]');
-    if (modo === 'publico') s.textContent = tr('cat.publico.saludo', 'Prueba un tablero completo, gratis y sin cuenta. Para abrir todos, crea tu cuenta de profesor con Google; una vez aprobada, podrás acceder al catálogo completo.');
+    if (modo === 'publico') s.textContent = tr('cat.publico.saludo', 'Prueba un tablero completo, gratis y sin cuenta. Para abrirlos todos, crea tu cuenta de profesor con Google: cuando la aprobemos, tienes 15 días gratis, sin tarjeta.');
     else s.textContent = nombrePila ? fmt(tr('cat.saludoNombre', 'Hola, {nombre}.'), { nombre: nombrePila }) : tr('cat.saludo', '');
     s.hidden = !s.textContent;
   }

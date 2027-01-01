@@ -19,7 +19,7 @@
     ejercicios: [
       {
         tipo: "crucigrama",
-        consigna: t("Completa el crucigrama con las palabras de la clase.", "Complete the crossword with the words from the class.", "Complete as palavras cruzadas com as palavras da aula."),
+        consigna: t("Completa el crucigrama con las palabras del tema.", "Complete the crossword with words on this topic.", "Complete as palavras cruzadas com palavras do tema."),
         items: [
           { k: "fachada", c: "Lo que ves de una casa desde la calle." },
           { k: "butaca", c: "En el cine, cada persona tiene la suya." },

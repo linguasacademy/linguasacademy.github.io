@@ -11,7 +11,7 @@
 
    Quien crea la cuenta confirma su nombre y sus idiomas (crearFicha) y la
    ficha nace "pendiente": entra al catálogo cuando la administración la
-   aprueba (8 dic. 2026). Los estudiantes no pasan por aquí: entran con el
+   aprueba (8 dic. 2026), con 15 días gratis desde ese momento (1 ene. 2027). Los estudiantes no pasan por aquí: entran con el
    enlace personal que les da su profe (espacio.js).
 
    Las reglas que protegen estos datos están en database.rules.json.
@@ -60,8 +60,9 @@
   let saliendo = false;
   async function perfilRed(u) {
     const F = await app();
-    const [p, adm] = await Promise.all([leer2(F.db.ref('profes/' + u.uid)), leer2(F.db.ref('admins/' + u.uid)).then(v => v === true)]);
-    const r = Object.assign({ uid: u.uid, correo: u.email, estado: 'sin-solicitud', nombre: '', nombreGoogle: u.displayName || '' }, p || {}, { admin: adm });
+    const [p, adm, sus] = await Promise.all([leer2(F.db.ref('profes/' + u.uid)), leer2(F.db.ref('admins/' + u.uid)).then(v => v === true),
+      leer2(F.db.ref('suscripciones/' + u.uid)).catch(e => { console.warn(e); return null; })]);
+    const r = Object.assign({ uid: u.uid, correo: u.email, estado: 'sin-solicitud', nombre: '', nombreGoogle: u.displayName || '' }, p || {}, { admin: adm, sus: sus || null });
     /* Si la sesión se cerró mientras llegaba la respuesta, no se vuelve a guardar nada de esa persona en este navegador */
     if (saliendo || !F.auth.currentUser || F.auth.currentUser.uid !== u.uid) return r;
     try { localStorage.setItem(CK, JSON.stringify(r)); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
@@ -73,12 +74,20 @@
     const F = await app();
     const u = F.auth.currentUser;
     const l = ['es', 'en', 'pt'].filter(x => (idiomas || []).includes(x));
-    await F.db.ref('profes/' + u.uid).set({
+    const ficha = {
       nombre: (nombre || '').trim().slice(0, 80), correo: (u.email || '').toLowerCase(),
       idioma: l.length === 1 ? l[0] : 'varios', idiomas: Object.fromEntries(l.map(x => [x, true])),
       mensaje: '', estado: 'pendiente', creado: F.TS
-    });
+    };
+    await F.db.ref('profes/' + u.uid).set(ficha);
     return perfil(u, true);
+  }
+  /* Prueba gratis (Arley, 1-ene-2027): 15 días con todos los tableros, sin tarjeta, desde que la administración aprueba.
+     suscripciones/<uid> guarda hasta cuándo; aprobado sin ese registro: acceso sin vencimiento. Hora del servidor. */
+  const DIAS_PRUEBA = 15;
+  async function prueba(F) {
+    const corre = await Promise.race([leer2(F.db.ref('.info/serverTimeOffset')).catch(() => 0), new Promise(ok => setTimeout(ok, 3000, 0))]);
+    return { plan: 'prueba', estado: 'prueba', hasta: Math.round(Date.now() + (+corre || 0)) + DIAS_PRUEBA * 86400000, actualizado: F.TS };
   }
   async function perfil(u, fresco) {
     if (!u || u.isAnonymous) return null;
@@ -219,10 +228,28 @@
     return l.sort((a, b) => (b.creado || 0) - (a.creado || 0));
   }
 
-  async function decidir(uid, nuevo) {
+  async function decidir(uid, nuevo, conPrueba) {
     const F = await app();
-    await F.db.ref('profes/' + uid + '/estado').set(nuevo);
+    /* la prueba se da una sola vez: si ya hay registro (prueba o suscripción), se conserva */
+    const sus = nuevo === 'aprobado' && conPrueba && !(await leer2(F.db.ref('suscripciones/' + uid))) ? await prueba(F) : null;
+    await F.db.ref().update(Object.assign({ ['profes/' + uid + '/estado']: nuevo }, sus && { ['suscripciones/' + uid]: sus }));
+    return sus;
   }
+  /* administración: lo que pasó desde la última visita a admin.html en este navegador. Una prueba que termina con
+     suscripción ya no es «prueba» en la base: por eso cada profe sale una sola vez, con lo último que le pasó. */
+  function novedades(profes, sus, visto, ahora = Date.now()) {
+    const desde = visto || ahora - 7 * 86400000;   /* primera vez en este navegador: la última semana */
+    return profes.map(p => {
+      const s = sus[p.uid];
+      if (s && s.sub && s.desde > desde) return { uid: p.uid, nombre: p.nombre, que: 'suscrito', cuando: s.desde, plan: s.plan };
+      if (s && s.plan === 'prueba' && s.hasta <= ahora && s.hasta > desde) return { uid: p.uid, nombre: p.nombre, que: 'termino', cuando: s.hasta };
+      if (p.creado > desde && p.estado !== 'rechazado') return { uid: p.uid, nombre: p.nombre, que: p.estado === 'pendiente' ? 'pide' : 'nuevo', cuando: p.creado };
+      return null;
+    }).filter(Boolean).sort((a, b) => b.cuando - a.cuando);
+  }
+  /* administración: hasta cuándo tiene acceso cada profe, y dejarlo sin vencimiento */
+  async function suscripciones() { const F = await app(); return (await leer2(F.db.ref('suscripciones'))) || {}; }
+  async function sinVencimiento(uid) { const F = await app(); await F.db.ref('suscripciones/' + uid).remove(); }
 
   /* Mensajes de error de Firebase en palabras de la página */
   function motivo(e) {
@@ -244,5 +271,5 @@
     return 'Algo falló. Inténtalo otra vez en un momento.';
   }
 
-  window.LA = { app, usuario, estado, entrar, conGoogle, crearFicha, confirmarIdentidad, eliminarAcceso, guardarMiFicha, miFicha, solicitar, salir, limpiarPersonales: () => { try { limpiarPersonales(localStorage, PERSONALES_LOCAL); limpiarPersonales(sessionStorage, PERSONALES_SESION); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } }, restablecer, solicitudes, decidir, motivo };
+  window.LA = { app, usuario, estado, entrar, conGoogle, crearFicha, confirmarIdentidad, eliminarAcceso, guardarMiFicha, miFicha, solicitar, salir, limpiarPersonales: () => { try { limpiarPersonales(localStorage, PERSONALES_LOCAL); limpiarPersonales(sessionStorage, PERSONALES_SESION); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } }, restablecer, solicitudes, decidir, suscripciones, novedades, sinVencimiento, motivo };
 })();

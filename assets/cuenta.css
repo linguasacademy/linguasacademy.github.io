@@ -84,3 +84,9 @@
   .nav a.cta-ini { width: 34px; height: 34px; font-size: 13px; margin: 0 2px; }
 }
 @media (max-width: 339px) { .nav .wrap:has(.cta-ini:not([hidden])) .brand span { display: none; } .pf-vistas a, :lang(pt) .pf-vistas a { font-size: 12.5px; padding: 10px 2px; } }
+/* prueba gratis (assets/fila-profe.js): días que quedan, arriba del contenido; y el número junto a «Solicitudes» */
+.prueba-aviso { margin: 0 0 24px; padding: 12px 16px; border-radius: 12px; background: #EEF5FB; color: #12456F; font-size: 16px; line-height: 1.4; }
+/* en el panel, franja de lado a lado entre la barra y el saludo */
+.prueba-aviso--franja { margin: 0; padding: 12px 0; border-radius: 0; box-shadow: 0 0 0 100vmax #EEF5FB; clip-path: inset(0 -100vmax); }
+.prueba-aviso a { color: #12568C; font-weight: 600; text-underline-offset: 4px; white-space: nowrap; }
+.nav-cuenta { margin-left: 6px; display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #1769AA; color: #fff; font-size: 13px; line-height: 1; font-weight: 700; }

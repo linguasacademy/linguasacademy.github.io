@@ -29,7 +29,7 @@ except Exception:  # pragma: no cover
     print("SKIP: Playwright no está instalado")
     sys.exit(77)
 
-PIEZAS = [".hero__para", ".hero h1", ".hero__lead", ".puertas"]
+PIEZAS = [".hero h1", ".hero__lead", ".hero .btn", ".hero__nota"]
 
 ENTRADAS = """sel => sel.map(s => {
   const el = document.querySelector(s);
@@ -165,34 +165,6 @@ def titulo_se_escribe(browser, base):
     ctx.close()
 
 
-TRANSFORMA = """s => { const m = new DOMMatrix(getComputedStyle(document.querySelector(s)).transform);
-  return { y: m.m42, escala: m.a }; }"""
-
-
-def secciones_suben(browser, base, reducir=False):
-    ctx = tn.contexto(browser, base)
-    page = ctx.new_page()
-    if reducir:
-        page.emulate_media(reduced_motion="reduce")
-    page.goto(base + "/index.html")
-    # 31-dic-2026: las tarjetas con imagen no esperan ni suben; solo lo hacen los textos de cada sección
-    t = page.evaluate(TRANSFORMA, ".momento")
-    assert t == {"y": 0, "escala": 1}, f"las tarjetas con imagen se ven desde el principio: {t}"
-    opaca = page.evaluate("getComputedStyle(document.querySelector('.momento')).opacity")
-    assert opaca == "1", f"las tarjetas con imagen se ven desde el principio: opacidad {opaca}"
-    t = page.evaluate(TRANSFORMA, "#como .sec__cab")
-    if reducir:
-        assert t == {"y": 0, "escala": 1}, f"con «reducir movimiento» solo se desvanecen: {t}"
-    else:
-        # Portada nueva (Arley, 21-dic-2026): apariciones suaves, un poco más abajo, sin cambiar de tamaño
-        assert t["y"] >= 8 and t["escala"] == 1, f"antes de verse deberían esperar un poco más abajo: {t}"
-        page.locator("#como .sec__cab").first.scroll_into_view_if_needed()
-        page.wait_for_timeout(1400)
-        t = page.evaluate(TRANSFORMA, "#como .sec__cab")
-        assert t == {"y": 0, "escala": 1}, f"después de verse quedan en su lugar: {t}"
-    ctx.close()
-
-
 def muestras_se_elevan(browser, base, reducir=False):
     """Las tarjetas de tableros de la portada se elevan un poco al pasar el cursor, sin retraso,
     y toda la tarjeta abre la prueba (como en el catálogo). Con «reducir movimiento» no se mueven."""
@@ -225,7 +197,7 @@ def muestras_se_elevan(browser, base, reducir=False):
     ctx.close()
 
 
-PAGINAS_SITIO = ["/index.html", "/entrar.html", "/suscripcion.html", "/tableros.html", "/estudiantes.html", "/404.html"]
+PAGINAS_SITIO = ["/index.html", "/profesores.html", "/entrar.html", "/suscripcion.html", "/tableros.html", "/estudiantes.html", "/404.html"]
 
 # Regla @view-transition activa (dentro de un @media que se cumple) y duración del fundido.
 # Se mira la regla y no una navegación real porque, sin pantalla, Chromium a veces omite la
@@ -360,8 +332,6 @@ def main() -> int:
             con_movimiento(browser, base)
             sin_movimiento(browser, base)
             figuras_quietas(browser, base)
-            secciones_suben(browser, base)
-            secciones_suben(browser, base, reducir=True)
             paginas_se_funden(browser, base, reducir=True)
             menu_movil_suave(browser, base)
             menu_movil_suave(browser, base, reducir=True)
