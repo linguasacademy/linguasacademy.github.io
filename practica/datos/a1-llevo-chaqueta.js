@@ -6,7 +6,7 @@
   (window.PRACTICA = window.PRACTICA || {})["a1-llevo-chaqueta"] = {
     repasoTipo: "tarjetas",
     estilo: "libro",
-    tematica: "ciudad",
+    tematica: "ropa-y-tiempo",
     objetivo: t("Al terminar, podrás contar el clima de un viaje con muy y mucho.", "By the end, you'll be able to describe the weather on a trip with muy and mucho.", "Ao terminar, você conseguirá contar o clima de uma viagem com muy e mucho."),
     repaso: [
       t("muy + cómo es: La ciudad es muy tranquila.", "muy + what it is like: The city is very quiet.", "muy + como é: A cidade é muito tranquila."),

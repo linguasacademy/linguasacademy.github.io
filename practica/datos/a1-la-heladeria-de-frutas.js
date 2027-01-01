@@ -11,7 +11,7 @@
 
   (window.PRACTICA = window.PRACTICA || {})["a1-la-heladeria-de-frutas"] = {
     estilo: "libro",
-    tematica: "ocio",
+    tematica: "comida",
     repasoTipo: "parejas",
     objetivo: t("Al terminar, podrás decir qué comida te gusta y qué no: me gusta la sopa, no me gustan los tomates.", "By the end, you'll be able to say what food you like and don't like: me gusta la sopa, no me gustan los tomates.", "Ao terminar, você conseguirá dizer de que comida gosta e de que não gosta: me gusta la sopa, no me gustan los tomates."),
     repaso: [

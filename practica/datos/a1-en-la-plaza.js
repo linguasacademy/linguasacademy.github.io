@@ -64,7 +64,7 @@
           { tipo: "ordena", pista: "e", k: "¿Cuánto valen las naranjas?", x: ["vale", "la"], p: t("Son varias frutas: verbo y artículo en plural.", "Several fruits: plural verb and article.", "Várias frutas: verbo e artigo no plural."), e: t("las naranjas → valen.", "las naranjas → valen.", "las naranjas → valen.") },
           { tipo: "ordena", pista: "e", k: ["No, eso es todo.", "No, eso es todo", "No eso es todo."], e: t("Para terminar la compra.", "To finish shopping.", "Para terminar a compra.") },
           { tipo: "ordena", pista: "e", k: "¿Cuánto es todo?", x: ["valen", "cuesta"], e: t("Preguntas el total.", "You ask for the total.", "Você pergunta o total.") },
-          { tipo: "dialogo", l: [["Vendedora", "Son cinco mil. Y le doy la ___."], ["Cliente", "¡Gracias!"]], o: [m("ñapa"), m("libra"), m("bolsa")], k: 0, e: t("La ñapa: un poco más, gratis.", "La ñapa: a little extra, free.", "La ñapa: um pouquinho a mais, de graça.") }
+          { tipo: "dialogo", l: [["Vendedora", "Son cinco mil. Y dos mangos de regalo: la ___."], ["Cliente", "¡Gracias!"]], o: [m("ñapa"), m("libra"), m("bolsa")], k: 0, e: t("La ñapa: un poco más, gratis.", "La ñapa: a little extra, free.", "La ñapa: um pouquinho a mais, de graça.") }
         ]
       },
       {

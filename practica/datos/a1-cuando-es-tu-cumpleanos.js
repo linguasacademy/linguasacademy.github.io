@@ -15,7 +15,7 @@
   (window.PRACTICA = window.PRACTICA || {})["a1-cuando-es-tu-cumpleanos"] = {
     repasoTipo: "tarjetas",
     estilo: "libro",
-    tematica: "ocio",
+    tematica: "numeros",
     objetivo: t("Al terminar, podrás decir y preguntar fechas: tu cumpleaños, el día de hoy y el día de una fiesta.", "By the end, you'll be able to say and ask about dates: your birthday, today's date and the day of a party.", "Ao terminar, você conseguirá dizer e perguntar datas: o seu aniversário, o dia de hoje e o dia de uma festa."),
     repaso: [
       t("¿Cuándo es tu cumpleaños?", "When is your birthday?", "Quando é o seu aniversário?"),
@@ -58,7 +58,7 @@
           { tipo: "vf", f: F.velas, alt: A.velas, p: "En la foto hay una torta de cumpleaños.", k: 0, e: t("Sí: una torta con velas.", "Yes: a cake with candles.", "Sim: um bolo com velas.") },
           { tipo: "dialogo", l: [["Lina", "Óscar, ¿cuándo es tu cumpleaños?"], ["Óscar", "Mi cumpleaños es ___ 8 de marzo."]], o: [m("el"), m("en"), m("de")], k: 0, e: m("Es el 8 de marzo.") },
           { tipo: "foto", p: "Aquí hay un regalo.", f: [F.velas, F.regalo, F.oficina], alt: [A.velas, A.regalo, A.oficina], k: 1, e: t("Un regalo de cumpleaños.", "A birthday present.", "Um presente de aniversário.") },
-          { tipo: "ordena", p: t("Di tu cumpleaños: 20/7.", "Say your birthday: 20/7.", "Diga o seu aniversário: 20/7."), k: "Mi cumpleaños es el 20 de julio.", x: ["en", "del"], e: m("el 20 de julio") },
+          { tipo: "ordena", p: t("Di tu cumpleaños: 20/7.", "Say your birthday: 20/7.", "Diga o seu aniversário: 20/7."), k: ["Mi cumpleaños es el 20 de julio.", "El 20 de julio es mi cumpleaños."], x: ["en", "del"], e: m("el 20 de julio") },
           { tipo: "dialogo", l: [["Óscar", "Lina, ¿qué fecha es hoy?"], ["Lina", "Hoy es martes, 3 ___ febrero."]], o: [m("en"), m("de"), m("el")], k: 1, e: m("3 de febrero") },
           { tipo: "vf", f: F.oficina, alt: A.oficina, p: "Los compañeros están en un parque.", k: 1, e: t("No: están en una oficina.", "No: they are in an office.", "Não: estão num escritório.") },
           { tipo: "ordena", p: t("Pregunta por el cumpleaños de Marta.", "Ask about Marta's birthday.", "Pergunte pelo aniversário da Marta."), k: "¿Cuándo es el cumpleaños de Marta?", x: ["Dónde", "en"], e: m("¿Cuándo es el cumpleaños de Marta?") },

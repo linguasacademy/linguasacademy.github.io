@@ -50,11 +50,11 @@
           { tipo: "dialogo", l: [["Cliente", "Quiero algo para mi mamá."], ["Amparo", "¿A ella ___ gustan las rosas?"]], o: [m("les"), m("le"), m("te")], k: 1, e: t("a él, a ella, a usted → le", "a él, a ella, a usted → le", "a él, a ella, a usted → le") },
           { tipo: "elige", p: "El cliente ___ escribe a su mamá una tarjeta.", o: [m("le"), m("les")], k: 0, e: t("a él, a ella, a usted → le", "a él, a ella, a usted → le", "a él, a ella, a usted → le") },
           { tipo: "ordena", p: t("Amparo habla de sus dos hijas.", "I give my daughters a plant.", "Dou uma planta às minhas filhas."), k: ["A mis hijas les doy una planta.", "Les doy una planta a mis hijas."], x: ["le", "me"], e: t("a ellos, a ustedes → les", "a ellos, a ustedes → les", "a ellos, a ustedes → les") },
-          { tipo: "dialogo", l: [["Niña", "Señora, ¿cuánto cuesta esta flor?"], ["Amparo", "Nada. ___ regalo una."]], o: [m("Me"), m("Le"), m("Te")], k: 2, e: t("a ti → te", "a ti → te", "a ti → te") },
+          { tipo: "dialogo", l: [["Niña", "Señora, ¿cuánto cuesta esta flor?"], ["Amparo", "Para ti, nada. ___ regalo una."]], o: [m("Me"), m("Le"), m("Te")], k: 2, e: t("a ti → te", "a ti → te", "a ti → te") },
           { tipo: "elige", p: "Estamos felices: un vecino ___ trae café a las dos.", o: [m("le"), m("nos"), m("les")], k: 1, e: t("a nosotros → nos", "a nosotros → nos", "a nosotros → nos") },
           { tipo: "completa", p: "A don Luis ___ mando el pedido a la oficina.", k: ["le"], e: t("a él, a ella, a usted → le", "a él, a ella, a usted → le", "a él, a ella, a usted → le"), h: t("¿A quién? Es una persona.", "To whom? One person.", "A quem? É uma pessoa.") },
           { tipo: "ordena", p: t("Amparo tiene una pregunta.", "Can you lend me a pen?", "Você me empresta uma caneta?"), k: ["¿Me prestas un lapicero?"], x: ["te", "le"], e: t("a mí → me", "a mí → me", "a mí → me") },
-          { tipo: "elige", p: "«Le doy flores a mi abuela». Las flores son para ___.", o: [m("mí"), m("mi abuela")], k: 1, e: t("«Le» = a mi abuela.", "«Le» = a mi abuela.", "«Le» = a mi abuela.") }
+          { tipo: "elige", p: "«Le doy flores». Las flores son para ___.", o: [m("mis abuelas"), m("mi abuela")], k: 1, e: t("«Le» = una persona; «les» = varias.", "«Le» = one person; «les» = more than one.", "«Le» = uma pessoa; «les» = várias.") }
         ]
       },
       {

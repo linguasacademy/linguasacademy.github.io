@@ -48,7 +48,7 @@
         tipo: "mezcla",
         consigna: t("A la salida, Julio y Marta comentan la charla.", "On the way out, Julio and Marta discuss the talk.", "Na saída, Julio e Marta comentam a palestra."),
         items: [
-          { tipo: "dialogo", l: [["Julio", "¿Entonces hay que botar el celular?"], ["Marta", "___. Hay que mirarlo menos."]], o: [m("Con creces"), m("Ni mucho menos"), m("Es decir")], k: 1, e: t("Niega con fuerza: «ni mucho menos».", "A strong denial: «ni mucho menos».", "Nega com força: «ni mucho menos».") },
+          { tipo: "dialogo", l: [["Julio", "¿Entonces hay que botar el celular?"], ["Marta", "___. Hay que mirarlo menos."]], o: [m("Con creces"), m("Ni mucho menos"), m("Dicho de otro modo")], k: 1, e: t("Niega con fuerza: «ni mucho menos».", "A strong denial: «ni mucho menos».", "Nega com força: «ni mucho menos».") },
           { tipo: "elige", p: "Elisa propone perderse, ___, caminar sin destino.", o: [m("es decir"), m("ahora bien"), m("de hecho")], k: 0, e: t("Explica la misma idea: «es decir».", "It explains the same idea: «es decir».", "Explica a mesma ideia: «es decir».") },
           { tipo: "ordena", p: t("Julio tiene una crítica.", "She took it for granted that we all have time.", "Ela dava como certo que todos temos tempo."), k: ["Daba por hecho que todos tenemos tiempo.", "Daba por hecho que tenemos todos tiempo."], x: ["de", "cuenta"], e: t("dar por hecho que…", "dar por hecho que…", "dar por hecho que…") },
           { tipo: "completa", p: "Marta no ___ en la cuenta de que Elisa bromeaba. (caer)", k: ["cayó", "caía", "había caído"], e: t("«Caer en la cuenta»: darse cuenta.", "«Caer en la cuenta»: to realise.", "«Caer en la cuenta»: dar-se conta."), h: t("Es pasado.", "It is past.", "É passado.") },

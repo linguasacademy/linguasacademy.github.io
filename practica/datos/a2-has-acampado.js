@@ -15,7 +15,7 @@
   (window.PRACTICA = window.PRACTICA || {})["a2-has-acampado"] = {
     repasoTipo: "tarjetas",
     estilo: "libro",
-    tematica: "ocio",
+    tematica: "experiencias",
     objetivo: t("Al terminar, podrás hablar de tus experiencias: he acampado, nunca he visto, ya he hecho, todavía no he ido.", "By the end, you'll be able to talk about your experiences: he acampado, nunca he visto, ya he hecho, todavía no he ido.", "Ao terminar, você conseguirá falar das suas experiências: he acampado, nunca he visto, ya he hecho, todavía no he ido."),
     repaso: [
       t("He acampado muchas veces.", "I have camped many times.", "Já acampei muitas vezes."),

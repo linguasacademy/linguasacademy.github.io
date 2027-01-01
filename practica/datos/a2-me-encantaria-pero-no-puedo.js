@@ -6,7 +6,7 @@
   (window.PRACTICA = window.PRACTICA || {})["a2-me-encantaria-pero-no-puedo"] = {
     repasoTipo: "tarjetas",
     estilo: "libro",
-    tematica: "trabajo",
+    tematica: "ocio",
     objetivo: t("Al terminar, podrás invitar, aceptar y decir que no sin ofender, con una razón y otra propuesta.", "By the end, you'll be able to invite, accept and say no without offending, with a reason and another suggestion.", "Ao terminar, você conseguirá convidar, aceitar e dizer não sem ofender, com um motivo e outra proposta."),
     repaso: [
       t("¿Te gustaría venir?", "Would you like to come?", "Você gostaria de vir?"),
@@ -55,7 +55,7 @@
           { tipo: "elige", p: "Sandra pide lo mismo tres veces. Sandra ___.", o: [m("rechaza"), m("avisa"), m("insiste")], k: 2, e: t("Pedir otra vez, y otra, es insistir.", "Asking again and again is «insistir».", "Pedir de novo e de novo é «insistir».") },
           { tipo: "dialogo", l: [["Sandra", "¿Y si vienes solo a mirar?"], ["Óscar", "¡Listo, ___ conmigo! Yo llevo el agua."]], o: [m("cuenta"), m("cuento"), m("contar")], k: 0, e: t("Se lo dice a Sandra, de tú: «cuenta conmigo».", "He says it to Sandra, using «tú»: «cuenta conmigo».", "Ele diz a Sandra, com «tú»: «cuenta conmigo».") },
           { tipo: "ordena", p: t("Llueve el jueves. Sandra propone otro día.", "How about leaving it for Friday?", "E se deixarmos para sexta?"), k: ["¿Y si lo dejamos para el viernes?"], x: ["dejar", "es"], e: t("Para otro día: «¿Y si lo dejamos para…?».", "For another day: «¿Y si lo dejamos para…?».", "Para outro dia: «¿Y si lo dejamos para…?».") },
-          { tipo: "completa", p: "Óscar todavía no sabe si puede el viernes: «Ahí te ___».", k: ["aviso", "digo", "cuento"], e: t("«Ahí te aviso»: contestas después.", "«Ahí te aviso»: you will answer later.", "«Ahí te aviso»: você responde depois."), h: t("De «avisar», yo.", "From «avisar», «yo».", "De «avisar», «yo».") },
+          { tipo: "completa", p: "Óscar todavía no sabe si puede el viernes: «Ahí te ___».", k: ["aviso", "digo", "cuento", "escribo", "llamo", "confirmo"], e: t("«Ahí te aviso»: contestas después.", "«Ahí te aviso»: you will answer later.", "«Ahí te aviso»: você responde depois."), h: t("De «avisar», yo.", "From «avisar», «yo».", "De «avisar», «yo».") },
           { tipo: "elige", p: "Sandra escribe al grupo: «¿Les ___ almorzar juntos después del partido?».", o: [m("gustarían"), m("gustaría"), m("gustan")], k: 1, e: t("Con un verbo, siempre «gustaría», también para varios.", "With a verb it is always «gustaría», for several people too.", "Com um verbo, sempre «gustaría», também para vários.") }
         ]
       },

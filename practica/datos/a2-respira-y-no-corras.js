@@ -60,11 +60,11 @@
           { tipo: "vf", f: F.parque, alt: A.parque, p: "El hombre hace ejercicio en un parque.", k: 0, e: t("Sí: está en una máquina del parque.", "Yes: he is on a machine in the park.", "Sim: está numa máquina do parque.") },
           { tipo: "dialogo", l: [["Andrés", "Lucía, no ___ tan rápido hoy."], ["Lucía", "Listo, camino."]], o: [m("corras"), m("corres"), m("corre")], k: 0, e: m("no corras") },
           { tipo: "foto", p: "Una mujer estira una pierna.", f: [F.rutina, F.parque, F.estira], alt: [A.rutina, A.parque, A.estira], k: 2, e: t("Está sobre una colchoneta.", "She is on a mat.", "Está sobre um colchonete.") },
-          { tipo: "ordena", p: t("Le dices a un amigo que no levante mucho peso hoy.", "You tell a friend not to lift a lot of weight today.", "Você diz a um amigo para não levantar muito peso hoje."), k: "No levantes mucho peso hoy.", x: ["levanta", "levante"], e: m("no levantes") },
+          { tipo: "ordena", p: t("Le dices a un amigo que no levante mucho peso hoy.", "You tell a friend not to lift a lot of weight today.", "Você diz a um amigo para não levantar muito peso hoje."), k: ["No levantes mucho peso hoy.", "Hoy no levantes mucho peso."], x: ["levanta", "levante"], e: m("no levantes") },
           { tipo: "vf", f: F.estira, alt: A.estira, p: "La mujer levanta una barra.", k: 1, e: t("No: estira una pierna.", "No: she is stretching one leg.", "Não: ela estica uma perna.") },
           { tipo: "dialogo", l: [["Andrés", "Don Hernán, ___ diez más, por favor."], ["Don Hernán", "Bueno."]], o: [m("haz"), m("haga"), m("hace")], k: 1, e: m("usted: haga") },
           { tipo: "foto", p: "Dos personas miran una rutina.", f: [F.rutina, F.estira, F.parque], alt: [A.rutina, A.estira, A.parque], k: 0, e: t("El entrenador escribe en una hoja.", "The trainer is writing on a sheet.", "O treinador escreve numa folha.") },
-          { tipo: "ordena", p: t("Le pides a un señor, con cortesía, que abra la ventana.", "You politely ask a man to open the window.", "Você pede a um senhor, com cortesia, que abra a janela."), k: "¿Puede abrir la ventana, por favor?", x: ["puedes", "abre"], e: m("¿Puede…, por favor?") }
+          { tipo: "ordena", p: t("Le pides a un señor, con cortesía, que abra la ventana.", "You politely ask a man to open the window.", "Você pede a um senhor, com cortesia, que abra a janela."), k: ["¿Puede abrir la ventana, por favor?", "Por favor, ¿puede abrir la ventana?"], x: ["puedes", "abre"], e: m("¿Puede…, por favor?") }
         ]
       },
       {

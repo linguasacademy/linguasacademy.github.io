@@ -6,7 +6,7 @@
   (window.PRACTICA = window.PRACTICA || {})["a2-me-quedo-muy-corto"] = {
     repasoTipo: "tarjetas",
     estilo: "libro",
-    tematica: "compras",
+    tematica: "ropa-y-tiempo",
     objetivo: t("Al terminar, podrás decir cómo te queda algo y pedir un arreglo con amabilidad.", "By the end, you'll be able to say how something fits you and ask politely for an alteration.", "Ao terminar, você conseguirá dizer como algo fica em você e pedir um ajuste com gentileza."),
     repaso: [
       t("Este pantalón me queda apretado.", "These trousers are tight on me.", "Esta calça fica apertada em mim."),
@@ -37,10 +37,10 @@
           { p: "Me pongo el pantalón ahora y me ___ apretado.", k: ["queda"], e: t("El resultado de ayer: «quedó». Hoy: «queda».", "Yesterday's result: «quedó». Now: «queda».", "O resultado de ontem: «quedó». Hoje: «queda»."), h: t("Es ahora, y es una cosa.", "It is now, and one thing.", "É agora, e é uma coisa.") },
           { p: "Los zapatos me ___ bien. ¡Los compro!", k: ["quedan"], e: t("Son varios: «quedan», «quedaron».", "More than one: «quedan», «quedaron».", "São vários: «quedan», «quedaron»."), h: t("Los zapatos: varios.", "«Los zapatos»: more than one.", "«Los zapatos»: vários.") },
           { p: "Ayer corté la falda y me ___ corta.", k: ["quedó", "quedo"], e: t("El resultado de ayer: «quedó». Hoy: «queda».", "Yesterday's result: «quedó». Now: «queda».", "O resultado de ontem: «quedó». Hoje: «queda»."), h: t("Fue ayer.", "It was yesterday.", "Foi ontem.") },
-          { p: "El vestido es ___ caro: no tengo tanta plata.", k: ["demasiado"], e: t("Más de lo que quiero, hay un problema: «demasiado».", "More than I want, there is a problem: «demasiado».", "Mais do que eu quero, há um problema: «demasiado»."), h: t("Hay un problema.", "There is a problem.", "Há um problema.") },
+          { p: "El vestido es ___ caro: no tengo tanta plata.", k: ["demasiado", "muy"], e: t("Más de lo que quiero, hay un problema: «demasiado».", "More than I want, there is a problem: «demasiado».", "Mais do que eu quero, há um problema: «demasiado»."), h: t("Hay un problema.", "There is a problem.", "Há um problema.") },
           { p: "Te queda ___ bien. ¡Llévatelo!", k: ["muy"], e: t("Mucho, pero está bien: «muy».", "A lot, but it is fine: «muy».", "Bastante, mas está bem: «muy»."), h: t("No hay problema.", "There is no problem.", "Não há problema.") },
           { p: "Las mangas le ___ largas: no se le ven las manos.", k: ["quedan"], e: t("Son varios: «quedan», «quedaron».", "More than one: «quedan», «quedaron».", "São vários: «quedan», «quedaron»."), h: t("Las mangas: varias.", "«Las mangas»: more than one.", "«Las mangas»: várias.") },
-          { p: "La silla es ___ pequeña: no me puedo sentar.", k: ["demasiado"], e: t("Más de lo que quiero, hay un problema: «demasiado».", "More than I want, there is a problem: «demasiado».", "Mais do que eu quero, há um problema: «demasiado»."), h: t("Hay un problema.", "There is a problem.", "Há um problema.") },
+          { p: "La silla es ___ pequeña: no me puedo sentar.", k: ["demasiado", "muy"], e: t("Más de lo que quiero, hay un problema: «demasiado».", "More than I want, there is a problem: «demasiado».", "Mais do que eu quero, há um problema: «demasiado»."), h: t("Hay un problema.", "There is a problem.", "Há um problema.") },
           { p: "Doña Inés trabaja ___ rápido y sin errores.", k: ["muy"], e: t("Mucho, pero está bien: «muy».", "A lot, but it is fine: «muy».", "Bastante, mas está bem: «muy»."), h: t("No hay problema.", "There is no problem.", "Não há problema.") }
         ]
       },
@@ -48,7 +48,7 @@
         tipo: "mezcla",
         consigna: t("El pantalón de Rubén: elige, arma y completa.", "Rubén's trousers: choose, build and complete.", "A calça do Rubén: escolha, monte e complete."),
         items: [
-          { tipo: "dialogo", l: [["Modista", "¿Cómo le queda el pantalón?"], ["Rubén", "Me queda ___: no puedo cerrarlo."]], o: [m("muy bien"), m("demasiado apretado"), m("un poco ancho")], k: 1, e: t("Más de lo que quiero, hay un problema: «demasiado».", "More than I want, there is a problem: «demasiado».", "Mais do que eu quero, há um problema: «demasiado».") },
+          { tipo: "dialogo", l: [["Modista", "¿Cómo le queda el pantalón?"], ["Rubén", "Me queda ___: no puedo cerrarlo."]], o: [m("muy bien"), m("demasiado apretado"), m("un poco ancho y largo")], k: 1, e: t("Más de lo que quiero, hay un problema: «demasiado».", "More than I want, there is a problem: «demasiado».", "Mais do que eu quero, há um problema: «demasiado».") },
           { tipo: "elige", p: "La modista lo arregla. Al otro día, el pantalón le ___ ancho.", o: [m("queda que"), m("quedó"), m("quedaron")], k: 1, e: t("El resultado de ayer: «quedó». Hoy: «queda».", "Yesterday's result: «quedó». Now: «queda».", "O resultado de ontem: «quedó». Hoje: «queda».") },
           { tipo: "ordena", p: t("Rubén se mira en el espejo.", "Now it is too loose on me.", "Agora ficou largo demais em mim."), k: ["Ahora me queda demasiado ancho.", "Me queda demasiado ancho ahora."], x: ["muy", "quedan"], e: t("Más de lo que quiero, hay un problema: «demasiado».", "More than I want, there is a problem: «demasiado».", "Mais do que eu quero, há um problema: «demasiado».") },
           { tipo: "dialogo", l: [["Rubén", "Perdone, yo pedí ___ más ancho."], ["Modista", "Tiene razón, qué pena."]], o: [m("un poquito"), m("demasiado"), m("muy")], k: 0, e: t("Algo pequeño: «un poquito más».", "Just a little: «un poquito más».", "Só um pouco: «un poquito más».") },

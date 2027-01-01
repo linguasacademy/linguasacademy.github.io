@@ -60,20 +60,20 @@
         consigna: t("Mira, toca y arma.", "Look, tap and build.", "Olhe, toque e monte."),
         items: [
           { tipo: "vf", f: F.terrazas, alt: A.terrazas, p: "Hay terrazas de piedra en la ladera.", k: 0, e: t("Sí: se ven varias, una sobre otra.", "Yes: there are several, one above another.", "Sim: há vários, um sobre o outro.") },
-          { tipo: "dialogo", l: [["Sara", "¿Quién habrá construido esto?"], ["Pedro", "A lo mejor ___ los tayrona."]], o: [m("fueran"), m("fueron"), m("serán")], k: 1, e: t("«A lo mejor» va con indicativo.", "«A lo mejor» takes the indicative.", "«A lo mejor» vai com indicativo.") },
+          { tipo: "dialogo", l: [["Sara", "¿Quién habrá construido esto?"], ["Pedro", "A lo mejor ___ los tayrona."]], o: [m("fueran"), m("fueron"), m("sean")], k: 1, e: t("«A lo mejor» va con indicativo.", "«A lo mejor» takes the indicative.", "«A lo mejor» vai com indicativo.") },
           { tipo: "foto", p: "Alguien cruza un río en la selva.", f: [F.casas, F.palmas, F.rio], alt: [A.casas, A.palmas, A.rio], k: 2, e: t("Pasa sobre un tronco.", "He's walking on a log.", "Ele passa sobre um tronco.") },
-          { tipo: "ordena", p: t("Dices que es posible que la conocieran desde siempre.", "You say they may have always known about it.", "Você diz que é possível que a conhecessem desde sempre."), k: "Puede que la conocieran desde siempre.", x: ["conocían", "puedo"], e: t("«Puede que» + subjuntivo.", "«Puede que» + subjunctive.", "«Puede que» + subjuntivo.") },
+          { tipo: "ordena", p: t("Dices que es posible que la conocieran desde siempre.", "You say they may have always known about it.", "Você diz que é possível que a conhecessem desde sempre."), k: ["Puede que la conocieran desde siempre.", "Puede que desde siempre la conocieran."], x: ["conocían", "puedo"], e: t("«Puede que» + subjuntivo.", "«Puede que» + subjunctive.", "«Puede que» + subjuntivo.") },
           { tipo: "vf", f: F.casas, alt: A.casas, p: "Las casas tienen techo de paja.", k: 0, e: t("Sí: son redondas, con techo de paja.", "Yes: they're round, with thatched roofs.", "Sim: são redondas, com teto de palha.") },
           { tipo: "dialogo", l: [["Ana", "¿Qué hora es?"], ["Luis", "No tengo reloj, pero ___ las cinco."]], o: [m("serán"), m("serían"), m("sean")], k: 0, e: t("Ahora: futuro de conjetura.", "Now: future for guessing.", "Agora: futuro de suposição.") },
           { tipo: "foto", p: "Terrazas redondas entre palmas muy altas.", f: [F.palmas, F.rio, F.casas], alt: [A.palmas, A.rio, A.casas], k: 0, e: t("Hay pasto y palmas.", "There's grass and palm trees.", "Há grama e palmeiras.") },
-          { tipo: "ordena", p: t("Dices que probablemente vivían allí unas dos mil personas.", "You say about two thousand people probably lived there.", "Você diz que provavelmente moravam lá umas duas mil pessoas."), k: "Vivirían allí unas dos mil personas.", x: ["vivirán", "puede"], e: t("Antes: condicional de conjetura.", "Before: conditional for guessing.", "Antes: condicional de suposição.") },
+          { tipo: "ordena", p: t("Dices que probablemente vivían allí unas dos mil personas.", "You say about two thousand people probably lived there.", "Você diz que provavelmente moravam lá umas duas mil pessoas."), k: ["Vivirían allí unas dos mil personas.", "Allí vivirían unas dos mil personas.", "Unas dos mil personas vivirían allí."], x: ["vivirán", "puede"], e: t("Antes: condicional de conjetura.", "Before: conditional for guessing.", "Antes: condicional de suposição.") },
           { tipo: "dialogo", l: [["Pedro", "¿Fue una guerra?"], ["Sara", "Dudo que ___ solo una guerra."]], o: [m("fue"), m("era"), m("fuera")], k: 2, e: t("«Dudo que» + subjuntivo.", "«Dudo que» + subjunctive.", "«Dudo que» + subjuntivo.") },
           { tipo: "vf", f: F.rio, alt: A.rio, p: "El hombre cruza el río por un puente.", k: 1, e: t("No: cruza por un tronco.", "No: he's crossing on a log.", "Não: atravessa por um tronco.") }
         ]
       },
       {
         tipo: "transforma",
-        consigna: t("Di lo mismo sin «probablemente».", "Say the same without «probablemente».", "Diga o mesmo sem «probablemente»."),
+        consigna: t("Di lo mismo sin «probablemente»: cambia el tiempo del verbo.", "Say the same without «probablemente»: change the verb tense.", "Diga o mesmo sem «probablemente»: mude o tempo do verbo."),
         items: [
           { p: "Probablemente cuesta mucho.", k: ["Costará mucho."], e: t("cuesta → costará", "cuesta → costará", "cuesta → costará"), h: t("Costar…", "Costar…", "Costar…") },
           { p: "Probablemente era una plaza.", k: ["Sería una plaza."], e: t("era → sería", "era → sería", "era → sería"), h: t("Ser… una plaza.", "Ser… una plaza.", "Ser… una plaza.") },

@@ -78,8 +78,10 @@ def main():
 
             # --- AUD4-09: columnas según cuántas temáticas hay
             inicio(page, base, "A1")
+            # A1 tiene muchas temáticas (una por objetivo): la rejilla pasa a columnas que llenan el ancho, no a una por temática
+            n1 = page.locator(".pr-temas .pr-tema").count()
             c = columnas(page)
-            assert c == {"n": "5", "cols": 5}, f"A1 (5 temáticas) en 1366: {c}"
+            assert n1 >= 7 and c == {"n": "7", "cols": 4}, f"A1 ({n1} temáticas) en 1366: {c}"
             page.locator(".pr-seg button[data-nivel='C2']").click()
             expect(page.locator(".pr-seg button[data-nivel='C2'][aria-pressed='true']")).to_be_visible()
             # cuántas temáticas tiene C2 cambia al publicar tableros: se cuenta en la página (pocas: una columna por temática)
@@ -97,16 +99,16 @@ def main():
 
             # --- AUD4-10: temática de una sola práctica → la práctica; volver → temáticas del mismo nivel
             inicio(page, base, "A1")
-            page.locator(".pr-tema[data-tema='comida']").click()
+            page.locator(".pr-tema[data-tema='familia']").click()
             expect(page.locator(".pr-practica")).to_be_visible()
-            assert "t=a1-en-el-cafe" in page.url, page.url
+            assert "t=a1-es-tu-hermana" in page.url, page.url
             page.locator(".pr-volver").first.click()
             expect(page.locator(".pr-temas")).to_be_visible()
             assert page.locator(".pr-lista").count() == 0, "volvió a una pantalla de una sola opción"
             expect(page.locator(".pr-seg button[data-nivel='A1']")).to_have_attribute("aria-pressed", "true")
-            page.goto(base + "/estudiantes.html?tema=comida&nivel=A1")
+            page.goto(base + "/estudiantes.html?tema=familia&nivel=A1")
             expect(page.locator(".pr-practica")).to_be_visible()
-            assert "t=a1-en-el-cafe" in page.url, page.url
+            assert "t=a1-es-tu-hermana" in page.url, page.url
 
             # celular: una columna, y al volver de una temática la lista queda donde estaba
             ctx2 = b.new_context(viewport={"width": 390, "height": 600}, locale="es-CO")

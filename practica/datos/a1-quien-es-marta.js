@@ -6,7 +6,7 @@
   (window.PRACTICA = window.PRACTICA || {})["a1-quien-es-marta"] = {
     repasoTipo: "tarjetas",
     estilo: "libro",
-    tematica: "ocio",
+    tematica: "presentaciones",
     objetivo: t("Al terminar, podrás describir a una persona: cómo es, qué tiene y qué lleva.", "By the end, you'll be able to describe a person: what they are like, what they have and what they wear.", "Ao terminar, você conseguirá descrever uma pessoa: como é, o que tem e o que veste."),
     repaso: [
       t("ser: Es alta. Son jóvenes.", "ser: She is tall. They are young.", "ser: Ela é alta. Eles são jovens."),
@@ -95,7 +95,7 @@
           { p: "los músicos · jóvenes", k: ["Los músicos son jóvenes."], e: t("Son varios: «son».", "More than one: «son».", "São vários: «son»."), h: m("Los músicos…") },
           { p: "la cantante · el pelo crespo", k: ["La cantante tiene el pelo crespo.", "La cantante lleva el pelo crespo."], e: t("El cuerpo: «tener».", "The body: «tener».", "O corpo: «tener»."), h: m("La cantante…") },
           { p: "yo · veinticinco años", k: ["Tengo veinticinco años.", "Yo tengo veinticinco años."], e: t("La edad va con «tener».", "Age goes with «tener».", "A idade vai com «tener»."), h: m("Tengo…") },
-          { p: "las bailarinas · zapatos rojos", k: ["Las bailarinas llevan zapatos rojos."], e: t("Son varias: «llevan».", "More than one: «llevan».", "São várias: «llevan»."), h: m("Las bailarinas…") }
+          { p: "las bailarinas · zapatos rojos", k: ["Las bailarinas llevan zapatos rojos.", "Las bailarinas tienen zapatos rojos."], e: t("Son varias: «llevan».", "More than one: «llevan».", "São várias: «llevan»."), h: m("Las bailarinas…") }
         ]
       }
     ],

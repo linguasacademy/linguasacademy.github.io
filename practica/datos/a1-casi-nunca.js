@@ -6,7 +6,7 @@
   (window.PRACTICA = window.PRACTICA || {})["a1-casi-nunca"] = {
     repasoTipo: "tarjetas",
     estilo: "libro",
-    tematica: "animales",
+    tematica: "rutina",
     objetivo: t("Al terminar, podrás escribir qué pasa siempre, a veces y nunca, y usar bien nada y nadie.", "By the end, you'll be able to write what always, sometimes and never happens, and use nada and nadie correctly.", "Ao terminar, você conseguirá escrever o que acontece sempre, às vezes e nunca, e usar bem nada e nadie."),
     repaso: [
       t("siempre · casi siempre · a veces · casi nunca · nunca", "always · almost always · sometimes · hardly ever · never", "sempre · quase sempre · às vezes · quase nunca · nunca"),
@@ -31,7 +31,7 @@
         tipo: "mezcla",
         consigna: t("Lunes a miércoles: elige, arma y completa.", "Monday to Wednesday: choose, build and complete.", "Segunda a quarta: escolha, monte e complete."),
         items: [
-          { tipo: "elige", p: "Es tarde y en el parque no hay ___.", o: [m("nada"), m("nadie")], k: 1, e: t("Personas: «no… nadie».", "People: «no… nadie».", "Pessoas: «no… nadie».") },
+          { tipo: "elige", p: "Es tarde. Todos se fueron y en el parque no hay ___.", o: [m("nada"), m("nadie")], k: 1, e: t("Personas: «no… nadie».", "People: «no… nadie».", "Pessoas: «no… nadie».") },
           { tipo: "dialogo", l: [["Hermano", "¿Canelo come pan?"], ["Tú", "No, ___ come pan."]], o: [m("nunca"), m("siempre"), m("nadie")], k: 0, e: t("Antes del verbo, «nunca» va solo.", "Before the verb, «nunca» stands alone.", "Antes do verbo, «nunca» vai sozinho.") },
           { tipo: "ordena", p: t("Canelo es muy tranquilo.", "He never runs in the house.", "Ele nunca corre em casa."), k: ["Nunca corre en la casa.", "En la casa nunca corre."], x: ["nada", "corren"], e: t("Antes del verbo, «nunca» va solo.", "Before the verb, «nunca» stands alone.", "Antes do verbo, «nunca» vai sozinho.") },
           { tipo: "elige", p: "El plato está vacío: no hay ___.", o: [m("nadie"), m("nunca"), m("nada")], k: 2, e: t("Cosas: «no… nada».", "Things: «no… nada».", "Coisas: «no… nada».") },
@@ -48,10 +48,10 @@
           { p: "En la casa no hay ___: la vecina está de viaje.", k: ["nadie"], e: t("Personas: «no… nadie».", "People: «no… nadie».", "Pessoas: «no… nadie»."), h: t("¿Personas o cosas?", "People or things?", "Pessoas ou coisas?") },
           { p: "Canelo está enfermo y hoy no come ___.", k: ["nada"], e: t("Cosas: «no… nada».", "Things: «no… nada».", "Coisas: «no… nada»."), h: t("¿Personas o cosas?", "People or things?", "Pessoas ou coisas?") },
           { p: "Canelo ___ sube a la mesa: sabe que está mal.", k: ["nunca", "no", "casi nunca"], e: t("Antes del verbo, «nunca» va solo.", "Before the verb, «nunca» stands alone.", "Antes do verbo, «nunca» vai sozinho."), h: t("Cero veces.", "Zero times.", "Zero vezes.") },
-          { p: "___ hay comida en la bolsa: tengo que comprar.", k: ["No"], e: t("«Nada» y «nadie» no están: solo «no».", "No «nada» or «nadie» here: just «no».", "Não há «nada» nem «nadie»: só «no»."), h: t("Una palabra de dos letras.", "A two-letter word.", "Uma palavra de duas letras.") },
-          { p: "Salimos todos los días: ___ salimos a las seis.", k: ["siempre"], e: t("Todos los días = siempre.", "Every day = siempre.", "Todos os dias = siempre."), h: t("Es el 100 %.", "It is 100%.", "É 100%.") },
-          { p: "Hoy llueve y ___ quiere salir: ni él ni yo.", k: ["nadie"], e: t("Antes del verbo, «nadie» va solo.", "Before the verb, «nadie» stands alone.", "Antes do verbo, «nadie» vai sozinho."), h: t("Cero personas.", "Zero people.", "Zero pessoas.") },
-          { p: "Canelo juega mucho, ___ no corre con otros perros.", k: ["pero"], e: t("Una idea contraria: «pero».", "An opposite idea: «pero».", "Uma ideia contrária: «pero»."), h: t("Sirve para unir dos ideas contrarias.", "It joins two opposite ideas.", "Une duas ideias contrárias.") }
+          { p: "___ hay comida en la bolsa: tengo que comprar.", k: ["No", "Ya no", "Nunca"], e: t("«Nada» y «nadie» no están: solo «no».", "No «nada» or «nadie» here: just «no».", "Não há «nada» nem «nadie»: só «no»."), h: t("Una palabra de dos letras.", "A two-letter word.", "Uma palavra de duas letras.") },
+          { p: "Salimos todos los días: ___ salimos a las seis.", k: ["siempre", "casi siempre"], e: t("Todos los días = siempre.", "Every day = siempre.", "Todos os dias = siempre."), h: t("Es el 100 %.", "It is 100%.", "É 100%.") },
+          { p: "Hoy llueve y ___ quiere salir: ni él ni yo.", k: ["nadie", "ninguno"], e: t("Antes del verbo, «nadie» va solo.", "Before the verb, «nadie» stands alone.", "Antes do verbo, «nadie» vai sozinho."), h: t("Cero personas.", "Zero people.", "Zero pessoas.") },
+          { p: "Canelo juega mucho, ___ no corre con otros perros.", k: ["pero", "aunque"], e: t("Una idea contraria: «pero».", "An opposite idea: «pero».", "Uma ideia contrária: «pero»."), h: t("Sirve para unir dos ideas contrarias.", "It joins two opposite ideas.", "Une duas ideias contrárias.") }
         ]
       },
       {
