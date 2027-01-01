@@ -7,7 +7,7 @@
 .resumen { min-height: 0; margin-bottom: 28px; }
 .resumen:has([data-resumen]:not(:empty)), .resumen:has([data-limpiar]:not([hidden])) { min-height: 44px; margin-bottom: 24px; }
 .app__head { margin-bottom: 28px; }
-.app__head h1 { font-size: clamp(30px, 3.8vw, 52px); line-height: 1.05 !important; letter-spacing: -.025em !important; margin-bottom: 8px; }
+.app__head h1 { font-size: clamp(30px, 3.5vw, 48px); line-height: 1.05 !important; letter-spacing: -.025em !important; margin-bottom: 8px; }
 .t.t h3 { font-size: clamp(20px, 1.7vw, 24px) !important; line-height: 1.2 !important; }
 .t__body { padding: 16px 0 0; }
 .t__meta { padding: 10px 0 0; }

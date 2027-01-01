@@ -204,3 +204,9 @@ body.pr-body:not(.pr-libro) > main.pr-main { min-height: 0; }
 @media (min-width: 960px) { .panel { padding-top: 36px !important; } .perfil:not([data-pf-vista="inicio"]), .pr-temario { padding-top: 0; } }
 @media (min-width: 760px) { .panel .ini-clase__t .nv-tag { margin-left: 8px; } }
 @media (max-width: 639px) { body.pr-v2 > main.pr-main:has(.pr-inicio) { padding-bottom: 24px; } }
+
+/* ---------- letra de la parte del estudiante (1-ene-2027) ---------- */
+/* los títulos de «Practicar» miden lo mismo que los de los perfiles, y la lista de tableros va en la letra del sitio */
+.pr-wrap--tema, .pr-wrap--tema :is(a, p, span, b, button, h1) { --font-ui: Inter, Arial, sans-serif; font-family: var(--font-ui) !important; }
+:is(.pr-paso, .pr-wrap--tema) .pr-h1 { font-size: clamp(32px, 3.5vw, 48px) !important; line-height: 1.06 !important; letter-spacing: -.03em !important; }
+.pr-wrap--tema .pr-fila__titulo { font-size: 18px; font-weight: 600; line-height: 1.3; }
