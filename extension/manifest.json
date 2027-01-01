@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_nombre__",
+  "description": "__MSG_descripcion__",
+  "version": "1.0.0",
+  "default_locale": "es",
+  "minimum_chrome_version": "116",
+  "icons": { "16": "iconos/16.png", "32": "iconos/32.png", "48": "iconos/48.png", "128": "iconos/128.png" },
+  "action": { "default_title": "__MSG_nombre__" },
+  "side_panel": { "default_path": "panel.html" },
+  "options_ui": { "page": "opciones.html", "open_in_tab": false },
+  "background": { "service_worker": "fondo.js" },
+  "permissions": ["sidePanel", "storage", "offscreen", "notifications", "alarms"],
+  "host_permissions": ["https://linguasacademy.github.io/*"],
+  "content_scripts": [
+    { "matches": ["https://linguasacademy.github.io/*"], "js": ["comun.js", "sitio.js"], "all_frames": true, "run_at": "document_start" },
+    { "matches": ["https://linguasacademy.github.io/estudiantes.html*"], "js": ["despierta.js"], "all_frames": true, "run_at": "document_start", "world": "MAIN" }
+  ]
+}

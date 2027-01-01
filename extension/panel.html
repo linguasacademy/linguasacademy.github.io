@@ -1,0 +1,22 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Lingua's Academy</title><link rel="stylesheet" href="extension.css"></head>
+<body>
+<header id="barra" hidden>
+  <button id="inicio" class="ico" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h5v-6h4v6h5V9"/></svg></button>
+  <button id="empezar" class="btn" type="button" data-t="empezar" hidden></button>
+  <button id="pestana" class="ico" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v6H4V6h6"/></svg></button>
+</header>
+<section id="solicitud" role="alert" hidden>
+  <p><b data-t="aviso_titulo"></b><span id="solTexto"></span></p>
+  <div><button id="solEntrar" class="btn" type="button" data-t="entrar_clase"></button><button id="solNo" class="btn btn--2" type="button" data-t="ahora_no"></button></div>
+</section>
+<main>
+  <iframe id="marco" name="la-panel" title="Lingua's Academy" allow="clipboard-write; microphone; fullscreen; autoplay" hidden></iframe>
+  <section id="elegir" class="hoja" hidden><img src="iconos/128.png" alt="" width="72" height="72"><h1 data-t="nombre"></h1>
+    <button class="btn" type="button" data-rol="profe" data-t="soy_profe"></button><button class="btn" type="button" data-rol="estudiante" data-t="soy_estudiante"></button></section>
+  <section id="acceso" class="hoja" hidden><img src="iconos/128.png" alt="" width="72" height="72"><h1 data-t="nombre"></h1>
+    <button id="entrar" class="btn" type="button" data-t="entrar"></button><button id="otroRol" class="btn btn--2" type="button"></button></section>
+  <section id="fallo" class="hoja" role="status" hidden><p data-t="sin_conexion"></p><button id="reintentar" class="btn" type="button" data-t="reintentar"></button></section>
+</main>
+<script src="comun.js"></script><script src="panel.js"></script>
+</body></html>

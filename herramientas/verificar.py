@@ -24,6 +24,7 @@ NON_BOARD_HTML = {
     "404.html",
     "muestra.html",
     "suscripcion.html",
+    "extension.html",
     "estudiantes.html",
     "panel.html",
     "estilo.html",
@@ -44,6 +45,7 @@ HTML_FILES_TO_CHECK = [
     "panel.html",
     "privacidad.html",
     "suscripcion.html",
+    "extension.html",
     "herramientas/cargador.html",
 ]
 IGNORED_PREFIXES = ("http://", "https://", "mailto:", "tel:", "data:", "javascript:", "#")

@@ -1,0 +1,44 @@
+{
+  "nombre": {
+    "message": "Lingua's Academy"
+  },
+  "descripcion": {
+    "message": "Open your boards next to the video call and start the lesson in one click."
+  },
+  "soy_profe": {
+    "message": "I'm a teacher"
+  },
+  "soy_estudiante": {
+    "message": "I'm a student"
+  },
+  "inicio": {
+    "message": "Home"
+  },
+  "empezar": {
+    "message": "Start the lesson"
+  },
+  "creando": {
+    "message": "Opening the room…"
+  },
+  "en_pestana": {
+    "message": "Open in a tab"
+  },
+  "entrar": {
+    "message": "Sign in"
+  },
+  "entrar_clase": {
+    "message": "Join the lesson"
+  },
+  "aviso_titulo": {
+    "message": "Your teacher opened the lesson"
+  },
+  "ahora_no": {
+    "message": "Not now"
+  },
+  "sin_conexion": {
+    "message": "It could not open. Check your connection."
+  },
+  "reintentar": {
+    "message": "Try again"
+  }
+}

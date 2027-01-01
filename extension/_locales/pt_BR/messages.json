@@ -1,0 +1,44 @@
+{
+  "nombre": {
+    "message": "Lingua's Academy"
+  },
+  "descripcion": {
+    "message": "Abra seus quadros ao lado da videochamada e comece a aula com um clique."
+  },
+  "soy_profe": {
+    "message": "Sou professor"
+  },
+  "soy_estudiante": {
+    "message": "Sou estudante"
+  },
+  "inicio": {
+    "message": "Início"
+  },
+  "empezar": {
+    "message": "Começar a aula"
+  },
+  "creando": {
+    "message": "Abrindo a sala…"
+  },
+  "en_pestana": {
+    "message": "Abrir em uma aba"
+  },
+  "entrar": {
+    "message": "Entrar na minha conta"
+  },
+  "entrar_clase": {
+    "message": "Entrar na aula"
+  },
+  "aviso_titulo": {
+    "message": "Seu professor abriu a aula"
+  },
+  "ahora_no": {
+    "message": "Agora não"
+  },
+  "sin_conexion": {
+    "message": "Não foi possível abrir. Verifique sua conexão."
+  },
+  "reintentar": {
+    "message": "Tentar de novo"
+  }
+}
