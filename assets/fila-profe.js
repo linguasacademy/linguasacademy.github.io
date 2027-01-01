@@ -37,5 +37,18 @@
     const i = String((p && (p.nombre || p.nombreGoogle)) || '').trim().split(/\s+/).slice(0, 2).map(x => [...x][0] || '').join('').toLocaleUpperCase();
     if (i) el.textContent = i;
   });
-  circulo(); document.addEventListener('la:idioma', circulo); if (window.LA && LA.estado) LA.estado().then(circulo, () => {});
+  /* prueba gratis: cuántos días quedan o que ya terminó, arriba del contenido (Arley, 1-ene-2027) */
+  const avisoPrueba = () => {
+    let p = null; try { p = JSON.parse(localStorage.getItem('la-perfil') || 'null'); } catch (e) { /* dato ilegible: sin aviso */ }
+    const s = p && !p.admin && p.estado === 'aprobado' && p.sus, I = window.LAi18n, viejo = document.querySelector('.prueba-aviso');
+    const donde = document.querySelector('main .wrap') || document.querySelector('main');
+    if (!s || s.plan !== 'prueba' || !I || !donde || pagina === 'admin') { if (viejo) viejo.remove(); return; }
+    const n = Math.floor((s.hasta - Date.now()) / 86400000), el = viejo || document.createElement('p'), a = document.createElement('a');
+    el.className = 'prueba-aviso';
+    a.href = I.enlace('suscripcion.html'); a.textContent = I.t('prueba.ver');
+    el.replaceChildren(s.hasta <= Date.now() ? I.t('prueba.fin') : n < 1 ? I.t('prueba.queda1') : I.t('prueba.quedan').replace('{n}', n === 1 ? 2 : n + 1 > 12 ? 12 : n + 1), ' ', a);
+    if (!viejo) donde.prepend(el);
+  };
+  const alDia = () => { circulo(); avisoPrueba(); };
+  alDia(); document.addEventListener('la:idioma', alDia); if (window.LA && LA.estado) LA.estado().then(alDia, () => {});
 })();

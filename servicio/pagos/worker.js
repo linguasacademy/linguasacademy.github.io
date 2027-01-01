@@ -139,12 +139,14 @@ async function crear(env, uid, { plan }) {
   if (estado === 'rechazado') throw new Falla(403, 'rechazado');
   const s = guardada ? await sincronizar(env, guardada.sub, uid) || guardada : null;
   if (s && s.estado === 'activa') throw new Falla(409, 'ya-activa');
+  /* si paga durante la prueba gratis, el primer cobro empieza cuando la prueba termina */
+  const cubierto = s ? s.pagadoHasta || (s.plan === 'prueba' ? s.hasta : 0) : 0;
   /* la suspendida (cobro fallido) se cierra antes, para que nunca haya dos cobrando */
   if (s && s.estado === 'suspendida') await cancelarEnPaypal(env, s.sub);
   const volver = lista(env.ORIGENES)[0] + '/suscripcion.html?pago=';
   const r = await paypal(env, '/v1/billing/subscriptions', { method: 'POST', body: JSON.stringify({
     plan_id: planId, custom_id: uid,
-    ...(s && s.pagadoHasta > Date.now() + 2 * DIA ? { start_time: new Date(s.pagadoHasta).toISOString() } : {}),
+    ...(cubierto > Date.now() + 2 * DIA ? { start_time: new Date(cubierto).toISOString() } : {}),
     application_context: { brand_name: "Lingua's Academy", shipping_preference: 'NO_SHIPPING', user_action: 'SUBSCRIBE_NOW', return_url: volver + 'listo', cancel_url: volver + 'no' }
   }) });
   const enlace = ((r && r.links) || []).find(l => l.rel === 'approve');
@@ -154,7 +156,7 @@ async function crear(env, uid, { plan }) {
 
 async function cancelar(env, uid) {
   const s = await base(env, 'suscripciones/' + uid);
-  if (!s) throw new Falla(404, 'sin-suscripcion');
+  if (!s || !s.sub) throw new Falla(404, 'sin-suscripcion');
   if (s.estado !== 'cancelada') await cancelarEnPaypal(env, s.sub);
   return sincronizar(env, s.sub, uid);
 }

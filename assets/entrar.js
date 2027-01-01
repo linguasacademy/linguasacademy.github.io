@@ -97,15 +97,17 @@
       return true;
     }
     /* «pendiente»: la solicitud espera a la administración; cualquier otro estado: sin acceso */
-    const cual = perfil.estado === 'pendiente' ? 'pendiente' : 'rechazado';
+    /* quien pidió acceso antes y no ha usado su prueba la empieza con un botón */
+    const cual = perfil.estado !== 'pendiente' ? 'rechazado' : perfil.sus ? 'pendiente' : 'prueba';
     [['titulo', 'Esta cuenta no tiene acceso al catálogo'], ['texto', 'Si crees que es un error, escríbele a la administración de Lingua’s Academy.']].forEach(([k, porDefecto]) => {
       const e = document.querySelector('[data-estado-' + k + ']');
       e.dataset.i18n = 'estado.' + cual + '_' + k;
       e.textContent = T('estado.' + cual + '_' + k, porDefecto);
     });
     /* mientras se revisa su cuenta puede abrir la clase de muestra (abrir.js) */
-    document.querySelector('[data-estado-probar]').hidden = cual !== 'pendiente';
+    document.querySelector('[data-estado-probar]').hidden = cual === 'rechazado';
     document.querySelector('[data-estado-pagar]').hidden = !paga;
+    document.querySelector('[data-estado-empezar]').hidden = cual !== 'prueba';
     document.querySelector('[data-estado-nombre]').textContent = nombre || correo;
     document.querySelector('[data-estado-correo]').textContent = nombre && correo ? ' (' + correo + ')' : '';
     document.querySelector('[data-estado-linea]').hidden = !(nombre || correo);
@@ -172,6 +174,11 @@
       Forma.estado(fp, motivo(err), 'error');
     }
     ocupar(b, false);
+  });
+
+  document.querySelector('[data-estado-empezar]').addEventListener('click', async e => {
+    const b = e.currentTarget, s = document.querySelector('[data-estado-aviso]'); ocupar(b, true); s.textContent = '';
+    try { mostrar(await LA.empezarPrueba()); } catch (err) { console.warn(err); s.textContent = motivo(err); ocupar(b, false); }
   });
 
   const fc = document.getElementById('f-clave');

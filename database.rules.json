@@ -9,9 +9,10 @@
       ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && ((auth.uid === $uid && auth.provider !== 'anonymous' && !data.exists() && newData.child('estado').val() === 'pendiente') || root.child('admins').child(auth.uid).val() === true)",
+        ".write": "auth != null && ((auth.uid === $uid && auth.provider !== 'anonymous' && !data.exists() && (newData.child('estado').val() === 'pendiente' || (newData.child('estado').val() === 'aprobado' && newData.parent().parent().child('suscripciones').child($uid).child('plan').val() === 'prueba' && !root.child('suscripciones').child($uid).exists()))) || root.child('admins').child(auth.uid).val() === true)",
         ".validate": "newData.hasChildren(['nombre', 'correo', 'estado'])",
         "estado": {
+          ".write": "auth != null && auth.uid === $uid && auth.provider !== 'anonymous' && data.val() === 'pendiente' && newData.val() === 'aprobado' && newData.parent().parent().parent().child('suscripciones').child($uid).child('plan').val() === 'prueba' && !root.child('suscripciones').child($uid).exists()",
           ".validate": "newData.val() === 'pendiente' || newData.val() === 'aprobado' || newData.val() === 'rechazado'"
         },
         "nombre": {
@@ -52,7 +53,24 @@
     },
     "suscripciones": {
       "$uid": {
-        ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)"
+        ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+        ".write": "auth != null && ((auth.uid === $uid && auth.provider !== 'anonymous' && auth.token.email_verified === true && !data.exists() && newData.child('plan').val() === 'prueba' && newData.parent().parent().child('profes').child($uid).child('estado').val() === 'aprobado' && (!root.child('profes').child($uid).exists() || root.child('profes').child($uid).child('estado').val() === 'pendiente')) || (root.child('admins').child(auth.uid).val() === true && !newData.exists()))",
+        ".validate": "newData.hasChildren(['plan', 'estado', 'hasta', 'actualizado'])",
+        "plan": {
+          ".validate": "newData.val() === 'prueba'"
+        },
+        "estado": {
+          ".validate": "newData.val() === 'prueba'"
+        },
+        "hasta": {
+          ".validate": "newData.isNumber() && newData.val() > now && newData.val() <= now + 1037400000"
+        },
+        "actualizado": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
     "claves": {

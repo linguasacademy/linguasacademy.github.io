@@ -9,9 +9,9 @@
                    estado: "pendiente" | "aprobado" | "rechazado"
      admins/<uid>  true   (quien aprueba, quita o devuelve el acceso, en admin.html)
 
-   Quien crea la cuenta confirma su nombre y sus idiomas (crearFicha) y la
-   ficha nace "pendiente": entra al catálogo cuando la administración la
-   aprueba (8 dic. 2026). Los estudiantes no pasan por aquí: entran con el
+   Quien crea la cuenta confirma su nombre y sus idiomas (crearFicha) y entra
+   de una vez, con 12 días gratis (1 ene. 2027): suscripciones/<uid> guarda
+   hasta cuándo. Aprobado sin ese registro: acceso sin vencimiento. Los estudiantes no pasan por aquí: entran con el
    enlace personal que les da su profe (espacio.js).
 
    Las reglas que protegen estos datos están en database.rules.json.
@@ -60,8 +60,9 @@
   let saliendo = false;
   async function perfilRed(u) {
     const F = await app();
-    const [p, adm] = await Promise.all([leer2(F.db.ref('profes/' + u.uid)), leer2(F.db.ref('admins/' + u.uid)).then(v => v === true)]);
-    const r = Object.assign({ uid: u.uid, correo: u.email, estado: 'sin-solicitud', nombre: '', nombreGoogle: u.displayName || '' }, p || {}, { admin: adm });
+    const [p, adm, sus] = await Promise.all([leer2(F.db.ref('profes/' + u.uid)), leer2(F.db.ref('admins/' + u.uid)).then(v => v === true),
+      leer2(F.db.ref('suscripciones/' + u.uid)).catch(e => { console.warn(e); return null; })]);
+    const r = Object.assign({ uid: u.uid, correo: u.email, estado: 'sin-solicitud', nombre: '', nombreGoogle: u.displayName || '' }, p || {}, { admin: adm, sus: sus || null });
     /* Si la sesión se cerró mientras llegaba la respuesta, no se vuelve a guardar nada de esa persona en este navegador */
     if (saliendo || !F.auth.currentUser || F.auth.currentUser.uid !== u.uid) return r;
     try { localStorage.setItem(CK, JSON.stringify(r)); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
@@ -73,11 +74,27 @@
     const F = await app();
     const u = F.auth.currentUser;
     const l = ['es', 'en', 'pt'].filter(x => (idiomas || []).includes(x));
-    await F.db.ref('profes/' + u.uid).set({
+    const ficha = {
       nombre: (nombre || '').trim().slice(0, 80), correo: (u.email || '').toLowerCase(),
       idioma: l.length === 1 ? l[0] : 'varios', idiomas: Object.fromEntries(l.map(x => [x, true])),
       mensaje: '', estado: 'pendiente', creado: F.TS
-    });
+    };
+    /* entra ya, con la prueba gratis; si esta cuenta ya la usó, las reglas la niegan y la ficha queda pendiente */
+    try { await F.db.ref().update({ ['profes/' + u.uid]: Object.assign({}, ficha, { estado: 'aprobado' }), ['suscripciones/' + u.uid]: await prueba(F) }); }
+    catch (e) { if (!/permission.?denied/i.test((e && (e.code || e.message)) || '')) throw e; await F.db.ref('profes/' + u.uid).set(ficha); }
+    return perfil(u, true);
+  }
+  /* Prueba gratis (Arley, 1-ene-2027): 12 días con todos los tableros, sin tarjeta, una vez por cuenta. El límite lo ponen
+     las reglas (suscripciones/<uid>); la hora es la del servidor, para que un reloj corrido no la acorte ni la impida. */
+  const DIAS_PRUEBA = 12;
+  async function prueba(F) {
+    const corre = await Promise.race([leer2(F.db.ref('.info/serverTimeOffset')).catch(() => 0), new Promise(ok => setTimeout(ok, 3000, 0))]);
+    return { plan: 'prueba', estado: 'prueba', hasta: Math.round(Date.now() + (+corre || 0)) + DIAS_PRUEBA * 86400000, actualizado: F.TS };
+  }
+  /* Quien había pedido acceso y seguía esperando la empieza cuando quiera (entrar.html) */
+  async function empezarPrueba() {
+    const F = await app(), u = F.auth.currentUser;
+    await F.db.ref().update({ ['profes/' + u.uid + '/estado']: 'aprobado', ['suscripciones/' + u.uid]: await prueba(F) });
     return perfil(u, true);
   }
   async function perfil(u, fresco) {
@@ -223,6 +240,9 @@
     const F = await app();
     await F.db.ref('profes/' + uid + '/estado').set(nuevo);
   }
+  /* administración: hasta cuándo tiene acceso cada profe, y dejarlo sin vencimiento */
+  async function vence(uid) { const F = await app(); return leer2(F.db.ref('suscripciones/' + uid)); }
+  async function sinVencimiento(uid) { const F = await app(); await F.db.ref('suscripciones/' + uid).remove(); }
 
   /* Mensajes de error de Firebase en palabras de la página */
   function motivo(e) {
@@ -244,5 +264,5 @@
     return 'Algo falló. Inténtalo otra vez en un momento.';
   }
 
-  window.LA = { app, usuario, estado, entrar, conGoogle, crearFicha, confirmarIdentidad, eliminarAcceso, guardarMiFicha, miFicha, solicitar, salir, limpiarPersonales: () => { try { limpiarPersonales(localStorage, PERSONALES_LOCAL); limpiarPersonales(sessionStorage, PERSONALES_SESION); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } }, restablecer, solicitudes, decidir, motivo };
+  window.LA = { app, usuario, estado, entrar, conGoogle, crearFicha, empezarPrueba, confirmarIdentidad, eliminarAcceso, guardarMiFicha, miFicha, solicitar, salir, limpiarPersonales: () => { try { limpiarPersonales(localStorage, PERSONALES_LOCAL); limpiarPersonales(sessionStorage, PERSONALES_SESION); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ } }, restablecer, solicitudes, decidir, vence, sinVencimiento, motivo };
 })();
