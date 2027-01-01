@@ -151,9 +151,9 @@ def estudiante(b, base):
     expect(c.locator(".cta-n")).to_have_text("300 de 300 caracteres")
     ta.fill(BIO)
     foto(page, "est-editando-1366")
-    page.locator("#pr-apoyo button", has_text="PT").click()
+    page.locator("#pr-apoyo button", has=page.locator("img[src*='/br-']")).click()
     expect(c.get_by_label("Sobre mim")).to_have_value(BIO)
-    page.locator("#pr-apoyo button", has_text="ES").click()
+    page.locator("#pr-apoyo button", has=page.locator("img[src*='/co-']")).click()
     c.get_by_role("button", name="Guardar").click()
     expect(c.locator("[data-cta=sobre] .cta-bio")).to_have_text(BIO)
     assert arbol(base, "estudiantes/e1/sobre") == BIO

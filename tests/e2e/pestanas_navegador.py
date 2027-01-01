@@ -26,7 +26,7 @@ GRABAR = """() => { window.__sin_recarga = 1; const s = window.__s = []; const t
   const f = () => {
     const m = document.querySelector('main'), marca = [...document.querySelectorAll('.nav__links a[aria-current], .pf-vistas a[aria-current]')].find(a => a.offsetParent);
     const t = [...m.querySelectorAll('.esp:not([hidden]) h2, h1')].find(x => x.offsetParent), sec = m.querySelector('.esp:not([hidden])');
-    const barra = [...document.querySelectorAll('.nav .brand img, .nav__links a, .idioma-sel, .pf-vistas')].filter(a => a.offsetParent).map(a => Math.round(a.getBoundingClientRect().x)).join();
+    const barra = [...document.querySelectorAll('.nav .brand img, .nav__links a, .idioma-menu, .pr-apoyo, .pf-vistas')].filter(a => a.offsetParent).map(a => Math.round(a.getBoundingClientRect().x)).join();
     s.push({ marca: marca ? marca.textContent.trim() : '', titulo: t ? t.textContent.trim() : '', op: sec ? +getComputedStyle(sec).opacity : 1, barra });
     if (performance.now() - t0 < 700) requestAnimationFrame(f); else window.__fin = 1; };
   window.__fin = 0; requestAnimationFrame(f); }"""

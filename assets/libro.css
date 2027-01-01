@@ -20,8 +20,7 @@ button,input{font:inherit;color:inherit}
 #barra{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#111;color:#fff}
 #barra b{font-size:16px;letter-spacing:.02em}
 #lenguas{display:flex;gap:6px}
-#lenguas button{width:44px;height:30px;border-radius:15px;border:1px solid #666;background:transparent;color:#fff;cursor:pointer}
-#lenguas button.on{background:var(--amarillo);color:#111;border-color:var(--amarillo)}
+#lenguas button{width:44px;height:30px;cursor:pointer}
 #cuenta{font-size:16px;color:#ddd;min-width:60px;text-align:center}
 #mesa{position:relative;height:calc(100% - 44px);display:flex;align-items:center;justify-content:center;padding:10px 64px}
 .flecha{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:var(--amarillo);color:#111;cursor:pointer;display:grid;place-items:center;z-index:5}
@@ -140,7 +139,7 @@ textarea{width:100%;flex:1;min-height:80px;resize:none;border:2px solid #cfd8dc;
 #vivo{font-size:14px;font-weight:bold;white-space:nowrap}
 #vivo.on{color:#c6ef3c} #vivo.off{color:#bbb}
 #reini{height:30px;border-radius:15px;border:1px solid #666;background:transparent;color:#fff;padding:0 12px;cursor:pointer;font-size:14px}
-#reini:hover,#lenguas button:hover{border-color:#ffd93b}
+#reini:hover{border-color:#ffd93b}
 body.alumno .flecha,body.alumno #lenguas,body.alumno #reini{visibility:hidden}
 body.alumno .solo-profe{display:none!important}
 .eco{outline:3px solid #ffd93b;outline-offset:2px}
@@ -209,12 +208,18 @@ body{background:#F2F7FC}
 #barra{background:#fff;color:#102A43;border-bottom:1px solid #DCE5EE}
 /* el título largo no parte la barra en dos líneas (también a 1000–1199 px en dos columnas) */
 #barra>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#lenguas button{border-color:#B9C6D3;color:#102A43}
-#lenguas button.on{background:var(--amarillo);color:#111;border-color:var(--amarillo)}
+/* banderas en vez de ES · EN · PT (Arley, 1-ene-2027): el botón conserva su medida y su sitio; dentro, la bandera redonda */
+#lenguas button{display:grid;place-items:center;padding:0;border:0;background:none;font-size:0;color:transparent}
+#lenguas button::before{content:"";width:26px;height:26px;border-radius:50%;background:center/cover no-repeat;box-shadow:0 0 0 1px rgba(16,42,67,.2)}
+#lenguas [data-l=es]::before{background-image:url(img/banderas/co-redonda.svg)}
+#lenguas [data-l=en]::before{background-image:url(img/banderas/us-redonda.svg)}
+#lenguas [data-l=pt]::before{background-image:url(img/banderas/br-redonda.svg)}
+#lenguas button:hover::before{box-shadow:0 0 0 2px #fff,0 0 0 4px #B9C6D3}
+#lenguas button.on::before{box-shadow:0 0 0 2px #fff,0 0 0 4px #1769AA}
 #cuenta{color:#526174}
 #vivo.on{color:#1769AA} #vivo.off{color:#526174}
 #reini{border-color:#B9C6D3;color:#102A43}
-#reini:hover,#lenguas button:hover{border-color:#1769AA}
+#reini:hover{border-color:#1769AA}
 .doble{box-shadow:0 1px 2px rgba(16,42,67,.06),0 18px 40px -24px rgba(16,42,67,.3)}
 /* Auditoría 21-dic (4.4): hasta 1100 px las flechas y el aviso de la sala van fijos abajo; una franja lisa detrás de ellos
    evita que una flecha quede encima de una respuesta (lo de abajo se ve al desplazar), y scroll-padding deja el campo

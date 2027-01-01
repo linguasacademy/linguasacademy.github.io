@@ -262,11 +262,14 @@ def main():
             foto(pm, "390-3-panel-tareas")
 
             # ---------- 10. Cambiar el idioma del panel ----------
-            panel.locator(".idioma-sel button[data-poner-idioma='en']").first.click()
+            panel.locator(".idioma-menu__btn").click()
+            panel.locator(".idioma-menu [data-poner-idioma='en']").click()
             expect(panel.locator("#p-tareas h2").first).to_have_text("Homework")
-            panel.locator(".idioma-sel button[data-poner-idioma='pt']").first.click()
+            panel.locator(".idioma-menu__btn").click()
+            panel.locator(".idioma-menu [data-poner-idioma='pt']").click()
             expect(panel.locator("#p-tareas h2").first).to_have_text("Tarefas")
-            panel.locator(".idioma-sel button[data-poner-idioma='es']").first.click()
+            panel.locator(".idioma-menu__btn").click()
+            panel.locator(".idioma-menu [data-poner-idioma='es']").click()
 
             # ---------- 11. La tarea se borra; la entrega tardía cae al respaldo ----------
             arbol = api(base, "arbol")

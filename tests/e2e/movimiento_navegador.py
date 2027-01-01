@@ -151,7 +151,8 @@ def titulo_se_escribe(browser, base):
     page.wait_for_timeout(int((d[-1] + pal[-1]["dur"]) * 1000) + 200)
     ops = page.evaluate("() => [...document.querySelectorAll('#h1 .palabra')].map(p => getComputedStyle(p).opacity)")
     assert set(ops) == {"1"}, "al terminar, todo el título se ve"
-    page.locator("[data-selector-idioma] button", has_text="EN").first.click()
+    page.locator(".idioma-menu__btn").click()
+    page.locator(".idioma-menu [data-poner-idioma=en]").click()
     expect(h1).to_contain_text("ready")
     assert page.locator("#h1 .palabra").count() == 0, "al cambiar de idioma el título queda quieto"
     ctx.close()

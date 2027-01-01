@@ -1,5 +1,5 @@
 /* site.js · Lingua's Academy: menú del teléfono, sección activa del menú y errores de formulario.
-   El idioma de la página (textos, selector ES · EN · PT y enlaces con ?lang=) lo lleva assets/i18n.js. */
+   El idioma de la página (textos, selector con banderas y enlaces con ?lang=) lo lleva assets/i18n.js. */
 
 /* ═══════════ SUSCRIPCIÓN · el único lugar que hay que tocar cuando haya pasarela de pago ═══════════
    pago      Enlace de la página de pago (Mercado Pago, Stripe, Hotmart…), con https://.

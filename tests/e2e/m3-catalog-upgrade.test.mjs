@@ -158,7 +158,7 @@ async function bootPublico(url = 'https://linguasacademy.github.io/tableros.html
 const tarjetas = document => [...document.querySelectorAll('[data-lista] article.t')];
 const archivoDe = card => card.getAttribute('aria-labelledby').replace(/^t-/, '') + '.html';
 
-test('M3: Language tabs render 4:3 SVG flags, CEFR range (no board counts), chevron, and preserve tab/arrow navigation', async () => {
+test('M3: Language tabs render the site flags, CEFR range (no board counts), chevron, and preserve tab/arrow navigation', async () => {
   const env = await bootTableros();
   const { document, window } = env;
 
@@ -172,10 +172,11 @@ test('M3: Language tabs render 4:3 SVG flags, CEFR range (no board counts), chev
     assert.equal(tab.dataset.idioma, lang);
     assert.equal(tab.dataset.lang, lang);
 
-    const svg = tab.querySelector('svg.flag');
-    assert.ok(svg, `#i-${lang} must contain <svg class="flag">`);
-    assert.equal(svg.getAttribute('viewBox'), '0 0 32 24');
-    assert.equal(tab.querySelectorAll('img').length, 0, `#i-${lang} should not use <img> for flags`);
+    /* la misma bandera del selector de idioma: Colombia, Estados Unidos y Brasil */
+    const bandera = tab.querySelector('img.flag');
+    assert.ok(bandera, `#i-${lang} must contain <img class="flag">`);
+    assert.equal(bandera.getAttribute('src'), `assets/img/banderas/${{ es: 'co', en: 'us', pt: 'br' }[lang]}.svg`);
+    assert.equal(bandera.getAttribute('alt'), '', `#i-${lang}: el nombre ya va escrito al lado`);
 
     const rango = tab.querySelector('.idioma__rango');
     assert.equal(rango && rango.textContent, expectedRango[lang], `#i-${lang} should show the A1–C2 range`);

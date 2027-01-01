@@ -198,7 +198,7 @@ addEventListener('unhandledrejection', e => {
     "faq.3.q": "¿Qué niveles hay?",
     "faq.3.a": "Los niveles van de A1 a C2. En español ya hay tableros de A1 a B2, para adultos y para niños; C1 y C2 llegan pronto. Los de inglés y portugués vienen en camino.",
     "faq.4.q": "¿En qué idioma están las consignas?",
-    "faq.4.a": "Arriba de cada tablero están los botones ES · EN · PT. Con ellos pasas las instrucciones a la lengua de tu estudiante; lo que practica sigue en español.",
+    "faq.4.a": "Arriba de cada tablero hay tres banderas: Colombia para el español, Estados Unidos para el inglés y Brasil para el portugués. Con ellas pasas las instrucciones a la lengua de tu estudiante; lo que practica sigue en español.",
     "faq.5.q": "¿Puedo añadir mi propio material?",
     "faq.5.a": "Sí. Con el botón «Añadir» llevas al tablero un video de YouTube, una imagen, un cuento o una pregunta tuya, y tu estudiante lo ve al instante.",
     "cierre.mano": "¿te gustó lo que viste?",
@@ -217,7 +217,9 @@ addEventListener('unhandledrejection', e => {
     "col.bien": "¡Correcto!",
     "pie.sugerencias": "¿Tienes una sugerencia o una idea? Escríbeme a",
     "pie.privacidad": "Política de privacidad",
-    "pie.legal_aria": "Legal",
+    "pie.paginas": "Páginas",
+    "pie.legal": "Documentos legales",
+    "pie.contacto": "Contacto",
     "priv.meta.titulo": "Política de privacidad · Lingua's Academy",
     "priv.meta.desc": "Qué datos personales trata Lingua's Academy, para qué, dónde se guardan y cómo puedes conocerlos, corregirlos o borrarlos.",
     "entrar.meta.titulo": "Entrar · Lingua's Academy",
@@ -1328,7 +1330,7 @@ addEventListener('unhandledrejection', e => {
     "faq.3.q": "Which levels are there?",
     "faq.3.a": "Levels go from A1 to C2. Spanish already has boards from A1 to B2, for adults and for kids; C1 and C2 are coming soon. English and Portuguese are on the way.",
     "faq.4.q": "What language are the instructions in?",
-    "faq.4.a": "Every board has ES · EN · PT buttons at the top. Use them to switch the instructions to your student's language; what they practice stays in Spanish.",
+    "faq.4.a": "Every board has three flags at the top: Colombia for Spanish, the United States for English and Brazil for Portuguese. Use them to switch the instructions to your student's language; what they practice stays in Spanish.",
     "faq.5.q": "Can I add my own material?",
     "faq.5.a": "Yes. The «Añadir» (Add) button puts a YouTube video, a picture, a story or a question of your own on the board, and your student sees it instantly.",
     "cierre.mano": "liked what you saw?",
@@ -1347,7 +1349,9 @@ addEventListener('unhandledrejection', e => {
     "col.bien": "Correct!",
     "pie.sugerencias": "Got a suggestion or an idea? Write to me at",
     "pie.privacidad": "Privacy policy",
-    "pie.legal_aria": "Legal",
+    "pie.paginas": "Pages",
+    "pie.legal": "Legal documents",
+    "pie.contacto": "Contact",
     "priv.meta.titulo": "Privacy policy · Lingua's Academy",
     "priv.meta.desc": "Which personal data Lingua's Academy handles, why, where it is stored and how you can see, correct or delete it.",
     "entrar.meta.titulo": "Log in · Lingua's Academy",
@@ -2458,7 +2462,7 @@ addEventListener('unhandledrejection', e => {
     "faq.3.q": "Quais níveis existem?",
     "faq.3.a": "Os níveis vão do A1 ao C2. Em espanhol já tem quadros do A1 ao B2, para adultos e para crianças; C1 e C2 chegam em breve. Os de inglês e português estão a caminho.",
     "faq.4.q": "Em que idioma estão as instruções?",
-    "faq.4.a": "Em cima de cada quadro ficam os botões ES · EN · PT. Com eles você passa as instruções para o idioma do seu aluno; o que ele pratica continua em espanhol.",
+    "faq.4.a": "Em cima de cada quadro ficam três bandeiras: Colômbia para o espanhol, Estados Unidos para o inglês e Brasil para o português. Com elas você passa as instruções para o idioma do seu aluno; o que ele pratica continua em espanhol.",
     "faq.5.q": "Posso adicionar meu próprio material?",
     "faq.5.a": "Pode. Com o botão «Añadir» (Adicionar) você leva para o quadro um vídeo do YouTube, uma imagem, uma história ou uma pergunta sua, e seu aluno vê na hora.",
     "cierre.mano": "gostou do que viu?",
@@ -2477,7 +2481,9 @@ addEventListener('unhandledrejection', e => {
     "col.bien": "Correto!",
     "pie.sugerencias": "Tem uma sugestão ou uma ideia? Escreva para",
     "pie.privacidad": "Política de privacidade",
-    "pie.legal_aria": "Legal",
+    "pie.paginas": "Páginas",
+    "pie.legal": "Documentos legais",
+    "pie.contacto": "Contato",
     "priv.meta.titulo": "Política de privacidade · Lingua's Academy",
     "priv.meta.desc": "Quais dados pessoais a Lingua's Academy trata, para quê, onde ficam e como você pode vê-los, corrigi-los ou apagá-los.",
     "entrar.meta.titulo": "Entrar · Lingua's Academy",
@@ -3477,11 +3483,21 @@ addEventListener('unhandledrejection', e => {
     });
     r.querySelectorAll('a[href]').forEach(a => { const h = a.getAttribute('href'), n = enlace(h); if (n !== h) a.setAttribute('href', n); });
     r.querySelectorAll('[data-poner-idioma]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ponerIdioma === lang)));
+    r.querySelectorAll('[data-idioma-actual]').forEach(rotularIdioma);
   }
 
-  /* Selector ES · EN · PT: en el hueco del menú (data-selector-idioma) y al final de la hoja del teléfono */
+  /* Selector de idioma con bandera y nombre (Arley, 1-ene-2027; antes ES · EN · PT): en la barra, un botón que
+     despliega los tres idiomas; al final del menú del teléfono, la lista a la vista. Español con la bandera de
+     Colombia (se enseña con base colombiana), inglés con la de Estados Unidos y portugués con la de Brasil. */
+  const BANDERA = { es: 'co', en: 'us', pt: 'br' };
+  const DIR_BANDERAS = ((document.currentScript && document.currentScript.src) || '/assets/').replace(/[^/]*$/, 'img/banderas/');
+  const bandera = l => {
+    const i = document.createElement('img');
+    i.className = 'flag flag--sm'; i.src = DIR_BANDERAS + BANDERA[l] + '.svg'; i.alt = ''; i.width = 24; i.height = 18;
+    return i;
+  };
   let nSel = 0;
-  function selector(cont, etiquetaId) {
+  function opciones(etiquetaId, alElegir) {
     const g = document.createElement('div');
     g.className = 'idioma-sel'; g.setAttribute('role', 'group');
     if (etiquetaId) g.setAttribute('aria-labelledby', etiquetaId);
@@ -3489,24 +3505,43 @@ addEventListener('unhandledrejection', e => {
     for (const l of IDIOMAS) {
       const b = document.createElement('button');
       b.type = 'button'; b.dataset.ponerIdioma = l; b.lang = HTML_LANG[l];
-      /* AUD5-22 (WCAG 2.5.3): el nombre accesible empieza por lo que se ve (ES, EN, PT) */
-      b.setAttribute('aria-label', l.toUpperCase() + ' · ' + NOMBRE[l]); b.setAttribute('aria-pressed', String(l === lang));
-      b.textContent = l.toUpperCase();
-      b.addEventListener('click', () => poner(l));
+      b.setAttribute('aria-pressed', String(l === lang));
+      b.append(bandera(l), NOMBRE[l]);
+      b.addEventListener('click', () => { if (alElegir) alElegir(); poner(l); });
       g.appendChild(b);
     }
-    cont.textContent = ''; cont.appendChild(g);
+    return g;
+  }
+  /* El botón dice el idioma puesto; el nombre accesible empieza por lo que se ve (WCAG 2.5.3) */
+  function rotularIdioma(b) {
+    const s = b.querySelector('span');
+    if (s.textContent !== NOMBRE[lang]) { s.textContent = NOMBRE[lang]; b.querySelector('img').src = DIR_BANDERAS + BANDERA[lang] + '.svg'; }
+    b.setAttribute('aria-label', NOMBRE[lang] + ' · ' + t('nav.idioma_aria'));
+  }
+  function desplegable(cont) {
+    const caja = document.createElement('div'), b = document.createElement('button');
+    caja.className = 'idioma-menu';
+    b.type = 'button'; b.className = 'idioma-menu__btn'; b.setAttribute('data-idioma-actual', '');
+    b.innerHTML = '<span></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    b.prepend(bandera(lang)); rotularIdioma(b);
+    const abrir = (si, foco) => { caja.toggleAttribute('data-abierto', si); b.setAttribute('aria-expanded', String(si)); if (foco) b.focus(); };
+    const g = opciones(null, () => abrir(false, true));
+    g.id = 'idioma-menu-' + (++nSel); b.setAttribute('aria-controls', g.id);
+    abrir(false);
+    b.addEventListener('click', () => abrir(!caja.hasAttribute('data-abierto')));
+    caja.addEventListener('keydown', e => { if (e.key === 'Escape' && caja.hasAttribute('data-abierto')) { e.stopPropagation(); abrir(false, true); } });
+    caja.addEventListener('focusout', e => { if (e.relatedTarget && !caja.contains(e.relatedTarget)) abrir(false); });
+    document.addEventListener('click', e => { if (!caja.contains(e.target)) abrir(false); });
+    caja.append(b, g); cont.textContent = ''; cont.appendChild(caja);
   }
   function montar() {
-    document.querySelectorAll('[data-selector-idioma]:not([data-montado])').forEach(c => { c.setAttribute('data-montado', ''); selector(c); });
+    document.querySelectorAll('[data-selector-idioma]:not([data-montado])').forEach(c => { c.setAttribute('data-montado', ''); desplegable(c); });
     const hoja = document.querySelector('.sheet');
     if (hoja && !hoja.querySelector('.idioma-sel')) {
       const id = 'idioma-hoja-' + (++nSel);
       const caja = document.createElement('div'); caja.className = 'sheet__idioma';
       const et = document.createElement('p'); et.className = 'label'; et.id = id; et.setAttribute('data-i18n', 'nav.idioma_label'); et.textContent = t('nav.idioma_label');
-      const c = document.createElement('div');
-      caja.append(et, c); hoja.appendChild(caja);
-      selector(c, id);
+      caja.append(et, opciones(id)); hoja.appendChild(caja);
     }
   }
 
@@ -3530,10 +3565,10 @@ addEventListener('unhandledrejection', e => {
     raiz.classList.remove('i18n-pendiente');
   }
   if (document.readyState === 'loading') {
-    /* El selector ES · EN · PT se pone en cuanto el menú existe, antes de la primera pintura:
+    /* El selector de idioma se pone en cuanto el menú existe, antes de la primera pintura:
        al pasar de una página a otra (Tableros, Estudiantes, Solicitudes…) no desaparece ni vuelve a aparecer */
     const temprano = new MutationObserver(() => {
-      document.querySelectorAll('[data-selector-idioma]:not([data-montado])').forEach(c => { c.setAttribute('data-montado', ''); selector(c); });
+      document.querySelectorAll('[data-selector-idioma]:not([data-montado])').forEach(c => { c.setAttribute('data-montado', ''); desplegable(c); });
     });
     temprano.observe(document.documentElement, { childList: true, subtree: true });
     document.addEventListener('DOMContentLoaded', () => { temprano.disconnect(); iniciar(); });

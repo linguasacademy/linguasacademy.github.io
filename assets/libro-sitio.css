@@ -89,13 +89,6 @@ button, input, select, textarea { font-family: var(--font-ui, Arial, Helvetica, 
 .nav__links a[aria-current], .nav__links a:hover, .nav__entrar:hover { color: #fff !important; }
 .nav__links a::after { background: var(--lb-amarillo); }
 .menu-btn { border-color: #666; color: #fff; }
-.idioma-sel { border: 0; background: transparent; gap: 6px; padding: 0; }
-.idioma-sel button { min-width: 44px; min-height: 30px; border: 1px solid #666; border-radius: 15px; color: #fff; font: 400 16px/1 var(--font-ui, Arial, Helvetica, sans-serif); letter-spacing: 0; }
-.idioma-sel button[aria-pressed="true"] { background-color: var(--lb-amarillo); border-color: var(--lb-amarillo); color: #111; }
-@media (hover: hover) and (pointer: fine) { .idioma-sel button:hover { background-color: #2a2a2a; color: #fff; } }
-.sheet { background: #fff; }
-.sheet .idioma-sel button { color: var(--lb-tinta); border-color: #bbb; }
-.sheet .idioma-sel button[aria-pressed="true"] { color: #111; border-color: var(--lb-amarillo); }
 
 /* ---------- botones: azul del «Comprobar»; el registro, amarillo como la lengua activa ---------- */
 .btn { font: 600 16px/1 var(--font-ui, Arial, Helvetica, sans-serif) !important; }
@@ -265,7 +258,7 @@ html:not([data-sesion]) [data-solo-con-sesion] { display: none !important; }
 @media (max-width: 639px) { .muestras__lista { grid-template-columns: 1fr !important; } }
 /* lado estudiante: su propia fila (Mi clase · Practicar) */
 .est-fila { display: flex !important; }
-@media (max-width: 559px) { .pr-nav .brand span { display: none; } .pr-nav__der { gap: 6px !important; } .est-fila { gap: 0 !important; } .est-fila a { padding: 0 9px !important; } .pr-apoyo { gap: 4px !important; } .pr-apoyo > * { min-width: 34px !important; padding: 0 6px !important; } }
+@media (max-width: 559px) { .pr-nav .brand span { display: none; } .pr-nav__der { gap: 6px !important; } .est-fila { gap: 0 !important; } .est-fila a { padding: 0 9px !important; } }
 /* ficha: los números de tareas y tableros llevan a su pestaña (sin repetir las listas) */
 .stat--ir { position: relative; color: inherit; text-decoration: none; padding-right: 40px; }
 .stat--ir svg { position: absolute; right: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--action); }
@@ -406,13 +399,6 @@ body:not(.pr-libro) > main { min-height: calc(100svh - var(--barra) - 32px); }
 /* 22-dic (Arley): el colibrí de carga queda quieto; solo parpadea (el parpadeo va dentro de logo-carga.svg) */
 
 
-/* ===================== Pie en una sola línea en ES/EN/PT (Arley, 20-dic-2026) =====================
-   En computador las tres piezas (derechos, sugerencias y privacidad) van en una fila; en celular se apilan. */
-@media (min-width: 1240px) {
-  .pie .wrap { flex-wrap: nowrap; gap: 20px; font-size: 14px; }
-  .pie .wrap > * { white-space: nowrap; flex: none; }
-  .pie__correo a { overflow-wrap: normal; }
-}
 /* Mapa «así funciona» con la piel de libro (20 dic. 2026) */
 .mapa { background: #1b1b1b; --night: #1b1b1b; }
 .mapa .mapa__izq .mano.mano { color: var(--lb-amarillo) !important; }
@@ -438,9 +424,6 @@ body:not(.pr-libro):not(.portada) > main { width: 100%; max-width: none; margin:
 .nav__links a[data-fila]::after, .est-fila a::after { display: none; }
 @media (hover: hover) and (pointer: fine) { .nav__links a[data-fila]:not([aria-current]):hover, .est-fila a:not([aria-current]):hover { background: var(--p-claro); } }
 .menu-btn, .pr-nav .menu-btn { border-color: var(--p-borde); color: var(--p-noche); }
-.idioma-sel button { color: var(--p-noche); border-color: var(--p-borde); }
-.idioma-sel button[aria-pressed="true"] { background-color: var(--p-amarillo); border-color: var(--p-amarillo); color: #111; }
-@media (hover: hover) and (pointer: fine) { .idioma-sel button:hover { background-color: var(--p-claro); color: var(--p-noche); } .idioma-sel button[aria-pressed="true"]:hover { background-color: var(--p-amarillo); color: #111; } }
 .nav .btn--primary, .sheet .btn--primary { background: var(--p-azul); border-color: var(--p-azul); color: #fff; }
 @media (hover: hover) and (pointer: fine) { .nav .btn--primary:hover { background: var(--p-azul-dk); border-color: var(--p-azul-dk); color: #fff; } }
 .nav .btn--secondary, .pr-nav .btn--secondary { background: #fff; color: var(--p-noche); border-color: var(--p-borde); }

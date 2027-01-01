@@ -42,6 +42,8 @@
 .alt-links .link:hover { background-position: 100% calc(100% - 9px); }
 /* el título recibe el foco para los lectores de pantalla; no es un botón: sin recuadro */
 .login h1:focus { outline: none; }
+.login__legal { margin: 0; font-size: 14px; }
+.login__legal a { display: inline-block; padding: 12px 0; color: var(--p-azul); text-underline-offset: 4px; }
 .alt-links--crear { margin: 0; align-items: baseline; gap: 0 8px; font-size: 1.125rem; }
 .grupo { border: 0; margin: 0; padding: 0; display: grid; gap: 2px; }
 .grupo legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 500; color: var(--ink); }
@@ -208,6 +210,7 @@ html:not(.js) [data-espera] { display: none !important; }
         <div class="btn-row"><a class="btn btn--primary" href="a1-en-el-cafe.html?probar=1" data-estado-probar data-i18n="p.cta.probar" hidden>Probar una clase gratis</a><button class="btn btn--secondary" type="button" data-salir data-i18n="estado.salir">Salir</button></div>
       </div>
 
+      <p class="login__legal"><a href="privacidad.html" data-i18n="pie.privacidad">Política de privacidad</a></p>
     </div>
     <div class="pila" aria-hidden="true">
       <img loading="lazy" src="assets/img/lisboa-600.jpg" srcset="assets/img/lisboa-600.jpg 600w, assets/img/lisboa-1100.jpg 1100w" sizes="36vw" width="600" height="400" alt="">

@@ -196,7 +196,7 @@
     if (a) a.disabled = estado.p === 0;
     if (s) s.disabled = estado.p === DOB.length - 1;
     Dc.documentElement.lang = estado.l === 'pt' ? 'pt-BR' : estado.l;
-    $$('#lenguas button').forEach(b => b.classList.toggle('on', b.dataset.l === estado.l));
+    $$('#lenguas button').forEach(b => { const si = b.dataset.l === estado.l; b.classList.toggle('on', si); b.setAttribute('aria-pressed', String(si)); });
     lengua(Dc);
     asegurar();
     Dc.dispatchEvent(new CustomEvent('libro:pintado', { detail: { l: estado.l, p: estado.p } }));
@@ -349,7 +349,12 @@
     if (!en) return;
     try { const u = new URL(en.href, location.href); u.searchParams.set('l', estado.l); en.href = u.href; } catch (er) { /* nada */ }
   }, true);
-  $$('#lenguas button').forEach(b => b.addEventListener('click', () => ponLengua(b.dataset.l)));
+  /* la bandera la pone libro.css; aquí, el nombre de la lengua para el lector de pantalla y al pasar el mouse */
+  const NOMBRE_L = { es: 'Español', en: 'English', pt: 'Português' };
+  $$('#lenguas button').forEach(b => {
+    b.title = NOMBRE_L[b.dataset.l] || ''; b.setAttribute('aria-label', b.title);
+    b.addEventListener('click', () => ponLengua(b.dataset.l));
+  });
   Dc.addEventListener('keydown', e => {
     if (VIVO.rol === 'alumno' || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.matches && e.target.matches('input,textarea,select')) return;

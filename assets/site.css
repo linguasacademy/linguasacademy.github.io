@@ -203,7 +203,7 @@ p { margin: 0; text-wrap: pretty; }
 }
 
 .sheet {
-  position: fixed; inset: var(--nav) 0 0 0; z-index: 19; background: var(--paper);
+  position: fixed; inset: var(--nav) 0 0 0; z-index: 19; background: #fff;
   padding: 16px var(--gut) calc(32px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; overflow-y: auto;
   overscroll-behavior: contain;
   /* cerrada: fuera de la vista y del orden de tabulación; sale de la barra, por el mismo camino */
@@ -223,22 +223,41 @@ p { margin: 0; text-wrap: pretty; }
 .sheet .btn { margin-top: 16px; }
 .sheet a[aria-current]:not(.btn) { color: var(--action-ink); }
 
-/* ---------- selector del idioma de la página: ES · EN · PT (lo pinta assets/i18n.js) ---------- */
-.idioma-sel { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--card); flex: none; }
-.idioma-sel button {
-  min-width: 38px; min-height: 32px; padding: 0 9px; border: 0; border-radius: 999px; background-color: transparent;
-  color: var(--ink-2); font: 500 12.5px/1 var(--f-mono); letter-spacing: .04em; cursor: pointer;
-  transition: background-color var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out);
+/* ---------- selector del idioma de la página: bandera y nombre (lo pinta assets/i18n.js) ---------- */
+.idioma-menu { position: relative; flex: none; }
+.idioma-menu__btn, .idioma-menu .idioma-sel button, .sheet__idioma button {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; border: 0; border-radius: 8px; background: none; color: var(--p-noche, #102A43);
+  font: 600 16px/1 var(--font-ui, Arial, Helvetica, sans-serif); white-space: nowrap; text-align: left; cursor: pointer;
 }
-@media (hover: hover) and (pointer: fine) { .idioma-sel button:hover { color: var(--ink); background-color: var(--paper-2); } }
-.idioma-sel button[aria-pressed="true"] { background-color: var(--ink); color: var(--paper); cursor: default; }
-.idioma-sel button:focus-visible { outline-offset: 2px; border-radius: 999px; }
-@media (pointer: coarse) { .idioma-sel button { min-width: 48px; min-height: 44px; font-size: 14px; } }
+.idioma-menu__btn { padding: 0 8px; gap: 8px; }
+.idioma-menu__btn svg { width: 12px; height: 12px; flex: none; transition: transform var(--dur-ui) var(--ease-out); }
+.idioma-menu[data-abierto] .idioma-menu__btn svg { transform: rotate(180deg); }
+.idioma-menu .flag--sm, .sheet__idioma .flag--sm { width: 24px; height: 18px; object-fit: cover; border-color: rgba(16, 42, 67, .18); }
+.idioma-menu .idioma-sel {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; min-width: 168px; padding: 6px; display: grid; gap: 2px; background: #fff;
+  border-top: 3px solid var(--p-azul, #1769AA); border-radius: 0 0 12px 12px; box-shadow: 0 14px 34px rgba(16, 42, 67, .18);
+  clip-path: inset(0 -40px 100% -40px); visibility: hidden; transition: clip-path 150ms var(--ease-out), visibility 0s linear 150ms;
+}
+.idioma-menu[data-abierto] .idioma-sel { clip-path: inset(0 -40px -60px -40px); visibility: visible; transition: clip-path 260ms var(--ease-out), visibility 0s; }
+.idioma-menu .idioma-sel button { width: 100%; padding: 0 12px; }
+.idioma-menu button[aria-pressed="true"], .sheet__idioma button[aria-pressed="true"] { background: var(--p-claro-2, #EAF2FA); color: var(--p-azul, #1769AA); }
+@media (hover: hover) and (pointer: fine) { .idioma-menu button:hover, .sheet__idioma button:hover { background: var(--p-claro, #F2F7FC); } }
+.idioma-menu button:focus-visible, .sheet__idioma button:focus-visible { outline-offset: -2px; }
 .nav__idioma { display: flex; align-items: center; } /* hueco que llena assets/i18n.js; vacío no ocupa lugar */
 .nav__idioma:empty { display: none; }
-.sheet__idioma { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
-.sheet__idioma .label { margin: 0; }
-.sheet__idioma .idioma-sel button { min-width: 52px; min-height: 44px; font-size: 14px; }
+.sheet__idioma { margin-top: 10px; }
+.sheet__idioma .label { margin: 0 0 4px; }
+.sheet__idioma .idioma-sel { display: grid; gap: 2px; margin: 0 -10px; }
+.sheet__idioma button { width: 100%; padding: 0 10px; }
+@media (max-width: 639px) { .nav__idioma { display: none; } }
+/* prácticas y perfil del estudiante: tres banderas redondas, a un toque (las pinta practica.js) */
+.banderas { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.banderas button { width: 40px; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+.banderas img { width: 26px; height: 26px; border-radius: 50%; display: block; box-shadow: 0 0 0 1px rgba(16, 42, 67, .2); }
+.banderas button[aria-pressed="true"] img { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--p-azul, #1769AA); }
+@media (hover: hover) and (pointer: fine) { .banderas button:not([aria-pressed="true"]):hover img { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--p-borde, #B9C6D3); } }
+@media (max-width: 559px) { .banderas { gap: 0; } .banderas button { width: 34px; } }
+@media (max-width: 379px) { .banderas button { width: 30px; } .banderas img { width: 22px; height: 22px; } }
 /* mientras se ponen los textos en otro idioma, solo el texto traducible espera (como mucho 150 ms) */
 html.i18n-pendiente [data-i18n], html.i18n-pendiente [data-i18n-html] { visibility: hidden; }
 @media (max-width: 639px) { .nav__idioma { display: none; } }
@@ -299,12 +318,20 @@ html.i18n-pendiente [data-i18n], html.i18n-pendiente [data-i18n-html] { visibili
 
 /* ---------- pie de página de las páginas públicas ---------- */
 .pie { border-top: 1px solid var(--line); }
-.pie .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding-top: 28px; padding-bottom: 28px; font-size: 15px; color: var(--muted); }
-.pie span:first-child { display: inline-flex; align-items: center; gap: 10px; }
-.pie a { color: var(--muted); }
-.pie__enlaces { display: flex; flex-wrap: wrap; gap: 4px 20px; }
-.pie__enlaces a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); text-underline-offset: 4px; }
-@media (hover: hover) and (pointer: fine) { .pie__enlaces a:hover { color: var(--ink); } }
+.pie .wrap { padding-top: 44px; padding-bottom: 28px; font-size: 16px; line-height: 1.5; color: var(--muted); }
+.pie__cols { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.3fr; gap: 32px 40px; }
+.pie__marca { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font: 700 18px/1.2 var(--font-ui, Arial, sans-serif); color: var(--p-noche, #102A43); }
+.pie__lema { margin: 0; max-width: 24em; }
+.pie h2 { margin: 0 0 8px; font: 700 16px/1.4 var(--font-ui, Arial, sans-serif) !important; color: var(--p-noche, #102A43); }
+.pie a { color: var(--muted); text-underline-offset: 4px; }
+.pie__enlaces { display: grid; justify-items: start; align-content: start; }
+.pie__enlaces a { display: inline-flex; align-items: center; min-height: 36px; text-decoration: none; }
+.pie__enlaces a:hover, .pie__enlaces a[aria-current] { text-decoration: underline; }
+.pie__correo { margin: 0; }
+.pie__correo a { display: inline-block; padding: 6px 0; overflow-wrap: anywhere; }
+.pie__final { margin: 32px 0 0; padding-top: 20px; border-top: 1px solid var(--p-linea, var(--line)); font-size: 14px; }
+@media (max-width: 1023px) { .pie__cols { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 639px) { .pie__cols { grid-template-columns: 1fr; gap: 24px; } .pie__enlaces a { min-height: 44px; } }
 
 .link {
   color: var(--ink); text-decoration: none; font-weight: 500;
@@ -428,7 +455,7 @@ main { display: block; }
     transition-property: opacity, color, background-color, border-color, box-shadow, text-decoration-color, visibility !important;
     transition-duration: 150ms !important;
   }
-  .nav__links a::after { transition: none !important; }
+  .nav__links a::after, .idioma-menu .idioma-sel, .idioma-menu__btn svg { transition: none !important; }
 }
 
 /* Entrar con Google */

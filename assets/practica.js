@@ -657,11 +657,11 @@
     if (!selApoyo) return;
     selApoyo.innerHTML = '';
     selApoyo.setAttribute('aria-label', t('apoyo.aria'));
-    [['es', 'ES', 'Español'], ['en', 'EN', 'English'], ['pt', 'PT', 'Português']].forEach(function (o) {
+    [['es', 'co', 'Español'], ['en', 'us', 'English'], ['pt', 'br', 'Português']].forEach(function (o) {
       selApoyo.appendChild(h('button', {
-        type: 'button', 'aria-pressed': AP === o[0] ? 'true' : 'false', lang: o[0], title: o[2], 'aria-label': o[1] + ' · ' + o[2], text: o[1],
+        type: 'button', 'aria-pressed': AP === o[0] ? 'true' : 'false', lang: o[0], title: o[2], 'aria-label': o[2],
         onclick: function () { elegirApoyo(o[0]); }
-      }));
+      }, h('img', { src: 'assets/img/banderas/' + o[1] + '-redonda.svg', alt: '', width: 26, height: 26 })));
     });
   }
   function elegirApoyo(l) {
@@ -787,7 +787,7 @@
     var NOMBRE_AP = { es: 'Español', en: 'English', pt: 'Português' };
     var prefs = h('dl', { class: 'pr-prefs', 'data-prefs': '' },
       h('div', null, h('dt', { text: t('pref.aprendo') }), h('dd', { text: aprende || t('lengua.es') })),
-      /* AUD4-12: un solo mando para la lengua de apoyo, el ES/EN/PT de la barra (aquí solo se dice cuál está puesta) */
+      /* AUD4-12: un solo mando para la lengua de apoyo, las banderas de la barra (aquí solo se dice cuál está puesta) */
       h('div', null, h('dt', { text: t('pref.expl') }), h('dd', null, h('span', { lang: AP, text: NOMBRE_AP[AP] || AP }))));
     main.appendChild(h('section', { class: 'pr-wrap pr-temario' },
       W.LA_PERFIL && W.LA_PERFIL.pestanas ? W.LA_PERFIL.pestanas() : null,

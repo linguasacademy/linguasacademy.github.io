@@ -189,7 +189,6 @@
 /* Auditoría móvil (21-dic): a 320–379 px ni la barra ni las pestañas del perfil se salen del ancho */
 @media (max-width: 379px) {
   .est-fila a { padding: 0 6px !important; font-size: 14px; }
-  header .pr-nav__der .pr-apoyo > * { min-width: 30px !important; padding: 0 4px !important; font-size: 12.5px !important; }
   .pr-nav__der { gap: 4px !important; }
   .pr-nav .brand img { width: 30px; height: 30px; }
 }
