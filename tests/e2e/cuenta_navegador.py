@@ -5,6 +5,7 @@ Uso: python3 tests/e2e/cuenta_navegador.py [--capturas DIR]
   estudiante()  nombre y «Sobre mí» en su fila, lo del profe a la vista, cerrar sesión solo ahí, una sola navegación en el celular
   profe()       nombre, idiomas y «Sobre mí»; «Sobre <nombre>» en la ficha; cerrar sesión
   eliminar()    cancelar, ventana cerrada, otra cuenta, corte al final y borrado total; el panel del profe limpia el resto
+  pestanas()    cerrar sesión en una pestaña limpia también las otras (SEG-01)
   tamanos()     sin desborde a 1366, 820, 390, 360 y 320 en ES/EN/PT
 """
 from __future__ import annotations
@@ -339,11 +340,42 @@ def tamanos(b, base):
     ok("Tamaños e idiomas: sin desborde ni textos sin traducir")
 
 
+def pestanas(b, base):
+    """SEG-01 (1-ene-2027): al cerrar sesión en una pestaña, las otras dejan de mostrar lo de esa cuenta y no lo
+    vuelven a guardar. El SDK real comparte la sesión entre pestañas; el falso no: aquí se imita con «storage»."""
+    imita = """if (sessionStorage.__fuera) sessionStorage.removeItem('__fb_usuario');
+        addEventListener('storage', e => { if (e.key === 'la-cuenta' && !e.newValue) { sessionStorage.__fuera = 1; sessionStorage.removeItem('__fb_usuario'); } })"""
+    personales = "Object.keys(localStorage).filter(k => /^la-(perfil|panel|practica|estudiante|nombre|cuenta|nota:|com:|clave:)/.test(k))"
+    for quien, una, otra, mio in ((PROFE, "/panel.html#estudiantes", "/panel.html#cuenta", "[data-alumno]"),
+                                  (EST, "/estudiantes.html?t=a1-en-el-cafe", U, ".pr-practica")):
+        sembrar(base)
+        ctx, page = abrir(b, base, quien, una)
+        ctx.add_init_script(imita)
+        page.reload()
+        expect(page.locator(mio).first).to_be_visible()
+        if quien is EST:
+            page.locator(".pb--main").click()
+        else:
+            page.evaluate("localStorage.setItem('la-nota:e1:notas', 'borrador privado')")
+        sale = ctx.new_page()
+        sale.goto(base + otra)
+        sale.wait_for_function("localStorage.getItem('la-cuenta') && window.LA")
+        with page.expect_navigation():
+            sale.evaluate("() => { window.LA.salir(); }")
+        if quien is PROFE:
+            expect(page.locator("[data-alumno]")).to_have_count(0)
+        page.goto(base + "/privacidad.html")          # al cerrarse, la práctica guardaba otra vez el avance
+        page.wait_for_timeout(300)
+        assert page.evaluate(personales) == [], (una, page.evaluate(personales))
+        cerrar(ctx, page, una)
+    ok("Cerrar sesión en una pestaña limpia también las otras")
+
+
 def main():
     global CAPTURAS
     if "--capturas" in sys.argv:
         CAPTURAS = Path(sys.argv[sys.argv.index("--capturas") + 1]); CAPTURAS.mkdir(parents=True, exist_ok=True)
-    solo = [a for a in sys.argv[1:] if a in ("estudiante", "profe", "eliminar", "tamanos")]
+    solo = [a for a in sys.argv[1:] if a in ("estudiante", "profe", "eliminar", "pestanas", "tamanos")]
     proc, base = tn.servidor()
     try:
         with sync_playwright() as p:
@@ -351,7 +383,7 @@ def main():
                 b = p.chromium.launch()
             except Exception as e:  # pragma: no cover
                 print("SKIP: no se pudo abrir Chrome:", e); sys.exit(77)
-            for f in (estudiante, profe, eliminar, tamanos):
+            for f in (estudiante, profe, eliminar, pestanas, tamanos):
                 if not solo or f.__name__ in solo:
                     f(b, base)
             b.close()
