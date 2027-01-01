@@ -68,7 +68,7 @@ jobs:
       - name: Preparar el sitio (sin archivos internos)
         run: |
           mkdir _site
-          tar --exclude=./.git --exclude=./.claude --exclude=./.githooks --exclude=./tests --exclude=./_site -cf - . | tar -xf - -C _site
+          tar --exclude=./.git --exclude=./.claude --exclude=./.githooks --exclude=./tests --exclude=./servicio --exclude=./_site -cf - . | tar -xf - -C _site
       # Sexta auditoría (9.3): las versiones «?v=» de la copia que se despliega salen de la huella del
       # contenido; nadie las sube a mano y dos páginas nunca piden versiones distintas del mismo archivo.
       - name: Versionar los recursos por su contenido

@@ -35,6 +35,7 @@
   const TRAD = {
     cerrada: { en: 'This room is closed. To join again, ask your teacher for a new link.', pt: 'Esta sala já fechou. Para entrar de novo, peça um link novo ao seu professor.' },
     noexiste: { en: 'This room does not exist or is already closed. Ask your teacher for a new link.', pt: 'Esta sala não existe ou já fechou. Peça um link novo ao seu professor.' },
+    vencida: { en: 'Your subscription ended. Your students and their homework are still saved.', pt: 'Sua assinatura terminou. Seus alunos e as tarefas deles continuam salvos.' },
     error: { en: 'The board could not open. Check your connection and try again.', pt: 'Não foi possível abrir o quadro. Verifique a conexão e tente de novo.' }
   };
   const bi = (es, k) => (TRAD[k] && TRAD[k][LENGUA]) ? es + '<br><small lang="' + LENGUA + '">' + TRAD[k][LENGUA] + '</small>' : es;
@@ -446,7 +447,10 @@
     }
     if (!clave) {
       if (u && !u.isAnonymous) {
-        decir('Tu cuenta todavía no tiene acceso a los tableros. <a href="entrar.html">Activar mi acceso</a>');
+        /* suscripción vencida: conserva todo lo suyo, pero los tableros se cierran (database.rules.json) */
+        const hasta = await leer2(db.ref('suscripciones/' + u.uid + '/hasta')).catch(() => null);
+        if (hasta && hasta < Date.now()) decir(bi('Tu suscripción terminó. Tus estudiantes y sus tareas siguen guardados. <a href="suscripcion.html">Volver a suscribirme</a>', 'vencida'));
+        else decir('Tu cuenta todavía no tiene acceso a los tableros. <a href="entrar.html">Activar mi acceso</a>');
       } else {
         location.replace('entrar.html?volver=' + encodeURIComponent(NOMBRE + '.html'));
       }

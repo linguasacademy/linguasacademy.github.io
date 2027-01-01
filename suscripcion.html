@@ -74,6 +74,7 @@
 <link rel="stylesheet" href="assets/libro-sitio.css?v=2026122210">
 <link rel="preload" href="assets/fuentes/inter-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/tipografia.css?v=2026122090">
+<link rel="stylesheet" href="assets/suscripcion.css?v=1">
 </head>
 <body>
 <header class="nav">
@@ -214,7 +215,9 @@
   const segura = u => typeof u === 'string' && /^(https:\/\/|mailto:)/i.test(u.trim()) ? u.trim() : '';
   const pago = /^https:\/\//i.test(String(cfg.pago || '').trim()) ? String(cfg.pago).trim() : '';
 
+  /* con los planes mensual y anual activos, esta tarjeta la lleva assets/suscripcion.js */
   function pintar() {
+    if (cfg.servicio) return;
     const lang = I ? I.lang : 'es';
     const p = cfg.precio || {};
     const precio = String((typeof p === 'string' ? p : (p[lang] || p.es)) || '').trim();
@@ -236,7 +239,7 @@
   document.addEventListener('la:idioma', pintar);
 
   /* Con la suscripción ya activa (profe aprobado), se muestra el acceso directo al catálogo */
-  const revisar = () => window.LA && LA.estado().then(({ perfil }) => {
+  const revisar = () => window.LA && !cfg.servicio && LA.estado().then(({ perfil }) => {
     if (!perfil || !(perfil.estado === 'aprobado' || perfil.admin)) return;
     document.querySelector('[data-plan]').hidden = true;
     document.querySelector('[data-activa]').hidden = false;
@@ -244,5 +247,6 @@
   ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(revisar);
 })();
 </script>
+<script src="assets/suscripcion.js?v=1"></script>
 </body>
 </html>

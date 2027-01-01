@@ -28,7 +28,7 @@
     token: { email: usuario.email || null, email_verified: !!usuario.email && (usuario.provider || 'password') === 'google.com' } } : null; }
   function objUsuario() {
     if (!usuario) return null;
-    return { uid: usuario.uid, isAnonymous: !!usuario.isAnonymous, email: usuario.email || null, displayName: usuario.displayName || null,
+    return { getIdToken: function () { return Promise.resolve(usuario.uid); }, uid: usuario.uid, isAnonymous: !!usuario.isAnonymous, email: usuario.email || null, displayName: usuario.displayName || null,
       updateProfile: function () { return Promise.resolve(); }, 
       /* como el SDK real: exige haber confirmado la cuenta hace poco; la prueba puede cortar el borrado con __fb_borrarFalla */
       reauthenticateWithPopup: function () {

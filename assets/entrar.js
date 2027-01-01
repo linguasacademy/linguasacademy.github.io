@@ -86,6 +86,9 @@
       setTimeout(seguir, 900);
       return true;
     }
+    /* venía a suscribirse: con la ficha creada vuelve a elegir su plan, sin esperar la aprobación */
+    const paga = perfil.estado === 'pendiente' && !!(window.LA_SUSCRIPCION || {}).servicio;
+    if (paga && /^suscripcion\.html/.test(volver)) { location.replace(window.LAi18n ? LAi18n.enlace(volver) : volver); return true; }
     if (perfil.estado === 'sin-solicitud') {
       /* Una cuenta de estudiante (estudiantes/<uid>) va a su perfil, nunca al registro de profe */
       if (esEstudiante === true) { location.replace(window.LAi18n ? LAi18n.enlace('estudiantes.html?perfil=1') : 'estudiantes.html?perfil=1'); return true; }
@@ -102,6 +105,7 @@
     });
     /* mientras se revisa su cuenta puede abrir la clase de muestra (abrir.js) */
     document.querySelector('[data-estado-probar]').hidden = cual !== 'pendiente';
+    document.querySelector('[data-estado-pagar]').hidden = !paga;
     document.querySelector('[data-estado-nombre]').textContent = nombre || correo;
     document.querySelector('[data-estado-correo]').textContent = nombre && correo ? ' (' + correo + ')' : '';
     document.querySelector('[data-estado-linea]').hidden = !(nombre || correo);

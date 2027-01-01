@@ -9,10 +9,17 @@
                precio: { es: 'USD 12 al mes', en: 'USD 12 a month', pt: 'US$ 12 por mês' }
              Vacío: no se muestra ninguna cifra; si hay contacto, sale «Escríbenos para conocer los planes».
    contacto  Adónde lleva «Escríbenos» (mailto:correo@… o https://wa.me/…). Vacío: no se muestra «Escríbenos».
+   servicio  Dirección del servicio de cobro con PayPal (servicio/pagos/README.md), con https://. Vacío: no se ve ni se
+             cobra nada, y la página queda como describen las líneas de arriba. Con dirección: suscripcion.html ofrece
+             los dos planes y «pago» y «precio» dejan de usarse.
+   planes    Precio en dólares de cada plan, solo para mostrarlo. Lo que se cobra está en los planes creados en PayPal:
+             si se cambia uno, se cambian los dos. Elegidos por Arley el 1-ene-2027.
    La usan suscripcion.html y, a través de ella, todos los botones «Desbloquear». */
 window.LA_SUSCRIPCION = window.LA_SUSCRIPCION || {
   pago: '',
   precio: { es: '', en: '', pt: '' },
+  servicio: '',
+  planes: { mensual: 12, anual: 96 },
   /* Contacto comercial (auditoría 21-dic, §13): el mismo correo publicado en el pie */
   contacto: 'mailto:johany0507arley@gmail.com?subject=Acceso%20para%20profesores'
 };
