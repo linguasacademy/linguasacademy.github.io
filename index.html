@@ -167,6 +167,38 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
 .portada .recurso .puertas { margin-top: 24px; }
 .portada .recurso img { display: block; width: 100%; height: auto; }
 
+/* ---------- repasar algo puntual ---------- */
+.portada .temas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 4vw, 64px); }
+.portada .temas h3 { margin: 0 0 8px; font-size: 18px; color: var(--p-noche); }
+.portada .temas ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--p-linea); }
+.portada .temas a { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 8px 4px; border-bottom: 1px solid var(--p-linea); color: var(--p-noche); font-size: 16px; line-height: 1.35; text-decoration: none; }
+.portada .temas a b { flex: none; width: 2.2em; color: var(--p-azul); }
+.portada .temas a span { flex: 1; }
+.portada .temas a svg { flex: none; width: 18px; height: 18px; color: var(--p-azul); }
+@media (hover: hover) { .portada .temas a:hover { background: var(--p-claro); } .portada .temas a:hover span { text-decoration: underline; text-underline-offset: 4px; } }
+
+/* ---------- el avance del estudiante (ejemplo) ---------- */
+.portada .avance { display: grid; grid-template-columns: 42fr 58fr; gap: clamp(24px, 4vw, 64px); align-items: center; }
+.portada .ficha { margin: 0; padding: clamp(18px, 2.4vw, 32px); border: 1px solid var(--p-linea); border-radius: 16px; background: #fff; box-shadow: 0 16px 34px -26px rgba(16, 42, 67, .45); }
+.portada .ficha figcaption { color: var(--p-gris); font-size: 14px; }
+.portada .ficha__niv { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; margin: 6px 0 10px; color: var(--p-noche); font-size: 16px; }
+.portada .ficha__niv b { font-size: 22px; }
+.portada .ficha__barra { height: 10px; border-radius: 5px; background: var(--p-claro); overflow: hidden; }
+.portada .ficha__barra i { display: block; width: 40%; height: 100%; background: var(--p-azul); }
+.portada .ficha ul { margin: 14px 0 0; padding: 0; list-style: none; }
+.portada .ficha li { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; padding: 8px 0; border-bottom: 1px solid var(--p-linea); }
+.portada .ficha__t { display: flex; flex-direction: column; color: var(--p-gris); font-size: 14px; }
+.portada .ficha__t b { color: var(--p-noche); font-size: 16px; font-weight: 600; }
+.portada .est { flex: none; padding: 5px 12px; border-radius: 6px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.portada .est--hecha { background: #E6F4F0; color: #17604E; }
+.portada .est--repasar { background: #FFF3BF; color: #5C4700; }
+.portada .est--nada { background: var(--p-claro); color: var(--p-gris); }
+.portada .ficha__sig { margin: 16px 0 0; color: var(--p-noche); font-size: 16px; font-weight: 600; }
+
+/* ---------- la puerta de los profes ---------- */
+.portada .profes { display: flex; align-items: center; justify-content: space-between; gap: 24px clamp(24px, 4vw, 64px); padding: clamp(22px, 3vw, 40px); border: 1px solid var(--p-linea); border-radius: 16px; background: var(--p-claro); }
+.portada .profes .btn { flex: none; }
+
 /* ---------- cómo funciona ---------- */
 .portada .momentos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.2vw, 32px); margin: 0; padding: 0; list-style: none; }
 .portada .momento { padding: 0; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--p-linea); border-radius: 16px; overflow: hidden; }
@@ -238,7 +270,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
   .portada .hero .wrap { grid-template-columns: 1fr; gap: 36px; }
   .portada .niveles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .portada .faq__grupo { grid-template-columns: 1fr; }
-  .portada .recurso, .portada .momentos--tres { grid-template-columns: 1fr; }
+  .portada .recurso, .portada .avance, .portada .momentos--tres { grid-template-columns: 1fr; }
   .portada .momentos--tres { max-width: 560px; margin: 0 auto; }
 }
 @media (max-width: 639px) {
@@ -255,7 +287,8 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
   .portada .puertas { flex-direction: column; align-items: stretch; width: 100%; }
   .portada .puertas .btn { width: 100%; }
   .portada .puertas .enlace-flecha { justify-content: center; }
-  .portada .momentos, .portada .momentos--tres, .portada .niveles { grid-template-columns: 1fr; }
+  .portada .momentos, .portada .momentos--tres, .portada .niveles, .portada .temas { grid-template-columns: 1fr; }
+  .portada .profes { flex-direction: column; align-items: stretch; text-align: left; }
   /* celular: la foto a la izquierda, para ver varios niveles sin bajar tanto */
   .portada .niveles { gap: 12px; }
   .portada .niv { flex-direction: row; }
@@ -304,8 +337,8 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
   <section class="hero" aria-labelledby="h1">
     <div class="wrap">
       <div class="hero__text">
-        <h1 id="h1" data-i18n-html="e.hero.titulo">Español para lo que <em>te pasa de verdad.</em></h1>
-        <p class="hero__lead" data-i18n="e.hero.lead">Pedir un café, contar qué te duele, defender lo que piensas. Elige tu nivel y practica a tu ritmo. Si te equivocas, te explica por qué.</p>
+        <h1 id="h1" data-i18n-html="e.hero.titulo">Repasa el español <em>que te hace falta.</em></h1>
+        <p class="hero__lead" data-i18n="e.hero.lead">Gramática y situaciones reales, de A1 a C2. Eliges qué repasar y practicas a tu ritmo. Si te equivocas, te explica por qué.</p>
         <div class="puertas">
           <a class="btn btn--primary" href="#niveles" data-i18n="e.cta">Empezar a practicar</a>
           <a class="enlace-flecha" href="#como"><span data-i18n="e.cta2">Ver cómo funciona</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -327,6 +360,33 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
     </div>
   </section>
 
+  <section class="sec" id="repasar" aria-labelledby="h-repasar">
+    <div class="wrap">
+      <div class="sec__cab" data-ver>
+        <h2 class="t2" id="h-repasar" data-i18n="e.rep.titulo">¿Vienes por algo puntual?</h2>
+        <p class="sec__lead" data-i18n="e.rep.lead">No hace falta empezar desde cero. Entra directo a lo que quieres repasar.</p>
+      </div>
+      <div class="temas">
+        <div><h3 data-i18n="e.rep.g">Gramática</h3><ul>
+          <li><a href="estudiantes.html?t=a2-se-fue-la-luz"><b>A2</b><span data-i18n="e.rep.1.1">Imperfecto e indefinido: «cocinaba cuando se fue la luz»</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+          <li><a href="estudiantes.html?t=a2-me-lo-prestas"><b>A2</b><span data-i18n="e.rep.1.2">Pronombres: lo, la, se lo</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+          <li><a href="estudiantes.html?t=b1-para-donde-va"><b>B1</b><span data-i18n="e.rep.1.3">Por y para</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+          <li><a href="estudiantes.html?t=b1-ojala-que-se-adapte"><b>B1</b><span data-i18n="e.rep.1.4">Subjuntivo para recomendar y desear</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+          <li><a href="estudiantes.html?t=b1-si-nos-ganaramos-la-loteria"><b>B1</b><span data-i18n="e.rep.1.5">«Si tuviera, compraría»</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+          <li><a href="estudiantes.html?t=b2-fue-de-chiripa"><b>B2</b><span data-i18n="e.rep.1.6">«Si hubiera sabido, habría ido»</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+        </ul></div>
+        <div><h3 data-i18n="e.rep.s">Trabajo y textos formales</h3><ul>
+          <li><a href="estudiantes.html?t=b1-la-entrevista"><b>B1</b><span data-i18n="e.rep.2.1">Una entrevista de trabajo</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+          <li><a href="estudiantes.html?t=b1-me-llego-roto"><b>B1</b><span data-i18n="e.rep.2.2">Reclamar por algo que llegó dañado</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+          <li><a href="estudiantes.html?t=b2-se-estima-que"><b>B2</b><span data-i18n="e.rep.2.3">Resumir una noticia y citar la fuente</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+          <li><a href="estudiantes.html?t=b2-se-me-olvido-avisar"><b>B2</b><span data-i18n="e.rep.2.4">Explicar en un informe qué salió mal</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+          <li><a href="estudiantes.html?t=c1-presentar-un-proyecto"><b>C1</b><span data-i18n="e.rep.2.5">Presentar un proyecto</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+          <li><a href="estudiantes.html?t=c2-argumentar-con-matices"><b>C2</b><span data-i18n="e.rep.2.6">Argumentar con matices</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+        </ul></div>
+      </div>
+    </div>
+  </section>
+
   <section class="sec" id="como" aria-labelledby="h-como">
     <div class="wrap">
       <div class="sec__cab" data-ver>
@@ -340,6 +400,26 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
     </div>
   </section>
 
+  <section class="sec" id="progreso" aria-labelledby="h-progreso">
+    <div class="wrap avance">
+      <div data-ver>
+        <h2 class="t2" id="h-progreso" data-i18n="e.pro.titulo">Sabes qué ya te sale y qué te falta</h2>
+        <p class="sec__lead" data-i18n="e.pro.lead">Cada práctica queda marcada: hecha, para repasar o sin empezar. Aquí no hay vidas que perder ni rachas que cuidar; lo que cuenta es qué conviene volver a mirar.</p>
+      </div>
+      <figure class="ficha">
+        <figcaption data-i18n="e.pro.ej">Ejemplo</figcaption>
+        <p class="ficha__niv"><b data-i18n="e.pro.nivel">Nivel B1</b><span data-i18n="e.pro.cuenta">6 de 15 prácticas hechas</span></p>
+        <div class="ficha__barra" aria-hidden="true"><i></i></div>
+        <ul>
+          <li><span class="ficha__t"><b data-i18n="e.pro.f1">Por y para</b><span data-i18n="e.pro.d1">18 de 20 a la primera</span></span><span class="est est--hecha" data-i18n="e.pro.hecha">Hecha</span></li>
+          <li><span class="ficha__t"><b data-i18n="e.pro.f2">Subjuntivo para recomendar</b><span data-i18n="e.pro.d2">13 de 20 a la primera</span></span><span class="est est--repasar" data-i18n="e.pro.repasar">Para repasar</span></li>
+          <li><span class="ficha__t"><b data-i18n="e.pro.f3">«Si tuviera, compraría»</b></span><span class="est est--nada" data-i18n="e.pro.nada">Sin empezar</span></li>
+        </ul>
+        <p class="ficha__sig" data-i18n="e.pro.sig">Lo que sigue: repasar el subjuntivo. Te quedaron 7 por corregir.</p>
+      </figure>
+    </div>
+  </section>
+
   <section class="sec" id="tableros" aria-labelledby="h-tableros">
     <div class="wrap recurso">
       <div class="recurso__txt" data-ver>
@@ -347,10 +427,18 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
         <p class="sec__lead" data-i18n="e.tab.lead">Cada práctica sale de un tablero: la misma situación, para trabajarla en vivo con un profe. Ahí conversas, juegas y resuelves lo inesperado, que es lo que una práctica no puede darte.</p>
         <div class="puertas">
           <a class="btn btn--primary" href="a1-en-el-cafe.html?probar=1" data-probar data-i18n="e.tab.ver">Ver un tablero gratis</a>
-          <a class="enlace-flecha" href="profesores.html"><span data-i18n="e.tab.profe">Muéstraselo a tu profe</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </div>
       </div>
       <div class="vista__marco"><div class="vista__barra" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/img/portada/pag-habla-1600.webp" srcset="assets/img/portada/pag-habla-1600.webp 1600w, assets/img/portada/pag-habla-900.webp 900w" sizes="(max-width: 899px) 94vw, 56vw" width="1600" height="778" loading="lazy" decoding="async" alt="Página del tablero En el café: Habla" data-i18n-alt="p.dentro.4.alt"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="profes" aria-labelledby="h-profes">
+    <div class="wrap">
+      <div class="profes">
+        <div><h2 class="t2" id="h-profes" data-i18n="e.prof.titulo">¿Das clases de español?</h2><p class="sec__lead" data-i18n="e.prof.lead">Crea tu cuenta y usa todos los tableros 15 días gratis, con tus propios estudiantes.</p></div>
+        <a class="btn btn--primary" href="profesores.html" data-i18n="e.prof.cta">Ver la parte para profes</a>
+      </div>
     </div>
   </section>
 
@@ -360,9 +448,10 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
         <div class="faq">
           <details><summary data-i18n="e.faq.1.q">¿De verdad es gratis?</summary><p data-i18n="e.faq.1.a">Sí. Todas las prácticas se abren gratis y sin crear una cuenta.</p></details>
           <details><summary data-i18n="e.faq.2.q">¿Puedo practicar sin profe?</summary><p data-i18n="e.faq.2.a">Sí. Los ejercicios se corrigen solos y te explican el error. Lo que nadie corrige es el texto libre del final: lo revisas tú con una lista. Para hablar y que te corrijan, hace falta un profe.</p></details>
-          <details><summary data-i18n="e.faq.3.q">¿Se guarda lo que hago?</summary><p data-i18n="e.faq.3.a">Sí, en el navegador que usas, para que sigas donde quedaste. Si cambias de aparato o borras los datos del navegador, empiezas de nuevo.</p></details>
-          <details><summary data-i18n="e.faq.4.q">¿Qué español voy a aprender?</summary><p data-i18n="e.faq.4.a">Español latinoamericano, con base en el de Colombia. Por eso vas a pedir «un tinto» y no «un café solo».</p></details>
-          <details><summary data-i18n="e.faq.5.q">¿Sirve en el celular?</summary><p data-i18n="e.faq.5.a">Sí, las prácticas están hechas para el celular y también se abren en tablet y computador. No hay que instalar nada.</p></details>
+          <details><summary data-i18n="e.faq.3.q">¿Me prepara para un examen?</summary><p data-i18n="e.faq.3.a">Te ayuda a repasar la gramática y a escribir, que también cuentan en un examen. Lo que no hay son simulacros ni ejercicios con el formato de una prueba oficial.</p></details>
+          <details><summary data-i18n="e.faq.4.q">¿Se guarda lo que hago?</summary><p data-i18n="e.faq.4.a">Sí, en el navegador que usas, para que sigas donde quedaste. Si cambias de aparato o borras los datos del navegador, empiezas de nuevo.</p></details>
+          <details><summary data-i18n="e.faq.5.q">¿Qué español voy a aprender?</summary><p data-i18n="e.faq.5.a">Español latinoamericano, con base en el de Colombia. Por eso vas a pedir «un tinto» y no «un café solo».</p></details>
+          <details><summary data-i18n="e.faq.6.q">¿Sirve en el celular?</summary><p data-i18n="e.faq.6.a">Sí, las prácticas están hechas para el celular y también se abren en tablet y computador. No hay que instalar nada.</p></details>
         </div>
     </div>
   </section>
