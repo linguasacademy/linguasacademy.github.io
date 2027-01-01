@@ -27,7 +27,7 @@ TIPOS = {"elige", "completa", "ordena", "empareja", "transforma", "sopa", "cruci
 TIPOS_MEZCLA = {"elige", "completa", "ordena", "transforma", "escucha", "foto", "vf", "dialogo"}
 # tipos de pantalla completa (dic. 2026): sus ítems no siguen el rango por nivel
 PANTALLA = {"sopa", "crucigrama", "video", "oir", "clasifica"}
-LETRAS_RE = re.compile(r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+$")
+LETRAS_RE = re.compile(r"^[A-Za-zÀ-ÖØ-öø-ÿ]+$")
 LENGUAS = {"es", "en", "pt"}
 EMOJI_RE = re.compile("[\U0001F300-\U0001FAFF☀-➿⭐⬆↔-⇿✅❌]")
 ITEMS_POR_NIVEL = {"A1": (6, 8), "A2": (8, 10), "B1": (8, 12), "B2": (8, 12), "C1": (6, 10), "C2": (6, 10)}

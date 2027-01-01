@@ -88,6 +88,13 @@ def main():
             c = columnas(page)
             assert c == {"n": str(n2), "cols": n2}, f"C2 ({n2} temáticas) en 1366: {c}"
 
+            # --- español y portugués no se mezclan: «Estoy aprendiendo» elige la lengua de las temáticas
+            page.locator("[data-aprendo='pt']").click()
+            expect(page.locator("[data-aprendo='pt'][aria-pressed='true']")).to_be_visible()
+            expect(page.locator(".pr-tema")).to_have_count(1)
+            page.locator("[data-aprendo='es']").click()
+            expect(page.locator(".pr-seg button[data-nivel='C2']")).to_be_visible()
+
             # --- AUD4-10: temática de una sola práctica → la práctica; volver → temáticas del mismo nivel
             inicio(page, base, "A1")
             page.locator(".pr-tema[data-tema='comida']").click()

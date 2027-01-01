@@ -10,7 +10,7 @@ Uso: python3 tests/e2e/auditoria_integral_navegador.py
 - 2.4 Las preguntas frecuentes dicen lo mismo sobre dispositivos: computador o tablet para el tablero, celular para la práctica.
 - 3.2 «Para» no ofrece «Clase de prueba» si ningún tablero la marca. 3.3 «Solo en vivo» no aparece si no reduce nada.
 - 3.4 A 390×844 la primera tarjeta asoma sin plegar nada; habilidad y «Para» quedan bajo «Más filtros».
-- 3.5 Inglés y portugués dicen «Próximamente» también en el celular.
+- 3.5 Inglés dice «Próximamente» también en el celular.
 Sale con 0 si todo pasa; 77 si no hay Playwright o Chrome.
 """
 from __future__ import annotations
@@ -98,10 +98,10 @@ def catalogo(browser, base):
     expect(page.locator("[data-mas-filtros]")).to_have_attribute("aria-expanded", "true")
     page.select_option("#b-habilidad", "interaccion-oral")
     expect(page.locator("[data-mas-n]")).to_have_text("(1)")
-    for i in ["en", "pt"]:
-        c = page.locator(f'[data-cuenta-idioma="{i}"]')
-        expect(c).to_be_visible()
-        expect(c).to_have_text("Próximamente")
+    c = page.locator('[data-cuenta-idioma="en"]')
+    expect(c).to_be_visible()
+    expect(c).to_have_text("Próximamente")
+    expect(page.locator('[data-cuenta-idioma="pt"]')).to_have_text("")   # portugués ya tiene tableros
     tn.sin_desborde(page, "catálogo 390")
     ctx.close()
     # en PC todo sigue a la vista y no hay botón «Más filtros»

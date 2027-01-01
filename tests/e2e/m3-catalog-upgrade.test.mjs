@@ -163,8 +163,9 @@ test('M3: Language tabs render the site flags, CEFR range (no board counts), che
   const { document, window } = env;
 
   /* sin cantidades de tableros: solo «Próximamente» cuando un idioma aún no tiene ninguno */
-  const expectedCounts = { es: '', en: 'Próximamente', pt: 'Próximamente' };
-  const expectedRango = { es: 'A1–C2', en: 'A1–C2', pt: 'A1–C2' };
+  const expectedCounts = { es: '', en: 'Próximamente', pt: '' };
+  /* portugués: ya hay tableros de A1; los demás niveles se anuncian como «pronto» */
+  const expectedRango = { es: 'A1–C2', en: 'A1–C2', pt: 'A1–C2 (A2, B1, B2, C1 y C2, pronto)' };
   for (const lang of ['es', 'en', 'pt']) {
     const tab = document.getElementById('i-' + lang);
     assert.ok(tab, `missing #i-${lang}`);
