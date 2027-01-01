@@ -58,7 +58,7 @@
           { tipo: "elige", p: "No recuerdo ___ había en el bolsillo de afuera.", o: ["quien", m("donde"), m("lo que")], k: 2, e: LOQ },
           { tipo: "dialogo", l: [["A", "¿Cómo es su paraguas?"], ["B", "Es el paraguas ___ compré en Cartagena: azul y pequeño."]], o: ["que", m("quien"), m("donde")], k: 0, e: NOQ },
           { tipo: "elige", p: "El señor a ___ le di mis datos ya no está.", o: ["que", m("donde"), m("quien")], k: 2, e: QUI },
-          { tipo: "ordena", k: "Lo que busco es un cargador negro", x: ["quien", "donde"], p: t("No recuerdas todo lo que perdiste, pero sí una cosa.", "You don't remember everything you lost, but you do remember one thing.", "Você não lembra tudo o que perdeu, mas lembra de uma coisa."), e: LOQ },
+          { tipo: "ordena", k: ["Lo que busco es un cargador negro", "Un cargador negro es lo que busco"], x: ["quien", "donde"], p: t("No recuerdas todo lo que perdiste, pero sí una cosa.", "You don't remember everything you lost, but you do remember one thing.", "Você não lembra tudo o que perdeu, mas lembra de uma coisa."), e: LOQ },
           { tipo: "dialogo", l: [["A", "¿En qué fila estaba sentada?"], ["B", "En la fila en la ___ hay una ventana grande."]], o: ["quien", m("que"), m("donde")], k: 1, e: DON },
           { tipo: "elige", p: "Esta es la sala ___ esperé el vuelo tres horas.", o: ["quien", m("donde"), m("lo que")], k: 1, e: DON },
           { tipo: "ordena", k: "Busco las gafas que dejé en el baño", x: ["quien", "lo"], p: t("Explicas qué perdiste y en qué lugar.", "You explain what you lost and where.", "Você explica o que perdeu e em que lugar."), e: NOQ }

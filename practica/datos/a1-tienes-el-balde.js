@@ -45,7 +45,7 @@
           { tipo: "elige", p: "Mi hermano ___ un balde.", o: [m("tiene"), m("tengo"), m("tienes")], k: 0, e: EL },
           { tipo: "foto", p: "Tengo un sombrero.", f: [F.toalla, F.sombrero, F.balde], alt: [t("una toalla", "a towel", "uma toalha"), t("un sombrero", "a hat", "um chapéu"), t("un balde", "a bucket", "um balde")], k: 1, e: t("sombrero = para la cabeza.", "sombrero = hat.", "sombrero = chapéu.") },
           { tipo: "vf", f: F.chanclas, alt: t("Unas chanclas en la arena", "Some flip-flops in the sand", "Uns chinelos na areia"), p: "Tengo unas chanclas.", k: 0, e: t("Sí: unas chanclas.", "Yes: some flip-flops.", "Sim: uns chinelos.") },
-          { tipo: "dialogo", l: [["A", "¿___ gafas de sol?"], ["B", "No, no tengo."]], o: [m("Tengo"), m("Tiene"), m("Tienes")], k: 2, e: TU },
+          { tipo: "dialogo", l: [["A", "¿Tú ___ gafas de sol?"], ["B", "No, no tengo."]], o: [m("tengo"), m("tiene"), m("tienes")], k: 2, e: TU },
           { tipo: "elige", p: "Tengo ___ sombrilla.", o: [m("un"), m("una"), m("unos")], k: 1, e: t("la sombrilla → una sombrilla.", "la sombrilla → una sombrilla.", "la sombrilla → una sombrilla.") }
         ]
       },
@@ -73,7 +73,7 @@
           { tipo: "ordena", k: "¿Tienes un sombrero?", p: t("Preguntas a tu amigo por algo para la cabeza.", "You ask your friend about something for the head.", "Você pergunta ao amigo por algo para a cabeça."), x: ["tengo", "una"], e: TU },
           { tipo: "completa", p: "Mi mamá ___ unas gafas de sol.", k: ["tiene"], e: EL },
           { tipo: "ordena", pista: "e", k: "No, no tengo chanclas.", x: ["tiene", "sí"], p: t("Tu amigo pregunta. Tú no las tienes.", "Your friend asks. You don't have them.", "Seu amigo pergunta. Você não os tem."), e: t("No, no tengo…", "No, no tengo… = No, I don't have…", "No, no tengo… = Não, não tenho…") },
-          { tipo: "completa", p: "Tengo ___ camisetas.", k: ["unas"], e: t("las camisetas → unas camisetas", "las camisetas → unas camisetas", "las camisetas → unas camisetas") },
+          { tipo: "completa", p: "Tengo ___ camisetas. (una / unas)", k: ["unas"], e: t("las camisetas → unas camisetas", "las camisetas → unas camisetas", "las camisetas → unas camisetas") },
           { tipo: "ordena", k: "Ella tiene un balde.", p: t("Hablas de una niña y de su balde.", "You talk about a girl and her bucket.", "Você fala de uma menina e do balde dela."), x: ["tengo", "una"], e: EL }
         ]
       },

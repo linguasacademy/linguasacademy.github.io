@@ -77,7 +77,7 @@
           { p: "Formal: «Porfa, lleguen temprano.» (Se ruega…)", k: ["Se ruega llegar temprano.", "Se les ruega llegar temprano.", "Se ruega puntualidad."], e: FORMAL },
           { p: "Formal: «Como cambiamos el horario…» (Debido al…)", k: ["Debido al cambio de horario", "Debido al cambio del horario"], e: FORMAL },
           { p: "Cercano y colombiano: «Ofrecemos disculpas por la demora.» (Qué…)", k: ["Qué pena con ustedes por la demora.", "Qué pena la demora.", "Qué pena por la demora."], e: CERCA },
-          { p: "Corrige el calco: «Sinceramente, Patricia Ruiz»", k: ["Cordialmente, Patricia Ruiz", "Cordialmente, Patricia Ruiz."], e: t("En Colombia, una carta formal cierra con «Cordialmente».", "In Colombia, a formal letter closes with «Cordialmente».", "Na Colômbia, uma carta formal termina com «Cordialmente».") }
+          { p: "Corrige el calco: «Sinceramente, Patricia Ruiz»", k: ["Cordialmente, Patricia Ruiz", "Cordialmente, Patricia Ruiz.", "Atentamente, Patricia Ruiz"], e: t("En Colombia, una carta formal cierra con «Cordialmente».", "In Colombia, a formal letter closes with «Cordialmente».", "Na Colômbia, uma carta formal termina com «Cordialmente».") }
         ]
       }
     ],

@@ -62,7 +62,7 @@
         items: [
           { tipo: "elige", p: "Disculpe, ¿le ___ cerrar la puerta? Hay mucho ruido.", o: ["importa que", m("importaría"), m("importando")], k: 1, e: CON },
           { tipo: "dialogo", l: [["A", "¿Me ayuda con este contrato esta tarde?"], ["B", "Uy, esta tarde ___ va a estar difícil."]], o: ["como que", m("como si"), m("tal como")], k: 0, e: ROD },
-          { tipo: "ordena", k: "Quería pedirle un favorcito si no es mucha molestia", x: ["quiero", "favores"], p: t("Abres una petición delicada a una jefa que casi no conoces.", "You open a delicate request to a boss you hardly know.", "Você abre um pedido delicado a uma chefe que mal conhece."), e: IMP },
+          { tipo: "ordena", k: ["Quería pedirle un favorcito si no es mucha molestia", "Si no es mucha molestia quería pedirle un favorcito"], x: ["quiero", "favores"], p: t("Abres una petición delicada a una jefa que casi no conoces.", "You open a delicate request to a boss you hardly know.", "Você abre um pedido delicado a uma chefe que mal conhece."), e: IMP },
           { tipo: "elige", p: "Yo de usted, ___ el correo antes de mandarlo.", o: ["reviso", m("revise"), m("revisaría")], k: 2, e: CON },
           { tipo: "dialogo", l: [["A", "¿Qué le pareció mi propuesta?"], ["B", "Interesante. No es ___ barata, eso sí."]], o: ["precisamente", m("exactitud"), m("por poco")], k: 0, e: LIT },
           { tipo: "elige", p: "Deme un ___ y ya lo atiendo.", o: ["momentón", m("momentico"), m("momentazo")], k: 1, e: DIM },

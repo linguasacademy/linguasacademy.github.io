@@ -7,7 +7,7 @@
   (window.PRACTICA = window.PRACTICA || {})["b2-que-fue-de-rocio"] = {
     repasoTipo: "tarjetas",
     estilo: "libro",
-    tematica: "ocio",
+    tematica: "relatos",
     objetivo: t("Al terminar, podrás contar cómo cambió una persona: por un momento, en su forma de ser o por decisión.", "By the end, you'll be able to tell how a person changed: for a moment, in character or by choice.", "Ao terminar, você conseguirá contar como uma pessoa mudou: por um momento, no jeito de ser ou por escolha."),
     repaso: [
       t("Se puso rojo. → por un momento", "Se puso rojo. → for a moment", "Se puso rojo. → por um momento"),

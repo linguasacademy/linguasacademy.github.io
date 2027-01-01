@@ -11,6 +11,9 @@ También lo llaman tablero.py agregar (antes de cifrar) e indice_practica.py (pa
 Qué marca como error:
   · Larga: la correcta tiene 3 palabras o más y es ≥25 % y ≥6 caracteres más larga que el
     distractor más largo. (Las elecciones de una o dos palabras, como «piso / apartamento», no cuentan.)
+  · Larga, en la práctica: además, si alguna opción es una frase (2 palabras o más), la correcta no puede ser
+    ≥20 % y ≥4 caracteres más larga que todas las demás. Las palabras sueltas quedan fuera: «quedarme / irme» o
+    «hizo / hacen / hicieron» se eligen por la forma, y alargar un distractor a la fuerza lo volvería artificial.
   · Posición (solo tableros; la práctica ya baraja sus opciones al pintarlas): dentro de un ejercicio
     con 4 grupos o más, la correcta queda 3 veces seguidas en el mismo sitio, o alterna sin falta
     (1.ª, 2.ª, 1.ª, 2.ª…). Vale también para sí/no, bien/mal y demás categorías.
@@ -37,6 +40,14 @@ def es_larga(ok: str, malas: list[str]) -> bool:
         return False
     mx = max(len(m) for m in malas)
     return len(ok) >= 1.25 * mx and len(ok) - mx >= 6
+
+
+def es_larga_practica(ok: str, malas: list[str]) -> bool:
+    """Umbral más fino que el de los tableros: atrapa «mi abuela / mí» y «ya tiene dueño nuevo / nadie lo quiere»."""
+    if not malas or max(len(x.split()) for x in [ok, *malas]) < 2:
+        return False
+    mx = max(len(m) for m in malas)
+    return len(ok) >= 1.2 * mx and len(ok) - mx >= 4
 
 
 def secuencia_mala(sq: list[int], k: int) -> str:
@@ -123,7 +134,8 @@ def revisar_practica(d: dict) -> list[str]:
             o, k = it.get("o"), it.get("k")
             if isinstance(o, list) and isinstance(k, int) and 0 <= k < len(o) and tipo != "foto":
                 ops = [_t(x) for x in o]
-                if es_larga(ops[k], [x for i, x in enumerate(ops) if i != k]):
+                malas = [x for i, x in enumerate(ops) if i != k]
+                if es_larga(ops[k], malas) or es_larga_practica(ops[k], malas):
                     err.append(f"ejercicios[{ei}].items[{ii}]: la correcta es mucho más larga que las otras («{ops[k]}»)")
     if len(vf) >= 3 and len(set(vf)) == 1:
         err.append(f"los {len(vf)} ítems vf tienen la misma respuesta («{'sí' if vf[0] == 0 else 'no'}»): equilibra sí y no")

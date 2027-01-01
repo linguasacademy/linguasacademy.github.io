@@ -40,7 +40,7 @@
         items: [
           { tipo: "vf", f: F.esquina, alt: t("Una mujer espera en la esquina", "A woman waits on the corner", "Uma mulher espera na esquina"), p: "Hay un parque en la esquina.", k: 1, e: t("No: en la esquina hay un semáforo.", "No: there is a traffic light on the corner.", "Não: na esquina há um semáforo.") },
           { tipo: "foto", p: "Una amiga le muestra el camino a otra.", f: [F.barrio, F.amigas, F.esquina], alt: [t("Calles vistas desde arriba", "Streets seen from above", "Ruas vistas de cima"), t("Dos amigas con un mapa", "Two friends with a map", "Duas amigas com um mapa"), t("Una mujer en la esquina", "A woman on the corner", "Uma mulher na esquina")], k: 1, e: t("Una señala el camino en el mapa.", "One points the way on the map.", "Uma aponta o caminho no mapa.") },
-          { tipo: "dialogo", l: [["Turista", "Disculpe, ¿___ un banco por aquí?"], ["Señora", "Sí, en la esquina."]], o: [m("hay"), m("queda"), m("está")], k: 0, e: t("¿Existe? → «¿Hay un…?».", "Does it exist? → «¿Hay un…?».", "Existe? → «¿Hay un…?».") },
+          { tipo: "dialogo", l: [["Turista", "Disculpe, ¿___ un banco por aquí?"], ["Señora", "Sí, en la esquina."]], o: [m("hay"), m("es"), m("está")], k: 0, e: t("¿Existe? → «¿Hay un…?».", "Does it exist? → «¿Hay un…?».", "Existe? → «¿Hay un…?».") },
           { tipo: "ordena", p: t("Preguntas dónde está el museo.", "Where is the museum?", "Onde fica o museu?"), k: "¿Dónde queda el museo?", x: ["hay", "un"], e: t("«¿Dónde queda» + el / la?", "«¿Dónde queda» + el / la?", "«¿Dónde queda» + el / la?") },
           { tipo: "vf", f: F.barrio, alt: t("Calles con casas vistas desde arriba", "Streets with houses seen from above", "Ruas com casas vistas de cima"), p: "Hay un cruce de calles.", k: 0, e: t("Sí: dos calles se cruzan.", "Yes: two streets cross.", "Sim: duas ruas se cruzam.") },
           { tipo: "dialogo", l: [["Turista", "¿Dónde queda el parque?"], ["Señor", "Siga derecho y ___ a la izquierda."]], o: [m("voltee"), m("volteo"), m("voltear")], k: 0, e: t("A una persona en la calle: «voltee» (usted).", "To a stranger: «voltee» (usted).", "Para um desconhecido: «voltee» (usted).") },
@@ -52,7 +52,7 @@
         tipo: "mezcla",
         consigna: t("Lee la pista y arma la frase.", "Read the clue and build the sentence.", "Leia a dica e monte a frase."),
         items: [
-          { tipo: "completa", p: "Siga ___.", k: ["derecho"], e: t("derecho = recto. derecha = el lado.", "derecho = straight on. derecha = right.", "derecho = em frente. derecha = direita."), h: t("No es un lado: es seguir sin girar. Termina en -o.", "Not a side: it means going on without turning. It ends in -o.", "Não é um lado: é seguir sem virar. Termina em -o.") },
+          { tipo: "completa", p: "Siga ___.", k: ["derecho", "recto"], e: t("derecho = recto. derecha = el lado.", "derecho = straight on. derecha = right.", "derecho = em frente. derecha = direita."), h: t("No es un lado: es seguir sin girar. Termina en -o.", "Not a side: it means going on without turning. It ends in -o.", "Não é um lado: é seguir sem virar. Termina em -o.") },
           { tipo: "ordena", pista: "e", k: "Voltee a la derecha en la esquina.", x: ["izquierda", "derecho"], p: t("Gira hacia el lado de la flecha →. Después de «a la», palabra femenina.", "Turn right (→). After «a la», a feminine word.", "Vire para o lado da seta →. Depois de «a la», palavra feminina."), e: t("a la derecha: el lado.", "a la derecha: to the right.", "a la derecha: à direita.") },
           { tipo: "ordena", pista: "e", k: ["Cruce la calle.", "Cruce la calle"], e: t("cruce, con c.", "cruce, with c.", "cruce, com c.") },
           { tipo: "dialogo", l: [["Turista", "¿El parque queda lejos?"], ["Señora", "No, queda ___. A una cuadra."]], o: [m("cerca"), m("perto"), m("lejos")], k: 0, e: t("Lo contrario de «lejos»: «cerca».", "The opposite of «lejos»: «cerca».", "«cerca» = perto.") },
@@ -70,7 +70,7 @@
           { p: "voltear a la izquierda", k: ["Voltee a la izquierda.", "Voltee a la izquierda"], e: t("voltear → voltee", "voltear → voltee", "voltear → voltee"), h: t("Volt…", "Volt…", "Volt…") },
           { p: "cruzar la calle", k: ["Cruce la calle.", "Cruce la calle"], e: t("cruzar → cruce (z → c)", "cruzar → cruce (z → c)", "cruzar → cruce (z → c)"), h: t("Cru…", "Cru…", "Cru…") },
           { p: "caminar una cuadra", k: ["Camine una cuadra.", "Camine una cuadra"], e: t("caminar → camine", "caminar → camine", "caminar → camine"), h: t("Cami…", "Cami…", "Cami…") },
-          { p: "voltear a la derecha en la esquina", k: ["Voltee a la derecha en la esquina.", "Voltee a la derecha en la esquina"], e: t("voltear → voltee", "voltear → voltee", "voltear → voltee"), h: t("Voltee a la…", "Voltee a la…", "Voltee a la…") },
+          { p: "voltear a la derecha en la esquina", k: ["Voltee a la derecha en la esquina.", "Voltee a la derecha en la esquina", "En la esquina voltee a la derecha."], e: t("voltear → voltee", "voltear → voltee", "voltear → voltee"), h: t("Voltee a la…", "Voltee a la…", "Voltee a la…") },
           { p: "seguir derecho dos cuadras", k: ["Siga derecho dos cuadras.", "Siga derecho dos cuadras", "Siga derecho 2 cuadras."], e: t("seguir → siga", "seguir → siga", "seguir → siga"), h: t("Siga…", "Siga…", "Siga…") }
         ]
       }

@@ -15,7 +15,7 @@
   (window.PRACTICA = window.PRACTICA || {})["a1-cuida-mis-matas"] = {
     repasoTipo: "tarjetas",
     estilo: "libro",
-    tematica: "ocio",
+    tematica: "casa",
     objetivo: t("Al terminar, podrás dar instrucciones cortas a un amigo: riega, pon, abre, cierra.", "By the end, you'll be able to give a friend short instructions: riega, pon, abre, cierra.", "Ao terminar, você conseguirá dar instruções curtas a um amigo: riega, pon, abre, cierra."),
     repaso: [
       t("Riega la mata, por favor.", "Water the plant, please.", "Regue a planta, por favor."),
@@ -58,18 +58,18 @@
         consigna: t("Mira, toca y arma.", "Look, tap and build.", "Olhe, toque e monte."),
         items: [
           { tipo: "vf", f: F.riega, alt: A.riega, p: "Esta persona riega una mata.", k: 0, e: t("Sí: usa una regadera blanca.", "Yes: with a white watering can.", "Sim: usa um regador branco.") },
-          { tipo: "dialogo", l: [["Julián", "La tierra está seca. ¿Qué hago?"], ["Marta", "___ la mata."]], o: [m("Riegas"), m("Regar"), m("Riega")], k: 2, e: t("La instrucción: riega.", "The instruction: riega.", "A instrução: riega.") },
+          { tipo: "dialogo", l: [["Julián", "La tierra está seca. ¿Qué hago?"], ["Marta", "___ la mata."]], o: [m("Riego"), m("Regar"), m("Riega")], k: 2, e: t("La instrucción: riega.", "The instruction: riega.", "A instrução: riega.") },
           { tipo: "foto", p: "Mira las flores de la ventana.", f: [F.riega, F.flores, F.ventana], alt: [A.riega, A.flores, A.ventana], k: 1, e: t("Las matas con flores están en la ventana con cortinas.", "The flowering plants are on the windowsill with curtains.", "As plantas com flores estão na janela com cortinas.") },
-          { tipo: "ordena", p: t("Instrucción para un amigo: abrir la ventana.", "Ask a friend to open the window.", "Peça a um amigo para abrir a janela."), k: "Abre la ventana, por favor.", x: ["abres", "abrir"], e: t("Tú abres → abre.", "Tú abres → abre.", "Tú abres → abre.") },
-          { tipo: "dialogo", l: [["Julián", "La mata no tiene sol. ¿Qué hago?"], ["Marta", "___ la matera en la ventana."]], o: [m("Pon"), m("Pones"), m("Pone")], k: 0, e: t("Poner es diferente: pon.", "Poner is different: pon.", "Poner é diferente: pon.") },
+          { tipo: "ordena", p: t("Instrucción para un amigo: abrir la ventana.", "Ask a friend to open the window.", "Peça a um amigo para abrir a janela."), k: ["Abre la ventana, por favor.", "Por favor, abre la ventana."], x: ["abres", "abrir"], e: t("Tú abres → abre.", "Tú abres → abre.", "Tú abres → abre.") },
+          { tipo: "dialogo", l: [["Julián", "La mata no tiene sol. ¿Qué hago?"], ["Marta", "___ la matera en la ventana."]], o: [m("Pon"), m("Pongo"), m("Pone")], k: 0, e: t("Poner es diferente: pon.", "Poner is different: pon.", "Poner é diferente: pon.") },
           { tipo: "vf", f: F.ventana, alt: A.ventana, p: "Esta mata está en la calle.", k: 1, e: t("No: está en la casa, al lado de la ventana.", "No: it is indoors, next to the window.", "Não: está em casa, ao lado da janela.") },
           { tipo: "ordena", p: t("Instrucción para un amigo: cortar las hojas secas.", "Ask a friend to cut the dry leaves.", "Peça a um amigo para cortar as folhas secas."), k: "Corta las hojas secas.", x: ["cortas", "cortar"], e: t("Tú cortas → corta.", "Tú cortas → corta.", "Tú cortas → corta.") },
-          { tipo: "dialogo", l: [["Marta", "Quiero un café."], ["Julián", "Listo. ___ a mi casa."]], o: [m("Vienes"), m("Ven"), m("Venir")], k: 1, e: t("Venir es diferente: ven.", "Venir is different: ven.", "Venir é diferente: ven.") }
+          { tipo: "dialogo", l: [["Marta", "Quiero un café."], ["Julián", "Listo. ___ a mi casa."]], o: [m("Viene"), m("Ven"), m("Venir")], k: 1, e: t("Venir es diferente: ven.", "Venir is different: ven.", "Venir é diferente: ven.") }
         ]
       },
       {
         tipo: "completa",
-        consigna: t("Gimnasio de verbos. Escribe la instrucción.", "Verb gym. Write the instruction.", "Academia de verbos. Escreva a instrução."),
+        consigna: t("Gimnasio de verbos. Escribe la instrucción para un amigo (tú).", "Verb gym. Write the instruction for a friend (tú).", "Academia de verbos. Escreva a instrução para um amigo (tú)."),
         items: [
           { p: "(regar) ___ la mata, por favor.", k: ["Riega"], e: m("regar → riega") },
           { p: "(abrir) ___ la ventana.", k: ["Abre"], e: m("abrir → abre") },

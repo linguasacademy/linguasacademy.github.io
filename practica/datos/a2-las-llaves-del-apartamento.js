@@ -59,13 +59,13 @@
         tipo: "mezcla",
         consigna: t("Lee, elige y arma.", "Read, choose and build.", "Leia, escolha e monte."),
         items: [
-          { tipo: "elige", p: "La habitación ___ amoblada.", o: ["es", m("está"), m("hay")], k: 1, e: EST },
+          { tipo: "elige", p: "La habitación ___ amoblada.", o: [m("tiene"), m("está"), m("hay")], k: 1, e: EST },
           { tipo: "dialogo", l: [["A", "¿Se puede tener mascotas?"], ["B", "Gatos sí, pero no se ___ tener perros."]], o: ["puede", m("puedo"), m("puedes")], k: 0, e: SEP },
-          { tipo: "ordena", k: "Los servicios están incluidos en el arriendo", x: ["son", "es"], p: t("Explicas que no pagas el agua ni la luz aparte.", "You explain that you don't pay water or electricity separately.", "Você explica que não paga a água nem a luz à parte."), e: EST },
+          { tipo: "ordena", k: ["Los servicios están incluidos en el arriendo", "En el arriendo están incluidos los servicios"], x: ["son", "es"], p: t("Explicas que no pagas el agua ni la luz aparte.", "You explain that you don't pay water or electricity separately.", "Você explica que não paga a água nem a luz à parte."), e: EST },
           { tipo: "elige", p: "La casa ___ cerca de una estación de bus.", o: ["cuesta", m("tiene"), m("queda")], k: 2, e: QUE },
           { tipo: "dialogo", l: [["A", "¿La casa ___ lavadora?"], ["B", "Sí, está al lado de la cocina."]], o: ["está", m("tiene"), m("queda")], k: 1, e: TIE },
           { tipo: "elige", p: "¿Cuánto cuesta la habitación ___ mes?", o: ["al", m("en"), m("de")], k: 0, e: CUE },
-          { tipo: "ordena", k: "No se puede hacer fiestas en la casa", x: ["puedo", "hace"], p: t("Lees la regla más importante de la casa.", "You read the most important house rule.", "Você lê a regra mais importante da casa."), e: SEP },
+          { tipo: "ordena", k: ["No se puede hacer fiestas en la casa", "En la casa no se puede hacer fiestas"], x: ["puedo", "hace"], p: t("Lees la regla más importante de la casa.", "You read the most important house rule.", "Você lê a regra mais importante da casa."), e: SEP },
           { tipo: "dialogo", l: [["A", "¿Qué hay en la cocina?"], ["B", "___ una nevera y una estufa de gas."]], o: ["Está", m("Queda"), m("Hay")], k: 2, e: TIE },
           { tipo: "elige", p: "El agua y la luz ___ incluidas.", o: ["son", m("están"), m("tienen")], k: 1, e: EST }
         ]

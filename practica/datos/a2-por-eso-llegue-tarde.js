@@ -19,7 +19,7 @@
   (window.PRACTICA = window.PRACTICA || {})["a2-por-eso-llegue-tarde"] = {
     repasoTipo: "tarjetas",
     estilo: "libro",
-    tematica: "ciudad",
+    tematica: "rutina",
     objetivo: t("Al terminar, podrás explicar por qué pasó algo y decir el resultado: llegué tarde porque había trancón; salí temprano, pero el bus no pasó; por eso tomé un taxi.", "By the end, you'll be able to explain why something happened and say the result: llegué tarde porque había trancón; salí temprano, pero el bus no pasó; por eso tomé un taxi.", "Ao terminar, você conseguirá explicar por que algo aconteceu e dizer o resultado: llegué tarde porque había trancón; salí temprano, pero el bus no pasó; por eso tomé un taxi."),
     repaso: [
       t("Llegué tarde porque había trancón.", "I was late because there was a traffic jam.", "Cheguei tarde porque havia engarrafamento."),
@@ -64,7 +64,7 @@
           { tipo: "vf", f: F.fila, alt: A.fila, p: "Varias personas esperan en la calle.", k: 0, e: t("Sí: esperan junto a un bus.", "Yes: they are waiting next to a bus.", "Sim: esperam ao lado de um ônibus.") },
           { tipo: "dialogo", l: [["Jefe", "¿Por qué llegó tarde hoy?"], ["Daniela", "Llegué tarde ___ había trancón."]], o: [m("por eso"), m("porque"), m("pero")], k: 1, e: t("porque + la causa", "porque + la causa", "porque + la causa") },
           { tipo: "foto", p: "Una mujer lee el horario en el paradero.", f: [F.reloj, F.horario, F.fila], alt: [A.reloj, A.horario, A.fila], k: 1, e: t("Está sola en el paradero.", "She is alone at the bus stop.", "Ela está sozinha no ponto.") },
-          { tipo: "ordena", p: t("Explicas que no desayunaste. La causa: era tarde.", "You explain that you had no breakfast. The cause: it was late.", "Você explica que não tomou café da manhã. A causa: era tarde."), k: "No desayuné porque era tarde.", x: ["pero", "por"], e: t("porque + la causa", "porque + la causa", "porque + la causa") },
+          { tipo: "ordena", p: t("Explicas que no desayunaste. La causa: era tarde.", "You explain that you had no breakfast. The cause: it was late.", "Você explica que não tomou café da manhã. A causa: era tarde."), k: ["No desayuné porque era tarde.", "Porque era tarde, no desayuné."], x: ["pero", "por"], e: t("porque + la causa", "porque + la causa", "porque + la causa") },
           { tipo: "vf", f: F.reloj, alt: A.reloj, p: "En la foto hay un despertador.", k: 1, e: t("No: hay un reloj en la mano.", "No: there is a watch on the wrist.", "Não: há um relógio no pulso.") },
           { tipo: "dialogo", l: [["Mateo", "Corrí mucho al paradero…"], ["Sofía", "Sí, ___ perdiste el bus."]], o: [m("pero"), m("porque"), m("por eso")], k: 0, e: t("pero + una idea diferente", "pero + una idea diferente", "pero + una idea diferente") },
           { tipo: "foto", p: "Una persona mira su reloj.", f: [F.fila, F.horario, F.reloj], alt: [A.fila, A.horario, A.reloj], k: 2, e: t("Mira la hora.", "The person is checking the time.", "Olha a hora.") },
@@ -75,14 +75,14 @@
         tipo: "transforma",
         consigna: t("Di la misma idea con «por eso»: primero la causa y después el resultado.", "Say the same idea with «por eso»: first the cause and then the result.", "Diga a mesma ideia com «por eso»: primeiro a causa e depois o resultado."),
         items: [
-          { p: "No fui a la reunión porque estaba enfermo. →", k: V("Estaba enfermo, por eso no fui a la reunión."), e: m("causa + por eso + resultado"), h: m("Estaba enfermo, por eso…") },
-          { p: "Compré un despertador porque siempre llego tarde. →", k: V("Siempre llego tarde, por eso compré un despertador."), e: m("causa + por eso + resultado"), h: m("Siempre llego tarde, por eso…") },
-          { p: "Salí temprano porque tenía una cita. →", k: V("Tenía una cita, por eso salí temprano."), e: m("causa + por eso + resultado"), h: m("Tenía una cita, por eso…") },
-          { p: "Me fui a pie porque no pasaba el bus. →", k: V("No pasaba el bus, por eso me fui a pie."), e: m("causa + por eso + resultado"), h: m("No pasaba el bus, por eso…") },
-          { p: "Llamé a mi jefe porque no podía llegar a tiempo. →", k: V("No podía llegar a tiempo, por eso llamé a mi jefe."), e: m("causa + por eso + resultado"), h: m("No podía llegar a tiempo, por eso…") },
-          { p: "Tomé café porque tenía sueño. →", k: V("Tenía sueño, por eso tomé café."), e: m("causa + por eso + resultado"), h: m("Tenía sueño, por eso…") },
-          { p: "Subí caminando porque no había ascensor. →", k: V("No había ascensor, por eso subí caminando."), e: m("causa + por eso + resultado"), h: m("No había ascensor, por eso…") },
-          { p: "Corrí porque era tarde. →", k: V("Era tarde, por eso corrí."), e: m("causa + por eso + resultado"), h: m("Era tarde, por eso…") }
+          { p: "No fui a la reunión porque estaba enfermo. →", k: V("Estaba enfermo, por eso no fui a la reunión.").concat(V("Estaba enfermo y por eso no fui a la reunión.")), e: m("causa + por eso + resultado"), h: m("Estaba enfermo, por eso…") },
+          { p: "Compré un despertador porque siempre llego tarde. →", k: V("Siempre llego tarde, por eso compré un despertador.").concat(V("Siempre llego tarde y por eso compré un despertador.")), e: m("causa + por eso + resultado"), h: m("Siempre llego tarde, por eso…") },
+          { p: "Salí temprano porque tenía una cita. →", k: V("Tenía una cita, por eso salí temprano.").concat(V("Tenía una cita y por eso salí temprano.")), e: m("causa + por eso + resultado"), h: m("Tenía una cita, por eso…") },
+          { p: "Me fui a pie porque no pasaba el bus. →", k: V("No pasaba el bus, por eso me fui a pie.").concat(V("No pasaba el bus y por eso me fui a pie.")), e: m("causa + por eso + resultado"), h: m("No pasaba el bus, por eso…") },
+          { p: "Llamé a mi jefe porque no podía llegar a tiempo. →", k: V("No podía llegar a tiempo, por eso llamé a mi jefe.").concat(V("No podía llegar a tiempo y por eso llamé a mi jefe.")), e: m("causa + por eso + resultado"), h: m("No podía llegar a tiempo, por eso…") },
+          { p: "Tomé café porque tenía sueño. →", k: V("Tenía sueño, por eso tomé café.").concat(V("Tenía sueño y por eso tomé café.")), e: m("causa + por eso + resultado"), h: m("Tenía sueño, por eso…") },
+          { p: "Subí caminando porque no había ascensor. →", k: V("No había ascensor, por eso subí caminando.").concat(V("No había ascensor y por eso subí caminando.")), e: m("causa + por eso + resultado"), h: m("No había ascensor, por eso…") },
+          { p: "Corrí porque era tarde. →", k: V("Era tarde, por eso corrí.").concat(V("Era tarde y por eso corrí.")), e: m("causa + por eso + resultado"), h: m("Era tarde, por eso…") }
         ]
       }
     ],

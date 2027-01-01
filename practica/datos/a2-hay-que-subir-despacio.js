@@ -15,7 +15,7 @@
   (window.PRACTICA = window.PRACTICA || {})["a2-hay-que-subir-despacio"] = {
     repasoTipo: "tarjetas",
     estilo: "libro",
-    tematica: "ciudad",
+    tematica: "viajes",
     objetivo: t("Al terminar, podrás decir qué es obligatorio y dar un consejo: tienes que llevar el pasaporte, hay que reservar la entrada y deberías descansar el primer día.", "By the end, you'll be able to say what is necessary and give advice: tienes que llevar el pasaporte, hay que reservar la entrada y deberías descansar el primer día.", "Ao terminar, você conseguirá dizer o que é obrigatório e dar um conselho: tienes que llevar el pasaporte, hay que reservar la entrada y deberías descansar el primer día."),
     repaso: [
       t("Tienes que llevar el pasaporte.", "You have to take your passport.", "Você tem que levar o passaporte."),
@@ -66,7 +66,7 @@
           { tipo: "vf", f: F.llamas, alt: A.llamas, p: "En la foto hay una ciudad grande.", k: 1, e: t("No: hay dos llamas en una montaña.", "No: there are two llamas on a mountain.", "Não: há duas lhamas numa montanha.") },
           { tipo: "dialogo", l: [["Camila", "Estoy muy cansada hoy."], ["Nicolás", "___ descansar en el hotel."]], o: [m("Deberías"), m("Hay"), m("Tienes")], k: 0, e: t("deberías + verbo", "deberías + verbo", "deberías + verbo") },
           { tipo: "foto", p: "Tres personas caminan en la montaña.", f: [F.camino, F.llamas, F.grupo], alt: [A.camino, A.llamas, A.grupo], k: 2, e: t("Las tres suben despacio.", "The three of them are walking up slowly.", "As três sobem devagar.") },
-          { tipo: "ordena", p: t("Das un consejo: el primer día, no tomar alcohol.", "You give advice: on the first day, no alcohol.", "Você dá um conselho: no primeiro dia, nada de álcool."), k: "No deberías tomar alcohol el primer día.", x: ["que", "tomas"], e: t("no deberías + tomar", "no deberías + tomar", "no deberías + tomar") }
+          { tipo: "ordena", p: t("Das un consejo: el primer día, no tomar alcohol.", "You give advice: on the first day, no alcohol.", "Você dá um conselho: no primeiro dia, nada de álcool."), k: ["No deberías tomar alcohol el primer día.", "El primer día no deberías tomar alcohol."], x: ["que", "tomas"], e: t("no deberías + tomar", "no deberías + tomar", "no deberías + tomar") }
         ]
       },
       {
