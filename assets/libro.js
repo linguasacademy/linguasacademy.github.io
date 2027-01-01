@@ -513,6 +513,8 @@
   /* lo que tenía la casilla antes de la tecla que llega */
   const previo = new WeakMap();
   ['beforeinput', 'keydown', 'focusin'].forEach(t => W.addEventListener(t, e => { if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) previo.set(e.target, e.target.value); }, true));
+  /* lo escrito nada más llegar a una página, antes de tener su registro: casilla → cómo estaba. Se manda al tenerlo */
+  const sinMandar = new Map();
   /* una entrada del estudiante sobre lo que hay ahora; T.br guarda lo último que mandó cada uno en cada casilla */
   function integra(T, e, sid, ahora) {
     const v = valor(e.p), k = sid + campo(e.p), B = (T.br = T.br || {})[k];
@@ -625,6 +627,8 @@
     const T = TAB[f]; let acts = [];
     try { const s = await db.doc(docLog(f)).get(); if (s.exists) acts = (s.data() || {}).acts || []; } catch (e) { console.warn(e); }
     if (TAB[f] !== T) return;
+    const root = DOB[+f.slice(1, f.indexOf('|'))], mios = [];
+    for (const [el, b] of sinMandar) { if (root.contains(el)) { mios.push([el, b, el.value]); poner(el, b); } if (root.contains(el) || !el.isConnected) sinMandar.delete(el); }
     for (const a of acts) {
       aplicar(f, a.p, false); T.g = Math.max(T.g, +a.g || 0);
 const c = campo(a.p); if (c === null) continue;
@@ -637,6 +641,10 @@ const c = campo(a.p); if (c === null) continue;
       const el = campo(c.p) !== null && casilla(f, c.p); if (!el) { aplicar(f, c.p, false); continue; }
       const X = txDe(T, campo(c.p)); if (!X.sn.length) X.A = el.value;
       poner(el, integra(T, c, VIVO.sid, el.value), true); X.sn.push({ s: c.s, v: el.value });
+    }
+    for (const [el, b, v] of mios) {
+      const a = el.value, r = ruta(el, root); poner(el, juntar(b, v, a), true);
+      if (r !== null && el.value !== a) enviar(f, 'I:' + r + '\u0001' + el.value, a);
     }
     VIVO.rol === 'profe' ? leerAlumnos() : leerProfe();
     quizaListo();
@@ -769,8 +777,10 @@ const c = campo(a.p); if (c === null) continue;
   W.addEventListener('input', e => {
     if (!e.isTrusted || VIVO.rol === 'solo') return;
     const t = e.target; if (!t || !/^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
-    const { i, f } = clave(), T = TAB[f], nodo = DOB[i]; if (!nodo.contains(t) || !T || !T.listo) return;
-    const r = ruta(t, nodo); if (r == null) return; enviar(f, 'I:' + r + '\u0001' + t.value, previo.has(t) ? previo.get(t) : ''); previo.set(t, t.value); escribio.set(t, Date.now());
+    const { i, f } = clave(), T = TAB[f], nodo = DOB[i]; if (!nodo.contains(t)) return;
+    const antes = previo.has(t) ? previo.get(t) : ''; previo.set(t, t.value); escribio.set(t, Date.now());
+    if (!T || !T.listo) { if (!sinMandar.has(t)) sinMandar.set(t, antes); return; }
+    const r = ruta(t, nodo); if (r == null) return; enviar(f, 'I:' + r + '\u0001' + t.value, antes);
   }, true);
 
   async function conectar() {

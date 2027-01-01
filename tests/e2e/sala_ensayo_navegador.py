@@ -191,6 +191,18 @@ def escribir_a_la_vez(profe, est, browser, base, sala, errores):
     for pg in (profe, est):
         expect(pg.locator("#ta")).to_have_value("")
     time.sleep(0.6)
+    # 0) lo que se escribe nada más llegar a la página, antes de tener su registro (red lenta), tampoco se pierde
+    est.evaluate("""() => { const f = window.fetch; window.__f = f;
+        window.fetch = (u, o) => String(u).includes('/__rtdb/leer') ? new Promise(r => setTimeout(r, 900)).then(() => f(u, o)) : f(u, o); }""")
+    est.locator("#ta").focus()
+    profe.locator("#reini").click()
+    est.wait_for_function("document.activeElement.id !== 'ta'")          # la página se rehízo
+    est.locator("#ta").press_sequentially("rápido")
+    iguales(profe, est, "#ta", lambda v: v == "rápido", "escribir nada más llegar")
+    est.evaluate("window.fetch = window.__f")
+    est.locator("#ta").press("Control+A")
+    est.keyboard.press("Delete")
+    iguales(profe, est, "#ta", lambda v: v == "", "vacía otra vez")
     # a) parten del mismo texto; el profe escribe al principio y el estudiante al final, letra a letra y a la vez
     est.locator("#ta").click()
     est.keyboard.type("Ayer fui al mercado")
