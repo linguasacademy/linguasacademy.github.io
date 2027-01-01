@@ -1297,8 +1297,13 @@
   const pasoSugerido = (m, nFrases) => (nFrases ? 'a' : !puntosDe(m) ? '' : m.imp && m.imp < 3 ? 'b' : CRIT.some(k => m[k] && m[k] < 3) ? 'c' : 'd');
   const textoPaso = (p, nFrases) => T('esp.rub.paso.' + (p === 'a' && nFrases > 1 ? 'a2' : p));
   function rubricaMision(id, previa, alCambiar) {
+    /* Una línea por criterio (Arley, 1-ene-2027: la tabla de doce casillas se veía extensa): nombre, lo que significa el
+       nivel marcado y los tres niveles en una pastilla. Los otros descriptores los leen el puntero (title) y el lector de pantalla. */
     return h('div.rub2', { 'data-rub': 'm' }, CRIT.map(k => {
-      const fs = h('fieldset.rub2__crit', { 'data-crit': k }, h('legend', { text: T('esp.rub.' + k) }));
+      const dice = h('span.rub2__dice', { 'aria-hidden': 'true' });
+      const fs = h('div.rub2__crit', { 'data-crit': k, role: 'group', 'aria-labelledby': id + '-t-' + k },
+        h('b.rub2__nom', { id: id + '-t-' + k, text: T('esp.rub.' + k) }), dice);
+      const decir = () => { const i = fs.querySelector('input:checked'); dice.textContent = i ? T('esp.rub.d.' + k + i.value) : ''; };
       fs.append(h('div.rub2__ops', null, [1, 2, 3].map(n => {
         const inp = h('input', { type: 'radio', name: id + '-m-' + k, value: n, checked: previa && previa.m && previa.m[k] === n ? '' : null });
         if (inp.checked) inp.dataset.on = '1';
@@ -1308,12 +1313,12 @@
           const on = inp.checked;
           fs.querySelectorAll('input').forEach(i => { delete i.dataset.on; });
           if (on) inp.dataset.on = '1';
-          alCambiar();
+          decir(); alCambiar();
         });
-        return h('label.rub2__op', null, inp, h('span', null,
-          h('b', null, h('span', { text: T('esp.rub.n' + n) }), h('i', { text: n === 1 ? T('esp.rub.pt1') : T('esp.rub.pt', { n }) })),
-          h('small', { text: T('esp.rub.d.' + k + n) })));
+        return h('label.rub2__op', { title: T('esp.rub.d.' + k + n) }, inp, h('span', null, T('esp.rub.n' + n),
+          h('span.visually-hidden', { text: ': ' + T('esp.rub.d.' + k + n) })));
       })));
+      decir();
       return fs;
     }));
   }
@@ -1384,12 +1389,16 @@
     const marcada = () => (form && !bloque.hidden ? leerRubrica(form) : {});
     const pasoAhora = () => (bloque.hidden ? '' : paso || pasoSugerido(marcada().m, nFr()));
     const pasos = h('div.rub2__pasos', { role: 'group', 'aria-label': T('esp.rub.paso') });
+    /* el próximo paso ocupa una línea: se ve el sugerido y la lista solo se abre para cambiarlo */
+    const pasoT = h('span', { 'data-paso-texto': '' }), cambiar = h('span.rub2__cambiar', { text: T('esp.rub.cambiar') });
+    const pasoCaja = h('details.rub2__prox', null, h('summary', null, h('b', { text: T('esp.rub.paso') }), pasoT, cambiar), pasos);
     const total = h('span.rub2__pts', { 'data-rub-puntos': '', 'aria-live': 'polite' });
     function pintar() {
       const m = marcada().m, sug = pasoSugerido(m, nFr()), act = paso || sug, pts = puntosDe(m);
       pasos.textContent = '';
       PASOS.forEach(p => pasos.append(h('button.rub2__paso', { type: 'button', 'data-paso': p, 'aria-pressed': p === act ? 'true' : 'false',
-        onclick: () => { paso = p; pintar(); guardar(); } }, h('span', { text: textoPaso(p, nFr()) }), p === sug ? h('em', { text: T('esp.rub.sugerido') }) : null)));
+        onclick: () => { paso = p; pintar(); guardar(); pasoCaja.open = false; pasoCaja.firstChild.focus(); } }, h('span', { text: textoPaso(p, nFr()) }), p === sug ? h('em', { text: T('esp.rub.sugerido') }) : null)));
+      pasoT.textContent = act ? textoPaso(act, nFr()) : T('esp.rub.pasoVacio');
       total.textContent = pts ? T('esp.rub.puntos', pts) : '';
     }
     /* borrador: lo marcado y lo escrito no se pierden si la ficha se vuelve a pintar o se cierra la página */
@@ -1404,18 +1413,17 @@
     /* validación explícita y separada (AUD-02): solo esta casilla da el tema por Consolidado; la rúbrica sola no basta si está incompleta */
     const valida = h('input', { type: 'checkbox', id: id + '-v', checked: b.v ? '' : null });
     valida.addEventListener('change', () => guardar());
-    const cajaValida = h('div.tk__validar', null, valida, h('label', { for: id + '-v' }, h('b', { text: T('esp3.com.validar') }), h('span.fx-meta', { text: ' ' + T('esp3.com.validarAyuda') })));
+    const cajaValida = h('div.tk__validar', null, valida, h('label', { for: id + '-v', title: T('esp3.com.validarAyuda'), text: T('esp3.com.validar') }));
     const bloque = h('div.rub2__bloque', { 'data-rub-bloque': '', hidden: conTexto ? null : '' },
       h('div.rub2__cab', null, h('b', { text: T('esp.rub.titulo') }), h('span.fx-meta', { text: T('esp.rub.ayuda') })),
       rubricaMision(id, b.r, alCambiar),
-      h('div.rub2__cab', null, h('b', { text: T('esp.rub.paso') }), h('span.fx-meta', { text: T('esp.rub.pasoAyuda') })),
-      pasos);
+      pasoCaja);
     const msjT = h('span', { text: conTexto ? T('esp.rub.msj') : T('esp3.com.general') });
     const msj = h('details.rub2__msj', { open: !conTexto || b.e ? '' : null }, h('summary', null, msjT),
       h('label.visually-hidden', { for: id + '-e', text: conTexto ? T('esp.rub.msj') : T('esp3.com.general') }), esc);
     form = h('form.tk__com', { 'data-com': x.tarea, onsubmit: ev => { ev.preventDefault();
       comentar(x, esc.value, btn, form, marcada(), valida.checked, { frases: frases && !bloque.hidden ? frases.textos() : [], paso: pasoAhora() }, frases); } },
-      bloque, msj, cajaValida, h('div.rub2__pie', null, total, btn));
+      bloque, msj, h('div.rub2__pie', null, cajaValida, total, btn));
     /* llega el audio: hay producción que valorar aunque no haya texto */
     form.mostrarOral = () => { if (!bloque.hidden) return; bloque.hidden = false; msjT.textContent = T('esp.rub.msj'); esc.placeholder = T('esp.rub.msjPh'); pintar(); };
     /* el bloque de corrección entrega aquí el párrafo con el texto del estudiante para volverlo tocable */

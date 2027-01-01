@@ -525,7 +525,12 @@ def errores_y_avance(browser, base):
     assert frases.count() >= 1, "el texto del estudiante se parte en frases que se tocan"
     frases.first.click()
     expect(fc.locator(".rub2__paso[aria-pressed='true']")).to_have_attribute("data-paso", "a")   # con frase marcada: reescribirla
+    expect(fc.locator("[data-paso-texto]")).to_contain_text("Reescribe la frase marcada")           # a la vista sin abrir la lista
+    assert not fc.locator(".rub2__pasos").is_visible(), "la lista de pasos va plegada"
+    fc.locator("details.rub2__prox > summary").click()
     expect(fc.locator(".rub2__paso[aria-pressed='true'] em")).to_have_text("Sugerido")
+    fc.locator(".rub2__paso[data-paso='a']").click()
+    assert not fc.locator(".rub2__pasos").is_visible(), "al elegir un paso, la lista se cierra"
     frase_marcada = frases.first.inner_text()
     page.reload(); page.wait_for_timeout(900)                                                    # el borrador sobrevive a recargar
     expect(fc.locator("[data-crit='her'] input:checked")).to_have_value("2")
