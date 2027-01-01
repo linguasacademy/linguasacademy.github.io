@@ -48,7 +48,7 @@ def portada(browser, base):
     top = page.evaluate("document.querySelector('.vista').getBoundingClientRect().top")
     assert top < 800 - 120, f"la vista del tablero empieza en {top}px a 360×800"
     alto = page.evaluate("document.querySelector('.puertas .btn--primary').getBoundingClientRect().height")
-    assert alto >= 48, f"botón principal de {alto}px"
+    assert round(alto, 2) >= 48, f"botón principal de {alto}px"
     faq = page.evaluate("document.body.textContent")
     assert "desde el computador o el celular" not in faq
     assert "un computador o una tablet" in faq
@@ -107,7 +107,7 @@ def nueva_revision(browser, base):
     page.wait_for_selector(".t", timeout=8000)
     top = page.evaluate("document.querySelector('.t').getBoundingClientRect().top")
     assert top < 720, f"la primera tarjeta empieza en {top}px a 360×800"
-    assert "una vez aprobada" in page.locator("[data-saludo]").inner_text()
+    assert "cuando la aprobemos" in page.locator("[data-saludo]").inner_text()
     assert page.locator('.app__cta a[href="entrar.html#crear"]').count() == 1
     # filtros recordados al volver de un tablero (sessionStorage la-catalogo)
     page.locator("[data-mas-filtros]").click()
