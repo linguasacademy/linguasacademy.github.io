@@ -1110,3 +1110,25 @@ html.pr-con-teclado body.pr-v2 .pr-main { padding-bottom: var(--pr-teclado); }
 @media (min-width: 761px) and (max-width: 900px) and (min-height: 480px) {
   body.pr-v2 .pr-practica > .pr-fase[data-tipo-item="transforma"] > .pr-item { padding-bottom: 64px; }
 }
+
+/* ---------- avance por nivel de quien practica sin cuenta ---------- */
+.pr-avance { margin: 20px 0 24px; padding: clamp(16px, 2.2vw, 28px); border: 1px solid var(--p-linea, #DCE5EE); border-radius: 14px; background: #fff; color: #102A43; }
+.pr-avance__cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; margin-bottom: 10px; font-size: 16px; }
+.pr-avance h2 { margin: 0; font-size: 22px; line-height: 1.25; }
+.pr-avance h3 { margin: 18px 0 0; font-size: 15px; font-weight: 600; color: #526174; }
+.pr-avance__barra { height: 10px; border-radius: 5px; background: #EAF2FA; overflow: hidden; }
+.pr-avance__barra i { display: block; height: 100%; background: #1769AA; }
+.pr-avance ul { margin: 0; padding: 0; list-style: none; }
+.pr-avance__fila { display: flex; align-items: center; gap: 6px 16px; min-height: 60px; padding: 8px 0; border-bottom: 1px solid var(--p-linea, #DCE5EE); color: inherit; text-decoration: none; }
+.pr-avance__t { flex: 1; display: grid; gap: 2px; font-size: 14px; line-height: 1.4; color: #526174; }
+.pr-avance__t b { font-size: 16px; font-weight: 600; color: #102A43; }
+.pr-avance__fila:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.pr-avance__n { flex: none; padding: 5px 10px; border-radius: 6px; background: #FFF3BF; color: #5C4700; font-size: 14px; font-weight: 600; }
+.pr-avance__fila svg { width: 18px; height: 18px; color: #1769AA; }
+.pr-avance__todo { margin: 14px 0 0; font-weight: 600; }
+.pr-avance__donde { margin: 14px 0 0; font-size: 14px; color: #526174; }
+@media (max-width: 639px) {
+  .pr-avance__fila { flex-wrap: wrap; position: relative; padding-right: 28px; }
+  .pr-avance__t { flex-basis: 100%; }
+  .pr-avance__fila .pi { position: absolute; right: 0; top: 50%; translate: 0 -50%; }
+}

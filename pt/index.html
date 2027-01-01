@@ -185,16 +185,15 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
 .portada .ficha__niv { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; margin: 6px 0 10px; color: var(--p-noche); font-size: 16px; }
 .portada .ficha__niv b { font-size: 22px; }
 .portada .ficha__barra { height: 10px; border-radius: 5px; background: var(--p-claro); overflow: hidden; }
-.portada .ficha__barra i { display: block; width: 40%; height: 100%; background: var(--p-azul); }
-.portada .ficha ul { margin: 14px 0 0; padding: 0; list-style: none; }
+.portada .ficha__barra i { display: block; width: 20%; height: 100%; background: var(--p-azul); }
+.portada .ficha h3 { margin: 18px 0 0; font-size: 15px; font-weight: 600; color: var(--p-gris); }
+.portada .ficha ul { margin: 0; padding: 0; list-style: none; }
 .portada .ficha li { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; padding: 8px 0; border-bottom: 1px solid var(--p-linea); }
 .portada .ficha__t { display: flex; flex-direction: column; color: var(--p-gris); font-size: 14px; }
 .portada .ficha__t b { color: var(--p-noche); font-size: 16px; font-weight: 600; }
 .portada .est { flex: none; padding: 5px 12px; border-radius: 6px; font-size: 14px; font-weight: 600; white-space: nowrap; }
-.portada .est--hecha { background: #E6F4F0; color: #17604E; }
 .portada .est--repasar { background: #FFF3BF; color: #5C4700; }
-.portada .est--nada { background: var(--p-claro); color: var(--p-gris); }
-.portada .ficha__sig { margin: 16px 0 0; color: var(--p-noche); font-size: 16px; font-weight: 600; }
+.portada .ficha__donde { margin: 14px 0 0; font-size: 14px; color: var(--p-gris); }
 
 /* ---------- la puerta de los profes ---------- */
 .portada .profes { display: flex; align-items: center; justify-content: space-between; gap: 24px clamp(24px, 4vw, 64px); padding: clamp(22px, 3vw, 40px); border: 1px solid var(--p-linea); border-radius: 16px; background: var(--p-claro); }
@@ -409,14 +408,18 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
       </div>
       <figure class="ficha">
         <figcaption data-i18n="e.pro.ej">Exemplo</figcaption>
-        <p class="ficha__niv"><b data-i18n="e.pro.nivel">Nível B1</b><span data-i18n="e.pro.cuenta">6 de 15 práticas feitas</span></p>
+        <p class="ficha__niv"><b data-i18n="e.pro.nivel">Seu progresso em B1</b><span data-i18n="e.pro.cuenta">3 de 15 práticas feitas</span></p>
         <div class="ficha__barra" aria-hidden="true"><i></i></div>
+        <h3 data-i18n="e.pro.repasar">Para revisar</h3>
         <ul>
-          <li><span class="ficha__t"><b data-i18n="e.pro.f1">Por e para</b><span data-i18n="e.pro.d1">18 de 20 de primeira</span></span><span class="est est--hecha" data-i18n="e.pro.hecha">Feita</span></li>
-          <li><span class="ficha__t"><b data-i18n="e.pro.f2">Subjuntivo para recomendar</b><span data-i18n="e.pro.d2">13 de 20 de primeira</span></span><span class="est est--repasar" data-i18n="e.pro.repasar">Para revisar</span></li>
-          <li><span class="ficha__t"><b data-i18n="e.pro.f3">«Si tuviera, compraría»</b></span><span class="est est--nada" data-i18n="e.pro.nada">Não iniciada</span></li>
+          <li><span class="ficha__t"><b lang="es">Dos versiones</b><span data-i18n="e.pro.d1">Contar o que você viu combinando os passados</span></span><span class="est est--repasar" data-i18n="e.pro.n1">11 de 20 de primeira</span></li>
+          <li><span class="ficha__t"><b lang="es">Ojalá que se adapte</b><span data-i18n="e.pro.d2">Dar recomendações e expressar desejos</span></span><span class="est est--repasar" data-i18n="e.pro.n2">13 de 20 de primeira</span></li>
         </ul>
-        <p class="ficha__sig" data-i18n="e.pro.sig">O próximo passo: revisar o subjuntivo. Faltam 7 para corrigir.</p>
+        <h3 data-i18n="e.pro.sigue">O próximo passo</h3>
+        <ul>
+          <li><span class="ficha__t"><b lang="es">Así se prepara</b><span data-i18n="e.pro.d3">Explicar como se prepara um prato com «se»</span></span></li>
+        </ul>
+        <p class="ficha__donde" data-i18n="e.pro.donde">Fica salvo só neste navegador.</p>
       </figure>
     </div>
   </section>

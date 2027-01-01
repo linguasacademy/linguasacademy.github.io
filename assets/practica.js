@@ -111,6 +111,7 @@
       'nivel.A1': 'Estoy empezando', 'nivel.A2': 'Me defiendo en el día a día', 'nivel.B1': 'Cuento, explico y opino',
       'nivel.B2': 'Argumento y matizo', 'nivel.C1': 'Juego con el registro', 'nivel.C2': 'Casi como en mi lengua',
       'temas.titulo': '¿Qué repasamos hoy?',
+      'av.titulo': 'Tu progreso en {n}', 'av.cuenta': '{a} de {b} prácticas hechas', 'av.sigue': 'Lo que sigue', 'av.repasar': 'Para repasar', 'av.primera': '{a} de {b} a la primera', 'av.todo': 'Terminaste las prácticas de {n}.', 'av.donde': 'Se guarda solo en este navegador.',
       'cont.titulo': 'Continuar donde lo dejaste',
       'cont.ir': 'Continuar',
       'cont.donde': 'Ejercicio {a} de {b} · Pregunta {c} de {d}', 'cont.dondeEj': 'Ejercicio {a} de {b}',
@@ -197,6 +198,7 @@
       'nivel.A1': "I'm just starting", 'nivel.A2': 'I can handle everyday things', 'nivel.B1': 'I can tell stories and give opinions',
       'nivel.B2': 'I can argue and nuance', 'nivel.C1': 'I play with register and tone', 'nivel.C2': 'Almost like my own language',
       'temas.titulo': 'What shall we review today?',
+      'av.titulo': 'Your progress in {n}', 'av.cuenta': '{a} of {b} practices done', 'av.sigue': 'Up next', 'av.repasar': 'To review', 'av.primera': '{a} of {b} first time', 'av.todo': 'You have finished the {n} practices.', 'av.donde': 'Saved only in this browser.',
       'cont.titulo': 'Pick up where you left off',
       'cont.ir': 'Continue',
       'cont.donde': 'Exercise {a} of {b} · Question {c} of {d}', 'cont.dondeEj': 'Exercise {a} of {b}',
@@ -283,6 +285,7 @@
       'nivel.A1': 'Estou começando', 'nivel.A2': 'Me viro no dia a dia', 'nivel.B1': 'Conto, explico e opino',
       'nivel.B2': 'Argumento e matizo', 'nivel.C1': 'Brinco com o registro', 'nivel.C2': 'Quase como na minha língua',
       'temas.titulo': 'O que vamos revisar hoje?',
+      'av.titulo': 'Seu progresso em {n}', 'av.cuenta': '{a} de {b} práticas feitas', 'av.sigue': 'O próximo passo', 'av.repasar': 'Para revisar', 'av.primera': '{a} de {b} de primeira', 'av.todo': 'Você terminou as práticas de {n}.', 'av.donde': 'Fica salvo só neste navegador.',
       'cont.titulo': 'Continuar de onde parou',
       'cont.ir': 'Continuar',
       'cont.donde': 'Exercício {a} de {b} · Pergunta {c} de {d}', 'cont.dondeEj': 'Exercício {a} de {b}',
@@ -748,6 +751,39 @@
     return h('p', { class: 'pr-cuentas' }, partes);
   }
 
+  /* El avance de quien practica sin cuenta: sale de lo que este navegador ya guarda (EST.p), sin base de datos.
+     Con sesión de estudiante no se pinta: su perfil ya tiene «Mi progreso». Sin nada hecho, tampoco. */
+  function avanceNivel(nivel, seguir) {
+    if (W.LA_PERFIL && W.LA_PERFIL.pestanas && W.LA_PERFIL.pestanas()) return null;
+    var lista = disponibles().filter(function (n) { return nivelDe(n) === nivel; });
+    var c = resumenEstados(lista);
+    if (!c.hecho && !c.repasar) return null;
+    var fila = function (n) {
+      var reg = EST.p[n] || {};
+      return h('li', null, h('a', { class: 'pr-avance__fila', href: '?t=' + encodeURIComponent(n), 'data-avance': n,
+        onclick: function (ev) { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); ir({ t: n }); } },
+        h('span', { class: 'pr-avance__t' },
+          h('b', { lang: idiomaDe(n), text: tituloDe(n) }),
+          h('span', { text: notaDe(CAT[n]).replace(/ \([GSP]\d+\)/g, '').split('. ')[0].replace(/\.$/, '') })),
+        reg.total ? h('span', { class: 'pr-avance__n', text: t('av.primera', { a: reg.bien, b: reg.total }) }) : null,
+        icono('arrow-right')));
+    };
+    var bloque = function (titulo, ns) { return ns.length ? [h('h3', { text: titulo }), h('ul', { role: 'list' }, ns.map(fila))] : []; };
+    /* primero lo que salió peor; la que ya está en «Continuar» no se repite */
+    var repasar = lista.filter(function (n) { return estadoDe(n) === 'repasar' && n !== seguir; }).sort(function (a, b) {
+      var x = EST.p[a], y = EST.p[b]; return x.bien / (x.total || 1) - y.bien / (y.total || 1);
+    }).slice(0, 3);
+    var nueva = lista.filter(function (n) { return estadoDe(n) === 'pendiente' && n !== seguir; }).slice(0, 1);
+    return h('section', { class: 'pr-avance', 'data-avance-nivel': nivel, 'aria-labelledby': 'pr-avance-t' },
+      h('div', { class: 'pr-avance__cab' },
+        h('h2', { id: 'pr-avance-t', text: t('av.titulo', { n: nivel }) }),
+        h('span', { text: t('av.cuenta', { a: c.hecho, b: lista.length }) })),
+      h('div', { class: 'pr-avance__barra', 'aria-hidden': 'true' }, h('i', { style: 'width:' + (100 * c.hecho / lista.length) + '%' })),
+      c.hecho === lista.length ? h('p', { class: 'pr-avance__todo', text: t('av.todo', { n: nivel }) }) : null,
+      bloque(t('av.repasar'), repasar), bloque(t('av.sigue'), nueva),
+      h('p', { class: 'pr-avance__donde', text: t('av.donde') }));
+  }
+
   function vistaTemas(nivel) {
     vaciar();
     EST.nivel = nivel; guardar();
@@ -795,6 +831,7 @@
       h('div', { class: 'pr-barra' },
         cabeza(null, t('temas.titulo')),
         selectorNivel(nivel, function (l) { ir({ nivel: l }); })),
+      avanceNivel(nivel, ult),
       prefs,
       grupos.length ? grid : h('p', { class: 'pr-vacio', text: t('temas.vacio') })));
   }
