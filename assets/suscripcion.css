@@ -8,7 +8,7 @@
 .sus-op input { width: 20px; height: 20px; margin: 0; accent-color: #1769AA; outline: none; }
 .sus-op__n { font-weight: 600; color: var(--ink); }
 .sus-op__p { font-weight: 600; color: var(--ink); text-align: right; }
-.sus-op__x { grid-column: 2 / -1; font-size: 14.5px; color: var(--ink-2); }
+.sus-op__x { grid-column: 2 / -1; font-size: 15px; color: var(--ink-2); }
 .plan > p { margin: 0; }
 .plan .sus-enlace { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: #12568C; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .sus-conf { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid #DCE5EE; }
