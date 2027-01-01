@@ -1,0 +1,18 @@
+# Servicio de cobro. Se publica con «npx wrangler deploy» desde esta carpeta (ver README.md).
+name = "linguas-pagos"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Pruebas: https://api-m.sandbox.paypal.com · De verdad: https://api-m.paypal.com
+PAYPAL_API = "https://api-m.sandbox.paypal.com"
+# Códigos de los planes creados en PayPal (P-…). Al cambiar de precio, el nuevo va primero y el anterior se conserva.
+PLAN_MENSUAL = ""
+PLAN_ANUAL = ""
+# Páginas que pueden llamar al servicio; a la primera vuelve el profe después de pagar.
+ORIGENES = "https://linguasacademy.github.io"
+FIREBASE_DB = "https://linguas-tableros-default-rtdb.firebaseio.com"
+# La misma clave pública de assets/fb.js (no es un secreto)
+FIREBASE_API_KEY = "AIzaSyAGz-__ICvH7XJyxJ7co0evyuCEIUBKH4k"
+
+# Secretos, nunca en este archivo: PAYPAL_CLIENT_ID, PAYPAL_SECRET, PAYPAL_WEBHOOK_ID y FIREBASE_SA
