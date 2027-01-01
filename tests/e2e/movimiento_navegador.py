@@ -262,7 +262,7 @@ def paginas_se_funden(browser, base, reducir=False):
 
 
 def menu_movil_suave(browser, base, reducir=False):
-    """El menú del teléfono se abre con un movimiento corto; con «reducir movimiento», solo se funde."""
+    """El menú del teléfono se despliega de arriba abajo, corto; con «reducir movimiento», aparece sin desplegarse."""
     ctx = tn.contexto(browser, base, ancho=390, alto=844, movil=True)
     page = ctx.new_page()
     if reducir:
@@ -271,11 +271,11 @@ def menu_movil_suave(browser, base, reducir=False):
     page.locator(".menu-btn").click()
     t = page.evaluate("""() => { const s = getComputedStyle(document.getElementById('menu'));
       return { props: s.transitionProperty, durs: s.transitionDuration.split(',').map(parseFloat) }; }""")
-    assert "opacity" in t["props"] and max(t["durs"]) <= 0.3 and max(t["durs"]) > 0, f"el menú debe fundirse rápido: {t}"
+    assert max(t["durs"]) <= 0.4, f"el menú debe abrirse rápido: {t}"
     if reducir:
-        assert "transform" not in t["props"], f"con «reducir movimiento» el menú no se desplaza: {t}"
+        assert "clip-path" not in t["props"], f"con «reducir movimiento» el menú no se despliega: {t}"
     else:
-        assert "transform" in t["props"], f"el menú debería bajar un poco al abrirse: {t}"
+        assert "clip-path" in t["props"] and max(t["durs"]) > 0, f"el menú debería desplegarse de arriba abajo: {t}"
     expect(page.locator("#menu")).to_be_visible()
     ctx.close()
 

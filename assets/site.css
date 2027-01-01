@@ -203,16 +203,16 @@ p { margin: 0; text-wrap: pretty; }
 }
 
 .sheet {
-  position: fixed; inset: var(--nav) 0 0 0; z-index: 19; background: #fff;
-  padding: 16px var(--gut) calc(32px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; overflow-y: auto;
-  overscroll-behavior: contain;
-  /* cerrada: fuera de la vista y del orden de tabulación; sale de la barra, por el mismo camino */
-  opacity: 0; transform: translateY(-8px); transform-origin: top center; visibility: hidden; pointer-events: none;
-  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out), visibility 0s linear 150ms;
+  position: fixed; top: calc(var(--nav) + 6px); right: max(12px, env(safe-area-inset-right)); z-index: 19; width: min(300px, calc(100vw - 24px));
+  max-height: calc(100vh - var(--nav) - 24px); max-height: calc(100dvh - var(--nav) - 24px); background: #fff; border-top: 3px solid var(--p-azul, #1769AA); border-radius: 0 0 14px 14px;
+  box-shadow: 0 14px 34px rgba(16, 42, 67, .18); padding: 6px 18px 12px; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain;
+  /* cerrada: fuera de la vista y del orden de tabulación. Se abre de arriba abajo, como una persiana, y se recoge igual */
+  clip-path: inset(0 -40px 100% -40px); visibility: hidden; pointer-events: none;
+  transition: clip-path 180ms var(--ease-out), visibility 0s linear 180ms;
 }
 .sheet[data-abierto] {
-  opacity: 1; transform: none; visibility: visible; pointer-events: auto;
-  transition: opacity var(--dur-ui) var(--ease-out), transform var(--dur-ui) var(--ease-out), visibility 0s;
+  clip-path: inset(0 -40px -60px -40px); visibility: visible; pointer-events: auto;
+  transition: clip-path 380ms var(--ease-out), visibility 0s;
 }
 .sheet[hidden] { display: none; }
 .sheet .sheet__sec { min-height: 48px; font: 500 16px/1 var(--f-text); color: var(--muted); border-bottom: 0; justify-content: flex-start; }

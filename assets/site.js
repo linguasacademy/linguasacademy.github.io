@@ -21,8 +21,8 @@ window.LA_SUSCRIPCION = window.LA_SUSCRIPCION || {
   'use strict';
   document.documentElement.classList.add('js');
 
-  /* Menú a pantalla completa en el teléfono.
-     Abierto: el fondo queda inerte, el foco entra a la hoja y Escape la cierra devolviendo el foco. */
+  /* Menú del teléfono: una tarjeta que se despliega como una persiana bajo el botón (Arley, 1-ene-2027).
+     Abierto: el fondo queda inerte (tocarlo cierra), el foco entra a la hoja y Escape la cierra devolviendo el foco. */
   const btn = document.querySelector('.menu-btn');
   const sheet = document.getElementById('menu');
   if (btn && sheet) {
@@ -49,6 +49,7 @@ window.LA_SUSCRIPCION = window.LA_SUSCRIPCION || {
     };
     btn.addEventListener('click', () => poner(!abierto));
     sheet.addEventListener('click', e => { if (e.target.closest('a')) poner(false); });
+    document.addEventListener('click', e => { if (abierto && !sheet.contains(e.target) && !btn.contains(e.target)) poner(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && abierto) poner(false, true); });
     /* Con la hoja abierta, Tab no se escapa a la página inerte: desde el último elemento vuelve al botón «Cerrar» */
     sheet.addEventListener('keydown', e => {
