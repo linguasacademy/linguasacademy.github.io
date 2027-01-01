@@ -67,6 +67,32 @@
         ]
       },
       {
+        tipo: "oir",
+        consigna: t("Beatriz le cuenta a un médico qué siente. Escucha y responde.", "Beatriz tells a doctor how she feels. Listen and answer.", "Beatriz conta a um médico o que sente. Ouça e responda."),
+        audio: {
+          src: "assets/audio/sintomas-medico.mp3", dur: 30.8, quien: "Beatriz T.", lugar: t("Ciudad de México", "Mexico City", "Cidade do México"),
+          de: "https://laits.utexas.edu/spe/vid/int21a.html",
+          dice: "Bueno, doctor, no sé qué tengo, porque a veces tengo muchos mareos, me duele la cabeza horriblemente. La visión se me nubla y veo como puntitos blancos. A veces también me da mucho asco. Me dan mucho asco determinadas comidas y los olores. Y últimamente me han dolido las articulaciones de los brazos y de las piernas."
+        },
+        items: [
+          { p: t("¿Qué tiene a veces?", "What does she sometimes have?", "O que ela tem às vezes?"), o: ["Fiebre", "Mareos", "Mucha tos"], k: 1, seg: 2.8,
+            e: t("Dice: «a veces tengo muchos mareos». Con mareos, todo da vueltas.", "She says: «a veces tengo muchos mareos». With «mareos», everything spins.", "Ela diz: «a veces tengo muchos mareos». Com «mareos» (tontura), tudo gira."),
+            h: t("Con eso sientes que todo da vueltas.", "It makes you feel that everything is spinning.", "Com isso, você sente que tudo gira.") },
+          { p: t("¿Qué le duele mucho?", "What hurts a lot?", "O que dói muito?"), o: ["La cabeza", "La espalda", "La garganta"], k: 0, seg: 5.6,
+            e: t("Dice: «me duele la cabeza horriblemente».", "She says: «me duele la cabeza horriblemente».", "Ela diz: «me duele la cabeza horriblemente»."),
+            h: t("Escucha después de «me duele».", "Listen after «me duele».", "Ouça depois de «me duele».") },
+          { p: t("¿Qué le pasa en los ojos?", "What happens to her eyes?", "O que acontece com os olhos dela?"), o: ["Le duelen con la luz", "Los tiene muy rojos", "Ve puntitos blancos"], k: 2, seg: 8.4,
+            e: t("Dice: «La visión se me nubla y veo como puntitos blancos».", "She says: «La visión se me nubla y veo como puntitos blancos».", "Ela diz: «La visión se me nubla y veo como puntitos blancos»."),
+            h: t("Escucha qué ve y de qué color.", "Listen for what she sees and its colour.", "Ouça o que ela vê e de que cor.") },
+          { p: t("¿Qué le da asco?", "What makes her feel sick?", "O que lhe dá nojo?"), o: ["Algunas comidas y los olores", "Todas las comidas y el café", "La comida fría y los dulces"], k: 0, seg: 16.4,
+            e: t("Dice: «Me dan mucho asco determinadas comidas y los olores». Determinadas: algunas.", "She says: «Me dan mucho asco determinadas comidas y los olores». «Determinadas» means certain ones.", "Ela diz: «Me dan mucho asco determinadas comidas y los olores». «Determinadas»: algumas."),
+            h: t("Son dos cosas. Una se siente con la nariz.", "There are two things. You notice one with your nose.", "São duas coisas. Uma se sente com o nariz.") },
+          { p: t("¿Qué le duele últimamente?", "What has been hurting lately?", "O que tem doído ultimamente?"), o: ["Las manos y los pies", "Los brazos y las piernas", "El cuello y la espalda"], k: 1, seg: 22.6,
+            e: t("Dice: «las articulaciones de los brazos y de las piernas». Las articulaciones son las partes que se doblan, como el codo y la rodilla.", "She says: «las articulaciones de los brazos y de las piernas». «Las articulaciones» are the joints, like the elbow and the knee.", "Ela diz: «las articulaciones de los brazos y de las piernas». São as partes que se dobram, como o cotovelo e o joelho."),
+            h: t("Lo dice al final, después de «articulaciones».", "She says it at the end, after «articulaciones».", "Ela diz no final, depois de «articulaciones».") }
+        ]
+      },
+      {
         tipo: "transforma",
         consigna: t("Pasa al plural. Escribe la frase completa.", "Make it plural. Write the whole sentence.", "Passe para o plural. Escreva a frase completa."),
         items: [

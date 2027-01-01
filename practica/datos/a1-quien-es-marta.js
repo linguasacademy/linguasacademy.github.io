@@ -60,6 +60,32 @@
         ]
       },
       {
+        tipo: "oir",
+        consigna: t("Un hombre describe a unas personas. Escucha y responde.", "A man describes some people. Listen and answer.", "Um homem descreve algumas pessoas. Ouça e responda."),
+        audio: {
+          src: "assets/audio/mi-familia.mp3", dur: 24.6,
+          de: "https://laits.utexas.edu/spe/vid/beg07ex.html",
+          dice: "Voy a describir a mi familia. Mi madre es de estatura mediana, rubia y de ojos claros. Mi padre, en cambio, es más alto, de tez morena y cabello oscuro. Mi hermano es gordito, de tez blanca. Yo soy alto, delgado y tengo el cabello y los ojos oscuros."
+        },
+        items: [
+          { p: t("¿De quién habla?", "Who is he talking about?", "De quem ele fala?"), o: ["De sus amigos", "De sus vecinos", "De su familia"], k: 2, seg: 0,
+            e: t("Dice: «Voy a describir a mi familia».", "He says: «Voy a describir a mi familia».", "Ele diz: «Voy a describir a mi familia»."),
+            h: t("Lo dice en la primera frase.", "He says it in the first sentence.", "Ele diz na primeira frase.") },
+          { p: t("¿Cómo es su mamá?", "What is his mother like?", "Como é a mãe dele?"), o: ["Rubia, de ojos claros", "Rubia, de ojos oscuros", "Morena, de ojos claros"], k: 0, seg: 2.9,
+            e: t("Dice: «rubia y de ojos claros».", "He says: «rubia y de ojos claros».", "Ele diz: «rubia y de ojos claros»."),
+            h: t("Escucha el pelo y después los ojos.", "Listen for the hair and then the eyes.", "Ouça o cabelo e depois os olhos.") },
+          { p: t("¿Quién es más alto?", "Who is taller?", "Quem é mais alto?"), o: ["Su mamá", "Su papá", "Son iguales"], k: 1, seg: 8.8,
+            e: t("La mamá es de estatura mediana y el papá «es más alto».", "His mother is of medium height and his father «es más alto».", "A mãe é de estatura média e o pai «es más alto»."),
+            h: t("Escucha qué dice después de «mi padre».", "Listen to what he says after «mi padre».", "Ouça o que ele diz depois de «mi padre».") },
+          { p: t("¿Cómo es su hermano?", "What is his brother like?", "Como é o irmão dele?"), o: ["Gordito", "Delgado", "Muy alto"], k: 0, seg: 13.7,
+            e: t("Dice: «gordito, de tez blanca». La tez es la piel de la cara.", "He says: «gordito, de tez blanca». «La tez» is the skin of the face.", "Ele diz: «gordito, de tez blanca». «La tez» é a pele do rosto."),
+            h: t("La palabra termina en «-ito».", "The word ends in «-ito».", "A palavra termina em «-ito».") },
+          { p: t("¿Y cómo es él?", "And what is he like?", "E como ele é?"), o: ["Alto, delgado y rubio", "Alto, gordito y de pelo oscuro", "Alto, delgado y de pelo oscuro"], k: 2, seg: 17.2,
+            e: t("Dice: «Yo soy alto, delgado y tengo el cabello y los ojos oscuros». Cabello es pelo.", "He says: «Yo soy alto, delgado y tengo el cabello y los ojos oscuros». «Cabello» means «pelo», hair.", "Ele diz: «Yo soy alto, delgado y tengo el cabello y los ojos oscuros». «Cabello» é o mesmo que «pelo»."),
+            h: t("Escucha después de «yo soy».", "Listen after «yo soy».", "Ouça depois de «yo soy».") }
+        ]
+      },
+      {
         tipo: "transforma",
         consigna: t("Escribe la frase con es, tiene o lleva.", "Write the sentence with es, tiene or lleva.", "Escreva a frase com es, tiene ou lleva."),
         items: [

@@ -421,6 +421,45 @@
 .pr-ops--col { flex-direction: column; align-items: stretch; }
 .pr-ops--col .pr-op { text-align: left; justify-content: flex-start; }
 
+/* oir: grabación real con preguntas (1-ene-2027) */
+body .pr-video.pr-video--oir { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; align-self: start; }
+.pr-video--oir > * { min-width: 0; }
+/* arriba y no centrado: al salir el aviso crece la columna izquierda y, centrado, todo subía */
+body.pr-v2 .pr-practica > .pr-fase > .pr-item:has(.pr-video--oir) { justify-content: flex-start; padding-top: clamp(4px, 10vh - 56px, 56px); }
+.pr-oir__izq { display: grid; gap: 12px; align-content: start; }
+.pr-oir { display: grid; gap: 12px; align-content: start; padding: 18px 20px; border-radius: 14px; background: #EAF3FB; }
+.pr-oir__mandos { display: flex; align-items: center; gap: 14px; }
+.pr-oir__play { flex: none; width: 60px; height: 60px; border: 0; border-radius: 50%; background: #1565A7; color: #fff; display: grid; place-items: center; cursor: pointer; }
+.pr-oir__play .pi { display: grid; }
+.pr-oir__medio { flex: 1; min-width: 0; }
+.pr-oir__barra { display: block; width: 100%; height: 28px; margin: 0; accent-color: #1565A7; cursor: pointer; }
+.pr-oir__t { display: flex; justify-content: space-between; }
+.pr-oir__vel { flex: none; min-height: 44px; padding: 0 16px; border: 2px solid #1565A7; border-radius: 22px; background: #fff; color: #1565A7; cursor: pointer; }
+.pr-oir__vel[aria-pressed="true"] { background: #1565A7; color: #fff; }
+.pr-oir__play:focus-visible, .pr-oir__vel:focus-visible, .pr-oir__barra:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.pr-oir__aviso:empty { display: none; }
+.pr-oir__dice { display: grid; gap: 6px; }
+@media (max-width: 760px) {
+  body .pr-video.pr-video--oir { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .pr-oir__izq, .pr-video--oir .pr-video__preg { display: contents; }
+  .pr-video--oir .pr-video__q { order: 1; }
+  .pr-video--oir .pr-acciones { order: 2; }
+  body.pr-v2 .pr-video--oir .pr-fb { order: 3; display: block; min-height: 156px; }
+  .pr-oir__pie { order: 4; }
+  .pr-oir { padding: 14px; }
+  .pr-oir__mandos { gap: 10px; }
+  .pr-oir__play { width: 52px; height: 52px; }
+  .pr-oir__vel { padding: 0 12px; }
+}
+.pr-practica .pr-oir__dice .pr-h3 { margin: 0; font: 600 var(--pl-rotulo)/1.3 var(--f-text); color: var(--ink-2); }
+.pr-video--oir .pr-acciones { min-height: 48px; margin: 0; }
+.pr-video--oir .pr-fb .pb { padding: 0; }
+.pr-practica .pr-oir__quien { font: 600 var(--pl-apoyo)/1.3 var(--f-text); color: var(--ink); }
+.pr-practica .pr-oir__dice p, .pr-practica .pr-oir__aviso { font: 400 var(--pl-apoyo)/1.45 var(--f-text); color: var(--ink); }
+.pr-practica .pr-oir__t, .pr-practica .pr-oir__vel, .pr-practica .pr-oir__pie { font: 400 var(--pl-rotulo)/1.4 var(--f-text); color: var(--ink-2); }
+.pr-practica .pr-oir__vel { font-weight: 600; color: #1565A7; }
+.pr-practica .pr-oir__vel[aria-pressed="true"] { color: #fff; }
+
 /* clasificar */
 .pr-cla { display: grid; gap: 18px; }
 .pr-cla__carta { min-height: 64px; display: grid; justify-items: center; align-content: center; gap: 6px; text-align: center; }

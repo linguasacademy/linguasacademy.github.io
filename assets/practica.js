@@ -149,6 +149,7 @@
       'sopa.lista': 'Palabras que buscas', 'sopa.letras': ['{n} letra', '{n} letras'], 'sopa.no': 'Esas letras no forman ninguna palabra de la lista.', 'sopa.inicio': 'Ahora toca la última letra de la palabra.', 'sopa.pista': 'Empieza en la letra marcada: {c}', 'sopa.con_pista': '(con pista)', 'sopa.listo': 'Encontraste todas las palabras.', 'sopa.tablero': 'Sopa de letras',
       'cru.ayuda': 'Toca una casilla o una pista y escribe: las letras van en el crucigrama.', 'cru.h': 'Horizontales', 'cru.v': 'Verticales', 'cru.h1': 'horizontal', 'cru.v1': 'vertical', 'cru.listo': 'Crucigrama completo.', 'cru.pista_auto': 'Empieza por {l} y tiene {n} letras.',
       'video.abrir': 'Abrir en YouTube', 'video.ir': 'Escuchar otra vez desde {t}', 'video.listo': 'Respondiste todas las preguntas del video.',
+      'oir.reproducir': 'Escuchar', 'oir.pausa': 'Pausar', 'oir.posicion': 'Posición de la grabación', 'oir.lento': 'Despacio', 'oir.dice': 'Lo que dice', 'oir.fallo': 'La grabación no cargó. Revisa tu conexión y vuelve a tocar «Escuchar».', 'oir.credito': 'Audio tomado del video, con el volumen ajustado.', 'oir.licencia': 'Licencia', 'oir.listo': 'Respondiste todas las preguntas. Ahora escucha otra vez y lee lo que dice.',
       'clas.listo': 'Todo está en su grupo.',
       'empareja.no': 'No: «{r}» es «{l}».',
       'empareja.listo': 'Todas las parejas, listas.',
@@ -236,6 +237,7 @@
       'sopa.lista': 'Words to find', 'sopa.letras': ['{n} letter', '{n} letters'], 'sopa.no': 'Those letters don’t make a word from the list.', 'sopa.inicio': 'Now tap the last letter of the word.', 'sopa.pista': 'It starts at the marked letter: {c}', 'sopa.con_pista': '(with a hint)', 'sopa.listo': 'You found all the words.', 'sopa.tablero': 'Word search',
       'cru.ayuda': 'Tap a square or a clue and type: the letters go into the grid.', 'cru.h': 'Across', 'cru.v': 'Down', 'cru.h1': 'across', 'cru.v1': 'down', 'cru.listo': 'Crossword complete.', 'cru.pista_auto': 'It starts with {l} and has {n} letters.',
       'video.abrir': 'Open on YouTube', 'video.ir': 'Listen again from {t}', 'video.listo': 'You answered all the video questions.',
+      'oir.reproducir': 'Listen', 'oir.pausa': 'Pause', 'oir.posicion': 'Position in the recording', 'oir.lento': 'Slow', 'oir.dice': 'What you hear', 'oir.fallo': 'The recording did not load. Check your connection and tap «Listen» again.', 'oir.credito': 'Audio taken from the video, volume adjusted.', 'oir.licencia': 'License', 'oir.listo': 'You answered all the questions. Now listen again and read along.',
       'clas.listo': 'Everything is in its group.',
       'empareja.no': 'Not that one: «{r}» is «{l}».',
       'empareja.listo': 'All pairs matched.',
@@ -323,6 +325,7 @@
       'sopa.lista': 'Palavras para encontrar', 'sopa.letras': ['{n} letra', '{n} letras'], 'sopa.no': 'Essas letras não formam nenhuma palavra da lista.', 'sopa.inicio': 'Agora toque a última letra da palavra.', 'sopa.pista': 'Começa na letra marcada: {c}', 'sopa.con_pista': '(com dica)', 'sopa.listo': 'Você encontrou todas as palavras.', 'sopa.tablero': 'Caça-palavras',
       'cru.ayuda': 'Toque numa casa ou numa pista e escreva: as letras vão para a grade.', 'cru.h': 'Horizontais', 'cru.v': 'Verticais', 'cru.h1': 'horizontal', 'cru.v1': 'vertical', 'cru.listo': 'Palavras cruzadas completas.', 'cru.pista_auto': 'Começa com {l} e tem {n} letras.',
       'video.abrir': 'Abrir no YouTube', 'video.ir': 'Ouvir de novo a partir de {t}', 'video.listo': 'Você respondeu todas as perguntas do vídeo.',
+      'oir.reproducir': 'Ouvir', 'oir.pausa': 'Pausar', 'oir.posicion': 'Posição da gravação', 'oir.lento': 'Devagar', 'oir.dice': 'O que se ouve', 'oir.fallo': 'A gravação não carregou. Verifique a sua conexão e toque em «Ouvir» outra vez.', 'oir.credito': 'Áudio extraído do vídeo, com o volume ajustado.', 'oir.licencia': 'Licença', 'oir.listo': 'Você respondeu todas as perguntas. Agora ouça outra vez e leia o que se diz.',
       'clas.listo': 'Tudo está no seu grupo.',
       'empareja.no': 'Não: «{r}» é «{l}».',
       'empareja.listo': 'Todos os pares prontos.',
@@ -376,6 +379,7 @@
     sopa: { es: 'Busca las palabras: toca la primera letra y después la última.', en: 'Find the words: tap the first letter, then the last.', pt: 'Encontre as palavras: toque a primeira letra e depois a última.' },
     crucigrama: { es: 'Lee la pista y escribe la palabra.', en: 'Read the clue and write the word.', pt: 'Leia a pista e escreva a palavra.' },
     video: { es: 'Mira el video y responde.', en: 'Watch the video and answer.', pt: 'Assista ao vídeo e responda.' },
+    oir: { es: 'Escucha y responde.', en: 'Listen and answer.', pt: 'Ouça e responda.' },
     clasifica: { es: 'Pon cada palabra en su grupo.', en: 'Put each word in its group.', pt: 'Coloque cada palavra no seu grupo.' },
     escucha: { es: 'Escucha y escribe lo que oyes.', en: 'Listen and write what you hear.', pt: 'Ouça e escreva o que ouvir.' }
   };
@@ -447,6 +451,8 @@
     'circle-dashed': '<path d="M10.1 2.182a10 10 0 0 1 3.8 0"/><path d="M13.9 21.818a10 10 0 0 1-3.8 0"/><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"/><path d="M2.182 13.9a10 10 0 0 1 0-3.8"/><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"/><path d="M21.818 10.1a10 10 0 0 1 0 3.8"/><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"/>',
     'repeat-2': '<path d="m2 9 3-3 3 3"/><path d="M13 18H7a2 2 0 0 1-2-2V6"/><path d="m22 15-3 3-3-3"/><path d="M11 6h6a2 2 0 0 1 2 2v10"/>',
     'copy': '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    'play': '<path d="M6 4.5v15l13-7.5z" fill="currentColor"/>',
+    'pause': '<path d="M8 5v14"/><path d="M16 5v14"/>',
     'list-checks': '<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>'
   };
   function icono(n, tam) {
@@ -628,7 +634,8 @@
     pintar(p);
   }
   function anunciar(msg) { if (vivo) { vivo.textContent = ''; setTimeout(function () { vivo.textContent = msg; }, 30); } }
-  function vaciar() { main.innerHTML = ''; D.body.classList.remove('pr-libro', 'pr-v2'); W.scrollTo(0, 0); }
+  var SONANDO = null;   /* la grabación de un ejercicio «oir»: se calla al cambiar de pantalla */
+  function vaciar() { if (SONANDO) { SONANDO.pause(); SONANDO = null; } main.innerHTML = ''; D.body.classList.remove('pr-libro', 'pr-v2'); W.scrollTo(0, 0); }
   function enfocarTitulo() { var t1 = main.querySelector('h1'); if (t1) { t1.setAttribute('tabindex', '-1'); t1.focus({ preventScroll: true }); } }
 
   var VISTA = null; /* { tipo, p } */
@@ -918,7 +925,7 @@
   }
 
   /* ejercicios que ocupan una sola pantalla con todos sus ítems */
-  var PANTALLA = { empareja: 1, sopa: 1, crucigrama: 1, video: 1, clasifica: 1 };
+  var PANTALLA = { empareja: 1, sopa: 1, crucigrama: 1, video: 1, oir: 1, clasifica: 1 };
   function esPantalla(e) { return !!PANTALLA[e.tipo]; }
   function nItems(e) { return e.tipo === 'empareja' ? (e.pares || []).length : (e.items || []).length; }
 
@@ -1465,7 +1472,7 @@
     if (e.tipo === 'empareja') return pintarEmpareja(ctx);
     if (e.tipo === 'sopa') return pintarSopa(ctx);
     if (e.tipo === 'crucigrama') return pintarCrucigrama(ctx);
-    if (e.tipo === 'video') return pintarVideo(ctx);
+    if (e.tipo === 'video' || e.tipo === 'oir') return pintarVideo(ctx);
     if (e.tipo === 'clasifica') return pintarClasifica(ctx);
     var it = e.items[ctx.idx];
     ctx.it = it;
@@ -2591,31 +2598,86 @@
     if (auto) q += '&autoplay=1';
     return 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id) + '?' + q;
   }
+  /* ---------- oir (Arley, 1-ene-2027): grabaciones de personas reales, nunca voces sintéticas ----------
+     e.audio = { src, dur, quien, lugar, de: 'página del clip', dice: 'transcripción de lo que se oye' }. Comparte las preguntas con «video».
+     La licencia CC BY 4.0 pide autor, fuente, licencia y cambios a la vista: van en el pie. */
+  function reproductor(a, V, lengua) {
+    var au = new W.Audio(), lento = false;
+    SONANDO = au;
+    au.preload = 'metadata'; au.src = a.src;
+    try { au.preservesPitch = true; au.webkitPreservesPitch = true; } catch (er) { /* navegadores viejos */ }
+    var bt = h('button', { type: 'button', class: 'pr-oir__play', onclick: function () { if (au.paused) sonar(); else au.pause(); } });
+    var ya = h('span', { text: mmss(V.t || 0) });
+    var barra = h('input', { type: 'range', class: 'pr-oir__barra', min: 0, max: a.dur, step: 0.1, value: V.t || 0, 'aria-label': t('oir.posicion') });
+    var vel = h('button', { type: 'button', class: 'pr-oir__vel', 'aria-pressed': 'false', text: t('oir.lento'),
+      onclick: function () { lento = !lento; au.playbackRate = lento ? 0.8 : 1; vel.setAttribute('aria-pressed', String(lento)); } });
+    var aviso = h('p', { class: 'pr-oir__aviso', role: 'status' });
+    var dice = h('div', { class: 'pr-oir__dice' }, h('h2', { class: 'pr-h3', text: t('oir.dice') }), h('p', { lang: lengua, text: a.dice }));
+    function cara() {
+      bt.innerHTML = ''; bt.appendChild(icono(au.paused ? 'play' : 'pause', 28));
+      bt.setAttribute('aria-label', t(au.paused ? 'oir.reproducir' : 'oir.pausa'));
+    }
+    function pos(s) { V.t = s; barra.value = s; ya.textContent = mmss(Math.floor(s)); barra.setAttribute('aria-valuetext', mmss(Math.floor(s))); }
+    function falla() { aviso.textContent = t('oir.fallo'); cara(); }
+    function sonar(seg) {
+      aviso.textContent = '';
+      if (au.error) au.load();
+      var desde = seg != null ? seg : (au.currentTime || V.t || 0);
+      if (seg == null && desde >= a.dur - 0.3) desde = 0;
+      var p = null;
+      if (au.readyState >= 1) au.currentTime = desde;
+      else au.addEventListener('loadedmetadata', function () { au.currentTime = desde; }, { once: true });
+      pos(desde);
+      au.playbackRate = lento ? 0.8 : 1;
+      p = au.play();
+      if (p && p.catch) p.catch(function (er) { if (!er || er.name !== 'AbortError') falla(); });
+    }
+    ['play', 'pause', 'ended'].forEach(function (n) { au.addEventListener(n, cara); });
+    au.addEventListener('timeupdate', function () { if (!au.seeking) pos(au.currentTime); });
+    barra.addEventListener('input', function () { pos(+barra.value); if (au.readyState >= 1) au.currentTime = +barra.value; else sonar(+barra.value); });
+    cara();
+    var fuera = { target: '_blank', rel: 'noopener', class: 'pr-video__abrir' };
+    return {
+      el: h('div', { class: 'pr-oir' },
+        a.quien ? h('p', { class: 'pr-oir__quien', text: [a.quien, txt(a.lugar)].filter(Boolean).join(' · ') }) : null,
+        h('div', { class: 'pr-oir__mandos' }, bt,
+          h('div', { class: 'pr-oir__medio' }, barra, h('div', { class: 'pr-oir__t' }, ya, h('span', { text: mmss(a.dur) }))), vel),
+        aviso),
+      pie: h('p', { class: 'pr-oir__pie' }, t('oir.credito') + ' ',
+          h('a', Object.assign({ href: a.de, lang: 'en' }, fuera), 'Spanish Proficiency Exercises'), ', Orlando Kelm, COERLL, University of Texas at Austin. ',
+          h('a', Object.assign({ href: 'https://creativecommons.org/licenses/by/4.0/' }, fuera), t('oir.licencia') + ' CC BY 4.0'), '.'),
+      sonar: sonar,
+      dice: dice
+    };
+  }
   function pintarVideo(ctx) {
     var e = ctx.e, v = e.video || {}, items = e.items || [], lengua = idiomaDe(P.nombre);
     var activos = itemsActivos(P.ej);
     if (!P.vid) P.vid = { pos: 0, intento: 0, cerrado: false };
     var V = P.vid;
     ctx.tarjeta.classList.add('pr-item--pantalla');
-    var marco = h('iframe', { class: 'pr-video__marco', src: urlVideo(v), title: v.titulo || 'YouTube',
+    var esAudio = e.tipo === 'oir', rep = esAudio ? reproductor(e.audio, V, lengua) : null;
+    var marco = esAudio ? null : h('iframe', { class: 'pr-video__marco', src: urlVideo(v), title: v.titulo || 'YouTube',
       allow: 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' });
     var ver = 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id) + (+v.inicio ? '&t=' + Math.floor(+v.inicio) + 's' : '');
     var qbox = h('div', { class: 'pr-video__q' });
     var preg = h('div', { class: 'pr-video__preg pr-lado' }, qbox);
     var cuenta = h('span', { class: 'pr-contador' });
     ctx.tarjeta.parentNode.querySelector('.pr-fase__cab').appendChild(cuenta);
-    ctx.tarjeta.appendChild(h('div', { class: 'pr-video' },
-      h('figure', { class: 'pr-video__fig' },
+    ctx.tarjeta.appendChild(h('div', { class: 'pr-video' + (esAudio ? ' pr-video--oir' : '') },
+      esAudio ? h('div', { class: 'pr-oir__izq' }, rep.el, rep.pie, ctx.fb) : h('figure', { class: 'pr-video__fig' },
         h('div', { class: 'pr-video__caja' }, marco),
         h('figcaption', { class: 'pr-video__pie' },
           h('span', { text: [v.titulo, v.canal].filter(Boolean).join(' · ') }),
           h('a', { href: ver, target: '_blank', rel: 'noopener', class: 'pr-video__abrir', text: t('video.abrir') }))),
       preg));
-    alLado(ctx, preg);
-    function irA(seg) { marco.src = urlVideo(v, seg, true); }
+    /* en la escucha el aviso va bajo el reproductor, en un sitio libre: ni las opciones ni los botones se mueven */
+    if (esAudio) { preg.appendChild(ctx.acciones); ctx.acciones.classList.add('pr-acciones--lado'); }
+    else alLado(ctx, preg);
+    function irA(seg) { if (esAudio) return rep.sonar(seg); marco.src = urlVideo(v, seg, true); }
     function pintarPreg() {
       qbox.innerHTML = ''; ctx.fb.innerHTML = ''; ctx.acciones.innerHTML = '';
-      if (V.pos >= activos.length) { cuenta.textContent = activos.length + ' / ' + activos.length; return cerrarPantalla(ctx, t('video.listo')); }
+      if (V.pos >= activos.length) { cuenta.textContent = activos.length + ' / ' + activos.length; if (esAudio) qbox.appendChild(rep.dice); return cerrarPantalla(ctx, t(esAudio ? 'oir.listo' : 'video.listo')); }
       var idx = activos[V.pos], it = items[idx];
       ctx.it = it; ctx.idx = idx;
       cuenta.textContent = (V.pos + 1) + ' / ' + activos.length;
@@ -2832,7 +2894,7 @@
     var it = e.items[i] || {};
     if (e.tipo === 'sopa') return txt(it.g);
     if (e.tipo === 'crucigrama') return txt(it.c);
-    if (e.tipo === 'video' || e.tipo === 'clasifica') return txt(it.p);
+    if (e.tipo === 'video' || e.tipo === 'oir' || e.tipo === 'clasifica') return txt(it.p);
     if (e.tipo === 'ordena') return it.g && typeof it.g === 'object' && it.g[AP] ? it.g[AP] : '';
     if (it.tipo === 'dialogo' || e.tipo === 'dialogo') return (it.l || []).map(function (x) { return x[1]; }).join(' / ');
     /* en «mezcla» cada ítem trae su consigna traducida ({es,en,pt}): antes llegaba al profe como «[object Object]» */

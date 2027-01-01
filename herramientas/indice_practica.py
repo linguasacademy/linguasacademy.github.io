@@ -23,10 +23,10 @@ INDICE = ROOT / "practica" / "indice.js"
 TEMAS = ROOT / "practica" / "temas.js"
 CATALOGO = ROOT / "assets" / "catalogo.js"
 NOMBRE_RE = re.compile(r"^(en-|pt-)?[abc][12]-[a-z0-9]+(-[a-z0-9]+)*$")
-TIPOS = {"elige", "completa", "ordena", "empareja", "transforma", "sopa", "crucigrama", "video", "clasifica", "escucha", "foto", "vf", "dialogo", "mezcla"}
+TIPOS = {"elige", "completa", "ordena", "empareja", "transforma", "sopa", "crucigrama", "video", "oir", "clasifica", "escucha", "foto", "vf", "dialogo", "mezcla"}
 TIPOS_MEZCLA = {"elige", "completa", "ordena", "transforma", "escucha", "foto", "vf", "dialogo"}
 # tipos de pantalla completa (dic. 2026): sus ítems no siguen el rango por nivel
-PANTALLA = {"sopa", "crucigrama", "video", "clasifica"}
+PANTALLA = {"sopa", "crucigrama", "video", "oir", "clasifica"}
 LETRAS_RE = re.compile(r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+$")
 LENGUAS = {"es", "en", "pt"}
 EMOJI_RE = re.compile("[\U0001F300-\U0001FAFF☀-➿⭐⬆↔-⇿✅❌]")
@@ -282,7 +282,7 @@ def validar_pantalla(tipo, e, items, donde):
             pista = it.get("g") if tipo == "sopa" else it.get("c")
             if not es_texto(pista):
                 err.append(f"{di}: falta la pista «{'g' if tipo == 'sopa' else 'c'}»")
-        elif tipo == "video":
+        elif tipo in ("video", "oir"):
             o, k = it.get("o"), it.get("k")
             if not es_texto(it.get("p")):
                 err.append(f"{di}: falta la pregunta «p»")
@@ -312,6 +312,18 @@ def validar_pantalla(tipo, e, items, donde):
             err.append(f"{donde}: «video» necesita un id de YouTube de 11 caracteres")
         elif not isinstance(v.get("fin"), int) or not 30 <= v["fin"] - int(v.get("inicio") or 0) <= 240:
             err.append(f"{donde}: el tramo del video (inicio–fin) debe durar entre 30 s y 4 min")
+    if tipo == "oir":   # grabación de una persona real, con licencia de uso comercial y su crédito
+        a = e.get("audio")
+        if not isinstance(a, dict) or not all(str(a.get(c) or "").strip() for c in ("src", "de", "dice")):
+            err.append(f"{donde}: «audio» necesita src, de (página de la fuente) y dice (transcripción)")
+        else:
+            if not re.match(r"^assets/audio/[a-z0-9-]+\.mp3$", a["src"]) or not (ROOT / a["src"]).is_file():
+                err.append(f"{donde}: no existe {a['src']} en assets/audio")
+            if not isinstance(a.get("dur"), (int, float)) or not 5 <= a["dur"] <= 240:
+                err.append(f"{donde}: «dur» son los segundos de la grabación")
+            for i, it in enumerate(items):
+                if not isinstance(it.get("seg"), (int, float)) or not 0 <= it["seg"] < (a.get("dur") or 0):
+                    err.append(f"{donde} items[{i}]: «seg» es el segundo donde se oye la respuesta")
     if tipo == "clasifica":
         g = e.get("grupos")
         if not isinstance(g, list) or not 2 <= len(g) <= 4 or not all(es_texto(x) for x in g):

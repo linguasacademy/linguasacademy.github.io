@@ -66,6 +66,35 @@
         ]
       },
       {
+        tipo: "oir",
+        consigna: t("Diana cuenta lo que le pasó con la tesis. Escucha y responde.", "Diana tells what happened with her thesis. Listen and answer.", "Diana conta o que aconteceu com a monografia dela. Ouça e responda."),
+        audio: {
+          src: "assets/audio/tesis-sin-guardar.mp3", dur: 51.7, quien: "Diana P.", lugar: t("Manizales, Colombia", "Manizales, Colombia", "Manizales, Colômbia"),
+          de: "https://laits.utexas.edu/spe/vid/adv28d.html",
+          dice: "Bueno, yo soy arquitecta y, cuando estaba en el último semestre haciendo la tesis, que es la parte más complicada de todas, tenía que entregar… hacer mi entrega final al día siguiente. Estaba terminando mis planos con un dibujo… con un programa de dibujo que, para ese entonces, todavía estaba muy recién inventado. Supuestamente lo había hecho todo, guardé todos los documentos, pero cuando empecé a reabrirlos para modificar, para hacer las últimas modificaciones que tenía que hacer, me di cuenta que no había grabado nada. Me tocó volver a empezar a hacer todos los planos de nuevo un día antes de la entrega, tres de la mañana. Fue fatal."
+        },
+        items: [
+          { p: "¿En qué momento le pasó esto a Diana?", o: ["En su primer trabajo como arquitecta", "Poco después de la entrega final", "Al final de la carrera, con la tesis"], k: 2, seg: 3.2,
+            e: t("Estaba «en el último semestre haciendo la tesis».", "She was «en el último semestre haciendo la tesis».", "Ela estava «en el último semestre haciendo la tesis»."),
+            h: t("Todavía estudiaba. Escucha qué semestre era.", "She was still a student. Listen for which semester it was.", "Ela ainda estudava. Ouça qual era o semestre.") },
+          { p: "¿Qué dice del programa con el que dibujaba?", o: ["Que era nuevo en esa época", "Que era difícil de instalar", "Que se cerraba a cada rato"], k: 0, seg: 18,
+            e: t("Dice que «para ese entonces todavía estaba muy recién inventado».", "She says that «para ese entonces todavía estaba muy recién inventado».", "Ela diz que «para ese entonces todavía estaba muy recién inventado»."),
+            h: t("Fíjate en la expresión «recién…».", "Notice the expression «recién…».", "Repare na expressão «recién…».") },
+          { p: "¿Para qué volvió a abrir los archivos?", o: ["Para mandárselos a un profesor", "Para hacer los últimos cambios", "Para comprobar que estaban bien"], k: 1, seg: 33.5,
+            e: t("Dice: «para hacer las últimas modificaciones que tenía que hacer».", "She says: «para hacer las últimas modificaciones que tenía que hacer».", "Ela diz: «para hacer las últimas modificaciones que tenía que hacer»."),
+            h: t("Busca un sinónimo de «cambios».", "Look for a synonym of «cambios».", "Procure um sinônimo de «cambios».") },
+          { p: "¿Qué descubrió entonces?", o: ["Que los planos tenían errores", "Que alguien había borrado todo", "Que no se había guardado nada"], k: 2, seg: 38.5,
+            e: t("«Me di cuenta que no había grabado nada». Aquí «grabar» es guardar el archivo. Al escribir, se recomienda «me di cuenta de que».", "«Me di cuenta que no había grabado nada». Here «grabar» means to save the file. In writing, «me di cuenta de que» is recommended.", "«Me di cuenta que no había grabado nada». Aqui «grabar» é salvar o arquivo. Na escrita, recomenda-se «me di cuenta de que»."),
+            h: t("Ella creía que había guardado todos los documentos.", "She thought she had saved all the documents.", "Ela achava que tinha salvado todos os documentos.") },
+          { p: "¿Cómo lo resolvió?", o: ["Repitió todos los planos de madrugada", "Pidió más plazo para la entrega", "Entregó una versión incompleta"], k: 0, seg: 41.3,
+            e: t("«Me tocó volver a empezar»: no tuvo otra opción. Eran las tres de la mañana.", "«Me tocó volver a empezar»: she had no other choice. It was three in the morning.", "«Me tocó volver a empezar»: ela não teve outra opção. Eram três da manhã."),
+            h: t("Escucha qué le tocó hacer y a qué hora.", "Listen for what she had to do and at what time.", "Ouça o que ela teve que fazer e a que horas.") },
+          { p: "¿Qué frase contaría lo mismo en un informe?", o: ["Dado que se repitieron los planos, no se guardaron los archivos.", "Los archivos no se guardaron; de ahí que hubiera que repetir los planos.", "Debido a la entrega de los planos, se guardaron todos los archivos."], k: 1, seg: 36,
+            e: t("Primero la causa, no se guardó nada; después la consecuencia: «de ahí que» + subjuntivo.", "First the cause, nothing was saved; then the consequence: «de ahí que» + subjunctive.", "Primeiro a causa, nada foi salvo; depois a consequência: «de ahí que» + subjuntivo."),
+            h: t("Ordena: ¿qué fue la causa y qué fue la consecuencia?", "Put it in order: what was the cause and what was the consequence?", "Ordene: o que foi a causa e o que foi a consequência?") }
+        ]
+      },
+      {
         tipo: "transforma",
         consigna: t("Escríbelo con las palabras entre paréntesis.", "Write it with the words in brackets.", "Escreva com as palavras entre parênteses."),
         items: [

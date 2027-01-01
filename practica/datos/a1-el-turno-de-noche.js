@@ -80,6 +80,32 @@
         ]
       },
       {
+        tipo: "oir",
+        consigna: t("Una mujer cuenta su día. Escucha y responde.", "A woman talks about her day. Listen and answer.", "Uma mulher conta o seu dia. Ouça e responda."),
+        audio: {
+          src: "assets/audio/rutina-diaria.mp3", dur: 27,
+          de: "https://laits.utexas.edu/spe/vid/beg15ex.html",
+          dice: "Mis actividades diarias siempre incluyen más o menos las mismas cosas. Me despierto a eso de las seis y media de la mañana. Desayuno y voy a la universidad. Después regreso a casa y estudio toda la tarde. Ceno alrededor de las ocho de la noche. Veo los noticieros y me duermo."
+        },
+        items: [
+          { p: t("¿A qué hora se despierta?", "What time does she wake up?", "A que horas ela acorda?"), o: ["A las 7:30", "A las 6:30", "A las 6:00"], k: 1, seg: 7,
+            e: t("Dice: «Me despierto a eso de las seis y media». «A eso de» es más o menos a esa hora.", "She says: «Me despierto a eso de las seis y media». «A eso de» means around that time.", "Ela diz: «Me despierto a eso de las seis y media». «A eso de» é mais ou menos a essa hora."),
+            h: t("Escucha el número después de «me despierto».", "Listen for the number after «me despierto».", "Ouça o número depois de «me despierto».") },
+          { p: t("¿Qué hace antes de ir a la universidad?", "What does she do before going to the university?", "O que ela faz antes de ir à universidade?"), o: ["Desayuna", "Estudia", "Se baña"], k: 0, seg: 12,
+            e: t("Dice: «Desayuno y voy a la universidad».", "She says: «Desayuno y voy a la universidad».", "Ela diz: «Desayuno y voy a la universidad»."),
+            h: t("Es una comida.", "It is a meal.", "É uma refeição.") },
+          { p: t("¿Dónde pasa la tarde?", "Where does she spend the afternoon?", "Onde ela passa a tarde?"), o: ["En el trabajo", "En la universidad", "En su casa"], k: 2, seg: 15.6,
+            e: t("Dice: «Regreso a casa y estudio toda la tarde».", "She says: «Regreso a casa y estudio toda la tarde».", "Ela diz: «Regreso a casa y estudio toda la tarde»."),
+            h: t("Después de la universidad, ella regresa. ¿A dónde?", "After the university, she goes back. Where?", "Depois da universidade, ela volta. Para onde?") },
+          { p: t("¿Qué hace más o menos a las ocho de la noche?", "What does she do at about eight in the evening?", "O que ela faz por volta das oito da noite?"), o: ["Se acuesta", "Cena", "Estudia"], k: 1, seg: 20.4,
+            e: t("Dice: «Ceno alrededor de las ocho de la noche». Cenar es comer en la noche.", "She says: «Ceno alrededor de las ocho de la noche». «Cenar» is to have dinner.", "Ela diz: «Ceno alrededor de las ocho de la noche». «Cenar» é jantar."),
+            h: t("Escucha el verbo antes de «alrededor de las ocho».", "Listen for the verb before «alrededor de las ocho».", "Ouça o verbo antes de «alrededor de las ocho».") },
+          { p: t("¿Qué hace antes de dormirse?", "What does she do before falling asleep?", "O que ela faz antes de dormir?"), o: ["Ve las noticias", "Lee un libro", "Lava los platos"], k: 0, seg: 24,
+            e: t("Dice: «Veo los noticieros y me duermo». El noticiero es el programa de noticias.", "She says: «Veo los noticieros y me duermo». «El noticiero» is the news programme.", "Ela diz: «Veo los noticieros y me duermo». «El noticiero» é o telejornal."),
+            h: t("Usa el televisor.", "She uses the TV.", "Ela usa a televisão.") }
+        ]
+      },
+      {
         tipo: "transforma",
         consigna: t("Cuenta el día de Julio. Cambia «me» por «se».", "Describe Julio's day. Change «me» to «se».", "Conte o dia de Julio. Troque «me» por «se»."),
         items: [

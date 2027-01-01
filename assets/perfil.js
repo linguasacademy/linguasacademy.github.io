@@ -309,7 +309,7 @@
       cuesta: 'Lo que más te cuesta: {tipo} ({pct} % de aciertos).',
       sin_mejorar: 'Cuando entregues tareas, aquí verás qué repasar.',
       repasar: 'Repasar',
-      tipo_elige: 'elegir la forma correcta', tipo_completa: 'completar', tipo_empareja: 'emparejar', tipo_ordena: 'ordenar', tipo_transforma: 'transformar frases', tipo_sopa: 'la sopa de letras', tipo_crucigrama: 'el crucigrama', tipo_video: 'entender el video', tipo_clasifica: 'clasificar'
+      tipo_elige: 'elegir la forma correcta', tipo_completa: 'completar', tipo_empareja: 'emparejar', tipo_ordena: 'ordenar', tipo_transforma: 'transformar frases', tipo_sopa: 'la sopa de letras', tipo_crucigrama: 'el crucigrama', tipo_oir: 'entender la grabación', tipo_video: 'entender el video', tipo_clasifica: 'clasificar'
     },
     en: {
       cargando: 'Loading your profile…',
@@ -427,7 +427,7 @@
       cuesta: 'What you find hardest: {tipo} ({pct} % correct).',
       sin_mejorar: 'When you hand in homework, you will see here what to review.',
       repasar: 'Review',
-      tipo_elige: 'choosing the right form', tipo_completa: 'filling in', tipo_empareja: 'matching', tipo_ordena: 'ordering', tipo_transforma: 'transforming sentences', tipo_sopa: 'the word search', tipo_crucigrama: 'the crossword', tipo_video: 'understanding the video', tipo_clasifica: 'sorting',
+      tipo_elige: 'choosing the right form', tipo_completa: 'filling in', tipo_empareja: 'matching', tipo_ordena: 'ordering', tipo_transforma: 'transforming sentences', tipo_sopa: 'the word search', tipo_crucigrama: 'the crossword', tipo_oir: 'understanding the recording', tipo_video: 'understanding the video', tipo_clasifica: 'sorting',
       hola: 'Hi, {nombre}',
       proxima: 'Your next lesson',
       vivo_titulo: 'Your lesson is open',
@@ -707,7 +707,7 @@
       cuesta: 'O que mais custa: {tipo} ({pct} % de acertos).',
       sin_mejorar: 'Quando você entregar tarefas, aqui verá o que revisar.',
       repasar: 'Revisar',
-      tipo_elige: 'escolher a forma certa', tipo_completa: 'completar', tipo_empareja: 'relacionar', tipo_ordena: 'ordenar', tipo_transforma: 'transformar frases', tipo_sopa: 'o caça-palavras', tipo_crucigrama: 'as palavras cruzadas', tipo_video: 'entender o vídeo', tipo_clasifica: 'classificar',
+      tipo_elige: 'escolher a forma certa', tipo_completa: 'completar', tipo_empareja: 'relacionar', tipo_ordena: 'ordenar', tipo_transforma: 'transformar frases', tipo_sopa: 'o caça-palavras', tipo_crucigrama: 'as palavras cruzadas', tipo_oir: 'entender a gravação', tipo_video: 'entender o vídeo', tipo_clasifica: 'classificar',
       hola: 'Olá, {nombre}',
       proxima: 'Sua próxima aula',
       vivo_titulo: 'Sua aula está aberta',

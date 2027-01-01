@@ -66,6 +66,35 @@
         ]
       },
       {
+        tipo: "oir",
+        consigna: t("Daniela cuenta su primer choque. Escucha y responde.", "Daniela talks about her first car crash. Listen and answer.", "Daniela conta a sua primeira batida. Ouça e responda."),
+        audio: {
+          src: "assets/audio/primer-choque.mp3", dur: 58.9, quien: "Daniela T.", lugar: t("Neuquén, Argentina", "Neuquén, Argentina", "Neuquén, Argentina"),
+          de: "https://laits.utexas.edu/spe/vid/adv03e.html",
+          dice: "Hace un tiempo fue mi primer choque automovilístico, más o menos hace como diez años. Fue el único que tuve. Yo venía en mi auto con unas amigas y otro auto se atravesó justo delante nuestro. Y alcancé a frenar, pero no completamente. Entonces toqué un poco al otro auto, que estaba detenido completamente en el medio de la calle y, bueno, mi auto… poco se hizo, casi nada, y ninguna de mis amigas tampoco. Gracias a Dios, ni yo ni nadie. Salimos todos ilesos, sin ningún… nada."
+        },
+        items: [
+          { p: "¿Cuántos choques ha tenido Daniela?", o: ["Dos, los dos en la misma calle", "Solo ese, hace unos diez años", "Varios, el primero hace diez años"], k: 1, seg: 6.6,
+            e: t("Dice que fue hace como diez años y que «fue el único que tuve».", "She says it was about ten years ago and «fue el único que tuve».", "Ela diz que foi há uns dez anos e que «fue el único que tuve»."),
+            h: t("Escucha la frase que empieza con «fue el…».", "Listen for the phrase that starts with «fue el…».", "Ouça a frase que começa com «fue el…».") },
+          { p: "¿Qué estaba haciendo cuando pasó?", o: ["Estaba parqueando cerca de su casa", "Estaba esperando a unas amigas", "Iba en su carro con unas amigas"], k: 2, seg: 12.8,
+            e: t("«Yo venía en mi auto con unas amigas»: el imperfecto pinta la escena. En Argentina se dice «auto»; en Colombia, «carro».", "«Yo venía en mi auto con unas amigas»: the imperfect sets the scene. In Argentina they say «auto»; in Colombia, «carro».", "«Yo venía en mi auto con unas amigas»: o imperfeito pinta a cena. Na Argentina se diz «auto»; na Colômbia, «carro»."),
+            h: t("Busca el verbo en imperfecto: «yo venía…».", "Look for the verb in the imperfect: «yo venía…».", "Procure o verbo no imperfeito: «yo venía…».") },
+          { p: "¿Qué hizo el otro carro?", o: ["Se le atravesó de repente", "La golpeó por detrás", "Se pasó un semáforo"], k: 0, seg: 19,
+            e: t("Dice: «otro auto se atravesó justo delante nuestro». El indefinido cuenta la acción que cambia todo.", "She says: «otro auto se atravesó justo delante nuestro». The preterite tells the action that changes everything.", "Ela diz: «otro auto se atravesó justo delante nuestro». O indefinido conta a ação que muda tudo."),
+            h: t("El verbo cuenta que se puso en medio del camino.", "The verb tells us that it got in the way.", "O verbo conta que ele se pôs no meio do caminho.") },
+          { p: "¿Pudo frenar?", o: ["No, no alcanzó a pisar el freno", "Sí, pero no del todo", "Sí, y evitó el golpe"], k: 1, seg: 26.3,
+            e: t("«Alcancé a frenar, pero no completamente»: por eso tocó un poco al otro carro.", "«Alcancé a frenar, pero no completamente»: that is why she bumped the other car a little.", "«Alcancé a frenar, pero no completamente»: por isso encostou um pouco no outro carro."),
+            h: t("Después de «alcancé a frenar» viene un «pero».", "After «alcancé a frenar» comes a «pero».", "Depois de «alcancé a frenar» vem um «pero».") },
+          { p: "¿Cómo terminó todo?", o: ["Una de sus amigas salió herida", "Su carro quedó muy dañado", "Nadie salió herido"], k: 2, seg: 45.2,
+            e: t("«Salimos todos ilesos»: ileso es quien sale de un accidente sin heridas.", "«Salimos todos ilesos»: «ileso» is someone who comes out of an accident unhurt.", "«Salimos todos ilesos»: «ileso» é quem sai de um acidente sem ferimentos."),
+            h: t("Escucha la palabra que viene después de «salimos todos».", "Listen for the word after «salimos todos».", "Ouça a palavra que vem depois de «salimos todos».") },
+          { p: "¿Cuál de estas versiones cuenta lo mismo que Daniela?", o: ["El otro carro estaba quieto cuando ella lo tocó.", "El otro carro estaba andando cuando ella lo tocó.", "El otro carro ya se había ido cuando ella frenó."], k: 0, seg: 33,
+            e: t("Dice que el otro carro «estaba detenido completamente en el medio de la calle».", "She says the other car «estaba detenido completamente en el medio de la calle».", "Ela diz que o outro carro «estaba detenido completamente en el medio de la calle»."),
+            h: t("«Detenido» viene de «detenerse», parar.", "«Detenido» comes from «detenerse», to stop.", "«Detenido» vem de «detenerse», parar.") }
+        ]
+      },
+      {
         tipo: "transforma",
         consigna: t("Une las dos frases con «cuando». La primera acción estaba en curso o ya había pasado.", "Join the two sentences with «cuando». The first action was in progress or had already happened.", "Junte as duas frases com «cuando». A primeira ação estava em andamento ou já tinha acontecido."),
         items: [

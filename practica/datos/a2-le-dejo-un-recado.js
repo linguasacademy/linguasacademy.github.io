@@ -58,6 +58,32 @@
         ]
       },
       {
+        tipo: "oir",
+        consigna: t("Irma cuenta cómo se deja un recado. Escucha y responde.", "Irma explains how to leave a message. Listen and answer.", "Irma conta como se deixa um recado. Ouça e responda."),
+        audio: {
+          src: "assets/audio/recado-telefono.mp3", dur: 27.7, quien: "Irma C.", lugar: t("México", "Mexico", "México"),
+          de: "https://laits.utexas.edu/spe/vid/adv09b.html",
+          dice: "Bueno, generalmente, cuando una persona no está en casa y uno ha llamado preguntando por esta persona, te dicen, por ejemplo: «María no está. ¿Gustas dejar un mensaje?» o «¿Quieres dejar un recado?». Y tú puedes decir: «¡Ay, sí, por favor! Le dices que llamé a las tres de la tarde y que, en cuanto llegue, se comunique conmigo. Bueno, nos vemos, adiós»."
+        },
+        items: [
+          { p: t("¿Por qué no contesta María?", "Why doesn't María answer?", "Por que a María não atende?"), o: ["Está ocupada", "No está en la casa", "No quiere hablar"], k: 1, seg: 0,
+            e: t("Dice: «María no está».", "She says: «María no está».", "Ela diz: «María no está»."),
+            h: t("Escucha la frase corta después del nombre.", "Listen for the short phrase after the name.", "Ouça a frase curta depois do nome.") },
+          { p: t("¿Qué le ofrecen a la persona que llama?", "What is the caller offered?", "O que oferecem à pessoa que liga?"), o: ["Esperar un momento", "Llamar más tarde", "Dejar un mensaje"], k: 2, seg: 9.9,
+            e: t("Le preguntan: «¿Gustas dejar un mensaje?». En México se oye «gustas»; en Colombia, «¿quieres?» o «¿desea?».", "They ask: «¿Gustas dejar un mensaje?». In Mexico you hear «gustas»; in Colombia, «¿quieres?» or «¿desea?».", "Perguntam: «¿Gustas dejar un mensaje?». No México se ouve «gustas»; na Colômbia, «¿quieres?» ou «¿desea?»."),
+            h: t("Otra palabra para eso es «recado».", "Another word for it is «recado».", "Outra palavra para isso é «recado».") },
+          { p: t("¿A qué hora llamó?", "What time did the person call?", "A que horas a pessoa ligou?"), o: ["A las tres de la tarde", "A las dos de la tarde", "A las seis de la tarde"], k: 0, seg: 15.8,
+            e: t("Dice: «Le dices que llamé a las tres de la tarde».", "She says: «Le dices que llamé a las tres de la tarde».", "Ela diz: «Le dices que llamé a las tres de la tarde»."),
+            h: t("Escucha el número después de «llamé».", "Listen for the number after «llamé».", "Ouça o número depois de «llamé».") },
+          { p: t("¿Cuándo tiene que llamar María?", "When does María have to call?", "Quando a María tem que ligar?"), o: ["Al día siguiente", "Apenas llegue", "Antes de las tres"], k: 1, seg: 15.8,
+            e: t("«En cuanto llegue» es lo mismo que «apenas llegue»: en ese momento.", "«En cuanto llegue» means the same as «apenas llegue»: as soon as she arrives.", "«En cuanto llegue» é o mesmo que «apenas llegue»: assim que ela chegar."),
+            h: t("Busca la frase «en cuanto…».", "Look for the phrase «en cuanto…».", "Procure a frase «en cuanto…».") },
+          { p: t("María llega. ¿Cómo le pasas el recado?", "María arrives. How do you pass on the message?", "A María chega. Como você passa o recado?"), o: ["Pregunta a qué hora llegas.", "Dice que te llama a las tres.", "Dice que la llames, por favor."], k: 2, seg: 15.8,
+            e: t("La persona quiere que María la llame: «dice que la llames».", "The caller wants María to call: «dice que la llames».", "A pessoa quer que a María ligue: «dice que la llames»."),
+            h: t("¿Quién tiene que llamar ahora: María o la otra persona?", "Who has to call now: María or the other person?", "Quem tem que ligar agora: a María ou a outra pessoa?") }
+        ]
+      },
+      {
         tipo: "transforma",
         consigna: t("Pasa el recado con la frase completa.", "Pass on the message in a full sentence.", "Passe o recado com a frase completa."),
         items: [
