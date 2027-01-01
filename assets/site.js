@@ -19,7 +19,7 @@ window.LA_SUSCRIPCION = window.LA_SUSCRIPCION || {
   pago: '',
   precio: { es: '', en: '', pt: '' },
   servicio: '',
-  planes: { mensual: 12, anual: 96 },
+  planes: { mensual: 10, anual: 96 },
   /* Contacto comercial (auditoría 21-dic, §13): el mismo correo publicado en el pie */
   contacto: 'mailto:johany0507arley@gmail.com?subject=Acceso%20para%20profesores'
 };

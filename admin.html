@@ -28,6 +28,10 @@
 .sol .acciones { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 @media (max-width: 1023px) { .sol li { grid-template-columns: 1fr; gap: 12px; } .sol .acciones { justify-content: flex-start; } }
 [hidden] { display: none !important; }
+.novedades { margin-top: 32px; padding: 20px 24px; border-radius: 12px; background: #EEF5FB; }
+.novedades h2 { font-size: 20px; margin-bottom: 8px; }
+.novedades ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sol .acceso { color: var(--ink); font-weight: 600; }
 .proteger { margin-top: 72px; display: grid; gap: 16px; max-width: 640px; }
 .proteger h2 { font-size: 32px; }
 .proteger code { font-family: var(--f-mono, monospace); font-size: .9em; }
@@ -54,7 +58,7 @@
     <div class="nav__actions">
       <div class="nav__idioma" data-selector-idioma></div>
       <a class="cta-ini" href="panel.html#cuenta" data-cta-ini data-fila="cuenta" aria-label="Mi cuenta" data-i18n-aria="cta.titulo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
-      <button class="btn btn--secondary btn--sm menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir el menú" data-i18n-aria="nav.abrirMenu" data-txt-abrir="Menú" data-txt-cerrar="Cerrar" data-txt-abrir-aria="Abrir el menú" data-txt-cerrar-aria="Cerrar el menú" data-i18n-txt-abrir="nav.menu" data-i18n-txt-cerrar="nav.cerrar" data-i18n-txt-abrir-aria="nav.abrirMenu" data-i18n-txt-cerrar-aria="nav.menu_cerrar_aria"><span data-i18n="nav.menu">Menú</span></button>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir el menú" data-i18n-aria="nav.menu_abrir_aria" data-txt-abrir-aria="Abrir el menú" data-txt-cerrar-aria="Cerrar el menú" data-i18n-txt-abrir-aria="nav.menu_abrir_aria" data-i18n-txt-cerrar-aria="nav.menu_cerrar_aria"><svg class="menu-btn__ico" viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
     </div>
   </div>
 </header>
@@ -71,9 +75,13 @@
   document.querySelectorAll('[data-fila="' + a + '"]').forEach(el => el.setAttribute('aria-current', 'page')); })();</script>
 <main id="top" class="app">
   <div class="wrap">
-    <h1>Solicitudes de acceso</h1>
+    <h1>Profes</h1>
     <p class="lead" data-aviso role="status">Comprobando tu acceso…</p>
     <div data-contenido hidden>
+      <section class="novedades" aria-labelledby="h-novedades" data-novedades hidden>
+        <h2 id="h-novedades">Desde tu última visita</h2>
+        <ul></ul>
+      </section>
       <div class="filtro" role="group" aria-label="Mostrar solicitudes">
         <button type="button" data-ver="pendiente" aria-pressed="true">Pendientes</button>
         <button type="button" data-ver="aprobado" aria-pressed="false">Aprobadas</button>
@@ -107,13 +115,35 @@
   const $ = s => document.querySelector(s);
   const IDIOMA = { es: 'Español', en: 'Inglés', pt: 'Portugués', varios: 'Más de un idioma' };
   const fecha = ts => ts ? new Date(ts).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-  let todas = [], ver = 'pendiente';
+  let todas = [], sus = {}, ver = 'pendiente';
+  const PLAN = { mensual: 'mensual', anual: 'anual' };
+  /* hasta cuándo puede abrir los tableros; sin registro, lo aprobaste tú y no vence */
+  function acceso(s) {
+    const x = sus[s.uid], vale = x && x.hasta > Date.now();
+    if (!x) return s.estado === 'aprobado' ? 'Acceso sin vencimiento' : '';
+    if (x.plan === 'prueba') return vale ? 'Prueba gratis hasta el ' + fecha(x.hasta) : 'Su prueba terminó el ' + fecha(x.hasta) + ' y no se ha suscrito';
+    if (!vale) return 'Su suscripción terminó el ' + fecha(x.hasta);
+    return { activa: 'Con suscripción, plan ' + PLAN[x.plan] + '; próximo cobro el ' + fecha(x.pagadoHasta), suspendida: 'No se pudo hacer el cobro; tiene acceso hasta el ' + fecha(x.hasta), cancelada: 'Canceló su suscripción; tiene acceso hasta el ' + fecha(x.hasta) }[x.estado] || '';
+  }
+  function novedades() {
+    let visto = 0; try { visto = +localStorage.getItem('la-admin-visto') || 0; localStorage.setItem('la-admin-visto', Date.now()); } catch (e) { /* sin almacenamiento: se muestran todas */ }
+    const l = LA.novedades(todas, sus, visto), caja = $('[data-novedades]');
+    caja.hidden = !l.length;
+    caja.querySelector('ul').replaceChildren(...l.map(n => {
+      const li = document.createElement('li'), quien = n.nombre || 'Un profe';
+      li.textContent = { suscrito: quien + ' se suscribió: plan ' + PLAN[n.plan] + '.', termino: 'La prueba de ' + quien + ' terminó el ' + fecha(n.cuando) + ' y no se suscribió.',
+        nuevo: quien + ' creó su cuenta el ' + fecha(n.cuando) + '.', pide: quien + ' pidió acceso el ' + fecha(n.cuando) + '.' }[n.que];
+      return li;
+    }));
+  }
 
 
   LA.estado().then(async ({ usuario, perfil }) => {
     if (!usuario) return location.replace('entrar.html?volver=admin.html');
     if (!perfil || !perfil.admin) { $('[data-aviso]').textContent = 'Esta página es solo para la administración. Tu cuenta no tiene permiso para revisar solicitudes.'; return; }
-    todas = await LA.solicitudes();
+    [todas, sus] = await Promise.all([LA.solicitudes(), LA.suscripciones()]);
+    if (!todas.some(s => s.estado === 'pendiente')) ver = 'aprobado';
+    novedades();
     $('[data-contenido]').hidden = false;
     pintar();
   }).catch(err => { console.warn(err); $('[data-aviso]').textContent = LA.motivo(err); });
@@ -169,24 +199,39 @@
     if (!l.length) { const li = document.createElement('li'); li.innerHTML = '<p class="muted">Nada en esta lista.</p>'; ul.appendChild(li); return; }
     for (const s of l) {
       const li = document.createElement('li');
-      li.innerHTML = '<div class="quien"><h2></h2><p data-correo></p><p class="label" data-meta></p></div><p class="msg"></p><div class="acciones"></div>';
+      li.innerHTML = '<div class="quien"><h2></h2><p data-correo></p><p class="label" data-meta></p><p class="acceso" data-acceso></p></div><p class="msg"></p><div class="acciones"></div>';
       li.querySelector('h2').textContent = s.nombre || '(sin nombre)';
-      li.querySelector('[data-correo]').textContent = s.correo || '';
+      if (s.correo) { const a = document.createElement('a'); a.href = 'mailto:' + s.correo; a.textContent = s.correo; li.querySelector('[data-correo]').append(a); }
       li.querySelector('[data-meta]').textContent = [IDIOMA[s.idioma] || '', fecha(s.creado)].filter(Boolean).join(' · ');
+      li.querySelector('[data-acceso]').textContent = acceso(s);
       li.querySelector('.msg').textContent = s.mensaje || '';
       const acc = li.querySelector('.acciones');
-      const boton = (txt, estado, primario) => {
+      const boton = (txt, estado, primario, conPrueba) => {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn--sm ' + (primario ? 'btn--primary' : 'btn--secondary'); b.textContent = txt;
         b.addEventListener('click', async () => {
           b.disabled = true;
-          try { await LA.decidir(s.uid, estado); s.estado = estado; pintar(); }
+          try { const nueva = await LA.decidir(s.uid, estado, conPrueba); if (nueva) sus[s.uid] = nueva; s.estado = estado; pintar(); }
           catch (err) { console.warn(err); b.disabled = false; $('[data-aviso]').textContent = LA.motivo(err); }
         });
         acc.appendChild(b);
       };
-      if (s.estado !== 'aprobado') boton('Aprobar a ' + (s.nombre || 'este profesor').split(' ')[0], 'aprobado', true);
+      if (s.estado !== 'aprobado') {
+        const quien = (s.nombre || 'este profesor').split(' ')[0];
+        if (sus[s.uid]) boton('Aprobar a ' + quien, 'aprobado', true);
+        else { boton('Aprobar a ' + quien + ' con 15 días gratis', 'aprobado', true, true); boton('Aprobar sin vencimiento', 'aprobado', false); }
+      }
       if (s.estado !== 'rechazado') boton('Rechazar', 'rechazado', false);
       if (s.estado !== 'pendiente') boton('Volver a pendiente', 'pendiente', false);
+      const x = sus[s.uid];
+      if (s.estado === 'aprobado' && x && x.plan === 'prueba') {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn--sm btn--secondary'; b.textContent = 'Dar acceso sin vencimiento';
+        b.addEventListener('click', async () => {
+          b.disabled = true;
+          try { await LA.sinVencimiento(s.uid); delete sus[s.uid]; pintar(); }
+          catch (err) { console.warn(err); b.disabled = false; $('[data-aviso]').textContent = LA.motivo(err); }
+        });
+        acc.prepend(b);
+      }
       ul.appendChild(li);
     }
   }

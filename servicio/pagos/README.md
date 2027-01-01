@@ -11,7 +11,8 @@ Mientras `LA_SUSCRIPCION.servicio` esté vacío en `assets/site.js`, la página 
 
 | Caso | Acceso |
 |---|---|
-| Profe aprobado a mano, sin suscripción | No vence |
+| Aprobado sin vencimiento en `admin.html` | No vence |
+| Prueba gratis (`plan: 'prueba'`, la abre la administración al aprobar) | 15 días; si se suscribe antes, el primer cobro es el día en que termina |
 | Activa, o con un cobro fallido | Hasta el último día pagado, más 6 días de gracia (`GRACIA`) |
 | Cancelada | Hasta el último día pagado |
 | Cobro devuelto completo | Se cierra en la fecha de ese cobro |
@@ -32,7 +33,7 @@ Las cuentas las crea la dueña o el dueño del proyecto. Ninguna clave va en el 
 
 Para cobrar de verdad se repiten los pasos 1, 2, 4 y 5 en modo Live, con `PAYPAL_API = "https://api-m.paypal.com"`. Las reglas nuevas de la base deben estar publicadas antes de encender el servicio.
 
-Antes de abrir: términos, cancelación y devoluciones, política de privacidad (PayPal recibe los datos del pago) y los textos que aún hablan de esperar la aprobación (descripción de `suscripcion.html`, preguntas de la portada, catálogo).
+Antes de abrir: términos, cancelación y devoluciones, política de privacidad (PayPal recibe los datos del pago).
 
 ## Cambiar un precio
 

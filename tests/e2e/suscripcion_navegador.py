@@ -25,7 +25,7 @@ except Exception:  # pragma: no cover
 CAPTURAS: Path | None = None
 ANA = {"uid": "ana", "isAnonymous": False, "provider": "google.com", "email": "ana@ejemplo.co", "displayName": "Ana Gómez"}
 DIA = 86400000
-CFG = {"servicio": "https://pagos.prueba", "planes": {"mensual": 12, "anual": 96}, "precio": {}, "contacto": "mailto:x@ejemplo.co"}
+CFG = {"servicio": "https://pagos.prueba", "planes": {"mensual": 10, "anual": 96}, "precio": {}, "contacto": "mailto:x@ejemplo.co"}
 
 
 def ahora():
@@ -74,7 +74,7 @@ def cerrar(ctx, page):
 def foto(page, nombre):
     if CAPTURAS:
         page.wait_for_timeout(300)
-        page.screenshot(path=str(CAPTURAS / f"{nombre}.png"), full_page=True)
+        page.screenshot(path=str(CAPTURAS / f"{nombre}.png"), full_page="tableros" not in nombre)
 
 
 def ok(t):
@@ -97,7 +97,7 @@ def cuenta(b, base):
     ctx, page = abrir(b, base, None)
     plan = page.locator("[data-plan]")
     expect(plan.locator(".sus-op")).to_have_count(2)
-    expect(plan).to_contain_text("12 USD al mes"); expect(plan).to_contain_text("96 USD al año"); expect(plan).to_contain_text("Equivale a 8 USD al mes")
+    expect(plan).to_contain_text("10 USD al mes"); expect(plan).to_contain_text("96 USD al año"); expect(plan).to_contain_text("Equivale a 8 USD al mes")
     foto(page, "visitante")
     plan.get_by_role("radio", name="Anual").check()
     expect(plan.locator("[data-renueva]")).to_contain_text("cada año")

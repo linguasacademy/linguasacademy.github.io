@@ -30,7 +30,7 @@
         C.fila({ clave: 'acceso', titulo: T(conClave ? 'cta.correo' : 'cta.google'), valor: h('p.cta-dato', { text: p.correo || '' }),
           accion: h('button.btn.btn--secondary.btn--sm.cta-salir', { type: 'button', 'data-salir': '', text: T('cta.salir'),
             onclick: async () => { await window.LA.salir().catch(() => {}); location.replace('./'); } }) }),
-        (window.LA_SUSCRIPCION || {}).servicio ? C.fila({ clave: 'suscripcion', titulo: T('cta.sus'), valor: h('p.cta-dato', { text: T('cta.susD') }),
+        (window.LA_SUSCRIPCION || {}).servicio || p.sus ? C.fila({ clave: 'suscripcion', titulo: T('cta.sus'), valor: h('p.cta-dato', { text: T('cta.susD') }),
           accion: h('a.btn.btn--secondary.btn--sm', { href: 'suscripcion.html', text: T('cta.susVer'), 'aria-label': T('cta.sus') }) }) : null,
         contacto ? C.filaEliminar(T('cta.eliminar'), () => C.dialogo({ titulo: T('cta.eliminar'), parrafos: [T('cta.eliminarP')], si: T('cta.eliminarB'), no: T('panel.cancelar'),
           enlace: contacto + '?subject=' + encodeURIComponent(T('cta.eliminar')) })) : null));

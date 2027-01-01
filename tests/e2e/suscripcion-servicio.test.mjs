@@ -182,6 +182,27 @@ test('regla: vigente o de cortesía abre tableros y salas; vencida no, pero cons
     const t = ver(d, 'tareasPorProfe/ana'); assert.equal(!!(t.allowed ?? t), true);
   }
 });
+test('regla: la administración abre la prueba de 15 días, una vez, y nunca más larga', () => {
+  const JEFE = { uid: 'jefe', isAnonymous: false, provider: 'google.com' }, DIA15 = 15 * 86400000, ya = Date.now();
+  const reg = (mas = {}) => ({ plan: 'prueba', estado: 'prueba', hasta: ya + DIA15, actualizado: ya, ...mas });
+  const puede = (v, a, d) => { const r = reglas.canWrite('suscripciones/ana', v, a, d); return !!(r.allowed ?? r); };
+  assert.equal(puede(reg(), JEFE, datos()), true);
+  assert.equal(puede(reg(), ANA, datos()), false, 'el profe no se la da');
+  assert.equal(puede(reg({ hasta: ya + DIA15 * 2 }), JEFE, datos()), false, 'ni un mes');
+  assert.equal(puede(reg({ plan: 'anual' }), JEFE, datos()), false, 'los planes pagados solo los escribe el servicio');
+  const conPrueba = { ...datos(), suscripciones: { ana: reg({ actualizado: ya }) } }, pagada = { ...datos(), suscripciones: { ana: { sub: 'I-1', plan: 'mensual', estado: 'activa', hasta: ya + 1 } } };
+  assert.equal(puede(null, JEFE, conPrueba), true, 'dejar sin vencimiento'); assert.equal(puede(null, ANA, conPrueba), false, 'el profe no se quita el límite');
+  assert.equal(puede(null, JEFE, pagada), false, 'una suscripción pagada no se borra desde la página');
+  const t = a => { const r = reglas.canRead('suscripciones', a, conPrueba); return !!(r.allowed ?? r); };
+  assert.equal(t(JEFE), true); assert.equal(t(ANA), false);
+});
+test('quien paga durante la prueba no pierde días: el primer cobro es cuando termina', async () => {
+  const fin = Date.now() + 10 * 86400000;
+  bd.suscripciones = { ana: { plan: 'prueba', estado: 'prueba', hasta: fin, actualizado: Date.now() } };
+  const r = await pedir('/crear', 'ana', { plan: 'mensual' });
+  assert.ok(r.ir, JSON.stringify(r)); assert.equal(Date.parse(creadas.at(-1).start_time), fin);
+  assert.equal((await pedir('/cancelar', 'ana')).error, 'sin-suscripcion');
+});
 test('regla: nadie se da días a sí mismo, ni lee los de otro', () => {
   const d = datos(AHORA - 1), w = reglas.canWrite('suscripciones/ana/hasta', AHORA * 2, ANA, d), r = reglas.canRead('suscripciones/ana', { ...ANA, uid: 'otro' }, d);
   assert.equal(!!(w.allowed ?? w), false); assert.equal(!!(r.allowed ?? r), false);

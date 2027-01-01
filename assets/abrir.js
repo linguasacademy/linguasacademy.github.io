@@ -35,6 +35,7 @@
   const TRAD = {
     cerrada: { en: 'This room is closed. To join again, ask your teacher for a new link.', pt: 'Esta sala já fechou. Para entrar de novo, peça um link novo ao seu professor.' },
     noexiste: { en: 'This room does not exist or is already closed. Ask your teacher for a new link.', pt: 'Esta sala não existe ou já fechou. Peça um link novo ao seu professor.' },
+    finprueba: { en: 'Your free trial has ended. Your students and their homework are still saved.', pt: 'Seu teste grátis terminou. Seus alunos e as tarefas deles continuam salvos.' },
     vencida: { en: 'Your subscription ended. Your students and their homework are still saved.', pt: 'Sua assinatura terminou. Seus alunos e as tarefas deles continuam salvos.' },
     error: { en: 'The board could not open. Check your connection and try again.', pt: 'Não foi possível abrir o quadro. Verifique a conexão e tente de novo.' }
   };
@@ -448,8 +449,9 @@
     if (!clave) {
       if (u && !u.isAnonymous) {
         /* suscripción vencida: conserva todo lo suyo, pero los tableros se cierran (database.rules.json) */
-        const hasta = await leer2(db.ref('suscripciones/' + u.uid + '/hasta')).catch(() => null);
-        if (hasta && hasta < Date.now()) decir(bi('Tu suscripción terminó. Tus estudiantes y sus tareas siguen guardados. <a href="suscripcion.html">Volver a suscribirme</a>', 'vencida'));
+        const s = (await leer2(db.ref('suscripciones/' + u.uid)).catch(() => null)) || {};
+        if (s.hasta && s.hasta < Date.now() && s.plan === 'prueba') decir(bi('Tu prueba gratis terminó. Tus estudiantes y sus tareas siguen guardados. <a href="suscripcion.html">Ver cómo seguir</a>', 'finprueba'));
+        else if (s.hasta && s.hasta < Date.now()) decir(bi('Tu suscripción terminó. Tus estudiantes y sus tareas siguen guardados. <a href="suscripcion.html">Volver a suscribirme</a>', 'vencida'));
         else decir('Tu cuenta todavía no tiene acceso a los tableros. <a href="entrar.html">Activar mi acceso</a>');
       } else {
         location.replace('entrar.html?volver=' + encodeURIComponent(NOMBRE + '.html'));
