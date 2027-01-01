@@ -120,13 +120,13 @@ test('M2: practicar.html speaks to the student (levels, exercise, progress, boar
   assert.ok(doc.querySelectorAll('#preguntas details').length >= 4);
 });
 
-test('M2: index.html speaks to the teacher (boards by level, a class by parts, rubric, trial, grouped FAQ)', () => {
+test('M2: index.html speaks to the teacher (boards by level, a class by parts, rubric, languages, grouped FAQ)', () => {
   const p = abrir('index.html'), { doc } = p;
   comunes(p, 'index.html');
   const ids = Array.from(doc.querySelector('main').children).map(s => s.id).filter(Boolean);
-  assert.deepEqual(ids, ['niveles', 'dentro', 'correccion', 'idiomas', 'prueba', 'estudiantes', 'preguntas']);
+  assert.deepEqual(ids, ['niveles', 'dentro', 'correccion', 'idiomas', 'estudiantes', 'preguntas']);
   assert.equal(doc.querySelectorAll('#dentro [role="tab"]').length, 6);
-  assert.equal(doc.querySelectorAll('#preguntas details').length, 11);
+  assert.equal(doc.querySelectorAll('#preguntas details').length, 10);
   assert.ok(doc.querySelector('.hero a[href="a1-en-el-cafe.html?probar=1"]'), 'the sample board opens without an account');
   assert.equal(doc.querySelector('[data-cuenta-cierre]').getAttribute('href'), 'entrar.html#crear');
 });
