@@ -86,7 +86,7 @@ def apagada(b, base):
     ctx, page = abrir(b, base, None, cfg=None)
     page.wait_for_function("window.LA_SUSCRIPCION")
     assert page.evaluate("LA_SUSCRIPCION.servicio") == "", "el servicio solo se enciende con permiso de Arley"
-    expect(page.locator("[data-plan] .pasos li")).to_have_count(3)
+    expect(page.locator("[data-plan] .pasos li")).to_have_count(2)
     expect(page.locator(".sus-op")).to_have_count(0)
     assert "USD" not in page.locator("main").inner_text()
     cerrar(ctx, page); ok("apagada: la página de siempre, sin precios")

@@ -141,7 +141,7 @@ async function bootTableros(url = 'https://linguasacademy.github.io/tableros.htm
 
 /* Catálogo actual (rediseño con fotos y suscripción): cada tablero es un <article class="t"> con foto de Unsplash,
    sello de nivel, etiquetas y acciones. Con sesión de profe aprobada: «Abrir»; sin sesión: vista previa y «Desbloquear».
-   Los niveles van siempre de A1 a C2; los que aún no tienen tableros se ven como «pronto». */
+   Cada idioma muestra los niveles que ya tienen tableros; el resto, «los demás, pronto». */
 async function bootPublico(url = 'https://linguasacademy.github.io/tableros.html') {
   const { html, script } = extractInlineScript('tableros.html');
   const fbMock = createFirebaseMock({ currentUser: null, dbData: {} });
@@ -165,7 +165,7 @@ test('M3: Language tabs render the site flags, CEFR range (no board counts), che
   /* sin cantidades de tableros: solo «Próximamente» cuando un idioma aún no tiene ninguno */
   const expectedCounts = { es: '', en: 'Próximamente', pt: '' };
   /* portugués: ya hay tableros de A1; los demás niveles se anuncian como «pronto» */
-  const expectedRango = { es: 'A1–C2', en: 'A1–C2', pt: 'A1–C2 (A2, B1, B2, C1 y C2, pronto)' };
+  const expectedRango = { es: 'A1–C2', en: 'A1–C2', pt: 'A1 · los demás, pronto' };
   for (const lang of ['es', 'en', 'pt']) {
     const tab = document.getElementById('i-' + lang);
     assert.ok(tab, `missing #i-${lang}`);

@@ -708,9 +708,9 @@
     vaciar();
     D.title = "Lingua's Academy · " + t('inicio.titulo');
     var opciones = [
-      { l: 'en', t: 'English', s: 'Explanations and hints in English' },
-      { l: 'pt', t: 'Português', s: 'Explicações e dicas em português' },
-      { l: 'es', t: 'Español', s: disponibles().some(function (n) { return idiomaDe(n) !== 'es'; }) ? 'Explicaciones y pistas en español' : 'Todo en español' }
+      { l: 'en', t: 'English' },
+      { l: 'pt', t: 'Português' },
+      { l: 'es', t: 'Español' }
     ];
     main.appendChild(h('section', { class: 'pr-wrap pr-paso' },
       cabeza(null, t('inicio.titulo'), t('inicio.lead')),
@@ -719,7 +719,7 @@
         return h('div', { role: 'listitem' }, h('button', {
           type: 'button', class: 'pr-opcion', lang: o.l, 'data-apoyo': o.l,
           onclick: function () { elegirApoyo(o.l); }
-        }, h('span', { class: 'pr-opcion__t', text: o.t }), h('span', { class: 'pr-opcion__s', text: o.s }), icono('arrow-right')));
+        }, h('span', { class: 'pr-opcion__t', text: o.t }), icono('arrow-right')));
       }))));
     enfocarTitulo();
   }

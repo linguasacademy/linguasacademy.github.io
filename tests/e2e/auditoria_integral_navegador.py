@@ -147,7 +147,7 @@ def nueva_revision(browser, base):
     assert page.locator("h1").inner_text().strip() == "Acceso para profesores"
     cuerpo = page.locator("main").inner_text()
     assert "entras directo" not in cuerpo and "candado" not in cuerpo and "suscripción" not in cuerpo.lower()
-    assert page.locator(".pasos li").count() == 3
+    assert page.locator(".pasos li").count() == 2
     assert page.locator("[data-contacto]").get_attribute("href").startswith("mailto:")
     assert page.locator("[data-sin-precio]").is_visible()
     ctx.close()
