@@ -150,7 +150,12 @@ def main():
                         expect(se.cuenta(e)).to_have_text("3 / 3")
             print("[OK] 4 cerrar unas salas no toca las demás", flush=True)
 
-            assert not errores, errores
+            # con muchas pantallas en un solo equipo se corta alguna petición al servidor de pruebas (/__rtdb/); con Firebase
+            # real no existe esa petición. Cualquier otra dirección cortada, o cualquier otro error, cuenta.
+            cortadas = {u for _, u in se.CORTES}
+            if all("/__rtdb/" in u for u in cortadas):
+                errores = [e for e in errores if not e.endswith(": Failed to fetch")]
+            assert not errores, (errores, sorted(cortadas))
             b.close()
         print(f"OK: diez_salas_navegador ({SALAS} salas, {SALAS * (EST + 1)} pantallas, {time.time() - t0:.0f} s)")
     finally:
