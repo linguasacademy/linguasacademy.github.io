@@ -1,0 +1,10 @@
+# Sitio en Cloudflare. Lo publica .github/workflows/publicar.yml (trabajo «cloudflare»); ver README.md
+name = "linguas-academy"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "../../_site"
+binding = "ASSETS"
+html_handling = "none"
+not_found_handling = "none"

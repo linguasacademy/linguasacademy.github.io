@@ -85,3 +85,34 @@ jobs:
       # con el mismo inventario de tableros y prácticas.
       - name: Comprobar el sitio publicado
         run: python3 herramientas/comprobar_publicado.py _site --espera 600
+
+  # Mudanza a Cloudflare (servicio/sitio/README.md): no corre hasta que exista la variable SITIO_NUEVO.
+  cloudflare:
+    if: vars.SITIO_NUEVO != ''
+    needs: [verificar, navegador]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Preparar el sitio con la dirección nueva
+        env:
+          SITIO_NUEVO: ${{ vars.SITIO_NUEVO }}
+        run: |
+          mkdir _site
+          tar --exclude=./.git --exclude=./.github --exclude=./.claude --exclude=./.githooks --exclude=./tests --exclude=./servicio --exclude=./_site -cf - . | tar -xf - -C _site
+          python3 herramientas/cambiar_direccion.py _site "$SITIO_NUEVO"
+          python3 herramientas/versionar.py _site
+          python3 herramientas/versionar.py _site --comprobar
+      - name: Publicar en Cloudflare
+        working-directory: servicio/sitio
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy
+      - name: Comprobar el sitio publicado
+        env:
+          SITIO_NUEVO: ${{ vars.SITIO_NUEVO }}
+        run: python3 herramientas/comprobar_publicado.py _site --base "$SITIO_NUEVO" --espera 600
