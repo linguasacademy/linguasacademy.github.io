@@ -1,8 +1,0 @@
-{
- "v": 1,
- "nombre": "a1-en-el-cafe",
- "alg": "RSA-OAEP-256",
- "huella": "80efa00128d26803",
- "clave": "TOh/S6BnaD95AkpCZjoQ0hY4cqGx3N4YikgFvpOMoncYm+VWxJaKf9DXV6kXZXBo3s3zG943iBEBckDgYmHJIDqvRVMqs1R8D4Wku0y2XX9CJhGfGAsfEhISvj1TeF+UswoIfaFmESb77ELRYZP+6db720gR52C0PMP+ha6O4yXd8mUupscrMz7fRoFlpR4cEXF+XvGTk5/+u+bjyoazRvTzoiKcpps54kaTRBeAwvfyt7Wu+3Ol1hm0aayDL+/IM8OM7S9JDcbQhtdsjiyyrC3MoLz0aZJTzQtVC35POEGMjeiAK0cVVc4os9x4Wmkmlms0RiG4XwRk578wyOUquISfijEU3hsY1aS7rbyyHbGEe+GiPHvzwnRjnwCS58l5tzox7yA8HWb9Wth1aAPJ7PMObDIgidKGODdAkG+uYBsY9BN6jRP1QmzINYDTgwX6amHQ2guz52q15egM/1BvaJG79942kODi3j+lo/e7Q4w1rUBh6j/fL5hEFw0JsuHVBKKaYftUWaa/hGZBDCGskb5xOALA6reE6U3kCLap+llUmbMVx5mTpTZKd211iXjpp6a6f4dDQd8tS7475CTXxRptzXcaKKAoUZLwF/XhOIP11c4GsuuEOov1QhcfRXnljmPGOh4J5wuf5hxXOZUik/Jdesb5xiZkZ2xWW3gw3Rs=",
- "bin_sha256": "17a4d5ea9735cd72b97ed336cbea474b151e7a974d3b245a06fd9969cd1384ca"
-}
