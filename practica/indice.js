@@ -110,6 +110,7 @@ window.PRACTICA_INDICE = [
   "c2-lo-que-quiso-decir",
   "c2-oro-parece",
   "c2-que-maravilla",
+  "pt-a1-me-ve-um-coco",
   "pt-a1-voce-e-amigo-de-quem"
 ];
 window.PRACTICA_META = {
@@ -223,5 +224,6 @@ window.PRACTICA_META = {
   "c2-lo-que-quiso-decir": {"tematica": "opiniones", "nivel": "C2", "items": 32},
   "c2-oro-parece": {"tematica": "opiniones", "nivel": "C2", "items": 33},
   "c2-que-maravilla": {"tematica": "opiniones", "nivel": "C2", "items": 35},
+  "pt-a1-me-ve-um-coco": {"tematica": "comida", "nivel": "A1", "items": 30},
   "pt-a1-voce-e-amigo-de-quem": {"tematica": "presentaciones", "nivel": "A1", "items": 31}
 };
