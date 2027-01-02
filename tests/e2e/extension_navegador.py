@@ -287,8 +287,8 @@ def ofrece(pan, m): return pan.ve("#empezar") + m.ve(PROPIO + ".abre")
 
 def empezar(pan, m):
     """El único botón de empezar que se ve: el de la barra del tablero o, si el tablero no lo trae, el del panel."""
-    espera(lambda: ofrece(pan, m), "se ofrece empezar"); time.sleep(.6)
-    assert ofrece(pan, m) == 1, "el botón de empezar sale dos veces"
+    espera(lambda: ofrece(pan, m) and (time.sleep(.6) or ofrece(pan, m)), "se ofrece empezar"); n = ofrece(pan, m)   # dos veces: el panel puede mostrar aún lo de la página anterior
+    assert n == 1, f"botones de empezar a la vista: {n} (panel {pan.ve('#empezar')}, tablero {m.js('location.href')}, {pan.js('JSON.stringify(pagina)')})"
     m.clic(PROPIO) if m.ve(PROPIO) else pan.clic("#empezar")
 
 
