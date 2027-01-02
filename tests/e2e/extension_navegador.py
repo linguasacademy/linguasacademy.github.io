@@ -330,6 +330,21 @@ def clase(p, puerto, tmp, base):
     time.sleep(1.5); me.clic(".pto"); espera(lambda: m.js("/la persona que trae lo que pides/.test(document.body.innerText)"), "el clic llega al profe", 8)
     pan.foto("12-profe-ve-clic"); pes.foto("12-estudiante-clic"); ok("lo que toca el estudiante en su panel se ve en el del profe")
 
+    # el profe cierra el panel en plena clase y lo vuelve a abrir
+    pan.manda("Page.enable"); pan.js("setTimeout(() => window.close(), 50)")
+    espera(lambda: not any(x["url"].endswith("/panel.html") for x in profe.destinos()), "el panel se cierra")
+    profe.abrir_panel(); pan = profe.panel(); m = profe.marco("sala=" + sala)
+    espera(lambda: m.js("!!document.querySelector('#vivoChip')"), "el profe vuelve a su sala"); time.sleep(1); pan.foto("13-profe-vuelve")
+    assert not pan.ve("#empezar"), "ofrece empezar una clase que ya está abierta"
+    ok("si el profe cierra el panel, al abrirlo vuelve a su clase")
+    # el estudiante sale de su cuenta en otra pestaña: no queda nada suyo ni avisos
+    pg = est.ctx.new_page(); pg.goto(SITIO + "/estudiantes.html?perfil=1"); pg.wait_for_function("window.LA_ACCESO || window.LinguasAuth || window.LA_FB")
+    pes.clic("#inicio"); espera(lambda: est.marco("/estudiantes.html").js("!!document.querySelector('.pf-vistas')"), "su perfil en el panel")
+    pg.evaluate("() => { for (const k of ['__fb_anon', 'la-cuenta', 'la-estudiante', 'la-perfil']) localStorage.removeItem(k); }")
+    espera(lambda: pes.ve("#acceso"), "el panel pide entrar")
+    espera(lambda: sw.js("chrome.storage.session.get('clase')").get("clase") is None, "sin cuenta no hay solicitud"); pg.close()
+    ok("si el estudiante sale de su cuenta, el panel y los avisos se limpian")
+
 
 if __name__ == "__main__":
     main()

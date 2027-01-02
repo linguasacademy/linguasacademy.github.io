@@ -46,6 +46,8 @@ addEventListener('message', ev => {
   if (nueva.sala && (!pagina || pagina.sala !== nueva.sala)) { listoBoton(); chrome.storage.session.set({ entro: nueva.sala }); }
   /* se pudo volver a ofrecer: la sala no se creó y la página ya dijo por qué */
   if (pagina && !pagina.abre && nueva.abre) listoBoton();
+  /* el profe cierra el panel sin querer en plena clase: al abrirlo otra vez vuelve a su sala */
+  if (rol === 'profe') chrome.storage.session.set({ clasePropia: nueva.sala && /^[a-z0-9-]+\.html\?[\w=&.-]+/.test(nueva.ruta) ? nueva.ruta : '' });
   pagina = nueva;
   ver(pagina.entrar ? 'acceso' : '');
 });
@@ -67,11 +69,11 @@ $('#solNo').onclick = () => { rechazada = clase.sala; pintar(); };
 $('#solEntrar').onclick = () => entrarAClase();
 function entrarAClase() { if (clase) ir(LA.enlace(clase)); }
 
-function ponerRol(r) {
+function ponerRol(r, ruta) {
   rol = r === 'profe' || r === 'estudiante' ? r : null;
   if (!rol) return ver('elegir');
   $('#otroRol').textContent = t(rol === 'profe' ? 'soy_estudiante' : 'soy_profe');
-  aInicio();
+  if (rol === 'profe' && ruta) ir(LA.SITIO + '/' + ruta); else aInicio();
 }
 /* «Entrar» en la notificación deja la sala aceptada; se usa una vez */
 function revisarAceptada(a) {
@@ -86,8 +88,8 @@ chrome.storage.onChanged.addListener((c, zona) => {
   if (zona === 'session' && c.aceptada) revisarAceptada(c.aceptada.newValue);
 });
 (async () => {
-  const [l, s] = await Promise.all([chrome.storage.local.get('rol'), chrome.storage.session.get(['clase', 'aceptada'])]);
+  const [l, s] = await Promise.all([chrome.storage.local.get('rol'), chrome.storage.session.get(['clase', 'aceptada', 'clasePropia'])]);
   clase = LA.clase(s.clase);
   if (l.rol === 'estudiante' && clase && s.aceptada === clase.sala) { rol = l.rol; $('#otroRol').textContent = t('soy_profe'); revisarAceptada(s.aceptada); return; }
-  ponerRol(l.rol);
+  ponerRol(l.rol, s.clasePropia);
 })();
