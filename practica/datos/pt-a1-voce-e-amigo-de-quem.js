@@ -35,14 +35,14 @@
         consigna: t("El primer ensayo del coro. ¿«de», «do» o «da»? Pon cada frase en su grupo.", "The choir's first rehearsal. «De», «do» or «da»? Put each sentence in its group.", "O primeiro ensaio do coro. «De», «do» ou «da»? Coloque cada frase no seu grupo."),
         grupos: [m("de"), m("do"), m("da")],
         items: [
-          { p: "A Nara é irmã ___ Igor.", k: 1, e: t("o Téo, o Brasil: de + o = «do».", "o Téo, o Brasil: de + o = «do».", "o Téo, o Brasil: de + o = «do».") },
-          { p: "A Rosa é ___ Curitiba.", k: 0, e: t("La ciudad va sin artículo: «de».", "No article before the city: «de».", "A cidade não tem artigo: «de».") },
-          { p: "O Téo é vizinho ___ Nara.", k: 2, e: t("a Rosa, a Bahia: de + a = «da».", "a Rosa, a Bahia: de + a = «da».", "a Rosa, a Bahia: de + a = «da».") },
-          { p: "Eu sou ___ Argentina.", k: 2, e: t("a Rosa, a Bahia: de + a = «da».", "a Rosa, a Bahia: de + a = «da».", "a Rosa, a Bahia: de + a = «da».") },
-          { p: "Vocês são amigos ___ quem?", k: 0, e: t("Con «quem» y «onde» no hay artículo: «de».", "No article with «quem» and «onde»: «de».", "Com «quem» e «onde» não há artigo: «de».") },
-          { p: "O Igor é ___ Peru.", k: 1, e: t("o Téo, o Brasil: de + o = «do».", "o Téo, o Brasil: de + o = «do».", "o Téo, o Brasil: de + o = «do».") },
-          { p: "Somos ___ Lima.", k: 0, e: t("La ciudad va sin artículo: «de».", "No article before the city: «de».", "A cidade não tem artigo: «de».") },
-          { p: "Ela é colega ___ Rosa.", k: 2, e: t("a Rosa, a Bahia: de + a = «da».", "a Rosa, a Bahia: de + a = «da».", "a Rosa, a Bahia: de + a = «da».") }
+          { p: "A Nara é irmã ___ maestro.", k: 1, e: t("o maestro: de + o = «do».", "o maestro: de + o = «do».", "o maestro: de + o = «do».") },
+          { p: "A Rosa é ___ Curitiba.", k: 0, e: t("Curitiba va sin artículo: «de Curitiba».", "Curitiba takes no article: «de Curitiba».", "Curitiba não tem artigo: «de Curitiba».") },
+          { p: "O Téo é vizinho ___ professora.", k: 2, e: t("a professora: de + a = «da».", "a professora: de + a = «da».", "a professora: de + a = «da».") },
+          { p: "Eu sou ___ Argentina.", k: 2, e: t("a Argentina: de + a = «da».", "a Argentina: de + a = «da».", "a Argentina: de + a = «da».") },
+          { p: "Vocês são amigos ___ quem?", k: 0, e: t("Con «quem» no hay artículo: «de quem».", "No article with «quem»: «de quem».", "Com «quem» não há artigo: «de quem».") },
+          { p: "O Igor é ___ Peru.", k: 1, e: t("o Peru: de + o = «do».", "o Peru: de + o = «do».", "o Peru: de + o = «do».") },
+          { p: "Somos ___ Lima.", k: 0, e: t("Lima va sin artículo: «de Lima».", "Lima takes no article: «de Lima».", "Lima não tem artigo: «de Lima».") },
+          { p: "Ela é colega ___ diretora.", k: 2, e: t("a diretora: de + a = «da».", "a diretora: de + a = «da».", "a diretora: de + a = «da».") }
         ]
       },
       {
@@ -50,8 +50,8 @@
         consigna: t("Todos se conocen hoy: elige, arma y completa.", "Everyone meets today: choose, build and complete.", "Todos se conhecem hoje: escolha, monte e complete."),
         items: [
           { tipo: "elige", p: "Oi! Eu ___ a Nara.", o: [m("é"), m("sou"), m("somos")], k: 1, e: t("El verbo con esa persona: «eu sou».", "The verb for that person: «eu sou».", "O verbo com essa pessoa: «eu sou».") },
-          { tipo: "dialogo", l: [["Téo", "Você é amiga de quem?"], ["Nara", "Sou amiga ___ Rosa."]], o: [m("da"), m("do"), m("de")], k: 0, e: t("a Rosa, a Bahia: de + a = «da».", "a Rosa, a Bahia: de + a = «da».", "a Rosa, a Bahia: de + a = «da».") },
-          { tipo: "ordena", p: t("Nara quiere saber el lugar.", "Where are you from?", "Ela pergunta pelo lugar."), k: ["De onde você é?", "Você é de onde?"], x: ["do", "quem"], e: t("Con «quem» y «onde» no hay artículo: «de».", "No article with «quem» and «onde»: «de».", "Com «quem» e «onde» não há artigo: «de».") },
+          { tipo: "dialogo", l: [["Téo", "Você é amiga de quem?"], ["Nara", "Sou amiga ___ Rosa."]], o: [m("da"), m("do")], k: 0, e: t("a Rosa: de + a = «da». En algunas regiones también dicen «de Rosa».", "a Rosa: de + a = «da». In some regions people also say «de Rosa».", "a Rosa: de + a = «da». Em algumas regiões também se diz «de Rosa».") },
+          { tipo: "ordena", p: t("Nara quiere saber el lugar.", "Where are you from?", "Ela pergunta pelo lugar."), k: ["De onde você é?", "Você é de onde?"], x: ["do", "quem"], e: t("Con «onde» no hay artículo: «de onde».", "No article with «onde»: «de onde».", "Com «onde» não há artigo: «de onde».") },
           { tipo: "elige", p: "O Téo e o Igor ___ colegas.", o: [m("somos"), m("é"), m("são")], k: 2, e: t("El verbo con esa persona: «eles são».", "The verb for that person: «eles são».", "O verbo com essa pessoa: «eles são».") },
           { tipo: "dialogo", l: [["Rosa", "Nara, ___ é o Igor, meu cunhado."], ["Nara", "Prazer, Igor!"]], o: [m("essa"), m("esse")], k: 1, e: t("Igor es hombre: «esse».", "Igor is a man: «esse».", "O Igor é homem: «esse».") },
           { tipo: "completa", p: "— Prazer! — O prazer é ___.", k: ["meu"], e: t("Así se contesta a «prazer».", "That is the reply to «prazer».", "É a resposta para «prazer»."), h: m("m…") },
@@ -63,13 +63,13 @@
         tipo: "transforma",
         consigna: t("Escribe la frase completa.", "Write the full sentence.", "Escreva a frase completa."),
         items: [
-          { p: "a Nara · colega · o Téo", k: ["A Nara é colega do Téo.", "Nara é colega do Téo.", "Nara é colega de Téo."], e: t("o Téo, o Brasil: de + o = «do».", "o Téo, o Brasil: de + o = «do».", "o Téo, o Brasil: de + o = «do»."), h: m("A Nara é…") },
-          { p: "o Igor · cunhado · a Rosa", k: ["O Igor é cunhado da Rosa.", "Igor é cunhado da Rosa.", "Igor é cunhado de Rosa."], e: t("a Rosa, a Bahia: de + a = «da».", "a Rosa, a Bahia: de + a = «da».", "a Rosa, a Bahia: de + a = «da»."), h: m("O Igor é…") },
-          { p: "nós · o Brasil", k: ["Somos do Brasil.", "Nós somos do Brasil."], e: t("o Téo, o Brasil: de + o = «do».", "o Téo, o Brasil: de + o = «do».", "o Téo, o Brasil: de + o = «do»."), h: m("Somos…") },
-          { p: "eu · Medellín", k: ["Sou de Medellín.", "Eu sou de Medellín."], e: t("La ciudad va sin artículo: «de».", "No article before the city: «de».", "A cidade não tem artigo: «de»."), h: m("Sou…") },
-          { p: "eles · a Bahia", k: ["São da Bahia.", "Eles são da Bahia."], e: t("a Rosa, a Bahia: de + a = «da».", "a Rosa, a Bahia: de + a = «da».", "a Rosa, a Bahia: de + a = «da»."), h: m("Eles são…") },
-          { p: "a Rosa · vizinha · o Téo", k: ["A Rosa é vizinha do Téo.", "Rosa é vizinha do Téo.", "Rosa é vizinha de Téo."], e: t("o Téo, o Brasil: de + o = «do».", "o Téo, o Brasil: de + o = «do».", "o Téo, o Brasil: de + o = «do»."), h: m("A Rosa é…") },
-          { p: "você · amigo · quem?", k: ["Você é amigo de quem?", "De quem você é amigo?"], e: t("Con «quem» y «onde» no hay artículo: «de».", "No article with «quem» and «onde»: «de».", "Com «quem» e «onde» não há artigo: «de»."), h: m("Você é…") }
+          { p: "a Nara · colega · o Téo", k: ["A Nara é colega do Téo.", "Nara é colega do Téo.", "A Nara é colega de Téo.", "Nara é colega de Téo."], e: t("o Téo: de + o = «do». En algunas regiones también dicen «de Téo».", "o Téo: de + o = «do». In some regions people also say «de Téo».", "o Téo: de + o = «do». Em algumas regiões também se diz «de Téo»."), h: m("A Nara é…") },
+          { p: "o Igor · cunhado · a Rosa", k: ["O Igor é cunhado da Rosa.", "Igor é cunhado da Rosa.", "O Igor é cunhado de Rosa.", "Igor é cunhado de Rosa."], e: t("a Rosa: de + a = «da». En algunas regiones también dicen «de Rosa».", "a Rosa: de + a = «da». In some regions people also say «de Rosa».", "a Rosa: de + a = «da». Em algumas regiões também se diz «de Rosa»."), h: m("O Igor é…") },
+          { p: "nós · o Brasil", k: ["Somos do Brasil.", "Nós somos do Brasil."], e: t("o Brasil: de + o = «do».", "o Brasil: de + o = «do».", "o Brasil: de + o = «do»."), h: m("Somos…") },
+          { p: "eu · Medellín", k: ["Sou de Medellín.", "Eu sou de Medellín."], e: t("Medellín va sin artículo: «de Medellín».", "Medellín takes no article: «de Medellín».", "Medellín não tem artigo: «de Medellín»."), h: m("Sou…") },
+          { p: "eles · a Bahia", k: ["São da Bahia.", "Eles são da Bahia."], e: t("a Bahia: de + a = «da».", "a Bahia: de + a = «da».", "a Bahia: de + a = «da»."), h: m("Eles são…") },
+          { p: "a Rosa · vizinha · o Téo", k: ["A Rosa é vizinha do Téo.", "Rosa é vizinha do Téo.", "A Rosa é vizinha de Téo.", "Rosa é vizinha de Téo."], e: t("o Téo: de + o = «do». En algunas regiones también dicen «de Téo».", "o Téo: de + o = «do». In some regions people also say «de Téo».", "o Téo: de + o = «do». Em algumas regiões também se diz «de Téo»."), h: m("A Rosa é…") },
+          { p: "você · amigo · quem?", k: ["Você é amigo de quem?", "De quem você é amigo?"], e: t("Con «quem» no hay artículo: «de quem».", "No article with «quem»: «de quem».", "Com «quem» não há artigo: «de quem»."), h: m("Você é…") }
         ]
       }
     ],
