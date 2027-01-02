@@ -128,7 +128,7 @@
   /* ---------------- textos de la interfaz ---------------- */
   var TX = {
     es: {
-      'inicio.titulo': 'Español de situaciones reales, a tu ritmo.',
+      'inicio.titulo': 'Situaciones reales, a tu ritmo.',
       'inicio.lead': 'Ejercicios cortos para fijar cada tablero: con pistas, explicaciones y un texto tuyo al final.',
       'apoyo.pregunta': '¿En qué idioma te explicamos?',
       'apoyo.aria': 'Idioma de las explicaciones',
@@ -216,7 +216,7 @@
       'mas.otra': 'Siguiente práctica'
     },
     en: {
-      'inicio.titulo': 'Real-life Spanish, at your own pace.',
+      'inicio.titulo': 'Real-life situations, at your own pace.',
       'inicio.lead': 'Short exercises to lock in each lesson, with hints, explanations and a text of your own at the end.',
       'apoyo.pregunta': 'Which language should we explain things in?',
       'apoyo.aria': 'Language of the explanations',
@@ -304,7 +304,7 @@
       'mas.otra': 'Next practice'
     },
     pt: {
-      'inicio.titulo': 'Espanhol de situações reais, no seu ritmo.',
+      'inicio.titulo': 'Situações reais, no seu ritmo.',
       'inicio.lead': 'Exercícios curtos para fixar cada aula, com dicas, explicações e um texto seu no final.',
       'apoyo.pregunta': 'Em que idioma explicamos?',
       'apoyo.aria': 'Idioma das explicações',

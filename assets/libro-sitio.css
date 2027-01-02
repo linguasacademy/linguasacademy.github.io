@@ -187,7 +187,6 @@ main > section + section { border-top: 1px solid var(--lb-linea); }
 .nv { border-radius: 999px; }
 .nv__n { font: 700 16px/1.4 var(--font-ui, Arial, Helvetica, sans-serif); }
 .nv:has(input:checked) { border-color: var(--lb-amarillo); background: var(--lb-amarillo); box-shadow: none; }
-.nv__pronto { text-transform: none !important; letter-spacing: 0 !important; font-weight: 400 !important; color: var(--lb-gris) !important; font-size: 14px !important; }
 .nivel__head { border-bottom: 0; padding-bottom: 0; align-items: center; }
 .nivel__head b { display: inline-grid; place-items: center; min-width: 56px; height: 48px; padding: 0 12px; border-radius: 8px; background: var(--lb-amarillo); color: #102A43 !important; font: 700 24px/1 var(--font-ui, Arial, Helvetica, sans-serif); letter-spacing: 0; }
 .nivel__head h2 { font-size: clamp(24px, 2.3vw, 32px) !important; color: #102A43; letter-spacing: -.015em !important; }

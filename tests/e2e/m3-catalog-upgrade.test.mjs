@@ -212,14 +212,15 @@ test('M3: Every catalog card and .nivel section carries matching data-nivel CEFR
   assert.ok(catalog.length > 0);
 
   const sections = [...document.querySelectorAll('[data-lista] section.nivel')];
-  assert.deepEqual(sections.map(s => s.dataset.nivel), ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']);
+  /* un nivel sin tableros no ocupa sección: lo dice una sola línea al final */
+  const conTableros = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].filter(n => catalog.some(t => t.nivel === n));
+  assert.deepEqual(sections.map(s => s.dataset.nivel), conTableros);
 
   for (const section of sections) {
     const nivel = section.dataset.nivel;
     const sectionCards = [...section.querySelectorAll('article.t')];
     const esperadas = catalog.filter(t => t.nivel === nivel).length;
     assert.equal(sectionCards.length, esperadas, `${nivel} shows its ${esperadas} boards`);
-    if (!esperadas) { assert.ok(section.querySelector('.pronto'), `${nivel} must show the «pronto» state`); continue; }
     for (const card of sectionCards) assert.equal(card.dataset.nivel, nivel);
   }
 
@@ -368,7 +369,7 @@ test('M3: CSS tokens in assets/site.css and scoped rules in tableros.html are pr
   assert.ok(siteCss.includes('.flag--sm {'), 'missing .flag--sm in assets/site.css');
   assert.ok(!siteCss.includes('.idiomas'), '.idiomas layout rules must stay scoped to tableros.html');
 
-  assert.ok(tablerosHtml.includes('placeholder="Ej. restaurante, pasado, familia, subjuntivo…"'));
+  assert.ok(tablerosHtml.includes('placeholder="Ej. restaurante"'));
   for (const cls of ['.t__portada', '.t__sello', '.t__acciones', '.t__accion--abrir', '.t__accion--entrar']) {
     assert.ok(tablerosHtml.includes(cls), `missing ${cls} in tableros.html`);
   }

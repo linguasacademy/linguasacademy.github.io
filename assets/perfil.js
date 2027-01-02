@@ -1322,6 +1322,9 @@
   const VALIDAS = VISTAS.concat('repaso', 'escucha');   /* el repaso de errores y «Escúchate» se abren desde Inicio y otras vistas */
   const enFoco = v => v === 'repaso' || v === 'escucha';   /* a mitad de un ejercicio o de una grabación no se repinta */
   let vista = VALIDAS.includes(q.get('v')) ? q.get('v') : 'inicio';
+  /* «Practicar» abre la lengua que aprende: quien aprende portugués no llega a las temáticas de español */
+  let suLengua = '';
+  const urlPracticar = () => 'estudiantes.html?repaso=1' + (suLengua && suLengua !== 'es' ? '&idioma=' + suLengua : '');
   const urlVista = v => 'estudiantes.html?perfil=1' + (v === 'inicio' ? '' : '&v=' + v);
   /* correcciones ya vistas: se guarda la fecha de la última que abrió (se borra al salir, prefijo la-practica:) */
   const VISTO = 'la-practica:com-visto';
@@ -1627,6 +1630,7 @@
   function vistaPerfil(p) {
     const pila = (p.nombre || '').split(' ')[0];
     const P = W.LA_PROGRESO.calcular({ agenda: p.agenda, tareas: p.tareas, catalogo: W.CATALOGO || [], ahora: Date.now() });
+    suLengua = P.idioma || ''; rotularEnlace();
     const ahora = Date.now();
     const proximas = p.agenda.filter(c => !c.hecha && c.inicio >= ahora - EN_CURSO);
     const vistos = P.vistos;
@@ -1676,7 +1680,7 @@
     const NAVV = { inicio: 'nav_inicio', tareas: 'nav_tareas', progreso: 'nav_progreso' };
     const aVer = v => h('a', { href: urlVista(v), 'data-pf-v': v, 'aria-current': v === vista ? 'page' : null, text: t(NAVV[v]) });
     const navVistas = () => h('nav.pf-vistas', { 'aria-label': t('nav_vistas') }, aVer('inicio'), aVer('tareas'),
-      h('a', { href: 'estudiantes.html?repaso=1', text: t('practicar_nav') }), aVer('progreso'));
+      h('a', { href: urlPracticar(), text: t('practicar_nav') }), aVer('progreso'));
     const cab = titulo1 => [navVistas(), aviso ? h('p.perfil__aviso', { role: 'status', 'data-perfil-aviso': '', text: aviso }) : null, h('h1.pr-h1', typeof titulo1 === 'string' ? { text: titulo1 } : null, typeof titulo1 === 'string' ? null : titulo1)];
 
     if (vista === 'repaso') return vistaRepaso(p, cab);
@@ -1736,10 +1740,10 @@
         h('div.pf-paso__tx', null,
           h('h2.pf-paso__t', { id: 'pf-paso-t', text: t('ini_empezar') }),
           h('p', { text: t('ini_empezarTexto') }),
-          h('div.perfil__acc', null, h('a.pb.pb--pri', { href: 'estudiantes.html?repaso=1', 'data-pf-explorar': '', text: t('ini_empezarBtn') }))));
+          h('div.perfil__acc', null, h('a.pb.pb--pri', { href: urlPracticar(), 'data-pf-explorar': '', text: t('ini_empezarBtn') }))));
       else if (!hoyRep && !curso) principal = bloque('practica', t('ini_recom'),
         h('p.pr-muted', { text: t('ini_recomLibre') }),
-        h('div.perfil__acc', null, h('a.pb.pb--pri', { href: 'estudiantes.html?repaso=1', 'data-pf-explorar': '', text: t('ini_empezarBtn') })));
+        h('div.perfil__acc', null, h('a.pb.pb--pri', { href: urlPracticar(), 'data-pf-explorar': '', text: t('ini_empezarBtn') })));
       const enPaso = T1 ? T1.tablero : ultP || (curso && conPractica(curso.tablero) ? curso.tablero : null);
       const fila = (attrs, rotulo, n, extra, enlace) => h('div.pf-paso__fila', attrs, h('p', null, h('span.pr-muted', { text: rotulo + ' ' }), h('b', { lang: lenguaDe(n), text: titulo(n) })), extra, enlace);
       const enlace = (href, texto) => h('a.pf-enlace', { href, text: texto });
@@ -2015,7 +2019,7 @@
     const a = D.querySelector('[data-perfil-link]'), b = D.querySelector('[data-practicar-link]'), cu = D.querySelector('.pr-nav .cta-ini');
     const NAV = { inicio: 'nav_inicio', tareas: 'nav_tareas', progreso: 'nav_progreso' };
     D.querySelectorAll('.pr-nav [data-pf-v]').forEach(el => { if (el !== cu) el.textContent = t(NAV[el.dataset.pfV] || 'nav_inicio'); el.removeAttribute('aria-current'); });
-    if (b) { b.textContent = t('practicar_nav'); b.removeAttribute('aria-current'); }
+    if (b) { b.href = urlPracticar(); b.textContent = t('practicar_nav'); b.removeAttribute('aria-current'); }
     /* sin sesión, «Mis tareas» y «Mi progreso» no llevan a nada: el menú sale al entrar */
     const fila = D.querySelector('.pr-nav .est-fila'); if (fila) fila.hidden = !!(PEDIR && activo && !pista());
     const sk = D.querySelector('.skip-link'); if (sk) sk.textContent = t('saltar');
@@ -2040,7 +2044,7 @@
     /* en el celular, «Practicar» lleva la misma fila de secciones que el perfil (perfil.css la esconde en computador) */
     pestanas() {
       if (!pista()) return null;
-      const a = (v, texto) => h('a', { href: v ? urlVista(v) : 'estudiantes.html?repaso=1', 'data-pf-v': v, 'aria-current': v ? null : 'page', text: t(texto) });
+      const a = (v, texto) => h('a', { href: v ? urlVista(v) : urlPracticar(), 'data-pf-v': v, 'aria-current': v ? null : 'page', text: t(texto) });
       return h('nav.pf-vistas', { 'aria-label': t('nav_vistas') }, a('inicio', 'nav_inicio'), a('tareas', 'nav_tareas'), a(null, 'practicar_nav'), a('progreso', 'nav_progreso'));
     },
     nombre: nombreCuenta,

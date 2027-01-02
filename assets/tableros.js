@@ -257,14 +257,6 @@
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const sinFoto = portada => portada.classList.add('t__portada--sin');
 
-  /* estado amable de un nivel que todavía no tiene tableros */
-  function pronto(n) {
-    const box = el('div', 'pronto');
-    box.appendChild(el('p', 'mano', tr('cat.pronto', 'pronto')));
-    box.appendChild(el('p', null, fmt(tr('cat.pronto.texto', 'Estamos preparando los tableros de {nivel}.'), { nivel: n })));
-    return box;
-  }
-
   function preparar(t) {
     const fuentes = (Array.isArray(t.fuentes) ? t.fuentes : []).filter(f => f && f.texto);
     if (!t.objetivo && !t.paraProfe && !fuentes.length) return null;
@@ -418,8 +410,13 @@
     contarMas(f);
     document.querySelectorAll('[data-pronto]').forEach(p => {
       p.hidden = delIdioma.some(t => t.nivel === p.dataset.pronto);
+      const boton = p.closest('.nv'); if (boton) boton.toggleAttribute('data-vacio', !p.hidden); /* borde punteado, como el idioma que aún no tiene tableros */
       p.textContent = tr('cat.pronto', 'pronto');
     });
+    /* el ejemplo del buscador es de la lengua elegida: uno de español no encontraría nada en portugués */
+    const campo = form.elements.texto, ejemplo = idioma === 'pt' ? 'cat.f.buscarEj.pt' : 'cat.f.buscarEj';
+    campo.dataset.i18nPlaceholder = ejemplo;
+    campo.placeholder = tr(ejemplo, idioma === 'pt' ? 'Ej. churrasco' : 'Ej. restaurante');
     const lista = $('[data-lista]');
     lista.textContent = '';
     nTarjeta = 0;
@@ -519,22 +516,15 @@
     }
     for (const n of Object.keys(NIVELES)) {
       const deN = hay.filter(t => t.nivel === n);
-      const vacioNivel = !delIdioma.some(t => t.nivel === n);
-      /* los niveles todavía sin tableros se ven siempre, salvo que se busque o se elija otro nivel */
-      const verPronto = vacioNivel && (f.nivel === n || (!f.nivel && !soloOtros));
-      if (!deN.length && !verPronto) continue;
+      if (!deN.length) continue; /* un nivel sin tableros lo dice una sola vez: la línea de resumen o la del final */
       const s = document.createElement('section'); s.className = 'nivel'; s.dataset.nivel = n; s.setAttribute('aria-labelledby', 'n-' + n);
       s.innerHTML = '<header class="nivel__head"><b aria-hidden="true">' + n + '</b><div><h2 id="n-' + n + '"></h2><p></p></div><span class="label"></span></header><div class="lista"></div>';
       s.querySelector('h2').innerHTML = '<span class="visually-hidden">' + n + ', </span>';
       s.querySelector('h2').append(nivelNombre(n));
       s.querySelector('p').textContent = nivelDesc(n);
-      if (vacioNivel) {
-        s.querySelector('.label').textContent = tr('cat.pronto', 'pronto');
-        s.querySelector('.lista').replaceWith(pronto(n));
-      } else {
-        const l = s.querySelector('.lista'); deN.forEach(t => l.appendChild(tarjeta(t)));
-      }
+      const l = s.querySelector('.lista'); deN.forEach(t => l.appendChild(tarjeta(t)));
       lista.appendChild(s);
     }
+    if (!f.nivel && !soloOtros && NIV.some(n => !delIdioma.some(t => t.nivel === n))) lista.appendChild(el('p', 'lead', tr('cat.pronto.demas', 'Los demás niveles llegan pronto.')));
   }
 })();
