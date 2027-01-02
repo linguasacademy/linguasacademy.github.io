@@ -93,7 +93,8 @@ def main():
             # --- español y portugués no se mezclan: «Estoy aprendiendo» elige la lengua de las temáticas
             page.locator("[data-aprendo='pt']").click()
             expect(page.locator("[data-aprendo='pt'][aria-pressed='true']")).to_be_visible()
-            expect(page.locator(".pr-tema")).to_have_count(1)
+            temas_pt = set(pn.re.findall(r'tematica: "([^"]+)"', "".join(p.read_text(encoding="utf-8") for p in (pn.ROOT / "practica/datos").glob("pt-a1-*.js"))))
+            expect(page.locator(".pr-tema")).to_have_count(len(temas_pt))
             page.locator("[data-aprendo='es']").click()
             expect(page.locator(".pr-seg button[data-nivel='C2']")).to_be_visible()
 

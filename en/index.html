@@ -58,7 +58,7 @@
     <a class="brand" href="/en/" aria-label="Lingua's Academy, home" data-i18n-aria="nav.inicio_aria"><img src="/assets/logo/logo-animado.svg" alt="" width="40" height="40"><span>Lingua's Academy</span></a>
     <nav aria-label="Main" data-i18n-aria="nav.principal_aria">
       <ul class="nav__links">
-        <li><a href="#dentro" data-i18n="p.nav.como">How it works</a></li>
+        <li><a href="#como" data-i18n="p.nav.como">How it works</a></li>
         <li><a href="/tableros.html" data-i18n="p.nav.explorar">Explore boards</a></li>
         <li><a href="#preguntas" data-i18n="p.nav.preguntas">Questions</a></li>
         <li><a href="/practicar.html" data-i18n="p.nav.estudiantes">For students</a></li>
@@ -72,7 +72,7 @@
   </div>
 </header>
 <nav class="sheet" id="menu" aria-label="Menu" data-i18n-aria="nav.menu" hidden>
-  <a href="#dentro" data-i18n="p.nav.como">How it works</a>
+  <a href="#como" data-i18n="p.nav.como">How it works</a>
   <a href="/tableros.html" data-i18n="p.nav.explorar">Explore boards</a>
   <a href="#preguntas" data-i18n="p.nav.preguntas">Questions</a>
   <a href="/practicar.html" data-i18n="p.nav.estudiantes">For students</a>
@@ -80,213 +80,111 @@
 </nav>
 
 <main id="top">
-  <section class="hero" aria-labelledby="h1">
-    <div class="hero__in">
+  <section class="hero hero--claro" aria-labelledby="h1">
+    <div class="wrap">
       <div class="hero__text">
         <h1 id="h1" data-i18n="e.p.hero.titulo">A platform made for language teachers</h1>
-        <p class="hero__lead" data-i18n="e.p.hero.lead">You open the board, send your student the link, and you both work on the same page.</p>
-        <a class="btn btn--sol" href="/entrar.html#crear" data-cuenta-cierre data-i18n="e.p.cta">Try it free for 15 days</a>
-        <p class="hero__nota" data-i18n="e.p.nota">No card needed. They start when we approve your account.</p>
-        <p class="hero__nota"><a href="/a1-en-el-cafe.html?probar=1" data-probar data-i18n="e.p.muestra">See a class without signing up</a></p>
+        <p class="hero__lead" data-i18n="e.p.hero.lead">Ready-made Spanish classes, from A1 to C2, to teach live with your student.</p>
+        <div class="hero__bot">
+          <a class="btn btn--azul" href="/a1-en-el-cafe.html?probar=1" data-probar data-i18n="p.cta.probar">Try a class for free</a>
+          <a class="btn btn--borde" href="/entrar.html#crear" data-cuenta-cierre data-i18n="e.p.crear">Create my account</a>
+        </div>
       </div>
-      <figure class="hero__foto"><img src="/assets/img/hero-profe-1100.jpg" width="1100" height="733" alt="Two people talk at a work table with a laptop and a notebook" data-i18n-alt="e.prof.alt" fetchpriority="high"></figure>
+      <figure class="hero__foto"><img src="/assets/img/hero-profe-casa-1100.jpg" width="1100" height="900" alt="A man works at a desk with his laptop and a notebook" data-i18n-alt="e.p.hero.alt" fetchpriority="high"></figure>
     </div>
   </section>
 
-  <section class="zona-ruta" id="niveles" aria-labelledby="h-niveles">
+  <section class="sec" id="como" aria-labelledby="h-como">
     <div class="wrap">
-      <h2 class="oculto" id="h-niveles" data-i18n="e.tabn.h">Boards by level</h2>
-      <div class="ruta">
-        <div class="ruta__tabs" role="tablist" aria-label="Levels" data-i18n-aria="e.niv.aria">
-          <button class="ruta__tab" type="button" role="tab" id="tb-A1" aria-controls="tbp-A1" aria-selected="false" tabindex="-1">A1</button>
-          <button class="ruta__tab" type="button" role="tab" id="tb-A2" aria-controls="tbp-A2" aria-selected="false" tabindex="-1">A2</button>
-          <button class="ruta__tab" type="button" role="tab" id="tb-B1" aria-controls="tbp-B1" aria-selected="true">B1</button>
-          <button class="ruta__tab" type="button" role="tab" id="tb-B2" aria-controls="tbp-B2" aria-selected="false" tabindex="-1">B2</button>
-          <button class="ruta__tab" type="button" role="tab" id="tb-C1" aria-controls="tbp-C1" aria-selected="false" tabindex="-1">C1</button>
-          <button class="ruta__tab" type="button" role="tab" id="tb-C2" aria-controls="tbp-C2" aria-selected="false" tabindex="-1">C2</button>
-        </div>
-        <div class="ruta__pan" role="tabpanel" id="tbp-A1" aria-labelledby="tb-A1" hidden>
-          <figure class="ruta__foto"><img src="https://images.unsplash.com/photo-1588777930357-fb171e43f7ae?auto=format&amp;fit=crop&amp;w=700&amp;h=800&amp;q=70" width="700" height="800" alt="Many people riding bicycles along a city street" data-i18n-alt="e.r.A1.alt" loading="lazy" decoding="async"><figcaption data-i18n="e.r.A1.d">Introduce yourself, shop and get around town</figcaption></figure>
-          <div class="ruta__txt">
-            <h3 data-cuantos="A1" data-clave="e.tabn.n">A1</h3>
-            <ul>
-              <li><a class="fila" href="/a1-en-el-cafe.html?probar=1" data-probar><span><b lang="es">En el café</b><span data-i18n="e.r.A1.1">Ordering and asking how much it costs</span></span><em data-i18n="e.tabn.abrir">Open for free</em></a></li>
-              <li><div class="fila"><span><b lang="es">¿Dónde queda?</b><span data-i18n="e.r.A1.2">Asking for and giving directions</span></span></div></li>
-              <li><div class="fila"><span><b lang="es">¿A qué hora abre?</b><span data-i18n="e.r.A1.3">Asking about opening hours and prices</span></span></div></li>
-              <li><div class="fila"><span><b lang="es">¿Nos vemos el sábado?</b><span data-i18n="e.r.A1.4">Making plans with someone</span></span></div></li>
-            </ul>
-            <a class="ruta__todas" href="/tableros.html?nivel=A1&amp;idioma=es" data-cuantos="A1" data-clave="e.tabn.todos">A1</a>
-          </div>
-        </div>
-        <div class="ruta__pan" role="tabpanel" id="tbp-A2" aria-labelledby="tb-A2" hidden>
-          <figure class="ruta__foto"><img src="https://images.unsplash.com/photo-1758691462863-9e1b8a863140?crop=right&amp;auto=format&amp;fit=crop&amp;w=700&amp;h=800&amp;q=70" width="700" height="800" alt="A doctor listens to a patient in her office" data-i18n-alt="e.r.A2.alt" loading="lazy" decoding="async"><figcaption data-i18n="e.r.A2.d">Say what happened and handle daily life</figcaption></figure>
-          <div class="ruta__txt">
-            <h3 data-cuantos="A2" data-clave="e.tabn.n">A2</h3>
-            <ul>
-              <li><div class="fila"><span><b lang="es">En el médico</b><span data-i18n="e.r.A2.1">Saying what hurts</span></span></div></li>
-              <li><div class="fila"><span><b lang="es">Se fue la luz</b><span data-i18n="e.r.A2.2">Imperfect and preterite</span></span></div></li>
-              <li><div class="fila"><span><b lang="es">¿Este bus me sirve?</b><span data-i18n="e.r.A2.3">Getting around by bus</span></span></div></li>
-              <li><div class="fila"><span><b lang="es">¿Cuál me llevo?</b><span data-i18n="e.r.A2.4">Comparing before you buy</span></span></div></li>
-            </ul>
-            <a class="ruta__todas" href="/tableros.html?nivel=A2&amp;idioma=es" data-cuantos="A2" data-clave="e.tabn.todos">A2</a>
-          </div>
-        </div>
-        <div class="ruta__pan" role="tabpanel" id="tbp-B1" aria-labelledby="tb-B1">
-          <figure class="ruta__foto"><img src="https://images.unsplash.com/photo-1758520144437-f068ecaf0d83?auto=format&amp;fit=crop&amp;w=700&amp;h=800&amp;q=70" width="700" height="800" alt="An interviewer listens to a candidate and takes notes" data-i18n-alt="e.r.B1.alt" loading="lazy" decoding="async"><figcaption data-i18n="e.r.B1.d">Tell stories, give opinions and advice</figcaption></figure>
-          <div class="ruta__txt">
-            <h3 data-cuantos="B1" data-clave="e.tabn.n">B1</h3>
-            <ul>
-              <li><div class="fila"><span><b lang="es">¿Para dónde va?</b><span data-i18n="e.r.B1.1">Por and para</span></span></div></li>
-              <li><div class="fila"><span><b lang="es">La entrevista de trabajo</b><span data-i18n="e.r.B1.2">Talking about your experience</span></span></div></li>
-              <li><div class="fila"><span><b lang="es">Ojalá que se adapte</b><span data-i18n="e.r.B1.3">Subjunctive for advice and wishes</span></span></div></li>
-              <li><div class="fila"><span><b lang="es">Dos versiones</b><span data-i18n="e.r.B1.4">All the past tenses together</span></span></div></li>
-            </ul>
-            <a class="ruta__todas" href="/tableros.html?nivel=B1&amp;idioma=es" data-cuantos="B1" data-clave="e.tabn.todos">B1</a>
-          </div>
-        </div>
-        <div class="ruta__pan" role="tabpanel" id="tbp-B2" aria-labelledby="tb-B2" hidden>
-          <figure class="ruta__foto"><img src="https://images.unsplash.com/photo-1610070835787-e209e94b56e2?auto=format&amp;fit=crop&amp;w=700&amp;h=800&amp;q=70" width="700" height="800" alt="Three young women sitting on the sidewalk look at their phones" data-i18n-alt="e.r.B2.alt" loading="lazy" decoding="async"><figcaption data-i18n="e.r.B2.d">Argue your case and disagree politely</figcaption></figure>
-          <div class="ruta__txt">
-            <h3 data-cuantos="B2" data-clave="e.tabn.n">B2</h3>
-            <ul>
-              <li><div class="fila"><span><b lang="es">Redes sociales a debate</b><span data-i18n="e.r.B2.1">Giving opinions, conceding and arguing back</span></span></div></li>
-              <li><div class="fila"><span><b lang="es">Se estima que…</b><span data-i18n="e.r.B2.2">Summing up a news story</span></span></div></li>
-              <li><div class="fila"><span><b lang="es">Se me olvidó avisar</b><span data-i18n="e.r.B2.3">Writing a report</span></span></div></li>
-              <li><div class="fila"><span><b lang="es">Fue de chiripa</b><span data-i18n="e.r.B2.4">Si hubiera… habría…</span></span></div></li>
-            </ul>
-            <a class="ruta__todas" href="/tableros.html?nivel=B2&amp;idioma=es" data-cuantos="B2" data-clave="e.tabn.todos">B2</a>
-          </div>
-        </div>
-        <div class="ruta__pan" role="tabpanel" id="tbp-C1" aria-labelledby="tb-C1" hidden>
-          <figure class="ruta__foto"><img src="https://images.unsplash.com/photo-1609126119033-fcb56c693407?auto=format&amp;fit=crop&amp;w=700&amp;h=800&amp;q=70" width="700" height="800" alt="Three neighbors talk in the street in front of a brick house" data-i18n-alt="e.r.C1.alt" loading="lazy" decoding="async"><figcaption data-i18n="e.r.C1.d">Mediate and watch your tone</figcaption></figure>
-          <div class="ruta__txt">
-            <h3 data-cuantos="C1" data-clave="e.tabn.n">C1</h3>
-            <ul>
-              <li><div class="fila"><span><b lang="es">Mediar entre vecinos</b><span data-i18n="e.r.C1.1">Mediating without taking sides</span></span></div></li>
-              <li><div class="fila"><span><b lang="es">Presentar un proyecto</b><span data-i18n="e.r.C1.2">Presenting and answering questions</span></span></div></li>
-              <li><div class="fila"><span><b lang="es">Queridas familias</b><span data-i18n="e.r.C1.3">One notice for different audiences</span></span></div></li>
-              <li><div class="fila"><span><b lang="es">Una lengua, muchas voces</b><span data-i18n="e.r.C1.4">Recognizing other varieties</span></span></div></li>
-            </ul>
-            <a class="ruta__todas" href="/tableros.html?nivel=C1&amp;idioma=es" data-cuantos="C1" data-clave="e.tabn.todos">C1</a>
-          </div>
-        </div>
-        <div class="ruta__pan" role="tabpanel" id="tbp-C2" aria-labelledby="tb-C2" hidden>
-          <figure class="ruta__foto"><img src="https://images.unsplash.com/photo-1765020553552-6286dde23660?auto=format&amp;fit=crop&amp;w=700&amp;h=800&amp;q=70" width="700" height="800" alt="A woman speaks with her hands together, facing two seated people" data-i18n-alt="e.r.C2.alt" loading="lazy" decoding="async"><figcaption data-i18n="e.r.C2.d">Precision in any context</figcaption></figure>
-          <div class="ruta__txt">
-            <h3 data-cuantos="C2" data-clave="e.tabn.n">C2</h3>
-            <ul>
-              <li><div class="fila"><span><b lang="es">Lo que quiso decir</b><span data-i18n="e.r.C2.1">Passing on a difficult message</span></span></div></li>
-              <li><div class="fila"><span><b lang="es">Argumentar con matices</b><span data-i18n="e.r.C2.2">Arguing back tactfully</span></span></div></li>
-              <li><div class="fila"><span><b lang="es">Frases hechas y refranes</b><span data-i18n="e.r.C2.3">Knowing when to use them</span></span></div></li>
-              <li><div class="fila"><span><b lang="es">Oro parece</b><span data-i18n="e.r.C2.4">Four rooms and four keys</span></span></div></li>
-            </ul>
-            <a class="ruta__todas" href="/tableros.html?nivel=C2&amp;idioma=es" data-cuantos="C2" data-clave="e.tabn.todos">C2</a>
-          </div>
-        </div>
-      </div>
+      <h2 class="t2" id="h-como" data-i18n="e.p.como.t">How it works</h2>
+      <ol class="pasos">
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg>
+          <h3 data-i18n="e.p.como.1.t">Choose a board</h3>
+          <p data-i18n="e.p.como.1.d">Search by level or by topic.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+          <h3 data-i18n="e.p.como.2.t">Send the link</h3>
+          <p data-i18n="e.p.como.2.d">Your student opens it and sees what you see.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6.5 17.5 3 4 16.5 3 21l4.5-1zM15 5.5l3.5 3.5"/></svg>
+          <h3 data-i18n="e.p.como.3.t">Assign the practice</h3>
+          <p data-i18n="e.p.como.3.d">They do it after class, on a phone if they like.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM15 5h4v16H5V5h4M9 14l2 2 4-4"/></svg>
+          <h3 data-i18n="e.p.como.4.t">Give feedback</h3>
+          <p data-i18n="e.p.como.4.d">You see their answers and mark how it went.</p>
+        </li>
+      </ol>
     </div>
   </section>
 
-  <section class="sec" id="dentro" aria-labelledby="h-dentro">
+  <section class="sec sec--gris" id="niveles" aria-labelledby="h-niveles">
     <div class="wrap">
-      <h2 class="t2" id="h-dentro" data-i18n="e.p.partes.titulo">See what a class looks like inside</h2>
-      <p class="lead" data-i18n="e.p.partes.lead">This is «En el café». Teach all of it, or just some parts.</p>
-      <div class="partes">
-          <div class="partes__tabs" role="tablist" aria-label="Board pages" data-i18n-aria="p.dentro.aria">
-            <button class="partes__tab" type="button" role="tab" id="dt-1" aria-controls="dp-1" aria-selected="true"><b data-i18n="e.p.1.t">Photo</b></button>
-            <button class="partes__tab" type="button" role="tab" id="dt-2" aria-controls="dp-2" aria-selected="false" tabindex="-1"><b data-i18n="e.p.2.t">Grammar</b></button>
-            <button class="partes__tab" type="button" role="tab" id="dt-3" aria-controls="dp-3" aria-selected="false" tabindex="-1"><b data-i18n="e.p.3.t">Reading</b></button>
-            <button class="partes__tab" type="button" role="tab" id="dt-4" aria-controls="dp-4" aria-selected="false" tabindex="-1"><b data-i18n="e.p.4.t">Speaking</b></button>
-            <button class="partes__tab" type="button" role="tab" id="dt-5" aria-controls="dp-5" aria-selected="false" tabindex="-1"><b data-i18n="e.p.5.t">Game</b></button>
-            <button class="partes__tab" type="button" role="tab" id="dt-6" aria-controls="dp-6" aria-selected="false" tabindex="-1"><b data-i18n="e.p.6.t">Mission</b></button>
-          </div>
-          <div>
-            <div class="parte" role="tabpanel" id="dp-1" aria-labelledby="dt-1"><div class="foto" data-uno><img src="https://images.unsplash.com/photo-1753351055117-f24d8baa682e?auto=format&amp;fit=crop&amp;w=1000&amp;h=720&amp;q=70" width="1000" height="720" alt="A waiter takes two customers' order in a café" data-i18n-alt="e.foto.alt" loading="lazy" decoding="async"><button class="pt" type="button" lang="es" style="left:79%;top:58%" aria-pressed="true" aria-label="el mesero"><i aria-hidden="true">1</i><span>el mesero</span></button><button class="pt" type="button" lang="es" style="left:53%;top:62%" aria-pressed="false" aria-label="la clienta"><i aria-hidden="true">2</i><span>la clienta</span></button></div></div>
-            <div class="parte" role="tabpanel" id="dp-2" aria-labelledby="dt-2" hidden><div class="parte__c"><h3 data-i18n="e.p.2.h">Asking for something nicely</h3><p lang="es"><b>Quiero</b> un jugo, por favor.</p><p lang="es"><b>¿Me regala</b> un tinto?</p><p lang="es">¿Cuánto <b>es</b>?</p></div></div>
-            <div class="parte" role="tabpanel" id="dp-3" aria-labelledby="dt-3" hidden><div class="parte__c"><h3 data-i18n="e.p.3.h">You read together and talk</h3><p data-i18n="e.p.3.1">First, the general idea.</p><p data-i18n="e.p.3.2">Then, the details.</p><p data-i18n="e.p.3.3">And at the end, what your student thinks.</p></div></div>
-            <div class="parte" role="tabpanel" id="dp-4" aria-labelledby="dt-4" hidden><div class="parte__c"><h3 data-i18n="e.p.4.h">They ran out of coffee. Now what?</h3><p lang="es"><b>Mesero:</b> ¿Qué desea?</p><p lang="es"><b>Clienta:</b> Un tinto, por favor.</p><p lang="es"><b>Mesero:</b> Se acabó el tinto.</p></div></div>
-            <div class="parte" role="tabpanel" id="dp-5" aria-labelledby="dt-5" hidden><div class="parte__c"><h3 data-i18n="e.p.5.h">To win, you have to understand</h3><p data-i18n="e.p.5.1">Every turn, a question in Spanish.</p><p data-i18n="e.p.5.3">You each keep your own score.</p></div></div>
-            <div class="parte" role="tabpanel" id="dp-6" aria-labelledby="dt-6" hidden><div class="parte__c"><h3 data-i18n="e.p.6.h">Something to do after class</h3><p data-i18n="e.p.6.1">Your student writes or records something of their own.</p><p data-i18n="e.p.6.2">Before finishing, they check it with a list.</p></div></div>
-          </div>
+      <div class="cab">
+        <h2 class="t2" id="h-niveles" data-i18n="e.p.niv.t">What level is your student?</h2>
+        <a href="/tableros.html" data-i18n="e.p.niv.todos">See all the boards</a>
       </div>
-    </div>
-  </section>
-
-  <section class="sec sec--gris" id="correccion" aria-labelledby="h-correccion">
-    <div class="wrap dos">
-      <div>
-        <h2 class="t2" id="h-correccion" data-i18n="e.p.rub.titulo">Marking can be easier too</h2>
-        <p class="lead" data-i18n="e.p.rub.lead">Homework arrives with the right answers, the mistakes and your student's text. You just mark it.</p>
-      </div>
-      <div class="rubrica">
-        <ul>
-          <li><span data-i18n="esp.rub.enc">Completed the mission</span><div data-uno><button type="button" aria-pressed="false" data-i18n="esp.rub.n1">Not yet</button><button type="button" aria-pressed="false" data-i18n="esp.rub.n2">Almost</button><button type="button" aria-pressed="true" data-i18n="esp.rub.n3">Achieved</button></div></li>
-          <li><span data-i18n="esp.rub.her">Used the tool of the class</span><div data-uno><button type="button" aria-pressed="false" data-i18n="esp.rub.n1">Not yet</button><button type="button" aria-pressed="true" data-i18n="esp.rub.n2">Almost</button><button type="button" aria-pressed="false" data-i18n="esp.rub.n3">Achieved</button></div></li>
-          <li><span data-i18n="esp.rub.ent">Is understandable</span><div data-uno><button type="button" aria-pressed="false" data-i18n="esp.rub.n1">Not yet</button><button type="button" aria-pressed="false" data-i18n="esp.rub.n2">Almost</button><button type="button" aria-pressed="true" data-i18n="esp.rub.n3">Achieved</button></div></li>
-          <li><span data-i18n="esp.rub.imp">Solved the unexpected part</span><div data-uno><button type="button" aria-pressed="false" data-i18n="esp.rub.n1">Not yet</button><button type="button" aria-pressed="true" data-i18n="esp.rub.n2">Almost</button><button type="button" aria-pressed="false" data-i18n="esp.rub.n3">Achieved</button></div></li>
-        </ul>
-        <p><b data-i18n="esp.rub.paso">Next step</b><br><span data-i18n="esp.rub.paso.b">Prepare another answer to the unexpected part and say it in the next class.</span></p>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="idiomas" aria-labelledby="h-idiomas">
-    <div class="wrap dos">
-      <div>
-        <h2 class="t2" id="h-idiomas" data-i18n="e.p.idi.titulo">We started with Spanish</h2>
-      </div>
-      <ul class="idi">
-        <li><img src="/assets/img/banderas/co.svg" width="40" height="30" alt=""><b data-i18n="e.p.idi.es">Spanish</b><span data-idioma-n="es">De A1 a C2</span><a href="/tableros.html?idioma=es" data-i18n="e.p.idi.ver">See boards</a></li>
-        <li><img src="/assets/img/banderas/br.svg" width="40" height="30" alt=""><b data-i18n="e.p.idi.pt">Portuguese</b><span data-idioma-n="pt">Ya está el primer tablero</span><a href="/tableros.html?idioma=pt" data-i18n="e.p.idi.ver">See boards</a></li>
-        <li><img src="/assets/img/banderas/us.svg" width="40" height="30" alt=""><b data-i18n="e.p.idi.en">English</b><span data-i18n="e.p.idi.en.d">No boards yet</span></li>
+      <ul class="niveles">
+        <li><a href="/tableros.html?nivel=A1&amp;idioma=es">
+          <img src="https://images.unsplash.com/photo-1588777930357-fb171e43f7ae?auto=format&amp;fit=crop&amp;w=640&amp;h=340&amp;q=70" width="640" height="340" alt="Many people riding bicycles along a city street" data-i18n-alt="e.r.A1.alt" loading="lazy" decoding="async">
+          <span class="nivel__t"><b>A1</b><span data-i18n="e.r.A1.d">Introduce yourself, shop and get around town</span><em data-cuantos="A1" data-clave="e.p.niv.n" data-i18n="e.p.idi.ver">See boards</em></span>
+        </a></li>
+        <li><a href="/tableros.html?nivel=A2&amp;idioma=es">
+          <img src="https://images.unsplash.com/photo-1758691462863-9e1b8a863140?crop=right&amp;auto=format&amp;fit=crop&amp;w=640&amp;h=340&amp;q=70" width="640" height="340" alt="A doctor listens to a patient in her office" data-i18n-alt="e.r.A2.alt" loading="lazy" decoding="async">
+          <span class="nivel__t"><b>A2</b><span data-i18n="e.r.A2.d">Say what happened and handle daily life</span><em data-cuantos="A2" data-clave="e.p.niv.n" data-i18n="e.p.idi.ver">See boards</em></span>
+        </a></li>
+        <li><a href="/tableros.html?nivel=B1&amp;idioma=es">
+          <img src="https://images.unsplash.com/photo-1758520144437-f068ecaf0d83?auto=format&amp;fit=crop&amp;w=640&amp;h=340&amp;q=70" width="640" height="340" alt="An interviewer listens to a candidate and takes notes" data-i18n-alt="e.r.B1.alt" loading="lazy" decoding="async">
+          <span class="nivel__t"><b>B1</b><span data-i18n="e.r.B1.d">Tell stories, give opinions and advice</span><em data-cuantos="B1" data-clave="e.p.niv.n" data-i18n="e.p.idi.ver">See boards</em></span>
+        </a></li>
+        <li><a href="/tableros.html?nivel=B2&amp;idioma=es">
+          <img src="https://images.unsplash.com/photo-1610070835787-e209e94b56e2?auto=format&amp;fit=crop&amp;w=640&amp;h=340&amp;q=70" width="640" height="340" alt="Three young women sitting on the sidewalk look at their phones" data-i18n-alt="e.r.B2.alt" loading="lazy" decoding="async">
+          <span class="nivel__t"><b>B2</b><span data-i18n="e.r.B2.d">Argue your case and disagree politely</span><em data-cuantos="B2" data-clave="e.p.niv.n" data-i18n="e.p.idi.ver">See boards</em></span>
+        </a></li>
+        <li><a href="/tableros.html?nivel=C1&amp;idioma=es">
+          <img src="https://images.unsplash.com/photo-1609126119033-fcb56c693407?auto=format&amp;fit=crop&amp;w=640&amp;h=340&amp;q=70" width="640" height="340" alt="Three neighbors talk in the street in front of a brick house" data-i18n-alt="e.r.C1.alt" loading="lazy" decoding="async">
+          <span class="nivel__t"><b>C1</b><span data-i18n="e.r.C1.d">Mediate and watch your tone</span><em data-cuantos="C1" data-clave="e.p.niv.n" data-i18n="e.p.idi.ver">See boards</em></span>
+        </a></li>
+        <li><a href="/tableros.html?nivel=C2&amp;idioma=es">
+          <img src="https://images.unsplash.com/photo-1765020553552-6286dde23660?auto=format&amp;fit=crop&amp;w=640&amp;h=340&amp;q=70" width="640" height="340" alt="A woman speaks with her hands together, facing two seated people" data-i18n-alt="e.r.C2.alt" loading="lazy" decoding="async">
+          <span class="nivel__t"><b>C2</b><span data-i18n="e.r.C2.d">Precision in any context</span><em data-cuantos="C2" data-clave="e.p.niv.n" data-i18n="e.p.idi.ver">See boards</em></span>
+        </a></li>
       </ul>
     </div>
   </section>
 
-  <section class="sec sec--junta" id="estudiantes" aria-labelledby="h-estudiantes">
-    <div class="wrap">
-      <div class="franja franja--azul">
-        <div class="foto"><img src="/assets/img/portada/hero-estudiante-cerca.webp" width="1000" height="817" alt="A young man with headphones thinks in front of his laptop" data-i18n-alt="e.hero.alt" loading="lazy" decoding="async"></div>
-        <div class="franja__t">
-          <h2 class="t2" id="h-estudiantes" data-i18n="e.est.titulo">Are you learning Spanish?</h2>
-          <p class="lead" data-i18n="e.est.lead">You can practice on your own, free and without signing up.</p>
-          <a class="btn btn--blanco" href="/practicar.html" data-i18n="e.est.cta">Go practice</a>
-          <p class="franja__n"><span data-i18n="e.hero.est">Already taking lessons with a teacher?</span> <a href="/estudiantes.html?perfil=1" data-i18n="p.hero.est_cta">Go to your profile</a></p>
-        </div>
+  <section class="sec" id="preguntas" aria-labelledby="h-preguntas">
+    <div class="wrap preg">
+      <h2 class="t2" id="h-preguntas" data-i18n="p.faq.titulo">Questions</h2>
+      <div class="faq">
+        <details><summary data-i18n="p.faq.1.q">What is a board?</summary><p data-i18n="p.faq.1.a">A complete class that opens in the browser and works on one skill, like ordering in a café.</p></details>
+        <details><summary data-i18n="p.faq.6.q">Does my student need an account?</summary><p data-i18n="p.faq.6.a">No. They only sign in with Google if they want to see your feedback and their progress, from the personal link you send them.</p></details>
+        <details><summary data-i18n="p.faq.5.q">Does it replace Zoom or Google Meet?</summary><p data-i18n="p.faq.5.a">No. You keep talking on your video call, and the board goes separately, in the browser.</p></details>
+        <details><summary data-i18n="p.faq.8.q">What device do we need?</summary><p data-i18n="p.faq.8.a">For the class, a computer or a tablet, with nothing to install.</p></details>
+        <details><summary data-i18n="p.faq.2.q">Which Spanish do the boards teach?</summary><p data-i18n="p.faq.2.a">Latin American Spanish, based on Colombian usage. Instructions can be shown in Spanish, English or Portuguese.</p></details>
+        <details><summary data-i18n="p.faq.3.q">What happens after the 15 days?</summary><p data-i18n="p.faq.3.a">You decide whether to subscribe. If not, your students and their homework stay saved.</p></details>
+        <details><summary data-i18n="p.faq.4.q">How much does it cost?</summary><p><span data-i18n="p.faq.4.a">To find out about the plans,</span> <a href="mailto:johany0507arley@gmail.com?subject=Acceso%20para%20profesores" data-i18n="p.faq.4.cta">write to us</a>.</p></details>
+        <details><summary data-i18n="p.faq.11.q">Who can see my students' data?</summary><p><span data-i18n="p.faq.11.a">You see your students and each student sees their own. The person in charge of the platform only has access to maintain it or handle a request. There is no advertising and no data is sold. If your student is a minor, get their family's permission first. More in the</span> <a href="/privacidad.html" data-i18n="p.faq.11.cta">privacy policy</a>.</p></details>
       </div>
     </div>
   </section>
 
-  <section class="sec sec--junta" id="preguntas" aria-labelledby="h-preguntas">
+  <section class="puerta" id="estudiantes">
     <div class="wrap">
-      <div class="sec__cab">
-        <h2 class="t2" id="h-preguntas" data-i18n="p.faq.titulo">Questions</h2>
-      </div>
-      <div class="preg">
-        <h3 data-i18n="p.faq.g1">Before you start</h3>
-        <div class="faq">
-          <details><summary data-i18n="p.faq.1.q">What is a board?</summary><p data-i18n="p.faq.1.a">A complete class that opens in the browser and works on one skill, like ordering in a café.</p></details>
-          <details><summary data-i18n="p.faq.2.q">Which Spanish do the boards teach?</summary><p data-i18n="p.faq.2.a">Latin American Spanish, based on Colombian usage. Instructions can be shown in Spanish, English or Portuguese.</p></details>
-          <details><summary data-i18n="p.faq.3.q">What happens after the 15 days?</summary><p data-i18n="p.faq.3.a">You decide whether to subscribe. If not, your students and their homework stay saved.</p></details>
-          <details><summary data-i18n="p.faq.4.q">How much does it cost?</summary><p><span data-i18n="p.faq.4.a">To find out about the plans,</span> <a href="mailto:johany0507arley@gmail.com?subject=Acceso%20para%20profesores" data-i18n="p.faq.4.cta">write to us</a>.</p></details>
-        </div>
-      </div>
-      <div class="preg">
-        <h3 data-i18n="p.faq.g2">During the class</h3>
-        <div class="faq">
-          <details><summary data-i18n="p.faq.5.q">Does it replace Zoom or Google Meet?</summary><p data-i18n="p.faq.5.a">No. You keep talking on your video call, and the board goes separately, in the browser.</p></details>
-          <details><summary data-i18n="p.faq.6.q">Does my student need an account?</summary><p data-i18n="p.faq.6.a">No. They only sign in with Google if they want to see your feedback and their progress, from the personal link you send them.</p></details>
-          <details><summary data-i18n="p.faq.7.q">Can I use it with a group?</summary><p data-i18n="p.faq.7.a">Yes. The boards are designed for one-to-one classes, so you share out the turns.</p></details>
-          <details><summary data-i18n="p.faq.8.q">What device do we need?</summary><p data-i18n="p.faq.8.a">For the class, a computer or a tablet, with nothing to install. The practices also work on a phone.</p></details>
-        </div>
-      </div>
-      <div class="preg">
-        <h3 data-i18n="p.faq.g3">After the class</h3>
-        <div class="faq">
-          <details><summary data-i18n="p.faq.9.q">How do I receive the homework?</summary><p data-i18n="p.faq.9.a">You add your student to your list and send them the practice. When they hand it in, it shows up in «Homework».</p></details>
-          <details><summary data-i18n="p.faq.11.q">Who can see my students' data?</summary><p><span data-i18n="p.faq.11.a">You see your students and each student sees their own. The person in charge of the platform only has access to maintain it or handle a request. There is no advertising and no data is sold. If your student is a minor, get their family's permission first. More in the</span> <a href="/privacidad.html" data-i18n="p.faq.11.cta">privacy policy</a>.</p></details>
-        </div>
-      </div>
+      <p><b data-i18n="e.p.est.t">Are you a student?</b> <span data-i18n="e.p.est.d">You can practice for free, without signing up.</span></p>
+      <a class="btn btn--borde" href="/practicar.html" data-i18n="e.est.cta">Go practice</a>
+    </div>
+  </section>
+
+  <section class="cierre" aria-labelledby="h-cierre">
+    <div class="wrap">
+      <h2 class="t2" id="h-cierre" data-i18n="e.p.fin.t">Try it free for 15 days with your students</h2>
+      <p data-i18n="e.p.nota">No card needed. They start when we approve your account.</p>
+      <a class="btn btn--sol" href="/entrar.html#crear" data-cuenta-cierre data-i18n="e.p.crear">Create my account</a>
     </div>
   </section>
 </main>
@@ -301,7 +199,7 @@
       <nav class="pie__enlaces" aria-labelledby="pie-profes">
         <h2 id="pie-profes" data-i18n="pie.profes">For teachers</h2>
         <a href="/a1-en-el-cafe.html?probar=1" data-i18n="p.cta.probar">Try a class for free</a>
-        <a href="#dentro" data-i18n="pie.dentro">See inside a class</a>
+        <a href="#como" data-i18n="p.nav.como">How it works</a>
         <a href="/entrar.html#crear" data-solo-sin-sesion data-i18n="pie.crear">Create a teacher account</a>
       </nav>
       <div class="pie__dos">

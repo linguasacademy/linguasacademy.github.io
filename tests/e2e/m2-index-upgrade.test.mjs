@@ -120,15 +120,19 @@ test('M2: practicar.html speaks to the student (levels, exercise, progress, boar
   assert.ok(doc.querySelectorAll('#preguntas details').length >= 4);
 });
 
-test('M2: index.html speaks to the teacher (boards by level, a class by parts, rubric, languages, grouped FAQ)', () => {
+/* Arley, 2-ene-2027: «El camino de la clase». Todo a la vista: nada escondido en pestañas. */
+test('M2: index.html speaks to the teacher (how it works, six levels at a glance, FAQ, students, closing)', () => {
   const p = abrir('index.html'), { doc } = p;
   comunes(p, 'index.html');
   const ids = Array.from(doc.querySelector('main').children).map(s => s.id).filter(Boolean);
-  assert.deepEqual(ids, ['niveles', 'dentro', 'correccion', 'idiomas', 'estudiantes', 'preguntas']);
-  assert.equal(doc.querySelectorAll('#dentro [role="tab"]').length, 6);
-  assert.equal(doc.querySelectorAll('#preguntas details').length, 10);
-  assert.ok(doc.querySelector('.hero a[href="a1-en-el-cafe.html?probar=1"]'), 'the sample board opens without an account');
-  assert.equal(doc.querySelector('[data-cuenta-cierre]').getAttribute('href'), 'entrar.html#crear');
+  assert.deepEqual(ids, ['como', 'niveles', 'preguntas', 'estudiantes']);
+  assert.equal(doc.querySelectorAll('main [role="tab"]').length, 0);
+  assert.equal(doc.querySelectorAll('#como li').length, 4);
+  assert.deepEqual([...doc.querySelectorAll('#niveles li a')].map(a => a.getAttribute('href').replace('&amp;', '&')), ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map(n => `tableros.html?nivel=${n}&idioma=es`));
+  assert.equal(doc.querySelectorAll('#preguntas details').length, 8);
+  assert.equal(doc.querySelector('.hero a.btn').getAttribute('href'), 'a1-en-el-cafe.html?probar=1', 'the main button opens the sample board without an account');
+  for (const a of doc.querySelectorAll('[data-cuenta-cierre]')) assert.equal(a.getAttribute('href'), 'entrar.html#crear');
+  assert.equal(doc.querySelectorAll('[data-cuenta-cierre]').length, 2);
 });
 
 test('M2: Interactive & Auth behavior in index.html (menu, LA.estado())', async () => {
