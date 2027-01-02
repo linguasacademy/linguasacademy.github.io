@@ -11,7 +11,7 @@
 
   (window.PRACTICA = window.PRACTICA || {})["a1-el-renacuajo-paseador"] = {
     estilo: "libro",
-    tematica: "ocio",
+    tematica: "relatos",
     repasoTipo: "huecos",
     objetivo: t("Al terminar, podrás leer un cuento corto y contar qué hace cada animal: la tortuga camina, el conejo corre.", "By the end, you'll be able to read a short story and tell what each animal does: la tortuga camina, el conejo corre.", "Ao terminar, você conseguirá ler um conto curto e contar o que cada animal faz: la tortuga camina, el conejo corre."),
     repaso: [
@@ -66,7 +66,7 @@
           { tipo: "ordena", pista: "e", k: "El conejo corre muy rápido.", x: ["correr"], p: t("¿Cómo va el conejo?", "How does the rabbit go?", "Como vai o coelho?"), e: ER },
           { tipo: "completa", p: "La tortuga ___ despacio. (caminar)", k: ["camina"], e: AR },
           { tipo: "completa", p: "El conejo ___ pasto. (comer)", k: ["come"], e: ER },
-          { tipo: "ordena", k: "La tortuga llega primero.", x: ["llego", "llegar"], p: t("El final de la carrera.", "The end of the race.", "O final da corrida."), e: AR },
+          { tipo: "ordena", k: ["La tortuga llega primero.", "Primero llega la tortuga."], x: ["llego", "llegar"], p: t("El final de la carrera.", "The end of the race.", "O final da corrida."), e: AR },
           { tipo: "completa", p: "El conejo ___ los ojos. (abrir)", k: ["abre"], e: ER },
           { tipo: "ordena", pista: "e", k: "El conejo duerme en el pasto.", x: ["dormir"], p: t("El conejo está cansado.", "The rabbit is tired.", "O coelho está cansado."), e: t("dormir → duerme", "dormir → duerme", "dormir → duerme") }
         ]

@@ -711,7 +711,6 @@
       ultima = tarjetaFx('ultima', 6, pendiente ? T('esp6.pendiente') : T('esp2.ultima'),
         h('p.fx-tit', null, h('span', { lang: lenguaDe(clase.tablero), text: tituloDe(clase.tablero, clase.titulo) + ' ' }), c ? h('span.nv-tag', { 'data-nv': c.nivel, text: c.nivel }) : null),
         clase.de ? h('div.fx-av', null, barra(pct(va, clase.de), clase.completo ? 'alto' : 'medio'), h('span', { text: clase.completo ? T('esp.av.completo') : T('esp3.actividades', { a: va, b: clase.de }) })) : null,
-        h('p.fx-meta', { text: [clase.t ? fecha(clase.t) : null, !clase.completo && va ? T('esp3.ultimaAct', { n: va }) : null, !clase.completo && clase.de ? T('esp3.faltan', { n: clase.de - va }) : null].filter(Boolean).join(' · ') }),
         dormido ? h('p.fx-aviso', { 'data-fi-dormido': '' }, ico('calendar'), h('span', { text: T('esp3.dormido', { n: Math.floor((Date.now() - ultAct) / 864e5) }) })) : null,
         pendiente ? h('div.fx-acc', null, h('a.btn.btn--secondary.btn--sm', { href: curso.tablero + '.html?con=' + encodeURIComponent(uid), 'data-fi-continuar': curso.tablero }, ico('rotate-ccw'), h('span', { text: T('esp2.continuarClase') }))) : null);
       if (pendiente) ultima.setAttribute('data-fi-pendiente', '');
@@ -745,6 +744,8 @@
     /* AUD-13: si el profe ya preparó la próxima clase, eso manda sobre la sugerencia */
     const prep = asignadoDe(uid);
     if (prep && prep.tablero) proxima = tarjetaPrep(a, prep);
+    const sinConfirmar = prepMod && prepMod.lineaPendiente(uid);
+    if (sinConfirmar) proxima.querySelector('.fx-h').after(sinConfirmar);
     /* pendientes: entregas por corregir (las más antiguas primero) y la última tarea sin entregar; hasta tres */
     const porCor = ts.filter(x => x.entregada && !hayComentario(x)).sort((x, y) => (x.fecha || 0) - (y.fecha || 0));
     const ult = ultimaTarea(ts), pend = porCor.concat(ult && !ult.entregada ? [ult] : []);
@@ -764,6 +765,8 @@
     const gCor = grupoPend('corregir', T('esp3.pend.porCorregir'), porCor), gSin = grupoPend('sinEntregar', T('esp3.pend.sinEntregar'), sinEnt);
     /* AUD4-03: con un solo grupo, su subtítulo repetía la cabecera (mismo número): fuera */
     [gCor, gSin].forEach(g => { if (g && !(gCor && gSin)) { const sub = g.querySelector('.fx-sub'); if (sub) sub.remove(); } });
+    /* y con los dos, el rótulo de cada fila repetía el de su grupo */
+    if (gCor && gSin) gSin.querySelectorAll('.fx-fila__tipo').forEach(x => { x.textContent = ''; });
     const ocultas = porCor.length > 3;
     const verTodas = ocultas ? h('button.enlace-btn', { type: 'button', 'data-pend-todas': '', 'aria-expanded': 'false',
       onclick: ev => { const bt = ev.currentTarget, abrir = bt.getAttribute('aria-expanded') !== 'true';
@@ -1943,5 +1946,5 @@
       nombreProfe = r.perfil.nombre || r.perfil.nombreGoogle; if (actual === 'inicio') pintarInicio(false); }
     /* al volver a esta pestaña del navegador, los datos se ponen al día sin parpadeo */
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ponerAlDia(); });
-  }); }).catch(e => { console.warn(e); if (previo) return; estado.classList.add('panel__estado--error'); estado.removeAttribute('data-i18n'); estado.textContent = T(navigator.onLine === false ? 'panel.sinConexion' : 'panel.errorCarga'); window.addEventListener('online', () => location.reload(), { once: true }); });
+  }); }).catch(e => { console.warn(e); if (previo) return; estado.classList.add('panel__estado--error'); estado.removeAttribute('data-i18n'); estado.textContent = T(navigator.onLine === false ? 'panel.sinConexion' : 'panel.errorCarga'); estado.append(window.LA_FB.botonRecargar('btn btn--secondary btn--sm')); window.addEventListener('online', () => location.reload(), { once: true }); });
 })();

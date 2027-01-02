@@ -55,7 +55,7 @@
           { p: "Me da pena ___ otra parada. (yo, pedir)", k: ["pedir"], e: t("Es la misma persona: infinitivo.", "It is the same person: infinitive.", "É a mesma pessoa: infinitivo."), h: t("Verbo entero.", "Whole verb.", "Verbo inteiro.") },
           { p: "Nos molesta que Rita ___ dormida y no ayude con el mapa. (quedarse)", k: ["se quede"], e: t("Lo hace otra persona: «que» + subjuntivo.", "Someone else does it: «que» + subjunctive.", "Outra pessoa faz: «que» + subjuntivo."), h: t("se qued-", "se qued-", "se qued-") },
           { p: "Me encanta que mis amigos me ___ reír. (hacer)", k: ["hagan"], e: t("hago: «hag-» en todas.", "hago: «hag-» in every form.", "hago: «hag-» em todas."), h: t("hag-", "hag-", "hag-") },
-          { p: "Está bien: en la próxima parada ___ nosotros. (pagar)", k: ["pagaremos"], e: t("Es un acuerdo para después: va en futuro.", "It is an agreement for later: use the future.", "É um acordo para depois: vai no futuro."), h: t("-emos", "-emos", "-emos") },
+          { p: "Está bien: en la próxima parada ___ nosotros. (pagar)", k: ["pagaremos", "pagamos", "vamos a pagar"], e: t("Es un acuerdo para después: «pagaremos» o «vamos a pagar».", "It is an agreement for later: «pagaremos» or «vamos a pagar».", "É um acordo para depois: «pagaremos» ou «vamos a pagar»."), h: t("-emos", "-emos", "-emos") },
           { p: "Odio que siempre me ___ a mí el puesto del medio. (tocar)", k: ["toque"], e: t("Lo hace otra persona: «que» + subjuntivo.", "Someone else does it: «que» + subjunctive.", "Outra pessoa faz: «que» + subjuntivo."), h: t("toqu-", "toqu-", "toqu-") }
         ]
       },

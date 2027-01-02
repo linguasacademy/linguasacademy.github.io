@@ -378,8 +378,7 @@
     const i = +f.slice(1, f.indexOf('|')), root = DOB[i]; if (!root) return;
     if (p === 'X') { cerrarVent(); return; }
     if (p.startsWith('I:')) {
-      const k = p.indexOf('\u0001'), el = nodoDe(p.slice(2, k), root);
-      if (el && 'value' in el) { el.value = p.slice(k + 1); el.dispatchEvent(new Event('input', { bubbles: true })); }
+      const el = casilla(f, p); if (el) poner(el, valor(p), true);
       return;
     }
     const el = nodoDe(p.slice(2), root); if (!el) return;
@@ -392,26 +391,156 @@
        y la cola que va en la presencia cabe en el límite de las reglas (4096 caracteres).
      · Profe: procesa la cola de cada estudiante en orden y no da por vista una acción hasta aplicarla; si aún no
        tiene el registro de esa página, espera (antes la saltaba). Lo que ya está en el registro no se repite.
-     · El registro guarda solo el último valor de cada campo escrito seguido (cabe en 64 KB aunque se escriba mucho).
+     · El registro guarda solo el último valor de cada casilla entre clic y clic (cabe en 64 KB aunque se escriba mucho).
      · Si al estudiante le falta un tramo (volvió de una suspensión o de una caída), trae del registro solo lo que
        le falta, sin rehacer la página ni pisar lo que él escribió y aún no llega al profe.
      · Al volver a la pestaña, al despertar el equipo o al recuperar la red se revisa el estado de la clase. */
   const LIM_COLA = 3300;
   const tam = x => JSON.stringify(x).length;
   const campo = p => (typeof p === 'string' && p.startsWith('I:')) ? p.slice(0, p.indexOf('\u0001')) : null;
+  const valor = p => p.slice(p.indexOf('\u0001') + 1);
   const mismoCampo = (a, b) => !!a && !!b && a.k === b.k && campo(a.p) !== null && campo(a.p) === campo(b.p);
   /* lo más nuevo que cabe (cola del profe: lo que falte se trae del registro) */
   function ultimos(cola, lim) { let n = 0, i = cola.length; while (i > 0) { const t = tam(cola[i - 1]) + 1; if (n + t > lim) break; n += t; i--; } return cola.slice(i); }
   /* lo más viejo que cabe (cola del estudiante: el profe la procesa en orden) */
   function primeros(cola, lim) { let n = 0, i = 0; while (i < cola.length) { const t = tam(cola[i]) + 1; if (n + t > lim) break; n += t; i++; } return cola.slice(0, i); }
+  /* de cada casilla queda solo el último texto escrito desde el último clic, sea de quien sea (si dos escriben a la vez,
+     una entrada por letra llenaba los 64 KB). «m» guarda hasta qué acción de cada estudiante incluye ese texto y, si él
+     mandó otra cosa, cómo reconstruirla. */
   function anota(T, x) {
-    const u = T.log[T.log.length - 1];
-    if (u && u.o === x.o && campo(u.p) !== null && campo(u.p) === campo(x.p)) T.log[T.log.length - 1] = x; else T.log.push(x);
+    const c = campo(x.p); let m = {};
+    if (c !== null) for (let i = T.log.length - 1; i >= 0 && campo(T.log[i].p) !== null; i--) if (campo(T.log[i].p) === c) { m = T.log.splice(i, 1)[0].m || {}; break; }
+    if (c !== null) {
+      const de = {}; for (const sid in Object.assign({}, m, x.o === 'P' ? null : { [x.o]: 1 })) { const B = T.br && T.br[sid + c]; if (B) de[sid] = B.v === valor(x.p) ? [B.s] : [B.s, partida(B.v, valor(x.p))]; }
+      if (Object.keys(de).length) x = Object.assign({}, x, { m: de });
+    }
+    T.log.push(x);
   }
   const llave = i => 'p' + i + '|' + estado.ep + '.' + (estado.rein[i] || 0);
   let ACK = {}, ackE = 0, ackProfe = false;
-  /* mi entrada pendiente para este campo pisaría lo que llega de otro: se espera a que el profe aplique la mía */
-  const pisaPendiente = (f, p) => campo(p) !== null && colaE.some(c => c.s > ackE && mismoCampo(c, { k: f, p }));
+
+  /* Dos personas escriben a la vez en la misma casilla (1-ene-2027). Antes viajaba el texto completo y ganaba el último:
+     lo que el otro acababa de escribir se perdía. Ahora se juntan los dos textos:
+     · El estudiante manda su texto y de cuál partía (b: los cambios, ver partida()); s0 es la
+       primera acción de esa ráfaga, porque al seguir escribiendo la entrada pendiente se reemplaza.
+     · El profe manda: aplica solo lo que el estudiante cambió sobre lo que hay en la casilla, y ese resultado es el que
+       va al registro.
+     · Cada estudiante junta lo que llega con lo que él lleva escrito y el profe aún no ha devuelto (T.tx[campo]: A es lo
+       último confirmado; sn, cómo iba la casilla en cada envío).
+     Una entrada sin «b» (página abierta con la versión anterior) se aplica como antes. */
+  function cambios(de, a) {   /* de → a: qué letras de «de» se quitan y qué se pone antes de cada una */
+    const n = de.length, pon = Array(n + 1).fill(''), quita = Array(n).fill(false);
+    let i = 0, x = n, y = a.length;
+    while (i < x && i < y && de[i] === a[i]) i++;
+    while (x > i && y > i && de[x - 1] === a[y - 1]) { x--; y--; }
+    const m = x - i, q = y - i, TOPE = 1500, hitos = []; let fin = -1, V = new Map([[1, 0]]);
+    /* el camino más corto de un texto al otro (Myers): rápido aunque el texto sea largo, porque los cambios son pocos */
+    for (let D = 0; D <= Math.min(m + q, TOPE) && fin < 0; D++) {
+      const N = new Map(); hitos.push(V);
+      for (let k = -D; k <= D; k += 2) {
+        let c = k === -D || (k !== D && V.get(k - 1) < V.get(k + 1)) ? V.get(k + 1) : V.get(k - 1) + 1;
+        while (c < m && c - k < q && c >= 0 && c - k >= 0 && de[i + c] === a[i + c - k]) c++;
+        N.set(k, c); if (c >= m && c - k >= q) { fin = D; break; }
+      }
+      V = N;
+    }
+    if (fin < 0) { pon[i] = a.slice(i, y).join(''); for (let k = i; k < x; k++) quita[k] = true; return { pon, quita }; }   /* otro texto */
+    for (let D = fin, c = m, d = q; D > 0; D--) {
+      const U = hitos[D], k = c - d, baja = k === -D || (k !== D && U.get(k - 1) < U.get(k + 1)), pk = baja ? k + 1 : k - 1;
+      c = U.get(pk); d = c - pk;
+      if (baja) pon[i + c] = a[i + d] + pon[i + c]; else quita[i + c] = true;
+    }
+    return { pon, quita };
+  }
+  function juntar(base, est, aut) {   /* lo que cambió el estudiante y lo que cambió el otro lado, sobre el mismo texto */
+    if (est === aut || base === est) return aut;
+    if (base === aut) return est;
+    const B = [...base], E = cambios(B, [...est]), O = cambios(B, [...aut]); let r = '';
+    for (let i = 0; i <= B.length; i++) {
+      r += O.pon[i] + E.pon[i];
+      if (i < B.length && !E.quita[i] && !O.quita[i]) r += B[i];
+    }
+    return r;
+  }
+  /* «de» contado desde «a»: por cada cambio, [lugar en «a», letras puestas, letras quitadas], todo seguido */
+  function partida(de, a) {
+    const x = [...de], { pon, quita } = cambios(x, [...a]), r = []; let y = 0, u = null;
+    for (let i = 0; i <= x.length; i++) {
+      const n = [...pon[i]].length, q = i < x.length && quita[i];
+      if (n || q) { if (!u) { u = [y, 0, '']; r.push(u); } u[1] += n; if (q) u[2] += x[i]; }
+      y += n; if (!q) { u = null; y++; }
+    }
+    return r.length ? [].concat(...r) : [0, 0, ''];
+  }
+  function dePartida(b, a) {
+    const y = [...a]; let r = '', i = 0;
+    for (let k = 0; k + 2 < b.length; k += 3) { r += y.slice(i, +b[k]).join('') + b[k + 2]; i = +b[k] + +b[k + 1]; }
+    return r + y.slice(i).join('');
+  }
+  function casilla(f, p) { const root = DOB[+f.slice(1, f.indexOf('|'))], el = root && nodoDe(campo(p).slice(2), root); return el && 'value' in el ? el : null; }
+  /* cambia el texto sin mover el cursor de quien está escribiendo ahí. Si llega algo justo en el cursor: quien acaba de
+     escribir se queda pegado a lo suyo (sigue su frase); quien solo tenía el cursor puesto pasa a después de lo nuevo */
+  const escribio = new WeakMap();
+  function poner(el, v, avisa) {
+    const a = el.value;
+    if (a !== v) {
+      let c = null; const y = el.scrollTop;
+      if (Dc.activeElement === el) try { c = [el.selectionStart, el.selectionEnd, el.selectionDirection]; } catch (e) { /* este campo no tiene cursor de texto */ }
+      el.value = v;
+      if (c && c[0] !== null) {
+        let i = 0, m = a.length, q = v.length;
+        while (i < m && i < q && a[i] === v[i]) i++;
+        while (m > i && q > i && a[m - 1] === v[q - 1]) { m--; q--; }
+        const sigue = Date.now() - (escribio.get(el) || 0) < 5000, mueve = k => k < i || (k === i && sigue) ? k : k >= m ? k + q - m : Math.min(k, q);
+        el.setSelectionRange(mueve(c[0]), mueve(c[1]), c[2] || 'none'); el.scrollTop = y;
+      }
+    }
+    previo.set(el, v);
+    if (a !== v || avisa) el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  /* con una tilde o una palabra a medio componer (teclado del celular o la tablet) no se toca la casilla: se espera a
+     que termine, y como mucho 1,2 s desde la última tecla */
+  let compone = null, tComp = 0, tEsp = null;
+  Dc.addEventListener('compositionstart', e => { compone = e.target; tComp = Date.now(); }, true);
+  Dc.addEventListener('compositionupdate', () => { tComp = Date.now(); }, true);
+  Dc.addEventListener('compositionend', () => { compone = null; if (tEsp) { clearTimeout(tEsp); tEsp = setTimeout(releer, 0); } }, true);
+  function releer() { tEsp = null; if (VIVO.rol === 'profe') leerAlumnos(); else if (VIVO.rol === 'alumno') leerProfe(); }
+  function ocupada(f, p) {
+    if (!compone || campo(p) === null || casilla(f, p) !== compone || Date.now() - tComp > 1200) return false;
+    if (!tEsp) tEsp = setTimeout(releer, 300);
+    return true;
+  }
+  /* lo que tenía la casilla antes de la tecla que llega */
+  const previo = new WeakMap();
+  ['beforeinput', 'keydown', 'focusin'].forEach(t => W.addEventListener(t, e => { if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) previo.set(e.target, e.target.value); }, true));
+  /* lo escrito nada más llegar a una página, antes de tener su registro: casilla → cómo estaba. Se manda al tenerlo */
+  const sinMandar = new Map();
+  /* una entrada del estudiante sobre lo que hay ahora; T.br guarda lo último que mandó cada uno en cada casilla */
+  function integra(T, e, sid, ahora) {
+    const v = valor(e.p), k = sid + campo(e.p), B = (T.br = T.br || {})[k];
+    const base = !Array.isArray(e.b) || typeof e.b[2] !== 'string' ? null : B && B.s >= +e.s0 ? B.v : dePartida(e.b, v);
+    T.br[k] = { s: +e.s, v };
+    return base === null ? v : juntar(base, v, ahora);
+  }
+  const yaEsta = (T, sid, e) => T.log.some(x => x.o === sid && +x.s === +e.s) || (campo(e.p) !== null && !!T.br && !!T.br[sid + campo(e.p)] && T.br[sid + campo(e.p)].s >= +e.s);
+  const txDe = (T, c) => (T.tx = T.tx || {})[c] || (T.tx[c] = { A: '', sn: [] });
+  /* el estudiante recibe una acción de la página, en orden */
+  function recibir(f, a) {
+    const T = TAB[f], c = campo(a.p), mia = a.o === VIVO.sid;
+    if (c === null) { if (!mia) aplicar(f, a.p, false); return; }
+    const el = casilla(f, a.p), X = T.tx && T.tx[c], C = valor(a.p); if (!el) return;
+    const s = mia ? +a.s : +((a.m || {})[VIVO.sid] || [0])[0];   /* hasta qué acción mía trae ya este texto */
+    if (!X || !X.sn.length) { if (X && el.value !== C) X.cad = null; poner(el, C, !mia); return; }
+    const L = el.value; let base = X.A;
+    if (s > (X.vi || 0)) { const n = X.sn.filter(x => x.s <= s).pop(); X.sn = X.sn.filter(x => x.s > s); X.vi = s; base = n ? n.v : null; }
+    if (base === null) { X.A = C; return; }   /* ya no se sabe cómo iba: lo arregla la siguiente que vuelva */
+    X.A = C;
+    if (base === C) return;
+    for (const x of X.sn) x.v = juntar(base, x.v, C);
+    if (X.debe !== undefined) X.debe = juntar(base, X.debe, C);
+    X.cad = null;   /* lo que escriba desde ahora parte de otro texto: entrada nueva */
+    poner(el, X.sn.length ? juntar(base, L, C) : C, !mia);
+  }
 
   /* el profe acusa una acción del estudiante solo cuando ya quedó escrita en el registro de la página: si el profe
      recarga antes de que se escriba, el estudiante aún la tiene y se la vuelve a mandar */
@@ -454,15 +583,25 @@
     VIVO.sid = g.sid; miSeq = Math.max(miSeq, +g.s || 0);
     colaE = (Array.isArray(g.cola) ? g.cola : []).filter(e => e && +e.s > 0 && typeof e.k === 'string' && typeof e.p === 'string');
   }
-  function enviar(f, p) {
+  function enviar(f, p, antes) {
     const T = TAB[f]; if (!T) return;
     if (VIVO.rol === 'profe') {
       const e = { g: ++T.g, p, o: 'P' }; anota(T, e); colaP.push(Object.assign({ k: f }, e)); colaP = colaP.slice(-20); presencia(); guardaLog(f);
     } else if (VIVO.rol === 'alumno') {
-      const e = { s: ++miSeq, k: f, p };
-      if (tam(e) > LIM_COLA) return;   /* un texto de más de ~3.000 caracteres no cabe en la presencia: queda solo en esta pantalla */
-      const u = colaE[colaE.length - 1];
-      if (u && u.s > ackE && mismoCampo(u, e)) colaE[colaE.length - 1] = e; else colaE.push(e);
+      const e = { s: ++miSeq, k: f, p }, u = colaE[colaE.length - 1], c = campo(p), X = c !== null && txDe(T, c);
+      const sigue = X && X.cad && u && u.s > ackE && mismoCampo(u, e);
+      if (X) {
+        const v = valor(p);
+        if (!X.sn.length) X.A = antes;
+        if (!sigue) X.cad = { s0: e.s, base: X.debe !== undefined ? X.debe : antes };
+        X.sn = X.sn.filter(x => x.s !== Infinity).slice(-120);
+        const con = Object.assign({ b: partida(X.cad.base, v), s0: X.cad.s0 }, e);
+        if (tam(con) <= LIM_COLA) Object.assign(e, con);
+        /* un texto de más de ~3.000 caracteres no cabe en la presencia: queda en esta pantalla hasta que vuelva a caber */
+        if (tam(e) > LIM_COLA) { X.debe = sigue ? valor(u.p) : X.cad.base; if (!sigue) X.cad = null; X.sn.push({ s: Infinity, v }); return; }
+        delete X.debe; X.sn.push({ s: e.s, v });
+      }
+      if (sigue) colaE[colaE.length - 1] = e; else colaE.push(e);
       if (!ackProfe) colaE = colaE.slice(-20);          /* profe con una versión anterior (sin acuses): como antes */
       else if (colaE.length > 400) colaE = colaE.slice(-400);
       presencia();
@@ -488,10 +627,25 @@
     const T = TAB[f]; let acts = [];
     try { const s = await db.doc(docLog(f)).get(); if (s.exists) acts = (s.data() || {}).acts || []; } catch (e) { console.warn(e); }
     if (TAB[f] !== T) return;
-    for (const a of acts) { aplicar(f, a.p, false); T.g = Math.max(T.g, +a.g || 0); }
+    const root = DOB[+f.slice(1, f.indexOf('|'))], mios = [];
+    for (const [el, b] of sinMandar) { if (root.contains(el)) { mios.push([el, b, el.value]); poner(el, b); } if (root.contains(el) || !el.isConnected) sinMandar.delete(el); }
+    for (const a of acts) {
+      aplicar(f, a.p, false); T.g = Math.max(T.g, +a.g || 0);
+const c = campo(a.p); if (c === null) continue;
+      T.br = T.br || {}; if (a.o && a.o !== 'P') T.br[a.o + c] = { s: +a.s || 0, v: valor(a.p) };
+      for (const sid in a.m) T.br[sid + c] = { s: +a.m[sid][0], v: a.m[sid][1] ? dePartida(a.m[sid][1], valor(a.p)) : valor(a.p) };
+    }
     T.log = acts.slice(); T.listo = true;
     /* lo mío que aún no está en el registro (p. ej. escrito justo antes de recargar) vuelve a la pantalla */
-    if (VIVO.rol === 'alumno') for (const c of colaE) if (c.k === f && c.s > ackE && !acts.some(a => a.o === VIVO.sid && +a.s === c.s)) aplicar(f, c.p, false);
+    if (VIVO.rol === 'alumno') for (const c of colaE) if (c.k === f && c.s > ackE && !yaEsta(T, VIVO.sid, c)) {
+      const el = campo(c.p) !== null && casilla(f, c.p); if (!el) { aplicar(f, c.p, false); continue; }
+      const X = txDe(T, campo(c.p)); if (!X.sn.length) X.A = el.value;
+      poner(el, integra(T, c, VIVO.sid, el.value), true); X.sn.push({ s: c.s, v: el.value });
+    }
+    for (const [el, b, v] of mios) {
+      const a = el.value, r = ruta(el, root); poner(el, juntar(b, v, a), true);
+      if (r !== null && el.value !== a) enviar(f, 'I:' + r + '\u0001' + el.value, a);
+    }
     VIVO.rol === 'profe' ? leerAlumnos() : leerProfe();
     quizaListo();
   }
@@ -518,9 +672,12 @@
           /* registros de antes del 21-dic sin «s»: lo de su cola se toma por visto, como antes */
           if (T.log.some(x => x.o === sid && !(+x.s > 0))) { visto[sid] = +cola[cola.length - 1].s; break; }
         }
+        if (ocupada(e.k, e.p)) break;
         visto[sid] = +e.s;
-        if (T.log.some(x => x.o === sid && +x.s === +e.s)) continue;   /* ya estaba en el registro (el profe recargó) */
-        aplicar(e.k, e.p, true); const x = { g: ++T.g, p: e.p, o: sid, s: +e.s }; anota(T, x); colaP.push(Object.assign({ k: e.k }, x)); cambio = true;
+        if (yaEsta(T, sid, e)) continue;   /* ya estaba en el registro (el profe recargó) */
+        const el = campo(e.p) !== null && casilla(e.k, e.p), x = { g: 0, p: e.p, o: sid, s: +e.s };
+        if (el) { const v = integra(T, e, sid, el.value); x.p = campo(e.p) + '\u0001' + v; poner(el, v, true); } else aplicar(e.k, e.p, true);
+        x.g = ++T.g; colaP.push(Object.assign({ k: e.k }, x)); anota(T, x); cambio = true;
         (PEND[e.k] = PEND[e.k] || []).push({ o: sid, s: +e.s }); guardaLog(e.k);
       }
       ids.push(sid);
@@ -541,8 +698,9 @@
       if (!T || TAB[f] !== T || !T.listo) return;
       if (!acts) { if ((intento || 0) < 5) ponerAlDia(f, (intento || 0) + 1); return; }
       for (const a of acts) {
-        if (!(+a.g > T.g)) continue; T.g = +a.g;
-        if (a.o !== VIVO.sid && !pisaPendiente(f, a.p)) aplicar(f, a.p, false);
+        if (!(+a.g > T.g)) continue;
+        if (ocupada(f, a.p)) break;
+        T.g = +a.g; recibir(f, a);
       }
       if (acts.length >= T.log.length) T.log = acts.slice();
       leerProfe();
@@ -560,7 +718,8 @@
     for (const e of cola) {
       const T = TAB[e.k]; if (!T || !T.listo || !(+e.g > T.g) || typeof e.p !== 'string') continue;
       if (+e.g > T.g + 1) { ponerAlDia(e.k); continue; }
-      T.g = +e.g; if (e.o !== VIVO.sid && !pisaPendiente(e.k, e.p)) aplicar(e.k, e.p, false);
+      if (ocupada(e.k, e.p)) break;
+      T.g = +e.g; recibir(e.k, e);
     }
   }
   /* 6.2: al volver (otra pestaña, equipo suspendido, red recuperada) se revisa la clase */
@@ -618,8 +777,10 @@
   W.addEventListener('input', e => {
     if (!e.isTrusted || VIVO.rol === 'solo') return;
     const t = e.target; if (!t || !/^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
-    const { i, f } = clave(), T = TAB[f], nodo = DOB[i]; if (!nodo.contains(t) || !T || !T.listo) return;
-    const r = ruta(t, nodo); if (r == null) return; enviar(f, 'I:' + r + '\u0001' + t.value);
+    const { i, f } = clave(), T = TAB[f], nodo = DOB[i]; if (!nodo.contains(t)) return;
+    const antes = previo.has(t) ? previo.get(t) : ''; previo.set(t, t.value); escribio.set(t, Date.now());
+    if (!T || !T.listo) { if (!sinMandar.has(t)) sinMandar.set(t, antes); return; }
+    const r = ruta(t, nodo); if (r == null) return; enviar(f, 'I:' + r + '\u0001' + t.value, antes);
   }, true);
 
   async function conectar() {
@@ -1019,6 +1180,26 @@
     const miraPz = function () { Dc.querySelectorAll('.pz').forEach(function (z) { if (!z._roPz) { z._roPz = true; roPz.observe(z); } }); };
     Dc.addEventListener('libro:pintado', miraPz); miraPz();
   }
+  /* Auditoría del 1-ene-2027 (DEV-05): los círculos salían antes que la foto, sobre un hueco vacío. Esperan a que la foto
+     esté (el hueco late suave), sin cambiar de sitio nada. Si la foto falla se vuelve a pedir una vez; si tampoco llega, los
+     círculos salen igual para no frenar la clase (queda el texto alternativo de la foto). */
+  const esperaFoto = function () {
+    Dc.querySelectorAll('.pz').forEach(function (z) {
+      const img = z.querySelector('img:not(.pz-fondo)');
+      if (!img || img._espera || (img.complete && img.naturalWidth)) return;
+      img._espera = true;
+      const fin = function () { clearTimeout(tope); z.classList.remove('pz--espera'); colocarPuntos(); };
+      const tope = setTimeout(fin, 15000);
+      z.classList.add('pz--espera');
+      img.addEventListener('load', fin, { once: true });
+      img.addEventListener('error', function () {
+        if (img._otra) { fin(); return; }
+        img._otra = true;
+        setTimeout(function () { const s = img.getAttribute('src'); img.src = s + (s.includes('?') ? '&' : '?') + 'otra=1'; }, 1500);
+      });
+    });
+  };
+  Dc.addEventListener('libro:pintado', esperaFoto); esperaFoto();
   /* Clases en vivo 7.1–7.2 (tablet y celular, páginas una debajo de otra) */
   function franja() {
     const h = document.documentElement;

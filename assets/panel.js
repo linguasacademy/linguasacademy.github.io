@@ -112,6 +112,7 @@
     e.textContent = texto; e.hidden = !texto;
     e.classList.toggle('panel__estado--error', !!texto);
     e.classList.toggle('panel__estado--aviso', !!texto && aviso === true);
+    if (texto && !aviso) e.append(window.LA_FB.botonRecargar('btn btn--secondary btn--sm'));
   }
 
   /* utilidades y acceso compartidos con assets/panel-espacio.js (pestañas Estudiantes y Agenda) */
@@ -126,6 +127,7 @@
     e.classList.remove('panel__estado--error', 'panel__estado--aviso');
     if (e.classList.contains('con-datos')) { e.hidden = true; return; }
     e.textContent = T('panel.cargandoEsp'); e.hidden = false;
+    window.LA_FB.tarda(e, 'btn btn--secondary btn--sm');
   }
   function fallo(e) {
     console.warn(e); fallado = true;

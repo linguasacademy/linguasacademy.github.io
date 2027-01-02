@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBrowserEnv, createFirebaseMock } from './helpers/dom-env.mjs';
 
-const personales = { 'la-perfil': '{"uid":"cuentaA"}', 'la-practica': '{"p":{"a1":1}}', 'la-com:k3x9a0b7zq': 'borrador', 'la-panel': '{}', 'la-clave:a1-en-el-cafe': 'k', 'la-lang': 'pt' };
+const personales = { 'la-perfil': '{"uid":"cuentaA"}', 'la-practica': '{"p":{"a1":1}}', 'la-com:k3x9a0b7zq': 'borrador', 'la-nota:est1:dificultades': 'nota privada', 'la-panel': '{}', 'la-clave:a1-en-el-cafe': 'k', 'la-lang': 'pt' };
 
 /* §12.2/§15: grabaciones pendientes, una clave por tarea, en sessionStorage */
 const audios = { 'la-practica:audio:abcdefgh12': '{"d":"x"}', 'la-practica:audio:bcdefghi23': '{"d":"y"}' };
@@ -26,7 +26,7 @@ function arrancar(uid, cuentaAnterior) {
 test('Dispositivo compartido · otra cuenta entra: lo personal de la anterior se borra y el idioma queda', async () => {
   const env = arrancar('cuentaB', 'cuentaA');
   await env.window.LA.usuario();
-  for (const k of ['la-perfil', 'la-practica', 'la-com:k3x9a0b7zq', 'la-panel', 'la-clave:a1-en-el-cafe']) assert.equal(env.localStorage.getItem(k), null, `se borra ${k}`);
+  for (const k of ['la-perfil', 'la-practica', 'la-com:k3x9a0b7zq', 'la-nota:est1:dificultades', 'la-panel', 'la-clave:a1-en-el-cafe']) assert.equal(env.localStorage.getItem(k), null, `se borra ${k}`);
   for (const k of Object.keys(audios)) assert.equal(env.sessionStorage.getItem(k), null, `se borra la grabación pendiente ${k}`);
   assert.equal(env.localStorage.getItem('la-lang'), 'pt');
   assert.equal(env.localStorage.getItem('la-cuenta'), 'cuentaB');
@@ -52,6 +52,6 @@ test('Dispositivo compartido · cerrar sesión borra las grabaciones pendientes 
   await env.window.LA.usuario();
   await env.window.LA.salir();
   for (const k of Object.keys(audios)) assert.equal(env.sessionStorage.getItem(k), null, `al salir se borra ${k}`);
-  assert.equal(env.localStorage.getItem('la-practica'), null);
+  for (const k of ['la-practica', 'la-nota:est1:dificultades', 'la-cuenta']) assert.equal(env.localStorage.getItem(k), null, `al salir se borra ${k}`);
   assert.equal(env.localStorage.getItem('la-lang'), 'pt');
 });

@@ -5,7 +5,7 @@
 window.PRACTICA_TEMAS = [
   { id: "presentaciones", es: "Presentarse",            en: "Introductions",         pt: "Apresentações" },
   { id: "familia",        es: "La familia",             en: "Family",                pt: "A família" },
-  { id: "numeros",        es: "Los números",            en: "Numbers",               pt: "Os números" },
+  { id: "numeros",        es: "Números y fechas",       en: "Numbers and dates",     pt: "Números e datas" },
   { id: "animales",       es: "Los animales",           en: "Animals",               pt: "Os animais" },
   { id: "comida",         es: "La comida",              en: "Food",                  pt: "A comida" },
   { id: "compras",        es: "De compras",             en: "Shopping",              pt: "Compras" },

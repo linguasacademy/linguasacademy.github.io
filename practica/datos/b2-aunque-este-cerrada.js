@@ -56,9 +56,9 @@
         tipo: "mezcla",
         consigna: t("Lee, elige y arma.", "Read, choose and build.", "Leia, escolha e monte."),
         items: [
-          { tipo: "elige", p: "Lo veo cada mañana: aunque ___ temprano, el locutor llega de buen humor.", o: ["es", m("sea"), m("ser")], k: 0, e: IND },
+          { tipo: "elige", p: "Lo veo cada mañana: aunque ___ temprano, el locutor llega de buen humor.", o: ["es", m("fuera"), m("ser")], k: 0, e: IND },
           { tipo: "dialogo", l: [["A", "¿Y si el concejo dice que no?"], ["B", "Aunque ___ que no, vamos a seguir."]], o: ["dice", m("decir"), m("diga")], k: 2, e: SUB },
-          { tipo: "ordena", k: "A pesar de tener pocos recursos, la emisora informa bien", x: ["que", "tiene"], p: t("Reconoces un límite y, enseguida, un mérito.", "You acknowledge a limit and, right after, a merit.", "Você reconhece um limite e, em seguida, um mérito."), e: APD },
+          { tipo: "ordena", k: ["A pesar de tener pocos recursos, la emisora informa bien", "La emisora informa bien a pesar de tener pocos recursos"], x: ["que", "tiene"], p: t("Reconoces un límite y, enseguida, un mérito.", "You acknowledge a limit and, right after, a merit.", "Você reconhece um limite e, em seguida, um mérito."), e: APD },
           { tipo: "elige", p: "A pesar de ___ nadie les paga, hacen tres programas diarios.", o: ["lo", m("que"), m("el")], k: 1, e: APD },
           { tipo: "dialogo", l: [["A", "Ese transmisor ya no sirve."], ["B", "Es viejo, sí. ___, ayer nos oyeron hasta en la vereda."]], o: ["Aun así", m("Aunque"), m("A pesar")], k: 0, e: AUN },
           { tipo: "elige", p: "Por más que ___, no nos van a convencer de vender.", o: ["insisten ayer", m("insistir"), m("insistan")], k: 2, e: PMQ },

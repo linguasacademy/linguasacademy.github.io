@@ -6,7 +6,7 @@
   (window.PRACTICA = window.PRACTICA || {})["a1-tu-empiezas"] = {
     repasoTipo: "huecos",
     estilo: "libro",
-    tematica: "ocio",
+    tematica: "rutina",
     objetivo: t("Al terminar, podrás contar una actividad de tu semana con verbos como empezar, poder, volver y pedir.", "By the end, you'll be able to talk about an activity in your week with verbs like empezar, poder, volver and pedir.", "Ao terminar, você conseguirá contar uma atividade da sua semana com verbos como empezar, poder, volver e pedir."),
     repaso: [
       t("empezar: empiezo, empiezas, empieza, empezamos, empiezan", "empezar: I start, you start, he/she starts, we start, they start", "empezar: eu começo, você começa, ele começa, nós começamos, eles começam"),

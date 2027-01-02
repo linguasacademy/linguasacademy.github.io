@@ -382,6 +382,43 @@ def main():
             page.reload()
             ok("27", "Una sola nota: la de la preparación pasa a la nota del profesor al guardar o al quitar la asignación")
             ok("24", "Nota de la ficha: «Pendiente de conexión» sin red y «Guardado a las…» al volver (estados comunes)")
+
+            # 28 · Auditoría del 1-ene-2027 (DEV-03/04): una asignación lenta no bloquea a los demás estudiantes y vale la última
+            def elegir_sin_red(est, k):
+                page.evaluate("h => { location.hash = h; }", "#e=" + est)
+                expect(page.locator("[data-ficha] h2").first).to_have_text("Ángela" if est == "est3" else "Valentina Ríos")
+                page.locator("[data-fi-proxima] [data-prep-cambiar], [data-fi-proxima] [data-prep-abrir]").first.click()
+                d = selector(page)
+                asignar_en(d, k)
+                if d.locator("[data-conf-si]").is_visible():
+                    d.locator("[data-conf-si]").click()
+                expect(d.locator(".sel__estado")).to_contain_text("Aún no está confirmada", timeout=9000)
+                return d
+            x1, x2, x3 = [t["k"] for t in todos if t["nivel"] == "B1"][:3]
+            en1, en3 = prep(base, "est1")["tablero"], prep(base, "est3")["tablero"]
+            page.evaluate("window.__fbRed(false)")
+            elegir_sin_red("est1", x1).locator(".sel__x").click()
+            expect(page.locator("[data-aviso]")).to_contain_text("pendiente de confirmar")
+            expect(page.locator("[data-prep-pendiente]")).to_have_attribute("data-prep-pendiente", x1)
+            expect(page.locator("[data-fi-proxima] [data-prep]")).to_have_attribute("data-prep", en1)   # no se da por hecha
+            foto(page, "28-pendiente-1366")
+            elegir_sin_red("est3", x2).locator(".sel__x").click()   # antes: el botón no hacía nada
+            d = elegir_sin_red("est1", x3)   # cambia de idea antes de que se confirme la primera
+            assert prep(base, "est1")["tablero"] == en1 and prep(base, "est3")["tablero"] == en3
+            assert page.evaluate("!window.dispatchEvent(new Event('beforeunload', { cancelable: true }))"), "salir con algo pendiente debe avisar"
+            page.evaluate("window.__fbRed(true)")
+            esperar_prep(page, base, "est1", x3)
+            esperar_prep(page, base, "est3", x2)
+            expect(d).to_have_count(0)
+            expect(page.locator("[data-fi-proxima] [data-prep]")).to_have_attribute("data-prep", x3)
+            expect(page.locator("[data-prep-pendiente]")).to_have_count(0)
+            page.evaluate("location.hash = '#e=est3'")
+            expect(page.locator("[data-fi-proxima] [data-prep]")).to_have_attribute("data-prep", x2)
+            assert page.evaluate("window.dispatchEvent(new Event('beforeunload', { cancelable: true }))"), "sin pendientes no debe avisar"
+            page.reload()
+            expect(page.locator("[data-fi-proxima] [data-prep]")).to_have_attribute("data-prep", x2)
+            k3 = x2
+            ok("28", "Asignación lenta: se ve pendiente, deja seguir con otro estudiante, vale la última elección y se confirma al volver la red")
             ctx.close()
 
             # 04 · Cerrar y abrir sesión / 05 · otro equipo / 17 · celular / 18 · tablet en las dos orientaciones

@@ -10,7 +10,7 @@
 (() => {
   'use strict';
   const VERSION_VIVO = '2026122120';   // súbela cada vez que cambie vivo.js
-  const { CFG, SDK, carga, conTiempo, denegado, leer2 } = window.LA_FB;
+  const { CFG, SDK, carga, conTiempo, denegado, leer2, tarda } = window.LA_FB;
   const NOMBRE = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
   const q = new URLSearchParams(location.search);
   const SALA = (q.get('sala') || '').replace(/[^a-z0-9]/gi, '').slice(0, 24);
@@ -26,6 +26,8 @@
   if (TXT_CARGA && caja) { const p0 = caja.querySelector('p'); if (p0) p0.textContent = TXT_CARGA; }
   /* El motor del tablero se va pidiendo mientras llega la clave (antes se pedía, archivo por archivo, después de descifrar) */
   const precarga = (href, como) => { try { const l = document.createElement('link'); l.rel = 'preload'; l.as = como; l.href = href; document.head.appendChild(l); } catch (e) { /* el navegador no lo admite: no es imprescindible */ } };
+  /* si el tablero tarda, la misma pantalla lo dice y deja volver a cargar (en la lengua del navegador; la página está en español) */
+  tarda(caja, '', ['es', 'en', 'pt'].includes((navigator.language || '').slice(0, 2).toLowerCase()) ? navigator.language.toLowerCase() : 'es');
   precarga('assets/tablero-ajustes.js?v=76', 'script');
   precarga('assets/avance.js?v=2', 'script');
   precarga('vivo.js?v=' + VERSION_VIVO, 'script');

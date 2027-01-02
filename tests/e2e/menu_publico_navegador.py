@@ -28,9 +28,9 @@ except Exception:  # pragma: no cover
     print("SKIP: Playwright no está instalado")
     sys.exit(77)
 
-PAGINAS = ["/index.html", "/profesores.html", "/entrar.html", "/suscripcion.html", "/404.html"]
+PAGINAS = ["/index.html", "/practicar.html", "/entrar.html", "/suscripcion.html", "/404.html"]
 # Con sesión aprobada, entrar.html redirige sola al espacio del profe: no entra en ese recorrido.
-CON_SESION = ["/index.html", "/profesores.html", "/suscripcion.html", "/404.html"]
+CON_SESION = ["/index.html", "/practicar.html", "/suscripcion.html", "/404.html"]
 REGISTRO = ".nav a[href$='entrar.html#crear'], #menu a[href$='entrar.html#crear'], [data-cuenta-link]"
 
 
@@ -40,11 +40,11 @@ def solo_perfiles(browser, base):
     for ruta in PAGINAS:
         page.goto(base + ruta)
         visibles = [a.inner_text().strip() for a in page.locator(".nav__links a").all() if a.is_visible()]
-        if ruta == "/index.html":
-            # La portada le habla al estudiante (Arley, 1-ene-2027); los profes tienen su página
-            assert visibles == ["Practicar", "Tableros", "Preguntas", "Para profes"], f"{ruta}: enlaces de la portada {visibles}"
-        elif ruta == "/profesores.html":
-            assert visibles == MENU, f"{ruta}: enlaces de la página de profes {visibles}"
+        if ruta == "/practicar.html":
+            # La página del estudiante; la portada le habla al profe (Arley, 1-ene-2027, 22:34Z)
+            assert visibles == ["Practicar", "Tableros", "Preguntas", "Para profes"], f"{ruta}: enlaces de la página del estudiante {visibles}"
+        elif ruta == "/index.html":
+            assert visibles == MENU, f"{ruta}: enlaces de la portada {visibles}"
         else:
             assert visibles == [], f"{ruta}: la cabecera pública sin sesión no lleva enlaces {visibles}"
         assert page.locator(".nav .nav__registro").count() == 0, f"{ruta}: «Registrarse» repetido"
@@ -89,12 +89,12 @@ MENU = ["Cómo funciona", "Explorar tableros", "Preguntas", "Para estudiantes"]
 
 
 def menu_igual_en_el_catalogo(browser, base):
-    """Visitante: al pasar de la página de profes a los tableros el menú sigue completo y nada se corre (Arley, 1-ene-2027)."""
+    """Visitante: al pasar de la portada a los tableros el menú sigue completo y nada se corre (Arley, 1-ene-2027)."""
     for ancho, movil in ((1366, False), (1200, False), (820, True), (390, True), (320, True)):
         ctx = tn.contexto(browser, base, ancho=ancho, alto=844, movil=movil)
         page = ctx.new_page()
         sitios = []
-        for ruta in ("/profesores.html", "/tableros.html"):
+        for ruta in ("/index.html", "/tableros.html"):
             page.goto(base + ruta)
             expect(page.locator(".nav__entrar")).to_be_visible()
             sitios.append(page.evaluate(SITIO))
@@ -107,7 +107,7 @@ def menu_igual_en_el_catalogo(browser, base):
             page.locator("#menu a", has_text="Preguntas").click()
         else:
             page.locator(".nav__links a", has_text="Preguntas").click()
-        page.wait_for_url("**/profesores.html#preguntas")
+        page.wait_for_url(lambda u: u.endswith(("/#preguntas", "/index.html#preguntas")))
         ctx.close()
 
 

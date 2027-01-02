@@ -41,7 +41,7 @@
   let nTarjeta = 0;   /* tarjetas pintadas: las 3 primeras fotos cargan sin «lazy» (declarado antes del primer pintar()) */
   function saludar() {
     const s = $('[data-saludo]');
-    if (modo === 'publico') s.textContent = tr('cat.publico.saludo', 'Prueba un tablero completo, gratis y sin cuenta. Para abrirlos todos, crea tu cuenta de profesor con Google: cuando la aprobemos, tienes 15 días gratis, sin tarjeta.');
+    if (modo === 'publico') s.textContent = tr('cat.publico.saludo', '«En el café» se abre gratis y sin cuenta. Para abrir los demás, crea la tuya: cuando la aprobemos, tienes 15 días gratis, sin tarjeta.');
     else s.textContent = nombrePila ? fmt(tr('cat.saludoNombre', 'Hola, {nombre}.'), { nombre: nombrePila }) : tr('cat.saludo', '');
     s.hidden = !s.textContent;
   }
@@ -155,7 +155,7 @@
   if (url.get('vivo') === '1') form.elements.vivo.checked = true;
   if (url.get('fav') === '1' && form.elements.fav) form.elements.fav.checked = true;
 
-  /* Rango de cada idioma: siempre A1–C2; los niveles que aún no tienen tableros se marcan «pronto».
+  /* Rango de cada idioma: A1–C2, o solo los niveles que ya tienen tableros y «los demás, pronto».
      No se muestran cantidades de tableros: solo «En preparación» cuando un idioma aún no tiene ninguno. */
   const NIV = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   const listaNiveles = arr => {
@@ -170,9 +170,9 @@
       cuenta.hidden = !!deI.length;
       $('[data-idioma="' + i + '"]').toggleAttribute('data-vacio', !deI.length);
       if (cuenta.previousSibling && cuenta.previousSibling.nodeType === 3) cuenta.previousSibling.textContent = deI.length ? '' : ' · ';
-      const faltan = deI.length ? NIV.filter(n => !deI.some(t => t.nivel === n)) : [];
-      $('[data-rango-idioma="' + i + '"]').textContent = tr('cat.rango', 'A1–C2') +
-        (faltan.length ? ' (' + fmt(tr('cat.rangoPronto', '{niveles}, pronto'), { niveles: listaNiveles(faltan) }) + ')' : '');
+      const hay = NIV.filter(n => deI.some(t => t.nivel === n));
+      $('[data-rango-idioma="' + i + '"]').textContent = hay.length && hay.length < NIV.length
+        ? fmt(tr('cat.rangoPronto', '{niveles} · los demás, pronto'), { niveles: listaNiveles(hay) }) : tr('cat.rango', 'A1–C2');
     });
   }
   cuentas();
@@ -244,6 +244,16 @@
   const MUESTRA = 'a1-en-el-cafe';   /* la misma de abrir.js y de las reglas (claves, prueba) */
 
   const notaDe = t => (lang() === 'en' && t.notaEn) || (lang() === 'pt' && t.notaPt) || t.nota || '';
+  /* Cada idea una sola vez (Arley, 1-ene-2027): la nota se muestra sin los códigos internos del mapa (G11, P3) y solo si
+     añade algo: se omite si ya lo dicen la etiqueta «Clase de prueba» o la descripción (que siempre está en español). */
+  const palabras = s => [...new Set(sinTildes(s).match(/[a-z]{3,}/g) || [])];
+  function notaNueva(t) {
+    if (t.prueba) return '';
+    const nota = notaDe(t).replace(/^Gramática A2 · /, '').replace(/\s*\([SGP]\d{1,2}\)/g, '').replace(/\b[SGP]\d{1,2}\b\s*(?:·\s*)?/g, '').trim();
+    const suyas = palabras(nota), enDesc = palabras(t.desc);
+    if (suyas.filter(p => enDesc.includes(p)).length >= suyas.length * .6) return '';
+    return nota.charAt(0).toUpperCase() + nota.slice(1);
+  }
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const sinFoto = portada => portada.classList.add('t__portada--sin');
 
@@ -325,7 +335,7 @@
     if (formas !== descV) { desc.append(el('b', '', tr('cat.practica', 'Lo que practica') + ': ')); const f = el('span', '', formas); f.lang = 'es'; desc.append(f); }
     else { desc.textContent = descV; desc.lang = 'es'; }
     body.append(h, desc);
-    const nota = notaDe(t);
+    const nota = notaNueva(t);
     if (nota) body.appendChild(el('p', 'mano t__nota', nota));
     art.appendChild(body);
 

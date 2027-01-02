@@ -95,6 +95,8 @@
 .pr-seg button[data-nivel="B1"][aria-pressed="true"] { background: var(--lvl-b1-ink); }
 @media (hover: hover) and (pointer: fine) { .pr-seg button[aria-pressed="false"]:hover { background: var(--paper-2); color: var(--ink); } }
 @media (pointer: coarse) { .pr-seg button { min-height: 44px; } }
+/* 320 px: los seis niveles caben en la pantalla sin perder los 44 px de toque (1-ene-2027) */
+@media (max-width: 360px) { .pr-barra .pr-seg { gap: 0; max-width: 100%; } .pr-barra .pr-seg button { min-width: 44px; padding: 0 4px; } }
 
 /* tarjetas de temática */
 .pr-temas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: clamp(16px, 2vw, 24px); }
@@ -666,7 +668,7 @@ body.pr-libro .pr-practica, body.pr-libro .pr-practica button, body.pr-libro .pr
 body.pr-libro .pr-practica .pb, body.pr-libro .pr-practica .pr-h1, body.pr-libro .pr-practica .pr-h2, body.pr-libro .pr-practica .pr-pcab__titulo,
 body.pr-libro .pr-practica .pr-consigna, body.pr-libro .pr-practica .pr-frase, body.pr-libro .pr-practica .pr-fb__txt, body.pr-libro .pr-practica .pr-lead { font-family: Arial, Helvetica, sans-serif; }
 body.pr-libro .pr-practica .pr-h1 { font-size: 32px; font-weight: bold; color: #102A43; letter-spacing: 0; }
-body.pr-libro .pr-practica .pr-h2 { font-size: 28px; font-weight: bold; color: #1769AA; text-transform: uppercase; letter-spacing: .02em; }
+body.pr-libro .pr-practica .pr-h2 { font-size: 20px; font-weight: bold; color: #1769AA; text-transform: uppercase; letter-spacing: .02em; }
 body.pr-libro .pr-practica .pr-kicker { font-family: Arial, sans-serif; font-size: 16px; font-weight: bold; color: #c2185b; transform: none; text-transform: uppercase; }
 body.pr-libro .pr-practica .pr-lead, body.pr-libro .pr-practica .pr-frase, body.pr-libro .pr-practica .pr-fb__txt { font-size: 16px; }
 body.pr-libro .pr-pasos { gap: 0; height: 14px; border-radius: 7px; background: #e6e6e6; overflow: hidden; }
@@ -734,6 +736,14 @@ body.pr-v2 .pr-practica .pr-fb__txt { font-size: 16px; }
 .pr-op--foto { padding: 6px; min-height: 0; display: block; border-radius: 16px; }
 .pr-op--foto img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; pointer-events: none; }
 .pr-op--foto.es-mal img { opacity: .55; }
+/* la foto que aún no llega (1-ene-2027): su sitio, del mismo tamaño, late; si no llega, queda su descripción */
+.pr-foto { position: relative; display: block; max-width: 100%; }
+.pr-vf__foto .pr-foto { display: inline-block; }
+.pr-foto.es-espera img { background: #dbe8f3; animation: pr-foto-late 1.4s ease-in-out infinite alternate; }
+.pr-foto img[hidden] { display: block !important; visibility: hidden; }
+.pr-foto__alt { position: absolute; inset: 0; display: grid; place-items: center; padding: 10px; border-radius: 10px; background: #e8f1f8; color: var(--ink); font-size: 16px; line-height: 1.35; text-align: center; overflow: auto; }
+@keyframes pr-foto-late { from { opacity: 1; } to { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .pr-foto.es-espera img { animation: none; } }
 .pr-vf__foto { display: flex; justify-content: center; }
 .pr-vf__foto img { width: auto; height: min(32vh, 260px); aspect-ratio: 1; object-fit: cover; border-radius: 14px; }
 .pr-ops--vf { display: flex; justify-content: center; gap: 14px; }
@@ -1170,4 +1180,61 @@ html.pr-con-teclado body.pr-v2 .pr-main { padding-bottom: var(--pr-teclado); }
   .pr-avance__fila { flex-wrap: wrap; position: relative; padding-right: 28px; }
   .pr-avance__t { flex-basis: 100%; }
   .pr-avance__fila .pi { position: absolute; right: 0; top: 50%; translate: 0 -50%; }
+}
+
+/* Crucigrama en celular y tablet (1-ene-2027, Arley: «se vuelve pequeño cuando voy a escribir, después se vuelve
+   grande»): pantalla entera con teclado propio, como las aplicaciones de crucigramas. El teclado del aparato no se
+   abre, así que la cuadrícula mide siempre lo mismo. practica.js pone .pr-cru--toque si se usa el dedo. */
+html:has(.pr-cru--toque), html:has(.pr-cru--toque) body { overflow: hidden; }
+body.pr-v2.pr-libro .pr-practica:has(.pr-cru--toque) { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; gap: 8px; width: auto; max-width: none; min-height: 0; height: auto; margin: 0; overflow: hidden;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px)); background: #fff; border-radius: 0; box-shadow: none; }
+body.pr-v2 .pr-practica:has(.pr-cru--toque) > .pr-pcab { margin: 0; flex: none; }
+body.pr-v2 .pr-practica:has(.pr-cru--toque) > .pr-pcab .pr-pasos { display: none; }
+body.pr-v2 .pr-practica:has(.pr-cru--toque) > .pr-fase { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 0; margin: 0; }
+body.pr-v2 .pr-practica:has(.pr-cru--toque) > .pr-fase > .pr-item { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; padding: 0; margin: 0; overflow: hidden; container-type: normal; }
+body.pr-v2 .pr-practica > .pr-fase > .pr-item > .pr-cru.pr-cru--toque { flex: 1 1 0; min-height: 0; align-items: stretch; width: 100%; max-width: 760px; margin: 0 auto; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 8px; }
+.pr-cru--toque .pr-cru__zona { container-type: size; position: relative; min-width: 0; min-height: 0; }
+.pr-cru__vista { position: absolute; inset: 0; display: grid; place-items: safe center; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.pr-cru__vista::-webkit-scrollbar { display: none; }
+body.pr-v2 .pr-cru--toque .pr-cru__tablero { --cel: max(24px, min(46px, calc((100cqw - 4px) / var(--c) - 2px), calc((100cqh - 4px) / var(--f) - 2px))); touch-action: manipulation; }
+.pr-cru--toque .pr-cru__celda small { left: 2px; }
+.pr-cru--toque .pr-cru__celda small + b { transform: translate(6%, 10%); }
+body.pr-v2 .pr-practica .pr-cru--toque .pr-cru__lado { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: end; max-height: none; padding: 0; overflow: visible; }
+body.pr-v2 .pr-cru--toque .pr-cru__activa { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 2px; padding: 6px 0; border-left: 0; border-radius: 10px; }
+.pr-cru__ir { display: grid; place-items: center; width: 44px; min-height: 48px; height: 100%; padding: 0; border: 0; background: none; color: #1A65A3; cursor: pointer; touch-action: manipulation; }
+.pr-cru__defs { display: grid; align-items: center; text-align: center; }
+.pr-cru__una { grid-area: 1 / 1; visibility: hidden; display: grid; gap: 2px; }
+.pr-cru__una.es-activa { visibility: visible; }
+.pr-cru--toque .pr-cru__una p { margin: 0; justify-content: center; }
+body.pr-v2 .pr-cru--toque .pr-cru__rotulo { display: block; font-size: 13px; }
+body.pr-v2 .pr-cru--toque .pr-cru__def { font-size: 16px; line-height: 1.25; }
+.pr-cru.es-fin .pr-cru__activa { visibility: hidden; }
+.pr-cru__pie { display: grid; }
+.pr-cru__pie > * { grid-area: 1 / 1; min-width: 0; }
+body.pr-v2 .pr-practica .pr-cru__pie > .pr-acciones { visibility: hidden; align-self: end; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; display: grid; grid-template-columns: minmax(0, 1fr); }
+.pr-cru.es-fin .pr-tec { visibility: hidden; }
+body.pr-v2 .pr-practica .pr-cru.es-fin .pr-cru__pie > .pr-acciones { visibility: visible; }
+.pr-cru__pie > .pr-acciones .pb { width: 100%; min-height: 50px; justify-content: center; }
+/* el aviso flota sobre la cuadrícula, lejos de la palabra activa, y no empuja nada */
+body.pr-v2 .pr-cru__zona > .pr-fb { position: absolute; left: 0; right: 0; bottom: 0; min-height: 0; margin: 0; z-index: 4; pointer-events: none; }
+body.pr-v2 .pr-cru__zona.es-aviso-arriba > .pr-fb { bottom: auto; top: 0; }
+body.pr-v2 .es-fin .pr-cru__zona > .pr-fb { top: calc(100% + 8px); bottom: auto; }
+.pr-cru__zona > .pr-fb:empty { display: none; }
+.pr-cru__zona > .pr-fb .pr-fb__caja { padding: 8px 12px; box-shadow: 0 6px 18px -8px rgba(0,0,0,.45); }
+/* teclado */
+.pr-tec { display: grid; gap: 7px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.pr-tec__fila { display: flex; justify-content: center; gap: 5px; }
+body.pr-v2 .pr-practica .pr-tec__t { flex: 1 1 0; min-width: 0; max-width: 66px; height: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center; gap: 4px; border: 0; border-radius: 7px;
+  background: #E3EAF1; color: #102A43; font: 700 19px/1 Arial, sans-serif !important; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+body.pr-v2 .pr-practica .pr-tec__t:active { background: #A9CCE8; }
+body.pr-v2 .pr-practica .pr-tec__t--ancha { flex: 1.6 1 0; max-width: 104px; background: #CBD8E4; }
+body.pr-v2 .pr-practica .pr-tec__pista { flex-grow: 2; }
+body.pr-v2 .pr-practica .pr-tec__pista, body.pr-v2 .pr-practica .pr-tec__pista span { font: 700 14px/1 Arial, sans-serif !important; }
+body.pr-v2 .pr-practica .pr-tec__t[disabled] { opacity: .45; }
+@media (max-height: 700px) { body.pr-v2 .pr-practica .pr-tec__t { height: 44px; } .pr-tec { gap: 6px; } }
+/* celular en horizontal: cuadrícula a la izquierda, pista y teclado a la derecha */
+@media (orientation: landscape) and (max-height: 560px) {
+  body.pr-v2 .pr-practica > .pr-fase > .pr-item > .pr-cru.pr-cru--toque { max-width: none; grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(300px, 1fr); gap: 14px; }
+  body.pr-v2 .pr-practica:has(.pr-cru--toque), body.pr-v2 .pr-practica:has(.pr-cru--toque) > .pr-fase { gap: 4px; }
+  body.pr-v2 .pr-practica .pr-tec__t { height: 40px; }
 }

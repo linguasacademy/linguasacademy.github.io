@@ -13,19 +13,19 @@
 } catch (e) {} })();</script>
 <script>document.documentElement.classList.add('js');</script>
 <script src="assets/i18n.js?v=2026122240"></script>
-<title data-i18n="e.meta.titulo">Practicar español gratis, de A1 a C2 | Lingua's Academy</title>
-<meta name="description" content="Prácticas de español gratis y sin cuenta, de A1 a C2. Cada una parte de una situación real y te explica tus errores en español, inglés o portugués." data-i18n-content="e.meta.desc">
+<title data-i18n="p.meta.titulo">Tableros para profes de idiomas | Lingua's Academy</title>
+<meta name="description" content="Clases listas para profes de idiomas: abres el tablero, compartes el enlace y trabajas con tu estudiante. Español de A1 a C2. Prueba una clase gratis." data-i18n-content="meta.descripcion">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_LA" data-i18n-content="meta.og_locale">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="pt_BR">
-<meta property="og:title" content="Practicar español gratis, de A1 a C2 | Lingua's Academy" data-i18n-content="e.meta.titulo">
-<meta property="og:description" content="Prácticas de español gratis y sin cuenta, de A1 a C2. Cada una parte de una situación real y te explica tus errores en español, inglés o portugués." data-i18n-content="e.meta.desc">
-<meta property="og:image" content="https://linguasacademy.github.io/assets/img/portada/compartir-estudiantes-1200x630.jpg">
+<meta property="og:title" content="Tableros para profes de idiomas | Lingua's Academy" data-i18n-content="p.meta.titulo">
+<meta property="og:description" content="Clases listas para profes de idiomas: abres el tablero, compartes el enlace y trabajas con tu estudiante. Español de A1 a C2. Prueba una clase gratis." data-i18n-content="meta.og_descripcion">
+<meta property="og:image" content="https://linguasacademy.github.io/assets/img/portada/compartir-profes-1200x630.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Un joven con audífonos piensa frente a su computador" data-i18n-content="e.hero.alt">
+<meta property="og:image:alt" content="Dos personas conversan en una mesa de trabajo con un computador y un cuaderno" data-i18n-content="e.prof.alt">
 <meta property="og:site_name" content="Lingua's Academy">
 <meta property="og:url" content="https://linguasacademy.github.io/">
 <meta name="twitter:card" content="summary_large_image">
@@ -57,10 +57,10 @@
     <a class="brand" href="./" aria-label="Lingua's Academy, inicio" data-i18n-aria="nav.inicio_aria"><img src="assets/logo/logo-animado.svg" alt="" width="40" height="40"><span>Lingua's Academy</span></a>
     <nav aria-label="Principal" data-i18n-aria="nav.principal_aria">
       <ul class="nav__links">
-        <li><a href="#niveles" data-i18n="e.nav.practicar">Practicar</a></li>
-        <li><a href="#tableros" data-i18n="e.nav.tableros">Tableros</a></li>
+        <li><a href="#dentro" data-i18n="p.nav.como">Cómo funciona</a></li>
+        <li><a href="tableros.html" data-i18n="p.nav.explorar">Explorar tableros</a></li>
         <li><a href="#preguntas" data-i18n="p.nav.preguntas">Preguntas</a></li>
-        <li><a href="profesores.html" data-i18n="e.nav.profes">Para profes</a></li>
+        <li><a href="practicar.html" data-i18n="p.nav.estudiantes">Para estudiantes</a></li>
       </ul>
     </nav>
     <div class="nav__actions">
@@ -71,10 +71,10 @@
   </div>
 </header>
 <nav class="sheet" id="menu" aria-label="Menú" data-i18n-aria="nav.menu" hidden>
-  <a href="#niveles" data-i18n="e.nav.practicar">Practicar</a>
-  <a href="#tableros" data-i18n="e.nav.tableros">Tableros</a>
+  <a href="#dentro" data-i18n="p.nav.como">Cómo funciona</a>
+  <a href="tableros.html" data-i18n="p.nav.explorar">Explorar tableros</a>
   <a href="#preguntas" data-i18n="p.nav.preguntas">Preguntas</a>
-  <a href="profesores.html" data-i18n="e.nav.profes">Para profes</a>
+  <a href="practicar.html" data-i18n="p.nav.estudiantes">Para estudiantes</a>
   <a class="sheet__sec" href="entrar.html" data-cuenta-link data-solo-sin-sesion data-i18n="p.nav.entrar">Iniciar sesión</a>
 </nav>
 
@@ -82,178 +82,209 @@
   <section class="hero" aria-labelledby="h1">
     <div class="hero__in">
       <div class="hero__text">
-        <h1 id="h1" data-i18n="e.hero.titulo">Repasa el español que te hace falta</h1>
-        <p class="hero__lead" data-i18n="e.hero.lead">Prácticas de gramática y situaciones reales, de A1 a C2. Eliges tu nivel, trabajas a tu ritmo y entiendes cada error.</p>
-        <a class="btn btn--sol" href="estudiantes.html?repaso=1" data-i18n="e.cta">Empezar a practicar</a>
-        <p class="hero__nota" data-i18n="e.hero.nota">Gratis y sin cuenta.</p>
-        <p class="hero__nota"><span data-i18n="e.hero.est">¿Ya tienes clase con un profe?</span> <a href="estudiantes.html?perfil=1" data-i18n="p.hero.est_cta">Entra a tu perfil</a></p>
+        <h1 id="h1" data-i18n="e.p.hero.titulo">Una plataforma pensada para profes de idiomas</h1>
+        <p class="hero__lead" data-i18n="e.p.hero.lead">Abres el tablero, le mandas el enlace a tu estudiante y trabajan los dos en la misma página.</p>
+        <a class="btn btn--sol" href="entrar.html#crear" data-cuenta-cierre data-i18n="e.p.cta">Probar 15 días gratis</a>
+        <p class="hero__nota" data-i18n="e.p.nota">Sin tarjeta. Empiezan cuando aprobamos tu cuenta.</p>
+        <p class="hero__nota"><a href="a1-en-el-cafe.html?probar=1" data-probar data-i18n="e.p.muestra">Mirar una clase sin registrarme</a></p>
       </div>
-      <figure class="hero__foto"><img src="assets/img/portada/hero-estudiante-cerca.webp" width="1000" height="817" alt="Un joven con audífonos piensa frente a su computador" data-i18n-alt="e.hero.alt" fetchpriority="high"></figure>
+      <figure class="hero__foto"><img src="assets/img/hero-profe-1100.jpg" width="1100" height="733" alt="Dos personas conversan en una mesa de trabajo con un computador y un cuaderno" data-i18n-alt="e.prof.alt" fetchpriority="high"></figure>
     </div>
   </section>
 
   <section class="zona-ruta" id="niveles" aria-labelledby="h-niveles">
     <div class="wrap">
-      <h2 class="oculto" id="h-niveles" data-i18n="e.niv.h">Practica por nivel</h2>
+      <h2 class="oculto" id="h-niveles" data-i18n="e.tabn.h">Tableros por nivel</h2>
       <div class="ruta">
         <div class="ruta__tabs" role="tablist" aria-label="Niveles" data-i18n-aria="e.niv.aria">
-          <button class="ruta__tab" type="button" role="tab" id="rt-A1" aria-controls="rtp-A1" aria-selected="false" tabindex="-1">A1</button>
-          <button class="ruta__tab" type="button" role="tab" id="rt-A2" aria-controls="rtp-A2" aria-selected="false" tabindex="-1">A2</button>
-          <button class="ruta__tab" type="button" role="tab" id="rt-B1" aria-controls="rtp-B1" aria-selected="true">B1</button>
-          <button class="ruta__tab" type="button" role="tab" id="rt-B2" aria-controls="rtp-B2" aria-selected="false" tabindex="-1">B2</button>
-          <button class="ruta__tab" type="button" role="tab" id="rt-C1" aria-controls="rtp-C1" aria-selected="false" tabindex="-1">C1</button>
-          <button class="ruta__tab" type="button" role="tab" id="rt-C2" aria-controls="rtp-C2" aria-selected="false" tabindex="-1">C2</button>
+          <button class="ruta__tab" type="button" role="tab" id="tb-A1" aria-controls="tbp-A1" aria-selected="false" tabindex="-1">A1</button>
+          <button class="ruta__tab" type="button" role="tab" id="tb-A2" aria-controls="tbp-A2" aria-selected="false" tabindex="-1">A2</button>
+          <button class="ruta__tab" type="button" role="tab" id="tb-B1" aria-controls="tbp-B1" aria-selected="true">B1</button>
+          <button class="ruta__tab" type="button" role="tab" id="tb-B2" aria-controls="tbp-B2" aria-selected="false" tabindex="-1">B2</button>
+          <button class="ruta__tab" type="button" role="tab" id="tb-C1" aria-controls="tbp-C1" aria-selected="false" tabindex="-1">C1</button>
+          <button class="ruta__tab" type="button" role="tab" id="tb-C2" aria-controls="tbp-C2" aria-selected="false" tabindex="-1">C2</button>
         </div>
-        <div class="ruta__pan" role="tabpanel" id="rtp-A1" aria-labelledby="rt-A1" hidden>
+        <div class="ruta__pan" role="tabpanel" id="tbp-A1" aria-labelledby="tb-A1" hidden>
           <figure class="ruta__foto"><img src="https://images.unsplash.com/photo-1588777930357-fb171e43f7ae?auto=format&amp;fit=crop&amp;w=700&amp;h=800&amp;q=70" width="700" height="800" alt="Muchas personas montan en bicicleta por una calle de la ciudad" data-i18n-alt="e.r.A1.alt" loading="lazy" decoding="async"><figcaption data-i18n="e.r.A1.d">Presentarte, comprar y moverte por la ciudad</figcaption></figure>
           <div class="ruta__txt">
-            <h3 data-cuantos="A1" data-clave="e.niv.n">A1</h3>
+            <h3 data-cuantos="A1" data-clave="e.tabn.n">A1</h3>
             <ul>
-              <li><a class="fila" href="estudiantes.html?t=a1-en-el-cafe"><span><b lang="es">En el café</b><span data-i18n="e.r.A1.1">Pedir y preguntar cuánto cuesta</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
-              <li><a class="fila" href="estudiantes.html?t=a1-donde-queda"><span><b lang="es">¿Dónde queda?</b><span data-i18n="e.r.A1.2">Pedir y dar direcciones</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
-              <li><a class="fila" href="estudiantes.html?t=a1-a-que-hora-abre"><span><b lang="es">¿A qué hora abre?</b><span data-i18n="e.r.A1.3">Preguntar horarios y precios</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
-              <li><a class="fila" href="estudiantes.html?t=a1-nos-vemos-el-sabado"><span><b lang="es">¿Nos vemos el sábado?</b><span data-i18n="e.r.A1.4">Quedar con alguien</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
+              <li><a class="fila" href="a1-en-el-cafe.html?probar=1" data-probar><span><b lang="es">En el café</b><span data-i18n="e.r.A1.1">Pedir y preguntar cuánto cuesta</span></span><em data-i18n="e.tabn.abrir">Abrir gratis</em></a></li>
+              <li><div class="fila"><span><b lang="es">¿Dónde queda?</b><span data-i18n="e.r.A1.2">Pedir y dar direcciones</span></span></div></li>
+              <li><div class="fila"><span><b lang="es">¿A qué hora abre?</b><span data-i18n="e.r.A1.3">Preguntar horarios y precios</span></span></div></li>
+              <li><div class="fila"><span><b lang="es">¿Nos vemos el sábado?</b><span data-i18n="e.r.A1.4">Quedar con alguien</span></span></div></li>
             </ul>
-            <a class="ruta__todas" href="estudiantes.html?nivel=A1" data-cuantos="A1" data-clave="e.niv.todas">A1</a>
+            <a class="ruta__todas" href="tableros.html?nivel=A1&amp;idioma=es" data-cuantos="A1" data-clave="e.tabn.todos">A1</a>
           </div>
         </div>
-        <div class="ruta__pan" role="tabpanel" id="rtp-A2" aria-labelledby="rt-A2" hidden>
+        <div class="ruta__pan" role="tabpanel" id="tbp-A2" aria-labelledby="tb-A2" hidden>
           <figure class="ruta__foto"><img src="https://images.unsplash.com/photo-1758691462863-9e1b8a863140?crop=right&amp;auto=format&amp;fit=crop&amp;w=700&amp;h=800&amp;q=70" width="700" height="800" alt="Una doctora escucha a un paciente en el consultorio" data-i18n-alt="e.r.A2.alt" loading="lazy" decoding="async"><figcaption data-i18n="e.r.A2.d">Contar lo que pasó y resolver el día a día</figcaption></figure>
           <div class="ruta__txt">
-            <h3 data-cuantos="A2" data-clave="e.niv.n">A2</h3>
+            <h3 data-cuantos="A2" data-clave="e.tabn.n">A2</h3>
             <ul>
-              <li><a class="fila" href="estudiantes.html?t=a2-en-el-medico"><span><b lang="es">En el médico</b><span data-i18n="e.r.A2.1">Decir qué te duele</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
-              <li><a class="fila" href="estudiantes.html?t=a2-se-fue-la-luz"><span><b lang="es">Se fue la luz</b><span data-i18n="e.r.A2.2">Imperfecto e indefinido</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
-              <li><a class="fila" href="estudiantes.html?t=a2-este-bus-me-sirve"><span><b lang="es">¿Este bus me sirve?</b><span data-i18n="e.r.A2.3">Moverte en bus</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
-              <li><a class="fila" href="estudiantes.html?t=a2-cual-me-llevo"><span><b lang="es">¿Cuál me llevo?</b><span data-i18n="e.r.A2.4">Comparar antes de comprar</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
+              <li><div class="fila"><span><b lang="es">En el médico</b><span data-i18n="e.r.A2.1">Decir qué te duele</span></span></div></li>
+              <li><div class="fila"><span><b lang="es">Se fue la luz</b><span data-i18n="e.r.A2.2">Imperfecto e indefinido</span></span></div></li>
+              <li><div class="fila"><span><b lang="es">¿Este bus me sirve?</b><span data-i18n="e.r.A2.3">Moverte en bus</span></span></div></li>
+              <li><div class="fila"><span><b lang="es">¿Cuál me llevo?</b><span data-i18n="e.r.A2.4">Comparar antes de comprar</span></span></div></li>
             </ul>
-            <a class="ruta__todas" href="estudiantes.html?nivel=A2" data-cuantos="A2" data-clave="e.niv.todas">A2</a>
+            <a class="ruta__todas" href="tableros.html?nivel=A2&amp;idioma=es" data-cuantos="A2" data-clave="e.tabn.todos">A2</a>
           </div>
         </div>
-        <div class="ruta__pan" role="tabpanel" id="rtp-B1" aria-labelledby="rt-B1">
+        <div class="ruta__pan" role="tabpanel" id="tbp-B1" aria-labelledby="tb-B1">
           <figure class="ruta__foto"><img src="https://images.unsplash.com/photo-1758520144437-f068ecaf0d83?auto=format&amp;fit=crop&amp;w=700&amp;h=800&amp;q=70" width="700" height="800" alt="Una entrevistadora escucha a un candidato y toma notas" data-i18n-alt="e.r.B1.alt" loading="lazy" decoding="async"><figcaption data-i18n="e.r.B1.d">Contar, opinar y aconsejar</figcaption></figure>
           <div class="ruta__txt">
-            <h3 data-cuantos="B1" data-clave="e.niv.n">B1</h3>
+            <h3 data-cuantos="B1" data-clave="e.tabn.n">B1</h3>
             <ul>
-              <li><a class="fila" href="estudiantes.html?t=b1-para-donde-va"><span><b lang="es">¿Para dónde va?</b><span data-i18n="e.r.B1.1">Por y para</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
-              <li><a class="fila" href="estudiantes.html?t=b1-la-entrevista"><span><b lang="es">La entrevista de trabajo</b><span data-i18n="e.r.B1.2">Hablar de tu experiencia</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
-              <li><a class="fila" href="estudiantes.html?t=b1-ojala-que-se-adapte"><span><b lang="es">Ojalá que se adapte</b><span data-i18n="e.r.B1.3">Subjuntivo para aconsejar y desear</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
-              <li><a class="fila" href="estudiantes.html?t=b1-dos-versiones"><span><b lang="es">Dos versiones</b><span data-i18n="e.r.B1.4">Los pasados, todos juntos</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
+              <li><div class="fila"><span><b lang="es">¿Para dónde va?</b><span data-i18n="e.r.B1.1">Por y para</span></span></div></li>
+              <li><div class="fila"><span><b lang="es">La entrevista de trabajo</b><span data-i18n="e.r.B1.2">Hablar de tu experiencia</span></span></div></li>
+              <li><div class="fila"><span><b lang="es">Ojalá que se adapte</b><span data-i18n="e.r.B1.3">Subjuntivo para aconsejar y desear</span></span></div></li>
+              <li><div class="fila"><span><b lang="es">Dos versiones</b><span data-i18n="e.r.B1.4">Los pasados, todos juntos</span></span></div></li>
             </ul>
-            <a class="ruta__todas" href="estudiantes.html?nivel=B1" data-cuantos="B1" data-clave="e.niv.todas">B1</a>
+            <a class="ruta__todas" href="tableros.html?nivel=B1&amp;idioma=es" data-cuantos="B1" data-clave="e.tabn.todos">B1</a>
           </div>
         </div>
-        <div class="ruta__pan" role="tabpanel" id="rtp-B2" aria-labelledby="rt-B2" hidden>
+        <div class="ruta__pan" role="tabpanel" id="tbp-B2" aria-labelledby="tb-B2" hidden>
           <figure class="ruta__foto"><img src="https://images.unsplash.com/photo-1610070835787-e209e94b56e2?auto=format&amp;fit=crop&amp;w=700&amp;h=800&amp;q=70" width="700" height="800" alt="Tres jóvenes sentadas en el andén miran sus celulares" data-i18n-alt="e.r.B2.alt" loading="lazy" decoding="async"><figcaption data-i18n="e.r.B2.d">Argumentar y discrepar con cortesía</figcaption></figure>
           <div class="ruta__txt">
-            <h3 data-cuantos="B2" data-clave="e.niv.n">B2</h3>
+            <h3 data-cuantos="B2" data-clave="e.tabn.n">B2</h3>
             <ul>
-              <li><a class="fila" href="estudiantes.html?t=b2-redes-a-debate"><span><b lang="es">Redes sociales a debate</b><span data-i18n="e.r.B2.1">Opinar, conceder y rebatir</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
-              <li><a class="fila" href="estudiantes.html?t=b2-se-estima-que"><span><b lang="es">Se estima que…</b><span data-i18n="e.r.B2.2">Resumir una noticia</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
-              <li><a class="fila" href="estudiantes.html?t=b2-se-me-olvido-avisar"><span><b lang="es">Se me olvidó avisar</b><span data-i18n="e.r.B2.3">Escribir un informe</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
-              <li><a class="fila" href="estudiantes.html?t=b2-fue-de-chiripa"><span><b lang="es">Fue de chiripa</b><span data-i18n="e.r.B2.4">Si hubiera… habría…</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
+              <li><div class="fila"><span><b lang="es">Redes sociales a debate</b><span data-i18n="e.r.B2.1">Opinar, conceder y rebatir</span></span></div></li>
+              <li><div class="fila"><span><b lang="es">Se estima que…</b><span data-i18n="e.r.B2.2">Resumir una noticia</span></span></div></li>
+              <li><div class="fila"><span><b lang="es">Se me olvidó avisar</b><span data-i18n="e.r.B2.3">Escribir un informe</span></span></div></li>
+              <li><div class="fila"><span><b lang="es">Fue de chiripa</b><span data-i18n="e.r.B2.4">Si hubiera… habría…</span></span></div></li>
             </ul>
-            <a class="ruta__todas" href="estudiantes.html?nivel=B2" data-cuantos="B2" data-clave="e.niv.todas">B2</a>
+            <a class="ruta__todas" href="tableros.html?nivel=B2&amp;idioma=es" data-cuantos="B2" data-clave="e.tabn.todos">B2</a>
           </div>
         </div>
-        <div class="ruta__pan" role="tabpanel" id="rtp-C1" aria-labelledby="rt-C1" hidden>
+        <div class="ruta__pan" role="tabpanel" id="tbp-C1" aria-labelledby="tb-C1" hidden>
           <figure class="ruta__foto"><img src="https://images.unsplash.com/photo-1609126119033-fcb56c693407?auto=format&amp;fit=crop&amp;w=700&amp;h=800&amp;q=70" width="700" height="800" alt="Tres vecinos conversan en la calle frente a una casa de ladrillo" data-i18n-alt="e.r.C1.alt" loading="lazy" decoding="async"><figcaption data-i18n="e.r.C1.d">Mediar y cuidar el tono</figcaption></figure>
           <div class="ruta__txt">
-            <h3 data-cuantos="C1" data-clave="e.niv.n">C1</h3>
+            <h3 data-cuantos="C1" data-clave="e.tabn.n">C1</h3>
             <ul>
-              <li><a class="fila" href="estudiantes.html?t=c1-mediar-entre-vecinos"><span><b lang="es">Mediar entre vecinos</b><span data-i18n="e.r.C1.1">Mediar sin tomar partido</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
-              <li><a class="fila" href="estudiantes.html?t=c1-presentar-un-proyecto"><span><b lang="es">Presentar un proyecto</b><span data-i18n="e.r.C1.2">Exponer y responder preguntas</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
-              <li><a class="fila" href="estudiantes.html?t=c1-queridas-familias"><span><b lang="es">Queridas familias</b><span data-i18n="e.r.C1.3">Un aviso para públicos distintos</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
-              <li><a class="fila" href="estudiantes.html?t=c1-una-lengua-muchas-voces"><span><b lang="es">Una lengua, muchas voces</b><span data-i18n="e.r.C1.4">Reconocer otras variedades</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
+              <li><div class="fila"><span><b lang="es">Mediar entre vecinos</b><span data-i18n="e.r.C1.1">Mediar sin tomar partido</span></span></div></li>
+              <li><div class="fila"><span><b lang="es">Presentar un proyecto</b><span data-i18n="e.r.C1.2">Exponer y responder preguntas</span></span></div></li>
+              <li><div class="fila"><span><b lang="es">Queridas familias</b><span data-i18n="e.r.C1.3">Un aviso para públicos distintos</span></span></div></li>
+              <li><div class="fila"><span><b lang="es">Una lengua, muchas voces</b><span data-i18n="e.r.C1.4">Reconocer otras variedades</span></span></div></li>
             </ul>
-            <a class="ruta__todas" href="estudiantes.html?nivel=C1" data-cuantos="C1" data-clave="e.niv.todas">C1</a>
+            <a class="ruta__todas" href="tableros.html?nivel=C1&amp;idioma=es" data-cuantos="C1" data-clave="e.tabn.todos">C1</a>
           </div>
         </div>
-        <div class="ruta__pan" role="tabpanel" id="rtp-C2" aria-labelledby="rt-C2" hidden>
+        <div class="ruta__pan" role="tabpanel" id="tbp-C2" aria-labelledby="tb-C2" hidden>
           <figure class="ruta__foto"><img src="https://images.unsplash.com/photo-1765020553552-6286dde23660?auto=format&amp;fit=crop&amp;w=700&amp;h=800&amp;q=70" width="700" height="800" alt="Una mujer habla con las manos juntas entre dos personas sentadas de espaldas" data-i18n-alt="e.r.C2.alt" loading="lazy" decoding="async"><figcaption data-i18n="e.r.C2.d">Precisión en cualquier contexto</figcaption></figure>
           <div class="ruta__txt">
-            <h3 data-cuantos="C2" data-clave="e.niv.n">C2</h3>
+            <h3 data-cuantos="C2" data-clave="e.tabn.n">C2</h3>
             <ul>
-              <li><a class="fila" href="estudiantes.html?t=c2-lo-que-quiso-decir"><span><b lang="es">Lo que quiso decir</b><span data-i18n="e.r.C2.1">Llevar un recado difícil</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
-              <li><a class="fila" href="estudiantes.html?t=c2-argumentar-con-matices"><span><b lang="es">Argumentar con matices</b><span data-i18n="e.r.C2.2">Rebatir con tacto</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
-              <li><a class="fila" href="estudiantes.html?t=c2-frases-hechas"><span><b lang="es">Frases hechas y refranes</b><span data-i18n="e.r.C2.3">Saber cuándo usarlos</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
-              <li><a class="fila" href="estudiantes.html?t=c2-oro-parece"><span><b lang="es">Oro parece</b><span data-i18n="e.r.C2.4">Cuatro salas y cuatro claves</span></span><em data-i18n="e.niv.ir">Practicar</em></a></li>
+              <li><div class="fila"><span><b lang="es">Lo que quiso decir</b><span data-i18n="e.r.C2.1">Llevar un recado difícil</span></span></div></li>
+              <li><div class="fila"><span><b lang="es">Argumentar con matices</b><span data-i18n="e.r.C2.2">Rebatir con tacto</span></span></div></li>
+              <li><div class="fila"><span><b lang="es">Frases hechas y refranes</b><span data-i18n="e.r.C2.3">Saber cuándo usarlos</span></span></div></li>
+              <li><div class="fila"><span><b lang="es">Oro parece</b><span data-i18n="e.r.C2.4">Cuatro salas y cuatro claves</span></span></div></li>
             </ul>
-            <a class="ruta__todas" href="estudiantes.html?nivel=C2" data-cuantos="C2" data-clave="e.niv.todas">C2</a>
+            <a class="ruta__todas" href="tableros.html?nivel=C2&amp;idioma=es" data-cuantos="C2" data-clave="e.tabn.todos">C2</a>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="sec" id="porque" aria-labelledby="h-porque">
+  <section class="sec" id="dentro" aria-labelledby="h-dentro">
+    <div class="wrap">
+      <h2 class="t2" id="h-dentro" data-i18n="e.p.partes.titulo">Mira cómo es una clase por dentro</h2>
+      <p class="lead" data-i18n="e.p.partes.lead">Esta es «En el café». La das completa o por partes.</p>
+      <div class="partes">
+          <div class="partes__tabs" role="tablist" aria-label="Páginas del tablero" data-i18n-aria="p.dentro.aria">
+            <button class="partes__tab" type="button" role="tab" id="dt-1" aria-controls="dp-1" aria-selected="true"><b data-i18n="e.p.1.t">Foto</b></button>
+            <button class="partes__tab" type="button" role="tab" id="dt-2" aria-controls="dp-2" aria-selected="false" tabindex="-1"><b data-i18n="e.p.2.t">Gramática</b></button>
+            <button class="partes__tab" type="button" role="tab" id="dt-3" aria-controls="dp-3" aria-selected="false" tabindex="-1"><b data-i18n="e.p.3.t">Lectura</b></button>
+            <button class="partes__tab" type="button" role="tab" id="dt-4" aria-controls="dp-4" aria-selected="false" tabindex="-1"><b data-i18n="e.p.4.t">Habla</b></button>
+            <button class="partes__tab" type="button" role="tab" id="dt-5" aria-controls="dp-5" aria-selected="false" tabindex="-1"><b data-i18n="e.p.5.t">Juego</b></button>
+            <button class="partes__tab" type="button" role="tab" id="dt-6" aria-controls="dp-6" aria-selected="false" tabindex="-1"><b data-i18n="e.p.6.t">Misión</b></button>
+          </div>
+          <div>
+            <div class="parte" role="tabpanel" id="dp-1" aria-labelledby="dt-1"><div class="foto" data-uno><img src="https://images.unsplash.com/photo-1753351055117-f24d8baa682e?auto=format&amp;fit=crop&amp;w=1000&amp;h=720&amp;q=70" width="1000" height="720" alt="Un mesero toma el pedido de dos clientas en un café" data-i18n-alt="e.foto.alt" loading="lazy" decoding="async"><button class="pt" type="button" lang="es" style="left:79%;top:58%" aria-pressed="true" aria-label="el mesero"><i aria-hidden="true">1</i><span>el mesero</span></button><button class="pt" type="button" lang="es" style="left:53%;top:62%" aria-pressed="false" aria-label="la clienta"><i aria-hidden="true">2</i><span>la clienta</span></button></div></div>
+            <div class="parte" role="tabpanel" id="dp-2" aria-labelledby="dt-2" hidden><div class="parte__c"><h3 data-i18n="e.p.2.h">Pedir algo con amabilidad</h3><p lang="es"><b>Quiero</b> un jugo, por favor.</p><p lang="es"><b>¿Me regala</b> un tinto?</p><p lang="es">¿Cuánto <b>es</b>?</p></div></div>
+            <div class="parte" role="tabpanel" id="dp-3" aria-labelledby="dt-3" hidden><div class="parte__c"><h3 data-i18n="e.p.3.h">Leen juntos y conversan</h3><p data-i18n="e.p.3.1">Primero, la idea general.</p><p data-i18n="e.p.3.2">Después, los detalles.</p><p data-i18n="e.p.3.3">Y al final, qué piensa tu estudiante.</p></div></div>
+            <div class="parte" role="tabpanel" id="dp-4" aria-labelledby="dt-4" hidden><div class="parte__c"><h3 data-i18n="e.p.4.h">Se acabó el tinto. ¿Y ahora qué?</h3><p lang="es"><b>Mesero:</b> ¿Qué desea?</p><p lang="es"><b>Clienta:</b> Un tinto, por favor.</p><p lang="es"><b>Mesero:</b> Se acabó el tinto.</p></div></div>
+            <div class="parte" role="tabpanel" id="dp-5" aria-labelledby="dt-5" hidden><div class="parte__c"><h3 data-i18n="e.p.5.h">Para ganar hay que entender</h3><p data-i18n="e.p.5.1">Cada turno, una pregunta en español.</p><p data-i18n="e.p.5.3">Cada uno lleva sus puntos.</p></div></div>
+            <div class="parte" role="tabpanel" id="dp-6" aria-labelledby="dt-6" hidden><div class="parte__c"><h3 data-i18n="e.p.6.h">Algo para hacer después de clase</h3><p data-i18n="e.p.6.1">Tu estudiante escribe o graba algo suyo.</p><p data-i18n="e.p.6.2">Antes de terminar, revisa con una lista.</p></div></div>
+          </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--gris" id="correccion" aria-labelledby="h-correccion">
     <div class="wrap dos">
       <div>
-        <h2 class="t2" id="h-porque" data-i18n="e.ej.titulo">Cada respuesta tiene su porqué</h2>
-        <p class="lead" data-i18n="e.ej.lead">Si te equivocas, primero recibes una pista. Después, una explicación corta en español, inglés o portugués.</p>
+        <h2 class="t2" id="h-correccion" data-i18n="e.p.rub.titulo">Corregir también puede ser más fácil</h2>
+        <p class="lead" data-i18n="e.p.rub.lead">La tarea llega con los aciertos, los errores y el texto de tu estudiante. Tú solo marcas.</p>
       </div>
-      <div class="leccion" data-ejercicio>
-        <div class="leccion__q">
-          <h3 data-i18n="e.ej.q">Completa la frase</h3>
-          <p class="leccion__f" lang="es">Mandé la caja <u data-hueco>&nbsp;</u> correo certificado.</p>
-          <div class="leccion__o" lang="es"><button class="op" type="button" data-op="0" aria-pressed="false">para</button><button class="op" type="button" data-op="1" aria-pressed="false">por</button></div>
-        </div>
-        <p class="leccion__r" data-resp role="status" data-i18n="e.ej.toca">Toca una respuesta.</p>
+      <div class="rubrica">
+        <ul>
+          <li><span data-i18n="esp.rub.enc">Cumplió la misión</span><div data-uno><button type="button" aria-pressed="false" data-i18n="esp.rub.n1">Todavía no</button><button type="button" aria-pressed="false" data-i18n="esp.rub.n2">Casi</button><button type="button" aria-pressed="true" data-i18n="esp.rub.n3">Logrado</button></div></li>
+          <li><span data-i18n="esp.rub.her">Usó la herramienta de la clase</span><div data-uno><button type="button" aria-pressed="false" data-i18n="esp.rub.n1">Todavía no</button><button type="button" aria-pressed="true" data-i18n="esp.rub.n2">Casi</button><button type="button" aria-pressed="false" data-i18n="esp.rub.n3">Logrado</button></div></li>
+          <li><span data-i18n="esp.rub.ent">Se le entiende</span><div data-uno><button type="button" aria-pressed="false" data-i18n="esp.rub.n1">Todavía no</button><button type="button" aria-pressed="false" data-i18n="esp.rub.n2">Casi</button><button type="button" aria-pressed="true" data-i18n="esp.rub.n3">Logrado</button></div></li>
+          <li><span data-i18n="esp.rub.imp">Resolvió el imprevisto</span><div data-uno><button type="button" aria-pressed="false" data-i18n="esp.rub.n1">Todavía no</button><button type="button" aria-pressed="true" data-i18n="esp.rub.n2">Casi</button><button type="button" aria-pressed="false" data-i18n="esp.rub.n3">Logrado</button></div></li>
+        </ul>
+        <p><b data-i18n="esp.rub.paso">Próximo paso</b><br><span data-i18n="esp.rub.paso.b">Prepara otra respuesta al imprevisto y dila en la próxima clase.</span></p>
       </div>
     </div>
   </section>
 
-  <section class="sec sec--gris" id="progreso" aria-labelledby="h-progreso">
-    <div class="wrap">
-      <h2 class="t2" id="h-progreso" data-i18n="e.ruta.titulo">Tu ruta, de A1 a C2</h2>
-      <p class="lead" data-i18n="e.ruta.lead">Ves cuánto llevas en cada nivel, qué conviene repasar y qué sigue. Queda guardado en tu navegador.</p>
-      <ul class="avn" data-mapa-avance>
-        <li data-nivel="A1" data-ejemplo="100" class="lleno"><b>A1</b><i style="--v:100%" aria-hidden="true"></i><span></span></li>
-        <li data-nivel="A2" data-ejemplo="72"><b>A2</b><i style="--v:72%" aria-hidden="true"></i><span></span></li>
-        <li data-nivel="B1" data-ejemplo="40"><b>B1</b><i style="--v:40%" aria-hidden="true"></i><span></span></li>
-        <li data-nivel="B2" data-ejemplo="0"><b>B2</b><i style="--v:0%" aria-hidden="true"></i><span></span></li>
-        <li data-nivel="C1" data-ejemplo="0"><b>C1</b><i style="--v:0%" aria-hidden="true"></i><span></span></li>
-        <li data-nivel="C2" data-ejemplo="0"><b>C2</b><i style="--v:0%" aria-hidden="true"></i><span></span></li>
+  <section class="sec" id="idiomas" aria-labelledby="h-idiomas">
+    <div class="wrap dos">
+      <div>
+        <h2 class="t2" id="h-idiomas" data-i18n="e.p.idi.titulo">Empezamos por el español</h2>
+      </div>
+      <ul class="idi">
+        <li><img src="assets/img/banderas/co.svg" width="40" height="30" alt=""><b data-i18n="e.p.idi.es">Español</b><span data-idioma-n="es">De A1 a C2</span><a href="tableros.html?idioma=es" data-i18n="e.p.idi.ver">Ver tableros</a></li>
+        <li><img src="assets/img/banderas/br.svg" width="40" height="30" alt=""><b data-i18n="e.p.idi.pt">Portugués</b><span data-idioma-n="pt">Ya está el primer tablero</span><a href="tableros.html?idioma=pt" data-i18n="e.p.idi.ver">Ver tableros</a></li>
+        <li><img src="assets/img/banderas/us.svg" width="40" height="30" alt=""><b data-i18n="e.p.idi.en">Inglés</b><span data-i18n="e.p.idi.en.d">Todavía no hay tableros</span></li>
       </ul>
-      <p class="avn__nota" data-mapa-nota data-i18n="e.ruta.ejemplo">Ejemplo de un estudiante que va por B1. El tuyo empieza con tu primera práctica.</p>
     </div>
   </section>
 
-  <section class="sec" id="tableros" aria-labelledby="h-tableros">
+  <section class="sec sec--junta" id="estudiantes" aria-labelledby="h-estudiantes">
     <div class="wrap">
       <div class="franja franja--azul">
-        <div class="foto" data-uno><img src="https://images.unsplash.com/photo-1753351055117-f24d8baa682e?auto=format&amp;fit=crop&amp;w=1100&amp;h=820&amp;q=70" width="1100" height="820" alt="Un mesero toma el pedido de dos clientas en un café" data-i18n-alt="e.foto.alt" loading="lazy" decoding="async"><button class="pt" type="button" lang="es" style="left:79%;top:58%" aria-pressed="true" aria-label="el mesero"><i aria-hidden="true">1</i><span>el mesero</span></button><button class="pt" type="button" lang="es" style="left:53%;top:62%" aria-pressed="false" aria-label="la clienta"><i aria-hidden="true">2</i><span>la clienta</span></button></div>
+        <div class="foto"><img src="assets/img/portada/hero-estudiante-cerca.webp" width="1000" height="817" alt="Un joven con audífonos piensa frente a su computador" data-i18n-alt="e.hero.alt" loading="lazy" decoding="async"></div>
         <div class="franja__t">
-          <h2 class="t2" id="h-tableros" data-i18n="e.tab.titulo">Para hablar, un tablero y tu profe</h2>
-          <p class="lead" data-i18n="e.tab.lead">La misma situación, ahora en vivo. Conversan, juegan y resuelven lo inesperado.</p>
-          <a class="btn btn--blanco" href="a1-en-el-cafe.html?probar=1" data-probar data-i18n="e.tab.ver">Ver un tablero gratis</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec sec--junta" id="profes" aria-labelledby="h-profes">
-    <div class="wrap">
-      <div class="franja">
-        <div class="foto"><img src="assets/img/hero-profe-1100.jpg" width="1100" height="733" alt="Dos personas conversan en una mesa de trabajo con un computador y un cuaderno" data-i18n-alt="e.prof.alt" loading="lazy" decoding="async"></div>
-        <div class="franja__t">
-          <h2 class="t2" id="h-profes" data-i18n="e.prof.titulo">¿Das clases de español?</h2>
-          <p class="lead" data-i18n="e.prof.lead">Usa todos los tableros con tus estudiantes durante 15 días gratis, sin tarjeta. Después decides si sigues.</p>
-          <a class="btn btn--sol" href="profesores.html" data-i18n="e.prof.cta">Ir a la página para profes</a>
+          <h2 class="t2" id="h-estudiantes" data-i18n="e.est.titulo">¿Estás aprendiendo español?</h2>
+          <p class="lead" data-i18n="e.est.lead">Puedes practicar por tu cuenta, gratis y sin registrarte.</p>
+          <a class="btn btn--blanco" href="practicar.html" data-i18n="e.est.cta">Ir a practicar</a>
+          <p class="franja__n"><span data-i18n="e.hero.est">¿Ya tienes clase con un profe?</span> <a href="estudiantes.html?perfil=1" data-i18n="p.hero.est_cta">Entra a tu perfil</a></p>
         </div>
       </div>
     </div>
   </section>
 
   <section class="sec sec--junta" id="preguntas" aria-labelledby="h-preguntas">
-    <div class="wrap preg">
-      <h2 class="t2" id="h-preguntas" data-i18n="e.faq.titulo">Antes de empezar</h2>
-      <div class="faq">
-          <details><summary data-i18n="e.faq.1.q">¿De verdad es gratis?</summary><p data-i18n="e.faq.1.a">Sí. Todas las prácticas se abren gratis y sin crear una cuenta.</p></details>
-          <details><summary data-i18n="e.faq.2.q">¿Puedo practicar sin profe?</summary><p data-i18n="e.faq.2.a">Sí. Los ejercicios se corrigen solos y te explican el error. El texto libre del final lo revisas tú con una lista. Para hablar y que te corrijan, hace falta un profe.</p></details>
-          <details><summary data-i18n="e.faq.3.q">¿Me prepara para un examen?</summary><p data-i18n="e.faq.3.a">Te ayuda a repasar la gramática y a escribir. No hay simulacros ni ejercicios con formato de examen oficial.</p></details>
-          <details><summary data-i18n="e.faq.4.q">¿Se guarda lo que hago?</summary><p data-i18n="e.faq.4.a">Sí, en el navegador que usas. Si cambias de aparato o borras sus datos, empiezas de nuevo.</p></details>
-          <details><summary data-i18n="e.faq.5.q">¿Qué español voy a aprender?</summary><p data-i18n="e.faq.5.a">Español latinoamericano, con base en el de Colombia. Por eso vas a pedir «un tinto» y no «un café solo».</p></details>
+    <div class="wrap">
+      <div class="sec__cab">
+        <h2 class="t2" id="h-preguntas" data-i18n="p.faq.titulo">Preguntas</h2>
+      </div>
+      <div class="preg">
+        <h3 data-i18n="p.faq.g1">Antes de empezar</h3>
+        <div class="faq">
+          <details><summary data-i18n="p.faq.1.q">¿Qué es un tablero?</summary><p data-i18n="p.faq.1.a">Una clase completa que se abre en el navegador y trabaja una habilidad, como pedir en un café.</p></details>
+          <details><summary data-i18n="p.faq.2.q">¿Qué español enseñan los tableros?</summary><p data-i18n="p.faq.2.a">El de Latinoamérica, con base en el de Colombia. Las instrucciones se ven en español, inglés o portugués.</p></details>
+          <details><summary data-i18n="p.faq.3.q">¿Qué pasa después de los 15 días?</summary><p data-i18n="p.faq.3.a">Decides si te suscribes. Si no, tus estudiantes y sus tareas quedan guardados.</p></details>
+          <details><summary data-i18n="p.faq.4.q">¿Cuánto cuesta?</summary><p><span data-i18n="p.faq.4.a">Para conocer los planes,</span> <a href="mailto:johany0507arley@gmail.com?subject=Acceso%20para%20profesores" data-i18n="p.faq.4.cta">escríbenos</a>.</p></details>
+        </div>
+      </div>
+      <div class="preg">
+        <h3 data-i18n="p.faq.g2">Durante la clase</h3>
+        <div class="faq">
+          <details><summary data-i18n="p.faq.5.q">¿Reemplaza a Zoom o Google Meet?</summary><p data-i18n="p.faq.5.a">No. Siguen hablando por tu videollamada, y el tablero va aparte, en el navegador.</p></details>
+          <details><summary data-i18n="p.faq.6.q">¿Mi estudiante necesita una cuenta?</summary><p data-i18n="p.faq.6.a">No. Solo entra con Google si quiere ver tus correcciones y su progreso, desde el enlace personal que tú le envías.</p></details>
+          <details><summary data-i18n="p.faq.7.q">¿Puedo usarlo con un grupo?</summary><p data-i18n="p.faq.7.a">Sí. Los tableros están pensados para clase individual, así que tú repartes los turnos.</p></details>
+          <details><summary data-i18n="p.faq.8.q">¿Qué dispositivo necesitamos?</summary><p data-i18n="p.faq.8.a">Para la clase, un computador o una tablet, sin instalar nada. Las prácticas también se hacen en el celular.</p></details>
+        </div>
+      </div>
+      <div class="preg">
+        <h3 data-i18n="p.faq.g3">Después de la clase</h3>
+        <div class="faq">
+          <details><summary data-i18n="p.faq.9.q">¿Cómo me llega la tarea?</summary><p data-i18n="p.faq.9.a">Agregas a tu estudiante a tu lista y le envías la práctica. Cuando la entrega, aparece en «Tareas».</p></details>
+          <details><summary data-i18n="p.faq.11.q">¿Quién ve los datos de mis estudiantes?</summary><p><span data-i18n="p.faq.11.a">Tú ves a tus estudiantes y cada estudiante ve lo suyo. El responsable de la plataforma solo accede para mantenerla o atender una solicitud. No hay publicidad ni se venden datos. Si tu estudiante es menor de edad, pide antes la autorización de su familia. Más en la</span> <a href="privacidad.html" data-i18n="p.faq.11.cta">política de privacidad</a>.</p></details>
+        </div>
       </div>
     </div>
   </section>
@@ -264,12 +295,12 @@
     <div class="pie__cols">
       <div>
         <p class="pie__marca"><img src="assets/logo/nuevo/logo.svg" alt="" width="36" height="36">Lingua's Academy</p>
-        <p class="pie__lema"><span data-i18n="e.pie.lema">Prácticas y tableros para aprender español</span></p>
+        <p class="pie__lema"><span data-i18n="pie.lema">Tableros de clase para profesores de idiomas</span></p>
       </div>
       <nav class="pie__enlaces" aria-labelledby="pie-profes">
         <h2 id="pie-profes" data-i18n="pie.profes">Para profesores</h2>
         <a href="a1-en-el-cafe.html?probar=1" data-i18n="p.cta.probar">Probar una clase gratis</a>
-        <a href="profesores.html#dentro" data-i18n="pie.dentro">Ver una clase por dentro</a>
+        <a href="#dentro" data-i18n="pie.dentro">Ver una clase por dentro</a>
         <a href="entrar.html#crear" data-solo-sin-sesion data-i18n="pie.crear">Crear cuenta de profesor</a>
       </nav>
       <div class="pie__dos">
@@ -284,14 +315,14 @@
         </nav>
       </div>
       <nav class="pie__enlaces" aria-labelledby="pie-niveles">
-        <h2 id="pie-niveles" data-i18n="e.pie.niveles">Practicar por nivel</h2>
+        <h2 id="pie-niveles" data-i18n="pie.niveles">Tableros por nivel</h2>
         <div class="pie__niveles">
-          <a href="estudiantes.html?nivel=A1">A1</a>
-          <a href="estudiantes.html?nivel=A2">A2</a>
-          <a href="estudiantes.html?nivel=B1">B1</a>
-          <a href="estudiantes.html?nivel=B2">B2</a>
-          <a href="estudiantes.html?nivel=C1">C1</a>
-          <a href="estudiantes.html?nivel=C2">C2</a>
+          <a href="tableros.html?nivel=A1&amp;idioma=es">A1</a>
+          <a href="tableros.html?nivel=A2&amp;idioma=es">A2</a>
+          <a href="tableros.html?nivel=B1&amp;idioma=es">B1</a>
+          <a href="tableros.html?nivel=B2&amp;idioma=es">B2</a>
+          <a href="tableros.html?nivel=C1&amp;idioma=es">C1</a>
+          <a href="tableros.html?nivel=C2&amp;idioma=es">C2</a>
         </div>
       </nav>
       <div>

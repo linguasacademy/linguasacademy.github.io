@@ -201,8 +201,10 @@
      borradores de corrección del profe, la pista del estudiante, la prueba gratis y la clase en curso.
      Se conservan solo preferencias sin datos personales (idioma, vista del libro, consignas, catálogo). */
   const PERSONALES_LOCAL = [CK, 'la-panel', 'la-practica', 'la-estudiante', 'la-prueba', 'la-cuenta', 'la-nombre'];
-  const PREFIJOS_PERSONALES = ['la-clave:', 'la-com:', 'la-clase-hoy:', 'la-practica:'];
-  const PERSONALES_SESION = ['la-union-pendiente'];
+  /* 1-ene-2027 (SEG-01): también los borradores de las notas privadas de cada ficha (la-nota:), lo que el estudiante dejó
+     sin enviar en una sala (la-vivo-pend:) y las búsquedas del panel, que pueden llevar el nombre de un estudiante. */
+  const PREFIJOS_PERSONALES = ['la-clave:', 'la-clave-profe:', 'la-com:', 'la-nota:', 'la-clase-hoy:', 'la-practica:', 'la-vivo-pend:'];
+  const PERSONALES_SESION = ['la-union-pendiente', 'la-panel-filtros', 'la-sel-filtros', 'la-panel-lista-y'];
   function limpiarPersonales(st, exactas) {
     const borrar = [];
     for (let i = 0; i < st.length; i++) {
@@ -211,13 +213,37 @@
     }
     borrar.forEach(k => st.removeItem(k));
   }
-  async function salir() {
+  const esPersonal = k => PERSONALES_LOCAL.includes(k) || PERSONALES_SESION.includes(k) || PREFIJOS_PERSONALES.some(p => String(k).indexOf(p) === 0);
+  /* desde que se sale, esta página ya no guarda nada personal en el navegador: una lectura que termina después, o el
+     cierre de la práctica, lo volvía a escribir. Dura hasta que la página se abre de nuevo (salir siempre lleva a otra). */
+  function dejarDeGuardar() {
     saliendo = true;
-    try { limpiarPersonales(localStorage, PERSONALES_LOCAL); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
+    try {
+      const poner = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) { if (!esPersonal(k)) poner.call(this, k, v); };
+    } catch (e) { /* sin almacenamiento del navegador */ }
+  }
+  async function salir() {
+    dejarDeGuardar();
+    /* «la-cuenta» se quita al final, con la sesión ya cerrada: es lo que avisa a las otras pestañas (abajo) */
+    try { limpiarPersonales(localStorage, PERSONALES_LOCAL.filter(k => k !== 'la-cuenta')); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
     marcarSesion(false);
     try { limpiarPersonales(sessionStorage, PERSONALES_SESION); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
-    try { const F = await app(); await F.auth.signOut(); } finally { saliendo = false; }
+    try { const F = await app(); await F.auth.signOut(); } finally {
+      try { limpiarPersonales(localStorage, PERSONALES_LOCAL); } catch (e) { /* sin almacenamiento del navegador: se sigue sin guardar */ }
+      saliendo = false;
+    }
   }
+
+  /* 1-ene-2027 (SEG-01): otra pestaña cerró la sesión o entró con otra cuenta («la-cuenta» cambió). Esta página aún tiene
+     en pantalla y en memoria lo de la persona anterior: deja de guardar y se abre de nuevo, sin esa
+     sesión. Los tableros no cargan este archivo: una clase no se toca. */
+  if (window.addEventListener) window.addEventListener('storage', e => {
+    if (e.key !== 'la-cuenta' || !e.oldValue || e.newValue === e.oldValue) return;
+    dejarDeGuardar();
+    try { limpiarPersonales(sessionStorage, PERSONALES_SESION); } catch (x) { /* sin almacenamiento del navegador */ }
+    location.reload();
+  });
 
   async function restablecer(correo) { const F = await app(); await F.auth.sendPasswordResetEmail(correo.trim()); }
 
