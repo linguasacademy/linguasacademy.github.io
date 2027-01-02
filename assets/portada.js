@@ -75,10 +75,6 @@
      práctica en este navegador; desde ahí, es el suyo (solo se lee; no sale de aquí). */
   function numeros() {
     const todo = Array.isArray(window.CATALOGO) ? window.CATALOGO : [];
-    todos('[data-idioma-n]').forEach(el => {
-      const l = el.dataset.idiomaN, n = todo.filter(x => x.idioma === l).length;
-      if (n) el.textContent = t(l === 'es' ? 'e.p.idi.es.d' : n === 1 ? 'e.p.idi.uno' : 'e.p.idi.varios', '').replace('{n}', n);
-    });
     const C = todo.filter(x => x.idioma === 'es');
     if (!C.length) return;
     const de = n => C.filter(x => x.nivel === n);
