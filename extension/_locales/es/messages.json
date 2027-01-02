@@ -24,7 +24,7 @@
     "message": "Abrir en una pestaña"
   },
   "entrar": {
-    "message": "Entrar en mi cuenta"
+    "message": "Ya tengo cuenta"
   },
   "entrar_clase": {
     "message": "Entrar a la clase"
@@ -40,5 +40,11 @@
   },
   "reintentar": {
     "message": "Reintentar"
+  },
+  "crea_cuenta": {
+    "message": "Crea tu cuenta para usar la extensión."
+  },
+  "crear": {
+    "message": "Crear mi cuenta"
   }
 }

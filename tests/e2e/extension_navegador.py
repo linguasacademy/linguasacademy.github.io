@@ -4,7 +4,7 @@
 Uso: xvfb-run -a -s "-screen 0 1366x768x24" python3 tests/e2e/extension_navegador.py [--capturas DIR]
 Necesita Chromium completo (no headless shell). El sitio se sirve en su dirección real (helpers/sitio-https.mjs) con la
 base emulada y sus reglas. El panel es el panel lateral de verdad, abierto con chrome.sidePanel.
-Con --parte camino (del enlace a la clase) o --parte clase (lo que pasa con la sala abierta) corre solo esa; se pueden correr a la vez.
+Con --parte camino (del enlace a la clase) --parte cuenta (crear la cuenta) o --parte clase (lo que pasa con la sala abierta) corre solo esa; se pueden correr a la vez.
 Sale con 0 si todo pasa; 77 si no hay Playwright, pantalla o Chromium.
 """
 from __future__ import annotations
@@ -186,8 +186,9 @@ def main():
         sembrar(base)
         try:
             with sync_playwright() as p:
-                if PARTE != "clase": camino(p, puerto, tmp, base)
-                if PARTE != "camino":
+                if PARTE in ("", "camino"): camino(p, puerto, tmp, base)
+                if PARTE in ("", "cuenta"): cuenta(p, puerto, tmp, base)
+                if PARTE in ("", "clase"):
                     for n in NAVS: n.proc.kill()
                     sembrar(base, unido=True); clase(p, puerto, tmp, base)
         finally:
@@ -341,9 +342,33 @@ def clase(p, puerto, tmp, base):
     pg = est.ctx.new_page(); pg.goto(SITIO + "/estudiantes.html?perfil=1"); pg.wait_for_function("window.LA_ACCESO || window.LinguasAuth || window.LA_FB")
     pes.clic("#inicio"); espera(lambda: est.marco("/estudiantes.html").js("!!document.querySelector('.pf-vistas')"), "su perfil en el panel")
     pg.evaluate("() => { for (const k of ['__fb_anon', 'la-cuenta', 'la-estudiante', 'la-perfil']) localStorage.removeItem(k); }")
-    espera(lambda: pes.ve("#acceso"), "el panel pide entrar")
+    espera(lambda: pes.ve("#acceso"), "el panel pide entrar"); assert pes.ve("#crear") and not pes.ve("#entrar")
     espera(lambda: sw.js("chrome.storage.session.get('clase')").get("clase") is None, "sin cuenta no hay solicitud"); pg.close()
     ok("si el estudiante sale de su cuenta, el panel y los avisos se limpian")
+
+
+def cuenta(p, puerto, tmp, base):
+    """Desde la portada: instalar, crear la cuenta y, sin aprobar todavía, no poder empezar una clase."""
+    nuevo = Nav(p, puerto, tmp, "nuevo", SITIO + "/extension.html", instalar=False)
+    pg = espera(lambda: next((x for x in nuevo.ctx.pages if "/extension.html" in x.url), None), "la página de instalación")
+    nuevo.instalar(); pg.wait_for_url("**/entrar.html?rol=profe#crear")
+    espera(lambda: pg.locator("[data-modo=crear].on").is_visible(), "pide crear la cuenta"); foto("40-crear")
+    ok("al instalarla desde la portada, lleva a crear la cuenta")
+    nuevo.abrir_panel(); pan = nuevo.panel()
+    espera(lambda: pan.ve("#acceso") and pan.ve("#crear"), "sin cuenta, el panel solo ofrece crearla"); pan.foto("41-panel-sin-cuenta")
+    assert not pan.ve("#empezar") and not pan.ve("#marco"), "se puede usar sin cuenta"
+    n = len(nuevo.ctx.pages); pan.clic("#crear"); espera(lambda: sum("rol=profe" in d["url"] for d in nuevo.destinos()) == 2, "abre crear cuenta")
+    ok("sin cuenta, el panel no deja usar nada y ofrece crearla")
+    nuevo.sesion({"uid": "profe9", "isAnonymous": False, "provider": "google.com", "email": "luz@ejemplo.co", "displayName": "Luz Profe"})
+    pg.goto(SITIO + "/entrar.html?rol=profe")
+    espera(lambda: pan.ve("#marco") and not pan.ve("#acceso"), "el panel sigue al crear la cuenta")
+    m = nuevo.marco("/entrar.html"); espera(lambda: m.ve("[data-modo=confirmar]"), "pide los datos del profe"); pan.foto("42-datos")
+    m.js("document.querySelector('[name=idiomas]').checked = true"); m.clic("[data-modo=confirmar] [type=submit]")
+    espera(lambda: m.ve("[data-modo=estado]"), "dice que está en revisión"); time.sleep(.6); pan.foto("43-revision")
+    assert not pan.ve("#empezar") and not pan.ve("#acceso")
+    tn.api(base, "semilla", {"arbol": {**tn.api(base, "arbol"), "profes": {**rama(base, "profes"), "profe9": {**rama(base, "profes", "profe9"), "estado": "aprobado"}}}})
+    pan.clic("#inicio"); nuevo.marco("/panel.html"); espera(lambda: pan.ve("#marco"), "aprobada, entra"); time.sleep(1); pan.foto("44-aprobada")
+    ok("con la cuenta en revisión lo dice; aprobada, abre Mi espacio")
 
 
 if __name__ == "__main__":

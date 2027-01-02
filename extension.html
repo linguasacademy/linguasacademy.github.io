@@ -22,9 +22,10 @@ a:focus-visible { outline: 3px solid #E0A100; outline-offset: 3px; }
 <img src="assets/logo/nuevo/logo.svg" alt="" width="96" height="96">
 <h1 data-t="titulo">Tu clase, al lado de la videollamada</h1>
 <a id="agregar" data-t="agregar" hidden>Agregar a Chrome</a>
-<p><a id="seguir" data-t="seguir" href="estudiantes.html?perfil=1" hidden>Seguir sin la extensión</a></p>
+<p><a id="seguir" data-t="seguir" href="entrar.html" hidden>Seguir sin la extensión</a></p>
 <script>
-/* El enlace del estudiante: extension.html?enlace=<16>. Instala la extensión y ella sola sigue a estudiantes.html?enlace=…
+/* Desde la portada (sin enlace): el profe instala la extensión y ella sola lo lleva a crear su cuenta.
+   El enlace del estudiante: extension.html?enlace=<16>; al instalarla sigue a estudiantes.html?enlace=…
    Donde no se puede instalar (celular, tablet, Safari, Firefox) o si ya la tiene, pasa de una vez. */
 (() => {
   'use strict';
@@ -33,10 +34,11 @@ a:focus-visible { outline: 3px solid #E0A100; outline-offset: 3px; }
     en: { titulo: 'Your lesson, next to the video call', agregar: 'Add to Chrome', seguir: 'Continue without the extension' },
     pt: { titulo: 'Sua aula, ao lado da videochamada', agregar: 'Adicionar ao Chrome', seguir: 'Continuar sem a extensão' }
   };
-  const l = (navigator.language || 'es').slice(0, 2).toLowerCase();
+  const q = new URLSearchParams(location.search), pedido = /^(es|en|pt)$/.test(q.get('lang') || '') ? q.get('lang') : '';
+  const l = pedido || (navigator.language || 'es').slice(0, 2).toLowerCase();
   if (T[l]) { document.documentElement.lang = l; document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T[l][e.dataset.t]; }); }
-  const cod = new URLSearchParams(location.search).get('enlace') || '';
-  const destino = 'estudiantes.html?' + (/^[0-9a-z]{16}$/.test(cod) ? 'enlace=' + cod : 'perfil=1');
+  const cod = q.get('enlace') || '', lang = pedido && '&lang=' + pedido;
+  const destino = /^[0-9a-z]{16}$/.test(cod) ? 'estudiantes.html?enlace=' + cod + lang : 'entrar.html?rol=profe' + lang + '#crear';
   const seguir = document.getElementById('seguir'), agregar = document.getElementById('agregar');
   seguir.href = destino; seguir.hidden = false;
   const ua = navigator.userAgent;

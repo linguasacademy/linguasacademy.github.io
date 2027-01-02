@@ -28,3 +28,4 @@ main { flex: 1; min-height: 0; display: flex; }
 .hoja .btn { min-width: 220px; }
 .opciones { display: block; height: auto; min-width: 280px; padding: 16px; }
 .opciones label { display: flex; gap: 10px; align-items: center; min-height: 40px; cursor: pointer; }
+.enlace { min-height: 40px; padding: 6px 12px; border: 0; background: none; color: var(--azul); font: 600 15px/1.2 Inter, Arial, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

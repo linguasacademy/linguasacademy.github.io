@@ -24,7 +24,7 @@
     "message": "Open in a tab"
   },
   "entrar": {
-    "message": "Sign in"
+    "message": "I have an account"
   },
   "entrar_clase": {
     "message": "Join the lesson"
@@ -40,5 +40,11 @@
   },
   "reintentar": {
     "message": "Try again"
+  },
+  "crea_cuenta": {
+    "message": "Create your account to use the extension."
+  },
+  "crear": {
+    "message": "Create my account"
   }
 }

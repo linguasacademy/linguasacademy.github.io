@@ -82,19 +82,19 @@ chrome.storage.onChanged.addListener((c, zona) => {
   });
 });
 
-/* El enlace que manda el profe (extension.html?enlace=…) sigue solo al terminar la instalación */
+/* Al instalarse: el estudiante sigue al enlace de su profe; quien viene de la portada, o de la tienda, a crear su cuenta */
 chrome.runtime.onInstalled.addListener(({ reason }) => {
   enFila(ajustarVigia);
   if (reason !== 'install') return;
   enFila(async () => {
-    const abiertas = await chrome.tabs.query({ url: LA.SITIO + '/extension.html*' });
-    for (const p of abiertas) {
-      const cod = new URL(p.url).searchParams.get('enlace');
-      if (!/^[0-9a-z]{16}$/.test(cod || '')) continue;
-      await chrome.storage.local.set({ rol: 'estudiante' });
-      await chrome.tabs.update(p.id, { url: LA.SITIO + '/estudiantes.html?enlace=' + cod, active: true });
-      break;
-    }
+    const abiertas = (await chrome.tabs.query({ url: LA.SITIO + '/extension.html*' })).map(p => ({ id: p.id, q: new URL(p.url).searchParams }));
+    const conEnlace = abiertas.find(p => /^[0-9a-z]{16}$/.test(p.q.get('enlace') || '')), p = conEnlace || abiertas[0];
+    const lang = p && /^(es|en|pt)$/.test(p.q.get('lang') || '') ? p.q.get('lang') : '';
+    if (p) await chrome.storage.local.set({ rol: conEnlace ? 'estudiante' : 'profe' });
+    const url = LA.SITIO + '/' + (conEnlace ? 'estudiantes.html?enlace=' + p.q.get('enlace') + (lang && '&lang=' + lang)
+      : 'entrar.html' + (p ? '?rol=profe' + (lang && '&lang=' + lang) + '#crear' : ''));
+    if (p) await chrome.tabs.update(p.id, { url, active: true });
+    else await chrome.tabs.create({ url });
   });
 });
 chrome.runtime.onStartup.addListener(() => enFila(ajustarVigia));

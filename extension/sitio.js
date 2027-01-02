@@ -55,8 +55,9 @@
     la: 'estado', pagina, ruta: location.pathname.slice(1) + location.search.replace(/([?&])(ext|vigia)=\d+&?/, '$1').replace(/[?&]$/, '') + location.hash, sala: q.get('sala') || '',
     /* el perfil ya se pintó: si no hay clase, es que de verdad no la hay */
     listo: !!$('.pf-vistas, .perfil__google'),
-    /* sin sesión: el acceso del profe o el botón de Google del estudiante */
-    entrar: pagina === 'entrar' || !!$('.perfil__google'),
+    /* sin sesión: el acceso del profe o el botón de Google del estudiante. Con la cuenta creada y sin aprobar, entrar.html
+       pide los datos o dice que está en revisión: eso se ve tal cual en el panel */
+    entrar: !!$('.perfil__google') || (pagina === 'entrar' && !!$('[data-modo].on:not([data-modo="confirmar"]):not([data-modo="estado"])')),
     abre: !!(boton() || plegada()),
     clase: claseAbierta()
   });
@@ -75,7 +76,7 @@
   });
   /* entró o salió de su cuenta en otra pestaña */
   addEventListener('storage', ev => {
-    if (ev.key === null || ev.key === 'la-estudiante' || ev.key === 'la-perfil') {
+    if (ev.key === null || ev.key === 'la-cuenta' || ev.key === 'la-estudiante' || ev.key === 'la-perfil') {
       if (!!ev.oldValue !== !!ev.newValue || ev.key === null) parent.postMessage({ la: 'sesion' }, EXT);
     }
   });

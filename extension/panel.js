@@ -23,6 +23,7 @@ function pintar() {
   if (pagina && pagina.abre && !b.dataset.creando) b.hidden = false;
   /* la solicitud no se repite si la página ya la muestra o si ya está en esa clase */
   const s = clase && clase.sala !== rechazada && !(pagina && (pagina.clase || pagina.sala === clase.sala));
+  $('#entrar').hidden = rol !== 'profe';   /* el estudiante crea su cuenta y entra con el mismo botón de Google */
   $('#solicitud').hidden = !s || rol !== 'estudiante';
   $('#solTexto').textContent = clase ? clase.texto : '';
 }
@@ -62,7 +63,10 @@ $('#empezar').onclick = () => {
 };
 /* La página del marco es de otro origen: su dirección completa se la da quien la conoce, sitio.js */
 $('#pestana').onclick = () => chrome.tabs.create({ url: LA.SITIO + '/' + (pagina && pagina.ruta || LA.INICIO[rol]) });
-$('#entrar').onclick = () => chrome.tabs.create({ url: LA.SITIO + '/' + (rol === 'profe' ? 'entrar.html?rol=profe' : LA.INICIO.estudiante) });
+/* se entra en una pestaña normal: la ventana de Google no abre desde el panel. El panel se entera solo */
+const aCuenta = nueva => chrome.tabs.create({ url: LA.SITIO + '/' + (rol === 'profe' ? 'entrar.html?rol=profe' + (nueva ? '#crear' : '') : LA.INICIO.estudiante) });
+$('#crear').onclick = () => aCuenta(true);
+$('#entrar').onclick = () => aCuenta(false);
 $('#otroRol').onclick = () => chrome.storage.local.set({ rol: rol === 'profe' ? 'estudiante' : 'profe' });
 document.querySelectorAll('[data-rol]').forEach(b => { b.onclick = () => chrome.storage.local.set({ rol: b.dataset.rol }); });
 $('#solNo').onclick = () => { rechazada = clase.sala; pintar(); };
