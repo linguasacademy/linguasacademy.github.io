@@ -70,8 +70,8 @@ def portada(browser, base):
     # La dirección anterior de los profes lleva a la portada
     page.goto(base + "/profesores.html#como")
     page.wait_for_url("**/#como")
-    assert "Una plataforma pensada para profes de idiomas" in page.locator("h1").inner_text()
-    expect(page.locator("#niveles li a")).to_have_count(6)
+    assert "Nosotros preparamos la clase" in page.locator("h1").inner_text()
+    expect(page.locator("#lp-es li a")).to_have_count(6)
     for n in ("A1", "A2", "B1", "B2", "C1", "C2"):
         expect(page.locator(f"[data-cuantos={n}]")).to_have_text(re.compile(r"^\d+ tableros$"))
     assert page.locator("#estudiantes a.btn").get_attribute("href") == "practicar.html"
