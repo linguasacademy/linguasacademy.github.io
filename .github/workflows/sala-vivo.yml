@@ -15,6 +15,7 @@ on:
       - 'assets/libro.css'
       - 'tests/e2e/misma_lamina_navegador.py'
       - 'tests/e2e/sala_ensayo_navegador.py'
+      - 'tests/e2e/barra_clase_navegador.py'
       - 'tests/e2e/helpers/**'
       - '.github/workflows/sala-vivo.yml'
   schedule:
@@ -52,3 +53,6 @@ jobs:
       # 25-dic: la página del tablero sale igual en Mac, PC y tablet, también en Firefox y WebKit
       - name: La misma página en toda pantalla en ${{ matrix.navegador }}
         run: python3 tests/e2e/misma_lamina_navegador.py ${{ matrix.navegador }}
+      # 2-ene-2027: la casita y «Empezar clase» (copia el enlace y abre la sala) en la barra de arriba
+      - name: Casita y «Empezar clase» en ${{ matrix.navegador }}
+        run: python3 tests/e2e/barra_clase_navegador.py ${{ matrix.navegador }}

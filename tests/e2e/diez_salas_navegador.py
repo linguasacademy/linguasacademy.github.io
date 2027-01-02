@@ -114,7 +114,7 @@ def main():
             profe.goto(f"{base}/{OTRO}.html")
             expect(profe.locator("#tablero-ok")).to_be_visible()
             sv.desplegar(profe, ".abre")
-            profe.locator("#vivoChip .abre").click()
+            profe.locator(".abre").click()
             profe.wait_for_url(re.compile(r"\?sala=[0-9a-z]+"))
             nueva = re.search(r"sala=([0-9A-Za-z]+)", profe.url).group(1)
             assert nueva != sala

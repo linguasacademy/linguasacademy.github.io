@@ -72,7 +72,7 @@ def main():
 
             # 2 · abrir la sala: una sola pantalla de carga, con el mismo texto de principio a fin
             sv.desplegar(pg, ".abre")
-            pg.locator("#vivoChip .abre").click()
+            pg.locator(".abre").click()
             pg.wait_for_url(re.compile(r"\?sala=[0-9a-z]+&con=est1$"))
             expect(pg.locator("#tablero-ok")).to_be_visible()
             expect(se.cuenta(pg)).to_have_text("3 / 3")

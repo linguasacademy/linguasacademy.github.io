@@ -75,6 +75,12 @@ def contexto(browser, base, usuario=None):
 
 def desplegar(page, boton):
     """La barra de la sala arranca plegada (solo el botón redondo): se despliega hasta ver el botón pedido."""
+    if page.locator("#barra").count():   # estilo libro (2-ene-2027): «Empezar clase» / «En clase» van en la barra de arriba
+        if boton != ".abre":
+            expect(page.locator("#vivoEmpezar.en")).to_be_visible()
+            if not page.locator(f"#vivoChip {boton}").is_visible(): page.locator("#vivoEmpezar").click()
+        expect(page.locator(f":is(#vivoChip,#barra) {boton}")).to_be_visible()
+        return
     page.wait_for_function("document.querySelector('#vivoChip .x')")
     for _ in range(4):
         if page.locator(f"#vivoChip {boton}").count() and page.locator(f"#vivoChip {boton}").is_visible():
@@ -104,7 +110,7 @@ def recorrido(p, nombre_nav, base):
     profe.goto(f"{base}/{TABLERO}.html")
     expect(profe.locator("#tablero-ok")).to_be_visible()
     desplegar(profe, ".abre")
-    profe.locator("#vivoChip .abre").click()
+    profe.locator(".abre").click()
     profe.wait_for_url(re.compile(r"\?sala=[0-9a-z]+"))
     sala = re.search(r"sala=([0-9A-Za-z]+)", profe.url).group(1)
     expect(profe.locator("#tablero-ok")).to_be_visible()

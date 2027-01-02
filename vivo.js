@@ -162,7 +162,7 @@
     const e = estadoRed(), profe = window.LA_PROFE === true && !pareceAlumno();
     const texto = profe ? RED_TXT[e] : bi(RED_TXT_EST[e] || RED_TXT[e]);
     const chipEl = document.getElementById('vivoChip');
-    if (chipEl) { ['prep', 'ok', 'reco', 'pend', 'sin', 'fin'].forEach(k => chipEl.classList.toggle('red-' + k, k === e)); }
+    [chipEl, document.getElementById('vivoEmpezar')].forEach(x => { if (x) ['prep', 'ok', 'reco', 'pend', 'sin', 'fin'].forEach(k => x.classList.toggle('red-' + k, k === e)); });
     document.querySelectorAll('[data-red]').forEach(el => {
       el.className = 'red red--' + e; el.setAttribute('data-estado', e);
       el.innerHTML = '<i aria-hidden="true"></i><span>' + texto.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m])) + '</span>';
@@ -466,7 +466,9 @@
     eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
     power: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>',
     cerrarPanel: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/>',
+    abajo: '<path d="m6 9 6 6 6-6"/>',
     abrirPanel: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/>',
+    casa: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     recargar: '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>'
   };
   const ico = (n, t = 18) => '<svg class="ico" aria-hidden="true" width="' + t + '" height="' + t + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICO[n] + '</svg>';
@@ -537,6 +539,48 @@
   #vivoRed{position:fixed;left:10px;bottom:10px;z-index:18;background:#12303Acc;color:#fff;border-radius:999px;padding:5px 9px;box-shadow:0 2px 8px #0003;pointer-events:none}
   #vivoRed.red--ok{padding:5px;opacity:.75}
   #vivoRed.red--ok span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  /* ---- Casita y «Empezar clase» en la barra de arriba (Arley, 2-ene-2027) ----
+     En los tableros estilo libro ya no hay botón abajo: con la clase abierta, el mismo botón dice «En clase» y
+     despliega debajo #vivoChip.arriba (copiar el enlace, ver como estudiante, cerrar). */
+  #barra .vb{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:32px;padding:0 14px;border-radius:16px;border:1px solid #1769AA;
+    background:#1769AA;color:#fff;font:bold 14px/1 Arial,Helvetica,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
+  #barra .vb:hover{background:#12578E;border-color:#12578E}
+  #barra .vb:focus-visible{outline:3px solid #F4B51E;outline-offset:2px}
+  #barra .vb:disabled{opacity:.7;cursor:progress}
+  #barra .vb[hidden]{display:none}
+  #barra #vivoCasa{width:36px;padding:0;background:#fff;border-color:#B9C6D3;color:#102A43}
+  #barra #vivoCasa:hover{background:#F2F7FC;border-color:#1769AA;color:#1769AA}
+  #barra #vivoEmpezar.en{background:#fff;color:#102A43;border-color:#B9C6D3}
+  #barra #vivoEmpezar.en:hover{border-color:#1769AA}
+  #barra #vivoEmpezar i{width:9px;height:9px;border-radius:50%;background:#2E9E62;flex:none}
+  #barra #vivoEmpezar:is(.red-reco,.red-pend,.red-prep) i{background:#F4B51E}
+  #barra #vivoEmpezar.red-sin i{background:#E5533D}
+  body.con-barra #barra>b{flex:1 1 0}
+  #vivoChip.arriba{left:auto!important;bottom:auto;top:52px;right:12px;z-index:21;flex-direction:column;align-items:stretch;flex-wrap:nowrap!important;gap:4px;width:max-content;max-width:min(320px,calc(100vw - 24px))!important;
+    padding:8px;border:1px solid #DCE5EE;border-radius:14px;background:#fff;color:#102A43;font:400 15px/1.35 Arial,Helvetica,sans-serif;box-shadow:0 18px 40px -16px rgba(16,42,67,.45);opacity:1}
+  #vivoChip.arriba.plegado,#vivoChip.arriba[hidden]{display:none}
+  #vivoChip.arriba button,#vivoChip.arriba a{min-height:40px;padding:8px 12px;gap:9px;background:transparent;color:inherit;text-align:left}
+  #vivoChip.arriba button:hover,#vivoChip.arriba a:hover{background:#F2F7FC}
+  #vivoChip.arriba .txt,#vivoChip.arriba .la-quienes{padding:6px 12px;font-weight:400;opacity:1;color:#526174}
+  #vivoChip.arriba .txt b{color:#102A43}
+  #vivoChip.arriba .la-quienes:empty{display:none}
+  #vivoChip.arriba .red{margin-left:0;color:inherit;font-family:inherit}
+  #vivoChip.arriba .sale{color:#A93226;border-top:1px solid #DCE5EE;border-radius:0 0 10px 10px}
+  #vivoChip.arriba .rojo{background:#C0392B;color:#fff}#vivoChip.arriba .rojo:hover{background:#A93226}
+  #vivoChip.arriba .ok.hecho{background:#E3F4E4;color:#102A43}
+  /* celular o panel angosto: los dos botones quedan solo con su icono (el nombre sigue para el lector de pantalla) */
+  @media (max-width:560px){
+    #barra .vb{width:40px;height:34px;padding:0}
+    #barra #vivoCasa{width:36px}
+    #barra #vivoEmpezar span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    #barra #vivoEmpezar.en{width:40px;gap:3px}
+    body.con-barra #vivo{width:10px;overflow:hidden}
+    body.con-barra #barra{gap:6px}body.con-barra #barra .der{gap:6px}
+    /* sin sitio para el título (está en la portada del tablero): sigue para el lector de pantalla */
+    body.con-barra #barra>b{position:absolute;width:1px;height:1px;flex:none;clip:rect(0 0 0 0)}
+    body.con-barra #cuenta{flex:1 1 auto;text-align:left;min-width:30px}
+  }
+  @media (max-width:340px){body.con-barra #lenguas{gap:0}body.con-barra #lenguas button{width:36px}}
   @media print{#vivoChip,#vivoAviso,#vivoRed{display:none}}`;
   function estilos() {
     let st = document.getElementById('vivoStyle');
@@ -554,6 +598,9 @@
       b.onclick = () => { a.hidden = true; boton.accion(); };
       a.appendChild(b);
     }
+    /* justo debajo de la barra de arriba, sin pisar sus botones (la barra crece con la pantalla) */
+    const br = document.body.classList.contains('con-barra') && document.getElementById('barra');
+    a.style.top = br ? Math.round(br.getBoundingClientRect().bottom + 12) + 'px' : ''; if (br) a.style.bottom = 'auto';
     a.hidden = false; clearTimeout(a._t);
     if (ms > 0) a._t = setTimeout(() => { a.hidden = true; }, ms);
   }
@@ -825,26 +872,126 @@
       return ses.get('la-catalogo') || 'tableros.html';
     })();
     const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    const volverHtml = '<a class="volver" href="' + esc(urlCat) + '" title="Volver al catálogo de tableros">← Catálogo</a>';
-    const cerrarX = '<button class="x" type="button" aria-label="Ocultar la barra de la sala" title="Ocultar">' + ico('x') + '</button>';
+    /* Arley, 2-ene-2027: en los tableros con barra (estilo libro) la casita y «Empezar clase» van arriba y abajo no queda nada */
+    const barra = document.getElementById('barra');
+    const volverHtml = barra ? '' : '<a class="volver" href="' + esc(urlCat) + '" title="Volver al catálogo de tableros">← Catálogo</a>';
+    const cerrarX = barra ? '' : '<button class="x" type="button" aria-label="Ocultar la barra de la sala" title="Ocultar">' + ico('x') + '</button>';
+    let fija = false;   /* en la barra: el aviso que no se puede plegar (sala cerrada o sin conexión) */
+    const alX = fn => { const x = c.querySelector('.x'); if (x) x.onclick = fn; };
+    if (barra) { c.className = 'arriba plegado'; c.hidden = false; }
     let esProfeChip = window.LA_PROFE === true;
     /* Plegada: queda solo el botón redondo de la sala (lo demás, también el «Estudiante» de abrir.js,
        se esconde con CSS). Se recuerda en la pestaña, para que al recargar no vuelva a abrirse. */
     const PK = 'la-vivo-abierta';   /* '1' = el profe la dejó abierta; si no, arranca plegada */
     const marcaPlegado = si => {
+      const e = barra && document.getElementById('vivoEmpezar');
+      if (e && SALA) e.setAttribute('aria-expanded', String(!si));
+      if (barra && !si) ubica();
       c.classList.toggle('plegado', si);
       c.classList.toggle('en-vivo', si && !!SALA);
       document.body.classList.toggle('vivo-plegado', si);
       document.body.classList.toggle('vivo-abierta', !si && c.isConnected);
     };
     const plegar = () => {
+      if (barra) { marcaPlegado(true); ses.del(PK); return; }
       c.innerHTML = (esProfeChip ? volverHtml : '') + '<button class="x" type="button" title="Sala en vivo: mostrar los controles" aria-label="' + (SALA ? 'Sala en vivo abierta: mostrar los controles' : 'Mostrar la sala en vivo') + '" aria-expanded="false">' + ico('radio', 20) + '</button>';
       marcaPlegado(true);
       pintaRed();
       ses.del(PK);
       c.querySelector('.x').onclick = () => { ses.set(PK, '1'); marcaPlegado(false); pintar(); const p = c.querySelector('button,a'); if (p && p.focus) p.focus(); };
     };
-    const quitaChip = () => { c.remove(); document.body.classList.remove('con-sala', 'vivo-abierta', 'vivo-plegado'); };
+    const quitaChip = () => {
+      if (barra) { barra.querySelectorAll('.vb').forEach(b => b.remove()); document.body.classList.remove('con-barra'); }
+      c.remove(); document.body.classList.remove('con-sala', 'vivo-abierta', 'vivo-plegado'); };
+    /* el menú de la clase cuelga del botón «En clase», con la escala del tablero */
+    function ubica() {
+      const e = document.getElementById('vivoEmpezar');
+      const r = (e && !e.hidden ? e : barra).getBoundingClientRect(), s = Number(getComputedStyle(document.documentElement).getPropertyValue('--esc')) || 1;
+      const ancho = (c.offsetWidth || 300) * s;
+      c.style.top = Math.round(r.bottom + 8) + 'px';
+      c.style.right = Math.round(Math.max(8, Math.min(innerWidth - r.right, innerWidth - ancho - 8))) + 'px';
+      c.style.transform = s === 1 ? '' : 'scale(' + s + ')'; c.style.transformOrigin = '100% 0';
+    }
+    /* Los dos botones de la barra. modo: 'profe' (empezar), 'clase' (sala abierta), 'visita' (sin cuenta de profe), 'nada' (solo la casita) */
+    function arriba(modo) {
+      if (!barra) return;
+      document.body.classList.add('con-barra');
+      let casa = document.getElementById('vivoCasa'), b = document.getElementById('vivoEmpezar');
+      if (!casa) {
+        casa = document.createElement('a'); casa.id = 'vivoCasa'; casa.className = 'vb'; casa.setAttribute('data-la-casa', '');
+        casa.innerHTML = ico('casa', 20); barra.insertBefore(casa, barra.firstChild);
+      }
+      const l = String(document.documentElement.lang || '').slice(0, 2), visita = modo === 'visita';
+      const T = (visita && { en: ['Go to the home page', 'Sign in as a teacher'], pt: ['Ir para a página inicial', 'Entrar como professor'] }[l]) || [visita ? 'Ir a la página de inicio' : 'Ir a mi inicio', 'Entrar como profe'];
+      casa.setAttribute('href', visita ? './' : 'panel.html'); casa.title = T[0]; casa.setAttribute('aria-label', T[0]);
+      if (b && (b.tagName === 'A') !== visita) { b.remove(); b = null; }
+      if (!b) {
+        b = document.createElement(visita ? 'a' : 'button'); b.id = 'vivoEmpezar';
+        if (!visita) b.type = 'button';
+        const der = barra.querySelector('.der');
+        if (der && der.parentNode === barra) barra.insertBefore(b, der); else barra.appendChild(b);
+      }
+      b.className = 'vb' + (visita ? ' entra' : modo === 'clase' ? ' en' : ' abre'); b.hidden = modo === 'nada'; b.disabled = false;
+      b.toggleAttribute('data-la-empezar', !visita);
+      if (visita) {
+        b.setAttribute('href', 'entrar.html?volver=' + encodeURIComponent(location.pathname.split('/').pop() || ''));
+        b.title = T[1]; b.innerHTML = ico('radio') + '<span>' + T[1] + '</span>';
+      } else if (modo === 'clase') {
+        b.title = 'Clase en vivo abierta: copiar el enlace, ver como estudiante o cerrar';
+        b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'vivoChip');
+        b.innerHTML = '<i aria-hidden="true"></i><span>En clase</span>' + ico('abajo', 16);
+        b.onclick = () => {
+          if (c.getAttribute('role') === 'alertdialog') return;   /* la pregunta de cerrar se responde, no se esconde */
+          if (!c.classList.contains('plegado')) { plegar(); return; }
+          callarAviso(); marcaPlegado(false); const p = c.querySelector('button'); if (p) p.focus();
+        };
+      } else {
+        b.title = 'Abre la clase en vivo y copia el enlace para tu estudiante';
+        b.innerHTML = ico('radio') + '<span>Empezar clase</span>';
+        b.onclick = empezar;
+      }
+    }
+    const txtEmpezar = b => { b.disabled = false; b.innerHTML = ico('radio') + (barra ? '<span>Empezar clase</span>' : 'Abrir sala en vivo'); };
+    async function empezar(e) {
+      /* no se pudo leer el avance guardado del estudiante: la sala arrancaría en blanco y lo pisaría */
+      if (window.LA_AVANCE && window.LA_AVANCE.sinLeer) { avisar('No se pudo leer el avance guardado. Recarga la página antes de ' + (barra ? 'empezar la clase.' : 'abrir la sala.'), 8000); return; }
+      const b = e.currentTarget; b.disabled = true;
+      /* el enlace se copia dentro del mismo clic (después de esperar a la base, el navegador ya no lo permite): el código de la sala se decide antes */
+      const pedido = idNuevo(), copiando = barra ? copiar(enlaceAlumno(pedido)) : null;
+      b.innerHTML = '<span>' + (barra ? 'Abriendo la clase…' : 'Creando la sala…') + '</span>';
+      try {
+        const F = await firebaseListo();
+        /* tablero protegido: la sala recibe la clave para que el estudiante pueda abrirlo */
+        const k = window.LA_CLAVE || ses.get('la-clave:' + NOMBRE);
+        /* la sala arranca donde va el tablero (avance.js), no desde cero */
+        let d = null;
+        if (window.LA_AVANCE) {
+          const docs = await window.LA_AVANCE.todo(), t = Date.now(); d = {};
+          docs.forEach((j, clave) => { d[clave] = { j, t }; });
+          if (!docs.size) d = null;
+        }
+        /* la misma creación que la clase del panel (LA_FB.sala, fb.js): dueño, «creada» del servidor, clave y avance */
+        const id = await SALA_FB.crear(F.db, F.uid, F.TS, { id: pedido, clave: k, d });
+        if (barra) {
+          let ok = await copiando;
+          if (id !== pedido) ok = await copiar(enlaceAlumno(id));   /* un fb.js anterior, en la caché, pone su propio código */
+          ses.set('la-vivo-enlace', id + (ok ? ':si' : ':no'));
+        } else ses.set(PK, '1');   /* la sala nueva se abre con los controles a la vista («Copiar enlace del estudiante») */
+        irCon(location.pathname + '?sala=' + id + (conAvance() ? '&con=' + conAvance() : ''), 'Preparando tu clase…');
+      } catch (err) {
+        console.error(err); txtEmpezar(b);
+        avisar(barra ? 'No se pudo abrir la clase y el enlace copiado no sirve. Revisa la conexión y toca otra vez «Empezar clase».' : 'No se pudo crear la sala. Revisa la conexión e inténtalo otra vez.', barra ? 8000 : 4000);
+      }
+    }
+    if (barra) {
+      /* tocar fuera o Escape cierra el menú de la clase; la pregunta de cerrar la sala no */
+      const suelta = () => SALA && !c.classList.contains('plegado') && c.getAttribute('role') !== 'alertdialog' && !!c.querySelector('.sale');
+      document.addEventListener('pointerdown', e => { if (suelta() && !e.target.closest('#vivoChip,#vivoEmpezar')) plegar(); }, true);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && suelta()) { plegar(); const b = document.getElementById('vivoEmpezar'); if (b) b.focus(); } });
+      window.addEventListener('resize', () => { if (!c.classList.contains('plegado')) setTimeout(ubica, 60); });
+      document.addEventListener('la:avance-fallo', () => avisar('El avance no se está guardando. Recarga la página.', 8000));
+      if (esProfeChip && !pareceAlumno()) arriba(SALA ? 'clase' : 'profe');
+    }
     const pide = ses.get('la-vivo-aviso');
     if (pide) { ses.del('la-vivo-aviso'); avisar(pide, 5000); }
 
@@ -855,6 +1002,7 @@
         let profe = false;
         try { profe = await profeAprobado(); } catch (e) {
           console.warn('[vivo] sin conexión:', e);
+          if (barra) { if (esProfeChip) arriba('profe'); return; }   /* «Empezar clase» vuelve a intentarlo y avisa si no puede */
           c.innerHTML = (esProfeChip ? volverHtml : '') + '<button class="reint" type="button">' + ico('recargar') + 'Sala en vivo: sin conexión. Reintentar</button>' + cerrarX;
           c.querySelector('.reint').onclick = () => { c.querySelector('.reint').textContent = 'Conectando…'; pintar(); };
           c.querySelector('.x').onclick = plegar;
@@ -862,6 +1010,11 @@
         }
         if (!profe) {
           esProfeChip = false;
+          if (barra) {
+            arriba('visita');
+            if (!c.dataset.visita) { c.dataset.visita = '1'; document.addEventListener('libro:pintado', () => { if (!esProfeChip) arriba('visita'); }); }
+            return;
+          }
           const volver = encodeURIComponent(location.pathname.split('/').pop() || '');
           c.innerHTML = '<a class="entra" href="entrar.html?volver=' + volver + '">Entrar como profe para abrir una sala</a>' + cerrarX;
           c.querySelector('.x').onclick = plegar;
@@ -879,29 +1032,10 @@
           return;
         }
         esProfeChip = true;
+        if (barra) { arriba('profe'); return; }
         c.innerHTML = volverHtml + '<button class="rojo abre" type="button">' + ico('radio') + 'Abrir sala en vivo</button>' + cerrarX;
-        c.querySelector('.x').onclick = plegar;
-        c.querySelector('.abre').onclick = async e => {
-          /* no se pudo leer el avance guardado del estudiante: la sala arrancaría en blanco y lo pisaría */
-          if (window.LA_AVANCE && window.LA_AVANCE.sinLeer) { avisar('No se pudo leer el avance guardado. Recarga la página antes de abrir la sala.', 8000); return; }
-          const b = e.currentTarget || c.querySelector('.abre'); b.disabled = true; b.textContent = 'Creando la sala…';
-          try {
-            const F = await firebaseListo();
-            /* tablero protegido: la sala recibe la clave para que el estudiante pueda abrirlo */
-            const k = window.LA_CLAVE || ses.get('la-clave:' + NOMBRE);
-            /* la sala arranca donde va el tablero (avance.js), no desde cero */
-            let d = null;
-            if (window.LA_AVANCE) {
-              const docs = await window.LA_AVANCE.todo(), t = Date.now(); d = {};
-              docs.forEach((j, clave) => { d[clave] = { j, t }; });
-              if (!docs.size) d = null;
-            }
-            /* la misma creación que la clase del panel (LA_FB.sala, fb.js): dueño, «creada» del servidor, clave y avance */
-            const id = await SALA_FB.crear(F.db, F.uid, F.TS, { clave: k, d });
-            ses.set(PK, '1');   /* la sala nueva se abre con los controles a la vista («Copiar enlace del estudiante») */
-            irCon(location.pathname + '?sala=' + id + (conAvance() ? '&con=' + conAvance() : ''), 'Preparando tu clase…');
-          } catch (err) { console.error(err); b.disabled = false; b.innerHTML = ico('radio') + 'Abrir sala en vivo'; avisar('No se pudo crear la sala. Revisa la conexión e inténtalo otra vez.'); }
-        };
+        alX(plegar);
+        c.querySelector('.abre').onclick = empezar;
         return;
       }
       let S; try { S = await sala(); } catch (e) {
@@ -910,6 +1044,7 @@
         /* si el tablero no logró conectarse, solo una recarga lo vuelve a enlazar con la sala */
         c.innerHTML = (esProfeChip ? volverHtml : '') + '<button class="reint" type="button">' + ico('recargar') + esc(esProfeChip ? 'Sin conexión con la sala. Reintentar' : bi('Sin conexión con la sala. Reintentar')) + '</button>';
         c.querySelector('.reint').onclick = () => location.reload();
+        fija = true;   /* sin conexión: «Reintentar» queda a la vista */
         return;
       }
       if (!S.profe) {
@@ -924,18 +1059,20 @@
         if (S.vencida && !S.marcada) cerrarSalaEnFirebase(S).catch(() => {});
         c.innerHTML = volverHtml + '<span class="txt">' + (S.vencida && !S.marcada ? 'Esta sala se cerró sola: pasaron 12 horas desde que la abriste.' : 'Esta sala ya cerró.') + '</span><button class="sinsala" type="button">Volver al tablero sin sala</button>';
         c.querySelector('.sinsala').onclick = () => { location.href = sinSala(); };
+        if (barra) { arriba('nada'); fija = true; }   /* sala cerrada: se dice a la vista, con la salida */
         return;
       }
       vigilar(S);
+      arriba('clase');
       pintaSala(S);
     }
 
     function pintaSala(S) {
       c.innerHTML = volverHtml +
-        '<span class="txt">Sala <b>' + SALA + '</b> <span data-red role="status" aria-live="polite"></span></span>' +
+        '<span class="txt">' + (barra ? 'Clase en vivo' : 'Sala <b>' + SALA + '</b>') + ' <span data-red role="status" aria-live="polite"></span></span>' +
         '<button class="ok cp" type="button">' + ico('copy') + 'Copiar enlace del estudiante</button>' +
         '<button class="prueba" type="button" title="Abre en otra pestaña lo que ve el estudiante">' + ico('eye') + 'Ver como estudiante</button>' +
-        '<button class="sale" type="button" title="Termina la clase: el estudiante sale y el enlace deja de funcionar">Cerrar sala</button>' +
+        '<button class="sale" type="button" title="Termina la clase: el estudiante sale y el enlace deja de funcionar">' + (barra ? ico('power') + 'Terminar la clase' : 'Cerrar sala') + '</button>' +
         cerrarX;
       c.querySelector('.cp').onclick = async e => {
         const b = e.currentTarget || c.querySelector('.cp'), ok = await copiar(enlaceAlumno(SALA));
@@ -947,7 +1084,7 @@
       c.querySelector('.prueba').onclick = () => window.open(enlaceAlumno(SALA) + '&como=estudiante', '_blank');
       /* sin «Mostrar menú al estudiante» (Arley, 20 dic. 2026): su menú queda siempre oculto */
       c.querySelector('.sale').onclick = () => confirmaCierre(S);
-      c.querySelector('.x').onclick = plegar;
+      alX(plegar);
       pintaRed();
     }
 
@@ -957,9 +1094,9 @@
     /* Confirmación propia (sin confirm() nativo): «Cancelar» tiene el foco y Escape cancela. */
     function confirmaCierre(S) {
       c.innerHTML = volverHtml +
-        '<span class="txt" id="vivoPregunta">¿Cerrar la sala? Tu estudiante saldrá de la clase y el enlace dejará de funcionar.' +
+        '<span class="txt" id="vivoPregunta">' + (barra ? '¿Terminar la clase? Tu estudiante saldrá' : '¿Cerrar la sala? Tu estudiante saldrá de la clase') + ' y el enlace dejará de funcionar.' +
         avisoSinGuardar() + '</span>' +
-        '<button class="rojo si" type="button">' + ico('power') + 'Sí, cerrar la sala</button>' +
+        '<button class="rojo si" type="button">' + ico('power') + (barra ? 'Sí, terminar' : 'Sí, cerrar la sala') + '</button>' +
         '<button class="no" type="button">Cancelar</button>';
       c.setAttribute('role', 'alertdialog');
       c.setAttribute('aria-describedby', 'vivoPregunta');
@@ -1002,11 +1139,20 @@
 
     /* primero se pinta como siempre (ahí se decide si es el profe o el estudiante); solo el profe la ve plegada */
     pintar().then(() => {
+      if (barra) { if (c.isConnected && !CERRADA) marcaPlegado(!fija); return; }
       /* plegada por defecto (8 dic. 2026, Arley): abierta solo si el profe la abrió o acaba de crear la sala */
       if (ses.get(PK) !== '1' && esProfeChip && c.isConnected && !CERRADA && !c.querySelector('.si')) plegar();
       else if (c.isConnected) marcaPlegado(false);
     }).catch(() => {});
-    if (SALA) sala().then(S => { if (S.profe && !S.cerrada) avisar('Sala abierta. Toca «Copiar enlace del estudiante» y pégalo en el chat de la clase.', 6000); }).catch(() => {});
+    if (SALA) sala().then(S => {
+      if (!S.profe || S.cerrada) return;
+      if (!barra) { avisar('Sala abierta. Toca «Copiar enlace del estudiante» y pégalo en el chat de la clase.', 6000); return; }
+      const recien = ses.get('la-vivo-enlace') || ''; ses.del('la-vivo-enlace');
+      const copia = { texto: 'Copiar enlace', accion: async () => { const ok = await copiar(enlaceAlumno(SALA)); avisar(ok ? 'Enlace copiado. Pégalo en el chat de la clase.' : 'No se pudo copiar solo. Copia este enlace a mano: ' + enlaceAlumno(SALA), ok ? 3000 : 20000); } };
+      if (recien === SALA + ':si') avisar('Clase abierta. El enlace ya está copiado: pégalo en el chat de la clase.', 7000);
+      else if (recien === SALA + ':no') avisar('Clase abierta, pero el navegador no dejó copiar el enlace: ' + enlaceAlumno(SALA), 20000, copia);
+      else avisar('Clase abierta. ¿Necesitas el enlace de tu estudiante?', 6000, copia);
+    }).catch(() => {});
   }
 
   /* ---------- el estudiante no navega: solo el profe pasa de página ----------

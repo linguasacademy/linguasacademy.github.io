@@ -262,7 +262,7 @@ def sala(browser, base, nombre, est_tam=None):
     profe.wait_for_function("window.LIBRO_MOTOR")
     from sala_vivo_navegador import desplegar
     desplegar(profe, ".abre")
-    profe.locator("#vivoChip .abre").click()
+    profe.locator(".abre").click()
     profe.wait_for_url(re.compile(r"\?sala=[0-9a-z]+"))
     sala_id = re.search(r"sala=([0-9A-Za-z]+)", profe.url).group(1)
     al_juego(profe)

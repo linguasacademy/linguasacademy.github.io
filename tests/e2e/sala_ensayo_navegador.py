@@ -128,7 +128,7 @@ def abrir_sala(browser, base, usuario, errores, nombre):
     pg.goto(f"{base}/{sv.TABLERO}.html")
     expect(pg.locator("#tablero-ok")).to_be_visible()
     sv.desplegar(pg, ".abre")
-    pg.locator("#vivoChip .abre").click()
+    pg.locator(".abre").click()
     pg.wait_for_url(re.compile(r"\?sala=[0-9a-z]+"))
     expect(pg.locator("#tablero-ok")).to_be_visible()
     sala = re.search(r"sala=([0-9A-Za-z]+)", pg.url).group(1)

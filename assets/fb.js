@@ -94,7 +94,7 @@
     /* Crea la sala: dueño, hora de creación del servidor y, si hay, la clave del tablero y el avance (d).
        El orden importa: las reglas piden el dueño antes que «creada», y «creada» antes que la clave. */
     async crear(db, uid, TS, extra) {
-      const id = idSala(), e = extra || {};
+      const e = extra || {}, id = /^[a-z0-9]{10}$/.test(e.id || '') ? e.id : idSala();   /* e.id: vivo.js ya copió el enlace con ese código */
       await db.ref('salas/' + id + '/dueno').set(uid);
       await db.ref('salas/' + id + '/creada').set(TS);
       if (e.clave) await db.ref('salas/' + id + '/clave').set(e.clave);

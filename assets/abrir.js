@@ -172,12 +172,24 @@
       document.head.appendChild(st);
       const chip = document.createElement('div');
       chip.id = 'vivoChip';
+      /* Arley, 2-ene-2027: la casita y «Empezar clase» van en la barra de arriba (vivo.js); aquí solo la casita, para que
+         el profe siempre tenga salida, y nada abajo. Un tablero sin esa barra conserva «← Catálogo» abajo. */
+      const barra = document.getElementById('barra');
+      if (barra) {
+        chip.hidden = true; chip.className = 'arriba plegado';
+        st.textContent += '#vivoChip[hidden]{display:none}';
+        const casa = document.createElement('a');
+        casa.id = 'vivoCasa'; casa.className = 'vb'; casa.setAttribute('data-la-casa', '');
+        casa.setAttribute('href', 'panel.html'); casa.title = 'Ir a mi inicio'; casa.setAttribute('aria-label', 'Ir a mi inicio');
+        casa.innerHTML = '<svg class="ico" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+        barra.insertBefore(casa, barra.firstChild);
+      }
       const volver = document.createElement('a');
       volver.className = 'volver';
       volver.setAttribute('href', cat);
       volver.title = 'Volver al catálogo de tableros';
       volver.textContent = '← Catálogo';
-      chip.appendChild(volver);
+      if (!barra) chip.appendChild(volver);
       document.body.appendChild(chip);
       document.body.classList.add('con-sala');
       /* sin botón «Estudiante» (Arley, 20 dic. 2026). Pero «Continuar» desde Mi espacio (?con=<ficha>) sigue

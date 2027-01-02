@@ -70,7 +70,7 @@ def main():
                 pg.goto(f"{base}/{sv.TABLERO}.html")
                 expect(pg.locator("#tablero-ok")).to_be_visible()
                 sv.desplegar(pg, ".abre")
-                t0 = time.time(); pg.locator("#vivoChip .abre").click(); pg.wait_for_url(re.compile(r"\?sala=")); pg.wait_for_function("window.__room")
+                t0 = time.time(); pg.locator(".abre").click(); pg.wait_for_url(re.compile(r"\?sala=")); pg.wait_for_function("window.__room")
                 t_sala.append((time.time() - t0) * 1000)
                 salas.append({"profe": pg, "id": re.search(r"sala=([0-9A-Za-z]+)", pg.url).group(1), "est": []})
             for s in salas:
