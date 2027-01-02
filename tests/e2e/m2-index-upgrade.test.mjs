@@ -125,7 +125,7 @@ test('M2: index.html speaks to the teacher (how it works, six levels at a glance
   const p = abrir('index.html'), { doc } = p;
   comunes(p, 'index.html');
   const ids = Array.from(doc.querySelector('main').children).map(s => s.id).filter(Boolean);
-  assert.deepEqual(ids, ['como', 'niveles', 'preguntas', 'estudiantes']);
+  assert.deepEqual(ids, ['como', 'niveles', 'extension', 'preguntas', 'estudiantes']);
   assert.equal(doc.querySelectorAll('main [role="tab"]').length, 0);
   assert.equal(doc.querySelectorAll('#como li').length, 4);
   assert.deepEqual([...doc.querySelectorAll('#niveles li a')].map(a => a.getAttribute('href').replace('&amp;', '&')), ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map(n => `tableros.html?nivel=${n}&idioma=es`));

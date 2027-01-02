@@ -98,6 +98,10 @@
     const nota = document.querySelector('[data-mapa-nota]');
     nota.textContent = t(propio ? 'e.ruta.propio' : 'e.ruta.ejemplo', '');
   }
+  /* La extensión se descarga desde extension.html, que recibe el idioma de esta página */
+  const ext = () => todos('[data-extension]').forEach(x => { const l = I && I.lang; x.href = '/extension.html' + (l && l !== 'es' ? '?lang=' + l : ''); });
+  addEventListener('DOMContentLoaded', ext);
+  document.addEventListener('la:idioma', ext);
   addEventListener('DOMContentLoaded', numeros);
   document.addEventListener('la:idioma', numeros);
 

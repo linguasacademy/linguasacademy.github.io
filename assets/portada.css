@@ -187,6 +187,12 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
 .portada .nivel__t span { font-weight: 600; }
 .portada .nivel__t em { font-style: normal; font-size: 15px; color: var(--p-gris); }
 @media (hover: hover) and (pointer: fine) { .portada .niveles a:hover { border-color: var(--p-azul); } .portada main .btn--borde:hover { background: var(--p-celeste); } }
+.portada #extension .btn { margin-top: 28px; }
+.portada .ext__n { margin: 16px 0 0; color: var(--p-gris); max-width: 34em; }
+.portada .ext__cel { display: none; }
+.portada .ext__dib { display: block; width: 100%; height: auto; }
+/* Chrome solo deja instalarla en el computador: en celular y tablet se dice, sin botón que no sirve */
+@media (pointer: coarse), (max-width: 639px) { .portada main .ext__pc { display: none; } .portada .ext__cel { display: block; } }
 .portada .puerta { border-top: 1px solid var(--p-linea) !important; }
 .portada .puerta .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding-top: 32px; padding-bottom: 32px; }
 .portada .puerta p { margin: 0; font-size: 18px; }
