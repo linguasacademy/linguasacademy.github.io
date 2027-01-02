@@ -199,6 +199,13 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
 .portada .cierre .btn { margin-top: 28px; }
 .portada .cierre :focus-visible { outline-color: var(--p-amarillo); }
 
+/* el tablero de muestra, en computador y tablet */
+.portada .equipo { position: relative; margin: 0; padding-bottom: 7%; }
+.portada .equipo img { display: block; width: 100%; height: auto; border-radius: 4px; }
+.portada .equipo__pc { margin: 0 4% 15px; border: 11px solid var(--p-noche); border-radius: 16px 16px 0 0; background: var(--p-noche); position: relative; }
+.portada .equipo__pc::after { content: ""; position: absolute; left: calc(-4% - 11px); right: calc(-4% - 11px); top: calc(100% + 11px); height: 15px; background: #B9C6D3; border-radius: 2px 2px 14px 14px; }
+.portada .equipo__tab { position: absolute; right: 0; bottom: 0; width: 35%; border: 8px solid var(--p-noche); border-radius: 14px; background: var(--p-noche); box-shadow: 0 0 0 3px var(--p-celeste); }
+
 /* lo que se enseña: una pestaña por lengua (no es la lengua del sitio, que va en la barra) */
 .portada #como { padding: clamp(48px, 6vw, 84px) 0; }
 .portada #niveles, .portada #preguntas { padding: clamp(48px, 6.5vw, 88px) 0; }
@@ -260,6 +267,9 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
   .portada .hero--claro .hero__lead { font-size: 18px; margin-top: 14px; }
   .portada .hero--claro .hero__foto { height: 230px; }
   .portada .hero__bot { grid-template-columns: 1fr; width: 100%; margin-top: 22px; }
+  .portada .equipo__pc { border-width: 7px; margin: 0 3% 9px; }
+  .portada .equipo__pc::after { left: calc(-3% - 7px); right: calc(-3% - 7px); top: calc(100% + 7px); height: 9px; }
+  .portada .equipo__tab { border-width: 5px; border-radius: 10px; }
   .portada .lenguas { gap: 8px; }
   .portada .lenguas button { flex: 1; padding: 0 8px; }
   .portada .pasos { grid-template-columns: 1fr; gap: 24px; }
