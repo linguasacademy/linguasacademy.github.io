@@ -226,9 +226,10 @@ def camino(p, puerto, tmp, base):
     time.sleep(1); foto("03-profe-inicio"); ok("el panel usa la sesión del navegador y se entera al entrar en otra pestaña")
     # abre un tablero con ese estudiante: «Empezar la clase» aparece en la barra y el botón de siempre no se repite
     m.js(f"location.href = '{TABLERO}.html?con={FICHA}'")
-    espera(lambda: pan.ve("#empezar"), "«Empezar la clase» en la barra", 10); time.sleep(1.5); foto("04-profe-tablero")
     m = profe.marco(f"/{TABLERO}.html")
-    assert not m.ve("#vivoChip .abre"), "el botón «Abrir sala en vivo» sale dos veces"
+    espera(lambda: ofrece(pan, m), "«Empezar la clase» en la barra", 10); time.sleep(1.5); foto("04-profe-tablero")
+    assert ofrece(pan, m) == 1 and not m.ve("#vivoChip .abre"), "el botón de empezar sale dos veces"
+    assert pan.ve("#inicio") + m.ve("[data-la-casa]") == 1, "la casita sale dos veces"
     ok("con un tablero abierto, la barra ofrece «Empezar la clase» y el botón no se repite")
 
     # ---------- estudiante: del enlace del profe a quedar unido ----------
@@ -254,7 +255,7 @@ def camino(p, puerto, tmp, base):
     assert sw.js("chrome.action.getBadgeText({})") == ""
 
     # ---------- el profe pulsa ----------
-    pan.clic("#empezar")
+    empezar(pan, m)
     sala = espera(lambda: next(iter(arbol("salas") or {}), None), "la sala se crea")
     espera(lambda: any(c.get("sala") == sala for c in (arbol("clases", "profe1") or {}).values()), "la clase apunta la sala")
     t0 = time.time()
@@ -278,6 +279,25 @@ def camino(p, puerto, tmp, base):
     ok("acepta en la notificación: el panel se abre ya en la clase y se quita el aviso")
 
 
+PROPIO = "#barra button[data-la-empezar]"   # «Empezar clase» en la barra del tablero: entonces el panel no pone el suyo
+
+
+def ofrece(pan, m): return pan.ve("#empezar") + m.ve(PROPIO + ".abre")
+
+
+def empezar(pan, m):
+    """El único botón de empezar que se ve: el de la barra del tablero o, si el tablero no lo trae, el del panel."""
+    espera(lambda: ofrece(pan, m), "se ofrece empezar"); time.sleep(.6)
+    assert ofrece(pan, m) == 1, "el botón de empezar sale dos veces"
+    m.clic(PROPIO) if m.ve(PROPIO) else pan.clic("#empezar")
+
+
+def mandos(m):
+    espera(lambda: m.ve("#vivoChip .cp") or m.ve(PROPIO + ".en"), "los mandos de la sala"); time.sleep(.5)
+    if not m.ve("#vivoChip .cp"): m.clic(PROPIO + ".en")
+    espera(lambda: m.ve("#vivoChip .cp"), "el menú de la clase")
+
+
 def servicio(nav): return Doc(espera(lambda: next((x for x in nav.destinos() if x["url"].endswith("/fondo.js")), None), "servicio")["webSocketDebuggerUrl"])
 
 
@@ -296,14 +316,14 @@ def clase(p, puerto, tmp, base):
         antes = set(arbol("salas") or {})
         m = profe.marco("/panel.html")
         m.js(f"location.href = '{TABLERO}.html?con={FICHA}'")
-        profe.marco("?con="); espera(lambda: pan.js("!!pagina && pagina.abre && !pagina.sala && pagina.ruta.includes('con=')"), "el panel ya ve el tablero")
-        pan.clic("#empezar")
+        m = profe.marco("?con="); espera(lambda: pan.js("!!pagina && !pagina.sala && pagina.ruta.includes('con=')"), "el panel ya ve el tablero")
+        empezar(pan, m)
         sala = espera(lambda: next(iter(set(arbol("salas") or {}) - antes), None), "la sala se crea")
         espera(lambda: sw.js("chrome.action.getBadgeText({})") == "1", "llega la solicitud")
         return sala, profe.marco("sala=" + sala)
 
     sala, m = abrir()
-    espera(lambda: m.ve("#vivoChip .cp"), "los mandos de la sala"); time.sleep(1); pan.foto("10-profe-sala")
+    mandos(m); time.sleep(1); pan.foto("10-profe-sala")
     assert m.js("document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#barra button, #vivoChip button, #vivoChip a')].filter(e => e.checkVisibility()).every(e => { const r = e.getBoundingClientRect(); return r.x >= 0 && r.right <= document.documentElement.clientWidth; })"), "en el panel estrecho algo se sale"
     m.clic("#vivoChip .cp")
     espera(lambda: "Copiado" in m.js("document.querySelector('#vivoChip .cp').textContent"), "copia el enlace", 5)
@@ -318,10 +338,10 @@ def clase(p, puerto, tmp, base):
     ok("si el estudiante no acepta, no entra")
 
     # el profe cierra: el aviso desaparece
-    m.clic("#vivoChip .sale"); m.clic("#vivoChip .si")
+    mandos(m); m.clic("#vivoChip .sale"); m.clic("#vivoChip .si")
     espera(lambda: arbol("salas", sala, "cerrada"), "la sala se cierra")
     espera(lambda: sw.js("chrome.action.getBadgeText({})") == "" and "clase" not in sw.js("chrome.notifications.getAll()"), "al cerrar la sala se quita el aviso")
-    espera(lambda: pan.ve("#empezar"), "se puede empezar otra vez")
+    m = profe.marco("/" + TABLERO + ".html"); espera(lambda: ofrece(pan, m), "se puede empezar otra vez")
     ok("al cerrar la sala se quita el aviso")
 
     # otra clase: se acepta desde la barra del panel
@@ -362,12 +382,12 @@ def ancho(p, puerto, tmp, base):
     for borde in (908, 906, 904, 912):   # el borde del panel se arrastra como lo haría el profe
         if pan.js("innerWidth") < 800: clic_pantalla(borde, 400, 100); time.sleep(.7)
     assert pan.js("innerWidth") > 800, "el panel no se pudo ensanchar"
-    m.js(f"location.href = '{TABLERO}.html?con={FICHA}'"); pan.clic("#empezar")
+    m.js(f"location.href = '{TABLERO}.html?con={FICHA}'"); m = profe.marco("?con="); empezar(pan, m)
     sala = espera(lambda: next(iter(rama(base, "salas") or {}), None), "la sala se crea"); m = profe.marco("sala=" + sala)
-    espera(lambda: m.ve("#vivoChip .cp") and m.js("document.documentElement.hasAttribute('data-la-recorte')"), "el tablero toma la medida del panel"); time.sleep(.5)
+    mandos(m); espera(lambda: m.js("document.documentElement.hasAttribute('data-la-recorte')"), "el tablero toma la medida del panel"); time.sleep(.5)
     fuera = m.js("""(() => { const k = document.querySelector('#vivoChip').getBoundingClientRect();
         return [...document.querySelectorAll('.doble, .flecha, #vivoChip button, #vivoChip a, #barra button')].filter(e => e.checkVisibility()).map(e => [e.id || e.className, e.getBoundingClientRect()])
-          .filter(([n, r]) => r.left < 56 || r.right > 1224 || r.top < 0 || r.bottom > innerHeight || (/flecha|ant|sig|doble/.test(n) && r.bottom > k.top && r.right > k.left && r.left < k.right)).map(([n]) => n); })()""")
+          .filter(([n, r]) => r.left < 56 || r.right > 1224 || r.top < 0 || r.bottom > innerHeight || (!document.querySelector('#vivoChip.arriba') && /flecha|ant|sig|doble/.test(n) && r.bottom > k.top && r.right > k.left && r.left < k.right)).map(([n]) => n); })()""")
     assert not fuera and m.js("document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth"), fuera
     foto("30-ancho"); ok("con el panel ancho, la página se ve entera junto a la llamada")
     # un clic de verdad en la pantalla, sobre la flecha ya achicada

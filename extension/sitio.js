@@ -20,16 +20,16 @@
   const pagina = location.pathname.split('/').pop().replace(/\.html$/, '');
 
   /* «Abrir sala en vivo» es el botón «Empezar la clase» de la barra del panel: no sale dos veces. Si la barra del tablero ya trae
-     los mandos de la sala dentro (#barra #vivoChip), se dejan como vienen */
+     su «Empezar clase» (#vivoChip.arriba), se dejan como vienen */
   const oculta = document.createElement('style');
-  oculta.textContent = `#vivoChip:not(#barra *) .abre{display:none!important}
+  oculta.textContent = `#vivoChip:not(.arriba) .abre{display:none!important}
     /* en el panel estrecho los mandos de la sala no caben en una fila: se acomodan encima de la barra de abajo */
     @media (max-width:560px){
-      #vivoChip:not(.plegado):not(#barra *){left:8px!important;right:8px;bottom:80px;max-width:none!important;flex-wrap:wrap!important;justify-content:center}
-      #vivoChip:not(.plegado):not(#barra *)>.txt,#vivoChip:not(.plegado):not(#barra *)>.la-quienes{flex:1 0 100%;text-align:center;box-sizing:border-box;max-width:none}
-      #vivoChip:not(.plegado):not(#barra *)>.x{position:absolute;right:6px;top:6px}
-      #barra,#barra .der,#lenguas{gap:4px!important} #barra{padding:0 6px!important} #barra>b{flex:0 999 auto} #barra .der{flex:0 1 auto!important;min-width:0}
-      #barra #vivo{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #lenguas button{width:34px!important}
+      #vivoChip:not(.arriba):not(.plegado){left:8px!important;right:8px;bottom:80px;max-width:none!important;flex-wrap:wrap!important;justify-content:center}
+      #vivoChip:not(.arriba):not(.plegado)>.txt,#vivoChip:not(.arriba):not(.plegado)>.la-quienes{flex:1 0 100%;text-align:center;box-sizing:border-box;max-width:none}
+      #vivoChip:not(.arriba):not(.plegado)>.x{position:absolute;right:6px;top:6px}
+      body:not(.con-barra) :is(#barra,.der,#lenguas){gap:4px!important} body:not(.con-barra) #barra{padding:0 6px!important} body:not(.con-barra) #barra>b{flex:0 999 auto} body:not(.con-barra) #barra .der{flex:0 1 auto!important;min-width:0}
+      body:not(.con-barra) #barra #vivo{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} body:not(.con-barra) #lenguas button{width:34px!important}
       body.alumno #lenguas,body.alumno #reini{display:none}
     }
     /* página entera en el panel (ajustar(), en panel.js): la hoja ocupa todo el ancho y las flechas bajan a la franja libre */
@@ -38,9 +38,9 @@
     html.a-escala[data-la-recorte] .flecha{top:auto;bottom:-62px;transform:none;width:56px;height:56px}
     html.a-escala[data-la-recorte] #ant{left:66px}
     html.a-escala[data-la-recorte] #sig{right:66px}
-    html.a-escala[data-la-recorte] #vivoChip:not(#barra *){left:136px;bottom:10px;max-width:1008px;flex-wrap:nowrap;font-size:15px}
-    html.a-escala[data-la-recorte] #vivoChip:not(#barra *)>*{white-space:nowrap}
-    html.a-escala[data-la-recorte] #vivoChip:not(#barra *)>.txt,html.a-escala[data-la-recorte] #vivoChip:not(#barra *)>.la-quienes{min-width:0;overflow:hidden;text-overflow:ellipsis}
+    html.a-escala[data-la-recorte] #vivoChip:not(.arriba){left:136px;bottom:10px;max-width:1008px;flex-wrap:nowrap;font-size:15px}
+    html.a-escala[data-la-recorte] #vivoChip:not(.arriba)>*{white-space:nowrap}
+    html.a-escala[data-la-recorte] #vivoChip:not(.arriba)>.txt,html.a-escala[data-la-recorte] #vivoChip:not(.arriba)>.la-quienes{min-width:0;overflow:hidden;text-overflow:ellipsis}
     html.a-escala[data-la-recorte] #vivoAviso{width:max-content;max-width:1100px;font-size:18px}`;
   const ocultar = () => { const d = document.head || document.documentElement; if (d && !oculta.isConnected) d.append(oculta); };
 
