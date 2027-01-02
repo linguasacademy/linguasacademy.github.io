@@ -362,7 +362,7 @@ def cuenta(p, puerto, tmp, base):
     nuevo.sesion({"uid": "profe9", "isAnonymous": False, "provider": "google.com", "email": "luz@ejemplo.co", "displayName": "Luz Profe"})
     pg.goto(SITIO + "/entrar.html?rol=profe")
     espera(lambda: pan.ve("#marco") and not pan.ve("#acceso"), "el panel sigue al crear la cuenta")
-    m = nuevo.marco("/entrar.html"); espera(lambda: m.ve("[data-modo=confirmar]"), "pide los datos del profe"); pan.foto("42-datos")
+    m = nuevo.marco("/entrar.html"); espera(lambda: m.ve("[data-modo=confirmar]"), "pide los datos del profe"); time.sleep(.8); pan.foto("42-datos")   # la página entra con una transición: el botón aún se mueve
     m.js("document.querySelector('[name=idiomas]').checked = true"); m.clic("[data-modo=confirmar] [type=submit]")
     espera(lambda: m.ve("[data-modo=estado]"), "dice que está en revisión"); time.sleep(.6); pan.foto("43-revision")
     assert not pan.ve("#empezar") and not pan.ve("#acceso")
