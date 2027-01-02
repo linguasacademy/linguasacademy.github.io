@@ -122,7 +122,8 @@ def main() -> int:
             # 7 · el enlace de una clase ya cerrada: lo dice debajo de la barra, a la vista, con la salida
             sala = pg.url.split("sala=")[1]
             pg.evaluate("s => firebase.apps[0].database().ref('salas/' + s + '/cerrada').set(true)", sala)
-            pg.goto(url + "?sala=" + sala)
+            pg.close(); pg = c.new_page(); pg.set_viewport_size({"width": 1280, "height": 585})
+            pg.goto(url + "?sala=" + sala); menu = pg.locator("#vivoChip")
             expect(menu.locator(".sinsala")).to_be_visible()
             r, t = menu.bounding_box(), pg.locator("#barra").bounding_box()
             assert r["y"] >= t["y"] + t["height"] and r["x"] > 640, f"el aviso de sala cerrada tapa la barra: {r}"
