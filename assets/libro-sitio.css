@@ -451,7 +451,9 @@ body:not(.pr-libro):not(.portada) > main { width: 100%; max-width: none; margin:
 @media (max-width: 1199px) { .nav--publica .nav__idioma { display: none; } }
 @media (max-width: 639px) {
   .nav--publica .nav__entrar:not([hidden]) { display: inline-flex; min-height: 40px; padding: 0 14px; font-size: 15px; }
-  .nav--publica .brand span { display: none; }
+  .nav--publica .brand { gap: 8px; }
+  .nav--publica .brand img { width: 34px; height: 34px; }
+  .nav--publica .brand span { font-size: 15px; line-height: 1.1; max-width: 4.6em; }
   .nav--publica .wrap { gap: 10px; }
   .nav--publica .nav__actions { gap: 8px; }
 }
