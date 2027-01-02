@@ -4,7 +4,7 @@
 Uso: xvfb-run -a -s "-screen 0 1366x768x24" python3 tests/e2e/extension_navegador.py [--capturas DIR]
 Necesita Chromium completo (no headless shell). El sitio se sirve en su dirección real (helpers/sitio-https.mjs) con la
 base emulada y sus reglas. El panel es el panel lateral de verdad, abierto con chrome.sidePanel.
-Con --parte camino (del enlace a la clase) --parte cuenta (crear la cuenta) o --parte clase (lo que pasa con la sala abierta) corre solo esa; se pueden correr a la vez.
+Con --parte camino (del enlace a la clase) --parte cuenta (crear la cuenta) --parte ancho (el panel al máximo) o --parte clase (lo que pasa con la sala abierta) corre solo esa; se pueden correr a la vez.
 Sale con 0 si todo pasa; 77 si no hay Playwright, pantalla o Chromium.
 """
 from __future__ import annotations
@@ -188,6 +188,9 @@ def main():
             with sync_playwright() as p:
                 if PARTE in ("", "camino"): camino(p, puerto, tmp, base)
                 if PARTE in ("", "cuenta"): cuenta(p, puerto, tmp, base)
+                if PARTE in ("", "ancho"):
+                    for n in NAVS: n.proc.kill()
+                    ancho(p, puerto, tmp, base)
                 if PARTE in ("", "clase"):
                     for n in NAVS: n.proc.kill()
                     sembrar(base, unido=True); clase(p, puerto, tmp, base)
@@ -293,6 +296,7 @@ def clase(p, puerto, tmp, base):
         antes = set(arbol("salas") or {})
         m = profe.marco("/panel.html")
         m.js(f"location.href = '{TABLERO}.html?con={FICHA}'")
+        profe.marco("?con="); espera(lambda: pan.js("!!pagina && pagina.abre && !pagina.sala && pagina.ruta.includes('con=')"), "el panel ya ve el tablero")
         pan.clic("#empezar")
         sala = espera(lambda: next(iter(set(arbol("salas") or {}) - antes), None), "la sala se crea")
         espera(lambda: sw.js("chrome.action.getBadgeText({})") == "1", "llega la solicitud")
@@ -328,7 +332,8 @@ def clase(p, puerto, tmp, base):
     espera(lambda: sw.js("chrome.action.getBadgeText({})") == "", "se quita el aviso")
     ok("la clase siguiente avisa de nuevo y se acepta desde la barra del panel")
     # lo que toca el estudiante le llega al profe
-    time.sleep(1.5); me.clic(".pto"); espera(lambda: m.js("/la persona que trae lo que pides/.test(document.body.innerText)"), "el clic llega al profe", 8)
+    listo = "window.LIBRO_LISTO === true && !document.documentElement.classList.contains('lb-prep') && !document.querySelector('.pz--espera')"   # los círculos salen cuando la foto cargó o se rindió
+    espera(lambda: me.js(listo) and m.js(listo), "las dos páginas preparadas"); time.sleep(.5); me.clic(".pto"); espera(lambda: m.js("/la persona que trae lo que pides/.test(document.body.innerText)"), "el clic llega al profe", 8)
     pan.foto("12-profe-ve-clic"); pes.foto("12-estudiante-clic"); ok("lo que toca el estudiante en su panel se ve en el del profe")
 
     # el profe cierra el panel en plena clase y lo vuelve a abrir
@@ -345,6 +350,36 @@ def clase(p, puerto, tmp, base):
     espera(lambda: pes.ve("#acceso"), "el panel pide entrar"); assert pes.ve("#crear") and not pes.ve("#entrar")
     espera(lambda: sw.js("chrome.storage.session.get('clase')").get("clase") is None, "sin cuenta no hay solicitud"); pg.close()
     ok("si el estudiante sale de su cuenta, el panel y los avisos se limpian")
+
+
+def ancho(p, puerto, tmp, base):
+    """El panel abierto al máximo en una ventana de 1280: la página del tablero se ve entera, sin cortes, y se usa."""
+    sembrar(base, unido=True)
+    profe = Nav(p, puerto, tmp, "ancho"); profe.sesion(PROFE); sw = servicio(profe)
+    sw.js("chrome.windows.getCurrent().then(w => chrome.windows.update(w.id, {left: 0, top: 0, width: 1280, height: 728}))")
+    sw.js("chrome.storage.local.set({rol: 'profe'})")
+    profe.abrir_panel(); pan = profe.panel(); m = profe.marco("/panel.html"); espera(lambda: "Juli" in m.js("document.body.innerText"), "Mi espacio")
+    for borde in (908, 906, 904, 912):   # el borde del panel se arrastra como lo haría el profe
+        if pan.js("innerWidth") < 800: clic_pantalla(borde, 400, 100); time.sleep(.7)
+    assert pan.js("innerWidth") > 800, "el panel no se pudo ensanchar"
+    m.js(f"location.href = '{TABLERO}.html?con={FICHA}'"); pan.clic("#empezar")
+    sala = espera(lambda: next(iter(rama(base, "salas") or {}), None), "la sala se crea"); m = profe.marco("sala=" + sala)
+    espera(lambda: m.ve("#vivoChip .cp") and m.js("document.documentElement.hasAttribute('data-la-recorte')"), "el tablero toma la medida del panel"); time.sleep(.5)
+    fuera = m.js("""(() => { const k = document.querySelector('#vivoChip').getBoundingClientRect();
+        return [...document.querySelectorAll('.doble, .flecha, #vivoChip button, #vivoChip a, #barra button')].filter(e => e.checkVisibility()).map(e => [e.id || e.className, e.getBoundingClientRect()])
+          .filter(([n, r]) => r.left < 56 || r.right > 1224 || r.top < 0 || r.bottom > innerHeight || (/flecha|ant|sig|doble/.test(n) && r.bottom > k.top && r.right > k.left && r.left < k.right)).map(([n]) => n); })()""")
+    assert not fuera and m.js("document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth"), fuera
+    foto("30-ancho"); ok("con el panel ancho, la página se ve entera junto a la llamada")
+    # un clic de verdad en la pantalla, sobre la flecha ya achicada
+    x, y = m.js("(() => { const r = document.querySelector('#sig').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()")
+    w, h = pan.js("[innerWidth, innerHeight]"); r = pan.js("(() => { const r = marco.getBoundingClientRect(); return [r.x, r.y, r.width / 1280]; })()")
+    antes = m.js("document.querySelector('#barra').innerText")
+    clic_pantalla(round(1270 - w + r[0] + x * r[2]), round(718 - h + r[1] + y * r[2]))
+    espera(lambda: m.js("document.querySelector('#barra').innerText") != antes, "la flecha pasa de página", 5); ok("los clics caen donde se ven")
+    # en grande: pasa a una pestaña, el panel se cierra y la sala es la misma
+    pan.clic("#pestana"); espera(lambda: any("sala=" + sala in d["url"] and d["type"] == "page" for d in profe.destinos()), "se abre la pestaña")
+    espera(lambda: not any(d["url"].endswith("/panel.html") and "chrome-extension" in d["url"] for d in profe.destinos()), "el panel se cierra"); time.sleep(2); foto("31-grande")
+    ok("«Tablero en grande» sigue la misma clase en una pestaña")
 
 
 def cuenta(p, puerto, tmp, base):

@@ -46,5 +46,8 @@
   },
   "crear": {
     "message": "Criar minha conta"
+  },
+  "en_grande": {
+    "message": "Quadro em tela cheia"
   }
 }

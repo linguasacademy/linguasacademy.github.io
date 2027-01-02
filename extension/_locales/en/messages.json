@@ -46,5 +46,8 @@
   },
   "crear": {
     "message": "Create my account"
+  },
+  "en_grande": {
+    "message": "Full-size board"
   }
 }

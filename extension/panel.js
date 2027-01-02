@@ -7,6 +7,7 @@ const marco = $('#marco');
 document.documentElement.lang = chrome.i18n.getUILanguage();
 document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
 for (const [id, k] of [['inicio', 'inicio'], ['pestana', 'en_pestana']]) { $('#' + id).title = t(k); $('#' + id).setAttribute('aria-label', t(k)); }
+$('#grande').textContent = t('en_grande');
 
 let rol = null, pagina = null, clase = null, rechazada = '', reloj = null;
 
@@ -18,6 +19,8 @@ function ver(hoja) {
   pintar();
 }
 function pintar() {
+  $('#inicio').hidden = !!(pagina && pagina.casa);
+  $('#grande').hidden = !(pagina && pagina.lamina);
   const b = $('#empezar');
   if (!(pagina && pagina.abre) && !b.dataset.creando) b.hidden = true;
   if (pagina && pagina.abre && !b.dataset.creando) b.hidden = false;
@@ -27,8 +30,21 @@ function pintar() {
   $('#solicitud').hidden = !s || rol !== 'estudiante';
   $('#solTexto').textContent = clase ? clase.texto : '';
 }
+/* El tablero se ve entero: el marco se abre a 1280 px, que es como se arma la página, y se achica hasta caber. Los márgenes
+   de los lados, donde iban las flechas, quedan fuera (BORDE) para que la letra sea lo más grande posible; las flechas bajan
+   a la FRANJA. En un panel angosto la letra quedaría ilegible (MINIMO): ahí siguen las páginas una debajo de otra. */
+const ANCHO = 1280, BORDE = 56, ALTO = 585, FRANJA = 66, MINIMO = .62;
+function ajustar() {
+  const caja = $('main'), w = caja.clientWidth, h = caja.clientHeight, e = marco.style;
+  const k = Math.min(w / (ANCHO - 2 * BORDE), h / (ALTO + FRANJA));
+  const si = !!(pagina && pagina.lamina) && w < ANCHO && k >= MINIMO;
+  e.cssText = si ? `flex:none;width:${ANCHO}px;height:${h / k}px;transform-origin:0 0;transform:translateX(${(w - ANCHO * k) / 2}px) scale(${k})` : '';
+  if (pagina) marco.contentWindow.postMessage({ la: 'recorte', si }, LA.SITIO);
+}
+new ResizeObserver(ajustar).observe($('main'));
+
 function ir(url) {
-  pagina = null; listoBoton();
+  pagina = null; listoBoton(); ajustar();
   ver('');
   marco.src = url;
   clearTimeout(reloj);
@@ -51,6 +67,7 @@ addEventListener('message', ev => {
   if (rol === 'profe') chrome.storage.session.set({ clasePropia: nueva.sala && /^[a-z0-9-]+\.html\?[\w=&.-]+/.test(nueva.ruta) ? nueva.ruta : '' });
   pagina = nueva;
   ver(pagina.entrar ? 'acceso' : '');
+  ajustar();
 });
 
 $('#inicio').onclick = aInicio;
@@ -62,7 +79,12 @@ $('#empezar').onclick = () => {
   b._r = setTimeout(() => { listoBoton(); pintar(); }, 15000);
 };
 /* La página del marco es de otro origen: su dirección completa se la da quien la conoce, sitio.js */
-$('#pestana').onclick = () => chrome.tabs.create({ url: LA.SITIO + '/' + (pagina && pagina.ruta || LA.INICIO[rol]) });
+/* Un tablero pasa a la pestaña y el panel se cierra: la misma sala no queda abierta dos veces */
+$('#pestana').onclick = async () => {
+  const pasa = pagina && pagina.lamina;
+  await chrome.tabs.create({ url: LA.SITIO + '/' + (pagina && pagina.ruta || LA.INICIO[rol]) });
+  if (pasa) window.close();
+};
 /* se entra en una pestaña normal: la ventana de Google no abre desde el panel. El panel se entera solo */
 const aCuenta = nueva => chrome.tabs.create({ url: LA.SITIO + '/' + (rol === 'profe' ? 'entrar.html?rol=profe' + (nueva ? '#crear' : '') : LA.INICIO.estudiante) });
 $('#crear').onclick = () => aCuenta(true);
