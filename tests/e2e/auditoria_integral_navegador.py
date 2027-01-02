@@ -68,15 +68,13 @@ def portada(browser, base):
     assert "@" in a.inner_text()
     tn.sin_desborde(page, "página del estudiante 360")
     # La dirección anterior de los profes lleva a la portada
-    page.goto(base + "/profesores.html#dentro")
-    page.wait_for_url("**/#dentro")
+    page.goto(base + "/profesores.html#como")
+    page.wait_for_url("**/#como")
     assert "Una plataforma pensada para profes de idiomas" in page.locator("h1").inner_text()
-    expect(page.locator("[data-idioma-n=es]")).to_contain_text("tableros, de A1 a C2")
+    expect(page.locator("#niveles li a")).to_have_count(6)
+    for n in ("A1", "A2", "B1", "B2", "C1", "C2"):
+        expect(page.locator(f"[data-cuantos={n}]")).to_have_text(re.compile(r"^\d+ tableros$"))
     assert page.locator("#estudiantes a.btn").get_attribute("href") == "practicar.html"
-    for i in range(1, 7):
-        page.locator(f"#dt-{i}").click()
-        expect(page.locator("#dentro [role=tabpanel]:visible")).to_have_count(1)
-        expect(page.locator(f"#dp-{i}")).to_be_visible()
     faq = page.evaluate("document.body.textContent")
     assert "desde el computador o el celular" not in faq
     assert "un computador o una tablet" in faq

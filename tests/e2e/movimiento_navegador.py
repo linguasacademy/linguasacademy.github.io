@@ -29,7 +29,7 @@ except Exception:  # pragma: no cover
     print("SKIP: Playwright no está instalado")
     sys.exit(77)
 
-PIEZAS = [".hero h1", ".hero__lead", ".hero .btn", ".hero__nota"]
+PIEZAS = [".hero h1", ".hero__lead", ".hero .hero__bot"]
 
 ENTRADAS = """sel => sel.map(s => {
   const el = document.querySelector(s);

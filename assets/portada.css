@@ -158,41 +158,42 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
 .portada .franja__n { margin: 18px 0 0; color: #E3F0FA; }
 .portada .franja__n a { color: #fff; font-weight: 600; text-underline-offset: 4px; display: inline-block; padding: 4px 0; }
 
-/* ---------- una clase por partes ---------- */
-.portada .partes { display: grid; grid-template-columns: 4fr 7fr; margin-top: clamp(30px, 4vw, 48px); border: 1px solid var(--p-linea); border-radius: 16px; overflow: hidden; background: #fff; }
-.portada .partes__tabs { border-right: 1px solid var(--p-linea); display: grid; }
-.portada .partes__tab { text-align: left; padding: 14px 26px; border: 0; border-left: 6px solid transparent; border-bottom: 1px solid var(--p-linea); background: #fff; color: var(--p-noche); font: 400 15px/1.4 var(--font-ui, Arial, sans-serif); cursor: pointer; }
-.portada .partes__tab:last-child { border-bottom: 0; }
-.portada .partes__tab b { display: block; font-size: 18px; }
-.portada .partes__tab span { color: var(--p-gris); }
-.portada .partes__tab[aria-selected="true"] { background: var(--p-celeste); border-left-color: var(--p-azul); }
-.portada .partes__tab:focus-visible { outline-offset: -4px; }
-.portada .parte { min-height: 500px; display: grid; }
-.portada .parte[hidden] { display: none; }
-.portada .parte__c { align-self: center; padding: clamp(28px, 4vw, 52px); }
-.portada .parte__c h3 { margin: 0 0 18px; font-size: clamp(23px, 2.2vw, 29px) !important; letter-spacing: -.02em !important; }
-.portada .parte__c p { margin: 0; padding: 14px 0; border-top: 1px solid var(--p-linea); font-size: 18px; line-height: 1.5; }
-.portada .parte__c p b { color: var(--p-azul); }
-.portada .parte__c .parte__d { border: 0; padding: 0 0 18px; color: var(--p-gris); font-size: 16px; }
-
-/* ---------- rúbrica ---------- */
-.portada .rubrica { background: #fff; border: 1px solid var(--p-linea); border-radius: 16px; padding: 22px 34px 26px; }
-.portada .rubrica ul { margin: 0; padding: 0; list-style: none; }
-.portada .rubrica li { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--p-linea); font-weight: 700; line-height: 1.35; }
-.portada .rubrica div { display: grid; grid-template-columns: repeat(3, 1fr); }
-.portada .rubrica button { min-height: 46px; padding: 4px; margin-left: -1px; border: 1px solid #B9C6D3; background: #fff; color: var(--p-noche); font: 600 14px/1.2 var(--font-ui, Arial, sans-serif); cursor: pointer; }
-.portada .rubrica button[aria-pressed="true"] { background: var(--p-noche); border-color: var(--p-noche); color: #fff; }
-.portada .rubrica button:focus-visible { position: relative; z-index: 1; }
-.portada .rubrica p { margin: 20px 0 0; }
-
-/* ---------- idiomas ---------- */
-.portada .idi { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--p-linea); }
-.portada .idi li { display: grid; grid-template-columns: 40px 1fr auto; gap: 2px 20px; align-items: center; min-height: 92px; padding: 14px 0; border-bottom: 1px solid var(--p-linea); }
-.portada .idi img { grid-row: 1 / 3; width: 40px; height: 30px; object-fit: cover; border-radius: 4px; }
-.portada .idi b { align-self: end; font-size: 20px; line-height: 1.3; }
-.portada .idi span { grid-column: 2; align-self: start; color: var(--p-gris); }
-.portada .idi a { grid-column: 3; grid-row: 1 / 3; display: inline-flex; align-items: center; min-height: 44px; color: var(--p-azul); font-weight: 700; text-decoration: none; }
-@media (hover: hover) and (pointer: fine) { .portada .idi a:hover { text-decoration: underline; text-underline-offset: 4px; } }
+/* ---------- portada del profe: «El camino de la clase» (Arley, 2-ene-2027) ---------- */
+.portada main .btn { text-decoration: none; }
+.portada main .btn--borde { background: #fff; border: 2px solid var(--p-azul); color: var(--p-azul); }
+.portada .hero--claro { background: var(--p-celeste); color: var(--p-noche); }
+.portada .hero--claro .wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding-left: var(--gut); padding-right: var(--gut); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 72px); align-items: center; padding-top: 56px; padding-bottom: 56px; }
+.portada .hero--claro .hero__text { padding: 0; }
+.portada main .hero--claro #h1 { color: var(--p-noche); font-size: clamp(34px, 4.5vw, 60px) !important; }
+.portada .hero--claro .hero__lead { color: var(--p-gris); font-size: 20px; line-height: 1.5; }
+.portada .hero__bot { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.portada .hero--claro .btn { margin-top: 0; }
+.portada .hero--claro :focus-visible { outline-color: var(--p-azul-dk); }
+.portada .hero--claro .hero__foto { height: clamp(340px, 37vw, 500px); border-radius: 20px; overflow: hidden; }
+.portada .hero--claro .hero__foto img { object-position: 50% 40%; }
+.portada .pasos { list-style: none; margin: clamp(28px, 3.5vw, 48px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(20px, 3vw, 44px); counter-reset: paso; }
+.portada .pasos li { counter-increment: paso; }
+.portada .pasos svg { display: block; width: 56px; height: 56px; padding: 15px; border-radius: 50%; background: var(--p-azul); fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.portada .pasos h3 { margin: 18px 0 6px; font-size: 20px !important; }
+.portada .pasos h3::before { content: counter(paso) ". "; }
+.portada .pasos p { margin: 0; color: var(--p-gris); }
+.portada .cab { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 20px; margin-bottom: clamp(20px, 3vw, 40px); }
+.portada .cab a { display: inline-flex; align-items: center; min-height: 44px; color: var(--p-azul); font-weight: 700; text-underline-offset: 4px; }
+.portada .niveles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.portada .niveles a { display: block; height: 100%; border: 1px solid var(--p-linea); border-radius: 14px; overflow: hidden; background: #fff; color: inherit; text-decoration: none; }
+.portada .niveles img { display: block; width: 100%; height: 170px; object-fit: cover; object-position: 50% 25%; background: var(--p-celeste); }
+.portada .nivel__t { display: grid; grid-template-columns: 48px 1fr; gap: 2px 14px; align-items: start; padding: 18px 20px 20px; line-height: 1.4; }
+.portada .nivel__t b { grid-row: 1 / 3; font-size: 32px; font-weight: 800; line-height: 1.1; letter-spacing: -.03em; color: var(--p-azul); }
+.portada .nivel__t span { font-weight: 600; }
+.portada .nivel__t em { font-style: normal; font-size: 15px; color: var(--p-gris); }
+@media (hover: hover) and (pointer: fine) { .portada .niveles a:hover { border-color: var(--p-azul); } .portada main .btn--borde:hover { background: var(--p-celeste); } }
+.portada .puerta { border-top: 1px solid var(--p-linea) !important; }
+.portada .puerta .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding-top: 32px; padding-bottom: 32px; }
+.portada .puerta p { margin: 0; font-size: 18px; }
+.portada .cierre { background: var(--p-noche); color: #fff; text-align: center; padding: clamp(56px, 7vw, 88px) 0; }
+.portada main .cierre h2.t2 { color: #fff; }
+.portada .cierre p { margin: 14px 0 28px; color: var(--p-suave); font-size: 18px; }
+.portada .cierre :focus-visible { outline-color: var(--p-amarillo); }
 
 /* ---------- preguntas ---------- */
 .portada .preg { display: grid; grid-template-columns: 1fr 2fr; gap: 12px clamp(32px, 5vw, 64px); align-items: start; }
@@ -215,7 +216,7 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
 
 /* ---------- tablet y celular ---------- */
 @media (max-width: 899px) {
-  .portada .dos, .portada .franja, .portada .franja--azul, .portada .franja--inv, .portada .preg, .portada .partes, .portada .hero .hero__in, .portada .ruta__pan { grid-template-columns: 1fr; }
+  .portada .dos, .portada .franja, .portada .franja--azul, .portada .franja--inv, .portada .preg, .portada .hero--claro .wrap, .portada .hero .hero__in, .portada .ruta__pan { grid-template-columns: 1fr; }
   .portada .hero .hero__in { min-height: 0; }
   .portada .hero__text { padding: 40px var(--gut) 32px; }
   .portada .hero__foto { height: clamp(250px, 42vw, 380px); }
@@ -224,13 +225,9 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
   .portada .ruta__foto { height: clamp(190px, 34vw, 300px); }
   .portada .franja--inv .foto { order: 0; }
   .portada .franja .foto, .portada .franja--azul .foto { min-height: clamp(250px, 48vw, 420px); }
-  .portada .partes__tabs { border-right: 0; grid-template-columns: repeat(3, 1fr); }
-  .portada .partes__tab { min-height: 56px; padding: 8px 4px; text-align: center; border-left: 0; border-bottom: 4px solid var(--p-linea) !important; }
-  .portada .partes__tab b { font-size: 16px; }
-  .portada .partes__tab span { display: none; }
-  .portada .partes__tab[aria-selected="true"] { border-bottom-color: var(--p-azul) !important; }
-  .portada .parte { min-height: 380px; }
   .portada .preg h3 { padding-top: 0; }
+  .portada .pasos, .portada .niveles { grid-template-columns: 1fr 1fr; }
+  .portada .hero--claro .hero__foto img { object-position: 50% 12%; }
 }
 @media (max-width: 639px) {
   .portada main .btn { width: 100%; }
@@ -243,6 +240,17 @@ body.portada > .pie { width: 100%; max-width: none; margin: 0; }
   .portada .avn li { grid-template-columns: 36px 1fr 74px; gap: 14px; min-height: 60px; }
   .portada .avn b { font-size: 20px; }
   .portada .avn span { font-size: 15px; }
-  .portada .rubrica { padding: 10px 20px 22px; }
-  .portada .rubrica li { grid-template-columns: 1fr; gap: 10px; }
+  .portada .hero--claro .wrap { gap: 28px; padding-top: 36px; padding-bottom: 36px; }
+  .portada .hero--claro .hero__lead { font-size: 18px; margin-top: 14px; }
+  .portada .hero--claro .hero__foto { height: 230px; }
+  .portada .hero__bot { width: 100%; margin-top: 24px; }
+  .portada .pasos { grid-template-columns: 1fr; gap: 24px; }
+  .portada .pasos li { display: grid; grid-template-columns: 56px 1fr; gap: 0 18px; }
+  .portada .pasos svg { grid-row: 1 / 3; }
+  .portada .pasos h3 { margin: 2px 0; }
+  .portada .niveles { grid-template-columns: 1fr; gap: 12px; }
+  .portada .niveles a { display: grid; grid-template-columns: 104px 1fr; }
+  .portada .niveles img { height: 100%; min-height: 104px; }
+  .portada .nivel__t { grid-template-columns: 36px 1fr; gap: 2px 12px; padding: 14px; align-content: center; font-size: 15px; }
+  .portada .nivel__t b { font-size: 26px; }
 }
